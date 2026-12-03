@@ -10,6 +10,7 @@ import org.flowengine.tool.domain.model.tool.entity.ToolTabsChild;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 选项卡 Controller
@@ -19,6 +20,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tool/tabs")
+@SaCheckLogin
 public class ToolTabsController {
 
     private final ToolTabsApplicationService tabsService;

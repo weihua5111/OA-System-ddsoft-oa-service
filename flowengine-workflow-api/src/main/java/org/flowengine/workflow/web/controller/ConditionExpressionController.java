@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 条件表达式 Controller
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/definition/condition")
 @Tag(name = "条件表达式管理", description = "流程条件表达式配置相关接口")
+@SaCheckLogin
 public class ConditionExpressionController {
 
     private final ConditionExpressionApplicationService conditionExpressionApplicationService;

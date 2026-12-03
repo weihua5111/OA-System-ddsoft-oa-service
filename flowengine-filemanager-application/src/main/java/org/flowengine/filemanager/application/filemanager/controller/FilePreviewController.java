@@ -5,6 +5,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.preview.FilePreviewService;
 import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件预览控制器
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/file/preview")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class FilePreviewController {
 
     private final FilePreviewService filePreviewService;

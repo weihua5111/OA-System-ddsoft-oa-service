@@ -10,6 +10,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 公告REST API
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/notice")
 @Tag(name = "公告管理", description = "公告相关接口")
+@SaCheckLogin
 public class NoticeController {
 
     private final HomeDashboardAppService homeDashboardAppService;

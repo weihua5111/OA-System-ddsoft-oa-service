@@ -4,12 +4,13 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.info.service.InfoInteractionService;
-import org.flowengine.community.infrastructure.info.persistence.InfoNoticePO;
+import org.flowengine.community.domain.model.info.aggregate.InfoNotice;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息互动接口（点赞/收藏/阅读/公告-消息）
@@ -19,6 +20,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/fe/info-c/interact")
+@SaCheckLogin
 public class InfoInteractionController {
 
     private final InfoInteractionService interactionService;
@@ -91,7 +93,7 @@ public class InfoInteractionController {
      * 发布公告（管理端）
      */
     @PostMapping("/notice/publish")
-    public R<Long> noticePublish(@RequestBody InfoNoticePO notice) {
+    public R<Long> noticePublish(@RequestBody InfoNotice notice) {
         if (!isAdminOperator()) {
             return R.fail("无权限发布公告");
         }

@@ -2,7 +2,7 @@ package org.flowengine.community.application.info.service;
 
 import org.flowengine.community.application.info.dto.InfoArticleVO;
 import org.flowengine.community.application.info.dto.InfoNoticeVO;
-import org.flowengine.community.infrastructure.info.persistence.InfoNoticePO;
+import org.flowengine.community.domain.model.info.aggregate.InfoNotice;
 
 import java.util.List;
 import java.util.Map;
@@ -56,7 +56,7 @@ public interface InfoInteractionService {
     /**
      * 发布公告消息（管理端；targetUserId 为空表示全员）
      */
-    Long publishNotice(InfoNoticePO notice);
+    Long publishNotice(InfoNotice notice);
 
     /**
      * 管理端公告分页（全员公告带已读人数，个人消息带接收人姓名）

@@ -4,9 +4,10 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.community.application.info.service.InfoColumnService;
-import org.flowengine.community.infrastructure.info.persistence.InfoClassPO;
-import org.flowengine.community.infrastructure.info.persistence.InfoColumnPO;
+import org.flowengine.community.domain.model.info.aggregate.InfoClass;
+import org.flowengine.community.domain.model.info.aggregate.InfoColumn;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息栏目/分类接口（栏目树查询 + 栏目分类维护）
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/fe/info-c/column")
+@SaCheckLogin
 public class InfoColumnController {
 
     private final InfoColumnService columnService;
@@ -55,7 +57,7 @@ public class InfoColumnController {
      * 保存栏目（无ID新增，有ID编辑）
      */
     @PostMapping("/save")
-    public R<Long> saveColumn(@RequestBody InfoColumnPO po) {
+    public R<Long> saveColumn(@RequestBody InfoColumn po) {
         if (!isAdminOperator()) {
             return R.fail("无权限维护栏目");
         }
@@ -78,7 +80,7 @@ public class InfoColumnController {
      * 保存分类（无ID新增，有ID编辑）
      */
     @PostMapping("/class/save")
-    public R<Long> saveClass(@RequestBody InfoClassPO po) {
+    public R<Long> saveClass(@RequestBody InfoClass po) {
         if (!isAdminOperator()) {
             return R.fail("无权限维护分类");
         }

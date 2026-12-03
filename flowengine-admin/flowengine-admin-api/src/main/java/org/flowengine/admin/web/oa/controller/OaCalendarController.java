@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 个人日历 REST API
@@ -37,6 +38,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/oa/calendar")
 @Tag(name = "个人日历", description = "日历日程增删改查")
+@SaCheckLogin
 public class OaCalendarController {
 
     private final OaCalendarAppService calendarAppService;

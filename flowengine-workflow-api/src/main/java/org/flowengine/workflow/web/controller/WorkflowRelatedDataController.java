@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程关联数据控制器。
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/related")
 @Tag(name = "流程关联数据", description = "流程实例关联数据读写")
+@SaCheckLogin
 public class WorkflowRelatedDataController {
 
     private final ProcessInfoApplicationService processInfoApplicationService;

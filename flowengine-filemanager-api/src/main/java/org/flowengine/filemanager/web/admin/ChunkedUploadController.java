@@ -16,6 +16,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 分片上传控制器
@@ -25,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_upload")
+@SaCheckLogin
 public class ChunkedUploadController {
 
     @Autowired

@@ -12,12 +12,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/workflow/ops")
 @Tag(name = "高性能运维", description = "高性能运维管理接口 - 支持3000+TPS")
+@SaCheckLogin
 public class WorkflowOpsController {
 
     private final HighPerformanceOpsService opsService;

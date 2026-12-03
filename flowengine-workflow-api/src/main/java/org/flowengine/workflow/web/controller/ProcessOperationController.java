@@ -20,6 +20,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程实例操作控制器 - 退回、催办、抄送
@@ -29,6 +30,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/operation")
 @Tag(name = "流程实例操作", description = "流程退回、催办、抄送接口")
+@SaCheckLogin
 public class ProcessOperationController {
 
     private final ProcessOperationService processOperationService;

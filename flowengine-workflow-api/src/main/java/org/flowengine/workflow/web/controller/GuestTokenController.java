@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 访客Token控制器 *
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/guest")
 @Tag(name = "访客Token管理", description = "访客访问Token相关接口")
+@SaCheckLogin
 public class GuestTokenController {
 
     private final GuestTokenService guestTokenService;

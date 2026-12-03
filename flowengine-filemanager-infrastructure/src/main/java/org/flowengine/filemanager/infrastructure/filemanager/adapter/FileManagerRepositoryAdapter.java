@@ -281,6 +281,11 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public Long findIdByPathOrHref(String path) {
+        return fileManagerMapper.selectIdByPathOrHref(path);
+    }
+
+    @Override
     public int batchDeleteByIds(List<Long> ids) {
         return fileManagerMapper.batchDeleteByIds(ids);
     }

@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 超级表单业务记录 tab 的 REST 接口
@@ -38,6 +39,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/superform/instance/{instanceId}/record")
+@SaCheckLogin
 public class SuperFormInstanceRecordController {
 
     /** 列过滤参数前缀（filter_<列名>） */

@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 导航REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/nav")
 @Tag(name = "导航", description = "平台导航接口")
+@SaCheckLogin
 public class NavController {
 
     private final HomeDashboardAppService dashboardAppService;

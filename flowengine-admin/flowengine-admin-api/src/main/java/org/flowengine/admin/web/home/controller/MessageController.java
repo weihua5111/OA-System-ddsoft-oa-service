@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 消息REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/message")
 @Tag(name = "消息管理", description = "消息相关接口")
+@SaCheckLogin
 public class MessageController {
 
     private final HomeDashboardAppService homeDashboardAppService;

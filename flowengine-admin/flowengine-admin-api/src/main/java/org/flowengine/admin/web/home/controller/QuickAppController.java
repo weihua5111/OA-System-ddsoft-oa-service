@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 快捷应用REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/app")
 @Tag(name = "快捷应用", description = "快捷应用相关接口")
+@SaCheckLogin
 public class QuickAppController {
 
     private final HomeDashboardAppService homeDashboardAppService;

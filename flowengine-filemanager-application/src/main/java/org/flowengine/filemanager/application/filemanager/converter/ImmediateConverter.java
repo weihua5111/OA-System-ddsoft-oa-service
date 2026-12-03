@@ -3,8 +3,8 @@ package org.flowengine.filemanager.application.filemanager.converter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.office.FeOfficePdfConversionMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.office.FeOfficePdfConversionPO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.OfficePdfConversion;
+import org.flowengine.filemanager.domain.model.filemanager.repository.OfficePdfConversionRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,6 +17,7 @@ import java.util.UUID;
  * 作者：chenweihua
  * 职责：同步执行文件转换，适用于小文件和低负载场景
  * 2026-09-10 chenweihua：落库转换状态到 fe_office_pdf_conversion
+ * 2026-12-03：Mapper/PO 依赖改为 domain 端口，public 签名不变
  */
 @Slf4j
 @Service
@@ -28,7 +29,7 @@ public class ImmediateConverter {
     private static final String STATUS_FAILED = "failed";
 
     private final KkFileViewService kkFileViewService;
-    private final FeOfficePdfConversionMapper conversionMapper;
+    private final OfficePdfConversionRepository conversionRepository;
 
     /**
      * 立即转换文件
@@ -38,8 +39,7 @@ public class ImmediateConverter {
      */
     public void convert(Long fileId, String filePath) {
         long startTime = System.currentTimeMillis();
-        FeOfficePdfConversionPO record = newRecord(fileId, filePath);
-        conversionMapper.insert(record);
+        OfficePdfConversion record = conversionRepository.create(newRecord(fileId, filePath));
 
         try {
             if (!kkFileViewService.isServiceAvailable()) {
@@ -67,15 +67,15 @@ public class ImmediateConverter {
      * 作者：chenweihua
      * 说明：创建转换中记录
      */
-    private FeOfficePdfConversionPO newRecord(Long fileId, String filePath) {
-        FeOfficePdfConversionPO po = new FeOfficePdfConversionPO();
-        po.setTaskId(UUID.randomUUID().toString().replace("-", ""));
-        po.setSourceFileId(fileId);
-        po.setSourceFileUrl(filePath);
-        po.setConversionStatus(STATUS_CONVERTING);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateTime(LocalDateTime.now());
-        return po;
+    private OfficePdfConversion newRecord(Long fileId, String filePath) {
+        return OfficePdfConversion.builder()
+                .taskId(UUID.randomUUID().toString().replace("-", ""))
+                .sourceFileId(fileId)
+                .sourceFileUrl(filePath)
+                .conversionStatus(STATUS_CONVERTING)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
     }
 
     /**
@@ -83,11 +83,11 @@ public class ImmediateConverter {
      * 作者：chenweihua
      * 说明：回写转换状态、目标地址、错误信息
      */
-    private void finish(FeOfficePdfConversionPO record, String status, String targetUrl, String errorMsg) {
+    private void finish(OfficePdfConversion record, String status, String targetUrl, String errorMsg) {
         record.setConversionStatus(status);
         record.setTargetPdfUrl(targetUrl);
         record.setErrorMsg(errorMsg);
         record.setUpdateTime(LocalDateTime.now());
-        conversionMapper.updateById(record);
+        conversionRepository.update(record);
     }
 }

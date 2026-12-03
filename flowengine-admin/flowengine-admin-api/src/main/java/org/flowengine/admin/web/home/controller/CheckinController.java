@@ -11,6 +11,7 @@ import org.flowengine.admin.application.home.dto.CheckinStatsDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 考勤打卡REST API
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/fe/checkin")
 @Tag(name = "考勤打卡", description = "考勤打卡相关接口")
+@SaCheckLogin
 public class CheckinController {
 
     private final HomeDashboardAppService homeDashboardAppService;

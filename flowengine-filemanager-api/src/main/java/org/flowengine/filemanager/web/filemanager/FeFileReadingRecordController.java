@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.web.filemanager;
 
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileReadingRecord;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -7,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileReadingRecordService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +16,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -25,6 +26,7 @@ import java.util.Map;
 @Tag(name = "文件阅读记录", description = "文件阅读记录相关接口")
 @RestController
 @RequestMapping("/fe/file/read")
+@SaCheckLogin
 public class FeFileReadingRecordController {
 
     private final FeFileReadingRecordService readingRecordService;
@@ -205,7 +207,7 @@ public class FeFileReadingRecordController {
             @RequestParam(required = false, defaultValue = "10") int limit) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            List<FeFileReadingRecordPO> result = readingRecordService.getRecentReading(userId, limit);
+            List<FileReadingRecord> result = readingRecordService.getRecentReading(userId, limit);
             return R.ok(result);
         } catch (Exception e) {
             log.error("[获取最近阅读] 失败", e);

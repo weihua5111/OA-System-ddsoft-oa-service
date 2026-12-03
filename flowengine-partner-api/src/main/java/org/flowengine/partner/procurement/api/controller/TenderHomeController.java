@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 采购门户首页内容与投诉建议（契约 06 卷 §6.8，对外公开，无需登录）。
@@ -31,6 +32,7 @@ import java.util.List;
 @RestController("tenderHomeController")
 @RequestMapping("/partner/procurement")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class TenderHomeController {
 
     private final TenderHomeService homeService;

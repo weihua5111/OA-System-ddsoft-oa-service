@@ -21,7 +21,6 @@ import org.flowengine.workflow.application.workflow.service.ProcessOperationServ
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.service.TaskFrontendCompatQueryService;
 import org.flowengine.workflow.application.workflow.service.WorkflowQuickOpinionService;
-import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.FavoriteProcessApplicationService;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.flowengine.workflow.application.workflow.vo.FlowCalendarInstanceVO;
@@ -38,6 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 前端 workflow/task 路径兼容控制器
@@ -53,6 +53,7 @@ import java.util.Objects;
 @RequestMapping({"/workflow/task", "/workflow/task/compat", "/workflow/workflow/approval", "/workflow/workflow/taskmini"})
 @Tag(name = "流程任务(前端兼容)", description = "兼容前端 /workflow/task/* 调用")
 @Slf4j
+@SaCheckLogin
 public class WorkflowTaskFrontendCompatController {
 
     private final TaskApplicationService taskApplicationService;

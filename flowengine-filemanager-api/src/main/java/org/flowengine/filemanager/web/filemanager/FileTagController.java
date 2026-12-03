@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 08 文件标签字典端点（列表/新建/删除）。
@@ -19,6 +20,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/tag")
 @Tag(name = "文件标签", description = "标签字典管理")
+@SaCheckLogin
 public class FileTagController {
 
     private final FileTagService tagService;

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 通知控制器
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/notification", "/workflow/workflow/notification"})
 @Tag(name = "通知管理", description = "待办通知、催办通知、抄送通知的管理接口")
+@SaCheckLogin
 public class NotificationController {
 
     private final NotificationApplicationService notificationApplicationService;

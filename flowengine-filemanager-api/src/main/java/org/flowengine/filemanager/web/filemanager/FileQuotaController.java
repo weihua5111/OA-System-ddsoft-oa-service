@@ -9,6 +9,7 @@ import org.flowengine.filemanager.application.filemanager.service.FileQuotaServi
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 03 存储配额端点。
@@ -18,6 +19,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file-manager/quota")
 @Tag(name = "文件存储配额", description = "配额查询/设置")
+@SaCheckLogin
 public class FileQuotaController {
 
     private final FileQuotaService quotaService;

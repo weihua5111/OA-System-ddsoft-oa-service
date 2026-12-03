@@ -9,8 +9,6 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.BatchMoveRequest;
 import org.flowengine.filemanager.application.filemanager.dto.BatchRestoreResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileQueryDTO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileUploadDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
@@ -24,6 +22,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeFileLogServi
 import org.flowengine.filemanager.application.filemanager.service.FeFilePreviewService;
 
 import static org.flowengine.filemanager.application.filemanager.service.FeFileLogService.*;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -1084,7 +1083,7 @@ public class FeFileManagerController {
     public R<?> getShare(@RequestParam String shareCode,
                          @RequestParam(required = false) String password) {
         try {
-            FeFileManagerSharePO share = authShareService.findShareByCode(shareCode);
+            FileShare share = authShareService.findShareByCode(shareCode);
             if (share == null) {
                 return R.fail("分享不存在或已过期");
             }

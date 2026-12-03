@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Arrays;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 个人信息 业务处理
@@ -37,6 +38,7 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/user/profile")
+@SaCheckLogin
 public class SysProfileController extends BaseController {
 
     private final ISysUserService userService;

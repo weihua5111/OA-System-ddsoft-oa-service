@@ -5,11 +5,12 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能拆分：使用FeFileAuthShareService
@@ -17,6 +18,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/share-legacy")
+@SaCheckLogin
 public class FileShareController {
 
     private final FeFileAuthShareService authShareService;
@@ -42,7 +44,7 @@ public class FileShareController {
     public R<?> getShare(@RequestParam String shareCode,
                          @RequestParam(required = false) String password) {
         try {
-            FeFileManagerSharePO share = authShareService.findShareByCode(shareCode);
+            FileShare share = authShareService.findShareByCode(shareCode);
             if (share == null) {
                 return R.fail("分享不存在或已过期");
             }

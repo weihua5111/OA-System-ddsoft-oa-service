@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息平台门户聚合接口（首页：轮播/热门/栏目树/公告/未读数）
@@ -25,6 +26,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/fe/info-c/home")
+@SaCheckLogin
 public class InfoHomeController {
 
     private final InfoArticleService articleService;

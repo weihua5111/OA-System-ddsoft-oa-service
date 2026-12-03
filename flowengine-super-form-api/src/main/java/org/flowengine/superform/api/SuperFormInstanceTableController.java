@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 超级表格 tab 的行级 REST 接口
@@ -38,6 +39,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/superform/instance/{instanceId}/table/{configId}")
+@SaCheckLogin
 public class SuperFormInstanceTableController {
 
     private final SuperFormInstanceApplicationService instanceService;

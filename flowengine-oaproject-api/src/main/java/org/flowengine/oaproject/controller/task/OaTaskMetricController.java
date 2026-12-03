@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 任务度量报表（P2-10）
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/oa/task/metric")
+@SaCheckLogin
 public class OaTaskMetricController extends OaTaskBaseController {
 
     private final OaTaskMetricService metricService;

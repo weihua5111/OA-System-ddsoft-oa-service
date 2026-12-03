@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <parent><groupId>org.flowengine</groupId><artifactId>flowengine</artifactId><version>6.0.0</version><relativePath>../pom.xml</relativePath></parent>
-  <artifactId>flowengine-pm</artifactId>
-  <packaging>pom</packaging><name>flowengine-pm</name><description>通用项目管理模块（聚合）</description>
-  <modules><module>../flowengine-pm-domain</module><module>../flowengine-pm-infrastructure</module><module>../flowengine-pm-application</module><module>../flowengine-pm-api</module></modules>
-</project>

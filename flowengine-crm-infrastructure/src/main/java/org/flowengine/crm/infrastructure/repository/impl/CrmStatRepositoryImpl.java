@@ -48,7 +48,6 @@ import org.flowengine.crm.infrastructure.mapper.FeCrmOrderMapper;
 import org.flowengine.crm.infrastructure.mapper.FeCrmPaymentMapper;
 import org.flowengine.crm.infrastructure.mapper.FeCrmPaymentPlanMapper;
 import org.flowengine.crm.infrastructure.mapper.FeCrmProductMapper;
-import org.flowengine.crm.infrastructure.mapper.FeCrmPaymentPlanMapper;
 import org.flowengine.crm.infrastructure.mapper.FeCrmStatCallRecordMapper;
 import org.flowengine.crm.infrastructure.mapper.FeCrmStatEmailTaskMapper;
 import org.flowengine.crm.infrastructure.mapper.FeCrmRefundMapper;

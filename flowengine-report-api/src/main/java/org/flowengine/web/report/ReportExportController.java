@@ -12,6 +12,7 @@ import org.flowengine.application.report.service.ReportExportApplicationService;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 报表导出控制器
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/api/report/export")
 @Tag(name = "报表导出管理", description = "报表导出管理接口")
+@SaCheckLogin
 public class ReportExportController {
 
     private final ReportExportApplicationService reportExportApplicationService;

@@ -7,6 +7,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeLibraryServi
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 兼容j系统前端API路径
@@ -16,6 +17,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_library")
+@SaCheckLogin
 public class AdminFileLibrarySettingController {
 
     private final FeLibraryService libraryService;

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * {@code GET /workflow/task/list} 兼容端点。
@@ -44,6 +45,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/task", "/workflow/task/compat"})
 @Tag(name = "流程任务列表(前端兼容)", description = "兼容老前端 /workflow/task/list 调用")
+@SaCheckLogin
 public class WorkflowTaskListCompatController {
 
     /** type=1：待办列表 */

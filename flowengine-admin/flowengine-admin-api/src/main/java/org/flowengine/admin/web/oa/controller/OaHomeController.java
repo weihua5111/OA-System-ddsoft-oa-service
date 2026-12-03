@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * OA首页面板REST API
@@ -23,6 +24,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/fe/oa/home")
 @Tag(name = "OA首页面板", description = "首页面板相关接口")
+@SaCheckLogin
 public class OaHomeController {
 
     private final OaHomeAppService homeAppService;

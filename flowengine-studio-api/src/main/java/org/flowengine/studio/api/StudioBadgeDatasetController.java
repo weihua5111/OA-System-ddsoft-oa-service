@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 徽章命名数据集。只按已注册 id 查询，请求体里的 SQL 一律不执行。
@@ -18,6 +19,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/badge/dataset")
+@SaCheckLogin
 public class StudioBadgeDatasetController {
 
     private final StudioBadgeDatasetApplicationService badgeDatasetService;

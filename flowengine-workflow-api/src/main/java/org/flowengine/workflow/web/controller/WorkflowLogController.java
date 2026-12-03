@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 工作流日志管理控制器
@@ -35,6 +36,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/log", "/workflow/workflow/log"})
 @Tag(name = "日志管理", description = "工作流日志管理接口 - 支持日志监控、配置和分析")
+@SaCheckLogin
 public class WorkflowLogController {
 
     private final WorkflowLogServiceImpl workflowLogService;

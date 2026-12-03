@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 画布 REST（文档 17 N1）
@@ -20,6 +21,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/canvas")
+@SaCheckLogin
 public class StudioCanvasController {
 
     private final StudioCanvasApplicationService studioCanvasService;

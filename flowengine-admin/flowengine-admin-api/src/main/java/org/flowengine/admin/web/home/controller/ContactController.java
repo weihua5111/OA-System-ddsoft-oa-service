@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 通讯录REST API
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/contact")
 @Tag(name = "通讯录", description = "通讯录相关接口")
+@SaCheckLogin
 public class ContactController {
 
     private final HomeDashboardAppService homeDashboardAppService;

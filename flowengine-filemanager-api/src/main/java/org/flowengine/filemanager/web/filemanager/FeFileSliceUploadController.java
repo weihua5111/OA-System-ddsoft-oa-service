@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -27,6 +28,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/slice")
+@SaCheckLogin
 public class FeFileSliceUploadController {
 
     private final FeSliceUploadService sliceUploadService;

@@ -8,6 +8,7 @@ import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.ExcelFormulaGuard;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +58,15 @@ public class FlowLedgerExportService {
             response.setCharacterEncoding("utf-8");
             response.setHeader("Content-Disposition", "attachment;filename=" + fileName + ".xlsx");
 
-            // 4. Write data
+            // 4. Write data —— 公式注入防护：用户可控台账字段统一转义危险前缀
+            for (Map<String, Object> row : dataList) {
+                if (row == null) {
+                    continue;
+                }
+                for (Map.Entry<String, Object> cell : row.entrySet()) {
+                    cell.setValue(ExcelFormulaGuard.safeIfString(cell.getValue()));
+                }
+            }
             writer.write(dataList, true);
 
             // 5. Flush output stream

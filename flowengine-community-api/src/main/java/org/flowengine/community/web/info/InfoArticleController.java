@@ -12,6 +12,7 @@ import org.flowengine.community.application.info.service.InfoArticleService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息文章接口（门户浏览 + 作者发布/编辑/删除/分享）
@@ -22,6 +23,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/fe/info-c/article")
+@SaCheckLogin
 public class InfoArticleController {
 
     private final InfoArticleService articleService;

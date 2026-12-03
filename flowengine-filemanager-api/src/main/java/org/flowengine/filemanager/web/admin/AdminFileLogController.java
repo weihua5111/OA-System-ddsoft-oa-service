@@ -8,6 +8,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileR
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件日志管理兼容Controller
@@ -32,6 +33,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_manager_log")
+@SaCheckLogin
 public class AdminFileLogController {
 
     private final FeFileLogService logService;

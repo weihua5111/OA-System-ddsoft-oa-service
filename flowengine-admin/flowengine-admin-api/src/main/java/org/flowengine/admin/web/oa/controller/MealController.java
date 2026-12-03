@@ -9,6 +9,7 @@ import org.flowengine.admin.application.home.dto.*;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 用餐管理REST API
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/fe/meal")
 @Tag(name = "用餐管理", description = "用餐管理相关接口")
+@SaCheckLogin
 public class MealController {
 
     private final HomeDashboardAppService homeDashboardAppService;

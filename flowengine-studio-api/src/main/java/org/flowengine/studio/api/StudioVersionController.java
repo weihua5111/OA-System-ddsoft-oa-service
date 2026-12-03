@@ -10,6 +10,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 版本快照 REST 接口
@@ -28,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/version")
+@SaCheckLogin
 public class StudioVersionController {
 
     private final StudioVersionApplicationService studioVersionService;

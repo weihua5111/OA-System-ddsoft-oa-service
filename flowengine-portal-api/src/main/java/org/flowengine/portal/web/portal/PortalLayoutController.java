@@ -12,6 +12,7 @@ import org.flowengine.portal.domain.vo.PortalUserLayoutVO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 用户面板布局接口
@@ -20,6 +21,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/portal/layout")
+@SaCheckLogin
 public class PortalLayoutController {
 
     private final PortalUserLayoutApplicationService layoutService;

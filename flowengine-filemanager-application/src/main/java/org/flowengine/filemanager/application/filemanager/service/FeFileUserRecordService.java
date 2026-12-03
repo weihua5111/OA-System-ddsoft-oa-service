@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,14 +28,11 @@ public class FeFileUserRecordService {
     
     private final FileUserRecordRepository userRecordRepository;
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileUserRecordMapper userRecordMapper;
 
     public FeFileUserRecordService(FileUserRecordRepository userRecordRepository,
-                                  FileManagerRepository fileManagerRepository,
-                                  FeFileUserRecordMapper userRecordMapper) {
+                                  FileManagerRepository fileManagerRepository) {
         this.userRecordRepository = userRecordRepository;
         this.fileManagerRepository = fileManagerRepository;
-        this.userRecordMapper = userRecordMapper;
     }
 
     // ==================== 最近访问 ====================
@@ -107,7 +103,7 @@ public class FeFileUserRecordService {
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> records = filterMissingFiles(
-                userRecordMapper.selectRecentListWithMinAccess(userId, offset, pageSize, FileUserRecord.RECENT_MIN_ACCESS));
+                userRecordRepository.findRecentListWithMinAccess(userId, offset, pageSize, FileUserRecord.RECENT_MIN_ACCESS));
         int total = userRecordRepository.countRecentWithMinAccess(userId, FileUserRecord.RECENT_MIN_ACCESS);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -120,7 +116,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findRecentFilesWithRows(String userId) {
         List<Map<String, Object>> records = filterMissingFiles(
-                userRecordMapper.selectAllRecentByUserId(userId, FileUserRecord.RECENT_MIN_ACCESS));
+                userRecordRepository.findAllRecentByUserId(userId, FileUserRecord.RECENT_MIN_ACCESS));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }
@@ -149,7 +145,7 @@ public class FeFileUserRecordService {
         pageSize = Math.max(1, Math.min(pageSize, 100));
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> records = filterMissingFiles(
-                userRecordMapper.selectRecentListWithFile(userId, offset, pageSize));
+                userRecordRepository.findRecentListWithFile(userId, offset, pageSize));
         int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -211,7 +207,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findCommonUseFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectCommonUseListWithFile(userId, offset, pageSize));
+        List<Map<String, Object>> records = filterMissingFiles(userRecordRepository.findCommonUseListWithFile(userId, offset, pageSize));
         int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_COMMON);
         int totalPages = (int) Math.ceil((double) total / pageSize);
         return Map.of(
@@ -229,7 +225,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findCommonUseFilesWithRows(String userId) {
         // j系统无分页限制，获取全部记录
-        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectAllCommonUseByUserId(userId));
+        List<Map<String, Object>> records = filterMissingFiles(userRecordRepository.findAllCommonUseByUserId(userId));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }
@@ -305,7 +301,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectFavoriteListWithFile(userId, offset, pageSize));
+        List<Map<String, Object>> records = filterMissingFiles(userRecordRepository.findFavoriteListWithFile(userId, offset, pageSize));
         int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_FAVORITE);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -316,7 +312,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findFavoriteFilesWithRows(String userId) {
         // j系统无分页限制，获取全部记录
-        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectAllFavoriteByUserId(userId));
+        List<Map<String, Object>> records = filterMissingFiles(userRecordRepository.findAllFavoriteByUserId(userId));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }

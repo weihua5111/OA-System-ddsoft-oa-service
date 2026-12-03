@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 04 批量 / 文件夹打包下载（企业网盘必备，原模块完全缺失）。
@@ -36,6 +37,7 @@ import java.util.zip.ZipOutputStream;
 @RestController
 @RequestMapping("/fe/file-manager/download")
 @Tag(name = "文件打包下载", description = "批量/文件夹 zip 打包下载")
+@SaCheckLogin
 public class FileBatchDownloadController {
 
     private final FileManagerRepository fileManagerRepository;

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * workflow/operation 兼容控制器
@@ -27,6 +28,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/operation/compat"})
 @Tag(name = "流程操作(前端兼容)", description = "兼容前端 /workflow/operation/* 调用")
+@SaCheckLogin
 public class WorkflowOperationCompatController {
 
     private final WorkflowUrgeApplicationService workflowUrgeApplicationService;

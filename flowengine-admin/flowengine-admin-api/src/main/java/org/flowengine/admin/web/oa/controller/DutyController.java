@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 值班管理REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/duty")
 @Tag(name = "值班管理", description = "值班管理相关接口")
+@SaCheckLogin
 public class DutyController {
 
     private final HomeDashboardAppService homeDashboardAppService;

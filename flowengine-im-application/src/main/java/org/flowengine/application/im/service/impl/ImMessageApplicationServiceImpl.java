@@ -32,7 +32,6 @@ import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
 import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
-import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;

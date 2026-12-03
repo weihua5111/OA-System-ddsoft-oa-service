@@ -1,17 +1,16 @@
 package org.flowengine.community.application.community.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.community.application.community.dto.*;
 import org.flowengine.community.common.constant.CommunityConstants;
 import org.flowengine.community.common.exception.CommunityBusinessException;
 import org.flowengine.community.config.*;
-import org.flowengine.community.infrastructure.community.mapper.*;
-import org.flowengine.community.infrastructure.community.persistence.*;
 import org.flowengine.community.application.community.dto.WeiboPublishDTO;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.flowengine.community.domain.model.community.aggregate.*;
+import org.flowengine.community.domain.repository.community.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,35 +36,13 @@ public class CommunityService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommunityService.class);
 
-    private final ArticleInfoMapper articleMapper;
-    private final ArticleReplyInfoMapper commentMapper;
-    private final VoteMapper voteMapper;
-    private final VoteListMapper voteListMapper;
-    private final VoteUserAnswerMapper voteUserAnswerMapper;
-    private final CommunityActivityMapper activityMapper;
-    private final CommunityActivityRegistrationMapper registrationMapper;
-    private final CommunityNoticeMapper noticeMapper;
-    private final CommunityUserInfoMapper userInfoMapper;
-    private final WeiboUsersFollowMapper followMapper;
-
-    // ==================== 微博/微播Mapper ====================
-    private final CommunityWeiboMapper weiboMapper;
-    private final CommunityWeiboCommentMapper weiboCommentMapper;
-
-    // ==================== 文集/作品集Mapper ====================
-    private final CollectedWorkMapper workMapper;
-    private final CollectedWorkChapterMapper chapterMapper;
-
-    // ==================== 问卷Mapper ====================
-    private final QuestionnaireMapper questionnaireMapper;
-    private final QuestionnaireAnswerMapper questionnaireAnswerMapper;
-
-    // ==================== 电子书Mapper ====================
-    private final EbookMapper ebookMapper;
-    private final EbookChapterMapper ebookChapterMapper;
-    private final EbookShelfMapper ebookShelfMapper;
-    private final EbookFavoriteMapper ebookFavoriteMapper;
-
+    private final CommunityArticleRepository articleRepo;
+    private final CommunityVoteRepository voteRepo;
+    private final CommunityActivityRepository activityRepo;
+    private final CommunityWeiboRepository weiboRepo;
+    private final CommunityWorkRepository workRepo;
+    private final CommunityQuestionnaireRepository questionnaireRepo;
+    private final CommunityEbookRepository ebookRepo;
     private final CommunityCacheService cacheService;
     private final CommunityDistributedLockService lockService;
     private final ThreadPoolTaskExecutor communityTaskExecutor;
@@ -75,11 +52,11 @@ public class CommunityService {
     public Map<String, Object> findArticlePage(ArticleQueryDTO query) {
         int pageSize = Math.min(query.getPageSize(), CommunityConstants.MAX_PAGE_SIZE);
         int offset = (query.getPageNo() - 1) * pageSize;
-        List<Map<String, Object>> list = articleMapper.selectArticleList(
+        List<Map<String, Object>> list = articleRepo.selectArticleList(
                 query.getKeyword(), query.getColumnId(), query.getClassId(),
                 query.getUserId(), query.getAuditStatus(), query.getTopFlag(),
                 query.getEliteFlag(), offset, pageSize);
-        int total = articleMapper.selectArticleListCount(
+        int total = articleRepo.selectArticleListCount(
                 query.getKeyword(), query.getColumnId(), query.getClassId(),
                 query.getUserId(), query.getAuditStatus(), query.getTopFlag(),
                 query.getEliteFlag());
@@ -91,7 +68,7 @@ public class CommunityService {
         if (cached != null) {
             return cached;
         }
-        ArticleInfoPO article = articleMapper.selectById(id);
+        ArticleInfo article = articleRepo.selectArticleById(id);
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
@@ -104,7 +81,7 @@ public class CommunityService {
     public Long publishArticle(ArticleCreateDTO dto, String userId, String userName, String userPhoto) {
         String lockKey = CommunityDistributedLockService.articleCreateLockKey(dto.getArticleTitle());
         return lockService.executeWithLock(lockKey, () -> {
-            ArticleInfoPO article = new ArticleInfoPO();
+            ArticleInfo article = new ArticleInfo();
             article.setArticleTitle(dto.getArticleTitle());
             article.setArticleContent(dto.getArticleContent());
             article.setModuleId(dto.getModuleId());
@@ -126,13 +103,13 @@ public class CommunityService {
             article.setUpdateBy(userId);
             article.setUpdateTime(LocalDateTime.now());
             article.setTenantCode("");
-            articleMapper.insert(article);
+            articleRepo.insertArticle(article);
             cacheService.evictArticleListCache();
             // 异步更新用户文章数
             communityTaskExecutor.execute(() -> {
                 try {
                     ensureUserInfoExists(userId, userName, userPhoto);
-                    userInfoMapper.incrementArticleCount(userId);
+                    articleRepo.incrementArticleCount(userId);
                 } catch (Exception e) {
                     log.warn("[Community] 用户文章数更新失败 userId={}", userId, e);
                 }
@@ -144,14 +121,14 @@ public class CommunityService {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteArticle(Long id, String userId) {
-        ArticleInfoPO article = articleMapper.selectById(id);
+        ArticleInfo article = articleRepo.selectArticleById(id);
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
         article.setDelFlag(CommunityConstants.DEL_FLAG_DELETED);
         article.setUpdateBy(userId);
         article.setUpdateTime(LocalDateTime.now());
-        boolean result = articleMapper.updateById(article) > 0;
+        boolean result = articleRepo.updateArticleById(article) > 0;
         if (result) {
             cacheService.evictArticleDetail(id);
             cacheService.evictArticleListCache();
@@ -180,7 +157,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteOwnArticle(Long id, String userId) {
-        ArticleInfoPO article = articleMapper.selectById(id);
+        ArticleInfo article = articleRepo.selectArticleById(id);
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
@@ -197,7 +174,7 @@ public class CommunityService {
         if (ids == null || ids.isEmpty()) return 0;
         // 验证批量操作大小
         org.flowengine.community.common.util.BatchValidationUtils.validateBatchSize(ids.size(), "批量删除文章");
-        int count = articleMapper.batchDeleteArticles(ids, userId, LocalDateTime.now());
+        int count = articleRepo.batchDeleteArticles(ids, userId, LocalDateTime.now());
         if (count > 0) {
             ids.forEach(cacheService::evictArticleDetail);
             cacheService.evictArticleListCache();
@@ -220,14 +197,7 @@ public class CommunityService {
         if (ids == null || ids.isEmpty()) return 0;
         org.flowengine.community.common.util.BatchValidationUtils.validateBatchSize(ids.size(), "批量删除文章");
 
-        List<Long> ownedIds = articleMapper.selectList(
-                        new LambdaQueryWrapper<ArticleInfoPO>()
-                                .select(ArticleInfoPO::getId)
-                                .in(ArticleInfoPO::getId, ids)
-                                .eq(ArticleInfoPO::getUserId, userId))
-                .stream()
-                .map(ArticleInfoPO::getId)
-                .toList();
+        List<Long> ownedIds = articleRepo.findOwnedArticleIds(ids, userId);
 
         if (ownedIds.size() != ids.size()) {
             log.warn("[Community] 批量删除含非本人文章，已剔除: requested={}, owned={}, operator={}",
@@ -237,7 +207,7 @@ public class CommunityService {
             return 0;
         }
 
-        int count = articleMapper.batchDeleteArticles(ownedIds, userId, LocalDateTime.now());
+        int count = articleRepo.batchDeleteArticles(ownedIds, userId, LocalDateTime.now());
         if (count > 0) {
             ownedIds.forEach(cacheService::evictArticleDetail);
             cacheService.evictArticleListCache();
@@ -250,7 +220,7 @@ public class CommunityService {
         if (ids == null || ids.isEmpty()) return 0;
         // 验证批量操作大小
         org.flowengine.community.common.util.BatchValidationUtils.validateBatchSize(ids.size(), "批量审核文章");
-        int count = articleMapper.batchUpdateAuditStatus(ids, auditStatus, userId, LocalDateTime.now());
+        int count = articleRepo.batchUpdateAuditStatus(ids, auditStatus, userId, LocalDateTime.now());
         if (count > 0) {
             ids.forEach(cacheService::evictArticleDetail);
             cacheService.evictArticleListCache();
@@ -260,18 +230,18 @@ public class CommunityService {
 
     /** 文章点赞：使用SQL原子递增 */
     public boolean likeArticle(Long id) {
-        if (articleMapper.selectById(id) == null) {
+        if (articleRepo.selectArticleById(id) == null) {
             throw CommunityBusinessException.articleNotFound();
         }
-        int rows = articleMapper.incrementLikeCount(id);
+        int rows = articleRepo.incrementLikeCount(id);
         if (rows > 0) {
             cacheService.evictArticleDetail(id);
             communityTaskExecutor.execute(() -> {
                 try {
-                    ArticleInfoPO article = articleMapper.selectById(id);
+                    ArticleInfo article = articleRepo.selectArticleById(id);
                     if (article != null) {
                         ensureUserInfoExists(article.getUserId(), article.getUserName(), article.getUserPhoto());
-                        userInfoMapper.incrementLikeCount(article.getUserId());
+                        articleRepo.incrementLikeCount(article.getUserId());
                     }
                 } catch (Exception e) {
                     log.warn("[Community] 文章点赞数更新失败 id={}", id, e);
@@ -301,7 +271,7 @@ public class CommunityService {
     public void increaseViewCountAsync(Long id) {
         communityTaskExecutor.execute(() -> {
             try {
-                articleMapper.incrementReadCount(id);
+                articleRepo.incrementReadCount(id);
                 cacheService.evictArticleDetail(id);
             } catch (Exception e) {
                 log.warn("[Community] 阅读数递增失败 id={}", id, e);
@@ -311,10 +281,10 @@ public class CommunityService {
 
     /** 文章分享：原子递增分享数 */
     public boolean shareArticle(Long id) {
-        if (articleMapper.selectById(id) == null) {
+        if (articleRepo.selectArticleById(id) == null) {
             throw CommunityBusinessException.articleNotFound();
         }
-        int rows = articleMapper.incrementShareCount(id);
+        int rows = articleRepo.incrementShareCount(id);
         if (rows > 0) {
             cacheService.evictArticleDetail(id);
         }
@@ -325,22 +295,22 @@ public class CommunityService {
 
     public Map<String, Object> findCommentPage(Long articleId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = commentMapper.selectCommentListByArticle(
+        List<Map<String, Object>> list = articleRepo.selectCommentListByArticle(
                 String.valueOf(articleId), CommunityConstants.AUDIT_STATUS_APPROVED, offset, pageSize);
-        int total = commentMapper.selectCommentListCountByArticle(
+        int total = articleRepo.selectCommentListCountByArticle(
                 String.valueOf(articleId), CommunityConstants.AUDIT_STATUS_APPROVED);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public Long publishComment(CommentCreateDTO dto, String userId, String userName, String userPhoto) {
-        ArticleInfoPO article = articleMapper.selectById(dto.getArticleId());
+        ArticleInfo article = articleRepo.selectArticleById(dto.getArticleId());
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
         String lockKey = CommunityDistributedLockService.commentPublishLockKey(dto.getArticleId(), userId);
         return lockService.executeWithLock(lockKey, () -> {
-            ArticleReplyInfoPO comment = new ArticleReplyInfoPO();
+            ArticleReplyInfo comment = new ArticleReplyInfo();
             comment.setArticleId(String.valueOf(dto.getArticleId()));
             comment.setReplyId(dto.getReplyId() != null ? String.valueOf(dto.getReplyId()) : null);
             comment.setUserId(userId);
@@ -354,15 +324,15 @@ public class CommunityService {
             comment.setCreateTime(LocalDateTime.now());
             comment.setUpdateBy(userId);
             comment.setUpdateTime(LocalDateTime.now());
-            commentMapper.insert(comment);
+            articleRepo.insertComment(comment);
 
             // 异步更新文章评论数
             communityTaskExecutor.execute(() -> {
                 try {
-                    articleMapper.incrementCommentCount(dto.getArticleId(), 1);
+                    articleRepo.incrementCommentCount(dto.getArticleId(), 1);
                     cacheService.evictArticleDetail(dto.getArticleId());
                     ensureUserInfoExists(userId, userName, userPhoto);
-                    userInfoMapper.incrementCommentCount(userId);
+                    articleRepo.incrementCommentCount(userId);
                 } catch (Exception e) {
                     log.warn("[Community] 评论数更新失败 articleId={}", dto.getArticleId(), e);
                 }
@@ -377,7 +347,7 @@ public class CommunityService {
         if (ids == null || ids.isEmpty()) return 0;
         // 验证批量操作大小
         org.flowengine.community.common.util.BatchValidationUtils.validateBatchSize(ids.size(), "批量审核评论");
-        return commentMapper.batchUpdateAuditStatus(ids, auditStatus, userId);
+        return articleRepo.batchUpdateAuditStatus(ids, auditStatus, userId);
     }
 
     // ==================== 投票管理 ====================
@@ -387,8 +357,8 @@ public class CommunityService {
      */
     public Map<String, Object> findVotePage(String keyword, Integer state, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteMapper.selectVoteList(keyword, state, offset, pageSize);
-        int total = voteMapper.selectVoteListCount(keyword, state);
+        List<Map<String, Object>> list = voteRepo.selectVoteList(keyword, state, offset, pageSize);
+        int total = voteRepo.selectVoteListCount(keyword, state);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -400,11 +370,11 @@ public class CommunityService {
         if (cached != null) {
             return cached;
         }
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
-        List<VoteListPO> items = voteListMapper.selectByVoteId(String.valueOf(id));
+        List<VoteList> items = voteRepo.selectByVoteId(String.valueOf(id));
         Map<String, Object> result = new HashMap<>();
         result.put("vote", vote);
         result.put("items", items);
@@ -428,7 +398,7 @@ public class CommunityService {
             throw CommunityBusinessException.voteStartTimeTooEarly();
         }
 
-        VotePO vote = new VotePO();
+        Vote vote = new Vote();
         vote.setTitle(dto.getTitle());
         vote.setExplainText(dto.getExplainText());
         vote.setStartTime(dto.getStartTime());
@@ -447,13 +417,13 @@ public class CommunityService {
         vote.setUpdateBy(userId);
         vote.setUpdateTime(LocalDateTime.now());
         vote.setTenantCode("");
-        voteMapper.insert(vote);
+        voteRepo.insertVote(vote);
 
         // 保存投票选项
         if (dto.getItems() != null && !dto.getItems().isEmpty()) {
             int sort = 0;
             for (VoteCreateDTO.VoteItemDTO itemDTO : dto.getItems()) {
-                VoteListPO item = new VoteListPO();
+                VoteList item = new VoteList();
                 item.setVoteId(String.valueOf(vote.getId()));
                 item.setItemName(itemDTO.getItemName());
                 item.setItemContent(itemDTO.getItemContent());
@@ -467,7 +437,7 @@ public class CommunityService {
                 item.setUpdateBy(userId);
                 item.setUpdateTime(LocalDateTime.now());
                 item.setDelFlag(CommunityConstants.DEL_FLAG_NORMAL);
-                voteListMapper.insert(item);
+                voteRepo.insertVoteItem(item);
             }
         }
         log.info("[Community] 创建投票成功 id={}", vote.getId());
@@ -487,7 +457,7 @@ public class CommunityService {
         if (dto.getId() == null) {
             throw CommunityBusinessException.voteNotFound();
         }
-        VotePO vote = voteMapper.selectById(dto.getId());
+        Vote vote = voteRepo.selectVoteById(dto.getId());
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
@@ -515,16 +485,16 @@ public class CommunityService {
         vote.setActivityId(dto.getActivityId());
         vote.setUpdateBy(userId);
         vote.setUpdateTime(LocalDateTime.now());
-        voteMapper.updateById(vote);
+        voteRepo.updateVoteById(vote);
 
         // 先删除旧选项
-        voteListMapper.deleteByVoteId(String.valueOf(dto.getId()));
+        voteRepo.deleteByVoteId(String.valueOf(dto.getId()));
 
         // 重新插入投票选项
         if (dto.getItems() != null && !dto.getItems().isEmpty()) {
             int sort = 0;
             for (VoteCreateDTO.VoteItemDTO itemDTO : dto.getItems()) {
-                VoteListPO item = new VoteListPO();
+                VoteList item = new VoteList();
                 item.setVoteId(String.valueOf(vote.getId()));
                 item.setItemName(itemDTO.getItemName());
                 item.setItemContent(itemDTO.getItemContent());
@@ -538,7 +508,7 @@ public class CommunityService {
                 item.setUpdateBy(userId);
                 item.setUpdateTime(LocalDateTime.now());
                 item.setDelFlag(CommunityConstants.DEL_FLAG_NORMAL);
-                voteListMapper.insert(item);
+                voteRepo.insertVoteItem(item);
             }
         }
         cacheService.evictVoteDetail(dto.getId());
@@ -555,7 +525,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteVote(Long id, String userId) {
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
@@ -574,11 +544,11 @@ public class CommunityService {
         }
 
         // 删除投票选项
-        voteListMapper.deleteByVoteId(String.valueOf(id));
+        voteRepo.deleteByVoteId(String.valueOf(id));
         // 删除用户答案
-        voteUserAnswerMapper.deleteByVoteId(String.valueOf(id));
+        voteRepo.deleteVoteAnswersByVoteId(String.valueOf(id));
         // 删除投票
-        voteMapper.deleteById(id);
+        voteRepo.deleteVoteById(id);
 
         cacheService.evictVoteDetail(id);
         log.info("[Community] 删除投票成功 id={}", id);
@@ -595,7 +565,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateVoteState(Long id, String userId, Integer newState) {
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
@@ -611,7 +581,7 @@ public class CommunityService {
         if (newState > 4) {
             newState = 4;
         }
-        voteMapper.updateVoteState(id, newState);
+        voteRepo.updateVoteState(id, newState);
         cacheService.evictVoteDetail(id);
         log.info("[Community] 更新投票状态成功 id={} newState={}", id, newState);
         return true;
@@ -625,7 +595,7 @@ public class CommunityService {
      * @return 投票详情
      */
     public Map<String, Object> getVoteDetailForEdit(Long id, String userId) {
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
@@ -637,7 +607,7 @@ public class CommunityService {
         if (vote.getState() == 3 || vote.getState() == 4) {
             throw CommunityBusinessException.voteCannotUpdate();
         }
-        List<VoteListPO> items = voteListMapper.selectByVoteId(String.valueOf(id));
+        List<VoteList> items = voteRepo.selectByVoteId(String.valueOf(id));
         Map<String, Object> result = new HashMap<>();
         result.put("vote", vote);
         result.put("items", items);
@@ -660,7 +630,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean submitVote(VoteSubmitDTO dto, String userId, String userName) {
-        VotePO vote = voteMapper.selectById(dto.getVoteId());
+        Vote vote = voteRepo.selectVoteById(dto.getVoteId());
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
@@ -668,7 +638,7 @@ public class CommunityService {
         // 自动将已发布状态转为已开始
         if (vote.getState() == 2 && vote.getStartTime() != null
                 && !now.isBefore(vote.getStartTime())) {
-            voteMapper.updateVoteState(dto.getVoteId(), 3);
+            voteRepo.updateVoteState(dto.getVoteId(), 3);
             vote.setState(3);
             cacheService.evictVoteDetail(dto.getVoteId());
         }
@@ -677,13 +647,13 @@ public class CommunityService {
             throw CommunityBusinessException.voteNotStarted();
         }
         if (vote.getEndTime() != null && now.isAfter(vote.getEndTime())) {
-            voteMapper.updateVoteState(dto.getVoteId(), 4);
+            voteRepo.updateVoteState(dto.getVoteId(), 4);
             throw CommunityBusinessException.voteEnded();
         }
         // 权限校验
         if (vote.getAuthAllUser() != null && vote.getAuthAllUser() == 0) {
             // 不是全员权限，需要校验用户权限
-            boolean hasAuth = voteUserAnswerMapper.countByVoteIdAndUserId(String.valueOf(dto.getVoteId()), userId) > 0;
+            boolean hasAuth = voteRepo.countByVoteIdAndUserId(String.valueOf(dto.getVoteId()), userId) > 0;
             if (!hasAuth) {
                 // 暂时不做权限校验，只要有登录就能投票
             }
@@ -692,26 +662,26 @@ public class CommunityService {
         String lockKey = CommunityDistributedLockService.voteSubmitLockKey(dto.getVoteId(), userId);
         return lockService.executeWithLock(lockKey, () -> {
             // 检查是否已投票
-            int count = voteUserAnswerMapper.countByVoteIdAndUserId(
+            int count = voteRepo.countByVoteIdAndUserId(
                     String.valueOf(dto.getVoteId()), userId);
             if (count > 0) {
                 throw CommunityBusinessException.voteAlreadyAnswered();
             }
             // 保存投票答案
             for (Long itemId : dto.getVoteListIds()) {
-                VoteUserAnswerPO answer = new VoteUserAnswerPO();
+                VoteUserAnswer answer = new VoteUserAnswer();
                 answer.setVoteId(String.valueOf(dto.getVoteId()));
                 answer.setVoteListId(String.valueOf(itemId));
                 answer.setUserId(userId);
                 answer.setUserName(userName);
                 answer.setAnswerDate(now);
                 answer.setTenantCode("");
-                voteUserAnswerMapper.insert(answer);
+                voteRepo.insertVoteAnswer(answer);
                 // 原子递增选项投票数
-                voteListMapper.incrementVoteCount(itemId);
+                voteRepo.incrementVoteItemCount(itemId);
             }
             // 原子递增投票总人数
-            voteMapper.incrementVoteCount(dto.getVoteId());
+            voteRepo.incrementVoteCount(dto.getVoteId());
             cacheService.evictVoteDetail(dto.getVoteId());
             log.info("[Community] 提交投票成功 voteId={} userId={}", dto.getVoteId(), userId);
             return true;
@@ -725,15 +695,15 @@ public class CommunityService {
      * @return 统计数据
      */
     public Map<String, Object> getVoteStatistics(Long id) {
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
-        List<VoteListPO> items = voteListMapper.selectByVoteId(String.valueOf(id));
+        List<VoteList> items = voteRepo.selectByVoteId(String.valueOf(id));
         // 获取每个选项的投票人数
         List<Map<String, Object>> itemStats = new ArrayList<>();
-        for (VoteListPO item : items) {
-            int voteCount = voteUserAnswerMapper.countByVoteListId(item.getId());
+        for (VoteList item : items) {
+            int voteCount = voteRepo.countByVoteListId(item.getId());
             Map<String, Object> itemStat = new HashMap<>();
             itemStat.put("id", item.getId());
             itemStat.put("itemName", item.getItemName());
@@ -745,7 +715,7 @@ public class CommunityService {
             itemStats.add(itemStat);
         }
         // 获取总参与人数
-        int totalParticipants = voteUserAnswerMapper.countDistinctUsersByVoteId(String.valueOf(id));
+        int totalParticipants = voteRepo.countDistinctUsersByVoteId(String.valueOf(id));
 
         Map<String, Object> result = new HashMap<>();
         result.put("vote", vote);
@@ -763,22 +733,22 @@ public class CommunityService {
      * @return 用户投票结果
      */
     public Map<String, Object> getUserVoteSummary(Long id, String userId) {
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
         // 检查用户是否投过票
-        int count = voteUserAnswerMapper.countByVoteIdAndUserId(String.valueOf(id), userId);
+        int count = voteRepo.countByVoteIdAndUserId(String.valueOf(id), userId);
         if (count == 0) {
             throw CommunityBusinessException.voteNotParticipated();
         }
         // 获取用户投票的选项ID列表
-        List<Long> votedItemIds = voteUserAnswerMapper.selectVotedItemIdsByVoteIdAndUserId(String.valueOf(id), userId);
+        List<Long> votedItemIds = voteRepo.selectVotedItemIdsByVoteIdAndUserId(String.valueOf(id), userId);
         // 获取所有选项和统计
-        List<VoteListPO> items = voteListMapper.selectByVoteId(String.valueOf(id));
+        List<VoteList> items = voteRepo.selectByVoteId(String.valueOf(id));
         List<Map<String, Object>> itemStats = new ArrayList<>();
-        for (VoteListPO item : items) {
-            int voteCount = voteUserAnswerMapper.countByVoteListId(item.getId());
+        for (VoteList item : items) {
+            int voteCount = voteRepo.countByVoteListId(item.getId());
             Map<String, Object> itemStat = new HashMap<>();
             itemStat.put("id", item.getId());
             itemStat.put("itemName", item.getItemName());
@@ -790,7 +760,7 @@ public class CommunityService {
             itemStat.put("maxChoiceNum", item.getMaxChoiceNum());
             itemStats.add(itemStat);
         }
-        int totalParticipants = voteUserAnswerMapper.countDistinctUsersByVoteId(String.valueOf(id));
+        int totalParticipants = voteRepo.countDistinctUsersByVoteId(String.valueOf(id));
 
         Map<String, Object> result = new HashMap<>();
         result.put("vote", vote);
@@ -808,11 +778,11 @@ public class CommunityService {
      */
     public Map<String, Object> getVoteHomeTotalNum(String userId) {
         // 我要参与的（未投票但可以投票的）
-        int notSubmit = voteMapper.countMyParticipateVote(userId);
+        int notSubmit = voteRepo.countMyParticipateVote(userId);
         // 我已参与的
-        int submitComplete = voteMapper.countMyAlreadyParticipateVote(userId);
+        int submitComplete = voteRepo.countMyAlreadyParticipateVote(userId);
         // 我发起的
-        int myCreate = voteMapper.countMyCreateVote(userId);
+        int myCreate = voteRepo.countMyCreateVote(userId);
 
         Map<String, Object> result = new HashMap<>();
         result.put("notSubmit", notSubmit);
@@ -832,8 +802,8 @@ public class CommunityService {
      */
     public Map<String, Object> getMyParticipateVote(String userId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteMapper.selectMyParticipateVote(userId, keyword, offset, pageSize);
-        int total = voteMapper.countMyParticipateVoteByKeyword(userId, keyword);
+        List<Map<String, Object>> list = voteRepo.selectMyParticipateVote(userId, keyword, offset, pageSize);
+        int total = voteRepo.countMyParticipateVoteByKeyword(userId, keyword);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -848,8 +818,8 @@ public class CommunityService {
      */
     public Map<String, Object> getMyAlreadyParticipateVote(String userId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteMapper.selectMyAlreadyParticipateVote(userId, keyword, offset, pageSize);
-        int total = voteMapper.countMyAlreadyParticipateVoteByKeyword(userId, keyword);
+        List<Map<String, Object>> list = voteRepo.selectMyAlreadyParticipateVote(userId, keyword, offset, pageSize);
+        int total = voteRepo.countMyAlreadyParticipateVoteByKeyword(userId, keyword);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -864,8 +834,8 @@ public class CommunityService {
      */
     public Map<String, Object> getMyCreateVote(String userId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteMapper.selectMyCreateVote(userId, keyword, offset, pageSize);
-        int total = voteMapper.countMyCreateVoteByKeyword(userId, keyword);
+        List<Map<String, Object>> list = voteRepo.selectMyCreateVote(userId, keyword, offset, pageSize);
+        int total = voteRepo.countMyCreateVoteByKeyword(userId, keyword);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -877,25 +847,25 @@ public class CommunityService {
      * @return 预览数据
      */
     public Map<String, Object> previewVote(Long id, String userId) {
-        VotePO vote = voteMapper.selectById(id);
+        Vote vote = voteRepo.selectVoteById(id);
         if (vote == null) {
             throw CommunityBusinessException.voteNotFound();
         }
         // 权限检查（创建人或已投票的用户）
         boolean isCreator = vote.getCreateUser().equals(userId);
-        boolean hasVoted = voteUserAnswerMapper.countByVoteIdAndUserId(String.valueOf(id), userId) > 0;
+        boolean hasVoted = voteRepo.countByVoteIdAndUserId(String.valueOf(id), userId) > 0;
         if (!isCreator && !hasVoted) {
             throw CommunityBusinessException.voteNoAuthAccess();
         }
-        List<VoteListPO> items = voteListMapper.selectByVoteId(String.valueOf(id));
+        List<VoteList> items = voteRepo.selectByVoteId(String.valueOf(id));
         // 获取用户已投票的选项
         List<Long> votedItemIds = hasVoted
-                ? voteUserAnswerMapper.selectVotedItemIdsByVoteIdAndUserId(String.valueOf(id), userId)
+                ? voteRepo.selectVotedItemIdsByVoteIdAndUserId(String.valueOf(id), userId)
                 : new ArrayList<>();
         // 获取每个选项的投票统计
         List<Map<String, Object>> itemStats = new ArrayList<>();
-        for (VoteListPO item : items) {
-            int voteCount = voteUserAnswerMapper.countByVoteListId(item.getId());
+        for (VoteList item : items) {
+            int voteCount = voteRepo.countByVoteListId(item.getId());
             Map<String, Object> itemStat = new HashMap<>();
             itemStat.put("id", item.getId());
             itemStat.put("itemName", item.getItemName());
@@ -907,7 +877,7 @@ public class CommunityService {
             itemStat.put("maxChoiceNum", item.getMaxChoiceNum());
             itemStats.add(itemStat);
         }
-        int totalParticipants = voteUserAnswerMapper.countDistinctUsersByVoteId(String.valueOf(id));
+        int totalParticipants = voteRepo.countDistinctUsersByVoteId(String.valueOf(id));
 
         Map<String, Object> result = new HashMap<>();
         result.put("vote", vote);
@@ -927,8 +897,8 @@ public class CommunityService {
      */
     public Map<String, Object> getHomeMyParticipate(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteMapper.selectHomeMyParticipate(userId, offset, pageSize);
-        int total = voteMapper.countHomeMyParticipate(userId);
+        List<Map<String, Object>> list = voteRepo.selectHomeMyParticipate(userId, offset, pageSize);
+        int total = voteRepo.countHomeMyParticipate(userId);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -942,8 +912,8 @@ public class CommunityService {
      */
     public Map<String, Object> getHomeMyCreate(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteMapper.selectHomeMyCreate(userId, offset, pageSize);
-        int total = voteMapper.countHomeMyCreate(userId);
+        List<Map<String, Object>> list = voteRepo.selectHomeMyCreate(userId, offset, pageSize);
+        int total = voteRepo.countHomeMyCreate(userId);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -957,9 +927,9 @@ public class CommunityService {
      */
     public Map<String, Object> getVoteParticipants(Long voteId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = voteUserAnswerMapper.selectParticipantsByVoteId(
+        List<Map<String, Object>> list = voteRepo.selectParticipantsByVoteId(
                 String.valueOf(voteId), offset, pageSize);
-        int total = voteUserAnswerMapper.countParticipantsByVoteId(String.valueOf(voteId));
+        int total = voteRepo.countParticipantsByVoteId(String.valueOf(voteId));
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -967,8 +937,8 @@ public class CommunityService {
 
     public Map<String, Object> findActivityPage(String keyword, String status, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = activityMapper.selectActivityList(keyword, status, offset, pageSize);
-        int total = activityMapper.selectActivityListCount(keyword, status);
+        List<Map<String, Object>> list = activityRepo.selectActivityList(keyword, status, offset, pageSize);
+        int total = activityRepo.selectActivityListCount(keyword, status);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -977,11 +947,11 @@ public class CommunityService {
         if (cached != null) {
             return cached;
         }
-        CommunityActivityPO activity = activityMapper.selectById(id);
+        CommunityActivity activity = activityRepo.selectActivityById(id);
         if (activity == null) {
             throw CommunityBusinessException.activityNotFound();
         }
-        List<CommunityActivityRegistrationPO> registrations = registrationMapper.selectByActivityId(id);
+        List<CommunityActivityRegistration> registrations = activityRepo.selectByActivityId(id);
         Map<String, Object> result = new HashMap<>();
         result.put("activity", activity);
         result.put("registrations", registrations);
@@ -991,7 +961,7 @@ public class CommunityService {
 
     @Transactional(rollbackFor = Exception.class)
     public Long createActivity(ActivityCreateDTO dto, String userId) {
-        CommunityActivityPO activity = new CommunityActivityPO();
+        CommunityActivity activity = new CommunityActivity();
         activity.setTitle(dto.getTitle());
         activity.setContent(dto.getContent());
         activity.setCoverUrl(dto.getCoverUrl());
@@ -1010,7 +980,7 @@ public class CommunityService {
         activity.setUpdateBy(userId);
         activity.setUpdateTime(LocalDateTime.now());
         activity.setTenantCode("");
-        activityMapper.insert(activity);
+        activityRepo.insertActivity(activity);
         cacheService.evictActivityListCache();
         log.info("[Community] 创建活动成功 id={}", activity.getId());
         return activity.getId();
@@ -1018,7 +988,7 @@ public class CommunityService {
 
     @Transactional(rollbackFor = Exception.class)
     public Long registerActivity(ActivityRegistrationDTO dto, String userId, String userName, String userPhoto) {
-        CommunityActivityPO activity = activityMapper.selectById(dto.getActivityId());
+        CommunityActivity activity = activityRepo.selectActivityById(dto.getActivityId());
         if (activity == null) {
             throw CommunityBusinessException.activityNotFound();
         }
@@ -1030,12 +1000,12 @@ public class CommunityService {
         String lockKey = CommunityDistributedLockService.activityRegisterLockKey(dto.getActivityId(), userId);
         return lockService.executeWithLock(lockKey, () -> {
             // 防止重复报名
-            CommunityActivityRegistrationPO existing = registrationMapper.selectByActivityIdAndUserId(
+            CommunityActivityRegistration existing = activityRepo.selectByActivityIdAndUserId(
                     dto.getActivityId(), userId);
             if (existing != null) {
                 return existing.getId();
             }
-            CommunityActivityRegistrationPO registration = new CommunityActivityRegistrationPO();
+            CommunityActivityRegistration registration = new CommunityActivityRegistration();
             registration.setActivityId(dto.getActivityId());
             registration.setUserId(userId);
             registration.setUserName(userName);
@@ -1055,9 +1025,9 @@ public class CommunityService {
             registration.setUpdateBy(userId);
             registration.setUpdateTime(LocalDateTime.now());
             registration.setTenantCode("");
-            registrationMapper.insert(registration);
+            activityRepo.insertRegistration(registration);
             // 原子递增报名人数
-            activityMapper.incrementParticipants(String.valueOf(dto.getActivityId()));
+            activityRepo.incrementParticipants(String.valueOf(dto.getActivityId()));
             cacheService.evictActivityDetail(String.valueOf(dto.getActivityId()));
             log.info("[Community] 活动报名成功 id={} activityId={}", registration.getId(), dto.getActivityId());
             return registration.getId();
@@ -1068,19 +1038,19 @@ public class CommunityService {
 
     public Map<String, Object> findNoticePage(String userId, String isRead, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = noticeMapper.selectNoticeListByUser(userId, isRead, offset, pageSize);
-        int total = noticeMapper.selectNoticeListCountByUser(userId, isRead);
+        List<Map<String, Object>> list = articleRepo.selectNoticeListByUser(userId, isRead, offset, pageSize);
+        int total = articleRepo.selectNoticeListCountByUser(userId, isRead);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     public int getUnreadNoticeCount(String userId) {
-        return noticeMapper.selectUnreadCountByUser(userId);
+        return articleRepo.selectUnreadCountByUser(userId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public int batchMarkNoticeAsRead(List<Long> ids) {
         if (ids == null || ids.isEmpty()) return 0;
-        return noticeMapper.batchMarkAsRead(ids);
+        return articleRepo.batchMarkAsRead(ids);
     }
 
     // ==================== 用户关注 ====================
@@ -1090,20 +1060,20 @@ public class CommunityService {
         if (userId.equals(followUserId)) {
             throw CommunityBusinessException.cannotFollowSelf();
         }
-        WeiboUsersFollowPO existing = followMapper.selectByUserIdAndFollowUserId(userId, followUserId);
+        WeiboUsersFollow existing = weiboRepo.selectByUserIdAndFollowUserId(userId, followUserId);
         if (existing != null) {
             throw CommunityBusinessException.alreadyFollowed();
         }
-        WeiboUsersFollowPO follow = new WeiboUsersFollowPO();
+        WeiboUsersFollow follow = new WeiboUsersFollow();
         follow.setUserId(userId);
         follow.setFollowUserId(followUserId);
         follow.setFollowUserName(followUserName);
         follow.setCreateTime(LocalDateTime.now());
         follow.setTenantCode("");
-        followMapper.insert(follow);
+        weiboRepo.insertFollow(follow);
         // 更新关注数和粉丝数
-        userInfoMapper.incrementFollowCount(userId);
-        userInfoMapper.incrementFansCount(followUserId);
+        articleRepo.incrementFollowCount(userId);
+        articleRepo.incrementFansCount(followUserId);
         cacheService.evictUserInfo(userId);
         cacheService.evictUserInfo(followUserId);
         log.info("[Community] 关注用户成功 userId={} followUserId={}", userId, followUserId);
@@ -1112,25 +1082,25 @@ public class CommunityService {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean unfollowUser(String userId, String followUserId) {
-        WeiboUsersFollowPO existing = followMapper.selectByUserIdAndFollowUserId(userId, followUserId);
+        WeiboUsersFollow existing = weiboRepo.selectByUserIdAndFollowUserId(userId, followUserId);
         if (existing == null) {
             return false;
         }
-        followMapper.deleteById(existing.getId());
-        userInfoMapper.decrementFollowCount(userId);
-        userInfoMapper.decrementFansCount(followUserId);
+        weiboRepo.deleteFollowById(existing.getId());
+        articleRepo.decrementFollowCount(userId);
+        articleRepo.decrementFansCount(followUserId);
         cacheService.evictUserInfo(userId);
         cacheService.evictUserInfo(followUserId);
         log.info("[Community] 取消关注 userId={} followUserId={}", userId, followUserId);
         return true;
     }
 
-    public List<WeiboUsersFollowPO> getFollowList(String userId) {
-        return followMapper.selectFollowListByUserId(userId);
+    public List<WeiboUsersFollow> getFollowList(String userId) {
+        return weiboRepo.selectFollowListByUserId(userId);
     }
 
-    public List<WeiboUsersFollowPO> getFansList(String userId) {
-        return followMapper.selectFansListByUserId(userId);
+    public List<WeiboUsersFollow> getFansList(String userId) {
+        return weiboRepo.selectFansListByUserId(userId);
     }
 
     // ==================== 用户信息 ====================
@@ -1140,7 +1110,7 @@ public class CommunityService {
         if (cached != null) {
             return cached;
         }
-        CommunityUserInfoPO userInfo = userInfoMapper.selectByUserId(userId);
+        CommunityUserInfo userInfo = articleRepo.selectByUserId(userId);
         if (userInfo == null) {
             return null;
         }
@@ -1158,9 +1128,9 @@ public class CommunityService {
     // ==================== 私有工具方法 ====================
 
     private void ensureUserInfoExists(String userId, String userName, String userPhoto) {
-        CommunityUserInfoPO existing = userInfoMapper.selectByUserId(userId);
+        CommunityUserInfo existing = articleRepo.selectByUserId(userId);
         if (existing == null) {
-            CommunityUserInfoPO userInfo = new CommunityUserInfoPO();
+            CommunityUserInfo userInfo = new CommunityUserInfo();
             userInfo.setUserId(userId);
             userInfo.setUserName(userName);
             userInfo.setUserPhoto(userPhoto);
@@ -1171,11 +1141,11 @@ public class CommunityService {
             userInfo.setCommentCount(0);
             userInfo.setCreateTime(LocalDateTime.now());
             userInfo.setTenantCode("");
-            userInfoMapper.insert(userInfo);
+            articleRepo.insertUserInfo(userInfo);
         }
     }
 
-    private Map<String, Object> convertArticleToMap(ArticleInfoPO article) {
+    private Map<String, Object> convertArticleToMap(ArticleInfo article) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", article.getId());
         map.put("articleTitle", article.getArticleTitle());
@@ -1202,7 +1172,7 @@ public class CommunityService {
         return map;
     }
 
-    private Map<String, Object> convertUserInfoToMap(CommunityUserInfoPO userInfo) {
+    private Map<String, Object> convertUserInfoToMap(CommunityUserInfo userInfo) {
         Map<String, Object> map = new HashMap<>();
         map.put("userId", userInfo.getUserId());
         map.put("userName", userInfo.getUserName());
@@ -1251,8 +1221,8 @@ public class CommunityService {
         }
 
         // 数据库查询（SQL分页）
-        List<Map<String, Object>> list = questionnaireMapper.selectQuestionnaireList(keyword, state, null, offset, pageSize);
-        int total = questionnaireMapper.selectQuestionnaireCount(keyword, state, null);
+        List<Map<String, Object>> list = questionnaireRepo.selectQuestionnaireList(keyword, state, null, offset, pageSize);
+        int total = questionnaireRepo.selectQuestionnaireCount(keyword, state, null);
 
         Map<String, Object> result = Map.of(
                 "list", list,
@@ -1309,7 +1279,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        Map<String, Object> result = questionnaireMapper.selectQuestionnaireDetail(id);
+        Map<String, Object> result = questionnaireRepo.selectQuestionnaireDetail(id);
         if (result == null) {
             result = new HashMap<>();
             result.put("id", id);
@@ -1320,7 +1290,7 @@ public class CommunityService {
         }
 
         // 查询题目列表
-        List<Map<String, Object>> questions = questionnaireMapper.selectQuestionnaireQuestions(id);
+        List<Map<String, Object>> questions = questionnaireRepo.selectQuestionnaireQuestions(id);
         result.put("questions", questions);
 
         // 回填缓存
@@ -1370,7 +1340,7 @@ public class CommunityService {
         String lockKey = "lock:questionnaire:create:" + data.hashCode();
 
         return lockService.executeWithLock(lockKey, () -> {
-            QuestionnairePO questionnaire = new QuestionnairePO();
+            Questionnaire questionnaire = new Questionnaire();
             questionnaire.setTitle((String) data.get("title"));
             questionnaire.setDescription((String) data.get("description"));
             questionnaire.setState("draft");
@@ -1383,7 +1353,7 @@ public class CommunityService {
             questionnaire.setCreateTime(LocalDateTime.now());
             questionnaire.setDelFlag("0");
 
-            questionnaireMapper.insert(questionnaire);
+            questionnaireRepo.insertQuestionnaire(questionnaire);
 
             log.info("[Questionnaire] 创建问卷成功, id={}, userId={}", questionnaire.getId(), userId);
             return questionnaire.getId();
@@ -1399,7 +1369,7 @@ public class CommunityService {
             Long questionnaireId = ((Number) data.get("questionnaireId")).longValue();
 
             // 检查是否已提交
-            int existingCount = questionnaireAnswerMapper.checkUserSubmitted(questionnaireId, userId);
+            int existingCount = questionnaireRepo.checkUserSubmitted(questionnaireId, userId);
             if (existingCount > 0) {
                 log.warn("[Questionnaire] 用户已提交过问卷, questionnaireId={}, userId={}", questionnaireId, userId);
                 return false;
@@ -1409,9 +1379,9 @@ public class CommunityService {
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> answers = (List<Map<String, Object>>) data.get("answers");
             if (answers != null && !answers.isEmpty()) {
-                List<QuestionnaireAnswerPO> answerList = answers.stream()
+                List<QuestionnaireAnswer> answerList = answers.stream()
                         .map(a -> {
-                            QuestionnaireAnswerPO answer = new QuestionnaireAnswerPO();
+                            QuestionnaireAnswer answer = new QuestionnaireAnswer();
                             answer.setQuestionnaireId(questionnaireId);
                             answer.setQuestionId(((Number) a.get("questionId")).longValue());
                             answer.setUserId(userId);
@@ -1424,11 +1394,11 @@ public class CommunityService {
                             return answer;
                         })
                         .toList();
-                questionnaireAnswerMapper.batchInsertAnswers(answerList);
+                questionnaireRepo.batchInsertAnswers(answerList);
             }
 
             // 原子递增参与人数
-            questionnaireMapper.incrementSubmittedCount(questionnaireId);
+            questionnaireRepo.incrementSubmittedCount(questionnaireId);
 
             log.info("[Questionnaire] 提交问卷成功, questionnaireId={}, userId={}", questionnaireId, userId);
             return true;
@@ -1441,7 +1411,7 @@ public class CommunityService {
     @Transactional(rollbackFor = Exception.class)
     public boolean publishQuestionnaireWithLock(Long id, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
-            int count = questionnaireMapper.updateQuestionnaireState(id, "published", userId, LocalDateTime.now());
+            int count = questionnaireRepo.updateQuestionnaireState(id, "published", userId, LocalDateTime.now());
             if (count > 0) {
                 // 清除列表缓存
                 cacheService.evictQuestionnaireListCache();
@@ -1458,7 +1428,7 @@ public class CommunityService {
     @Transactional(rollbackFor = Exception.class)
     public boolean closeQuestionnaireWithLock(Long id, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
-            int count = questionnaireMapper.updateQuestionnaireState(id, "closed", userId, LocalDateTime.now());
+            int count = questionnaireRepo.updateQuestionnaireState(id, "closed", userId, LocalDateTime.now());
             if (count > 0) {
                 // 清除缓存
                 cacheService.evictQuestionnaireDetail(id);
@@ -1476,7 +1446,7 @@ public class CommunityService {
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteQuestionnaireWithLock(Long id, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
-            int count = questionnaireMapper.deleteQuestionnaire(id, userId, LocalDateTime.now());
+            int count = questionnaireRepo.deleteQuestionnaire(id, userId, LocalDateTime.now());
             if (count > 0) {
                 // 清除所有相关缓存
                 cacheService.evictQuestionnaireDetail(id);
@@ -1522,12 +1492,12 @@ public class CommunityService {
         Map<String, Object> result = new java.util.HashMap<>();
 
         // 我创建的问卷数量
-        int myCreate = questionnaireMapper.selectQuestionnaireCount(null, null, userId);
+        int myCreate = questionnaireRepo.selectQuestionnaireCount(null, null, userId);
 
         // TODO: 要我参与的（当前用户被授权但未参与的）- 需要关联权限表
         // 暂时用全部已发布的减去已参与的来估算
-        int notSubmit = questionnaireMapper.selectQuestionnaireCount(null, 1, null);
-        int submitComplete = questionnaireAnswerMapper.countDistinctParticipantsByUser(userId);
+        int notSubmit = questionnaireRepo.selectQuestionnaireCount(null, 1, null);
+        int submitComplete = questionnaireRepo.countDistinctParticipantsByUser(userId);
 
         result.put("myCreate", myCreate);
         result.put("notSubmit", Math.max(0, notSubmit - submitComplete));
@@ -1557,8 +1527,8 @@ public class CommunityService {
             return cached;
         }
 
-        List<Map<String, Object>> allPublished = questionnaireMapper.selectQuestionnaireList(null, 1, null, 0, 1000);
-        List<Map<String, Object>> submitted = questionnaireAnswerMapper.selectParticipatedQuestionnaireIds(userId);
+        List<Map<String, Object>> allPublished = questionnaireRepo.selectQuestionnaireList(null, 1, null, 0, 1000);
+        List<Map<String, Object>> submitted = questionnaireRepo.selectParticipatedQuestionnaireIds(userId);
         java.util.Set<Long> submittedIds = submitted.stream()
                 .map(m -> ((Number) m.get("questionnaireId")).longValue())
                 .collect(java.util.stream.Collectors.toSet());
@@ -1602,8 +1572,8 @@ public class CommunityService {
             return cached;
         }
 
-        int total = questionnaireMapper.selectQuestionnaireCount(null, null, userId);
-        List<Map<String, Object>> list = questionnaireMapper.selectQuestionnaireList(null, null, userId, offset, pageSize);
+        int total = questionnaireRepo.selectQuestionnaireCount(null, null, userId);
+        List<Map<String, Object>> list = questionnaireRepo.selectQuestionnaireList(null, null, userId, offset, pageSize);
 
         Map<String, Object> result = new java.util.HashMap<>();
         result.put("list", list);
@@ -1620,21 +1590,21 @@ public class CommunityService {
      * 问卷预览（含题目、选项、用户是否已提交状态）
      */
     public Map<String, Object> getQuestionnairePreview(Long id, String userId) {
-        Map<String, Object> detail = questionnaireMapper.selectQuestionnaireDetail(id);
+        Map<String, Object> detail = questionnaireRepo.selectQuestionnaireDetail(id);
         if (detail == null) {
             throw new CommunityBusinessException("问卷不存在");
         }
 
-        List<Map<String, Object>> questions = questionnaireMapper.selectQuestionnaireQuestions(id);
+        List<Map<String, Object>> questions = questionnaireRepo.selectQuestionnaireQuestions(id);
         for (Map<String, Object> q : questions) {
-            List<Map<String, Object>> options = questionnaireAnswerMapper.selectOptionsByQuestionId(
+            List<Map<String, Object>> options = questionnaireRepo.selectOptionsByQuestionId(
                     ((Number) q.get("id")).longValue());
             q.put("options", options);
         }
         detail.put("questionList", questions);
 
         // 检查用户是否已提交
-        int submitted = questionnaireAnswerMapper.checkUserSubmitted(id, userId);
+        int submitted = questionnaireRepo.checkUserSubmitted(id, userId);
         detail.put("submitted", submitted > 0);
 
         return detail;
@@ -1658,7 +1628,7 @@ public class CommunityService {
     private Map<String, Object> getQuestionnaireParticipants(Long id, int pageNo, int pageSize,
                                                             String operatorUserId, boolean checkOwner) {
         if (checkOwner) {
-            QuestionnairePO questionnaire = questionnaireMapper.selectById(id);
+            Questionnaire questionnaire = questionnaireRepo.selectQuestionnaireById(id);
             if (questionnaire == null) {
                 throw CommunityBusinessException.questionnaireNotFound();
             }
@@ -1673,8 +1643,8 @@ public class CommunityService {
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
         int offset = (pageNo - 1) * pageSize;
 
-        List<Map<String, Object>> participants = questionnaireAnswerMapper.selectParticipants(id, offset, pageSize);
-        int total = questionnaireAnswerMapper.countDistinctParticipants(id);
+        List<Map<String, Object>> participants = questionnaireRepo.selectParticipants(id, offset, pageSize);
+        int total = questionnaireRepo.countDistinctParticipants(id);
 
         Map<String, Object> result = new java.util.HashMap<>();
         result.put("list", participants);
@@ -1691,19 +1661,19 @@ public class CommunityService {
     public Map<String, Object> getUserQuestionnaireAnswers(Long id, String userId) {
         Map<String, Object> result = new java.util.HashMap<>();
 
-        Map<String, Object> questionnaire = questionnaireMapper.selectQuestionnaireDetail(id);
+        Map<String, Object> questionnaire = questionnaireRepo.selectQuestionnaireDetail(id);
         if (questionnaire == null) {
             throw new CommunityBusinessException("问卷不存在");
         }
         result.put("questionnaire", questionnaire);
 
-        List<Map<String, Object>> answers = questionnaireAnswerMapper.selectAnswersByUserAndQuestionnaire(id, userId);
+        List<Map<String, Object>> answers = questionnaireRepo.selectAnswersByUserAndQuestionnaire(id, userId);
         result.put("answers", answers);
 
-        List<Map<String, Object>> questions = questionnaireMapper.selectQuestionnaireQuestions(id);
+        List<Map<String, Object>> questions = questionnaireRepo.selectQuestionnaireQuestions(id);
         for (Map<String, Object> q : questions) {
             Long qId = ((Number) q.get("id")).longValue();
-            List<Map<String, Object>> options = questionnaireAnswerMapper.selectOptionsByQuestionId(qId);
+            List<Map<String, Object>> options = questionnaireRepo.selectOptionsByQuestionId(qId);
             q.put("options", options);
         }
         result.put("questions", questions);
@@ -1726,19 +1696,19 @@ public class CommunityService {
         Map<String, Object> result = new java.util.HashMap<>();
         result.put("questionnaireId", id);
 
-        List<Map<String, Object>> questions = questionnaireMapper.selectQuestionnaireQuestions(id);
+        List<Map<String, Object>> questions = questionnaireRepo.selectQuestionnaireQuestions(id);
         List<Map<String, Object>> questionStats = new java.util.ArrayList<>();
 
         for (Map<String, Object> q : questions) {
             Long qId = ((Number) q.get("id")).longValue();
-            List<Map<String, Object>> stats = questionnaireAnswerMapper.selectAnswerStatisticsByQuestion(qId);
+            List<Map<String, Object>> stats = questionnaireRepo.selectAnswerStatisticsByQuestion(qId);
             Map<String, Object> qs = new java.util.HashMap<>(q);
             qs.put("statistics", stats);
             questionStats.add(qs);
         }
         result.put("questions", questionStats);
 
-        int participantCount = questionnaireAnswerMapper.countDistinctParticipants(id);
+        int participantCount = questionnaireRepo.countDistinctParticipants(id);
         result.put("participantCount", participantCount);
 
         cacheService.setQuestionnaireStatisticsToCache(cacheKey, result, 10);
@@ -1749,7 +1719,7 @@ public class CommunityService {
      * 更新问卷（含题目、选项）
      */
     public boolean updateQuestionnaire(Long id, Map<String, Object> data, String userId, String userName) {
-        QuestionnairePO questionnaire = questionnaireMapper.selectById(id);
+        Questionnaire questionnaire = questionnaireRepo.selectQuestionnaireById(id);
         if (questionnaire == null) {
             throw new CommunityBusinessException("问卷不存在");
         }
@@ -1771,16 +1741,16 @@ public class CommunityService {
         }
         questionnaire.setUpdateBy(userId);
         questionnaire.setUpdateTime(LocalDateTime.now());
-        questionnaireMapper.updateById(questionnaire);
+        questionnaireRepo.updateQuestionnaireById(questionnaire);
 
         // 更新题目
         if (data.containsKey("questionList")) {
             List<?> rawQuestions = (List<?>) data.get("questionList");
-                questionnaireAnswerMapper.deleteByQuestionnaireId(id);
+                questionnaireRepo.deleteByQuestionnaireId(id);
 
             for (int i = 0; i < rawQuestions.size(); i++) {
                 Map<String, Object> qData = (Map<String, Object>) rawQuestions.get(i);
-                QuestionnaireQuestionPO question = new QuestionnaireQuestionPO();
+                QuestionnaireQuestion question = new QuestionnaireQuestion();
                 question.setQuestionnaireId(id);
                 question.setQuestionContent((String) qData.get("problem"));
                 String choiceType = String.valueOf(qData.get("choiceType"));
@@ -1791,13 +1761,13 @@ public class CommunityService {
                 question.setCreateBy(userId);
                 question.setCreateTime(LocalDateTime.now());
                 question.setDelFlag("0");
-                questionnaireMapper.insertQuestion(question);
+                questionnaireRepo.insertQuestion(question);
                 Long qId = question.getId();
 
                 if (qData.containsKey("choiceValue")) {
                     List<?> options = (List<?>) qData.get("choiceValue");
                     for (int j = 0; j < options.size(); j++) {
-                        QuestionnaireOptionPO option = new QuestionnaireOptionPO();
+                        QuestionnaireOption option = new QuestionnaireOption();
                         option.setQuestionId(qId);
                         option.setOptionContent(String.valueOf(options.get(j)));
                         option.setSelectCount(0);
@@ -1806,7 +1776,7 @@ public class CommunityService {
                         option.setCreateBy(userId);
                         option.setCreateTime(LocalDateTime.now());
                         option.setDelFlag("0");
-                        questionnaireMapper.insertOption(option);
+                        questionnaireRepo.insertOption(option);
                     }
                 }
             }
@@ -1861,8 +1831,8 @@ public class CommunityService {
         }
 
         // 数据库查询
-        List<Map<String, Object>> list = ebookMapper.selectEbookList(keyword, categoryId, offset, pageSize);
-        int total = ebookMapper.selectEbookCount(keyword, categoryId);
+        List<Map<String, Object>> list = ebookRepo.selectEbookList(keyword, categoryId, offset, pageSize);
+        int total = ebookRepo.selectEbookCount(keyword, categoryId);
 
         Map<String, Object> result = Map.of(
                 "list", list,
@@ -1904,7 +1874,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        Map<String, Object> result = ebookMapper.selectEbookDetail(id);
+        Map<String, Object> result = ebookRepo.selectEbookDetail(id);
         if (result == null) {
             result = new HashMap<>();
             result.put("id", id);
@@ -1940,7 +1910,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        List<Map<String, Object>> chapters = ebookChapterMapper.selectChapterList(ebookId);
+        List<Map<String, Object>> chapters = ebookRepo.selectChapterList(ebookId);
         Map<String, Object> result = new HashMap<>();
         result.put("ebookId", ebookId);
         result.put("chapters", chapters);
@@ -1975,7 +1945,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        Map<String, Object> chapter = ebookChapterMapper.selectChapterDetail(chapterId);
+        Map<String, Object> chapter = ebookRepo.selectChapterDetail(chapterId);
         if (chapter == null) {
             chapter = new HashMap<>();
             chapter.put("id", chapterId);
@@ -1989,8 +1959,8 @@ public class CommunityService {
         Long ebookId = ((Number) chapter.get("ebookId")).longValue();
         Integer chapterNo = ((Number) chapter.get("chapterNo")).intValue();
 
-        Map<String, Object> prevChapter = ebookChapterMapper.selectPrevChapter(ebookId, chapterNo);
-        Map<String, Object> nextChapter = ebookChapterMapper.selectNextChapter(ebookId, chapterNo);
+        Map<String, Object> prevChapter = ebookRepo.selectPrevChapter(ebookId, chapterNo);
+        Map<String, Object> nextChapter = ebookRepo.selectNextChapter(ebookId, chapterNo);
 
         if (prevChapter != null) {
             chapter.put("prevChapterId", prevChapter.get("id"));
@@ -2002,7 +1972,7 @@ public class CommunityService {
         }
 
         // 原子递增阅读数
-        ebookMapper.incrementReadCount(ebookId);
+        ebookRepo.incrementReadCount(ebookId);
 
         // 回填缓存
         cacheService.setChapterContentToL2(chapterId, chapter);
@@ -2018,17 +1988,17 @@ public class CommunityService {
      */
     public void preloadAdjacentChapters(Long chapterId) {
         try {
-            Map<String, Object> chapter = ebookChapterMapper.selectChapterDetail(chapterId);
+            Map<String, Object> chapter = ebookRepo.selectChapterDetail(chapterId);
             if (chapter == null) return;
 
             Long ebookId = ((Number) chapter.get("ebookId")).longValue();
             Integer chapterNo = ((Number) chapter.get("chapterNo")).intValue();
 
             // 预加载上一章
-            Map<String, Object> prevChapter = ebookChapterMapper.selectPrevChapter(ebookId, chapterNo);
+            Map<String, Object> prevChapter = ebookRepo.selectPrevChapter(ebookId, chapterNo);
             if (prevChapter != null) {
                 Long prevId = ((Number) prevChapter.get("id")).longValue();
-                Map<String, Object> prevContent = ebookChapterMapper.selectChapterDetail(prevId);
+                Map<String, Object> prevContent = ebookRepo.selectChapterDetail(prevId);
                 if (prevContent != null) {
                     cacheService.setChapterContentToL2(prevId, prevContent);
                     log.debug("[Ebook] 预加载上一章成功, chapterId={}", prevId);
@@ -2036,10 +2006,10 @@ public class CommunityService {
             }
 
             // 预加载下一章
-            Map<String, Object> nextChapter = ebookChapterMapper.selectNextChapter(ebookId, chapterNo);
+            Map<String, Object> nextChapter = ebookRepo.selectNextChapter(ebookId, chapterNo);
             if (nextChapter != null) {
                 Long nextId = ((Number) nextChapter.get("id")).longValue();
-                Map<String, Object> nextContent = ebookChapterMapper.selectChapterDetail(nextId);
+                Map<String, Object> nextContent = ebookRepo.selectChapterDetail(nextId);
                 if (nextContent != null) {
                     cacheService.setChapterContentToL2(nextId, nextContent);
                     log.debug("[Ebook] 预加载下一章成功, chapterId={}", nextId);
@@ -2068,7 +2038,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        List<Map<String, Object>> shelfBooks = ebookShelfMapper.selectShelfByUserId(userId);
+        List<Map<String, Object>> shelfBooks = ebookRepo.selectShelfByUserId(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("userId", userId);
         result.put("books", shelfBooks);
@@ -2086,13 +2056,13 @@ public class CommunityService {
     public boolean addToShelfWithLock(Long ebookId, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
             // 检查是否已存在
-            int exists = ebookShelfMapper.checkExists(ebookId, userId);
+            int exists = ebookRepo.checkExists(ebookId, userId);
             if (exists > 0) {
                 log.warn("[Ebook] 书架中已存在, ebookId={}, userId={}", ebookId, userId);
                 return false;
             }
 
-            EbookShelfPO shelf = new EbookShelfPO();
+            EbookShelf shelf = new EbookShelf();
             shelf.setEbookId(ebookId);
             shelf.setUserId(userId);
             shelf.setReadProgress(0);
@@ -2100,7 +2070,7 @@ public class CommunityService {
             shelf.setCreateBy(userId);
             shelf.setCreateTime(LocalDateTime.now());
             shelf.setDelFlag("0");
-            ebookShelfMapper.insert(shelf);
+            ebookRepo.insertShelf(shelf);
 
             // 清除书架缓存
             cacheService.evictShelfFromL1("ebook:shelf:" + userId);
@@ -2116,7 +2086,7 @@ public class CommunityService {
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFromShelfWithLock(Long ebookId, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
-            int count = ebookShelfMapper.deleteById(ebookId);
+            int count = ebookRepo.deleteShelfById(ebookId);
             if (count > 0) {
                 // 清除书架缓存
                 cacheService.evictShelfFromL1("ebook:shelf:" + userId);
@@ -2134,13 +2104,13 @@ public class CommunityService {
     public boolean favoriteEbookWithLock(Long ebookId, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
             // 检查是否已收藏
-            int exists = ebookFavoriteMapper.checkExists(ebookId, userId);
+            int exists = ebookRepo.checkFavoriteExists(ebookId, userId);
             if (exists > 0) {
                 log.warn("[Ebook] 已收藏过, ebookId={}, userId={}", ebookId, userId);
                 return false;
             }
 
-            EbookFavoritePO favorite = new EbookFavoritePO();
+            EbookFavorite favorite = new EbookFavorite();
             favorite.setEbookId(ebookId);
             favorite.setUserId(userId);
             favorite.setFavoriteTime(LocalDateTime.now());
@@ -2148,10 +2118,10 @@ public class CommunityService {
             favorite.setCreateBy(userId);
             favorite.setCreateTime(LocalDateTime.now());
             favorite.setDelFlag("0");
-            ebookFavoriteMapper.insert(favorite);
+            ebookRepo.insertFavorite(favorite);
 
             // 原子递增收藏数
-            ebookMapper.incrementFavoriteCount(ebookId);
+            ebookRepo.incrementFavoriteCount(ebookId);
 
             // 清除收藏缓存
             cacheService.evictFavoritesFromCache("favorites:" + userId);
@@ -2167,10 +2137,10 @@ public class CommunityService {
     @Transactional(rollbackFor = Exception.class)
     public boolean unfavoriteEbookWithLock(Long ebookId, String userId, String lockKey) {
         return lockService.executeWithLock(lockKey, () -> {
-            int count = ebookFavoriteMapper.deleteById(ebookId);
+            int count = ebookRepo.deleteFavoriteById(ebookId);
             if (count > 0) {
                 // 原子递减收藏数
-                ebookMapper.decrementFavoriteCount(ebookId);
+                ebookRepo.decrementFavoriteCount(ebookId);
 
                 // 清除收藏缓存
                 cacheService.evictFavoritesFromCache("favorites:" + userId);
@@ -2196,7 +2166,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        List<Map<String, Object>> favorites = ebookFavoriteMapper.selectFavoritesByUserId(userId);
+        List<Map<String, Object>> favorites = ebookRepo.selectFavoritesByUserId(userId);
 
         // 缓存10分钟
         cacheService.setFavoritesToCache(cacheKey, favorites, 10);
@@ -2214,7 +2184,7 @@ public class CommunityService {
     public void updateReadProgress(Long chapterId, int progress, String userId) {
         try {
             // 查询章节信息获取ebookId
-            Map<String, Object> chapter = ebookChapterMapper.selectChapterDetail(chapterId);
+            Map<String, Object> chapter = ebookRepo.selectChapterDetail(chapterId);
             if (chapter == null) {
                 log.warn("[Ebook] 更新阅读进度失败，章节不存在, chapterId={}", chapterId);
                 return;
@@ -2223,7 +2193,7 @@ public class CommunityService {
             Long ebookId = ((Number) chapter.get("ebookId")).longValue();
 
             // 更新书架中的阅读进度
-            ebookShelfMapper.updateReadProgress(ebookId, userId, chapterId, progress, LocalDateTime.now());
+            ebookRepo.updateReadProgress(ebookId, userId, chapterId, progress, LocalDateTime.now());
 
             // 清除书架缓存
             cacheService.evictShelfFromL1("ebook:shelf:" + userId);
@@ -2293,8 +2263,8 @@ public class CommunityService {
         }
 
         // 数据库查询（SQL分页）
-        var page = weiboMapper.selectWeiboPublicPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = weiboRepo.selectWeiboPublicPage(
+                new PageRequest(pageNo, pageSize),
                 keyword, topicId, null, null);
 
         var list = page.getRecords().stream()
@@ -2325,8 +2295,8 @@ public class CommunityService {
     public Map<String, Object> findWeiboMyPage(String userId, String keyword, int pageNo, int pageSize) {
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
         // 用户数据变化频繁，不走缓存
-        var page = weiboMapper.selectWeiboMyPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = weiboRepo.selectWeiboMyPage(
+                new PageRequest(pageNo, pageSize),
                 userId, keyword, null);
 
         var list = page.getRecords().stream()
@@ -2376,7 +2346,7 @@ public class CommunityService {
         }
 
         // 数据库查询
-        CommunityWeiboPO weibo = weiboMapper.selectWeiboDetailById(id);
+        CommunityWeibo weibo = weiboRepo.selectWeiboDetailById(id);
         if (weibo == null) {
             Map<String, Object> result = new HashMap<>();
             result.put("id", id);
@@ -2409,7 +2379,7 @@ public class CommunityService {
     public Long publishWeibo(WeiboPublishDTO dto, String userId, String userName, String userPhoto) {
         String lockKey = "lock:community:weibo:publish:" + userId;
         return lockService.executeWithLock(lockKey, () -> {
-            CommunityWeiboPO weibo = new CommunityWeiboPO();
+            CommunityWeibo weibo = new CommunityWeibo();
             weibo.setUserId(userId);
             weibo.setUserName(userName);
             weibo.setUserPhoto(userPhoto);
@@ -2433,11 +2403,11 @@ public class CommunityService {
             weibo.setUpdateBy(userId);
             weibo.setUpdateTime(LocalDateTime.now());
             weibo.setTenantCode("");
-            weiboMapper.insert(weibo);
+            weiboRepo.insertWeibo(weibo);
 
             // 如果是转发，增加原微博转发数
             if (dto.getForwardId() != null) {
-                weiboMapper.incrementForwardCount(dto.getForwardId());
+                weiboRepo.incrementForwardCount(dto.getForwardId());
                 cacheService.evictWeiboDetail(dto.getForwardId());
             }
 
@@ -2448,7 +2418,7 @@ public class CommunityService {
             communityTaskExecutor.execute(() -> {
                 try {
                     ensureUserInfoExists(userId, userName, userPhoto);
-                    userInfoMapper.incrementArticleCount(userId);
+                    articleRepo.incrementArticleCount(userId);
                 } catch (Exception e) {
                     log.warn("[Weibo] 用户微博数更新失败 userId={}", userId, e);
                 }
@@ -2464,7 +2434,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteWeibo(Long id, String userId) {
-        int rows = weiboMapper.deleteWeibo(id, userId);
+        int rows = weiboRepo.deleteWeibo(id, userId);
         if (rows > 0) {
             cacheService.evictWeiboDetail(id);
             cacheService.evictWeiboListCache();
@@ -2478,7 +2448,7 @@ public class CommunityService {
      * 点赞微博 - 切换（点赞/取消点赞）
      */
     public Map<String, Object> toggleWeiboLike(Long weiboId, String userId) {
-        CommunityWeiboPO weibo = weiboMapper.selectWeiboDetailById(weiboId);
+        CommunityWeibo weibo = weiboRepo.selectWeiboDetailById(weiboId);
         if (weibo == null) {
             throw CommunityBusinessException.articleNotFound();
         }
@@ -2492,13 +2462,13 @@ public class CommunityService {
         return lockService.executeWithLock(lockKey, () -> {
             if (alreadyLiked) {
                 // 取消点赞
-                weiboMapper.decrementLikeCount(weiboId);
+                weiboRepo.decrementLikeCount(weiboId);
                 cacheService.removeLikeFromCache(likeKey);
                 log.info("[Weibo] 取消点赞 weiboId={} userId={}", weiboId, userId);
                 return Map.of("liked", false, "likeCount", weibo.getLikeCount() - 1);
             } else {
                 // 点赞
-                weiboMapper.incrementLikeCount(weiboId);
+                weiboRepo.incrementLikeCount(weiboId);
                 cacheService.setLikeToCache(likeKey, true);
                 log.info("[Weibo] 点赞成功 weiboId={} userId={}", weiboId, userId);
                 return Map.of("liked", true, "likeCount", weibo.getLikeCount() + 1);
@@ -2511,12 +2481,12 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long publishWeiboComment(Long weiboId, String content, String userId, String userName, String userPhoto) {
-        CommunityWeiboPO weibo = weiboMapper.selectWeiboDetailById(weiboId);
+        CommunityWeibo weibo = weiboRepo.selectWeiboDetailById(weiboId);
         if (weibo == null) {
             throw CommunityBusinessException.articleNotFound();
         }
 
-        CommunityWeiboPO comment = new CommunityWeiboPO();
+        CommunityWeibo comment = new CommunityWeibo();
         comment.setUserId(userId);
         comment.setUserName(userName);
         comment.setUserPhoto(userPhoto);
@@ -2533,10 +2503,10 @@ public class CommunityService {
         comment.setUpdateBy(userId);
         comment.setUpdateTime(LocalDateTime.now());
         comment.setTenantCode("");
-        weiboMapper.insert(comment);
+        weiboRepo.insertWeibo(comment);
 
         // 原子递增原微博评论数
-        weiboMapper.incrementCommentCount(weiboId);
+        weiboRepo.incrementCommentCount(weiboId);
         cacheService.evictWeiboDetail(weiboId);
 
         log.info("[Weibo] 评论成功 commentId={} weiboId={} userId={}", comment.getId(), weiboId, userId);
@@ -2549,8 +2519,8 @@ public class CommunityService {
     public Map<String, Object> findWeiboCommentPage(Long weiboId, int pageNo, int pageSize) {
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
 
-        var page = weiboCommentMapper.selectCommentPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = weiboRepo.selectCommentPage(
+                new PageRequest(pageNo, pageSize),
                 weiboId, null);
 
         var list = page.getRecords().stream()
@@ -2566,7 +2536,7 @@ public class CommunityService {
     public void increaseWeiboViewCountAsync(Long id) {
         communityTaskExecutor.execute(() -> {
             try {
-                weiboMapper.incrementReadCount(id);
+                weiboRepo.incrementReadCount(id);
                 cacheService.evictWeiboDetail(id);
             } catch (Exception e) {
                 log.warn("[Weibo] 阅读数递增失败 id={}", id, e);
@@ -2585,8 +2555,8 @@ public class CommunityService {
             return cached;
         }
 
-        var page = weiboMapper.selectWeiboPublicPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = weiboRepo.selectWeiboPublicPage(
+                new PageRequest(pageNo, pageSize),
                 null, null, userId, "published");
 
         var list = page.getRecords().stream()
@@ -2621,8 +2591,8 @@ public class CommunityService {
     public Map<String, Object> findWorkPublicPage(String keyword, String category, int pageNo, int pageSize) {
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
 
-        var page = workMapper.selectWorkPublicPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = workRepo.selectWorkPublicPage(
+                new PageRequest(pageNo, pageSize),
                 keyword, category, null, null);
 
         var list = page.getRecords().stream()
@@ -2638,8 +2608,8 @@ public class CommunityService {
     public Map<String, Object> findWorkMyPage(String userId, String keyword, int pageNo, int pageSize) {
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
 
-        var page = workMapper.selectWorkMyPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = workRepo.selectWorkMyPage(
+                new PageRequest(pageNo, pageSize),
                 userId, keyword, null);
 
         var list = page.getRecords().stream()
@@ -2653,7 +2623,7 @@ public class CommunityService {
      * 获取作品详情
      */
     public Map<String, Object> getWorkDetail(Long id, String userId) {
-        CollectedWorkPO work = workMapper.selectWorkDetailById(id);
+        CollectedWork work = workRepo.selectWorkDetailById(id);
         if (work == null) {
             Map<String, Object> result = new HashMap<>();
             result.put("id", id);
@@ -2669,10 +2639,10 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveWork(CollectedWorkCreateDTO dto, String userId, String userName, String userPhoto) {
-        CollectedWorkPO work = new CollectedWorkPO();
+        CollectedWork work = new CollectedWork();
         if (dto.getId() != null) {
             // 编辑
-            CollectedWorkPO existing = workMapper.selectWorkDetailById(dto.getId());
+            CollectedWork existing = workRepo.selectWorkDetailById(dto.getId());
             if (existing == null || !existing.getUserId().equals(userId)) {
                 throw CommunityBusinessException.articleNotFound();
             }
@@ -2710,11 +2680,11 @@ public class CommunityService {
         work.setWordCount(0);
 
         if (dto.getId() != null) {
-            workMapper.updateById(work);
+            workRepo.updateWorkById(work);
             log.info("[CollectedWork] 更新作品成功 id={} userId={}", work.getId(), userId);
             return work.getId();
         } else {
-            workMapper.insert(work);
+            workRepo.insertWork(work);
             log.info("[CollectedWork] 创建作品成功 id={} userId={}", work.getId(), userId);
             return work.getId();
         }
@@ -2725,7 +2695,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteWork(Long id, String userId) {
-        int rows = workMapper.deleteWork(id, userId);
+        int rows = workRepo.deleteWork(id, userId);
         if (rows > 0) {
             log.info("[CollectedWork] 删除作品成功 id={} userId={}", id, userId);
             return true;
@@ -2738,12 +2708,12 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> toggleWorkFavorite(Long workId, String userId, String userName) {
-        CollectedWorkPO work = workMapper.selectWorkDetailById(workId);
+        CollectedWork work = workRepo.selectWorkDetailById(workId);
         if (work == null) {
             throw CommunityBusinessException.articleNotFound();
         }
         // 简化：直接增减收藏数（生产环境应查收藏表判断状态）
-        workMapper.incrementCollectCount(workId);
+        workRepo.incrementCollectCount(workId);
         return Map.of("favorited", true, "collectCount", work.getCollectCount() + 1);
     }
 
@@ -2753,8 +2723,8 @@ public class CommunityService {
     public Map<String, Object> findChapterPage(Long workId, int pageNo, int pageSize) {
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
 
-        var page = chapterMapper.selectChapterList(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize),
+        var page = workRepo.selectChapterList(
+                new PageRequest(pageNo, pageSize),
                 workId, "published");
 
         var list = page.getRecords().stream()
@@ -2783,12 +2753,12 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveChapter(CollectedWorkChapterCreateDTO dto, String userId) {
-        CollectedWorkPO work = workMapper.selectWorkDetailById(dto.getWorkId());
+        CollectedWork work = workRepo.selectWorkDetailById(dto.getWorkId());
         if (work == null || !work.getUserId().equals(userId)) {
             throw CommunityBusinessException.articleNotFound();
         }
 
-        CollectedWorkChapterPO chapter = new CollectedWorkChapterPO();
+        CollectedWorkChapter chapter = new CollectedWorkChapter();
         if (dto.getId() != null) {
             chapter.setId(dto.getId());
         }
@@ -2811,17 +2781,17 @@ public class CommunityService {
         if (dto.getSortOrder() != null) {
             chapter.setSortOrder(dto.getSortOrder());
         } else {
-            chapter.setSortOrder(chapterMapper.getMaxSortOrder(dto.getWorkId()) + 1);
+            chapter.setSortOrder(workRepo.getMaxSortOrder(dto.getWorkId()) + 1);
         }
 
         if (dto.getId() != null) {
-            chapterMapper.updateById(chapter);
+            workRepo.updateChapterById(chapter);
             log.info("[Chapter] 更新章节成功 id={} workId={}", chapter.getId(), dto.getWorkId());
         } else {
-            chapterMapper.insert(chapter);
+            workRepo.insertChapter(chapter);
             // 更新作品章节数和总字数
-            int chapterCount = chapterMapper.countByWorkId(dto.getWorkId());
-            workMapper.updateChapterCount(dto.getWorkId(), chapterCount);
+            int chapterCount = workRepo.countByWorkId(dto.getWorkId());
+            workRepo.updateChapterCount(dto.getWorkId(), chapterCount);
             log.info("[Chapter] 创建章节成功 id={} workId={}", chapter.getId(), dto.getWorkId());
         }
         return chapter.getId();
@@ -2831,7 +2801,7 @@ public class CommunityService {
      * 获取章节详情
      */
     public Map<String, Object> getChapterDetail(Long chapterId) {
-        CollectedWorkChapterPO chapter = chapterMapper.selectChapterById(chapterId);
+        CollectedWorkChapter chapter = workRepo.selectChapterById(chapterId);
         if (chapter == null) {
             Map<String, Object> result = new HashMap<>();
             result.put("id", chapterId);
@@ -2840,7 +2810,7 @@ public class CommunityService {
             return result;
         }
         // 异步增加阅读数
-        chapterMapper.incrementReadCount(chapterId);
+        workRepo.incrementReadCount(chapterId);
         Map<String, Object> map = new HashMap<>();
         map.put("id", chapter.getId());
         map.put("workId", chapter.getWorkId());
@@ -2861,15 +2831,15 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteChapter(Long chapterId, String userId) {
-        CollectedWorkChapterPO chapter = chapterMapper.selectChapterById(chapterId);
+        CollectedWorkChapter chapter = workRepo.selectChapterById(chapterId);
         if (chapter == null) return false;
-        CollectedWorkPO work = workMapper.selectWorkDetailById(chapter.getWorkId());
+        CollectedWork work = workRepo.selectWorkDetailById(chapter.getWorkId());
         if (work == null || !work.getUserId().equals(userId)) return false;
 
-        int rows = chapterMapper.deleteChapter(chapterId, userId);
+        int rows = workRepo.deleteChapter(chapterId, userId);
         if (rows > 0) {
-            int chapterCount = chapterMapper.countByWorkId(chapter.getWorkId());
-            workMapper.updateChapterCount(chapter.getWorkId(), chapterCount);
+            int chapterCount = workRepo.countByWorkId(chapter.getWorkId());
+            workRepo.updateChapterCount(chapter.getWorkId(), chapterCount);
             log.info("[Chapter] 删除章节成功 id={}", chapterId);
             return true;
         }
@@ -2878,7 +2848,7 @@ public class CommunityService {
 
     // ==================== 私有工具方法 ====================
 
-    private Map<String, Object> convertWeiboToMap(CommunityWeiboPO weibo) {
+    private Map<String, Object> convertWeiboToMap(CommunityWeibo weibo) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", weibo.getId());
         map.put("userId", weibo.getUserId());
@@ -2906,7 +2876,7 @@ public class CommunityService {
         return map;
     }
 
-    private Map<String, Object> convertWorkToMap(CollectedWorkPO work) {
+    private Map<String, Object> convertWorkToMap(CollectedWork work) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", work.getId());
         map.put("userId", work.getUserId());
@@ -2941,7 +2911,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateArticle(Long id, ArticleCreateDTO dto) {
-        ArticleInfoPO article = articleMapper.selectById(id);
+        ArticleInfo article = articleRepo.selectArticleById(id);
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
@@ -2952,7 +2922,7 @@ public class CommunityService {
         article.setClassId(dto.getClassId());
         article.setUpdateBy("admin");
         article.setUpdateTime(LocalDateTime.now());
-        int rows = articleMapper.updateById(article);
+        int rows = articleRepo.updateArticleById(article);
         if (rows > 0) {
             cacheService.evictArticleDetail(id);
             cacheService.evictArticleListCache();
@@ -2966,7 +2936,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateArticleTop(Long id, boolean top) {
-        ArticleInfoPO article = articleMapper.selectById(id);
+        ArticleInfo article = articleRepo.selectArticleById(id);
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
@@ -2974,7 +2944,7 @@ public class CommunityService {
         article.setTopDate(top ? LocalDateTime.now() : null);
         article.setUpdateBy("admin");
         article.setUpdateTime(LocalDateTime.now());
-        int rows = articleMapper.updateById(article);
+        int rows = articleRepo.updateArticleById(article);
         if (rows > 0) {
             cacheService.evictArticleDetail(id);
             cacheService.evictArticleListCache();
@@ -2988,7 +2958,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateArticleElite(Long id, boolean elite) {
-        ArticleInfoPO article = articleMapper.selectById(id);
+        ArticleInfo article = articleRepo.selectArticleById(id);
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
@@ -2996,7 +2966,7 @@ public class CommunityService {
         article.setEliteDate(elite ? LocalDateTime.now() : null);
         article.setUpdateBy("admin");
         article.setUpdateTime(LocalDateTime.now());
-        int rows = articleMapper.updateById(article);
+        int rows = articleRepo.updateArticleById(article);
         if (rows > 0) {
             cacheService.evictArticleDetail(id);
             cacheService.evictArticleListCache();
@@ -3010,17 +2980,17 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteComment(Long id) {
-        ArticleReplyInfoPO comment = commentMapper.selectById(id);
+        ArticleReplyInfo comment = articleRepo.selectCommentById(id);
         if (comment == null) {
             return false;
         }
         comment.setDelFlag(CommunityConstants.DEL_FLAG_DELETED);
         comment.setUpdateBy("admin");
         comment.setUpdateTime(LocalDateTime.now());
-        int rows = commentMapper.updateById(comment);
+        int rows = articleRepo.updateCommentById(comment);
         if (rows > 0) {
             // 更新文章评论数
-            articleMapper.incrementCommentCount(Long.parseLong(comment.getArticleId()), -1);
+            articleRepo.incrementCommentCount(Long.parseLong(comment.getArticleId()), -1);
             cacheService.evictArticleDetail(Long.parseLong(comment.getArticleId()));
             log.info("[Admin] 删除评论成功 id={}", id);
         }
@@ -3032,12 +3002,12 @@ public class CommunityService {
      */
     public Map<String, Object> getArticleStatistics() {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total", articleMapper.selectArticleListCount(null, null, null, null, null, null, null));
-        stats.put("pending", articleMapper.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_PENDING, null, null));
-        stats.put("approved", articleMapper.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_APPROVED, null, null));
-        stats.put("rejected", articleMapper.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_REJECTED, null, null));
-        stats.put("top", articleMapper.selectArticleListCount(null, null, null, null, null, CommunityConstants.TOP_FLAG_ON, null));
-        stats.put("elite", articleMapper.selectArticleListCount(null, null, null, null, null, null, CommunityConstants.ELITE_FLAG_ON));
+        stats.put("total", articleRepo.selectArticleListCount(null, null, null, null, null, null, null));
+        stats.put("pending", articleRepo.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_PENDING, null, null));
+        stats.put("approved", articleRepo.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_APPROVED, null, null));
+        stats.put("rejected", articleRepo.selectArticleListCount(null, null, null, null, CommunityConstants.AUDIT_STATUS_REJECTED, null, null));
+        stats.put("top", articleRepo.selectArticleListCount(null, null, null, null, null, CommunityConstants.TOP_FLAG_ON, null));
+        stats.put("elite", articleRepo.selectArticleListCount(null, null, null, null, null, null, CommunityConstants.ELITE_FLAG_ON));
         return stats;
     }
 
@@ -3046,9 +3016,9 @@ public class CommunityService {
      */
     public Map<String, Object> getVoteStatisticsOverview() {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total", voteMapper.selectVoteCount(null));
-        stats.put("published", voteMapper.selectVoteCount(2));
-        stats.put("ended", voteMapper.selectVoteCount(4));
+        stats.put("total", voteRepo.selectVoteCount(null));
+        stats.put("published", voteRepo.selectVoteCount(2));
+        stats.put("ended", voteRepo.selectVoteCount(4));
         return stats;
     }
 
@@ -3057,9 +3027,9 @@ public class CommunityService {
      */
     public Map<String, Object> getQuestionnaireStatisticsOverview() {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total", questionnaireMapper.selectQuestionnaireCount(null));
-        stats.put("published", questionnaireMapper.selectQuestionnaireCount(2));
-        stats.put("closed", questionnaireMapper.selectQuestionnaireCount(4));
+        stats.put("total", questionnaireRepo.selectQuestionnaireCount(null));
+        stats.put("published", questionnaireRepo.selectQuestionnaireCount(2));
+        stats.put("closed", questionnaireRepo.selectQuestionnaireCount(4));
         return stats;
     }
 
@@ -3068,7 +3038,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createEbook(Map<String, Object> data, String userId, String userName) {
-        EbookPO ebook = new EbookPO();
+        Ebook ebook = new Ebook();
         ebook.setTitle((String) data.get("title"));
         ebook.setSubtitle((String) data.get("subtitle"));
         ebook.setCoverImage((String) data.get("coverImage"));
@@ -3086,7 +3056,7 @@ public class CommunityService {
         ebook.setCreateTime(LocalDateTime.now());
         ebook.setUpdateBy(userId);
         ebook.setUpdateTime(LocalDateTime.now());
-        ebookMapper.insert(ebook);
+        ebookRepo.insertEbook(ebook);
         log.info("[Admin] 创建电子书成功 id={}", ebook.getId());
         return ebook.getId();
     }
@@ -3096,7 +3066,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateEbook(Long id, Map<String, Object> data, String userId, String userName) {
-        EbookPO ebook = ebookMapper.selectById(id);
+        Ebook ebook = ebookRepo.selectEbookById(id);
         if (ebook == null) {
             return false;
         }
@@ -3111,7 +3081,7 @@ public class CommunityService {
         if (data.containsKey("publicFlag")) ebook.setPublicFlag((String) data.get("publicFlag"));
         ebook.setUpdateBy(userId);
         ebook.setUpdateTime(LocalDateTime.now());
-        int rows = ebookMapper.updateById(ebook);
+        int rows = ebookRepo.updateEbookById(ebook);
         if (rows > 0) {
             cacheService.evictEbookDetail(id);
             cacheService.evictEbookListCache();
@@ -3125,14 +3095,14 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteEbook(Long id, String userId) {
-        EbookPO ebook = ebookMapper.selectById(id);
+        Ebook ebook = ebookRepo.selectEbookById(id);
         if (ebook == null) {
             return false;
         }
         ebook.setDelFlag(CommunityConstants.DEL_FLAG_DELETED);
         ebook.setUpdateBy(userId);
         ebook.setUpdateTime(LocalDateTime.now());
-        int rows = ebookMapper.updateById(ebook);
+        int rows = ebookRepo.updateEbookById(ebook);
         if (rows > 0) {
             cacheService.evictEbookDetail(id);
             cacheService.evictEbookListCache();
@@ -3146,14 +3116,14 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean publishEbook(Long id, String userId) {
-        EbookPO ebook = ebookMapper.selectById(id);
+        Ebook ebook = ebookRepo.selectEbookById(id);
         if (ebook == null) {
             return false;
         }
         ebook.setPublicFlag("1");
         ebook.setUpdateBy(userId);
         ebook.setUpdateTime(LocalDateTime.now());
-        int rows = ebookMapper.updateById(ebook);
+        int rows = ebookRepo.updateEbookById(ebook);
         if (rows > 0) {
             cacheService.evictEbookDetail(id);
             cacheService.evictEbookListCache();
@@ -3167,11 +3137,11 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createChapter(Long ebookId, Map<String, Object> data, String userId, String userName) {
-        EbookPO ebook = ebookMapper.selectById(ebookId);
+        Ebook ebook = ebookRepo.selectEbookById(ebookId);
         if (ebook == null) {
             return -1L;
         }
-        EbookChapterPO chapter = new EbookChapterPO();
+        EbookChapter chapter = new EbookChapter();
         chapter.setEbookId(ebookId);
         chapter.setChapterTitle((String) data.get("chapterTitle"));
         chapter.setChapterContent((String) data.get("chapterContent"));
@@ -3181,17 +3151,17 @@ public class CommunityService {
         if (data.containsKey("chapterOrder")) {
             chapter.setChapterOrder(((Number) data.get("chapterOrder")).intValue());
         } else {
-            chapter.setChapterOrder(ebookChapterMapper.getMaxChapterOrder(ebookId) + 1);
+            chapter.setChapterOrder(ebookRepo.getMaxChapterOrder(ebookId) + 1);
         }
         chapter.setDelFlag(CommunityConstants.DEL_FLAG_NORMAL);
         chapter.setCreateBy(userId);
         chapter.setCreateTime(LocalDateTime.now());
         chapter.setUpdateBy(userId);
         chapter.setUpdateTime(LocalDateTime.now());
-        ebookChapterMapper.insert(chapter);
+        ebookRepo.insertEbookChapter(chapter);
         // 更新电子书章节数
-        int chapterCount = ebookChapterMapper.countByEbookId(ebookId);
-        ebookMapper.updateChapterCount(ebookId, chapterCount);
+        int chapterCount = ebookRepo.countByEbookId(ebookId);
+        ebookRepo.updateChapterCount(ebookId, chapterCount);
         log.info("[Admin] 创建章节成功 id={}, ebookId={}", chapter.getId(), ebookId);
         return chapter.getId();
     }
@@ -3201,7 +3171,7 @@ public class CommunityService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateChapter(Long chapterId, Map<String, Object> data, String userId, String userName) {
-        EbookChapterPO chapter = ebookChapterMapper.selectById(chapterId);
+        EbookChapter chapter = ebookRepo.selectEbookChapterById(chapterId);
         if (chapter == null) {
             return false;
         }
@@ -3215,7 +3185,7 @@ public class CommunityService {
         }
         chapter.setUpdateBy(userId);
         chapter.setUpdateTime(LocalDateTime.now());
-        int rows = ebookChapterMapper.updateById(chapter);
+        int rows = ebookRepo.updateEbookChapterById(chapter);
         if (rows > 0) {
             log.info("[Admin] 更新章节成功 id={}", chapterId);
         }
@@ -3227,9 +3197,9 @@ public class CommunityService {
      */
     public Map<String, Object> getEbookStatistics() {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total", ebookMapper.selectEbookCount(null, null));
-        stats.put("public", ebookMapper.selectEbookCount("1", null));
-        stats.put("private", ebookMapper.selectEbookCount("0", null));
+        stats.put("total", ebookRepo.selectEbookCount(null, null));
+        stats.put("public", ebookRepo.selectEbookCount("1", null));
+        stats.put("private", ebookRepo.selectEbookCount("0", null));
         return stats;
     }
 }

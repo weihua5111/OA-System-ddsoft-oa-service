@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文档字节接口（基路径 /fe/file/office/mini）+ 多引擎路由（/fe/file/office/route）。
@@ -32,6 +33,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/office")
 @Tag(name = "mini-office接入", description = "双引擎路由与 mini-office 文档读写接口")
+@SaCheckLogin
 public class MiniOfficeController {
 
     private final MiniOfficeService miniOfficeService;

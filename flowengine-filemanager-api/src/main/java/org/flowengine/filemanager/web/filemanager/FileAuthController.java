@@ -8,6 +8,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeFileAuthServ
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件权限管理 Controller
@@ -22,6 +23,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_auth_manager")
+@SaCheckLogin
 public class FileAuthController {
 
     private final FeFileAuthService fileAuthService;

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 首页初始化聚合接口
@@ -31,6 +32,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "首页初始化", description = "首页仪表盘相关接口")
 @RequestMapping("/admin/home")
+@SaCheckLogin
 public class HomeInitController {
 
     private final HomeAggregatorService aggregatorService;

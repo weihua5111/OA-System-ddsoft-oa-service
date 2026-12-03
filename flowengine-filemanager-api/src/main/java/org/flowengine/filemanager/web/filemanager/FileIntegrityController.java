@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件完整性检查 Controller
@@ -28,6 +29,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_integrity_check")
+@SaCheckLogin
 public class FileIntegrityController {
 
     private final FeFileIntegrityService integrityService;

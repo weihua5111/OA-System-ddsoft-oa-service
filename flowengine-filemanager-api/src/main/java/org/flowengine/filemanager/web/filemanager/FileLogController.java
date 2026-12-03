@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件日志 Controller
@@ -18,6 +19,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/log")
+@SaCheckLogin
 public class FileLogController {
 
     private final FeFileLogService fileLogService;

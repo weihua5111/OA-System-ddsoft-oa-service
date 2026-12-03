@@ -10,6 +10,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 专题REST API
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/topic")
 @Tag(name = "专题", description = "专题接口")
+@SaCheckLogin
 public class TopicController {
 
     private final HomeDashboardAppService dashboardAppService;

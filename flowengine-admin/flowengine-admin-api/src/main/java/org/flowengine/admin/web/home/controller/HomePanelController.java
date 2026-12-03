@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 首页面板管理REST API
@@ -26,6 +27,7 @@ import java.util.List;
 @RequestMapping("/fe/home/panel")
 @Tag(name = "首页面板管理", description = "首页面板模板管理接口")
 @Validated
+@SaCheckLogin
 public class HomePanelController {
 
     private final HomePanelAppService homePanelAppService;

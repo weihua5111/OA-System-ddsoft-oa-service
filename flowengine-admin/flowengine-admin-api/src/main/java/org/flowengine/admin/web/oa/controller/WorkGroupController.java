@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 工作小组REST API
@@ -23,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/group")
 @Tag(name = "工作小组", description = "工作小组接口")
+@SaCheckLogin
 public class WorkGroupController {
 
     private final HomeDashboardAppService dashboardAppService;

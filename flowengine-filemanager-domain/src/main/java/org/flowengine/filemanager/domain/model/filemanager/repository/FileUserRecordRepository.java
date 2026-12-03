@@ -3,6 +3,7 @@ package org.flowengine.filemanager.domain.model.filemanager.repository;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -147,4 +148,41 @@ public interface FileUserRecordRepository {
      * @return 记录数
      */
     int countRecentWithMinAccess(String userId, int minAccessCount);
+
+    /**
+     * 分页查询达到收录阈值的最近使用（带文件详情）。
+     *
+     * @return 列结构由 SQL 决定，application 层仅做可见性过滤，不依赖任何 PO
+     */
+    List<Map<String, Object>> findRecentListWithMinAccess(String userId, int offset, int limit, int minAccessCount);
+
+    /**
+     * 查询用户全部最近访问（带阈值过滤与次数排序，无分页）。
+     */
+    List<Map<String, Object>> findAllRecentByUserId(String userId, int minAccessCount);
+
+    /**
+     * 分页查询最近访问（带文件详情，旧口径）。
+     */
+    List<Map<String, Object>> findRecentListWithFile(String userId, int offset, int limit);
+
+    /**
+     * 分页查询常用文件（带文件详情）。
+     */
+    List<Map<String, Object>> findCommonUseListWithFile(String userId, int offset, int limit);
+
+    /**
+     * 查询全部常用文件（带文件详情，无分页）。
+     */
+    List<Map<String, Object>> findAllCommonUseByUserId(String userId);
+
+    /**
+     * 分页查询收藏文件（带文件详情）。
+     */
+    List<Map<String, Object>> findFavoriteListWithFile(String userId, int offset, int limit);
+
+    /**
+     * 查询全部收藏文件（带文件详情，无分页）。
+     */
+    List<Map<String, Object>> findAllFavoriteByUserId(String userId);
 }

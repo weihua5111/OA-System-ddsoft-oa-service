@@ -13,6 +13,7 @@ import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 数据操作 Controller
@@ -24,6 +25,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/definition/data-operation", "/workflow/workflow/data-operation"})
 @Tag(name = "数据操作管理", description = "流程数据操作配置相关接口")
+@SaCheckLogin
 public class DataOperationController {
 
     private final DataOperationApplicationService dataOperationApplicationService;

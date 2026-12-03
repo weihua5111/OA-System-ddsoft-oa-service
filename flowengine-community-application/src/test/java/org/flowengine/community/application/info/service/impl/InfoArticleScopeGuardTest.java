@@ -6,17 +6,9 @@ import org.flowengine.community.application.info.dto.InfoArticleQueryDTO;
 import org.flowengine.community.application.info.dto.InfoArticleSaveDTO;
 import org.flowengine.community.application.info.dto.InfoColumnVO;
 import org.flowengine.community.application.info.service.InfoColumnService;
-import org.flowengine.community.infrastructure.info.mapper.InfoAppClassifyMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleCollectionMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleLikeMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleLogMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyContentMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoClassMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoColumnMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoNoticeMapper;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticlePO;
+import org.flowengine.community.domain.repository.info.InfoArticleRepository;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticle;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticleLog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -69,35 +61,15 @@ class InfoArticleScopeGuardTest {
     private static final long ARTICLE_ID = 2118008172144648999L;
 
     @Mock
-    private InfoArticleMapper articleMapper;
-    @Mock
-    private InfoColumnMapper columnMapper;
-    @Mock
-    private InfoClassMapper classMapper;
-    @Mock
-    private InfoArticleLikeMapper likeMapper;
-    @Mock
-    private InfoArticleCollectionMapper collectionMapper;
-    @Mock
-    private InfoArticleReplyMapper replyMapper;
-    @Mock
-    private InfoArticleReplyContentMapper replyContentMapper;
-    @Mock
-    private InfoNoticeMapper noticeMapper;
-    @Mock
-    private InfoArticleLogMapper articleLogMapper;
+    private InfoArticleRepository articleRepository;
     @Mock
     private InfoColumnService columnService;
-    @Mock
-    private InfoAppClassifyMapper appClassifyMapper;
 
     private InfoArticleServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new InfoArticleServiceImpl(articleMapper, columnMapper, classMapper, likeMapper,
-            collectionMapper, replyMapper, replyContentMapper, noticeMapper, articleLogMapper,
-            columnService, appClassifyMapper);
+        service = new InfoArticleServiceImpl(articleRepository, columnService);
     }
 
     // ==================== 辅助 ====================
@@ -131,28 +103,28 @@ class InfoArticleScopeGuardTest {
         asLogin(admin, () -> service.page(dto, currentUserId));
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Map<String, Object>> captor = ArgumentCaptor.forClass(Map.class);
-        verify(articleMapper).selectArticlePage(captor.capture());
+        verify(articleRepository).selectArticlePage(captor.capture());
         return captor.getValue();
     }
 
-    private static InfoArticlePO article(String userId) {
-        InfoArticlePO po = new InfoArticlePO();
+    private static InfoArticle article(String userId) {
+        InfoArticle po = new InfoArticle();
         po.setId(ARTICLE_ID);
         po.setUserId(userId);
         po.setArticleTitle("留痕可见性用例");
         return po;
     }
 
-    /** 发布一份栏目合法的请求，回传真正落库的 PO */
-    private InfoArticlePO capturePublished(InfoArticleSaveDTO dto, boolean admin) {
+    /** 发布一份栏目合法的请求，回传真正落库的领域模型 */
+    private InfoArticle capturePublished(InfoArticleSaveDTO dto, boolean admin) {
         InfoColumnVO column = new InfoColumnVO();
         column.setId(Long.valueOf(COLUMN_ID));
         column.setName("通知公告");
         column.setClassList(List.of());
         when(columnService.listColumns()).thenReturn(List.of(column));
         asLogin(admin, () -> service.publish(dto, ME, "测试用户", null));
-        ArgumentCaptor<InfoArticlePO> captor = ArgumentCaptor.forClass(InfoArticlePO.class);
-        verify(articleMapper).insert(captor.capture());
+        ArgumentCaptor<InfoArticle> captor = ArgumentCaptor.forClass(InfoArticle.class);
+        verify(articleRepository).insertArticle(captor.capture());
         return captor.getValue();
     }
 
@@ -216,7 +188,7 @@ class InfoArticleScopeGuardTest {
     @Test
     @DisplayName("普通用户传 needAudit=0 仍然落待审，不能免审直接上门户")
     void nonAdminCannotSkipAudit() {
-        InfoArticlePO stored = capturePublished(saveDto("0"), false);
+        InfoArticle stored = capturePublished(saveDto("0"), false);
 
         assertEquals("0", stored.getAuditStatus());
     }
@@ -224,7 +196,7 @@ class InfoArticleScopeGuardTest {
     @Test
     @DisplayName("管理员传 needAudit=0 才允许免审直接通过")
     void adminCanPublishWithoutAudit() {
-        InfoArticlePO stored = capturePublished(saveDto("0"), true);
+        InfoArticle stored = capturePublished(saveDto("0"), true);
 
         assertEquals("1", stored.getAuditStatus());
     }
@@ -235,7 +207,7 @@ class InfoArticleScopeGuardTest {
         InfoArticleSaveDTO dto = saveDto("1");
         dto.setArticleContent("<p>粗体<strong>重点</strong></p><script>alert(1)</script>");
 
-        InfoArticlePO stored = capturePublished(dto, false);
+        InfoArticle stored = capturePublished(dto, false);
 
         assertTrue(stored.getArticleContent().contains("<strong>重点</strong>"));
         assertFalse(stored.getArticleContent().toLowerCase().contains("script"));
@@ -246,21 +218,21 @@ class InfoArticleScopeGuardTest {
     @Test
     @DisplayName("普通用户查别人文章的阅读明细被拒，且不查库")
     void readsOfOthersArticleIsRejected() {
-        when(articleMapper.selectById(anyLong())).thenReturn(article(OTHER_AUTHOR));
+        when(articleRepository.findById(anyLong())).thenReturn(article(OTHER_AUTHOR));
 
         asLogin(false, () -> {
             ServiceException ex = assertThrows(ServiceException.class,
                 () -> service.listReads(ARTICLE_ID, ME));
             assertTrue(ex.getMessage().contains("阅读明细"));
         });
-        verify(articleMapper, never()).selectArticleReaders(anyLong());
+        verify(articleRepository, never()).selectArticleReaders(anyLong());
     }
 
     @Test
     @DisplayName("作者本人可以查自己文章的阅读明细")
     void readsOfOwnArticleIsAllowed() {
-        when(articleMapper.selectById(anyLong())).thenReturn(article(ME));
-        when(articleMapper.selectArticleReaders(anyLong())).thenReturn(List.of());
+        when(articleRepository.findById(anyLong())).thenReturn(article(ME));
+        when(articleRepository.selectArticleReaders(anyLong())).thenReturn(List.of());
 
         asLogin(false, () -> assertEquals(0, service.listReads(ARTICLE_ID, ME).size()));
     }
@@ -268,18 +240,18 @@ class InfoArticleScopeGuardTest {
     @Test
     @DisplayName("普通用户查别人文章的操作日志同样被拒（日志里有审核意见）")
     void logsOfOthersArticleIsRejected() {
-        when(articleMapper.selectById(anyLong())).thenReturn(article(OTHER_AUTHOR));
+        when(articleRepository.findById(anyLong())).thenReturn(article(OTHER_AUTHOR));
 
         asLogin(false, () -> assertThrows(ServiceException.class,
             () -> service.listLogs(ARTICLE_ID, ME)));
-        verify(articleLogMapper, never()).selectList(any());
+        verify(articleRepository, never()).findLogs(anyLong());
     }
 
     @Test
     @DisplayName("管理员查他人文章的留痕放行")
     void tracesOfOthersArticleAreAllowedForAdmin() {
-        when(articleMapper.selectById(anyLong())).thenReturn(article(OTHER_AUTHOR));
-        when(articleMapper.selectArticleReaders(anyLong())).thenReturn(List.of());
+        when(articleRepository.findById(anyLong())).thenReturn(article(OTHER_AUTHOR));
+        when(articleRepository.selectArticleReaders(anyLong())).thenReturn(List.of());
 
         asLogin(true, () -> assertEquals(0, service.listReads(ARTICLE_ID, ME).size()));
     }
@@ -287,7 +259,7 @@ class InfoArticleScopeGuardTest {
     @Test
     @DisplayName("文章不存在时留痕接口直接报「不存在」，不返回空列表冒充无记录")
     void tracesOfMissingArticleReportNotFound() {
-        when(articleMapper.selectById(anyLong())).thenReturn(null);
+        when(articleRepository.findById(anyLong())).thenReturn(null);
 
         asLogin(false, () -> assertTrue(assertThrows(ServiceException.class,
             () -> service.listLogs(ARTICLE_ID, ME)).getMessage().contains("不存在")));

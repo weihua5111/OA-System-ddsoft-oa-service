@@ -5,8 +5,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.FeFilteringRuleDTO;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileFilteringRuleMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileFilteringRule;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileFilteringRuleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,11 +21,11 @@ import java.util.regex.Pattern;
 @Service
 public class FeFileFilteringRuleService {
 
-    private final FeFileFilteringRuleMapper ruleMapper;
+    private final FileFilteringRuleRepository ruleRepository;
     private final ObjectMapper objectMapper;
 
-    public FeFileFilteringRuleService(FeFileFilteringRuleMapper ruleMapper) {
-        this.ruleMapper = ruleMapper;
+    public FeFileFilteringRuleService(FileFilteringRuleRepository ruleRepository) {
+        this.ruleRepository = ruleRepository;
         this.objectMapper = new ObjectMapper();
     }
 
@@ -33,35 +33,29 @@ public class FeFileFilteringRuleService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveRule(FeFilteringRuleDTO dto, String userId) {
-        FeFileFilteringRulePO po = new FeFileFilteringRulePO();
-        po.setFileId(dto.getFileId());
-        po.setRuleName(dto.getRuleName());
-        po.setRuleType(dto.getRuleType() != null ? dto.getRuleType() : "1");
-        po.setSupportObjId(dto.getSupportObjId());
-        po.setSupportObjType(dto.getSupportObjType());
-        po.setFilteringRule(toJsonString(dto.getRuleConfig()));
-        po.setPriority(dto.getPriority() != null ? dto.getPriority() : 0);
-        po.setEnabled(dto.getEnabled() != null ? dto.getEnabled() : "1");
-        po.setDelFlag("0");
-        po.setCreateBy(userId);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateBy(userId);
-        po.setUpdateTime(LocalDateTime.now());
-
-        if (dto.getId() != null) {
-            po.setId(dto.getId());
-            ruleMapper.updateById(po);
-            return dto.getId();
-        } else {
-            ruleMapper.insert(po);
-            return po.getId();
-        }
+        FileFilteringRule rule = FileFilteringRule.builder()
+                .id(dto.getId())
+                .fileId(dto.getFileId())
+                .ruleName(dto.getRuleName())
+                .ruleType(dto.getRuleType() != null ? dto.getRuleType() : "1")
+                .supportObjId(dto.getSupportObjId())
+                .supportObjType(dto.getSupportObjType())
+                .filteringRule(toJsonString(dto.getRuleConfig()))
+                .priority(dto.getPriority() != null ? dto.getPriority() : 0)
+                .enabled(dto.getEnabled() != null ? dto.getEnabled() : "1")
+                .delFlag("0")
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .build();
+        return ruleRepository.save(rule);
     }
 
     /**
      */
     public FeFilteringRuleDTO getRule(Long ruleId) {
-        FeFileFilteringRulePO po = ruleMapper.selectById(ruleId);
+        FileFilteringRule po = ruleRepository.findById(ruleId);
         if (po == null) {
             return null;
         }
@@ -71,21 +65,21 @@ public class FeFileFilteringRuleService {
     /**
      */
     public List<FeFilteringRuleDTO> getRulesByFileId(Long fileId) {
-        List<FeFileFilteringRulePO> list = ruleMapper.selectByFileId(fileId);
+        List<FileFilteringRule> list = ruleRepository.findByFileId(fileId);
         return list.stream().map(this::toDTO).toList();
     }
 
     /**
      */
     public List<FeFilteringRuleDTO> getGlobalRules() {
-        List<FeFileFilteringRulePO> list = ruleMapper.selectGlobalRules();
+        List<FileFilteringRule> list = ruleRepository.findGlobalRules();
         return list.stream().map(this::toDTO).toList();
     }
 
     /**
      */
     public List<FeFilteringRuleDTO> getRulesBySupportObj(String supportObjId, String supportObjType) {
-        List<FeFileFilteringRulePO> list = ruleMapper.selectBySupportObj(supportObjId, supportObjType);
+        List<FileFilteringRule> list = ruleRepository.findBySupportObj(supportObjId, supportObjType);
         return list.stream().map(this::toDTO).toList();
     }
 
@@ -93,14 +87,14 @@ public class FeFileFilteringRuleService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteRule(Long ruleId) {
-        return ruleMapper.deleteById(ruleId) > 0;
+        return ruleRepository.deleteById(ruleId);
     }
 
     /**
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteRulesByFileId(Long fileId) {
-        ruleMapper.deleteByFileId(fileId);
+        ruleRepository.deleteByFileId(fileId);
         return true;
     }
 
@@ -117,7 +111,7 @@ public class FeFileFilteringRuleService {
      */
     public boolean applyRules(String fileName, Long fileSize, String fileSuffix,
                              String userId, String roleIds, String deptId) {
-        List<FeFileFilteringRulePO> rules = ruleMapper.selectApplicableRules(userId, roleIds, deptId);
+        List<FileFilteringRule> rules = ruleRepository.findApplicableRules(userId, roleIds, deptId);
         if (rules.isEmpty()) {
             return true;
         }
@@ -127,7 +121,7 @@ public class FeFileFilteringRuleService {
         boolean hasRoleRule = false;
         boolean hasDeptRule = false;
 
-        for (FeFileFilteringRulePO rule : rules) {
+        for (FileFilteringRule rule : rules) {
             boolean isGlobal = rule.getFileId() == null;
             boolean isUser = "1".equals(rule.getSupportObjType());
             boolean isRole = "2".equals(rule.getSupportObjType());
@@ -163,7 +157,7 @@ public class FeFileFilteringRuleService {
      */
     public List<Map<String, Object>> applyRulesToFileList(List<Map<String, Object>> files,
                                                          String userId, String roleIds, String deptId) {
-        List<FeFileFilteringRulePO> rules = ruleMapper.selectApplicableRules(userId, roleIds, deptId);
+        List<FileFilteringRule> rules = ruleRepository.findApplicableRules(userId, roleIds, deptId);
         if (rules.isEmpty()) {
             return files;
         }
@@ -182,16 +176,16 @@ public class FeFileFilteringRuleService {
      * @return 通过过滤的文件ID列表
      */
     public List<Long> applyRulesToFileIds(List<Long> fileIds, String userId, String roleIds, String deptId) {
-        List<FeFileFilteringRulePO> rules = ruleMapper.selectApplicableRules(userId, roleIds, deptId);
+        List<FileFilteringRule> rules = ruleRepository.findApplicableRules(userId, roleIds, deptId);
         if (rules.isEmpty()) {
             return fileIds;
         }
 
         List<Long> result = new ArrayList<>();
         for (Long fileId : fileIds) {
-            List<FeFileFilteringRulePO> effectiveRules = ruleMapper.selectEffectiveRulesForFile(fileId);
+            List<FileFilteringRule> effectiveRules = ruleRepository.findEffectiveRulesForFile(fileId);
             boolean passed = true;
-            for (FeFileFilteringRulePO rule : effectiveRules) {
+            for (FileFilteringRule rule : effectiveRules) {
                 if (!matchFileAgainstSingleRule(rule, fileId)) {
                     passed = false;
                     break;
@@ -216,10 +210,10 @@ public class FeFileFilteringRuleService {
      */
     public List<String> getFilterFailureReasons(String fileName, Long fileSize, String fileSuffix,
                                                 String userId, String roleIds, String deptId) {
-        List<FeFileFilteringRulePO> rules = ruleMapper.selectApplicableRules(userId, roleIds, deptId);
+        List<FileFilteringRule> rules = ruleRepository.findApplicableRules(userId, roleIds, deptId);
         List<String> reasons = new ArrayList<>();
 
-        for (FeFileFilteringRulePO rule : rules) {
+        for (FileFilteringRule rule : rules) {
             if (!matchRule(rule, fileName, fileSize, fileSuffix)) {
                 String reason = buildFailureReason(rule);
                 if (reason != null) {
@@ -305,7 +299,7 @@ public class FeFileFilteringRuleService {
     /**
      * 检查文件是否匹配规则
      */
-    private boolean matchRule(FeFileFilteringRulePO rule, String fileName, Long fileSize, String fileSuffix) {
+    private boolean matchRule(FileFilteringRule rule, String fileName, Long fileSize, String fileSuffix) {
         Map<String, Object> config = parseJson(rule.getFilteringRule());
         if (config == null) {
             return true;
@@ -385,12 +379,12 @@ public class FeFileFilteringRuleService {
     /**
      * 检查文件是否匹配规则列表
      */
-    private boolean matchFileAgainstRules(List<FeFileFilteringRulePO> rules, Map<String, Object> file) {
+    private boolean matchFileAgainstRules(List<FileFilteringRule> rules, Map<String, Object> file) {
         String fileName = (String) file.get("fileName");
         Long fileSize = file.get("fileSize") != null ? toLong(file.get("fileSize")) : 0L;
         String fileSuffix = (String) file.get("fileSuffix");
 
-        for (FeFileFilteringRulePO rule : rules) {
+        for (FileFilteringRule rule : rules) {
             boolean isGlobal = rule.getFileId() == null;
             if (!isGlobal) {
                 Long ruleFileId = rule.getFileId();
@@ -411,7 +405,7 @@ public class FeFileFilteringRuleService {
     /**
      * 检查文件ID是否匹配单个规则
      */
-    private boolean matchFileAgainstSingleRule(FeFileFilteringRulePO rule, Long fileId) {
+    private boolean matchFileAgainstSingleRule(FileFilteringRule rule, Long fileId) {
         boolean isGlobal = rule.getFileId() == null;
         if (!isGlobal && !rule.getFileId().equals(fileId)) {
             return true;
@@ -422,7 +416,7 @@ public class FeFileFilteringRuleService {
     /**
      * 构建失败原因描述
      */
-    private String buildFailureReason(FeFileFilteringRulePO rule) {
+    private String buildFailureReason(FileFilteringRule rule) {
         if (StrUtil.isBlank(rule.getRuleName())) {
             return null;
         }
@@ -482,7 +476,7 @@ public class FeFileFilteringRuleService {
     /**
      * PO转DTO
      */
-    private FeFilteringRuleDTO toDTO(FeFileFilteringRulePO po) {
+    private FeFilteringRuleDTO toDTO(FileFilteringRule po) {
         FeFilteringRuleDTO dto = new FeFilteringRuleDTO();
         dto.setId(po.getId());
         dto.setFileId(po.getFileId());

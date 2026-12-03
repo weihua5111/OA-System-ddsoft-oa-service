@@ -14,6 +14,7 @@ import org.flowengine.workflow.application.workflow.service.stepsetting.StepSett
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingDiffService;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 步骤配置写入控制器 —— PR #2（save + diff）。
@@ -39,6 +40,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/step/setting")
 @Tag(name = "步骤配置写入（前端）", description = "save / diff；读取见 query 控制器")
+@SaCheckLogin
 public class StepSettingCommandController {
 
     private final StepSettingCommandApplicationService commandService;

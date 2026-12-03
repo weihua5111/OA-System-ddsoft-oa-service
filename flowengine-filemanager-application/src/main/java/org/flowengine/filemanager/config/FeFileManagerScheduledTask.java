@@ -2,8 +2,8 @@ package org.flowengine.filemanager.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeAsyncTaskMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareMapper;
+import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -23,18 +23,18 @@ public class FeFileManagerScheduledTask {
      * 主表记录与物理文件永不回收；现联动软删主表并在事务提交后删物理文件。
      */
     private final FeFileOperationService fileOperationService;
-    private final FeFileManagerShareMapper shareMapper;
-    private final FeAsyncTaskMapper asyncTaskMapper;
+    private final FileShareRepository shareRepository;
+    private final AsyncTaskRepository asyncTaskRepository;
     // 统一上传入口的临时态回收
     private final org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService tempStateService;
 
     public FeFileManagerScheduledTask(FeFileOperationService fileOperationService,
-                                     FeFileManagerShareMapper shareMapper,
-                                     FeAsyncTaskMapper asyncTaskMapper,
+                                     FileShareRepository shareRepository,
+                                     AsyncTaskRepository asyncTaskRepository,
                                      org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService tempStateService) {
         this.fileOperationService = fileOperationService;
-        this.shareMapper = shareMapper;
-        this.asyncTaskMapper = asyncTaskMapper;
+        this.shareRepository = shareRepository;
+        this.asyncTaskRepository = asyncTaskRepository;
         this.tempStateService = tempStateService;
     }
 
@@ -77,7 +77,7 @@ public class FeFileManagerScheduledTask {
     @Scheduled(cron = "0 0 3 * * ?")
     public void cleanupExpiredShare() {
         try {
-            int count = shareMapper.deleteExpired();
+            int count = shareRepository.cleanExpired();
             if (count > 0) {
                 log.info("[文件管理] 清理过期分享 {} 条", count);
             }
@@ -92,7 +92,7 @@ public class FeFileManagerScheduledTask {
     @Scheduled(cron = "0 0 4 * * ?")
     public void cleanupExpiredTasks() {
         try {
-            int count = asyncTaskMapper.deleteExpired();
+            int count = asyncTaskRepository.cleanExpired();
             if (count > 0) {
                 log.info("[文件管理] 清理过期任务 {} 条", count);
             }

@@ -9,6 +9,7 @@ import org.flowengine.tool.domain.model.tool.entity.ToolBouncingFrame;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 弹窗 Controller
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tool/bouncingFrame")
+@SaCheckLogin
 public class ToolBouncingFrameController {
 
     private final ToolBouncingFrameApplicationService bouncingFrameService;

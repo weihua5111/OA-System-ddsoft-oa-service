@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 评论控制器
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/comment")
 @Tag(name = "评论管理", description = "流程评论相关接口")
+@SaCheckLogin
 public class CommentController {
 
     private final CommentService commentService;

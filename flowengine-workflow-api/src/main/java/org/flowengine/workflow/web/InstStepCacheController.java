@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 步骤缓存控制器
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping("/inststep")
 @Tag(name = "步骤缓存管理", description = "用户缓存相关接口")
+@SaCheckLogin
 public class InstStepCacheController {
 
     private final UserCacheService userCacheService;

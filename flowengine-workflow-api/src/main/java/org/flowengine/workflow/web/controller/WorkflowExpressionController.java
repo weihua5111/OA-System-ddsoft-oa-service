@@ -16,6 +16,7 @@ import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 工作名称表达式控制器
@@ -25,6 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/expression")
 @Tag(name = "工作名称表达式", description = "工作名称表达式相关接口")
+@SaCheckLogin
 public class WorkflowExpressionController {
 
     private final WorkflowExpressionService expressionService;

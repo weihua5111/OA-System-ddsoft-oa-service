@@ -89,6 +89,18 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
+
+        <!-- 测试依赖（2026-12-03）：锁定 insertDept 父部门校验契约，防止全表扫描回归 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 </project>

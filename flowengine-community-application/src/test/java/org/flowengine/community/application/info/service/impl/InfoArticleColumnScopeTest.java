@@ -5,18 +5,9 @@ import org.flowengine.community.application.info.dto.InfoArticleSaveDTO;
 import org.flowengine.community.application.info.dto.InfoClassVO;
 import org.flowengine.community.application.info.dto.InfoColumnVO;
 import org.flowengine.community.application.info.service.InfoColumnService;
-import org.flowengine.community.infrastructure.info.mapper.InfoAppClassifyMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleCollectionMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleLikeMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleLogMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyContentMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoClassMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoColumnMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoNoticeMapper;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticleLogPO;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticlePO;
+import org.flowengine.community.domain.repository.info.InfoArticleRepository;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticle;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticleLog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -60,35 +51,15 @@ class InfoArticleColumnScopeTest {
     private static final String OTHER_COLUMN_ID = "2118008392186224999";
 
     @Mock
-    private InfoArticleMapper articleMapper;
-    @Mock
-    private InfoColumnMapper columnMapper;
-    @Mock
-    private InfoClassMapper classMapper;
-    @Mock
-    private InfoArticleLikeMapper likeMapper;
-    @Mock
-    private InfoArticleCollectionMapper collectionMapper;
-    @Mock
-    private InfoArticleReplyMapper replyMapper;
-    @Mock
-    private InfoArticleReplyContentMapper replyContentMapper;
-    @Mock
-    private InfoNoticeMapper noticeMapper;
-    @Mock
-    private InfoArticleLogMapper articleLogMapper;
+    private InfoArticleRepository articleRepository;
     @Mock
     private InfoColumnService columnService;
-    @Mock
-    private InfoAppClassifyMapper appClassifyMapper;
 
     private InfoArticleServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new InfoArticleServiceImpl(articleMapper, columnMapper, classMapper, likeMapper,
-            collectionMapper, replyMapper, replyContentMapper, noticeMapper, articleLogMapper,
-            columnService, appClassifyMapper);
+        service = new InfoArticleServiceImpl(articleRepository, columnService);
     }
 
     /** 配置树：一个带子栏目的栏目 + 一个不带子栏目的栏目，覆盖 classId 选填的两种父节点 */
@@ -130,7 +101,7 @@ class InfoArticleColumnScopeTest {
             () -> service.publish(dto(null, null), AUTHOR, "作者", null));
 
         assertEquals("请选择发布栏目", ex.getMessage());
-        verify(articleMapper, never()).insert(any(InfoArticlePO.class));
+        verify(articleRepository, never()).insertArticle(any(InfoArticle.class));
     }
 
     @Test
@@ -142,7 +113,7 @@ class InfoArticleColumnScopeTest {
             () -> service.publish(dto("   ", null), AUTHOR, "作者", null));
 
         assertEquals("请选择发布栏目", ex.getMessage());
-        verify(articleMapper, never()).insert(any(InfoArticlePO.class));
+        verify(articleRepository, never()).insertArticle(any(InfoArticle.class));
     }
 
     @Test
@@ -156,7 +127,7 @@ class InfoArticleColumnScopeTest {
             () -> service.publish(dto(unconfigured, null), AUTHOR, "作者", null));
 
         assertTrue(ex.getMessage().contains("不在发布栏目配置范围内"), ex.getMessage());
-        verify(articleMapper, never()).insert(any(InfoArticlePO.class));
+        verify(articleRepository, never()).insertArticle(any(InfoArticle.class));
     }
 
     @Test
@@ -168,7 +139,7 @@ class InfoArticleColumnScopeTest {
             () -> service.publish(dto(COLUMN_ID, null), AUTHOR, "作者", null));
 
         assertTrue(ex.getMessage().contains("新建文章栏目配置"), ex.getMessage());
-        verify(articleMapper, never()).insert(any(InfoArticlePO.class));
+        verify(articleRepository, never()).insertArticle(any(InfoArticle.class));
     }
 
     @Test
@@ -178,10 +149,10 @@ class InfoArticleColumnScopeTest {
 
         service.publish(dto(COLUMN_ID, null), AUTHOR, "作者", null);
 
-        ArgumentCaptor<InfoArticlePO> captor = ArgumentCaptor.forClass(InfoArticlePO.class);
-        verify(articleMapper).insert(captor.capture());
+        ArgumentCaptor<InfoArticle> captor = ArgumentCaptor.forClass(InfoArticle.class);
+        verify(articleRepository).insertArticle(captor.capture());
         assertEquals(COLUMN_ID, captor.getValue().getColumnId());
-        verify(articleLogMapper).insert(any(InfoArticleLogPO.class));
+        verify(articleRepository).insertLog(any(InfoArticleLog.class));
     }
 
     @Test
@@ -191,8 +162,8 @@ class InfoArticleColumnScopeTest {
 
         service.publish(dto(COLUMN_ID, SUB_ID), AUTHOR, "作者", null);
 
-        ArgumentCaptor<InfoArticlePO> captor = ArgumentCaptor.forClass(InfoArticlePO.class);
-        verify(articleMapper).insert(captor.capture());
+        ArgumentCaptor<InfoArticle> captor = ArgumentCaptor.forClass(InfoArticle.class);
+        verify(articleRepository).insertArticle(captor.capture());
         assertEquals(SUB_ID, captor.getValue().getClassId());
     }
 
@@ -205,18 +176,18 @@ class InfoArticleColumnScopeTest {
             () -> service.publish(dto(OTHER_COLUMN_ID, SUB_ID), AUTHOR, "作者", null));
 
         assertTrue(ex.getMessage().contains("不属于栏目"), ex.getMessage());
-        verify(articleMapper, never()).insert(any(InfoArticlePO.class));
+        verify(articleRepository, never()).insertArticle(any(InfoArticle.class));
     }
 
     @Test
     @DisplayName("编辑时清空栏目：拒绝且不落更新")
     void updateWithoutColumnIsRejected() {
         givenConfig();
-        InfoArticlePO old = new InfoArticlePO();
+        InfoArticle old = new InfoArticle();
         old.setId(1L);
         old.setUserId(AUTHOR);
         old.setColumnId(COLUMN_ID);
-        when(articleMapper.selectById(1L)).thenReturn(old);
+        when(articleRepository.findById(1L)).thenReturn(old);
         InfoArticleSaveDTO dto = dto("", null);
         dto.setId(1L);
 
@@ -224,25 +195,25 @@ class InfoArticleColumnScopeTest {
             () -> service.update(dto, AUTHOR, "作者"));
 
         assertEquals("请选择发布栏目", ex.getMessage());
-        verify(articleMapper, never()).updateById(any(InfoArticlePO.class));
+        verify(articleRepository, never()).updateArticle(any(InfoArticle.class));
     }
 
     @Test
     @DisplayName("编辑换到配置内的另一个栏目：放行")
     void updateToAnotherConfiguredColumnPasses() {
         givenConfig();
-        InfoArticlePO old = new InfoArticlePO();
+        InfoArticle old = new InfoArticle();
         old.setId(1L);
         old.setUserId(AUTHOR);
         old.setColumnId(COLUMN_ID);
-        when(articleMapper.selectById(1L)).thenReturn(old);
+        when(articleRepository.findById(1L)).thenReturn(old);
         InfoArticleSaveDTO dto = dto(OTHER_COLUMN_ID, null);
         dto.setId(1L);
 
         service.update(dto, AUTHOR, "作者");
 
-        ArgumentCaptor<InfoArticlePO> captor = ArgumentCaptor.forClass(InfoArticlePO.class);
-        verify(articleMapper).updateById(captor.capture());
+        ArgumentCaptor<InfoArticle> captor = ArgumentCaptor.forClass(InfoArticle.class);
+        verify(articleRepository).updateArticle(captor.capture());
         assertEquals(OTHER_COLUMN_ID, captor.getValue().getColumnId());
     }
 }

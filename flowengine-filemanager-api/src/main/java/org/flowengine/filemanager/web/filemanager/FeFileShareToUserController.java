@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -23,6 +24,7 @@ import java.util.Map;
 @Tag(name = "文件分享给指定用户", description = "文件分享给指定用户相关接口")
 @RestController
 @RequestMapping("/fe/file/share")
+@SaCheckLogin
 public class FeFileShareToUserController {
 
     private final FeFileAuthShareService authShareService;

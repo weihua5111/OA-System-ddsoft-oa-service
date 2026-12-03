@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 服务目录接口（前台广场/首页）。
@@ -28,6 +29,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/reservation/catalog")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class ServiceCatalogController {
 
     private final ServiceCatalogApplicationService catalogService;

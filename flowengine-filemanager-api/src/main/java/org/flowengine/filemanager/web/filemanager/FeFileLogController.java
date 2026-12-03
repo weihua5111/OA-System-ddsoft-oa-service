@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller (FE端)
@@ -23,6 +24,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/logs")
 @Tag(name = "文件日志与搜索", description = "文件下载日志、文库内搜索、树形目录接口")
+@SaCheckLogin
 public class FeFileLogController {
 
     private final FeFileLogService logService;

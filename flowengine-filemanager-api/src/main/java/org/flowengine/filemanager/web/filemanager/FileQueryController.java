@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能拆分：使用独立FeFileQueryService
@@ -15,6 +16,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/query")
+@SaCheckLogin
 public class FileQueryController {
 
     private final FeFileQueryService queryService;

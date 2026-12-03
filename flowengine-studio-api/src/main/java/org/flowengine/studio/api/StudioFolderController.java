@@ -10,6 +10,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 画布文件夹 REST（文档 17 C9）
@@ -25,6 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/folder")
+@SaCheckLogin
 public class StudioFolderController {
 
     private final StudioFolderApplicationService studioFolderService;

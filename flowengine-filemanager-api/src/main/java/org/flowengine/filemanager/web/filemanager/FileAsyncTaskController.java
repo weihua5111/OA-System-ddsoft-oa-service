@@ -1,8 +1,8 @@
 package org.flowengine.filemanager.web.filemanager;
 
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.AsyncTask;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -19,10 +20,11 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/async")
+@SaCheckLogin
 public class FileAsyncTaskController {
 
     /** 任务存储（内存缓存） - 简化实现 */
-    private static final Map<String, FeAsyncTaskPO> TASK_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, AsyncTask> TASK_CACHE = new ConcurrentHashMap<>();
 
     /** 批量阈值：超过此数量使用异步删除 */
     private static final int BATCH_THRESHOLD = 10;
@@ -46,7 +48,7 @@ public class FileAsyncTaskController {
             String taskId = "task_" + System.currentTimeMillis();
 
             // 创建任务记录
-            FeAsyncTaskPO task = new FeAsyncTaskPO();
+            AsyncTask task = new AsyncTask();
             task.setTaskId(taskId);
             task.setStatus("pending");
             task.setTotalCount(fileIds.size());
@@ -69,7 +71,7 @@ public class FileAsyncTaskController {
     @GetMapping("/progress")
     public R<Map<String, Object>> getProgress(@RequestParam String taskId) {
         try {
-            FeAsyncTaskPO task = TASK_CACHE.get(taskId);
+            AsyncTask task = TASK_CACHE.get(taskId);
             if (task == null) {
                 return R.fail("任务不存在");
             }
@@ -93,7 +95,7 @@ public class FileAsyncTaskController {
     @PostMapping("/cancel")
     public R<Boolean> cancelTask(@RequestParam String taskId) {
         try {
-            FeAsyncTaskPO task = TASK_CACHE.get(taskId);
+            AsyncTask task = TASK_CACHE.get(taskId);
             if (task == null) {
                 return R.fail("任务不存在");
             }
@@ -112,7 +114,7 @@ public class FileAsyncTaskController {
     /**
      */
     @GetMapping("/list")
-    public R<List<FeAsyncTaskPO>> listTasks() {
+    public R<List<AsyncTask>> listTasks() {
         return R.ok(List.of());
     }
 }

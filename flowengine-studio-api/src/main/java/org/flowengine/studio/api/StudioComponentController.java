@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 组件与组件集 REST 接口
@@ -24,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/component")
+@SaCheckLogin
 public class StudioComponentController {
 
     private final StudioComponentApplicationService studioComponentService;

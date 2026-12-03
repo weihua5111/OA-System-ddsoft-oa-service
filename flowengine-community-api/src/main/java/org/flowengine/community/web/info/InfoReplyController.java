@@ -8,6 +8,7 @@ import org.flowengine.community.application.info.dto.InfoAuditDTO;
 import org.flowengine.community.application.info.dto.InfoReplySaveDTO;
 import org.flowengine.community.application.info.service.InfoReplyService;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息回复接口（两级回复浏览与发布）
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/fe/info-c/reply")
+@SaCheckLogin
 public class InfoReplyController {
 
     private final InfoReplyService replyService;

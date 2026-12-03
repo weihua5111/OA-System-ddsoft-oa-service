@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 首页仪表盘REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping
 @Tag(name = "首页仪表盘", description = "首页仪表盘数据接口")
+@SaCheckLogin
 public class HomeDashboardController {
 
     private final OaDashboardAppService dashboardAppService;

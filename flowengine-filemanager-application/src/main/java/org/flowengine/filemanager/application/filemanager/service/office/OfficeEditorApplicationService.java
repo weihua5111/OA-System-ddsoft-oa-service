@@ -5,9 +5,9 @@ import org.flowengine.filemanager.application.filemanager.dto.office.OfficeCallb
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeEditorConfigDTO;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeEditorOpenDTO;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.OfficeEditRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.office.FeOfficeEditRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.office.FeOfficeEditRecordPO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.OfficeEditRecordRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,16 +23,16 @@ public class OfficeEditorApplicationService {
 
     private final OnlyOfficeConfigBuilder configBuilder;
     private final OnlyOfficeService onlyOfficeService;
-    private final FeOfficeEditRecordMapper editRecordMapper;
+    private final OfficeEditRecordRepository editRecordRepository;
     private final FileRecordRepository fileRecordRepository;
 
     public OfficeEditorApplicationService(OnlyOfficeConfigBuilder configBuilder,
                                        OnlyOfficeService onlyOfficeService,
-                                       FeOfficeEditRecordMapper editRecordMapper,
+                                       OfficeEditRecordRepository editRecordRepository,
                                        FileRecordRepository fileRecordRepository) {
         this.configBuilder = configBuilder;
         this.onlyOfficeService = onlyOfficeService;
-        this.editRecordMapper = editRecordMapper;
+        this.editRecordRepository = editRecordRepository;
         this.fileRecordRepository = fileRecordRepository;
     }
 
@@ -42,7 +42,7 @@ public class OfficeEditorApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public OfficeEditorConfigDTO openEditor(OfficeEditorOpenDTO request, Long userId, String userName) {
         // 记录编辑开始
-        FeOfficeEditRecordPO record = createEditRecord(request, userId, userName);
+        OfficeEditRecord record = createEditRecord(request, userId, userName);
 
         try {
             // 构建配置
@@ -52,7 +52,7 @@ public class OfficeEditorApplicationService {
             record.setDocumentKey(config.getDocument().getKey());
             record.setEditStartTime(LocalDateTime.now());
             record.setEditStatus("editing");
-            editRecordMapper.insert(record);
+            editRecordRepository.insert(record);
 
             log.info("Office编辑器打开成功: fileId={}, userId={}", request.getFileId(), userId);
             return config;
@@ -62,7 +62,7 @@ public class OfficeEditorApplicationService {
             record.setEditStatus("failed");
             record.setErrorMsg(e.getMessage());
             record.setEditEndTime(LocalDateTime.now());
-            editRecordMapper.insert(record);
+            editRecordRepository.insert(record);
             throw e;
         }
     }
@@ -74,7 +74,7 @@ public class OfficeEditorApplicationService {
         onlyOfficeService.delFileEditSign(Long.parseLong(fileId));
 
         // 更新编辑记录
-        FeOfficeEditRecordPO record = new FeOfficeEditRecordPO();
+        OfficeEditRecord record = new OfficeEditRecord();
         record.setFileId(Long.parseLong(fileId));
         record.setUserId(userId);
         record.setEditEndTime(LocalDateTime.now());
@@ -129,8 +129,8 @@ public class OfficeEditorApplicationService {
     /**
      * 创建编辑记录
      */
-    private FeOfficeEditRecordPO createEditRecord(OfficeEditorOpenDTO request, Long userId, String userName) {
-        FeOfficeEditRecordPO record = new FeOfficeEditRecordPO();
+    private OfficeEditRecord createEditRecord(OfficeEditorOpenDTO request, Long userId, String userName) {
+        OfficeEditRecord record = new OfficeEditRecord();
         record.setFileId(Long.parseLong(request.getFileId()));
         record.setFileName(request.getFileName());
         record.setFileExtension(request.getFileExtension());
@@ -149,7 +149,7 @@ public class OfficeEditorApplicationService {
     private void updateEditRecord(OfficeCallbackDTO callbackData, String status) {
         // 根据 documentKey 查找并更新记录
         // 实际实现可能需要添加额外的查询条件
-        FeOfficeEditRecordPO record = new FeOfficeEditRecordPO();
+        OfficeEditRecord record = new OfficeEditRecord();
         record.setDocumentKey(callbackData.getKey());
         record.setEditEndTime(LocalDateTime.now());
         record.setEditStatus(status);
@@ -163,7 +163,7 @@ public class OfficeEditorApplicationService {
      * 更新编辑记录错误
      */
     private void updateEditRecordError(OfficeCallbackDTO callbackData, String errorMsg) {
-        FeOfficeEditRecordPO record = new FeOfficeEditRecordPO();
+        OfficeEditRecord record = new OfficeEditRecord();
         record.setDocumentKey(callbackData.getKey());
         record.setEditEndTime(LocalDateTime.now());
         record.setEditStatus("failed");

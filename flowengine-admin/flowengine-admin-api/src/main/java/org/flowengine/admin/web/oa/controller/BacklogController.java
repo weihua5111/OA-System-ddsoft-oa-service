@@ -9,6 +9,7 @@ import org.flowengine.admin.application.home.dto.BacklogStatsDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 待办统计REST API
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/fe/backlog")
 @Tag(name = "待办统计", description = "待办统计数据接口")
+@SaCheckLogin
 public class BacklogController {
 
     private final HomeDashboardAppService dashboardAppService;

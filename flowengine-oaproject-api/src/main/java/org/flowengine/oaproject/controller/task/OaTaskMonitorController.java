@@ -9,6 +9,7 @@ import org.flowengine.oaproject.task.application.service.OaTaskMonitorService;
 import org.flowengine.oaproject.task.common.constant.OaTaskConstants;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 上级监控Controller（B-P2-02）：scope 查询 + 下钻。
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/oa/task/monitor")
 @Validated
+@SaCheckLogin
 public class OaTaskMonitorController {
 
     private final OaTaskMonitorService monitorService;

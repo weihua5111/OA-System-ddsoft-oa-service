@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 任务操作日志Controller（B-P2-03）
@@ -24,6 +25,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/oa/task/log")
 @Validated
+@SaCheckLogin
 public class OaTaskLogController {
 
     private final OaTaskLogService logService;

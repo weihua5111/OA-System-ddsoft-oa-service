@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程分类控制器 - 对应 flowsvc 的 ProcateController
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/category")
 @Tag(name = "流程分类管理", description = "流程分类相关接口")
+@SaCheckLogin
 public class CategoryController {
 
     private final CategoryApplicationService categoryApplicationService;

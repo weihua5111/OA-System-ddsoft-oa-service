@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 诊断监控控制器
@@ -21,6 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/monitor")
 @Tag(name = "诊断监控", description = "系统诊断监控接口 - CPU/内存/资源泄漏/资源管理")
+@SaCheckLogin
 public class WorkflowMonitorController {
 
     private final WorkflowMonitorService monitorService;

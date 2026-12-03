@@ -9,11 +9,13 @@ import org.flowengine.portal.domain.model.entity.PortalThemeOption;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/portal/themeOption")
+@SaCheckLogin
 public class PortalThemeOptionController {
 
     private final PortalThemeOptionApplicationService themeService;

@@ -18,6 +18,7 @@ import cn.idev.excel.ExcelWriter;
 import cn.idev.excel.write.metadata.WriteSheet;
 import org.flowengine.application.form.dto.FormDetailDataVO;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.ExcelFormulaGuard;
 
 /**
  * Excel导入导出服务
@@ -55,7 +56,9 @@ public class FormExcelService {
             if (columnList != null) {
                 for (Map<String, Object> col : columnList) {
                     for (Map.Entry<String, Object> entry : col.entrySet()) {
-                        headList.add(List.of(entry.getValue() != null ? entry.getValue().toString() : entry.getKey()));
+                        // 公式注入防护：动态表头来自表单配置，转义危险前缀
+                        headList.add(List.of(ExcelFormulaGuard.safe(
+                                entry.getValue() != null ? entry.getValue().toString() : entry.getKey())));
                         headerKeys.add(entry.getKey());
                     }
                 }
@@ -77,9 +80,9 @@ public class FormExcelService {
                         row.add(firstNonNull(data, "dept_name", "deptName"));
                         row.add(firstNonNull(data, "create_time", "createTime"));
                     } else {
-                        // 动态字段
+                        // 动态字段：表单数据用户可控，字符串值转义；数值/日期类型保持原样
                         for (String key : headerKeys) {
-                            row.add(data.get(key));
+                            row.add(ExcelFormulaGuard.safeIfString(data.get(key)));
                         }
                     }
                     dataRows.add(row);

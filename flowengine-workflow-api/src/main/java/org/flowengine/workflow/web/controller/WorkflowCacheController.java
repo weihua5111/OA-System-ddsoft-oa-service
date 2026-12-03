@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能缓存管理控制器
@@ -29,6 +30,7 @@ import java.util.concurrent.CompletableFuture;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/cache")
 @Tag(name = "缓存管理", description = "高性能缓存管理接口 - 支持3000+TPS")
+@SaCheckLogin
 public class WorkflowCacheController {
 
     private final HighPerformanceCacheService cacheService;

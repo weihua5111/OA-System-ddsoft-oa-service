@@ -17,12 +17,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/step", "/step"})
 @Tag(name = "审批意见(前端匹配)", description = "URL与前端保持一致")
+@SaCheckLogin
 public class StepFrontendController {
 
     private final OpinionApplicationService opinionApplicationService;

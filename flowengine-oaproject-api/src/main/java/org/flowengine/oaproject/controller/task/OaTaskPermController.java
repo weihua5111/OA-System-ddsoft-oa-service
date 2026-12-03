@@ -5,6 +5,7 @@ import org.flowengine.oaproject.task.application.dto.TaskPermScopeVO;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 任务权限Controller（B-P4-04：字段/评论可见范围、数据范围）
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/oa/task/perm")
 @Validated
+@SaCheckLogin
 public class OaTaskPermController extends OaTaskBaseController {
 
     private final OaTaskPermService permService;

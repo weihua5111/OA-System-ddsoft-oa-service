@@ -19,6 +19,7 @@ import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 01 文件历史版本 REST 端点。
@@ -31,6 +32,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/version")
 @Tag(name = "文件历史版本", description = "版本列表/回滚/下载")
+@SaCheckLogin
 public class FileVersionController {
 
     private final FeFileManagerEnhancedService enhancedService;

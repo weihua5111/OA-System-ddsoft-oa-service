@@ -14,6 +14,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 工作流全局搜索控制器
@@ -23,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/portal/search")
 @Tag(name = "全局搜索管理", description = "全局搜索、历史记录和收藏管理")
+@SaCheckLogin
 public class WorkflowSearchController {
 
     private final GlobalSearchApplicationService searchService;

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件管理模块性能监控接口
@@ -26,6 +27,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/fe/filemanager/performance")
+@SaCheckLogin
 public class FilemanagerPerformanceController {
 
     private final FilemanagerHikariConfig.FilemanagerPoolHealthIndicator poolHealthIndicator;

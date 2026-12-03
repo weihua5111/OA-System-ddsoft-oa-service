@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 问卷模板（quire）表单模式接口（B 线 T0-13，契约 §5 的 9 个端点）。
@@ -36,6 +37,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/office/quire")
 @Tag(name = "问卷模板表单模式", description = "docx 内容控件 ↔ 表单字段：元数据、组件、发布、值、字段权限、密码")
+@SaCheckLogin
 public class OaQuireController {
 
     /** 契约 §5.1：解锁令牌请求头 */

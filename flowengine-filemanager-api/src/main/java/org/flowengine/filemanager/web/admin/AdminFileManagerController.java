@@ -24,6 +24,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  *
@@ -38,6 +39,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_manager")
+@SaCheckLogin
 public class AdminFileManagerController {
 
     private final FeFileQueryService queryService;

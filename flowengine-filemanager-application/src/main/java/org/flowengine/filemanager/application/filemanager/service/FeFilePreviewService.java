@@ -5,11 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.preview.FilePreviewService;
 import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FilePreviewCache;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FilePreviewCacheRepository;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFilePreviewCacheMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFilePreviewCachePO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -37,11 +36,10 @@ import java.util.Locale;
 @Service
 public class FeFilePreviewService {
     
-    private final FeFilePreviewCacheMapper cacheMapper;
+    private final FilePreviewCacheRepository cacheRepository;
     private final FilePreviewService filePreviewService;
     private final FileManagerRepository fileManagerRepository;
     private final KkFileViewService kkFileViewService;
-    private final FeFileManagerMapper fileManagerMapper;
     /** 文件存储端口，用于读取源文件字节（哈希/缩略图源） */
     private final FileStorage fileStorage;
 
@@ -99,17 +97,15 @@ public class FeFilePreviewService {
         }
     }
 
-    public FeFilePreviewService(FeFilePreviewCacheMapper cacheMapper,
+    public FeFilePreviewService(FilePreviewCacheRepository cacheRepository,
                                 FilePreviewService filePreviewService,
                                 FileManagerRepository fileManagerRepository,
                                 KkFileViewService kkFileViewService,
-                                FeFileManagerMapper fileManagerMapper,
                                 FileStorage fileStorage) {
-        this.cacheMapper = cacheMapper;
+        this.cacheRepository = cacheRepository;
         this.filePreviewService = filePreviewService;
         this.fileManagerRepository = fileManagerRepository;
         this.kkFileViewService = kkFileViewService;
-        this.fileManagerMapper = fileManagerMapper;
         this.fileStorage = fileStorage;
     }
 
@@ -149,7 +145,7 @@ public class FeFilePreviewService {
     private PreviewResult generateImagePreview(String filePath, String fileSuffix) {
         try {
             // 检查缓存
-            FeFilePreviewCachePO cache = getPreviewCache(filePath, fileSuffix, null);
+            FilePreviewCache cache = getPreviewCache(filePath, fileSuffix, null);
             if (cache != null) {
                 return PreviewResult.success(cache.getCachePath(), "image");
             }
@@ -172,7 +168,7 @@ public class FeFilePreviewService {
     private PreviewResult generatePdfPreview(String filePath) {
         try {
             // 检查缓存
-            FeFilePreviewCachePO cache = getPreviewCache(filePath, "pdf", null);
+            FilePreviewCache cache = getPreviewCache(filePath, "pdf", null);
             if (cache != null) {
                 return PreviewResult.success(cache.getCachePath(), "pdf");
             }
@@ -334,7 +330,7 @@ public class FeFilePreviewService {
             }
 
             // 检查缓存
-            FeFilePreviewCachePO cache = getPreviewCache(filePath, suffix, null);
+            FilePreviewCache cache = getPreviewCache(filePath, suffix, null);
             if (cache != null) {
                 return cache.getCachePath();
             }
@@ -358,10 +354,10 @@ public class FeFilePreviewService {
 
     /**
      */
-    private FeFilePreviewCachePO getPreviewCache(String filePath, String fileSuffix, String pageRange) {
+    private FilePreviewCache getPreviewCache(String filePath, String fileSuffix, String pageRange) {
         try {
             String fileHash = calculateFileHash(filePath);
-            return cacheMapper.selectByFileAndHash(filePath, fileHash);
+            return cacheRepository.findByFileAndHash(filePath, fileHash);
         } catch (Exception e) {
             log.error("查询预览缓存失败: {}", filePath, e);
             return null;
@@ -373,17 +369,18 @@ public class FeFilePreviewService {
     public void savePreviewCache(String filePath, String cachePath, String fileSuffix, String pageRange) {
         try {
             String fileHash = calculateFileHash(filePath);
-            FeFilePreviewCachePO cache = new FeFilePreviewCachePO();
             // 开发时间：2026-09-11 作者：chenweihua — 按路径解析真实 fileId，避免写死 0
             Long fileId = resolveFileId(filePath);
-            cache.setFileId(fileId != null ? fileId : 0L);
-            cache.setSourceSuffix(fileSuffix);
-            cache.setCachePath(cachePath);
-            cache.setSourceHash(fileHash);
-            cache.setPageRange(pageRange);
-            cache.setHitCount(0);
-            cache.setCreateTime(LocalDateTime.now());
-            cacheMapper.insert(cache);
+            FilePreviewCache cache = FilePreviewCache.builder()
+                    .fileId(fileId != null ? fileId : 0L)
+                    .sourceSuffix(fileSuffix)
+                    .cachePath(cachePath)
+                    .sourceHash(fileHash)
+                    .pageRange(pageRange)
+                    .hitCount(0)
+                    .createTime(LocalDateTime.now())
+                    .build();
+            cacheRepository.save(cache);
         } catch (Exception e) {
             log.error("保存预览缓存失败: {}", filePath, e);
         }
@@ -398,7 +395,7 @@ public class FeFilePreviewService {
         if (filePath == null || filePath.isBlank()) {
             return null;
         }
-        Long id = fileManagerMapper.selectIdByPathOrHref(filePath);
+        Long id = fileManagerRepository.findIdByPathOrHref(filePath);
         if (id != null) {
             return id;
         }
@@ -622,7 +619,7 @@ public class FeFilePreviewService {
      */
     public int cleanupExpiredCache() {
         try {
-            int count = cacheMapper.deleteExpired();
+            int count = cacheRepository.deleteExpired();
 
             File cacheDirFile = new File(cacheDir);
             LocalDateTime expireTime = LocalDateTime.now().minusDays(7);
@@ -642,7 +639,7 @@ public class FeFilePreviewService {
      */
     public void cleanExpiredCache() {
         try {
-            cacheMapper.deleteExpired();
+            cacheRepository.deleteExpired();
 
             // 清理缓存目录中的过期文件
             File cacheDirFile = new File(cacheDir);

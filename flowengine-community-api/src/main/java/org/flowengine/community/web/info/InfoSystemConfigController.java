@@ -7,6 +7,7 @@ import org.flowengine.community.application.info.service.InfoSystemConfigService
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息系统配置接口
@@ -14,6 +15,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/fe/info-c/system")
+@SaCheckLogin
 public class InfoSystemConfigController {
 
     private final InfoSystemConfigService configService;

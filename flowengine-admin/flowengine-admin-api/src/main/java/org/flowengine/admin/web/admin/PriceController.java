@@ -19,6 +19,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 价格管理 REST API
@@ -30,6 +31,7 @@ import java.util.List;
 @RequestMapping("/fe/market/product/price")
 @Tag(name = "价格管理", description = "价格管理相关接口")
 @Validated
+@SaCheckLogin
 public class PriceController {
 
     private final PriceApplicationService priceService;

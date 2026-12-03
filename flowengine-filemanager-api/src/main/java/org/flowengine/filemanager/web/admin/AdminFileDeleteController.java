@@ -10,6 +10,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileM
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 兼容j前端API路径：/admin/file_manager_del/*
@@ -17,6 +18,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_manager_del")
+@SaCheckLogin
 public class AdminFileDeleteController {
 
     private final FeFileOperationService operationService;

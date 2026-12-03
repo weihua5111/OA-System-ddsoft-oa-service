@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -12,14 +11,17 @@ import org.flowengine.common.core.utils.JsonUtils;
 import org.flowengine.community.application.info.dto.InfoClassVO;
 import org.flowengine.community.application.info.dto.InfoColumnVO;
 import org.flowengine.community.application.info.service.InfoColumnService;
-import org.flowengine.community.infrastructure.info.mapper.InfoAppClassifyMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoClassMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoColumnMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoSystemConfigMapper;
-import org.flowengine.community.infrastructure.info.persistence.InfoClassPO;
-import org.flowengine.community.infrastructure.info.persistence.InfoColumnPO;
-import org.flowengine.community.infrastructure.info.persistence.InfoSystemConfigPO;
+import org.flowengine.community.domain.model.info.aggregate.InfoClass;
+import org.flowengine.community.domain.model.info.aggregate.InfoColumn;
+import org.flowengine.community.domain.repository.info.InfoColumnRepository;
+
+
+
+
+
+
+
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,11 +46,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class InfoColumnServiceImpl implements InfoColumnService {
 
-    private final InfoColumnMapper columnMapper;
-    private final InfoClassMapper classMapper;
-    private final InfoArticleMapper articleMapper;
-    private final InfoSystemConfigMapper systemConfigMapper;
-    private final InfoAppClassifyMapper appClassifyMapper;
+    private final InfoColumnRepository columnRepository;
 
     /** 信息系统配置键：发布栏目配置（栏目口径的唯一数据源） */
     private static final String PUBLISH_CONFIG_KEY = "publish_config";
@@ -118,13 +116,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
 
     /** 发布栏目配置（JSON 数组：[{columnId, columnName, subIds}]），未配置或解析失败时返回空列表 */
     private List<Dict> readPublishConfig() {
-        List<InfoSystemConfigPO> configs = systemConfigMapper.selectList(
-            new LambdaQueryWrapper<InfoSystemConfigPO>()
-                .eq(InfoSystemConfigPO::getConfigKey, PUBLISH_CONFIG_KEY));
-        if (configs.isEmpty()) {
-            return List.of();
-        }
-        String configValue = configs.get(0).getConfigValue();
+        String configValue = columnRepository.findConfigValue(PUBLISH_CONFIG_KEY);
         if (StrUtil.isBlank(configValue)) {
             return List.of();
         }
@@ -152,7 +144,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
         }
         Map<String, String> nameById = new HashMap<>();
         try {
-            for (Map<String, Object> row : appClassifyMapper.selectNamesByIds(ids)) {
+            for (Map<String, Object> row : columnRepository.selectNamesByIds(ids)) {
                 Object id = row.get("id");
                 Object name = row.get("name");
                 if (id != null && name != null) {
@@ -187,7 +179,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long saveColumn(InfoColumnPO po) {
+    public Long saveColumn(InfoColumn po) {
         if (StrUtil.isBlank(po.getName())) {
             throw new ServiceException("栏目名称不能为空");
         }
@@ -199,7 +191,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
             fillCreate(po);
         }
         fillUpdate(po);
-        columnMapper.insertOrUpdate(po);
+        columnRepository.saveColumn(po);
         return po.getId();
     }
 
@@ -207,23 +199,20 @@ public class InfoColumnServiceImpl implements InfoColumnService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteColumn(Long id) {
         // 存在分类或文章时禁止删除，防止数据悬挂
-        Long classCount = classMapper.selectCount(
-            new LambdaQueryWrapper<InfoClassPO>().eq(InfoClassPO::getColumnId, String.valueOf(id)));
-        if (classCount != null && classCount > 0) {
+        long classCount = columnRepository.countClassesByColumnId(String.valueOf(id));
+        if (classCount > 0) {
             throw new ServiceException("栏目下存在分类，无法删除");
         }
-        Long articleCount = articleMapper.selectCount(
-            new LambdaQueryWrapper<org.flowengine.community.infrastructure.info.persistence.InfoArticlePO>()
-                .eq(org.flowengine.community.infrastructure.info.persistence.InfoArticlePO::getColumnId, String.valueOf(id)));
-        if (articleCount != null && articleCount > 0) {
+        long articleCount = columnRepository.countArticlesByColumnId(String.valueOf(id));
+        if (articleCount > 0) {
             throw new ServiceException("栏目下存在文章，无法删除");
         }
-        columnMapper.deleteById(id);
+        columnRepository.deleteColumn(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long saveClass(InfoClassPO po) {
+    public Long saveClass(InfoClass po) {
         if (StrUtil.isBlank(po.getName())) {
             throw new ServiceException("分类名称不能为空");
         }
@@ -235,7 +224,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
             fillCreate(po);
         }
         fillUpdate(po);
-        classMapper.insertOrUpdate(po);
+        columnRepository.saveClass(po);
         return po.getId();
     }
 
@@ -243,20 +232,17 @@ public class InfoColumnServiceImpl implements InfoColumnService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteClass(Long id) {
         // 分类下存在文章时禁止删除
-        Long articleCount = articleMapper.selectCount(
-            new LambdaQueryWrapper<org.flowengine.community.infrastructure.info.persistence.InfoArticlePO>()
-                .eq(org.flowengine.community.infrastructure.info.persistence.InfoArticlePO::getClassId, String.valueOf(id)));
-        if (articleCount != null && articleCount > 0) {
+        long articleCount = columnRepository.countArticlesByClassId(String.valueOf(id));
+        if (articleCount > 0) {
             throw new ServiceException("分类下存在文章，无法删除");
         }
-        classMapper.deleteById(id);
+        columnRepository.deleteClass(id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<InfoClassVO> listClassOptions() {
-        return classMapper.selectList(
-                new LambdaQueryWrapper<InfoClassPO>().orderByAsc(InfoClassPO::getSort))
+        return columnRepository.listClassOptions()
             .stream().map(this::toClassVO).collect(Collectors.toList());
     }
 
@@ -264,18 +250,16 @@ public class InfoColumnServiceImpl implements InfoColumnService {
     @Transactional(readOnly = true)
     public Map<String, Object> badgeCounts(String currentUserId) {
         // 运营角标：待审文章数（管理端红点）
-        Long pending = articleMapper.selectCount(
-            new LambdaQueryWrapper<org.flowengine.community.infrastructure.info.persistence.InfoArticlePO>()
-                .eq(org.flowengine.community.infrastructure.info.persistence.InfoArticlePO::getAuditStatus, "0"));
+        long pending = columnRepository.countPendingArticles();
         Map<String, Object> result = new HashMap<>(2);
-        result.put("pendingArticle", pending == null ? 0 : pending);
+        result.put("pendingArticle", pending);
         return result;
     }
 
     // ==================== 私有辅助方法 ====================
 
     /** PO -> 分类展示VO */
-    private InfoClassVO toClassVO(InfoClassPO c) {
+    private InfoClassVO toClassVO(InfoClass c) {
         InfoClassVO vo = new InfoClassVO();
         vo.setId(c.getId());
         vo.setColumnId(c.getColumnId() == null ? null : Long.valueOf(c.getColumnId()));
@@ -292,7 +276,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
         return vo;
     }
 
-    private void fillCreate(InfoColumnPO po) {
+    private void fillCreate(InfoColumn po) {
         LocalDateTime now = LocalDateTime.now();
         po.setCreateBy(null);
         po.setCreateTime(now);
@@ -300,7 +284,7 @@ public class InfoColumnServiceImpl implements InfoColumnService {
         po.setDelFlag("0");
     }
 
-    private void fillCreate(InfoClassPO po) {
+    private void fillCreate(InfoClass po) {
         LocalDateTime now = LocalDateTime.now();
         po.setCreateBy(null);
         po.setCreateTime(now);
@@ -308,11 +292,11 @@ public class InfoColumnServiceImpl implements InfoColumnService {
         po.setDelFlag("0");
     }
 
-    private void fillUpdate(InfoColumnPO po) {
+    private void fillUpdate(InfoColumn po) {
         po.setUpdateTime(LocalDateTime.now());
     }
 
-    private void fillUpdate(InfoClassPO po) {
+    private void fillUpdate(InfoClass po) {
         po.setUpdateTime(LocalDateTime.now());
     }
 }

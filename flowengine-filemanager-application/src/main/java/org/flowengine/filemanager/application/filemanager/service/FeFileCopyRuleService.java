@@ -1,8 +1,8 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileCopyRuleRepository;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileCopyRule;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileCopyRuleMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,9 +18,9 @@ import java.util.Map;
 @Service
 public class FeFileCopyRuleService {
 
-    private final FeFileCopyRuleMapper copyRuleMapper;
+    private final FileCopyRuleRepository copyRuleMapper;
 
-    public FeFileCopyRuleService(FeFileCopyRuleMapper copyRuleMapper) {
+    public FeFileCopyRuleService(FileCopyRuleRepository copyRuleMapper) {
         this.copyRuleMapper = copyRuleMapper;
     }
 
@@ -28,39 +28,39 @@ public class FeFileCopyRuleService {
      */
     public Map<String, Object> getRuleList(int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<FeFileCopyRulePO> list = copyRuleMapper.selectRuleList(offset, pageSize);
+        List<FileCopyRule> list = copyRuleMapper.selectRuleList(offset, pageSize);
         Integer total = copyRuleMapper.selectRuleListCount();
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      */
-    public FeFileCopyRulePO getRuleById(Long id) {
+    public FileCopyRule getRuleById(Long id) {
         return copyRuleMapper.selectById(id);
     }
 
     /**
      */
-    public FeFileCopyRulePO getEffectiveRule() {
+    public FileCopyRule getEffectiveRule() {
         return copyRuleMapper.selectEffectiveRule();
     }
 
     /**
      */
-    public List<FeFileCopyRulePO> getActiveRules() {
+    public List<FileCopyRule> getActiveRules() {
         return copyRuleMapper.selectActiveRules();
     }
 
     /**
      */
-    public List<FeFileCopyRulePO> getRulesByType(String ruleType) {
+    public List<FileCopyRule> getRulesByType(String ruleType) {
         return copyRuleMapper.selectByRuleType(ruleType);
     }
 
     /**
      */
     @Transactional(rollbackFor = Exception.class)
-    public Long createRule(FeFileCopyRulePO rule, String userId) {
+    public Long createRule(FileCopyRule rule, String userId) {
         rule.setCreateBy(userId);
         rule.setCreateTime(LocalDateTime.now());
         rule.setUpdateBy(userId);
@@ -79,8 +79,8 @@ public class FeFileCopyRuleService {
     /**
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateRule(FeFileCopyRulePO rule, String userId) {
-        FeFileCopyRulePO existing = copyRuleMapper.selectById(rule.getId());
+    public boolean updateRule(FileCopyRule rule, String userId) {
+        FileCopyRule existing = copyRuleMapper.selectById(rule.getId());
         if (existing == null) {
             log.warn("[文件复制规则] 更新失败，规则不存在: id={}", rule.getId());
             return false;
@@ -96,7 +96,7 @@ public class FeFileCopyRuleService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteRule(Long id, String userId) {
-        FeFileCopyRulePO existing = copyRuleMapper.selectById(id);
+        FileCopyRule existing = copyRuleMapper.selectById(id);
         if (existing == null) {
             log.warn("[文件复制规则] 删除失败，规则不存在: id={}", id);
             return false;
@@ -110,7 +110,7 @@ public class FeFileCopyRuleService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleRuleStatus(Long id, String status, String userId) {
-        FeFileCopyRulePO existing = copyRuleMapper.selectById(id);
+        FileCopyRule existing = copyRuleMapper.selectById(id);
         if (existing == null) {
             log.warn("[文件复制规则] 切换状态失败，规则不存在: id={}", id);
             return false;
@@ -125,7 +125,7 @@ public class FeFileCopyRuleService {
      */
     public Map<String, Object> applyRule(Long fileId, String userId) {
         Map<String, Object> result = new HashMap<>();
-        FeFileCopyRulePO rule = copyRuleMapper.selectEffectiveRule();
+        FileCopyRule rule = copyRuleMapper.selectEffectiveRule();
 
         if (rule == null) {
             result.put("success", false);

@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 催办控制器 - 提供催办相关接口
@@ -33,6 +34,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/urge")
 @Tag(name = "催办管理", description = "催办相关接口")
+@SaCheckLogin
 public class UrgeController {
 
     private final UrgeApplicationService urgeApplicationService;

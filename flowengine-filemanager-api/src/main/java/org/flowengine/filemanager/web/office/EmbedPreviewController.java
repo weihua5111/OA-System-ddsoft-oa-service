@@ -14,6 +14,7 @@ import org.flowengine.filemanager.config.OnlyOfficeProperties;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 方案二：嵌入预览模式
@@ -22,6 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/fe/file/office/embed")
 @Tag(name = "嵌入预览服务", description = "Office文档嵌入预览相关接口")
+@SaCheckLogin
 public class EmbedPreviewController {
 
     private final EmbedPreviewService embedPreviewService;

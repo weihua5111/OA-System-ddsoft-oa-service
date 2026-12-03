@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 招聘管理REST API - 招聘统计
@@ -28,6 +29,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/fe/oa/recruit/statistics")
 @Tag(name = "招聘管理 - 招聘统计", description = "招聘统计相关接口")
+@SaCheckLogin
 public class RecruitStatisticsController {
 
     private final RecruitPostService recruitPostService;

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Flowable 信号事件控制器。
@@ -21,6 +22,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/workflow/signal")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class SignalEventController {
 
     private final SignalEventService signalEventService;

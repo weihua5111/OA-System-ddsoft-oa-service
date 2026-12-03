@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 在线编辑控制器
@@ -33,6 +34,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/fe/file/office")
 @Tag(name = "Office在线编辑", description = "Office文件在线编辑接口")
+@SaCheckLogin
 public class OfficeEditorController {
 
     private final OnlyOfficeConfigBuilder configBuilder;

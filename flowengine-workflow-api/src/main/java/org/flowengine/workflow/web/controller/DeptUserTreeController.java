@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 部门用户树控制器 - 对应 flowsvc 的 MiscController.deptuser
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/dept-user")
 @Tag(name = "部门用户树", description = "获取部门用户树结构接口")
+@SaCheckLogin
 public class DeptUserTreeController {
 
     private final DeptUserTreeService deptUserTreeService;

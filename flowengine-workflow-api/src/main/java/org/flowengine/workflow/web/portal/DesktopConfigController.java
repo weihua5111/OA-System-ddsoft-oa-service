@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 桌面配置控制器
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/portal/desktop")
 @Tag(name = "桌面配置管理", description = "桌面快捷方式、组件布局、主题配置的增删改查")
+@SaCheckLogin
 public class DesktopConfigController {
 
     private final DesktopConfigApplicationService configService;

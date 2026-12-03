@@ -21,6 +21,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 方案一：转换API预览服务
@@ -29,6 +30,7 @@ import java.nio.file.Paths;
 @RestController
 @RequestMapping("/fe/file/office/preview")
 @Tag(name = "Office预览服务", description = "Office文档预览相关接口")
+@SaCheckLogin
 public class OfficePreviewController {
 
     private final OfficeConversionService conversionService;

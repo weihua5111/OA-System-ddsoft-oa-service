@@ -2,15 +2,12 @@ package org.flowengine.crm.domain.entity;
 
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
-import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
-import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

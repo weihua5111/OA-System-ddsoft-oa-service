@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * User selector enhanced controller
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "UserSelector", description = "User selector enhanced interface")
 @RequestMapping("/admin/userselector/enhance")
+@SaCheckLogin
 public class UserSelectorEnhanceController {
 
     private final HomeAggregatorService aggregatorService;

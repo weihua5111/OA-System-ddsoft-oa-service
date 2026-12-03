@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 对外公开门户接口（契约 06 卷 §6.6 公开信息，无需登录）。
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController("tenderPortalPublicController")
 @RequestMapping("/partner/procurement/public")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class TenderPortalPublicController {
 
     private final TenderPortalPublicService portalPublicService;

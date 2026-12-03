@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Flowable DMN 决策表 REST API。
@@ -21,6 +22,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/workflow/dmn")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class DmnController {
 
     private final DmnEngineService dmnEngineService;

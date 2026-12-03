@@ -11,6 +11,7 @@ import org.flowengine.workflow.application.workflow.service.ReportValueService;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程高级操作控制器
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/admin/workFlowInst")
 @Tag(name = "流程高级操作(前端适配)", description = "URL与前端保持一致，支持报表和导出功能")
+@SaCheckLogin
 public class WorkFlowInstFrontendController {
 
     private final ProcessApplicationService processApplicationService;

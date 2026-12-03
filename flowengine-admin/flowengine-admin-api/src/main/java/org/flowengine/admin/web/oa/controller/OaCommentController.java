@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * OA评论REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/oa/comment")
 @Tag(name = "OA评论", description = "评论相关接口")
+@SaCheckLogin
 public class OaCommentController {
 
     private final OaCommentAppService commentAppService;

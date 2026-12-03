@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 台账控制器 - 对应 flowsvc 的 FlowLedgerController
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/ledger")
 @Tag(name = "台账管理", description = "台账配置相关接口")
+@SaCheckLogin
 public class FlowLedgerController {
 
     private final FlowLedgerService flowLedgerService;

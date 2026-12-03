@@ -35,6 +35,7 @@ import java.util.Locale;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio AI REST / SSE 接口。
@@ -45,6 +46,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/ai")
+@SaCheckLogin
 public class StudioAiController {
 
     /**

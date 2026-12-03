@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 指标配置 Controller
@@ -27,6 +28,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "指标配置管理", description = "指标配置相关接口")
 @RequestMapping("/formAnalysis/indicator")
+@SaCheckLogin
 public class IndicatorConfigController {
 
     private final IndicatorConfigApplicationService indicatorConfigService;

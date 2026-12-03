@@ -1,5 +1,7 @@
 package org.flowengine.filemanager.domain.model.filemanager.repository;
 
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.AsyncTask;
+
 import java.util.Map;
 
 /**
@@ -49,4 +51,16 @@ public interface AsyncTaskRepository {
      * @return 任务数据
      */
     Map<String, Object> selectByTaskId(String taskId);
+
+    /**
+     * 清理过期任务（30 天前已完成）。
+     *
+     * @return 删除行数
+     */
+    int cleanExpired();
+
+    /**
+     * 按任务ID查询领域模型（字段与 PO 严格一致，供 Controller 直接序列化）。
+     */
+    AsyncTask findTask(String taskId);
 }

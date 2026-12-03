@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 项目 REST 接口
@@ -34,6 +35,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/project")
+@SaCheckLogin
 public class StudioProjectController {
 
     private final StudioProjectApplicationService studioProjectService;

@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 数据中心REST API
@@ -26,6 +27,7 @@ import java.util.List;
 @Validated
 @RequestMapping("/fe/oa/datacenter")
 @Tag(name = "数据中心", description = "数据中心统计接口")
+@SaCheckLogin
 public class DataCenterController {
 
     private final HomeDashboardAppService dashboardAppService;

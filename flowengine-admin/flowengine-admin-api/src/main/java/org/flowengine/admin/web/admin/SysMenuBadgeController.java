@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 菜单徽标Controller
@@ -30,6 +31,7 @@ import java.util.Map;
 @RestController("feSysMenuBadgeController")
 @RequestMapping("/fe/admin/sys/menu/badge")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class SysMenuBadgeController {
 
     private final SysMenuBadgeService menuBadgeService;

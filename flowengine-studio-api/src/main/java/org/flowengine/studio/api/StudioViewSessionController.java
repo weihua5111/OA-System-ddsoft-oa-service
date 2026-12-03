@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 视口会话 REST 接口（文档 35 §3.3.3）
@@ -24,6 +25,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/view-session")
+@SaCheckLogin
 public class StudioViewSessionController {
 
     private final StudioViewSessionApplicationService studioViewSessionService;

@@ -1,14 +1,15 @@
 package org.flowengine.filemanager.web.filemanager;
 
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileCopyRule;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.service.FeFileCopyRuleService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -17,6 +18,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/copy-rule")
+@SaCheckLogin
 public class FeFileCopyRuleController {
 
     private final FeFileCopyRuleService copyRuleService;
@@ -44,9 +46,9 @@ public class FeFileCopyRuleController {
      * GET /fe/file/copy-rule/get
      */
     @GetMapping("/get")
-    public R<FeFileCopyRulePO> getRule(@RequestParam Long id) {
+    public R<FileCopyRule> getRule(@RequestParam Long id) {
         try {
-            FeFileCopyRulePO rule = copyRuleService.getRuleById(id);
+            FileCopyRule rule = copyRuleService.getRuleById(id);
             if (rule == null) {
                 return R.fail("规则不存在");
             }
@@ -61,7 +63,7 @@ public class FeFileCopyRuleController {
      * GET /fe/file/copy-rule/effective
      */
     @GetMapping("/effective")
-    public R<FeFileCopyRulePO> getEffectiveRule() {
+    public R<FileCopyRule> getEffectiveRule() {
         try {
             return R.ok(copyRuleService.getEffectiveRule());
         } catch (Exception e) {
@@ -74,7 +76,7 @@ public class FeFileCopyRuleController {
      * GET /fe/file/copy-rule/active
      */
     @GetMapping("/active")
-    public R<List<FeFileCopyRulePO>> getActiveRules() {
+    public R<List<FileCopyRule>> getActiveRules() {
         try {
             return R.ok(copyRuleService.getActiveRules());
         } catch (Exception e) {
@@ -87,7 +89,7 @@ public class FeFileCopyRuleController {
      * GET /fe/file/copy-rule/type
      */
     @GetMapping("/type")
-    public R<List<FeFileCopyRulePO>> getRulesByType(@RequestParam String ruleType) {
+    public R<List<FileCopyRule>> getRulesByType(@RequestParam String ruleType) {
         try {
             return R.ok(copyRuleService.getRulesByType(ruleType));
         } catch (Exception e) {
@@ -100,7 +102,7 @@ public class FeFileCopyRuleController {
      * POST /fe/file/copy-rule/save
      */
     @PostMapping("/save")
-    public R<Long> saveRule(@RequestBody FeFileCopyRulePO rule) {
+    public R<Long> saveRule(@RequestBody FileCopyRule rule) {
         try {
             Long loginUserId = LoginHelper.getUserId();
             if (loginUserId == null) {

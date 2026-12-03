@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 12 管理控制台 + P2-10 异常告警端点（仅管理员）。
@@ -18,6 +19,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/admin")
 @Tag(name = "文件管理控制台", description = "存储总览/容量排行/异常告警")
+@SaCheckLogin
 public class FileAdminController {
 
     private final FileAdminService adminService;

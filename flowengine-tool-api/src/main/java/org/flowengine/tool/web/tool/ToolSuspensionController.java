@@ -9,6 +9,7 @@ import org.flowengine.tool.domain.model.tool.entity.ToolSuspension;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 悬浮框 Controller
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tool/suspension")
+@SaCheckLogin
 public class ToolSuspensionController {
 
     private final ToolSuspensionApplicationService suspensionService;

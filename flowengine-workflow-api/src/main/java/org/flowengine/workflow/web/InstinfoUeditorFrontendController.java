@@ -18,12 +18,14 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/process/InstinfoUeditor")
 @Tag(name = "文档编辑器(前端匹配)", description = "URL与前端保持一致")
+@SaCheckLogin
 public class InstinfoUeditorFrontendController {
 
     private final InstinfoUeditorService instinfoUeditorService;

@@ -1,14 +1,15 @@
 package org.flowengine.filemanager.web.filemanager;
 
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.DataSelectorUser;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeDataSelectorLogService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorUserPO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -17,6 +18,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/data-selector")
+@SaCheckLogin
 public class FeDataSelectorLogController {
 
     private final FeDataSelectorLogService logService;
@@ -96,9 +98,9 @@ public class FeDataSelectorLogController {
      * GET /fe/file/data-selector/users/{selectorId}
      */
     @GetMapping("/users/{selectorId}")
-    public R<List<FeDataSelectorUserPO>> getUsersBySelector(@PathVariable Long selectorId) {
+    public R<List<DataSelectorUser>> getUsersBySelector(@PathVariable Long selectorId) {
         try {
-            List<FeDataSelectorUserPO> users = logService.getUsersBySelector(selectorId);
+            List<DataSelectorUser> users = logService.getUsersBySelector(selectorId);
             return R.ok(users);
         } catch (Exception e) {
             log.error("获取授权用户列表失败", e);
@@ -151,7 +153,7 @@ public class FeDataSelectorLogController {
             String autoAssign = params.get("autoAssign") != null ? params.get("autoAssign").toString() : "0";
             String createBy = LoginHelper.getUsername();
 
-            FeDataSelectorUserPO result = logService.addUser(selectorId, userId, name, deptId, deptName, autoAssign, createBy);
+            DataSelectorUser result = logService.addUser(selectorId, userId, name, deptId, deptName, autoAssign, createBy);
             return R.ok(result.getId());
         } catch (Exception e) {
             log.error("添加授权用户失败", e);
@@ -170,9 +172,9 @@ public class FeDataSelectorLogController {
             List<Map<String, Object>> usersList = (List<Map<String, Object>>) params.get("users");
             String userName = LoginHelper.getUsername();
 
-            List<FeDataSelectorUserPO> users = usersList.stream()
+            List<DataSelectorUser> users = usersList.stream()
                 .map(m -> {
-                    FeDataSelectorUserPO po = new FeDataSelectorUserPO();
+                    DataSelectorUser po = new DataSelectorUser();
                     po.setUserId(m.get("userId") != null ? m.get("userId").toString() : "");
                     po.setUserName(m.get("userName") != null ? m.get("userName").toString() : "");
                     po.setDeptId(m.get("deptId") != null ? m.get("deptId").toString() : "");

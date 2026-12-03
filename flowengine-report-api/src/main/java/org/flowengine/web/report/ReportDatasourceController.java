@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 报表数据源控制器
@@ -24,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/report/datasource")
 @Tag(name = "报表数据源管理", description = "报表数据源管理接口")
+@SaCheckLogin
 public class ReportDatasourceController {
 
     private final ReportDatasourceApplicationService reportDatasourceApplicationService;

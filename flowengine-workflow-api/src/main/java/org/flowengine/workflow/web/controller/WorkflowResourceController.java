@@ -10,6 +10,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能资源监控控制器
@@ -26,6 +27,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/resource")
 @Tag(name = "资源监控", description = "高性能资源监控接口 - 支持3000+TPS")
+@SaCheckLogin
 public class WorkflowResourceController {
 
     private final HighPerformanceResourceService resourceService;

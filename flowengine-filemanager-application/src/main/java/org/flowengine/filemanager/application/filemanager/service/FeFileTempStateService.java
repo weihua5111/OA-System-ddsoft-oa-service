@@ -2,9 +2,9 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.file.FileReferenceMarker;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.TempFileRef;
+import org.flowengine.filemanager.domain.model.filemanager.repository.TempFileStateRepository;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,12 +27,12 @@ public class FeFileTempStateService implements FileReferenceMarker {
     /** 单轮回收上限：避免一次扫表把连接池占满，剩下的下一轮继续。 */
     private static final int MAX_PURGE_BATCH = 200;
 
-    private final FeFileManagerMapper fileManagerMapper;
+    private final TempFileStateRepository tempFileStateRepository;
 
     private final FileStorage fileStorage;
 
-    public FeFileTempStateService(FeFileManagerMapper fileManagerMapper, FileStorage fileStorage) {
-        this.fileManagerMapper = fileManagerMapper;
+    public FeFileTempStateService(TempFileStateRepository tempFileStateRepository, FileStorage fileStorage) {
+        this.tempFileStateRepository = tempFileStateRepository;
         this.fileStorage = fileStorage;
     }
 
@@ -43,7 +43,7 @@ public class FeFileTempStateService implements FileReferenceMarker {
         if (fileId == null) {
             return;
         }
-        fileManagerMapper.markTempById(fileId);
+        tempFileStateRepository.markTemp(fileId);
     }
 
     @Override
@@ -56,7 +56,7 @@ public class FeFileTempStateService implements FileReferenceMarker {
         String normalized = fileHref.trim();
         String withoutSlash = normalized.startsWith("/") ? normalized.substring(1) : normalized;
         String withSlash = normalized.startsWith("/") ? normalized : "/" + normalized;
-        return fileManagerMapper.markReferencedByHref(withSlash, withoutSlash);
+        return tempFileStateRepository.markReferenced(withSlash, withoutSlash);
     }
 
     /**
@@ -68,20 +68,20 @@ public class FeFileTempStateService implements FileReferenceMarker {
      */
     public int purgeExpired() {
         LocalDateTime before = LocalDateTime.now().minusHours(TEMP_RETENTION_HOURS);
-        List<FeFileManagerPO> expired = fileManagerMapper.selectExpiredTemp(before, MAX_PURGE_BATCH);
+        List<TempFileRef> expired = tempFileStateRepository.selectExpired(before, MAX_PURGE_BATCH);
         int purged = 0;
-        for (FeFileManagerPO po : expired) {
+        for (TempFileRef ref : expired) {
             try {
                 // 物理文件按 file_path 优先、file_href 兜底解析，找不到就只删行（文件可能早被手工删了）
-                String physical = fileStorage.resolvePhysicalPath(po.getFilePath(), po.getFileHref());
+                String physical = fileStorage.resolvePhysicalPath(ref.getFilePath(), ref.getFileHref());
                 if (physical != null) {
                     fileStorage.delete(physical);
                 }
-                fileManagerMapper.deleteById(po.getId());
+                tempFileStateRepository.deleteById(ref.getId());
                 purged++;
             } catch (Exception e) {
                 // 单条失败不影响其它条，留给下一轮重试
-                log.warn("[TempCleanup] 回收失败: id={}, href={}, err={}", po.getId(), po.getFileHref(), e.getMessage());
+                log.warn("[TempCleanup] 回收失败: id={}, href={}, err={}", ref.getId(), ref.getFileHref(), e.getMessage());
             }
         }
         if (purged > 0) {

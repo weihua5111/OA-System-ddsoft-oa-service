@@ -7,6 +7,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeExcelService
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller 兼容层
@@ -15,6 +16,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/fe/excel")
+@SaCheckLogin
 public class FeExcelCompatController {
 
     private final FeExcelService excelService;

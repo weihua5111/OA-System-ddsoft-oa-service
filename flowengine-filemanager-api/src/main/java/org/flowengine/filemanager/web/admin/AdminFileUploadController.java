@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件上传兼容 Controller —— 全系统统一附件上传入口。
@@ -40,6 +41,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_upload")
+@SaCheckLogin
 public class AdminFileUploadController {
 
     /**

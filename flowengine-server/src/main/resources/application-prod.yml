@@ -11,21 +11,22 @@ spring:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
 
 --- # Sa-Token JWT 配置
-# 安全提示：默认值随源码公开，拿到代码的人可用它签发任意 loginId 的 JWT。
-#   生产部署必须注入 SA_TOKEN_JWT_SECRET_KEY 覆盖为强随机值（生成方式见 PRODUCTION-SECURITY.md）。
-#   密钥自检默认 fail-fast（FLOWENGINE_ENFORCE_SECRETS=true），沿用兜底值将拒绝启动。
+# 安全提示：prod 配置禁止提供任何随源码分发的兜底密钥。
+#   jwt-secret-key 未注入环境变量时解析为空，SaTokenConfig.applyJwtSecretKey 会 fail-fast 拒绝启动，
+#   即便运维误将 FLOWENGINE_ENFORCE_SECRETS=false 降级自检，也不会以公开密钥签发 token。
+#   生产部署必须注入 SA_TOKEN_JWT_SECRET_KEY（生成方式见 PRODUCTION-SECURITY.md）。
 sa-token:
-  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:}
 
---- # 接口文档暴露面（ dev 同口径同默认值：默认开启）
-# 设了环境变量就用环境变量，没设就用默认值。
-# 安全提示：默认开启意味着 /v3/api-docs 与 Knife4j /doc.html 匿名可读，
-#   实际生产部署建议设 API_DOCS_ENABLED=false、KNIFE4J_PRODUCTION=true 关闭。
+--- # 接口文档暴露面（prod 默认关闭，dev 保持开启）
+# /v3/api-docs 与 Knife4j /doc.html 在 security.excludes 白名单中，匿名可读全量接口清单。
+# 生产默认关闭（API_DOCS_ENABLED=false + KNIFE4J_PRODUCTION=true）；
+# 若确需在生产开放联调，显式注入 API_DOCS_ENABLED=true 覆盖。
 springdoc:
   api-docs:
-    enabled: ${API_DOCS_ENABLED:true}
+    enabled: ${API_DOCS_ENABLED:false}
 knife4j:
-  production: ${KNIFE4J_PRODUCTION:false}
+  production: ${KNIFE4J_PRODUCTION:true}
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
@@ -137,6 +138,11 @@ spring:
           #   最小权限业务账号 + 独立业务库 + 强制 TLS。
           url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
           username: ${SPRING_DATASOURCE_USERNAME:postgres}
+          # 【生产口令提示】兜底值 1258zaq 与 dev 完全相同，仅为本地起服务便利保留。
+          #   它随源码公开，任何拿到代码的人都知道该值；真实生产必须注入 SPRING_DATASOURCE_PASSWORD
+          #   覆盖为独立强口令（配合最小权限业务账号 + sslmode=verify-full）。
+          #   该兜底值不在 ProdSecretGuard 的阻断清单内（保持与 dev 开箱即用同口径），
+          #   因此部署方有责任在编排层显式覆盖——请勿以"能启动"作为生产配置正确的判据。
           password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
         # 定时任务专用数据源。与 master 指向同一个库，但使用独立的小连接池。
         # 目的：Web 请求把 master 池占满时，@Scheduled 定时任务仍能拿到连接，不再报
@@ -147,6 +153,7 @@ spring:
           driverClassName: org.postgresql.Driver
           url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=disable}
           username: ${SPRING_DATASOURCE_USERNAME:postgres}
+          # 与 master 同口令兜底，生产必须显式覆盖 SPRING_DATASOURCE_PASSWORD（见上方说明）。
           password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
           hikari:
             maxPoolSize: ${SCHEDULER_DATASOURCE_MAX_POOL_SIZE:10}
@@ -205,6 +212,9 @@ spring:
       host: ${SPRING_REDIS_HOST:localhost}
       port: ${SPRING_REDIS_PORT:6379}
       database: ${SPRING_REDIS_DATABASE:2}
+      # 【生产口令提示】兜底值 1258zaq 与 dev 完全相同，仅为本地起服务便利保留。
+      #   真实生产必须注入 SPRING_REDIS_PASSWORD 覆盖为独立强口令。
+      #   ProdSecretGuard 目前只检查签名类密钥，不检查 DB/Redis 口令——请在编排层显式覆盖。
       password: ${SPRING_REDIS_PASSWORD:1258zaq}
       ssl:
         enabled: false
@@ -257,11 +267,10 @@ kkfileview:
 # IllegalStateException → 启动失败，且报错栈指向 fileManagerScheduledTask，
 # 与真实原因对不上号），兜底值现由通用段统一提供。
 flowengine:
-  # 安全提示：该密钥参与 /fe/file/office-download 免登录验签通道，默认值随源码公开、
-  #   可被伪造签名匿名下载文件。生产必须注入 FLOWENGINE_PREVIEW_TOKEN_SECRET，
-  #   沿用兜底值时 ProdSecretGuard 会拒绝启动。
+  # 安全提示：prod 禁止提供公开兜底值。未注入 FLOWENGINE_PREVIEW_TOKEN_SECRET 时解析为空，
+  #   OfficeDownloadSigner 构造期即 fail-fast，ProdSecretGuard 也会计入违规，双保险拒绝启动。
   preview:
-    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
+    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:}
   im:
     webtransport:
       # dev 同口径同默认值；跨域部署用 IM_WEBTRANSPORT_ALLOWED_ORIGINS 注入真实来源。
@@ -408,13 +417,12 @@ flowengine:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530,http://localhost:3000,http://127.0.0.1:3000,http://localhost:8083,null}
 
---- # OnlyOffice JWT 密钥（ dev 同构：同一取值优先级与默认值）
-# 取值优先级：JWT_SECRET > ONLYOFFICE_JWT_SECRET > 默认值。
-# 下方兜底值随源码公开且已纳入 ProdSecretGuard 自检；生产必须注入 JWT_SECRET
-# 覆盖（须与 Document Server 同值），否则拒绝启动。
+--- # OnlyOffice JWT 密钥（dev 保留兜底值便于开箱即用；prod 禁止）
+# 取值优先级：JWT_SECRET > ONLYOFFICE_JWT_SECRET；prod 未注入时为空，
+#   OnlyOfficeConfig.isTokenEnabled() 返回 false 且 ProdSecretGuard 计入违规，拒绝以公开密钥启动。
 flowengine:
   onlyoffice:
-    jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:FlowEngine-OA-OnlyOffice-JWT-2026}}
+    jwt-secret: ${JWT_SECRET:${ONLYOFFICE_JWT_SECRET:}}
   file:
     cover:
       # dev 同口径同默认值；未部署转换容器时封面降级为文字封面，不报错。

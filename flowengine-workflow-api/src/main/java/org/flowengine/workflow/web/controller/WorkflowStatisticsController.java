@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程报表统计控制器 - 兼容前端 /workflow/task/statistics/*
@@ -30,6 +31,7 @@ import java.util.*;
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/task/statistics", "/workflow/task/report", "/workflow/report"})
 @Tag(name = "流程报表统计", description = "流程报表统计接口（兼容前端）")
+@SaCheckLogin
 public class WorkflowStatisticsController {
 
     private final ProcessInstanceStatisticsApplicationService statisticsService;

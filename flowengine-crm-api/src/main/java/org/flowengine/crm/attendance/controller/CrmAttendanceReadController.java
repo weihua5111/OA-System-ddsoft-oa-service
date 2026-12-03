@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * CRM 考勤读取接口。
@@ -29,6 +30,7 @@ import java.util.List;
 @RestController("crmAttendanceReadController")
 @RequiredArgsConstructor
 @Tag(name = "CRM考勤读取", description = "CRM 页面使用的考勤只读接口")
+@SaCheckLogin
 public class CrmAttendanceReadController {
 
     private final AttendanceApplicationService attendanceService;

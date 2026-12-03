@@ -13,6 +13,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 日历日程REST API
@@ -23,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/calendar")
 @Tag(name = "日历日程", description = "日历日程相关接口")
+@SaCheckLogin
 public class CalendarController {
 
     private final HomeDashboardAppService homeDashboardAppService;

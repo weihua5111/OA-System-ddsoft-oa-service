@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller for note operations
@@ -23,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/note")
 @Tag(name = "Note API", description = "Note management API")
+@SaCheckLogin
 public class NoteController {
 
     private final NoteApplicationService applicationService;

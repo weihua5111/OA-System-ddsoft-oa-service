@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Flowable模型调试控制器
@@ -34,6 +35,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/workflow/model-debug")
 @Tag(name = "模型调试", description = "Flowable模型调试接口 - 部署、验证、导入导出、版本历史")
+@SaCheckLogin
 public class FlowableModelDebugController {
 
     private final FlowableModelEditorService flowableModelEditorService;

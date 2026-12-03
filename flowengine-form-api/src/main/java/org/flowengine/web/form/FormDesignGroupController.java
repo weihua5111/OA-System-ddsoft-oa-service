@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 表单设计分类 Controller（兼容旧版 API）
@@ -19,6 +20,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/admin/formDesign/group")
+@SaCheckLogin
 public class FormDesignGroupController {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormDesignGroupController.class);

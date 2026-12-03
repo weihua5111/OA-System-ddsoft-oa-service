@@ -1,5 +1,7 @@
 package org.flowengine.filemanager.web.filemanager;
 
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.ExcelCellPosition;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.ExcelSubtable;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
@@ -9,8 +11,6 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeExcelService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelCellPositionPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelSubtablePO;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -29,6 +30,7 @@ import java.util.Optional;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/excel")
+@SaCheckLogin
 public class FileExcelController {
 
     private final FeExcelService excelService;
@@ -302,7 +304,7 @@ public class FileExcelController {
                                @RequestParam String sheetName,
                                @RequestParam String cellColmn) {
         try {
-            FeExcelCellPositionPO position = excelService.getExcelCellPosition(uniqueId, fileNum, sheetName, cellColmn);
+            ExcelCellPosition position = excelService.getExcelCellPosition(uniqueId, fileNum, sheetName, cellColmn);
             return R.ok(position);
         } catch (Exception e) {
             log.error("获取单元格位置失败", e);
@@ -354,7 +356,7 @@ public class FileExcelController {
     @GetMapping("/subtable/{id}")
     public R<?> getSubTable(@PathVariable Long id) {
         try {
-            FeExcelSubtablePO subtable = excelService.getSubTableColumn(id);
+            ExcelSubtable subtable = excelService.getSubTableColumn(id);
             // R2-C 审计 C-13：按子表 id 读取前经所属文件校验可见性
             if (subtable != null) {
                 requireCanDownload(subtable.getFileId());
@@ -374,7 +376,7 @@ public class FileExcelController {
         try {
             // R2-C 审计 C-13：按 fileId 读取子表配置前校验可见性
             requireCanDownload(fileId);
-            List<FeExcelSubtablePO> subtables = excelService.getSubTablesByFileId(fileId);
+            List<ExcelSubtable> subtables = excelService.getSubTablesByFileId(fileId);
             return R.ok(subtables);
         } catch (Exception e) {
             log.error("获取子表配置失败", e);
@@ -389,7 +391,7 @@ public class FileExcelController {
     public R<?>  deleteSubTable(@PathVariable Long id) {
         try {
             // R2-C 审计 C-13：按子表 id 删除前经所属文件校验归属
-            FeExcelSubtablePO subtable = excelService.getSubTableColumn(id);
+            ExcelSubtable subtable = excelService.getSubTableColumn(id);
             if (subtable == null) {
                 return R.fail("子表配置不存在");
             }

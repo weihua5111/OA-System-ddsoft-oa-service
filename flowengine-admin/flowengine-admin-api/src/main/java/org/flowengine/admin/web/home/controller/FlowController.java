@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程REST API
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/flow")
 @Tag(name = "流程管理", description = "流程相关接口")
+@SaCheckLogin
 public class FlowController {
 
     private final HomeDashboardAppService homeDashboardAppService;

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import org.springframework.validation.annotation.Validated;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -23,6 +24,7 @@ import org.springframework.validation.annotation.Validated;
 @RestController
 @RequestMapping("/fe/file/cover")
 @Tag(name = "文件封面", description = "PDF封面生成接口")
+@SaCheckLogin
 public class FeFileCoverController {
 
     private final FePdfCoverService pdfCoverService;

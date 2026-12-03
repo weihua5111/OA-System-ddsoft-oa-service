@@ -11,6 +11,7 @@ import org.flowengine.portal.domain.vo.PortalPanelVO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 门户面板配置接口
@@ -19,6 +20,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/portal/panel")
+@SaCheckLogin
 public class PortalPanelController {
 
     private final PortalPanelApplicationService panelService;

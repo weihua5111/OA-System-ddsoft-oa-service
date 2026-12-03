@@ -7,6 +7,7 @@ import org.flowengine.studio.application.StudioPreferenceApplicationService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 偏好 REST 接口（文档 35 §3.3.1 / §3.3.2）
@@ -21,6 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/preference")
+@SaCheckLogin
 public class StudioPreferenceController {
 
     private final StudioPreferenceApplicationService studioPreferenceService;

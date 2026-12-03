@@ -1,6 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.core.file.FileReferenceMarker;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
 import org.slf4j.Logger;
@@ -72,6 +73,15 @@ public class FormDataSaveService {
     private final org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard;
 
     /**
+     * 表单附件转正出口（20261202-chenweihua）。
+     *
+     * <p>统一上传入口落盘的附件初始为 temp=1，72h 后会被孤儿清理回收。表单保存成功后必须
+     * 把 formData 里引用的 fileHref 转正，否则已提交表单的附件也会被一起清掉。用 ObjectProvider
+     * 可选注入：本模块不依赖 filemanager，未部署时跳过，不影响保存主流程。</p>
+     */
+    private final org.springframework.beans.factory.ObjectProvider<FileReferenceMarker> fileReferenceMarker;
+
+    /**
      * 把写入冻结委托给流程侧的钩子。
      *
      * <p>钩子不存在（未部署 workflow 模块）或抛出异常时<b>不吞</b>：
@@ -105,7 +115,8 @@ public class FormDataSaveService {
                                FormSubTableDataService subTableDataService,
                                FrmFieldRenameMapService renameMapService,
                                JdbcTemplateDdlExecutor ddlExecutor,
-                               org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard) {
+                               org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard,
+                               org.springframework.beans.factory.ObjectProvider<FileReferenceMarker> fileReferenceMarker) {
         this.jdbcTemplate = jdbcTemplate;
         this.tableManager = tableManager;
         this.dataRepository = dataRepository;
@@ -119,6 +130,80 @@ public class FormDataSaveService {
         // 本类用手写构造器（不是 @RequiredArgsConstructor），
         // 新增依赖必须在这里显式赋值，否则字段恒为 null。
         this.writeGuard = writeGuard;
+        this.fileReferenceMarker = fileReferenceMarker;
+    }
+
+    /**
+     * 把表单数据里引用的统一入口附件转正（20261202-chenweihua）。
+     *
+     * <p>附件值形态随历史版本共存：字符串路径、{@code {name,url}} 对象、上述两者的数组、
+     * 以及整段 JSON 字符串（子表内附件）。这里统一深挖一遍，只认带模块目录前缀的站内路径，
+     * 外部链接 / 普通文本不会被误当成附件。转正失败只记日志、不回滚——
+     * 附件清理是后台任务，漏一个只是多留一个文件到 72h，不该让它拖垮表单保存。</p>
+     */
+    private void markReferencedAttachments(Map<String, Object> formData) {
+        if (formData == null || formData.isEmpty()) return;
+        FileReferenceMarker marker = fileReferenceMarker.getIfAvailable();
+        if (marker == null) return;
+        Set<String> hrefs = new LinkedHashSet<>();
+        collectFileHrefs(formData, hrefs, 0);
+        for (String href : hrefs) {
+            try {
+                marker.markReferenced(href);
+            } catch (Exception e) {
+                log.warn("[FormDataSave] 附件转正失败 href={}: {}", href, e.getMessage());
+            }
+        }
+        if (!hrefs.isEmpty() && log.isDebugEnabled()) {
+            log.debug("[FormDataSave] 附件转正 {} 个", hrefs.size());
+        }
+    }
+
+    /** 递归收集 fileHref：Map / Collection / 数组 / JSON 字符串都展开，深度上限防循环结构 */
+    private void collectFileHrefs(Object value, Set<String> out, int depth) {
+        if (value == null || depth > 8) return;
+        if (value instanceof String str) {
+            String s = str.trim();
+            // 只认统一入口的站内相对路径（/im/、/form/、/workflow/ 等）；
+            // 避免把标题、备注里的普通文本送进转正 SQL。
+            if (s.length() > 2 && s.charAt(0) == '/' && s.indexOf('/', 1) > 0
+                && !s.startsWith("//") && !s.contains(" ") && !s.startsWith("data:")) {
+                out.add(s);
+            } else if (s.startsWith("[") || s.startsWith("{")) {
+                try {
+                    collectFileHrefs(objectMapper.readValue(s, Object.class), out, depth + 1);
+                } catch (Exception ignored) {
+                    // 不是合法 JSON 就当普通文本，跳过
+                }
+            }
+            return;
+        }
+        if (value instanceof Map<?, ?> map) {
+            // 对象形式优先取 url / fileHref，避免把 name 当路径
+            Object url = map.get("url");
+            if (url == null) url = map.get("fileHref");
+            if (url instanceof String u) {
+                collectFileHrefs(u, out, depth + 1);
+            }
+            if (map.containsKey("fileHref") || map.containsKey("url")) {
+                for (Map.Entry<?, ?> e : map.entrySet()) {
+                    if (!"url".equals(e.getKey()) && !"fileHref".equals(e.getKey())) {
+                        collectFileHrefs(e.getValue(), out, depth + 1);
+                    }
+                }
+            } else {
+                for (Object v : map.values()) collectFileHrefs(v, out, depth + 1);
+            }
+            return;
+        }
+        if (value instanceof Iterable<?> iterable) {
+            for (Object v : iterable) collectFileHrefs(v, out, depth + 1);
+            return;
+        }
+        if (value.getClass().isArray()) {
+            int len = java.lang.reflect.Array.getLength(value);
+            for (int i = 0; i < len; i++) collectFileHrefs(java.lang.reflect.Array.get(value, i), out, depth + 1);
+        }
     }
 
     /**
@@ -452,6 +537,12 @@ public class FormDataSaveService {
             saveDraftRow(formKey, instId, formData, isDraft, operator);
         }
 
+        // 20261202-chenweihua：保存成功后转正表单引用的附件，避免已提交表单的附件
+        // 在 72h 后随临时文件一起被回收。放在最后，写库失败时上面已抛异常回滚，不会走到这里。
+        if (ok) {
+            markReferencedAttachments(formData);
+        }
+
         return result;
     }
 
@@ -587,6 +678,8 @@ public class FormDataSaveService {
         } else {
             log.info("[FormDataSaveStandalone] 保存完成 formKey={}, version={}, table={}, bizKey={}, draft={}",
                 safeKey, version, tableName, bizKey, isDraft);
+            // 20261202-chenweihua：与主流程同口径，保存成功后转正表单引用的附件。
+            markReferencedAttachments(formData);
         }
         return result;
     }

@@ -20,12 +20,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping({"/flowhost/model/ledger", "/model/ledger"})
 @Tag(name = "台账配置(前端匹配)", description = "URL与前端保持一致 - 支持 /flowhost 前缀兼容旧版前端")
+@SaCheckLogin
 public class ModelLedgerFrontendController {
 
     private final FlowLedgerService flowLedgerService;

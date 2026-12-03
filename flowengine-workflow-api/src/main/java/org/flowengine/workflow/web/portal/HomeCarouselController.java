@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 首页轮播图控制器
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/portal/carousel")
 @Tag(name = "首页轮播图管理", description = "首页轮播图的增删改查管理")
+@SaCheckLogin
 public class HomeCarouselController {
 
     private final HomeCarouselApplicationService carouselService;

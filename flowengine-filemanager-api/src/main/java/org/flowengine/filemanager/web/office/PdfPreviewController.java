@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 提供PDF转换、预览、页面图片等接口
@@ -27,6 +28,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/office/pdf")
 @Tag(name = "PDF预览", description = "PDF转换预览相关接口")
+@SaCheckLogin
 public class PdfPreviewController {
 
     private final PdfConversionService pdfConversionService;

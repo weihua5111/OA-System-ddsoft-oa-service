@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 分类管理兼容控制器
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/procate")
 @Tag(name = "流程分类兼容接口", description = "兼容前端 procate 路径")
+@SaCheckLogin
 public class WorkflowCategoryCompatController {
 
     private final CategoryApplicationService categoryApplicationService;

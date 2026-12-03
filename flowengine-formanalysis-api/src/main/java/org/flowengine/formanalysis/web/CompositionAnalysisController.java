@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 组成分析 Controller
@@ -28,6 +29,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "组成分析管理", description = "组成分析相关接口")
 @RequestMapping("/formAnalysis/composition")
+@SaCheckLogin
 public class CompositionAnalysisController {
 
     private final CompositionAnalysisApplicationService compositionService;

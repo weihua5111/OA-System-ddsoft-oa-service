@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 表达式 Controller
@@ -23,6 +24,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/definition/expression")
 @Tag(name = "表达式管理", description = "流程表达式配置相关接口")
+@SaCheckLogin
 public class ExpressionController {
 
     private final ExpressionApplicationService expressionApplicationService;

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 自由流程控制器
@@ -21,6 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/freeflow")
 @Tag(name = "自由流程管理", description = "自由流程的申请、审批等接口")
+@SaCheckLogin
 public class FreeFlowController {
 
     private final FreeFlowApplicationService freeFlowApplicationService;

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 字典数据接口（兼容前端 /admin/api/dict/* 路径）
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/admin/api/dict")
 @Tag(name = "字典接口", description = "字典数据相关接口")
+@SaCheckLogin
 public class AdminDictController {
 
     private final ISysDictTypeService dictTypeService;

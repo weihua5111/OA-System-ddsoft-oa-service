@@ -12,6 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleRequest;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleResponse;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 定时提交规则配置控制器
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/workflow/timing-submit-rule")
 @Tag(name = "定时提交规则配置", description = "流程模型定时提交规则配置接口")
 @Slf4j
+@SaCheckLogin
 public class TimingSubmitRuleController {
 
     private final TimingSubmitRuleApplicationService timingSubmitRuleApplicationService;

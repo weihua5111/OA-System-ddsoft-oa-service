@@ -1,10 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
+import org.flowengine.filemanager.domain.model.filemanager.repository.DataSelectorRepository;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.DataSelectorLog;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.DataSelectorUser;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeDataSelectorLogsMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeDataSelectorUserMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorLogsPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,13 +18,10 @@ import java.util.Map;
 @Service
 public class FeDataSelectorLogService {
 
-    private final FeDataSelectorLogsMapper logsMapper;
-    private final FeDataSelectorUserMapper userMapper;
+    private final DataSelectorRepository dataSelectorRepository;
 
-    public FeDataSelectorLogService(FeDataSelectorLogsMapper logsMapper,
-                                    FeDataSelectorUserMapper userMapper) {
-        this.logsMapper = logsMapper;
-        this.userMapper = userMapper;
+    public FeDataSelectorLogService(DataSelectorRepository dataSelectorRepository) {
+        this.dataSelectorRepository = dataSelectorRepository;
     }
 
     // ==================== 日志操作 ====================
@@ -34,9 +30,9 @@ public class FeDataSelectorLogService {
      * 对应j系统 HaoFileDataSelectorLogsService.add()
      */
     @Transactional(rollbackFor = Exception.class)
-    public FeDataSelectorLogsPO addLog(String queryUserId, String queryUserName, String queryKeyword,
+    public DataSelectorLog addLog(String queryUserId, String queryUserName, String queryKeyword,
                                         String queryResult, Long selectorId, String selectorName, String createBy) {
-        FeDataSelectorLogsPO po = new FeDataSelectorLogsPO();
+        DataSelectorLog po = new DataSelectorLog();
         po.setQueryUserId(queryUserId);
         po.setQueryUserName(queryUserName);
         po.setQueryTime(LocalDateTime.now());
@@ -51,7 +47,7 @@ public class FeDataSelectorLogService {
         po.setDelFlag("0");
         po.setTenantCode("0");
 
-        logsMapper.insert(po);
+        dataSelectorRepository.insert(po);
         log.info("[DataSelectorLog] 记录日志成功: selectorId={}, userId={}, keyword={}", selectorId, queryUserId, queryKeyword);
         return po;
     }
@@ -64,8 +60,8 @@ public class FeDataSelectorLogService {
         LocalDateTime endTime = endDate != null ? LocalDateTime.parse(endDate + " 23:59:59") : null;
         int offset = (pageNo - 1) * pageSize;
 
-        List<FeDataSelectorLogsPO> list = logsMapper.selectLogsList(selectorId, queryUserId, keyword, startTime, endTime, offset, pageSize);
-        int total = logsMapper.selectLogsListCount(selectorId, queryUserId, keyword, startTime, endTime);
+        List<DataSelectorLog> list = dataSelectorRepository.selectLogsList(selectorId, queryUserId, keyword, startTime, endTime, offset, pageSize);
+        int total = dataSelectorRepository.selectLogsListCount(selectorId, queryUserId, keyword, startTime, endTime);
 
         Map<String, Object> result = new java.util.HashMap<>();
         result.put("list", list);
@@ -79,7 +75,7 @@ public class FeDataSelectorLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteLog(Long logId) {
-        int result = logsMapper.deleteById(logId);
+        int result = dataSelectorRepository.deleteLogById(logId);
         return result > 0;
     }
 
@@ -87,7 +83,7 @@ public class FeDataSelectorLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int deleteLogsBySelector(Long selectorId) {
-        int result = logsMapper.deleteBySelectorId(selectorId);
+        int result = dataSelectorRepository.deleteLogsBySelectorId(selectorId);
         log.info("[DataSelectorLog] 删除选择器日志: selectorId={}, count={}", selectorId, result);
         return result;
     }
@@ -96,7 +92,7 @@ public class FeDataSelectorLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int cleanOldLogs(int days) {
-        int result = logsMapper.deleteOldLogs(days);
+        int result = dataSelectorRepository.deleteOldLogs(days);
         log.info("[DataSelectorLog] 清理过期日志: days={}, count={}", days, result);
         return result;
     }
@@ -106,16 +102,16 @@ public class FeDataSelectorLogService {
     /**
      */
     @Transactional(rollbackFor = Exception.class)
-    public FeDataSelectorUserPO addUser(Long selectorId, String userId, String userName,
+    public DataSelectorUser addUser(Long selectorId, String userId, String userName,
                                          String deptId, String deptName, String autoAssign, String createBy) {
         // 检查是否已存在
-        FeDataSelectorUserPO exist = userMapper.selectBySelectorAndUser(selectorId, userId);
+        DataSelectorUser exist = dataSelectorRepository.selectBySelectorAndUser(selectorId, userId);
         if (exist != null) {
             log.warn("[DataSelectorUser] 用户已授权: selectorId={}, userId={}", selectorId, userId);
             return exist;
         }
 
-        FeDataSelectorUserPO po = new FeDataSelectorUserPO();
+        DataSelectorUser po = new DataSelectorUser();
         po.setSelectorId(selectorId);
         po.setUserId(userId);
         po.setUserName(userName);
@@ -129,7 +125,7 @@ public class FeDataSelectorLogService {
         po.setDelFlag("0");
         po.setTenantCode("0");
 
-        userMapper.insert(po);
+        dataSelectorRepository.insert(po);
         log.info("[DataSelectorUser] 添加授权用户: selectorId={}, userId={}", selectorId, userId);
         return po;
     }
@@ -137,12 +133,12 @@ public class FeDataSelectorLogService {
     /**
      */
     @Transactional(rollbackFor = Exception.class)
-    public int batchAddUsers(Long selectorId, List<FeDataSelectorUserPO> users, String createBy) {
+    public int batchAddUsers(Long selectorId, List<DataSelectorUser> users, String createBy) {
         if (users == null || users.isEmpty()) {
             return 0;
         }
 
-        for (FeDataSelectorUserPO user : users) {
+        for (DataSelectorUser user : users) {
             user.setSelectorId(selectorId);
             user.setCreateBy(createBy);
             user.setCreateTime(LocalDateTime.now());
@@ -153,27 +149,27 @@ public class FeDataSelectorLogService {
             user.setAutoAssign(user.getAutoAssign() != null ? user.getAutoAssign() : "0");
         }
 
-        userMapper.batchInsert(users);
+        dataSelectorRepository.batchInsert(users);
         log.info("[DataSelectorUser] 批量添加授权用户: selectorId={}, count={}", selectorId, users.size());
         return users.size();
     }
 
     /**
      */
-    public List<FeDataSelectorUserPO> getUsersBySelector(Long selectorId) {
-        return userMapper.selectBySelectorId(selectorId);
+    public List<DataSelectorUser> getUsersBySelector(Long selectorId) {
+        return dataSelectorRepository.selectBySelectorId(selectorId);
     }
 
     /**
      */
     public List<Long> getSelectorsByUser(String userId) {
-        return userMapper.selectSelectorsByUserId(userId);
+        return dataSelectorRepository.selectSelectorsByUserId(userId);
     }
 
     /**
      */
     public boolean hasPermission(Long selectorId, String userId) {
-        FeDataSelectorUserPO po = userMapper.selectBySelectorAndUser(selectorId, userId);
+        DataSelectorUser po = dataSelectorRepository.selectBySelectorAndUser(selectorId, userId);
         return po != null;
     }
 
@@ -181,7 +177,7 @@ public class FeDataSelectorLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteUser(Long userRelId) {
-        int result = userMapper.deleteById(userRelId);
+        int result = dataSelectorRepository.deleteUserById(userRelId);
         return result > 0;
     }
 
@@ -189,7 +185,7 @@ public class FeDataSelectorLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int deleteUsersBySelector(Long selectorId) {
-        int result = userMapper.deleteBySelectorId(selectorId);
+        int result = dataSelectorRepository.deleteUsersBySelectorId(selectorId);
         log.info("[DataSelectorUser] 删除选择器授权用户: selectorId={}, count={}", selectorId, result);
         return result;
     }
@@ -198,7 +194,7 @@ public class FeDataSelectorLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteUserBySelectorAndUser(Long selectorId, String userId) {
-        int result = userMapper.deleteBySelectorAndUser(selectorId, userId);
+        int result = dataSelectorRepository.deleteBySelectorAndUser(selectorId, userId);
         return result > 0;
     }
 }

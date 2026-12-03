@@ -27,12 +27,14 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/flow/external")
 @Tag(name = "外部系统使用(旧接口)", description = "兼容 flowsvc 的外部系统访问接口")
+@SaCheckLogin
 public class ExternalUseLegacyController {
 
     private final ExternalUseService externalUseService;

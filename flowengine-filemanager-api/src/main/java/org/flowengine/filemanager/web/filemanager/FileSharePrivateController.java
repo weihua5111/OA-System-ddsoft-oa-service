@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 文件分享功能Controller
@@ -35,6 +36,7 @@ import java.util.Map;
 @Tag(name = "文件分享(j系统兼容)", description = "100%对齐j系统API路径和返回结构")
 @RestController
 @RequestMapping("/admin/file_share/private")
+@SaCheckLogin
 public class FileSharePrivateController {
 
     private final FeFileAuthShareService authShareService;

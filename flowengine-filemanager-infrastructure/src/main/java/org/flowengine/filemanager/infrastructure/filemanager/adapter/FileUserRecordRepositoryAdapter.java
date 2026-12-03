@@ -8,6 +8,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileU
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -115,6 +116,41 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
         // 保险起见对 null 兜 0，避免侧栏出现 null 计数
         Integer count = userRecordMapper.countRecentByMinAccess(userId, minAccessCount);
         return count == null ? 0 : count;
+    }
+
+    @Override
+    public List<Map<String, Object>> findRecentListWithMinAccess(String userId, int offset, int limit, int minAccessCount) {
+        return userRecordMapper.selectRecentListWithMinAccess(userId, offset, limit, minAccessCount);
+    }
+
+    @Override
+    public List<Map<String, Object>> findAllRecentByUserId(String userId, int minAccessCount) {
+        return userRecordMapper.selectAllRecentByUserId(userId, minAccessCount);
+    }
+
+    @Override
+    public List<Map<String, Object>> findRecentListWithFile(String userId, int offset, int limit) {
+        return userRecordMapper.selectRecentListWithFile(userId, offset, limit);
+    }
+
+    @Override
+    public List<Map<String, Object>> findCommonUseListWithFile(String userId, int offset, int limit) {
+        return userRecordMapper.selectCommonUseListWithFile(userId, offset, limit);
+    }
+
+    @Override
+    public List<Map<String, Object>> findAllCommonUseByUserId(String userId) {
+        return userRecordMapper.selectAllCommonUseByUserId(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> findFavoriteListWithFile(String userId, int offset, int limit) {
+        return userRecordMapper.selectFavoriteListWithFile(userId, offset, limit);
+    }
+
+    @Override
+    public List<Map<String, Object>> findAllFavoriteByUserId(String userId) {
+        return userRecordMapper.selectAllFavoriteByUserId(userId);
     }
 
     /**

@@ -16,8 +16,8 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareUserRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
+
+
 import org.flowengine.notice.application.service.SysNoticeChannelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,41 +94,8 @@ public class FeFileAuthShareService {
     /**
      * 使用FileAuth领域对象查询权限
      */
-    public List<FeFileManagerAuthPO> findFileAuths(Long fileId) {
-        List<FileAuth> auths = authRepository.findByFileId(fileId);
-        
-        // 转换为PO对象
-        return auths.stream()
-            .map(this::convertToPO)
-            .collect(Collectors.toList());
-    }
-
-    /**
-     * FileAuth领域对象转PO对象
-     */
-    private FeFileManagerAuthPO convertToPO(FileAuth auth) {
-        FeFileManagerAuthPO po = new FeFileManagerAuthPO();
-        po.setId(auth.getId());
-        po.setFileId(auth.getFileId());
-        po.setAuthType(auth.getAuthType());
-        po.setAuthObjId(auth.getAuthObjId());
-        po.setAuthObjName(auth.getAuthObjName());
-        po.setAuthObjType(auth.getAuthObjType());
-        po.setReadAuth(auth.getReadAuth());
-        po.setDownAuth(auth.getDownAuth());
-        po.setEditAuth(auth.getEditAuth());
-        po.setDelAuth(auth.getDelAuth());
-        po.setCreateAuth(auth.getCreateAuth());
-        po.setOwnerAuth(auth.getOwnerAuth());
-        po.setLoggerAuth(auth.getLoggerAuth());
-        po.setInheritFlag(auth.getInheritFlag());
-        po.setTenantCode(auth.getTenantCode());
-        po.setCreateBy(auth.getCreateBy());
-        po.setCreateTime(auth.getCreateTime());
-        po.setUpdateBy(auth.getUpdateBy());
-        po.setUpdateTime(auth.getUpdateTime());
-        po.setVersion(auth.getVersion());
-        return po;
+    public List<FileAuth> findFileAuths(Long fileId) {
+        return authRepository.findByFileId(fileId);
     }
 
     /**
@@ -544,12 +511,12 @@ public class FeFileAuthShareService {
      *         由调用方决定是渲染密码输入框（详情）还是直接拒绝（列目录 / 下载）
      * @throws ServiceException 分享码无效 / 非外部分享 / 未生效 / 密码错误
      */
-    private FeFileManagerSharePO checkAnonShare(String shareCode, String password) {
+    private FileShare checkAnonShare(String shareCode, String password) {
         if (shareCode == null || shareCode.isBlank()) {
             throw new ServiceException("分享链接无效");
         }
         // findShareByCode 的 SQL 已过滤 del_flag='0' 与 expire_time，过期分享在这一步就是「不存在」
-        FeFileManagerSharePO share = findShareByCode(shareCode);
+        FileShare share = findShareByCode(shareCode);
         if (share == null) {
             throw new ServiceException("分享链接不存在或已过期");
         }
@@ -585,7 +552,7 @@ public class FeFileAuthShareService {
      * （与登录态 {@code /share/get} 同口径），失败不影响主流程。</p>
      */
     public Map<String, Object> getAnonShareInfo(String shareCode, String password) {
-        FeFileManagerSharePO share = checkAnonShare(shareCode, password);
+        FileShare share = checkAnonShare(shareCode, password);
         Map<String, Object> result = new HashMap<>();
         if (share == null) {
             result.put("needPassword", true);
@@ -613,7 +580,7 @@ public class FeFileAuthShareService {
      * 永远不可能超出分享时选中的那个文件夹。</p>
      */
     public List<Map<String, Object>> listAnonShareChildren(String shareCode, String password, Long parentId) {
-        FeFileManagerSharePO share = requireAnonShare(shareCode, password);
+        FileShare share = requireAnonShare(shareCode, password);
         if (parentId == null || parentId <= 0 || !isFileInAnonScope(parentId, anonShareRootIds(share))) {
             throw new ServiceException("该目录不在分享范围内");
         }
@@ -628,7 +595,7 @@ public class FeFileAuthShareService {
      * 就能拿一个合法分享码去下载系统里的任意文件。</p>
      */
     public FileLibrary resolveAnonDownloadFile(String shareCode, String password, Long fileId) {
-        FeFileManagerSharePO share = requireAnonShare(shareCode, password);
+        FileShare share = requireAnonShare(shareCode, password);
         if (!SWITCH_ON.equals(share.getBtnDown())) {
             throw new ServiceException("分享者未开放下载");
         }
@@ -647,8 +614,8 @@ public class FeFileAuthShareService {
     }
 
     /** 列目录 / 下载这类「已经进过首页」的请求：没带密码按无效处理，不再返回 needPassword */
-    private FeFileManagerSharePO requireAnonShare(String shareCode, String password) {
-        FeFileManagerSharePO share = checkAnonShare(shareCode, password);
+    private FileShare requireAnonShare(String shareCode, String password) {
+        FileShare share = checkAnonShare(shareCode, password);
         if (share == null) {
             throw new ServiceException("请输入提取密码");
         }
@@ -659,7 +626,7 @@ public class FeFileAuthShareService {
      * 分享根节点 ID：单文件分享取 file_id，批量分享展开逗号串 file_ids。
      * <p>file_ids 是字符串列，脏数据（空串、非数字）跳过即可，不影响其余根节点。</p>
      */
-    private List<Long> anonShareRootIds(FeFileManagerSharePO share) {
+    private List<Long> anonShareRootIds(FileShare share) {
         List<Long> rootIds = new ArrayList<>();
         if (share.getFileId() != null) {
             rootIds.add(share.getFileId());
@@ -715,10 +682,8 @@ public class FeFileAuthShareService {
      * 作者：chenweihua
      * 说明：按分享码查询有效分享并转换为 PO 返回
      */
-    public FeFileManagerSharePO findShareByCode(String shareCode) {
-        return shareRepository.findByShareCode(shareCode)
-            .map(this::convertShareToPO)
-            .orElse(null);
+    public FileShare findShareByCode(String shareCode) {
+        return shareRepository.findByShareCode(shareCode).orElse(null);
     }
 
     /**
@@ -1160,28 +1125,4 @@ public class FeFileAuthShareService {
         return LocalDateTime.parse(value, DT);
     }
 
-    /**
-     * FileShare 转 FeFileManagerSharePO
-     */
-    private FeFileManagerSharePO convertShareToPO(FileShare share) {
-        FeFileManagerSharePO po = new FeFileManagerSharePO();
-        po.setId(share.getId());
-        po.setShareCode(share.getShareCode());
-        po.setFileId(share.getFileId());
-        po.setFileIds(share.getFileIds());
-        po.setShareType(share.getShareType());
-        po.setShareRange(share.getShareRange());
-        po.setPassword(share.getPassword());
-        po.setEffectiveTime(share.getEffectiveTime());
-        po.setExpireTime(share.getExpireTime());
-        po.setBtnDown(share.getBtnDown());
-        po.setBtnEdit(share.getBtnEdit());
-        po.setBtnSaveas(share.getBtnSaveas());
-        po.setViewCount(share.getViewCount());
-        po.setDelFlag(share.getDelFlag());
-        po.setCreateBy(share.getCreateBy());
-        po.setCreateTime(share.getCreateTime());
-        po.setTenantCode(share.getTenantCode());
-        return po;
-    }
 }

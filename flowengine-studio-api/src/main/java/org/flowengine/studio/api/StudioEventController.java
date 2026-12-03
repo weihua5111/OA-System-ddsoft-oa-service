@@ -9,6 +9,7 @@ import org.flowengine.studio.domain.model.entity.StudioEvent;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 事件 REST（文档 34 §11.4）
@@ -19,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/event")
+@SaCheckLogin
 public class StudioEventController {
 
     private final StudioEventApplicationService studioEventService;

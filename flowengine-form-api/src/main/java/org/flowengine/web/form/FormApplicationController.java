@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 业务应用 Controller
@@ -17,6 +18,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/bus/application")
+@SaCheckLogin
 public class FormApplicationController {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormApplicationController.class);

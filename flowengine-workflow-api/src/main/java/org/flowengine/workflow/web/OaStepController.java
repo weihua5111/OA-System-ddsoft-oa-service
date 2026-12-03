@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * OA步骤控制器
@@ -21,6 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/oa/step")
 @Tag(name = "OA步骤管理", description = "OA表单步骤的配置管理")
+@SaCheckLogin
 public class OaStepController {
 
     private final OaStepApplicationService oaStepApplicationService;

@@ -18,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 订阅与收藏控制器 - 提供订阅和收藏相关接口
@@ -28,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/subscription")
 @Tag(name = "订阅与收藏管理", description = "订阅和收藏相关接口")
+@SaCheckLogin
 public class SubscriptionController {
 
     private final SubscriptionApplicationService subscriptionApplicationService;

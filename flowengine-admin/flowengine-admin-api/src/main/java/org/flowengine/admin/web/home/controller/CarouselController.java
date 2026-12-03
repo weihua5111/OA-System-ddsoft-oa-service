@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 轮播图REST API
@@ -21,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/carousel")
 @Tag(name = "轮播图管理", description = "轮播图相关接口")
+@SaCheckLogin
 public class CarouselController {
 
     private final HomeDashboardAppService homeDashboardAppService;

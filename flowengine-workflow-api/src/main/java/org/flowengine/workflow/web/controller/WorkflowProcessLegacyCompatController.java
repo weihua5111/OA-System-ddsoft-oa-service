@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 旧端 /process/* 兼容控制器。
@@ -25,6 +26,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/process")
 @Tag(name = "流程操作(旧端兼容)", description = "兼容旧前端 /process/* 入口")
+@SaCheckLogin
 public class WorkflowProcessLegacyCompatController {
 
     private final ProcessOperationService processOperationService;

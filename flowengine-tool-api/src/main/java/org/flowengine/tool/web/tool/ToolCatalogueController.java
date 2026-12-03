@@ -9,6 +9,7 @@ import org.flowengine.tool.domain.model.tool.entity.ToolCatalogue;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 目录 Controller
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tool/catalogue")
+@SaCheckLogin
 public class ToolCatalogueController {
 
     private final ToolCatalogueApplicationService catalogueService;

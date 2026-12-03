@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能性能监控控制器
@@ -43,6 +44,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/performance")
 @Tag(name = "性能监控", description = "高性能性能监控接口 - 支持3000+TPS")
+@SaCheckLogin
 public class WorkflowPerformanceController {
 
     private final HighPerformanceMonitorService monitorService;

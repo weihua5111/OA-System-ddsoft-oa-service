@@ -2,8 +2,8 @@ package org.flowengine.community.application.info.service;
 
 import org.flowengine.community.application.info.dto.InfoClassVO;
 import org.flowengine.community.application.info.dto.InfoColumnVO;
-import org.flowengine.community.infrastructure.info.persistence.InfoClassPO;
-import org.flowengine.community.infrastructure.info.persistence.InfoColumnPO;
+import org.flowengine.community.domain.model.info.aggregate.InfoClass;
+import org.flowengine.community.domain.model.info.aggregate.InfoColumn;
 
 import java.util.List;
 import java.util.Map;
@@ -22,7 +22,7 @@ public interface InfoColumnService {
     /**
      * 保存栏目（无ID新增，有ID更新）
      */
-    Long saveColumn(InfoColumnPO po);
+    Long saveColumn(InfoColumn column);
 
     /**
      * 删除栏目（栏目下存在分类或文章时禁止删除，防数据悬挂）
@@ -32,7 +32,7 @@ public interface InfoColumnService {
     /**
      * 保存分类（无ID新增，有ID更新）
      */
-    Long saveClass(InfoClassPO po);
+    Long saveClass(InfoClass clazz);
 
     /**
      * 删除分类（分类下存在文章时禁止删除）

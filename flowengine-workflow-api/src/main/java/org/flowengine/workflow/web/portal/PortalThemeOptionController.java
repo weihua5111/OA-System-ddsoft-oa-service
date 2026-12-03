@@ -11,6 +11,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 门户主题配置控制器
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/portal/theme")
 @Tag(name = "门户主题配置", description = "门户主题的查询和切换管理")
+@SaCheckLogin
 public class PortalThemeOptionController {
 
     private final PortalThemeOptionApplicationService themeService;

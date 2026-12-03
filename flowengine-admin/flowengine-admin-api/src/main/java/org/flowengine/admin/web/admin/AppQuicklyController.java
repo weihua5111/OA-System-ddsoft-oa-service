@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 快速应用（快捷方式）Controller
@@ -20,6 +21,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/sys/appQuickly")
 @Tag(name = "快速应用", description = "快捷应用管理接口")
+@SaCheckLogin
 public class AppQuicklyController {
 
     @GetMapping("/list")

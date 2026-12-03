@@ -14,6 +14,7 @@ import org.flowengine.admin.domain.model.personnel.entity.WageItemPO;
 import org.flowengine.admin.domain.model.personnel.repository.WageRepository;
 import org.flowengine.admin.web.personnel.dto.EmployeeImportDTO;
 import org.flowengine.admin.web.personnel.dto.ImportResultDTO;
+import org.flowengine.common.core.utils.ExcelFormulaGuard;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
@@ -350,7 +351,8 @@ public class PersonnelImportExportServiceImpl implements PersonnelImportExportSe
     }
 
     private String nullSafe(String value) {
-        return value != null ? value : "";
+        // 公式注入防护：用户可控字段统一转义 =/+/-/@ 危险前缀（模板硬编码数据不经过此处）
+        return ExcelFormulaGuard.safe(value != null ? value : "");
     }
 
     private String convertGenderReverse(String value) {

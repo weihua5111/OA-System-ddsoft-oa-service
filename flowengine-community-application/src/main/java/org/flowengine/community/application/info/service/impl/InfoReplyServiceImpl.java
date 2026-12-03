@@ -3,7 +3,6 @@ package org.flowengine.community.application.info.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -12,14 +11,11 @@ import org.flowengine.community.application.info.dto.InfoAuditDTO;
 import org.flowengine.community.application.info.dto.InfoReplySaveDTO;
 import org.flowengine.community.application.info.dto.InfoReplyVO;
 import org.flowengine.community.application.info.service.InfoReplyService;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyContentMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyMapper;
-import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyLikeMapper;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticlePO;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyLikePO;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyContentPO;
-import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyPO;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticleRef;
+import org.flowengine.community.domain.model.info.aggregate.InfoReply;
+import org.flowengine.community.domain.model.info.aggregate.InfoReplyContent;
+import org.flowengine.community.domain.model.info.aggregate.InfoReplyLike;
+import org.flowengine.community.domain.repository.info.InfoReplyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,16 +29,14 @@ import java.util.stream.Collectors;
  * 两级回复：一级回复 reply_id 为空，二级回复 reply_id 指向一级回复ID。
  * 回复正文独立存 info_article_reply_content 表，与回复 ID 同值（对齐旧表设计）。
  *
+ * 2026-12-03：Mapper/PO 依赖改为 domain 端口，public 方法与返回结构不变。
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class InfoReplyServiceImpl implements InfoReplyService {
 
-    private final InfoArticleReplyMapper replyMapper;
-    private final InfoArticleReplyContentMapper contentMapper;
-    private final InfoArticleMapper articleMapper;
-    private final InfoArticleReplyLikeMapper replyLikeMapper;
+    private final InfoReplyRepository replyRepository;
 
     /** 评论关闭标志（info_article.comment_switch：0开 1关） */
     private static final String COMMENT_CLOSED = "1";
@@ -70,8 +64,8 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         params.put("currentUserId", StrUtil.blankToDefault(currentUserId, ""));
         params.put("offset", (pageNo - 1) * pageSize);
         params.put("limit", pageSize);
-        List<Map<String, Object>> rows = replyMapper.selectReplyPage(params);
-        long total = replyMapper.selectReplyPageCount(params);
+        List<Map<String, Object>> rows = replyRepository.selectReplyPage(params);
+        long total = replyRepository.selectReplyPageCount(params);
 
         // 一级回复挂子回复：整页的子回复一次查完再按父级分组。
         // 原先每个一级回复各发一次查询，pageSize=20 就是 20 次数据库往返。
@@ -98,7 +92,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     @Override
     @Transactional(readOnly = true)
     public InfoReplyVO detail(Long id, String currentUserId) {
-        Map<String, Object> row = replyMapper.selectReplyContent(id, currentUserId);
+        Map<String, Object> row = replyRepository.selectReplyContent(id, currentUserId);
         if (row == null) {
             throw new ServiceException("回复不存在或已删除");
         }
@@ -118,7 +112,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         // 评论开关（0开 1关）原先只在发布表单里存，回复链路没读过：
         // 文章作者关了评论，别人照样能发，且计数会一起涨上去，所以在这里收口。
         // 顺带补齐文章存在性校验——原来对已删除文章也能插回复，comment_count 会被脏加。
-        InfoArticlePO article = articleMapper.selectById(dto.getArticleId());
+        InfoArticleRef article = replyRepository.findArticleById(dto.getArticleId());
         if (article == null) {
             throw new ServiceException("文章不存在或已删除");
         }
@@ -126,7 +120,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
             throw new ServiceException("该文章已关闭评论");
         }
         Long id = IdUtil.getSnowflakeNextId();
-        InfoArticleReplyPO reply = new InfoArticleReplyPO();
+        InfoReply reply = new InfoReply();
         BeanUtil.copyProperties(dto, reply);
         reply.setId(id);
         reply.setArticleId(String.valueOf(dto.getArticleId()));
@@ -140,24 +134,24 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         reply.setSort(0);
         reply.setAuditStatus(AUDIT_APPROVED);
         fillCreate(reply, userId);
-        replyMapper.insert(reply);
+        replyRepository.insertReply(reply);
 
         // 正文独立落库（ID 与回复同值，对齐旧表设计）
-        InfoArticleReplyContentPO content = new InfoArticleReplyContentPO();
+        InfoReplyContent content = new InfoReplyContent();
         content.setId(id);
         content.setHandlerReplyContent(StrUtil.blankToDefault(dto.getHandlerContent(), dto.getContent()));
         fillCreate(content, userId);
-        contentMapper.insert(content);
+        replyRepository.insertReplyContent(content);
 
         // 同步文章评论计数 +1（仅统计一级与二级总条数，与旧系统展示口径一致）
-        articleMapper.incrementCommentCount(dto.getArticleId(), 1);
+        replyRepository.incrementCommentCount(dto.getArticleId(), 1);
         return id;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, String userId) {
-        InfoArticleReplyPO reply = replyMapper.selectById(id);
+        InfoReply reply = replyRepository.findReplyById(id);
         if (reply == null) {
             return;
         }
@@ -166,38 +160,36 @@ public class InfoReplyServiceImpl implements InfoReplyService {
             throw new ServiceException("仅本人或文章作者可删除该回复");
         }
         // 级联删除：二级回复（reply_id=id）+ 本条回复正文
-        List<InfoArticleReplyPO> children = replyMapper.selectList(
-            new LambdaQueryWrapper<InfoArticleReplyPO>()
-                .eq(InfoArticleReplyPO::getReplyId, String.valueOf(id)));
+        List<InfoReply> children = replyRepository.findChildrenByReplyId(String.valueOf(id));
         int delta = 1 + children.size();
         if (!children.isEmpty()) {
-            replyMapper.deleteBatchIds(children.stream().map(InfoArticleReplyPO::getId).collect(Collectors.toList()));
+            replyRepository.deleteReplyBatchIds(children.stream().map(InfoReply::getId).collect(Collectors.toList()));
         }
-        replyMapper.deleteById(id);
-        contentMapper.deleteById(id);
-        articleMapper.incrementCommentCount(Long.valueOf(reply.getArticleId()), -delta);
+        replyRepository.deleteReplyById(id);
+        replyRepository.deleteReplyContentById(id);
+        replyRepository.incrementCommentCount(Long.valueOf(reply.getArticleId()), -delta);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void audit(InfoAuditDTO dto, String auditUserId) {
-        InfoArticleReplyPO reply = replyMapper.selectById(dto.getId());
+        InfoReply reply = replyRepository.findReplyById(dto.getId());
         if (reply == null) {
             throw new ServiceException("回复不存在或已删除");
         }
-        InfoArticleReplyPO update = new InfoArticleReplyPO();
+        InfoReply update = new InfoReply();
         update.setId(dto.getId());
         update.setAuditStatus(dto.getAuditStatus());
         update.setAuditDate(LocalDateTime.now());
         update.setAuditUserId(auditUserId);
         fillUpdate(update, auditUserId);
-        replyMapper.updateById(update);
+        replyRepository.updateReply(update);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setAccept(Long id, String flag, String operatorId) {
-        InfoArticleReplyPO reply = replyMapper.selectById(id);
+        InfoReply reply = replyRepository.findReplyById(id);
         if (reply == null) {
             throw new ServiceException("回复不存在或已删除");
         }
@@ -206,16 +198,16 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         }
         // 采纳是「文章作者对自己文章下的回复做处置」，管理员可代为处置。
         // 接口注释写着这条规则，Service 却一行没判，等于任何登录用户都能把别人文章的最佳回复改掉。
-        InfoArticlePO article = findArticleQuietly(reply.getArticleId());
+        InfoArticleRef article = findArticleQuietly(reply.getArticleId());
         boolean isAuthor = article != null && Objects.equals(article.getUserId(), operatorId);
         if (!isAuthor && !isContentAdmin()) {
             throw new ServiceException("只有文章作者可以采纳该回复");
         }
-        InfoArticleReplyPO update = new InfoArticleReplyPO();
+        InfoReply update = new InfoReply();
         update.setId(id);
         update.setIsAcception(flag);
         fillUpdate(update, operatorId);
-        replyMapper.updateById(update);
+        replyRepository.updateReply(update);
     }
 
     /**
@@ -223,9 +215,9 @@ public class InfoReplyServiceImpl implements InfoReplyService {
      * <p>历史脏值（非数字）不参与权限判定，交给调用方按「查不到文章」处理，
      * 避免一条脏 article_id 让接口整条 500。</p>
      */
-    private InfoArticlePO findArticleQuietly(String articleId) {
+    private InfoArticleRef findArticleQuietly(String articleId) {
         Long id = toLongId(articleId);
-        return id == null ? null : articleMapper.selectById(id);
+        return id == null ? null : replyRepository.findArticleById(id);
     }
 
     /** varchar 主键值安全转 Long：空白与历史脏值返回 null */
@@ -248,23 +240,23 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setTop(Long id, String flag) {
-        InfoArticleReplyPO update = new InfoArticleReplyPO();
+        InfoReply update = new InfoReply();
         update.setId(id);
         update.setTopFlag(flag);
         update.setTopDate("1".equals(flag) ? LocalDateTime.now() : null);
         fillUpdate(update, null);
-        replyMapper.updateById(update);
+        replyRepository.updateReply(update);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setElite(Long id, String flag) {
-        InfoArticleReplyPO update = new InfoArticleReplyPO();
+        InfoReply update = new InfoReply();
         update.setId(id);
         update.setEliteFlag(flag);
         update.setEliteDate("1".equals(flag) ? LocalDateTime.now() : null);
         fillUpdate(update, null);
-        replyMapper.updateById(update);
+        replyRepository.updateReply(update);
     }
 
     @Override
@@ -274,18 +266,14 @@ public class InfoReplyServiceImpl implements InfoReplyService {
             throw new ServiceException("请先登录");
         }
         // 查询当前用户是否已点赞该回复（幂等切换）
-        InfoArticleReplyLikePO exists = replyLikeMapper.selectOne(
-            new LambdaQueryWrapper<InfoArticleReplyLikePO>()
-                .eq(InfoArticleReplyLikePO::getReplyId, replyId)
-                .eq(InfoArticleReplyLikePO::getUserId, userId)
-                .last("LIMIT 1"));
+        InfoReplyLike exists = replyRepository.findReplyLike(replyId, userId);
         if (exists != null) {
             // 已赞 -> 取消
-            replyLikeMapper.deleteById(exists.getId());
+            replyRepository.deleteReplyLikeById(exists.getId());
             return 0;
         }
         // 未赞 -> 新增
-        InfoArticleReplyLikePO like = new InfoArticleReplyLikePO();
+        InfoReplyLike like = new InfoReplyLike();
         like.setId(IdUtil.getSnowflakeNextId());
         like.setReplyId(replyId);
         like.setUserId(userId);
@@ -293,7 +281,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         like.setCreateBy(userId);
         like.setCreateTime(LocalDateTime.now());
         like.setDelFlag("0");
-        replyLikeMapper.insert(like);
+        replyRepository.insertReplyLike(like);
         return 1;
     }
 
@@ -317,7 +305,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         // 口径与逐条查询时一致：每个父级最多 500 条，合并成一条 SQL 后按父级数放大总量
         params.put("limit", parentKeys.size() * MAX_CHILDREN_PER_REPLY);
         Map<String, List<InfoReplyVO>> grouped = new HashMap<>();
-        for (Map<String, Object> row : replyMapper.selectReplyPage(params)) {
+        for (Map<String, Object> row : replyRepository.selectReplyPage(params)) {
             Object rawParentId = row.get("reply_id");
             String parentId = rawParentId == null ? "" : StrUtil.trimToEmpty(String.valueOf(rawParentId));
             // 历史上 reply_id 允许写入非数字脏值：归不到任何父级就丢掉这一条，不该让整页评论 500
@@ -362,7 +350,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     }
 
     /** 新增填充审计字段 */
-    private void fillCreate(InfoArticleReplyPO po, String operator) {
+    private void fillCreate(InfoReply po, String operator) {
         LocalDateTime now = LocalDateTime.now();
         po.setCreateBy(operator);
         po.setCreateTime(now);
@@ -372,7 +360,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     }
 
     /** 回复正文新增填充审计字段 */
-    private void fillCreate(InfoArticleReplyContentPO po, String operator) {
+    private void fillCreate(InfoReplyContent po, String operator) {
         LocalDateTime now = LocalDateTime.now();
         po.setCreateBy(operator);
         po.setCreateTime(now);
@@ -382,7 +370,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     }
 
     /** 更新填充审计字段 */
-    private void fillUpdate(InfoArticleReplyPO po, String operator) {
+    private void fillUpdate(InfoReply po, String operator) {
         po.setUpdateBy(operator);
         po.setUpdateTime(LocalDateTime.now());
     }

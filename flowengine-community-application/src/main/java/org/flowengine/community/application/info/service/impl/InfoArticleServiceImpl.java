@@ -4,7 +4,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -13,8 +12,12 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.community.application.info.dto.*;
 import org.flowengine.community.application.info.service.InfoArticleService;
 import org.flowengine.community.application.info.service.InfoColumnService;
-import org.flowengine.community.infrastructure.info.mapper.*;
-import org.flowengine.community.infrastructure.info.persistence.*;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticle;
+import org.flowengine.community.domain.model.info.aggregate.InfoArticleLog;
+import org.flowengine.community.domain.model.info.aggregate.InfoNameRef;
+import org.flowengine.community.domain.model.info.aggregate.InfoNotice;
+import org.flowengine.community.domain.model.info.aggregate.InfoReply;
+import org.flowengine.community.domain.repository.info.InfoArticleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,17 +39,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class InfoArticleServiceImpl implements InfoArticleService {
 
-    private final InfoArticleMapper articleMapper;
-    private final InfoColumnMapper columnMapper;
-    private final InfoClassMapper classMapper;
-    private final InfoArticleLikeMapper likeMapper;
-    private final InfoArticleCollectionMapper collectionMapper;
-    private final InfoArticleReplyMapper replyMapper;
-    private final InfoArticleReplyContentMapper replyContentMapper;
-    private final InfoNoticeMapper noticeMapper;
-    private final InfoArticleLogMapper articleLogMapper;
+    private final InfoArticleRepository articleRepository;
     private final InfoColumnService columnService;
-    private final InfoAppClassifyMapper appClassifyMapper;
 
     /** 单页最大条数（防止恶意超大分页拖垮数据库） */
     private static final int MAX_PAGE_SIZE = 100;
@@ -110,8 +104,8 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         params.put("offset", (pageNo - 1) * pageSize);
         params.put("limit", pageSize);
 
-        List<Map<String, Object>> rows = articleMapper.selectArticlePage(params);
-        long total = articleMapper.selectArticlePageCount(params);
+        List<Map<String, Object>> rows = articleRepository.selectArticlePage(params);
+        long total = articleRepository.selectArticlePageCount(params);
         // 整页的栏目/分类名称一次查完，避免每行两次主键回查
         Map<String, String> nameById = lookupClassifyNames(collectColumnAndClassIds(rows));
 
@@ -126,7 +120,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Override
     @Transactional(readOnly = true)
     public InfoArticleVO detail(Long id, String currentUserId) {
-        InfoArticlePO po = articleMapper.selectById(id);
+        InfoArticle po = articleRepository.findById(id);
         if (po == null) {
             throw new ServiceException("文章不存在或已删除");
         }
@@ -148,7 +142,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Transactional(rollbackFor = Exception.class)
     public Long publish(InfoArticleSaveDTO dto, String userId, String userName, String userPhoto) {
         assertColumnInConfig(dto);
-        InfoArticlePO po = new InfoArticlePO();
+        InfoArticle po = new InfoArticle();
         BeanUtil.copyProperties(dto, po);
         sanitizeRichText(po);
         po.setId(IdUtil.getSnowflakeNextId());
@@ -169,7 +163,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         String needAudit = resolveNeedAudit(dto.getNeedAudit());
         po.setAuditStatus(NEED_AUDIT_YES.equals(needAudit) ? "0" : AUDIT_APPROVED);
         fillCreate(po, userId);
-        articleMapper.insert(po);
+        articleRepository.insertArticle(po);
         writeLog(po.getId(), po.getArticleTitle(), OP_PUBLISH, userId, userName, null, null,
             NEED_AUDIT_YES.equals(needAudit) ? "提交审核，初始状态待审" : "免审核直接发布");
         return po.getId();
@@ -181,7 +175,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         if (dto.getId() == null) {
             throw new ServiceException("文章ID不能为空");
         }
-        InfoArticlePO old = articleMapper.selectById(dto.getId());
+        InfoArticle old = articleRepository.findById(dto.getId());
         if (old == null) {
             throw new ServiceException("文章不存在或已删除");
         }
@@ -190,7 +184,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
             throw new ServiceException("仅作者本人可编辑该文章");
         }
         assertColumnInConfig(dto);
-        InfoArticlePO po = new InfoArticlePO();
+        InfoArticle po = new InfoArticle();
         BeanUtil.copyProperties(dto, po);
         sanitizeRichText(po);
         po.setId(dto.getId());
@@ -206,7 +200,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         String needAudit = resolveNeedAudit(dto.getNeedAudit());
         po.setAuditStatus(NEED_AUDIT_YES.equals(needAudit) ? "0" : AUDIT_APPROVED);
         fillUpdate(po, userId);
-        articleMapper.updateById(po);
+        articleRepository.updateArticle(po);
         writeLog(po.getId(), po.getArticleTitle(), OP_UPDATE, userId, operatorName, null, null,
             NEED_AUDIT_YES.equals(needAudit) ? "编辑后重新提交审核" : "编辑后直接发布");
     }
@@ -253,7 +247,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
      * @param asAdmin 管理端运营删除时跳过「仅作者本人」校验
      */
     private void deleteInternal(Long id, String userId, String operatorName, boolean asAdmin) {
-        InfoArticlePO po = articleMapper.selectById(id);
+        InfoArticle po = articleRepository.findById(id);
         if (po == null) {
             throw new ServiceException("文章不存在或已删除");
         }
@@ -262,17 +256,15 @@ public class InfoArticleServiceImpl implements InfoArticleService {
             throw new ServiceException("仅作者本人可删除该文章");
         }
         // 级联软删：回复 -> 回复正文 -> 文章，并同步扣减文章评论计数
-        List<InfoArticleReplyPO> replies = replyMapper.selectList(
-            new LambdaQueryWrapper<InfoArticleReplyPO>()
-                .eq(InfoArticleReplyPO::getArticleId, String.valueOf(id)));
+        List<InfoReply> replies = articleRepository.findRepliesByArticleId(String.valueOf(id));
         if (CollUtil.isNotEmpty(replies)) {
-            List<Long> replyIds = replies.stream().map(InfoArticleReplyPO::getId).collect(Collectors.toList());
+            List<Long> replyIds = replies.stream().map(InfoReply::getId).collect(Collectors.toList());
             // deleteBatchIds 命中 @TableLogic 走逻辑删除（del_flag=1）
-            replyMapper.deleteBatchIds(replyIds);
-            replyContentMapper.deleteBatchIds(replyIds);
-            articleMapper.incrementCommentCount(id, -replyIds.size());
+            articleRepository.deleteReplyBatchIds(replyIds);
+            articleRepository.deleteReplyContentBatchIds(replyIds);
+            articleRepository.incrementCommentCount(id, -replyIds.size());
         }
-        articleMapper.deleteById(id);
+        articleRepository.deleteById(id);
         writeLog(id, po.getArticleTitle(), OP_DELETE, userId, operatorName, null, null,
             "删除文章，级联软删 " + replies.size() + " 条回复");
     }
@@ -280,18 +272,18 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void audit(InfoAuditDTO dto, String auditUserId, String operatorName) {
-        InfoArticlePO po = articleMapper.selectById(dto.getId());
+        InfoArticle po = articleRepository.findById(dto.getId());
         if (po == null) {
             throw new ServiceException("文章不存在或已删除");
         }
-        InfoArticlePO update = new InfoArticlePO();
+        InfoArticle update = new InfoArticle();
         update.setId(dto.getId());
         update.setAuditStatus(dto.getAuditStatus());
         update.setAuditRemark(dto.getAuditRemark());
         update.setAuditDate(LocalDateTime.now());
         update.setAuditUserId(auditUserId);
         fillUpdate(update, auditUserId);
-        articleMapper.updateById(update);
+        articleRepository.updateArticle(update);
         boolean approved = AUDIT_APPROVED.equals(dto.getAuditStatus());
         // 审核结论必须逐次留档：文章的 audit_status/audit_remark 会被后续编辑重置，
         // 只有日志能回答「谁在什么时间审核通过还是不通过、审核内容是什么」
@@ -344,33 +336,33 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setTop(Long id, String flag) {
-        InfoArticlePO update = new InfoArticlePO();
+        InfoArticle update = new InfoArticle();
         update.setId(id);
         update.setTopFlag(flag);
         update.setTopDate("1".equals(flag) ? LocalDateTime.now() : null);
         fillUpdate(update, null);
-        articleMapper.updateById(update);
+        articleRepository.updateArticle(update);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setElite(Long id, String flag) {
-        InfoArticlePO update = new InfoArticlePO();
+        InfoArticle update = new InfoArticle();
         update.setId(id);
         update.setEliteFlag(flag);
         update.setEliteDate("1".equals(flag) ? LocalDateTime.now() : null);
         fillUpdate(update, null);
-        articleMapper.updateById(update);
+        articleRepository.updateArticle(update);
     }
 
     @Override
     public void setBanner(Long id, String flag) {
-        InfoArticlePO update = new InfoArticlePO();
+        InfoArticle update = new InfoArticle();
         update.setId(id);
         update.setBannerFlag(flag);
         // 轮播按创建时间倒序取最新，无需额外时间字段
         fillUpdate(update, null);
-        articleMapper.updateById(update);
+        articleRepository.updateArticle(update);
     }
 
     @Override
@@ -389,11 +381,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Override
     @Transactional(readOnly = true)
     public List<InfoArticleVO> hot(int limit) {
-        List<InfoArticlePO> pos = articleMapper.selectList(
-            new LambdaQueryWrapper<InfoArticlePO>()
-                .eq(InfoArticlePO::getAuditStatus, AUDIT_APPROVED)
-                .orderByDesc(InfoArticlePO::getReadCount)
-                .last("LIMIT " + (limit > 0 ? limit : 10)));
+        List<InfoArticle> pos = articleRepository.findHotArticles(AUDIT_APPROVED, limit > 0 ? limit : 10);
         Map<String, String> nameById = lookupClassifyNames(collectColumnAndClassIdsOf(pos));
         return pos.stream().map(po -> toVO(po, nameById)).collect(Collectors.toList());
     }
@@ -401,7 +389,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void share(Long id) {
-        articleMapper.incrementShareCount(id);
+        articleRepository.incrementShareCount(id);
     }
 
     @Override
@@ -409,9 +397,9 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         Map<String, Object> result = new HashMap<>();
         result.put("columnData", columnStatData());
         result.put("classData", classStatData());
-        result.put("trendData", articleMapper.countByDate());
-        result.put("topLike", articleMapper.topByLikeCount(5));
-        result.put("topCollect", articleMapper.topByCollectCount(5));
+        result.put("trendData", articleRepository.countByDate());
+        result.put("topLike", articleRepository.topByLikeCount(5));
+        result.put("topCollect", articleRepository.topByCollectCount(5));
         return result;
     }
 
@@ -423,7 +411,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
      */
     private List<Map<String, Object>> columnStatData() {
         Map<String, Long> countsById = new HashMap<>();
-        for (Map<String, Object> row : articleMapper.countGroupByColumnId()) {
+        for (Map<String, Object> row : articleRepository.countGroupByColumnId()) {
             String columnId = normalizeIdKey((String) row.get("columnId"));
             Object counts = row.get("counts");
             if (!columnId.isEmpty() && counts instanceof Number number) {
@@ -450,7 +438,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
      */
     private List<Map<String, Object>> classStatData() {
         Map<String, Long> countsById = new HashMap<>();
-        for (Map<String, Object> row : articleMapper.countGroupByClassId()) {
+        for (Map<String, Object> row : articleRepository.countGroupByClassId()) {
             String classId = normalizeIdKey((String) row.get("classId"));
             Object counts = row.get("counts");
             if (!classId.isEmpty() && counts instanceof Number number) {
@@ -480,11 +468,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Transactional(readOnly = true)
     public List<InfoArticleLogVO> listLogs(Long articleId, String currentUserId) {
         assertTraceViewer(articleId, currentUserId, "操作日志");
-        List<InfoArticleLogPO> pos = articleLogMapper.selectList(
-            new LambdaQueryWrapper<InfoArticleLogPO>()
-                .eq(InfoArticleLogPO::getArticleId, articleId)
-                .orderByDesc(InfoArticleLogPO::getOperateTime)
-                .orderByDesc(InfoArticleLogPO::getId));
+        List<InfoArticleLog> pos = articleRepository.findLogs(articleId);
         return pos.stream().map(InfoArticleServiceImpl::toLogVO).collect(Collectors.toList());
     }
 
@@ -492,7 +476,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     @Transactional(readOnly = true)
     public List<InfoArticleReadVO> listReads(Long articleId, String currentUserId) {
         assertTraceViewer(articleId, currentUserId, "阅读明细");
-        List<Map<String, Object>> rows = articleMapper.selectArticleReaders(articleId);
+        List<Map<String, Object>> rows = articleRepository.selectArticleReaders(articleId);
         List<InfoArticleReadVO> list = new ArrayList<>(rows.size());
         for (Map<String, Object> row : rows) {
             InfoArticleReadVO vo = new InfoArticleReadVO();
@@ -512,7 +496,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     /** 操作日志落库；日志失败不该连累主业务，故只记警告不回滚（同事务内 insert 抛出时由外层捕获） */
     private void writeLog(Long articleId, String articleTitle, String operation, String operatorId,
                           String operatorName, String auditStatus, String auditRemark, String detail) {
-        InfoArticleLogPO po = new InfoArticleLogPO();
+        InfoArticleLog po = new InfoArticleLog();
         LocalDateTime now = LocalDateTime.now();
         po.setId(IdUtil.getSnowflakeNextId());
         po.setArticleId(articleId);
@@ -529,11 +513,11 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         po.setUpdateBy(operatorId);
         po.setUpdateTime(now);
         po.setDelFlag("0");
-        articleLogMapper.insert(po);
+        articleRepository.insertLog(po);
     }
 
     /** 日志 PO -> VO（时间统一格式化成前端可直接展示的字符串） */
-    private static InfoArticleLogVO toLogVO(InfoArticleLogPO po) {
+    private static InfoArticleLogVO toLogVO(InfoArticleLog po) {
         InfoArticleLogVO vo = new InfoArticleLogVO();
         vo.setId(po.getId());
         vo.setOperation(po.getOperation());
@@ -644,7 +628,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     }
 
     /** PO -> 展示VO（覆盖 BeanUtil 以保证 ID 与 join 字段正确） */
-    private InfoArticleVO toVO(InfoArticlePO po, Map<String, String> nameById) {
+    private InfoArticleVO toVO(InfoArticle po, Map<String, String> nameById) {
         InfoArticleVO vo = new InfoArticleVO();
         BeanUtil.copyProperties(po, vo);
         vo.setColumnName(nameById.get(normalizeIdKey(po.getColumnId())));
@@ -663,9 +647,9 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     }
 
     /** 收集 PO 列表的栏目ID与分类ID，口径同 {@link #collectColumnAndClassIds(List)} */
-    private static List<String> collectColumnAndClassIdsOf(List<InfoArticlePO> pos) {
+    private static List<String> collectColumnAndClassIdsOf(List<InfoArticle> pos) {
         List<String> ids = new ArrayList<>(pos.size() * 2);
-        for (InfoArticlePO po : pos) {
+        for (InfoArticle po : pos) {
             ids.add(po.getColumnId());
             ids.add(po.getClassId());
         }
@@ -740,7 +724,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
      * 现在只有作者本人与内容管理员可查，其他人（含文章本身可见的同事）一律拒绝。
      */
     private void assertTraceViewer(Long articleId, String currentUserId, String target) {
-        InfoArticlePO po = articleMapper.selectById(articleId);
+        InfoArticle po = articleRepository.findById(articleId);
         if (po == null) {
             throw new ServiceException("文章不存在或已删除");
         }
@@ -770,7 +754,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
      * （手机端图文发布拼的 {@code <p>}、{@code <img>} 同样受影响，图片会整条丢失）。
      * 标签安全性改由这里保证，口径与旧系统富文本一致。</p>
      */
-    private static void sanitizeRichText(InfoArticlePO po) {
+    private static void sanitizeRichText(InfoArticle po) {
         po.setArticleContent(XssSanitizer.sanitizeRichText(po.getArticleContent()));
     }
 
@@ -798,7 +782,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
             return names;
         }
         try {
-            for (Map<String, Object> row : appClassifyMapper.selectNamesByIds(ids)) {
+            for (Map<String, Object> row : articleRepository.selectNamesByIds(ids)) {
                 Object id = row.get("id");
                 Object name = row.get("name");
                 if (id != null && name != null) {
@@ -811,10 +795,10 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         }
         List<Long> missing = ids.stream().filter(id -> !names.containsKey(String.valueOf(id))).toList();
         if (!missing.isEmpty()) {
-            for (InfoColumnPO column : columnMapper.selectByIds(missing)) {
+            for (InfoNameRef column : articleRepository.findColumnNamesByIds(missing)) {
                 names.putIfAbsent(String.valueOf(column.getId()), column.getName());
             }
-            for (InfoClassPO clazz : classMapper.selectByIds(missing)) {
+            for (InfoNameRef clazz : articleRepository.findClassNamesByIds(missing)) {
                 names.putIfAbsent(String.valueOf(clazz.getId()), clazz.getName());
             }
         }
@@ -856,7 +840,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
             return null;
         }
         try {
-            return articleMapper.selectPublisherInfo(userId);
+            return articleRepository.selectPublisherInfo(userId);
         } catch (Exception e) {
             // 发布人姓名与部门只是展示项，查不到不该让整篇详情报错
             log.warn("[Info] 查询发布人信息失败, userId={}", userId, e);
@@ -869,11 +853,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         if (StrUtil.isBlank(userId)) {
             return "0";
         }
-        Long count = likeMapper.selectCount(
-            new LambdaQueryWrapper<InfoArticleLikePO>()
-                .eq(InfoArticleLikePO::getArticleId, String.valueOf(articleId))
-                .eq(InfoArticleLikePO::getUserId, userId));
-        return count != null && count > 0 ? "1" : "0";
+        return articleRepository.hasLiked(String.valueOf(articleId), userId) ? "1" : "0";
     }
 
     /** 当前用户是否已收藏 */
@@ -881,16 +861,12 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         if (StrUtil.isBlank(userId)) {
             return "0";
         }
-        Long count = collectionMapper.selectCount(
-            new LambdaQueryWrapper<InfoArticleCollectionPO>()
-                .eq(InfoArticleCollectionPO::getArticleId, String.valueOf(articleId))
-                .eq(InfoArticleCollectionPO::getUserId, userId));
-        return count != null && count > 0 ? "1" : "0";
+        return articleRepository.hasCollected(String.valueOf(articleId), userId) ? "1" : "0";
     }
 
     /** 审核结果公告通知（仅通知作者本人） */
-    private void publishNotice(InfoArticlePO article, String title, String content) {
-        InfoNoticePO notice = new InfoNoticePO();
+    private void publishNotice(InfoArticle article, String title, String content) {
+        InfoNotice notice = new InfoNotice();
         notice.setId(IdUtil.getSnowflakeNextId());
         notice.setType("audit");
         notice.setTitle(title);
@@ -902,11 +878,11 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         notice.setTargetUserId(article.getUserId());
         notice.setIsRead("0");
         fillCreate(notice, article.getUserId());
-        noticeMapper.insert(notice);
+        articleRepository.insertNotice(notice);
     }
 
     /** 新增填充审计字段（对齐社区模块：createBy 存用户ID） */
-    private void fillCreate(InfoArticlePO po, String operator) {
+    private void fillCreate(InfoArticle po, String operator) {
         LocalDateTime now = LocalDateTime.now();
         po.setCreateBy(operator);
         po.setCreateTime(now);
@@ -916,7 +892,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     }
 
     /** 公告新增填充审计字段 */
-    private void fillCreate(InfoNoticePO po, String operator) {
+    private void fillCreate(InfoNotice po, String operator) {
         LocalDateTime now = LocalDateTime.now();
         po.setCreateBy(operator);
         po.setCreateTime(now);
@@ -926,7 +902,7 @@ public class InfoArticleServiceImpl implements InfoArticleService {
     }
 
     /** 更新填充审计字段 */
-    private void fillUpdate(InfoArticlePO po, String operator) {
+    private void fillUpdate(InfoArticle po, String operator) {
         po.setUpdateBy(operator);
         po.setUpdateTime(LocalDateTime.now());
     }

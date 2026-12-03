@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程模型步骤配置前端适配控制器
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/model")
 @Tag(name = "流程模型步骤配置(前端适配)", description = "URL与前端保持一致")
+@SaCheckLogin
 public class ModelStepConfigController {
 
     private final OaStepApplicationService oaStepApplicationService;

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -24,6 +25,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/library-manager")
 @Tag(name = "文件库管理", description = "文件库(文库)的增删改查接口")
+@SaCheckLogin
 public class FeFileLibraryManagerController {
 
     private final FeFileLibraryManagerService libraryManagerService;

@@ -5,8 +5,6 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileReadingRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileReadingRecordRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileReadingRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,14 +25,11 @@ public class FeFileReadingRecordService {
 
     private final FileReadingRecordRepository readingRecordRepository;
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileReadingRecordMapper readingRecordMapper;
 
     public FeFileReadingRecordService(FileReadingRecordRepository readingRecordRepository,
-                                       FileManagerRepository fileManagerRepository,
-                                       FeFileReadingRecordMapper readingRecordMapper) {
+                                       FileManagerRepository fileManagerRepository) {
         this.readingRecordRepository = readingRecordRepository;
         this.fileManagerRepository = fileManagerRepository;
-        this.readingRecordMapper = readingRecordMapper;
     }
 
     // ==================== 开始阅读 ====================
@@ -54,7 +49,7 @@ public class FeFileReadingRecordService {
         var fileLibrary = file.get();
 
         // 检查是否存在未完成的阅读记录
-        Optional<FileReadingRecord> unfinishedRecordOpt = readingRecordRepository.findUnfinishedByUserAndFile(userId, fileId);
+        Optional<FileReadingRecord> unfinishedRecordOpt = Optional.ofNullable(readingRecordRepository.selectUnfinishedRecord(userId, fileId));
         if (unfinishedRecordOpt.isPresent()) {
             FileReadingRecord unfinishedRecord = unfinishedRecordOpt.get();
             // 更新状态为进行中
@@ -117,7 +112,7 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> endReading(Long recordId, String userId) {
-        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        Optional<FileReadingRecord> recordOpt = Optional.ofNullable(readingRecordRepository.selectById(recordId));
         if (!recordOpt.isPresent()) {
             return Map.of("success", false, "message", "阅读记录不存在");
         }
@@ -157,7 +152,7 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> pauseReading(Long recordId, String userId) {
-        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        Optional<FileReadingRecord> recordOpt = Optional.ofNullable(readingRecordRepository.selectById(recordId));
         if (!recordOpt.isPresent()) {
             return Map.of("success", false, "message", "阅读记录不存在");
         }
@@ -178,7 +173,7 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> resumeReading(Long recordId, String userId) {
-        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        Optional<FileReadingRecord> recordOpt = Optional.ofNullable(readingRecordRepository.selectById(recordId));
         if (!recordOpt.isPresent()) {
             return Map.of("success", false, "message", "阅读记录不存在");
         }
@@ -204,9 +199,9 @@ public class FeFileReadingRecordService {
                                                   int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
 
-        List<FeFileReadingRecordPO> list = readingRecordMapper.selectReadingHistory(
+        List<FileReadingRecord> list = readingRecordRepository.selectReadingHistory(
                 userId, fileId, fileName, startDate, endDate, offset, pageSize);
-        int total = readingRecordMapper.selectReadingHistoryCount(
+        int total = readingRecordRepository.selectReadingHistoryCount(
                 userId, fileId, fileName, startDate, endDate);
         int totalPages = (int) Math.ceil((double) total / pageSize);
 
@@ -224,8 +219,8 @@ public class FeFileReadingRecordService {
     public Map<String, Object> getFileReadingRecords(Long fileId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
 
-        List<FeFileReadingRecordPO> list = readingRecordMapper.selectByFileId(fileId, offset, pageSize);
-        int total = readingRecordMapper.countByFileId(fileId);
+        List<FileReadingRecord> list = readingRecordRepository.selectByFileId(fileId, offset, pageSize);
+        int total = readingRecordRepository.countByFileId(fileId);
         int totalPages = (int) Math.ceil((double) total / pageSize);
 
         return Map.of(
@@ -239,8 +234,8 @@ public class FeFileReadingRecordService {
 
     /**
      */
-    public List<FeFileReadingRecordPO> getRecentReading(String userId, int limit) {
-        return readingRecordMapper.selectRecentByUserId(userId, limit);
+    public List<FileReadingRecord> getRecentReading(String userId, int limit) {
+        return readingRecordRepository.selectRecentByUserId(userId, limit);
     }
 
     // ==================== 阅读统计 ====================
@@ -248,14 +243,14 @@ public class FeFileReadingRecordService {
     /**
      */
     public Map<String, Object> getUserReadingStatistics(String userId) {
-        Integer totalDuration = readingRecordMapper.sumReadDurationByUserId(userId);
-        Integer readFilesCount = readingRecordMapper.countReadFilesByUserId(userId);
+        Integer totalDuration = readingRecordRepository.sumReadDurationByUserId(userId);
+        Integer readFilesCount = readingRecordRepository.countReadFilesByUserId(userId);
 
         // 按日期统计（最近30天）
-        List<Map<String, Object>> dailyStats = readingRecordMapper.selectDailyReadingStats(userId, 30);
+        List<Map<String, Object>> dailyStats = readingRecordRepository.selectDailyReadingStats(userId, 30);
 
         // 按文件类型统计
-        List<Map<String, Object>> typeStats = readingRecordMapper.selectReadingStatsByFileType(userId);
+        List<Map<String, Object>> typeStats = readingRecordRepository.selectReadingStatsByFileType(userId);
 
         return Map.of(
                 "totalDuration", totalDuration != null ? totalDuration : 0,
@@ -268,7 +263,7 @@ public class FeFileReadingRecordService {
     /**
      */
     public Map<String, Object> getFileReadingStatistics(Long fileId) {
-        Integer readTimes = readingRecordMapper.countReadTimesByFileId(fileId);
+        Integer readTimes = readingRecordRepository.countReadTimesByFileId(fileId);
 
         return Map.of(
                 "fileId", fileId,
@@ -280,7 +275,7 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteReadingRecord(Long recordId, String userId) {
-        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        Optional<FileReadingRecord> recordOpt = Optional.ofNullable(readingRecordRepository.selectById(recordId));
         if (!recordOpt.isPresent()) {
             return false;
         }
@@ -291,7 +286,7 @@ public class FeFileReadingRecordService {
             return false;
         }
 
-        return readingRecordRepository.deleteById(recordId);
+        return readingRecordRepository.deleteById(recordId) > 0;
     }
 
     // ==================== 工具方法 ====================

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 站内信/消息通知 REST
@@ -18,6 +19,7 @@ import java.util.Map;
  */
 @RestController("flowengineNoticeController")
 @RequestMapping({"/admin/oanotice", "/oa/api/admin/oanotice"})
+@SaCheckLogin
 public class SysNoticeController {
 
     private static final Logger log = LoggerFactory.getLogger(SysNoticeController.class);

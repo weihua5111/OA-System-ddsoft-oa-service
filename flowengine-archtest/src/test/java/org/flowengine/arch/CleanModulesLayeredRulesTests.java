@@ -324,9 +324,8 @@ class CleanModulesLayeredRulesTests {
         // RulesCatalog.cqrsQueryServiceExempt().check(WORKFLOW);
     }
 
-    // filemanager 域整改期:R4 仍有 27 处 application→infrastructure 反向依赖,先放开避免 CI 红灯
-    // 2026-09-04 创建此测试以跟踪整改进度
-    @Disabled("filemanager 应用层整改期:R4 仍有 27 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // AD-005 已于 2026-12-03 解除：P1→P2→P3 全部完成，application→infrastructure
+    // 反向依赖 import 归零（28 → 18 → 0）。规则恢复启用，G7 以 0 基线防反弹。
     @Test
     @Tag("dev")
     @Tag("ci")
@@ -334,9 +333,8 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(FILEMANAGER);
     }
 
-    // community 域整改期:R4 仍有 15 处 application→infrastructure 反向依赖,先放开避免 CI 红灯
-    // 2026-09-04 创建此测试以跟踪整改进度
-    @Disabled("community 应用层整改期:R4 仍有 15 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // AD-006 已于 2026-12-03 解除：P1→P2→P3 全部完成，application→infrastructure
+    // 反向依赖 import 归零（25 → 15 → 0）。规则恢复启用，G7 以 0 基线防反弹。
     @Test
     @Tag("dev")
     @Tag("ci")

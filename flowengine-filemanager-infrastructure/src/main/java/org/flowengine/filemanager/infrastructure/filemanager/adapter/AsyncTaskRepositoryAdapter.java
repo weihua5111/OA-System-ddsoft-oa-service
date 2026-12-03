@@ -1,6 +1,8 @@
 package org.flowengine.filemanager.infrastructure.filemanager.adapter;
 
+import cn.hutool.core.bean.BeanUtil;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.AsyncTask;
 import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeAsyncTaskMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
@@ -61,6 +63,11 @@ public class AsyncTaskRepositoryAdapter implements AsyncTaskRepository {
     }
 
     @Override
+    public int cleanExpired() {
+        return asyncTaskMapper.deleteExpired();
+    }
+
+    @Override
     public Map<String, Object> selectByTaskId(String taskId) {
         FeAsyncTaskPO po = asyncTaskMapper.selectByTaskId(taskId);
         if (po == null) {
@@ -81,5 +88,11 @@ public class AsyncTaskRepositoryAdapter implements AsyncTaskRepository {
         result.put("endTime", po.getEndTime());
         result.put("errorMsg", po.getErrorMsg());
         return result;
+    }
+
+    @Override
+    public AsyncTask findTask(String taskId) {
+        FeAsyncTaskPO po = asyncTaskMapper.selectByTaskId(taskId);
+        return po == null ? null : BeanUtil.copyProperties(po, AsyncTask.class);
     }
 }

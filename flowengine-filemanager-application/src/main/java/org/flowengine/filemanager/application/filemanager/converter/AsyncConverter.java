@@ -3,8 +3,8 @@ package org.flowengine.filemanager.application.filemanager.converter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.office.FeOfficePdfConversionMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.office.FeOfficePdfConversionPO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.OfficePdfConversion;
+import org.flowengine.filemanager.domain.model.filemanager.repository.OfficePdfConversionRepository;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 作者：chenweihua
  * 职责：异步执行文件转换，适用于大文件和高负载场景
  * 2026-09-10 chenweihua：落库转换状态到 fe_office_pdf_conversion
+ * 2026-12-03：Mapper/PO 依赖改为 domain 端口，public 签名不变
  */
 @Slf4j
 @Service
@@ -31,7 +32,7 @@ public class AsyncConverter {
     private static final String STATUS_FAILED = "failed";
 
     private final KkFileViewService kkFileViewService;
-    private final FeOfficePdfConversionMapper conversionMapper;
+    private final OfficePdfConversionRepository conversionRepository;
 
     private final ConcurrentHashMap<Long, String> conversionQueue = new ConcurrentHashMap<>();
     private final AtomicInteger queueLength = new AtomicInteger(0);
@@ -65,8 +66,7 @@ public class AsyncConverter {
      */
     private void doConvert(Long fileId, String filePath) {
         long startTime = System.currentTimeMillis();
-        FeOfficePdfConversionPO record = newRecord(fileId, filePath);
-        conversionMapper.insert(record);
+        OfficePdfConversion record = conversionRepository.create(newRecord(fileId, filePath));
 
         try {
             if (!kkFileViewService.isServiceAvailable()) {
@@ -93,27 +93,27 @@ public class AsyncConverter {
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
-    private FeOfficePdfConversionPO newRecord(Long fileId, String filePath) {
-        FeOfficePdfConversionPO po = new FeOfficePdfConversionPO();
-        po.setTaskId(UUID.randomUUID().toString().replace("-", ""));
-        po.setSourceFileId(fileId);
-        po.setSourceFileUrl(filePath);
-        po.setConversionStatus(STATUS_CONVERTING);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateTime(LocalDateTime.now());
-        return po;
+    private OfficePdfConversion newRecord(Long fileId, String filePath) {
+        return OfficePdfConversion.builder()
+                .taskId(UUID.randomUUID().toString().replace("-", ""))
+                .sourceFileId(fileId)
+                .sourceFileUrl(filePath)
+                .conversionStatus(STATUS_CONVERTING)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
     }
 
     /**
      * 开发时间：2026-09-10
      * 作者：chenweihua
      */
-    private void finish(FeOfficePdfConversionPO record, String status, String targetUrl, String errorMsg) {
+    private void finish(OfficePdfConversion record, String status, String targetUrl, String errorMsg) {
         record.setConversionStatus(status);
         record.setTargetPdfUrl(targetUrl);
         record.setErrorMsg(errorMsg);
         record.setUpdateTime(LocalDateTime.now());
-        conversionMapper.updateById(record);
+        conversionRepository.update(record);
     }
 
     public int getQueueLength() {

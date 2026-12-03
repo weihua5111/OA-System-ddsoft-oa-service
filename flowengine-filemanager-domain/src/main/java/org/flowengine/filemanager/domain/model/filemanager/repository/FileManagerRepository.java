@@ -434,6 +434,14 @@ public interface FileManagerRepository {
     Optional<FileLibrary> selectByFileHref(String fileHref);
 
     /**
+     * 按物理路径或 href 解析文件ID。
+     *
+     * @param path 文件路径
+     * @return 文件ID，未命中返回 null
+     */
+    Long findIdByPathOrHref(String path);
+
+    /**
      * 批量删除文件
      * @param ids 文件ID列表
      * @return 影响行数

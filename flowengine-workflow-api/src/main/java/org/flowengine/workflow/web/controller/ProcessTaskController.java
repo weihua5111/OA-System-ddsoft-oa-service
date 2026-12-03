@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程任务控制器
@@ -26,6 +27,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/process/task")
 @Tag(name = "流程任务管理", description = "流程任务相关接口")
+@SaCheckLogin
 public class ProcessTaskController {
 
     private final ProcessTaskApplicationService processTaskApplicationService;

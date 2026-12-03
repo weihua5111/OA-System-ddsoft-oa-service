@@ -9,11 +9,13 @@ import org.flowengine.portal.domain.model.entity.PortalSystemConfig;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/portal/systemConfig")
+@SaCheckLogin
 public class PortalSystemConfigController {
 
     private final PortalSystemConfigApplicationService configService;

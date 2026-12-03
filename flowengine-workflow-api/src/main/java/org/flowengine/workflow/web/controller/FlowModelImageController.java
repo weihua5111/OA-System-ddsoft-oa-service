@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程图控制器 - 对应 flowsvc 的 FlowModelImageController
@@ -24,6 +25,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/model/image")
 @Tag(name = "流程图管理", description = "流程图生成相关接口")
+@SaCheckLogin
 public class FlowModelImageController {
 
     private final FlowModelImageService flowModelImageService;

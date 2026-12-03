@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能拆分：使用独立FeFileOperationService
@@ -28,6 +29,7 @@ import java.util.*;
 @RestController
 @Tag(name = "文件操作控制器", description = "文件操作相关接口")
 @RequestMapping("/fe/file/operation")
+@SaCheckLogin
 public class FileOperationController {
 
     private final FeFileOperationService operationService;

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 用户文件记录 Controller
@@ -24,6 +25,7 @@ import java.util.Map;
 @Tag(name = "用户文件记录", description = "常用文件、最近访问、收藏等用户文件记录相关接口")
 @RestController
 @RequestMapping("/admin/file_record")
+@SaCheckLogin
 public class FeFileUserRecordController {
 
     private final FeFileUserRecordService userRecordService;

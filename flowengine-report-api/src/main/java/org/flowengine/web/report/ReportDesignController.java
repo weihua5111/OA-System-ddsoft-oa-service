@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 报表设计器控制器
@@ -24,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/report/design")
 @Tag(name = "报表设计器管理", description = "报表设计器管理接口")
+@SaCheckLogin
 public class ReportDesignController {
 
     private final ReportDesignApplicationService reportDesignApplicationService;

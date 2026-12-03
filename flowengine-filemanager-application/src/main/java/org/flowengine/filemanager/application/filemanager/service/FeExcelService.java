@@ -1,14 +1,14 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
+import org.flowengine.filemanager.domain.model.filemanager.repository.ExcelRepository;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.ExcelCellPosition;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.ExcelSubtable;
 import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.flowengine.common.core.utils.ExcelFormulaGuard;
 import org.flowengine.common.core.utils.SecurityPathUtils;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeExcelCellPositionMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeExcelSubtableMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelCellPositionPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelSubtablePO;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -30,13 +30,10 @@ public class FeExcelService {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HHmmss");
 
-    private final FeExcelCellPositionMapper cellPositionMapper;
-    private final FeExcelSubtableMapper subtableMapper;
+    private final ExcelRepository excelRepository;
 
-    public FeExcelService(FeExcelCellPositionMapper cellPositionMapper,
-                         FeExcelSubtableMapper subtableMapper) {
-        this.cellPositionMapper = cellPositionMapper;
-        this.subtableMapper = subtableMapper;
+    public FeExcelService(ExcelRepository excelRepository) {
+        this.excelRepository = excelRepository;
     }
 
     // ==================== Excel数据读取 ====================
@@ -223,7 +220,8 @@ public class FeExcelService {
             Row headerRow = sheet.createRow(0);
             for (int i = 0; i < headers.size(); i++) {
                 Cell cell = headerRow.createCell(i);
-                cell.setCellValue(headers.get(i));
+                // 公式注入防护：表头同样来自外部参数，统一转义危险前缀
+                cell.setCellValue(ExcelFormulaGuard.safe(headers.get(i)));
                 cell.setCellStyle(headerStyle);
             }
 
@@ -242,7 +240,8 @@ public class FeExcelService {
                     if (value instanceof Number) {
                         cell.setCellValue(((Number) value).doubleValue());
                     } else if (value != null) {
-                        cell.setCellValue(value.toString());
+                        // 公式注入防护：用户可控文本在写入单元格前中和 =/+/-/@ 危险前缀
+                        cell.setCellValue(ExcelFormulaGuard.safe(value.toString()));
                     }
                     cell.setCellStyle(dataStyle);
                 }
@@ -460,16 +459,16 @@ public class FeExcelService {
      */
     public void saveExcelCellPosition(String uniqueId, String fileNum, String sheetName,
                                       String cellColmn, Integer cellRowNum, String cellValue) {
-        FeExcelCellPositionPO existing = cellPositionMapper.selectByCondition(uniqueId, fileNum, sheetName, cellColmn);
+        ExcelCellPosition existing = excelRepository.selectByCondition(uniqueId, fileNum, sheetName, cellColmn);
 
         if (existing != null) {
             existing.setCellRowNum(cellRowNum);
             existing.setCellValue(cellValue);
             existing.setUpdateTime(LocalDateTime.now());
             existing.setUpdateBy("system");
-            cellPositionMapper.update(existing);
+            excelRepository.update(existing);
         } else {
-            FeExcelCellPositionPO po = new FeExcelCellPositionPO();
+            ExcelCellPosition po = new ExcelCellPosition();
             po.setUniqueId(uniqueId);
             po.setFileNum(fileNum);
             po.setSheetName(sheetName);
@@ -482,7 +481,7 @@ public class FeExcelService {
             po.setUpdateTime(LocalDateTime.now());
             po.setDelFlag("0");
             po.setTenantCode("0");
-            cellPositionMapper.insert(po);
+            excelRepository.insert(po);
         }
         log.info("[ExcelCellPosition] 保存单元格位置: fileNum={}, sheet={}, cell={}, row={}",
                 fileNum, sheetName, cellColmn, cellRowNum);
@@ -491,15 +490,15 @@ public class FeExcelService {
     /**
      * 对应j系统 getExcelOaCellPosition
      */
-    public FeExcelCellPositionPO getExcelCellPosition(String uniqueId, String fileNum, String sheetName, String cellColmn) {
-        return cellPositionMapper.selectByCondition(uniqueId, fileNum, sheetName, cellColmn);
+    public ExcelCellPosition getExcelCellPosition(String uniqueId, String fileNum, String sheetName, String cellColmn) {
+        return excelRepository.selectByCondition(uniqueId, fileNum, sheetName, cellColmn);
     }
 
     /**
      * 对应j系统 delExcelOaCellOLAPosition
      */
     public void deleteExcelCellPosition(String fileNum, String sheetName, String cellColmn, Integer cellRowNum) {
-        cellPositionMapper.deleteByFileAndCell(fileNum, sheetName, cellColmn, cellRowNum);
+        excelRepository.deleteByFileAndCell(fileNum, sheetName, cellColmn, cellRowNum);
         log.info("[ExcelCellPosition] 删除单元格位置: fileNum={}, sheet={}, cell={}, row={}",
                 fileNum, sheetName, cellColmn, cellRowNum);
     }
@@ -508,7 +507,7 @@ public class FeExcelService {
      * 对应j系统 saveSubTableColumn
      */
     public void saveSubTableColumn(String fileId, String excelColumn, Integer startRowNum, Integer endRowNum) {
-        FeExcelSubtablePO po = new FeExcelSubtablePO();
+        ExcelSubtable po = new ExcelSubtable();
         po.setFileId(fileId);
         po.setExcelColumn(excelColumn);
         po.setStartNum(startRowNum);
@@ -519,7 +518,7 @@ public class FeExcelService {
         po.setUpdateTime(LocalDateTime.now());
         po.setDelFlag("0");
         po.setTenantCode("0");
-        subtableMapper.insert(po);
+        excelRepository.insert(po);
         log.info("[ExcelSubtable] 保存子表配置: fileId={}, column={}, start={}, end={}",
                 fileId, excelColumn, startRowNum, endRowNum);
     }
@@ -527,22 +526,22 @@ public class FeExcelService {
     /**
      * 对应j系统 findSubTableColumn
      */
-    public FeExcelSubtablePO getSubTableColumn(Long id) {
-        return subtableMapper.selectById(id);
+    public ExcelSubtable getSubTableColumn(Long id) {
+        return excelRepository.selectById(id);
     }
 
     /**
      * 对应j系统 findExcelSubTableColumn
      */
-    public List<FeExcelSubtablePO> getSubTablesByFileId(String fileId) {
-        return subtableMapper.selectByFileId(fileId);
+    public List<ExcelSubtable> getSubTablesByFileId(String fileId) {
+        return excelRepository.selectByFileId(fileId);
     }
 
     /**
      * 对应j系统 findExcelSubTableColumn
      */
     public boolean hasSubTableConfig(String fileId, String excelColumn, Integer startRowNum, Integer endRowNum) {
-        int count = subtableMapper.countByCondition(fileId, excelColumn, startRowNum, endRowNum);
+        int count = excelRepository.countByCondition(fileId, excelColumn, startRowNum, endRowNum);
         return count > 0;
     }
 
@@ -550,7 +549,7 @@ public class FeExcelService {
      * 对应j系统 delSubTableColumnData
      */
     public void deleteSubTableColumn(Long id) {
-        subtableMapper.deleteById(id);
+        excelRepository.deleteById(id);
         log.info("[ExcelSubtable] 删除子表配置: id={}", id);
     }
 
@@ -558,7 +557,7 @@ public class FeExcelService {
      * 对应j系统 delAllSubTableColumnData
      */
     public void deleteSubTableColumnByRange(String fileId, String excelColumn, Integer rowNum) {
-        subtableMapper.deleteByFileAndColumn(fileId, excelColumn, rowNum);
+        excelRepository.deleteByFileAndColumn(fileId, excelColumn, rowNum);
         log.info("[ExcelSubtable] 删除行范围子表数据: fileId={}, column={}, row={}", fileId, excelColumn, rowNum);
     }
 }

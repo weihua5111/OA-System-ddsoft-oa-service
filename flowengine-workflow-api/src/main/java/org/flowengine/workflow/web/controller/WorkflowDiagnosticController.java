@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 高性能系统诊断控制器
@@ -21,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/diagnostic")
 @Tag(name = "系统诊断", description = "高性能系统诊断接口 - 支持3000+TPS")
+@SaCheckLogin
 public class WorkflowDiagnosticController {
 
     private final HighPerformanceDiagnosticService diagnosticService;

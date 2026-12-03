@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file/library")
+@SaCheckLogin
 public class FileLibraryController {
 
     private final FeLibraryService libraryService;

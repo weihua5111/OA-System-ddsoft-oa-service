@@ -7,6 +7,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeFileIntegrit
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 兼容j前端API路径：/admin/file_integrity/*
@@ -14,6 +15,7 @@ import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/admin/file_integrity")
+@SaCheckLogin
 public class AdminFileIntegrityController {
 
     private final FeFileIntegrityService integrityService;

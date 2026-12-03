@@ -42,9 +42,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @RestController(value="flowengineCommunityWeiboController")
 @RequestMapping(value={"/fe/community-c/weibo"})
+@SaCheckLogin
 public class CommunityWeiboController {
     private static final Logger log = LoggerFactory.getLogger(CommunityWeiboController.class);
     private final CommunityService communityService;

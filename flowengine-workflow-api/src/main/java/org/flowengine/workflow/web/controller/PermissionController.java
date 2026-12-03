@@ -12,6 +12,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 权限 Controller
@@ -28,6 +29,7 @@ import java.util.List;
 @RequestMapping({"/flow/permission", "/workflow/workflow/settings/permission"})
 @RequiredArgsConstructor
 @Tag(name = "流程权限", description = "流程步骤权限相关接口")
+@SaCheckLogin
 public class PermissionController {
 
     private final PermissionApplicationService permissionApplicationService;

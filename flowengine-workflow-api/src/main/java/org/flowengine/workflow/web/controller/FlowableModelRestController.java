@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Flowable模型编辑器控制器 - 对应 flowsvc 的 FlowableModelRestController
@@ -30,6 +31,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/flowable/rest")
 @Tag(name = "Flowable模型编辑器", description = "Flowable在线编辑器REST接口")
+@SaCheckLogin
 public class FlowableModelRestController {
 
     private final FlowableModelEditorService flowableModelEditorService;

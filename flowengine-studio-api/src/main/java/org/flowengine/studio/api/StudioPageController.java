@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 页面 REST 接口
@@ -26,6 +27,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/studio/page")
+@SaCheckLogin
 public class StudioPageController {
 
     private final StudioPageApplicationService studioPageService;

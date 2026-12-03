@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 表格数据 Controller
@@ -17,6 +18,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/tableData")
+@SaCheckLogin
 public class FormTableDataController {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormTableDataController.class);

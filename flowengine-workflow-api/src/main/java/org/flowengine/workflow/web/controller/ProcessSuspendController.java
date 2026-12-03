@@ -11,6 +11,7 @@ import org.flowengine.workflow.application.workflow.service.ProcessSuspendApplic
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程实例挂起控制器
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/workflow/instance")
 @RequiredArgsConstructor
 @Tag(name = "流程挂起管理", description = "流程实例挂起/恢复API")
+@SaCheckLogin
 public class ProcessSuspendController {
 
     private final ProcessSuspendApplicationService suspendService;

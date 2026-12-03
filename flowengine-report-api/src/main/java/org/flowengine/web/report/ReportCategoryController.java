@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 报表分类控制器
@@ -25,6 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/report/category")
 @Tag(name = "报表分类管理", description = "报表分类管理接口")
+@SaCheckLogin
 public class ReportCategoryController {
 
     private final ReportCategoryApplicationService reportCategoryApplicationService;

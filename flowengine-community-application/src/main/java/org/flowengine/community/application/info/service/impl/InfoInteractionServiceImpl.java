@@ -3,15 +3,14 @@ package org.flowengine.community.application.info.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.community.application.info.dto.InfoArticleVO;
 import org.flowengine.community.application.info.dto.InfoNoticeVO;
 import org.flowengine.community.application.info.service.InfoInteractionService;
-import org.flowengine.community.infrastructure.info.mapper.*;
-import org.flowengine.community.infrastructure.info.persistence.*;
+import org.flowengine.community.domain.model.info.aggregate.*;
+import org.flowengine.community.domain.repository.info.InfoInteractionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,12 +38,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class InfoInteractionServiceImpl implements InfoInteractionService {
 
-    private final InfoArticleMapper articleMapper;
-    private final InfoArticleLikeMapper likeMapper;
-    private final InfoArticleCollectionMapper collectionMapper;
-    private final InfoArticleReadMapper readMapper;
-    private final InfoNoticeMapper noticeMapper;
-    private final InfoNoticeReadMapper noticeReadMapper;
+    private final InfoInteractionRepository interactionRepository;
 
     /** 分页单页上限（我的收藏 / 公告管理共用） */
     private static final int MAX_PAGE_SIZE = 50;
@@ -55,22 +49,22 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
     @Transactional(rollbackFor = Exception.class)
     public int toggleLike(Long articleId, String userId, String userName) {
         checkUser(userId);
-        InfoArticleLikePO exists = findLike(articleId, userId);
+        InfoArticleLike exists = interactionRepository.findLike(articleId, userId);
         if (exists != null) {
             // 已赞 -> 取消（本表无 del_flag，走物理删除，唯一索引才能复用）
-            likeMapper.deleteById(exists.getId());
-            articleMapper.decrementLikeCount(articleId);
+            interactionRepository.deleteLike(exists.getId());
+            interactionRepository.decrementLikeCount(articleId);
             return 0;
         }
         // 未赞 -> 新增
-        InfoArticleLikePO like = new InfoArticleLikePO();
+        InfoArticleLike like = new InfoArticleLike();
         like.setId(IdUtil.getSnowflakeNextId());
         like.setArticleId(String.valueOf(articleId));
         like.setUserId(userId);
         like.setUserName(userName);
         like.setCreateTime(LocalDateTime.now());
-        likeMapper.insert(like);
-        articleMapper.incrementLikeCount(articleId);
+        interactionRepository.insertLike(like);
+        interactionRepository.incrementLikeCount(articleId);
         return 1;
     }
 
@@ -78,19 +72,19 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
     @Transactional(rollbackFor = Exception.class)
     public int toggleCollect(Long articleId, String userId, String userName) {
         checkUser(userId);
-        InfoArticleCollectionPO exists = findCollection(articleId, userId);
+        InfoArticleCollection exists = interactionRepository.findCollection(articleId, userId);
         if (exists != null) {
             // 已收藏 -> 取消（本表无 del_flag，走物理删除）
-            collectionMapper.deleteById(exists.getId());
+            interactionRepository.deleteCollection(exists.getId());
             return 0;
         }
-        InfoArticleCollectionPO collection = new InfoArticleCollectionPO();
+        InfoArticleCollection collection = new InfoArticleCollection();
         collection.setId(IdUtil.getSnowflakeNextId());
         collection.setArticleId(String.valueOf(articleId));
         collection.setUserId(userId);
         collection.setUserName(userName);
         collection.setCreateTime(LocalDateTime.now());
-        collectionMapper.insert(collection);
+        interactionRepository.insertCollection(collection);
         return 1;
     }
 
@@ -104,13 +98,13 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         // 每次点开都记一条并累加阅读数。
         // 原先先查 (article_id, user_id) 唯一记录、已存在就 return false，
         // 同一人反复打开永远只有一条明细、阅读数恒为 1，与「阅读明细要累计」的口径不符。
-        InfoArticleReadPO read = new InfoArticleReadPO();
+        InfoArticleRead read = new InfoArticleRead();
         read.setId(IdUtil.getSnowflakeNextId());
         read.setArticleId(String.valueOf(articleId));
         read.setUserId(userId);
         read.setReadTime(LocalDateTime.now());
-        readMapper.insert(read);
-        articleMapper.incrementReadCount(articleId);
+        interactionRepository.insertRead(read);
+        interactionRepository.incrementReadCount(articleId);
         return true;
     }
 
@@ -121,14 +115,8 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         pageSize = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
 
         // 收藏记录分页（按收藏时间倒序）
-        List<InfoArticleCollectionPO> collections = collectionMapper.selectList(
-            new LambdaQueryWrapper<InfoArticleCollectionPO>()
-                .eq(InfoArticleCollectionPO::getUserId, userId)
-                .orderByDesc(InfoArticleCollectionPO::getCreateTime)
-                .last("LIMIT " + pageSize + " OFFSET " + (pageNo - 1) * pageSize));
-        long total = collectionMapper.selectCount(
-            new LambdaQueryWrapper<InfoArticleCollectionPO>()
-                .eq(InfoArticleCollectionPO::getUserId, userId));
+        List<InfoArticleCollection> collections = interactionRepository.findCollections(userId, (pageNo - 1) * pageSize, pageSize);
+        long total = interactionRepository.countCollections(userId);
 
         // 按收藏顺序回填文章详情：一次 IN 取整页，原先逐条 selectById，pageSize=50 时一趟 50 次往返
         List<Long> articleIds = collections.stream()
@@ -136,14 +124,14 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
             .filter(Objects::nonNull)
             .distinct()
             .toList();
-        Map<Long, InfoArticlePO> articleById = articleIds.isEmpty()
+        Map<Long, InfoArticle> articleById = articleIds.isEmpty()
             ? Map.of()
-            : articleMapper.selectByIds(articleIds).stream()
-                .collect(Collectors.toMap(InfoArticlePO::getId, article -> article, (left, right) -> left));
+            : interactionRepository.findArticlesByIds(articleIds).stream()
+                .collect(Collectors.toMap(InfoArticle::getId, article -> article, (left, right) -> left));
         List<InfoArticleVO> list = new ArrayList<>(collections.size());
-        for (InfoArticleCollectionPO collection : collections) {
+        for (InfoArticleCollection collection : collections) {
             Long id = toLongId(collection.getArticleId());
-            InfoArticlePO article = id == null ? null : articleById.get(id);
+            InfoArticle article = id == null ? null : articleById.get(id);
             if (article == null) {
                 // 收藏指向的文章已删除：跳过这条，不返回半截记录
                 continue;
@@ -165,19 +153,14 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
     @Transactional(readOnly = true)
     public List<InfoNoticeVO> listNotice(String currentUserId) {
         // 个人消息 + 全员公告（targetUserId 为空串表示全员），按时间倒序
-        List<InfoNoticePO> rows = noticeMapper.selectList(
-            new LambdaQueryWrapper<InfoNoticePO>()
-                .and(w -> w.eq(InfoNoticePO::getTargetUserId, StrUtil.blankToDefault(currentUserId, ""))
-                    .or().eq(InfoNoticePO::getTargetUserId, ""))
-                .orderByDesc(InfoNoticePO::getCreateTime)
-                .last("LIMIT 50"));
+        List<InfoNotice> rows = interactionRepository.listNotice(currentUserId, 50);
         if (rows.isEmpty()) {
             return Collections.emptyList();
         }
         // 全员公告一行服务多人，已读状态只能来自按人存放的明细表
         List<Long> broadcastIds = rows.stream()
             .filter(r -> StrUtil.isEmpty(r.getTargetUserId()))
-            .map(InfoNoticePO::getId)
+            .map(InfoNotice::getId)
             .collect(Collectors.toList());
         Map<Long, LocalDateTime> readTimeByNotice = findMyBroadcastReads(broadcastIds, currentUserId);
         return rows.stream().map(r -> toNoticeVO(r, readTimeByNotice)).collect(Collectors.toList());
@@ -186,44 +169,40 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void markNoticeRead(Long noticeId, String targetUserId) {
-        InfoNoticePO notice = noticeMapper.selectById(noticeId);
+        InfoNotice notice = interactionRepository.findNoticeById(noticeId);
         if (notice == null) {
             return;
         }
         if (StrUtil.isBlank(notice.getTargetUserId())) {
             // 全员公告：一人一条明细，本行 is_read 不能被任何人的点击改动
             checkUser(targetUserId);
-            Long exists = noticeReadMapper.selectCount(
-                new LambdaQueryWrapper<InfoNoticeReadPO>()
-                    .eq(InfoNoticeReadPO::getNoticeId, noticeId)
-                    .eq(InfoNoticeReadPO::getUserId, targetUserId));
-            if (exists != null && exists > 0) {
+            if (!interactionRepository.findBroadcastReads(List.of(noticeId), targetUserId).isEmpty()) {
                 return;
             }
-            InfoNoticeReadPO read = new InfoNoticeReadPO();
+            InfoNoticeRead read = new InfoNoticeRead();
             read.setId(IdUtil.getSnowflakeNextId());
             read.setNoticeId(noticeId);
             read.setUserId(targetUserId);
             read.setReadTime(LocalDateTime.now());
-            noticeReadMapper.insert(read);
+            interactionRepository.insertNoticeRead(read);
             return;
         }
         // 仅本人可标记自己的消息已读
         if (!notice.getTargetUserId().equals(targetUserId)) {
             throw new ServiceException("无权操作该消息");
         }
-        InfoNoticePO update = new InfoNoticePO();
+        InfoNotice update = new InfoNotice();
         update.setId(noticeId);
         update.setIsRead("1");
         update.setReadTime(LocalDateTime.now());
         update.setUpdateBy(targetUserId);
         update.setUpdateTime(LocalDateTime.now());
-        noticeMapper.updateById(update);
+        interactionRepository.updateNotice(update);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long publishNotice(InfoNoticePO notice) {
+    public Long publishNotice(InfoNotice notice) {
         if (StrUtil.isBlank(notice.getTitle()) || StrUtil.isBlank(notice.getContent())) {
             throw new ServiceException("公告标题与内容不能为空");
         }
@@ -239,7 +218,7 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         notice.setCreateTime(now);
         notice.setUpdateTime(now);
         notice.setDelFlag("0");
-        noticeMapper.insert(notice);
+        interactionRepository.insertNotice(notice);
         return notice.getId();
     }
 
@@ -256,10 +235,10 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         params.put("offset", (page - 1) * size);
         params.put("limit", size);
 
-        long total = noticeMapper.selectNoticePageCount(params);
+        long total = interactionRepository.countNoticePage(params);
         List<InfoNoticeVO> list = total == 0
             ? Collections.emptyList()
-            : noticeMapper.selectNoticePage(params).stream().map(this::toNoticeRowVO).collect(Collectors.toList());
+            : interactionRepository.selectNoticePage(params).stream().map(this::toNoticeRowVO).collect(Collectors.toList());
 
         Map<String, Object> result = new HashMap<>(4);
         result.put("list", list);
@@ -273,19 +252,16 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
     @Transactional(rollbackFor = Exception.class)
     public void removeNotice(Long noticeId) {
         // @TableLogic 逻辑删除；已读明细留着，它是撤回前的事实记录，且列表与未读数都按公告行过滤
-        noticeMapper.deleteById(noticeId);
+        interactionRepository.deleteNotice(noticeId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public long unreadNoticeCount(String targetUserId) {
         // 个人消息：一人一行，本行 is_read 就是该人的状态
-        long personal = StrUtil.isBlank(targetUserId) ? 0 : noticeMapper.selectCount(
-            new LambdaQueryWrapper<InfoNoticePO>()
-                .eq(InfoNoticePO::getTargetUserId, targetUserId)
-                .eq(InfoNoticePO::getIsRead, "0"));
+        long personal = StrUtil.isBlank(targetUserId) ? 0 : interactionRepository.countUnreadNotice(targetUserId);
         // 全员公告：逐人判断有没有已读明细，不能数公告行数
-        long broadcast = noticeMapper.selectBroadcastUnreadCount(StrUtil.blankToDefault(targetUserId, ""));
+        long broadcast = interactionRepository.countBroadcastUnread(StrUtil.blankToDefault(targetUserId, ""));
         return personal + broadcast;
     }
 
@@ -295,7 +271,7 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         if (columnIds == null || columnIds.isEmpty()) {
             return Collections.emptyList();
         }
-        return articleMapper.selectColumnCounts(columnIds, currentUserId);
+        return interactionRepository.getColumnCounts(columnIds, currentUserId);
     }
 
     @Override
@@ -304,7 +280,7 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         if (classIds == null || classIds.isEmpty()) {
             return Collections.emptyList();
         }
-        return articleMapper.selectClassCounts(classIds, currentUserId);
+        return interactionRepository.getClassCounts(classIds, currentUserId);
     }
 
     // ==================== 私有辅助方法 ====================
@@ -315,35 +291,12 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         }
     }
 
-    private InfoArticleLikePO findLike(Long articleId, String userId) {
-        return likeMapper.selectOne(
-            new LambdaQueryWrapper<InfoArticleLikePO>()
-                .eq(InfoArticleLikePO::getArticleId, String.valueOf(articleId))
-                .eq(InfoArticleLikePO::getUserId, userId)
-                .last("LIMIT 1"));
-    }
-
-    private InfoArticleCollectionPO findCollection(Long articleId, String userId) {
-        return collectionMapper.selectOne(
-            new LambdaQueryWrapper<InfoArticleCollectionPO>()
-                .eq(InfoArticleCollectionPO::getArticleId, String.valueOf(articleId))
-                .eq(InfoArticleCollectionPO::getUserId, userId)
-                .last("LIMIT 1"));
-    }
-
     /** 当前用户对这批全员公告的已读明细：noticeId -> 已读时间（未读的不出现在 map 里） */
     private Map<Long, LocalDateTime> findMyBroadcastReads(List<Long> broadcastIds, String userId) {
         if (broadcastIds.isEmpty() || StrUtil.isBlank(userId)) {
             return Collections.emptyMap();
         }
-        Map<Long, LocalDateTime> readTimeByNotice = new HashMap<>(broadcastIds.size());
-        for (InfoNoticeReadPO read : noticeReadMapper.selectList(
-            new LambdaQueryWrapper<InfoNoticeReadPO>()
-                .in(InfoNoticeReadPO::getNoticeId, broadcastIds)
-                .eq(InfoNoticeReadPO::getUserId, userId))) {
-            readTimeByNotice.put(read.getNoticeId(), read.getReadTime());
-        }
-        return readTimeByNotice;
+        return interactionRepository.findBroadcastReads(broadcastIds, userId);
     }
 
     /**
@@ -352,7 +305,7 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
      * 全员公告（targetUserId 空）的已读状态来自明细表；个人消息一行就是一个收件人，
      * 本行 is_read 即其真实状态。
      */
-    private InfoNoticeVO toNoticeVO(InfoNoticePO po, Map<Long, LocalDateTime> readTimeByNotice) {
+    private InfoNoticeVO toNoticeVO(InfoNotice po, Map<Long, LocalDateTime> readTimeByNotice) {
         InfoNoticeVO vo = new InfoNoticeVO();
         vo.setId(String.valueOf(po.getId()));
         vo.setType(po.getType());

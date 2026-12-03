@@ -11,6 +11,7 @@ import org.flowengine.workflow.application.definition.dto.BootSettingsDTO;
 import org.flowengine.workflow.application.definition.dto.BootSettingsSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.springframework.web.bind.annotation.*;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 引导配置兼容控制器
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/process/bootsettings")
 @Tag(name = "引导配置(前端兼容)", description = "兼容前端 /workflow/process/bootsettings/* 调用")
+@SaCheckLogin
 public class BootSettingsCompatController {
 
     private final BootSettingsApplicationService bootSettingsApplicationService;

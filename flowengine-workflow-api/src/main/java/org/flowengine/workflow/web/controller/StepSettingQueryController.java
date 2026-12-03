@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 步骤配置查询控制器 —— PR #1（只读端点，零风险）。
@@ -41,6 +42,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/step/setting")
 @Tag(name = "步骤配置查询（前端）", description = "GET / batch-get / last-updated / active-step-ids；写入见 save 控制器")
+@SaCheckLogin
 public class StepSettingQueryController {
 
     private final StepSettingQueryApplicationService queryService;

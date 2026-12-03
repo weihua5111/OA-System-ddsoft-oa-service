@@ -1,8 +1,8 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
+import org.flowengine.filemanager.domain.model.filemanager.repository.UserBrowseRepository;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.UserBrowse;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeUserBrowseMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeUserBrowsePO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +17,9 @@ import java.util.Map;
 @Service
 public class FeUserBrowseService {
 
-    private final FeUserBrowseMapper browseMapper;
+    private final UserBrowseRepository browseMapper;
 
-    public FeUserBrowseService(FeUserBrowseMapper browseMapper) {
+    public FeUserBrowseService(UserBrowseRepository browseMapper) {
         this.browseMapper = browseMapper;
     }
 
@@ -36,13 +36,13 @@ public class FeUserBrowseService {
     @Transactional(rollbackFor = Exception.class)
     public Long recordBrowse(String userId, String browseType, Long browseId,
                             String ipAddress, String deviceType, String userAgent) {
-        FeUserBrowsePO po = new FeUserBrowsePO();
+        UserBrowse po = new UserBrowse();
         po.setUserId(userId);
         po.setBrowseType(browseType);
         po.setBrowseId(browseId);
         po.setBrowseTime(LocalDateTime.now());
         po.setIpAddress(ipAddress);
-        po.setDeviceType(deviceType != null ? deviceType : FeUserBrowsePO.DEVICE_TYPE_PC);
+        po.setDeviceType(deviceType != null ? deviceType : UserBrowse.DEVICE_TYPE_PC);
         po.setUserAgent(userAgent);
         po.setBrowseDuration(0);
         po.setCreateBy(userId);
@@ -61,7 +61,7 @@ public class FeUserBrowseService {
     @Transactional(rollbackFor = Exception.class)
     public Long recordFileBrowse(String userId, Long fileId, String ipAddress, String userAgent) {
         String deviceType = detectDeviceType(userAgent);
-        return recordBrowse(userId, FeUserBrowsePO.BROWSE_TYPE_FILE, fileId, ipAddress, deviceType, userAgent);
+        return recordBrowse(userId, UserBrowse.BROWSE_TYPE_FILE, fileId, ipAddress, deviceType, userAgent);
     }
 
     /**
@@ -69,7 +69,7 @@ public class FeUserBrowseService {
     @Transactional(rollbackFor = Exception.class)
     public Long recordFolderBrowse(String userId, Long folderId, String ipAddress, String userAgent) {
         String deviceType = detectDeviceType(userAgent);
-        return recordBrowse(userId, FeUserBrowsePO.BROWSE_TYPE_FOLDER, folderId, ipAddress, deviceType, userAgent);
+        return recordBrowse(userId, UserBrowse.BROWSE_TYPE_FOLDER, folderId, ipAddress, deviceType, userAgent);
     }
 
     /**
@@ -77,7 +77,7 @@ public class FeUserBrowseService {
     @Transactional(rollbackFor = Exception.class)
     public Long recordLibraryBrowse(String userId, Long libraryId, String ipAddress, String userAgent) {
         String deviceType = detectDeviceType(userAgent);
-        return recordBrowse(userId, FeUserBrowsePO.BROWSE_TYPE_LIBRARY, libraryId, ipAddress, deviceType, userAgent);
+        return recordBrowse(userId, UserBrowse.BROWSE_TYPE_LIBRARY, libraryId, ipAddress, deviceType, userAgent);
     }
 
     /**
@@ -147,7 +147,7 @@ public class FeUserBrowseService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBrowseDuration(Long browseId, Integer duration, String userId) {
-        FeUserBrowsePO po = browseMapper.selectById(browseId);
+        UserBrowse po = browseMapper.selectById(browseId);
         if (po != null && userId.equals(po.getUserId())) {
             po.setBrowseDuration(duration);
             po.setUpdateTime(LocalDateTime.now());
@@ -162,21 +162,21 @@ public class FeUserBrowseService {
      */
     private String detectDeviceType(String userAgent) {
         if (userAgent == null || userAgent.isEmpty()) {
-            return FeUserBrowsePO.DEVICE_TYPE_PC;
+            return UserBrowse.DEVICE_TYPE_PC;
         }
         String ua = userAgent.toLowerCase();
         if (ua.contains("mobile") || ua.contains("android") || ua.contains("iphone")) {
             if (ua.contains("ipad") || ua.contains("tablet")) {
-                return FeUserBrowsePO.DEVICE_TYPE_TABLET;
+                return UserBrowse.DEVICE_TYPE_TABLET;
             }
-            return FeUserBrowsePO.DEVICE_TYPE_MOBILE;
+            return UserBrowse.DEVICE_TYPE_MOBILE;
         }
-        return FeUserBrowsePO.DEVICE_TYPE_PC;
+        return UserBrowse.DEVICE_TYPE_PC;
     }
 
     /**
      */
-    public FeUserBrowsePO getBrowseById(Long id) {
+    public UserBrowse getBrowseById(Long id) {
         return browseMapper.selectById(id);
     }
 }

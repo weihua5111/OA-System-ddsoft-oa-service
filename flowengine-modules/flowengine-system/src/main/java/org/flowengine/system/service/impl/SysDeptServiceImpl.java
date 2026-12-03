@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.constant.CacheNames;
 import org.flowengine.common.core.constant.SystemConstants;
 import org.flowengine.common.core.domain.dto.DeptDTO;
@@ -46,6 +47,7 @@ import java.util.*;
  * 部门管理 服务实现
  *
  */
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class SysDeptServiceImpl implements ISysDeptService, DeptService {
@@ -324,11 +326,6 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
     @CacheEvict(cacheNames = CacheNames.SYS_DEPT_AND_CHILD, allEntries = true)
     @Override
     public int insertDept(SysDeptBo bo) {
-        // 【2026-08-09 调试日志】诊断"上级部门不存在，无法新增"问题：
-        // 打印前端提交的 deptName + parentId + 类型，方便判断是前端传错还是后端 selectById 查不到
-        System.out.println("[DEPT-DEBUG][insertDept] received deptName=" + bo.getDeptName()
-            + ", parentId=" + bo.getParentId() + ", parentIdType=" + (bo.getParentId() == null ? "null" : bo.getParentId().getClass().getName()));
-
         SysDept dept = MapstructUtils.convert(bo, SysDept.class);
         // 顶级部门（parentId 为 null/0）允许新增，跳过父节点状态校验
         if (ObjectUtil.isNotNull(bo.getParentId()) && bo.getParentId() > 0L) {
@@ -338,17 +335,8 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
             //   此时点 + 新增子部门会传"其他租户"的 parentId → selectById 拿不到。
             //   部门表本身是租户间共享的元数据，应跨租户可见。
             SysDept info = TenantHelper.ignore(() -> baseMapper.selectById(bo.getParentId()));
-            // 【2026-08-09 调试日志】打印父部门查询结果
-            System.out.println("[DEPT-DEBUG][insertDept] selectById(" + bo.getParentId() + ") = " + info);
             if (ObjectUtil.isNull(info)) {
-                // 【2026-08-09 调试日志】补充打印数据库中所有 deptId，帮助判断是 ID 错还是数据问题
-                System.out.println("[DEPT-DEBUG][insertDept] parent not found! All deptIds in DB:");
-                java.util.List<SysDept> all = TenantHelper.ignore(() -> baseMapper.selectList(null));
-                for (SysDept d : all) {
-                    System.out.println("[DEPT-DEBUG][insertDept]   id=" + d.getDeptId() + " name=" + d.getDeptName()
-                        + " delFlag=" + d.getDelFlag() + " status=" + d.getStatus()
-                        + " tenantId=" + d.getTenantId());
-                }
+                log.warn("新增部门失败：上级部门不存在，parentId={}", bo.getParentId());
                 throw new ServiceException("上级部门不存在（ID=" + bo.getParentId() + "），可能已被删除或属于其他租户。请刷新部门列表后重试");
             }
             // 如果父节点不为正常状态,则不允许新增子节点
@@ -580,7 +568,7 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
             CacheUtils.put(CacheNames.SYS_DEPT, deptId, dept);
         } catch (Exception ex) {
             // 缓存预热失败不影响主流程
-            System.out.println("[DEPT-DEBUG][primeDeptCache] 预热缓存失败 deptId=" + deptId + " err=" + ex.getMessage());
+            log.warn("预热部门缓存失败 deptId={}", deptId, ex);
         }
     }
 
@@ -620,7 +608,7 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
                 CacheUtils.put(CacheNames.SYS_DEPT, d.getDeptId(), d);
             }
         } catch (Exception ex) {
-            System.out.println("[DEPT-DEBUG][primeAllDeptCache] 批量预热缓存失败 err=" + ex.getMessage());
+            log.warn("批量预热部门缓存失败", ex);
         }
     }
 

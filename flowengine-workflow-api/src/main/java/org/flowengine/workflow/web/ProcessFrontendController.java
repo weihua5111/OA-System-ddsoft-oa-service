@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程任务前端适配控制器
@@ -32,6 +33,7 @@ import java.util.Map;
 @RequestMapping("/process")
 @Lazy(false)  // 关键工作流Controller，立即初始化确保前端连接时立即可用
 @Tag(name = "流程任务(前端适配)", description = "URL与前端保持一致，高性能支持高并发")
+@SaCheckLogin
 public class ProcessFrontendController {
 
     private final TaskApplicationService taskApplicationService;

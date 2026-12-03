@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 物理表同步状态查询 Controller
@@ -38,6 +39,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/formdata/table/status")
+@SaCheckLogin
 public class FormTableStatusController {
 
     private final FormTableSyncStatusService tableSyncStatusService;

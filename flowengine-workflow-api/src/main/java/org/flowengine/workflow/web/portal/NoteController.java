@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import org.springframework.validation.annotation.Validated;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 笔记控制器
@@ -30,6 +31,7 @@ import org.springframework.validation.annotation.Validated;
 @RequiredArgsConstructor
 @RequestMapping("/portal/note")
 @Tag(name = "笔记管理", description = "笔记的增删改查、分享和操作记录管理")
+@SaCheckLogin
 public class NoteController {
 
     private final NoteApplicationService noteService;

@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程设置控制器
@@ -25,6 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/setting")
 @Tag(name = "流程设置管理", description = "流程设置相关接口")
+@SaCheckLogin
 public class ProcessSettingController {
 
     private final ProcessSettingApplicationService processSettingApplicationService;

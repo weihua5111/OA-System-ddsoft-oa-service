@@ -7,6 +7,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeUserFollowSe
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Controller
@@ -14,6 +15,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/fe/file")
+@SaCheckLogin
 public class FeUserFollowController {
 
     private final FeUserFollowService followService;

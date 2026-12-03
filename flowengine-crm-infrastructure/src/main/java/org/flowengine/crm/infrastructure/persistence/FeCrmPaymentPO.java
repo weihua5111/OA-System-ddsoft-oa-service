@@ -9,7 +9,6 @@ import lombok.experimental.Accessors;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalDateTime;
 
 /**
  * CRM 回款单持久化对象（fe_crm_payment）。

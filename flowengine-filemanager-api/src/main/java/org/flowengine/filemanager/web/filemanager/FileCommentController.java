@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 07 文件评论端点（列表/发表/删除）。
@@ -19,6 +20,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/file/comment")
 @Tag(name = "文件评论", description = "文件评论楼中楼 + @提及")
+@SaCheckLogin
 public class FileCommentController {
 
     private final FileCommentService commentService;

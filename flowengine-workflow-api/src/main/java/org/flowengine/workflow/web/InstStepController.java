@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程实例步骤控制器 * 兼容前端 /process/inst/profile, /process/getInstStepDealInfo, /process/getInstStepDealResult 等接口 * 
@@ -30,6 +31,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping(value = {"/workflow/process", "/process"}, consumes = {"application/json", "text/plain", "*/*"})
 @Tag(name = "流程实例信息(前端适配)", description = "URL与前端保持一致")
+@SaCheckLogin
 public class InstStepController {
 
     private final ProcessInfoApplicationService processInfoApplicationService;

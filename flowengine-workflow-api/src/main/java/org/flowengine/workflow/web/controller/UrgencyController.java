@@ -15,12 +15,14 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/workflow/urgency")
 @Tag(name = "紧急程度管理", description = "紧急程度相关接口")
+@SaCheckLogin
 public class UrgencyController {
 
     private final UrgencyApplicationService urgencyApplicationService;

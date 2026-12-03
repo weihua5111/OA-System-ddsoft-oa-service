@@ -137,8 +137,7 @@ public class OssClient {
      * @throws OssException 如果上传失败，抛出自定义异常
      */
     public UploadResult upload(Path filePath, String key, String md5Digest, String contentType) {
-        System.out.println("[OssClient.upload(Path)] ========== 开始上传 ==========");
-        System.out.println("[OssClient.upload(Path)] filePath=" + filePath + ", key=" + key + ", contentType=" + contentType);
+        log.debug("[OssClient.upload(Path)] filePath={}, key={}, contentType={}", filePath, key, contentType);
         try {
             FileUpload fileUpload = transferManager.uploadFile(
                 x -> {
@@ -176,9 +175,8 @@ public class OssClient {
      * @throws OssException 如果上传失败，抛出自定义异常
      */
     public UploadResult upload(InputStream inputStream, String key, Long length, String contentType) {
-        System.out.println("[OssClient.upload(InputStream)] ========== 开始上传 ==========");
-        System.out.println("[OssClient.upload(InputStream)] key=" + key + ", length=" + length + ", contentType=" + contentType);
-        System.out.println("[OssClient.upload(InputStream)] endpoint=" + getEndpoint() + ", bucket=" + properties.getBucketName());
+        log.debug("[OssClient.upload(InputStream)] key={}, length={}, contentType={}, endpoint={}, bucket={}",
+            key, length, contentType, getEndpoint(), properties.getBucketName());
         // 如果输入流不是 ByteArrayInputStream，则将其读取为字节数组再创建 ByteArrayInputStream
         if (!(inputStream instanceof ByteArrayInputStream)) {
             inputStream = new ByteArrayInputStream(IoUtil.readBytes(inputStream));

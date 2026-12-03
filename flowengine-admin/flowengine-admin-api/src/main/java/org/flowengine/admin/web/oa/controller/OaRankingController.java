@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * OA排名REST API
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/fe/oa/ranking")
 @Tag(name = "OA排名", description = "排名相关接口")
+@SaCheckLogin
 public class OaRankingController {
 
     private final OaRankingAppService rankingAppService;

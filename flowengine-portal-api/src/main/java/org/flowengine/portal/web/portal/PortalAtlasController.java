@@ -9,11 +9,13 @@ import org.flowengine.portal.domain.model.entity.PortalAtlas;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/portal/atlas")
+@SaCheckLogin
 public class PortalAtlasController {
 
     private final PortalAtlasApplicationService atlasService;

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 台账数据控制器 - 对应 flowsvc 的 FlowLedgerDataController
@@ -24,6 +25,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/ledger/data")
 @Tag(name = "台账数据管理", description = "台账数据查询导出接口")
+@SaCheckLogin
 public class FlowLedgerDataController {
 
     private final FlowLedgerDataService ledgerDataService;

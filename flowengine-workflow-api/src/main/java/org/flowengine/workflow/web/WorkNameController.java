@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 工作名称控制器
@@ -22,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/work/name")
 @Tag(name = "工作名称管理", description = "流程实例标题表达式的配置管理")
+@SaCheckLogin
 public class WorkNameController {
 
     private final WorkNameApplicationService workNameApplicationService;
