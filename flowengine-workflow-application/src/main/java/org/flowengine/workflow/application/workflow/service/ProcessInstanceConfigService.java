@@ -1398,7 +1398,7 @@ public class ProcessInstanceConfigService {
 
     /**
      * 解析按钮列表
-     * 
+     *
      * @param list 按钮配置列表
      * @return 按钮列表
      */
@@ -1409,7 +1409,7 @@ public class ProcessInstanceConfigService {
                 Map<?, ?> map = (Map<?, ?>) item;
                 Map<String, Object> btn = new HashMap<>();
                 btn.put("key", map.get("key"));
-                btn.put("label", map.get("label"));
+                btn.put("label", cleanButtonLabel(map.get("label")));
                 btn.put("foldFlag", map.get("foldFlag"));
                 btn.put("position", map.get("position"));
                 btn.put("disabled", map.get("disabled"));
@@ -1417,6 +1417,18 @@ public class ProcessInstanceConfigService {
             }
         }
         return result;
+    }
+
+    /**
+     * 20261203-chenweihua：按钮 label 清洗——按钮配置的历史数据可能把 label 存成
+     * 带首尾半角引号的字符串（如 "打印"），详情页原样渲染会出现「"打印"」。
+     * 统一剥首尾引号与空白；清洗后为空则返回空串，由前端按 key 回退默认文案。
+     */
+    private static String cleanButtonLabel(Object label) {
+        if (label == null) {
+            return "";
+        }
+        return String.valueOf(label).trim().replaceAll("^\"+|\"+$", "").trim();
     }
 
     /**
@@ -1466,7 +1478,7 @@ public class ProcessInstanceConfigService {
             }
             Map<String, Object> btn = new HashMap<>();
             btn.put("key", String.valueOf(key));
-            btn.put("label", button.get("label"));
+            btn.put("label", cleanButtonLabel(button.get("label")));
             btn.put("foldFlag", button.get("foldFlag"));
             btn.put("position", button.get("position"));
             btn.put("disabled", button.get("disabled"));
