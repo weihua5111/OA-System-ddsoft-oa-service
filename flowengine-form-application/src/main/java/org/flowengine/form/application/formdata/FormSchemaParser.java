@@ -176,6 +176,12 @@ public class FormSchemaParser {
      *   - 字段名重复 → 保留第一个，跳过后续重复（防止 DDL 主键冲突）
      *   - 字段名/类型为空 → 跳过
      *   - ruleNode 不是数组 → 当作空 fields
+     *
+     * 20261203-chenweihua：字段收集改为整棵 rule 树递归。
+     * 原实现只遍历 rule 顶层节点，设计器用 fcRow/col 排版后字段全部藏在容器的
+     * children 里——表现为增量同步"看不到"容器内字段：新加字段不建列
+     * （保存被静默丢弃、刷新后回显丢失），旧字段被误标 RETIRED。
+     * 遍历路径与前端渲染器一致：children / props.rule / rule 逐层下钻。
      */
     FormSchema parseFormContentJson(String formContentJson, Integer formId, Integer version, String formName) throws Exception {
         JsonNode root = objectMapper.readTree(formContentJson);
@@ -190,27 +196,35 @@ public class FormSchemaParser {
 
         List<FormSchema.FieldSchema> fields = new ArrayList<>();
         Set<String> seenFieldNames = new HashSet<>();
-        if (ruleNode != null && ruleNode.isArray()) {
-            int ord = 0;
-            for (JsonNode f : ruleNode) {
+        collectFieldNodes(ruleNode, fields, seenFieldNames, 0);
+        schema.setFields(fields);
+        return schema;
+    }
+
+    /**
+     * 递归收集 rule 树里的字段定义（含行级子表 tableForm 的子字段）。
+     *
+     * @return 递归处理后的下一个 ordinal（字段序号跨层级连续）
+     */
+    private int collectFieldNodes(JsonNode list, List<FormSchema.FieldSchema> fields,
+                                  Set<String> seenFieldNames, int ord) {
+        if (list == null || !list.isArray()) return ord;
+        for (JsonNode f : list) {
+            if (f == null || f.isNull() || !f.isObject()) continue;
+            String widgetType = textOrNull(f, "type");
+
+            // 行级子表物理化：tableForm 的内部字段不进主表 schema。
+            //   physical:true → 子字段走 parseTableFormSubFields 建子表；
+            //   非 physical → 整组数据落主表单个 JSONB 列，内部字段同样不建列。
+            //   两种情况都不再往 tableForm 的 children 里递归。
+            if ("tableForm".equals(widgetType)) {
                 String field = textOrNull(f, "field");
                 if (field == null || field.isBlank()) continue;
-                // 重复字段跳过（防止主键冲突）
                 if (!seenFieldNames.add(field)) {
                     log.warn("[FormSchemaParser] 字段名重复跳过: {}", field);
                     continue;
                 }
-                String widgetType = textOrNull(f, "type");
-                if (widgetType == null || widgetType.isBlank()) widgetType = "input";
-
-                // 透传 props.type，让映射表能识别控件内部形态。
-                // 实测：form-create 的 input 靠 props.type 区分 textarea/password，
-                // datePicker 靠 props.type 区分 date/datetimerange。不透传会把
-                // 多行文本建成 VARCHAR(255) 造成截断、把区间选择建成单值列。
-                String propsType = f.path("props").path("type").isMissingNode()
-                    || f.path("props").path("type").isNull()
-                    ? null : f.path("props").path("type").asText();
-
+                String propsType = propsTypeOf(f);
                 String[] dbTypeInfo = FormTableManagerService.widgetToDbType(widgetType, propsType);
                 FormSchema.FieldSchema fs = new FormSchema.FieldSchema();
                 fs.setFieldName(field);
@@ -219,23 +233,58 @@ public class FormSchemaParser {
                 fs.setDbType(dbTypeInfo[0]);
                 fs.setDbLength(parseInt(dbTypeInfo[1], 255));
                 fs.setDbDecimal(parseInt(dbTypeInfo[2], 0));
-                // $required: true → nullable = 0
-                boolean required = f.path("$required").asBoolean(false);
-                fs.setNullable(required ? 0 : 1);
+                fs.setNullable(f.path("$required").asBoolean(false) ? 0 : 1);
                 fs.setOrdinal(ord++);
-                // 行级子表物理化：tableForm 组件标记 physical:true 时解析子表内部字段
-                // 结构：rule.children[] = tableFormColumn，列内 children[] = 实际字段 rule
-                if ("tableForm".equals(widgetType) && f.path("physical").asBoolean(false)) {
+                if (f.path("physical").asBoolean(false)) {
                     fs.setPhysical(Boolean.TRUE);
                     fs.setSubFields(parseTableFormSubFields(f.path("children")));
                 } else {
                     fs.setPhysical(Boolean.FALSE);
                 }
                 fields.add(fs);
+                continue;
             }
+
+            // 普通字段节点（布局容器 fcRow/col 等没有 field，自然被跳过）
+            String field = textOrNull(f, "field");
+            if (field != null && !field.isBlank()) {
+                if (widgetType == null || widgetType.isBlank()) widgetType = "input";
+                // 重复字段跳过（防止主键冲突）
+                if (!seenFieldNames.add(field)) {
+                    log.warn("[FormSchemaParser] 字段名重复跳过: {}", field);
+                } else {
+                    // 透传 props.type，让映射表能识别控件内部形态。
+                    // 实测：form-create 的 input 靠 props.type 区分 textarea/password，
+                    // datePicker 靠 props.type 区分 date/datetimerange。不透传会把
+                    // 多行文本建成 VARCHAR(255) 造成截断、把区间选择建成单值列。
+                    String[] dbTypeInfo = FormTableManagerService.widgetToDbType(widgetType, propsTypeOf(f));
+                    FormSchema.FieldSchema fs = new FormSchema.FieldSchema();
+                    fs.setFieldName(field);
+                    fs.setTitle(textOrNull(f, "title"));
+                    fs.setWidgetType(widgetType);
+                    fs.setDbType(dbTypeInfo[0]);
+                    fs.setDbLength(parseInt(dbTypeInfo[1], 255));
+                    fs.setDbDecimal(parseInt(dbTypeInfo[2], 0));
+                    // $required: true → nullable = 0
+                    fs.setNullable(f.path("$required").asBoolean(false) ? 0 : 1);
+                    fs.setOrdinal(ord++);
+                    fs.setPhysical(Boolean.FALSE);
+                    fields.add(fs);
+                }
+            }
+
+            // 布局容器下钻：fcRow/col 的 children、分组/子表单的 props.rule / rule
+            ord = collectFieldNodes(f.path("children"), fields, seenFieldNames, ord);
+            ord = collectFieldNodes(f.path("props").path("rule"), fields, seenFieldNames, ord);
+            ord = collectFieldNodes(f.path("rule"), fields, seenFieldNames, ord);
         }
-        schema.setFields(fields);
-        return schema;
+        return ord;
+    }
+
+    /** 取 props.type（缺失/空一律返回 null），供 widgetToDbType 识别控件内部形态。 */
+    private String propsTypeOf(JsonNode f) {
+        JsonNode t = f.path("props").path("type");
+        return t.isMissingNode() || t.isNull() ? null : t.asText();
     }
 
     private String textOrNull(JsonNode node, String field) {
