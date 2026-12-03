@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "core_prefixes": [
+    "flowengine-workflow-",
+    "flowengine-crm-",
+    "flowengine-hr-"
+  ],
+  "total": {
+    "policy": "baseline",
+    "minimum": 0.5,
+    "note": "当前阶段冻结实测基线，只降即失败；达到 50% 后把 policy 改为 absolute 即切换为绝对总量硬门禁。target date: 2027-03-31。"
+  },
+  "increment": {
+    "minimum": 0.7,
+    "scope": "src/main/java",
+    "note": "diff coverage：本次变更的可执行行覆盖率，低于 70% 直接失败；无可执行变更行时记 N/A 通过。"
+  },
+  "baseline": {
+    "measured_on": "2026-12-03T04:32:17.904691+00:00",
+    "aggregate": {
+      "covered": 35492,
+      "instructions": 338669
+    },
+    "modules": {
+      "flowengine-crm-application": {
+        "covered": 1967,
+        "instructions": 41914
+      },
+      "flowengine-hr-application": {
+        "covered": 24172,
+        "instructions": 38664
+      },
+      "flowengine-hr-domain": {
+        "covered": 114,
+        "instructions": 209
+      },
+      "flowengine-hr-infrastructure": {
+        "covered": 441,
+        "instructions": 14482
+      },
+      "flowengine-workflow-api": {
+        "covered": 84,
+        "instructions": 37614
+      },
+      "flowengine-workflow-application": {
+        "covered": 7435,
+        "instructions": 160824
+      },
+      "flowengine-workflow-domain": {
+        "covered": 183,
+        "instructions": 9820
+      },
+      "flowengine-workflow-infrastructure": {
+        "covered": 1096,
+        "instructions": 35142
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+flowengine-server/src/main/java/org/flowengine/DromaraApplication.java:127: System.out.println("[端口检测] 读取配置文件失败，使用默认端口: " + DEFAULT_PORT);
+flowengine-server/src/main/java/org/flowengine/SlowBeanProbe.java:127: System.out.println(CYAN + String.format(
+flowengine-server/src/main/java/org/flowengine/SlowBeanProbe.java:80: System.out.println(YELLOW + String.format("  ⏱ Bean 初始化耗时 %6.1fs: %s", ms / 1000.0, beanName) + RESET);
+flowengine-server/src/main/java/org/flowengine/StartupProgressListener.java:112: System.out.println(RED_BOLD + banner + RESET);
+flowengine-server/src/main/java/org/flowengine/StartupProgressListener.java:115: System.out.println(RED + "[启动失败] 检测到 Redis 连接异常（诊断器自身出错：" + e.getMessage() + "）" + RESET);
+flowengine-server/src/main/java/org/flowengine/StartupProgressListener.java:75: System.out.println(color + String.format("[启动进度 %6.1fs | 本阶段 %5.1fs] %s", total, gap, name) + RESET);
+flowengine-server/src/main/java/org/flowengine/StartupProgressListener.java:83: System.out.println(RED + "[启动失败] Redis 连接异常导致应用退出，详细诊断见上方红框" + RESET);
+flowengine-server/src/main/java/org/flowengine/StartupProgressListener.java:86: System.out.println(RED + String.format("[启动失败] %s: %s", ex.getClass().getSimpleName(),
+flowengine-server/src/main/java/org/flowengine/StartupProgressListener.java:92: System.out.println(color + String.format("[启动进度] 全部就绪,总耗时 %.1fs(含端口检测等前置)", total) + RESET);
+flowengine-server/src/main/java/org/flowengine/devtools/DevToolsHeartbeatListener.java:96: System.out.println(COLOR_GREEN + "\u267b DEVTOOLS RESTARTED #" + RESTART_COUNT.get()
+flowengine-server/src/main/java/org/flowengine/devtools/DevToolsRequestTraceFilter.java:130: System.out.println(COLOR_PURPLE + "[REQ#" + reqId + "] " + reqLine + COLOR_RESET);
+flowengine-server/src/main/java/org/flowengine/devtools/DevToolsRequestTraceFilter.java:143: System.out.println(head
+flowengine-server/src/main/java/org/flowengine/devtools/DevToolsRequestTraceFilter.java:154: System.out.println(COLOR_YELLOW + "[ERR#" + reqId + "] "

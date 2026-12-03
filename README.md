@@ -614,7 +614,10 @@ docker-compose up -d
 
 - 模块架构全景与标准化状态：`docs/20260825-模块架构说明书.md`
 - 被排除模块诊断与处置：`docs/20260903-被排除模块诊断与处置报告.md`
-- 生产部署安全指南：`docs/20261017-生产部署安全指南.md`
+- 架构决策记录（ADR）：`docs/adr/0000-adr-index.md`
+- 架构债务台账：`docs/architecture/arch-debt.md`
+- 生产部署安全指南：`PRODUCTION-SECURITY.md`（仓库根目录，已入库）
+- 质量核实与优化方案：`docs/20261203-外部代码质量评价核实与优化方案.md`
 - 许可与授权：`LICENSE`（AGPL-3.0 全文）、`NOTICE`、`COMMERCIAL.md`（商业许可）、`TRADEMARK.md`、`CLA.md`、`THIRD_PARTY_NOTICES.md`
 ---
 

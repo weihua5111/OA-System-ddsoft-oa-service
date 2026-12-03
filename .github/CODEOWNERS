@@ -1,0 +1,29 @@
+# CODEOWNERS —— 安全白名单与许可文件的强制评审规则
+#
+# 这些文件是整个安全模型的"闸门"：被改动后若无人复核，可能静默放开匿名端点、
+# XSS 排除面或许可证声明。任何 PR 触及它们都需要仓库 owner 显式批准。
+# 语法：最后一条匹配规则生效；团队以 @org/team 或用户名表示。
+
+# 匿名端点白名单（CI 校验源码与清单一致，但清单本身可被 PR 改）
+/ANONYMOUS-ENDPOINTS.md          @weixin_39011747 @chen-weihua
+
+# 安全配置白名单（security.excludes / xss.excludeUrls 所在文件）
+/flowengine-server/src/main/resources/application.yml          @weixin_39011747 @chen-weihua
+/flowengine-server/src/main/resources/application-prod.yml     @weixin_39011747 @chen-weihua
+/flowengine-server/src/main/resources/application-dev.yml      @weixin_39011747 @chen-weihua
+
+# 许可与商标基线（机器可校验，改动需复核法律边界）
+/LICENSE*                        @weixin_39011747 @chen-weihua
+/NOTICE                          @weixin_39011747 @chen-weihua
+/THIRD_PARTY_NOTICES.md          @weixin_39011747 @chen-weihua
+/TRADEMARK.md                    @weixin_39011747 @chen-weihua
+/EULA.md                         @weixin_39011747 @chen-weihua
+/CLA.md                          @weixin_39011747 @chen-weihua
+/license-brand-baseline.json     @weixin_39011747 @chen-weihua
+
+# 安全文档与 CI 门禁（防止评审被绕过）
+/SECURITY.md                     @weixin_39011747 @chen-weihua
+/PRODUCTION-SECURITY.md          @weixin_39011747 @chen-weihua
+/.github/workflows/ci.yml        @weixin_39011747 @chen-weihua
+/scripts/arch/                   @weixin_39011747 @chen-weihua
+/scripts/security/               @weixin_39011747 @chen-weihua

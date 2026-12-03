@@ -1,0 +1,2 @@
+# 2026-12-03: 209 个存量无注解 Controller 已全部显式化（类级 @SaCheckLogin）。
+# 基线清零：新增 Controller 必须显式声明 @SaCheck* 或 @SaIgnore，否则门禁直接失败。

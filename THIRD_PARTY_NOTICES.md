@@ -10,6 +10,7 @@
 
 | 组件 | 用途 | 许可 |
 |------|------|------|
+| RuoYi-Vue-Plus（上游 cn.ruoyi / xlsea） | 本项目基于其深度重构而来 | MIT，© 2024 xlsea；上游部分仍遵循原始 MIT 许可 |
 | Spring Boot / Spring Framework | 应用框架 | Apache License 2.0 |
 | MyBatis / MyBatis-Plus | 数据访问 | Apache License 2.0 |
 | Sa-Token | 认证与授权 | Apache License 2.0 |
@@ -22,9 +23,11 @@
 | Apache POI / FastExcel | Excel 读写 | Apache License 2.0 |
 | kkFileView（上游 cn.keking/kkFileView） | 文档在线预览 | Apache-2.0，许可文本随使用方自行获取的发行包提供 |
 | 前端字体与图标资产 | 界面呈现 | 见 `assets/` 下对应授权文件 |
+| webtransport4j（io.github.webtransport4j，0.1.0-SNAPSHOT） | IM 模块 WebTransport 真通道（实验性，默认关闭） | 见上游仓库许可；Central 尚无稳定版，jar/pom 随仓库置于 `docker/local-repo/`，仅用于本地 `mvn install` 后编译，运行时需显式开启 `webtransport-enabled` |
 
 ## 待确认项
 
-- `dev/maven-mvnd-*` 为本地构建器发行版，不应随仓库分发；发布前需从版本库索引移除。
+- webtransport4j 为 pre-1.0 SNAPSHOT 且制品随仓库分发，构建不可复现、不经中央仓库审计。IM WebTransport 通道默认关闭（`webtransport-enabled=false`），生产使用前应评估是否改用稳定版或 `-Dwebtransport.enabled=false` 排除该可选依赖。
+
 - kkFileView 源码不随本仓库分发，由使用方自行下载、构建并独立部署；集成与网络配置见 `KKFILEVIEW-INTEGRATION.md`。生产须内网隔离、不直接暴露公网，启用 Host/URL 白名单并跟踪上游 SSRF / 文件读取类安全补丁。
 - 若后续调整主项目许可，需同步复核本清单及 `license-brand-baseline.json`。

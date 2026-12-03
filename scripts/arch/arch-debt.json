@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "policy": {
+    "default_owner": "module owner",
+    "note": "Each entry must mirror a @Disabled rule in flowengine-archtest. due is ISO date. remeasured_* uses source import count (reproducible via grep) as a leading indicator; registered_* is the architecture-test dependency-edge count at registration time. growth_check_module pins the module scanned by the G7 no-growth gate; null means the static import metric is not reproducible for that rule."
+  },
+  "entries": [
+    {
+      "id": "AD-001",
+      "method": "oaproject_application_should_not_depend_on_infrastructure",
+      "domain": "oaproject",
+      "registered_violations": 1542,
+      "remeasured_imports": 156,
+      "remeasured_on": "2026-12-03",
+      "growth_check_module": "flowengine-oaproject-application",
+      "trend": "different-metric",
+      "registered": "2026-09-05",
+      "due": "2026-12-31",
+      "owner": "oaproject owner",
+      "release_condition": "application 层改为只依赖 domain Repository 端口"
+    },
+    {
+      "id": "AD-002",
+      "method": "workflow_application_should_not_depend_on_infrastructure",
+      "domain": "workflow",
+      "registered_violations": 7667,
+      "remeasured_imports": 278,
+      "remeasured_on": "2026-12-03",
+      "growth_check_module": "flowengine-workflow-application",
+      "trend": "different-metric",
+      "registered": "2026-09-05",
+      "due": "2026-12-31",
+      "owner": "workflow owner",
+      "release_condition": "A0-1 全部依赖边归零"
+    },
+    {
+      "id": "AD-003",
+      "method": "workflow_batch5_converter_should_not_depend_on_infrastructure",
+      "domain": "workflow",
+      "registered_violations": 523,
+      "remeasured_imports": 0,
+      "remeasured_on": "2026-12-03",
+      "growth_check_module": null,
+      "growth_check_note": "converter 包范围与架构规则不一致，静态 import 计数不可复现",
+      "trend": "converter-package-scope-not-reproducible",
+      "registered": "2026-10-14",
+      "due": "2026-12-31",
+      "owner": "workflow owner",
+      "release_condition": "第 6/7 批 Service 切端口完成后 converter 换领域模型签名"
+    },
+    {
+      "id": "AD-004",
+      "method": "workflow_batch6_service_should_not_depend_on_infrastructure",
+      "domain": "workflow",
+      "registered_violations": 5574,
+      "remeasured_imports": 278,
+      "remeasured_on": "2026-12-03",
+      "growth_check_module": "flowengine-workflow-application",
+      "trend": "different-metric",
+      "registered": "2026-10-15",
+      "due": "2026-12-31",
+      "owner": "workflow owner",
+      "release_condition": "第 6 批违规降到 0；禁止净增长（4919→5574 为反例）"
+    },
+    {
+      "id": "AD-005",
+      "method": "filemanager_application_should_not_depend_on_infrastructure",
+      "domain": "filemanager",
+      "registered_violations": 27,
+      "remeasured_imports": 0,
+      "remeasured_on": "2026-12-03",
+      "growth_check_module": "flowengine-filemanager-application,flowengine-filemanager-api",
+      "trend": "cleared",
+      "registered": "2026-09-04",
+      "due": "2026-12-31",
+      "owner": "filemanager owner",
+      "release_condition": "已解除：反向依赖 import 归零；P1→P2→P3 全部完成，ArchUnit 规则恢复启用。保留 0 基线供 G7 防反弹。",
+      "partial_decoupling": "2026-12-03: FeUserFollowService → UserFollowRepository；FeFileTempStateService → TempFileStateRepository；OfficeEditorApplicationService → OfficeEditRecordRepository；FeFileManagerScheduledTask → FileShareRepository/AsyncTaskRepository；P1: AsyncConverter/ImmediateConverter → OfficePdfConversionRepository，FeFileFilteringRuleService → FileFilteringRuleRepository，FeFilePreviewService → FilePreviewCacheRepository + FileManagerRepository.findIdByPathOrHref，FeFileUserRecordService → FileUserRecordRepository（均 domain 端口 + infrastructure 适配器，public 签名不变）；P2: FeDataSelectorLogService/FeExcelService/FeFileCopyRuleService/FeFileReadingRecordService/FeUserBrowseService/FeFileAsyncTaskService → domain Repository + infrastructure 适配器；P3-1: FeFileAuthShareService → FileAuthRepository/FileShareRepository（public 签名不变）",
+      "released_on": "2026-12-03",
+      "growth_check_note": "filemanager application 包分布在 application 与 api 两个 Maven 模块，均纳入统计；api 模块仅 web 包有 infrastructure 引用，不计入 R4"
+    },
+    {
+      "id": "AD-006",
+      "method": "community_application_should_not_depend_on_infrastructure",
+      "domain": "community",
+      "registered_violations": 15,
+      "remeasured_imports": 0,
+      "remeasured_on": "2026-12-03",
+      "growth_check_module": "flowengine-community-application,flowengine-community-api",
+      "trend": "cleared",
+      "registered": "2026-09-04",
+      "due": "2026-12-31",
+      "owner": "community owner",
+      "release_condition": "已解除：反向依赖 import 归零；P1→P2→P3 全部完成，ArchUnit 规则恢复启用。保留 0 基线供 G7 防反弹。",
+      "partial_decoupling": "2026-12-03: InfoSystemConfigServiceImpl → InfoSystemConfigRepository；P1: InfoReplyServiceImpl → InfoReplyRepository，InfoArticleServiceImpl → InfoArticleRepository（均 domain 端口 + infrastructure 适配器，public 签名不变）；P2: InfoColumnServiceImpl/InfoInteractionServiceImpl → InfoColumnRepository/InfoInteractionRepository；P3-2: CommunityService 20 个 Mapper → 7 个语义化 domain Repository + 适配器（含实体级通用方法与领域分页抽象，public 签名与 JSON 形状不变；拆分书架/收藏、选项/答案等同名歧义）",
+      "released_on": "2026-12-03",
+      "growth_check_note": "community application 包分布在 application 与 api 两个 Maven 模块（PointsService 物理位于 api），均纳入统计"
+    }
+  ]
+}

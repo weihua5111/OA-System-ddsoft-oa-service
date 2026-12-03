@@ -63,4 +63,4 @@
 
 - 每次修改鉴权规则时同步核对本清单，确认匿名端点仍有必要且控制手段有效。
 - 对外服务类端点（预约、访客、招聘、匿名流程）必须保持 IP / 手机号 / 邮箱维度的频次限制。
-- 新增 `@SaIgnore` 未登记时，`python3 script/security/check_anonymous_endpoints.py` 会失败。
+- 新增 `@SaIgnore` 未登记时，`python3 scripts/security/check_anonymous_endpoints.py` 会失败。
