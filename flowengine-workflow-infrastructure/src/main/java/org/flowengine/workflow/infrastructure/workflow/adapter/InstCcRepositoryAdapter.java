@@ -35,6 +35,18 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
         return toDomainList(instCCMapper.selectByUserId(userId));
     }
 
+    /**
+     * 按抄送发起人取全量记录（【我抄送的】列表用）。
+     * <p>SQL 原样转发 {@code InstCCMapper.selectByCcFormUserId}，不在此处改口径。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     */
+    @Override
+    public List<InstCc> findByCcFormUserId(String userId) {
+        return toDomainList(instCCMapper.selectByCcFormUserId(userId));
+    }
+
     @Override
     public List<InstCc> findByInstIdAndUserId(String instId, String userId) {
         return toDomainList(instCCMapper.selectByInstIdAndUserId(instId, userId));

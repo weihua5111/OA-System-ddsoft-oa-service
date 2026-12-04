@@ -35,6 +35,19 @@ public interface InstCcRepository {
     List<InstCc> findByUserId(String userId);
 
     /**
+     * 查某用户作为抄送发起人（cc_form_user_id = 我）的全部抄送记录，抄送时间倒序。
+     * <p>与 {@link #findByUserId(String)} 对称：一个按接收人查，一个按发起人查，
+     * 【我抄送的】列表必须用本方法取数，不能拿接收人结果再按发起人过滤。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     *
+     * @param userId 抄送发起人ID
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findByCcFormUserId(String userId);
+
+    /**
      * 根据实例ID + 被抄送人ID查询抄送记录。
      *
      * @param instId 流程实例ID

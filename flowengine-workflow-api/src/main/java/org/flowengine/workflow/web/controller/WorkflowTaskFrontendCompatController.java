@@ -327,8 +327,10 @@ public class WorkflowTaskFrontendCompatController {
             capListInPlace(myApplyList, perSourceCap);
 
             // 4) 抄送我的（fe_wf_inst_cc.cc_to_user_id = me，type=received）
+            // 20261204-chenweihua：排除「自己抄给自己」，与 /task/copy 列表口径保持一致
             java.util.List<InstCc> receivedCc = instCcApplicationService.getByUserId(uid).stream()
                     .filter(item -> safeEquals(uid, item.getCcToUserId()))
+                    .filter(item -> !safeEquals(item.getCcFormUserId(), item.getCcToUserId()))
                     .toList();
             java.util.Map<String, InstInfo> receivedInstMap = batchInstInfo(receivedCc.stream()
                     .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
@@ -344,8 +346,11 @@ public class WorkflowTaskFrontendCompatController {
             capListInPlace(receivedList, perSourceCap);
 
             // 5) 我抄送的（fe_wf_inst_cc.cc_form_user_id = me，type=sent）
-            java.util.List<InstCc> sentCc = instCcApplicationService.getByUserId(uid).stream()
+            // 20261204-chenweihua：改按发起人维度取数（原来按接收人取完再过滤发起人，结果恒为空），
+            // 并排除「自己抄给自己」，与 /task/copy?type=sent 列表口径一致
+            java.util.List<InstCc> sentCc = instCcApplicationService.getByCcFormUserId(uid).stream()
                     .filter(item -> safeEquals(uid, item.getCcFormUserId()))
+                    .filter(item -> !safeEquals(item.getCcFormUserId(), item.getCcToUserId()))
                     .toList();
             java.util.Map<String, InstInfo> sentInstMap = batchInstInfo(sentCc.stream()
                     .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
@@ -614,8 +619,16 @@ public class WorkflowTaskFrontendCompatController {
         // 用 final 局部变量承接（下方过滤 lambda 捕获它，参数 userId 不能被重赋值）。
         final String currentUserId = CurrentUser.id(userId);
 
-        List<InstCc> all = instCcApplicationService.getByUserId(currentUserId);
+        // 20261204-chenweihua：【我抄送的】要按发起人维度取数，【抄送我的】按接收人维度取数。
+        // 原来两个方向都先取「接收人=我」再过滤发起人，导致 sent 只剩「自己抄给自己」的记录。
+        List<InstCc> all = "sent".equalsIgnoreCase(type)
+                ? instCcApplicationService.getByCcFormUserId(currentUserId)
+                : instCcApplicationService.getByUserId(currentUserId);
         List<InstCc> filtered = all.stream().filter(item -> {
+            // 20261204-chenweihua：自己抄给自己没有业务意义，两个方向都不展示
+            if (safeEquals(item.getCcFormUserId(), item.getCcToUserId())) {
+                return false;
+            }
             if ("sent".equalsIgnoreCase(type) && !safeEquals(currentUserId, item.getCcFormUserId())) {
                 return false;
             }

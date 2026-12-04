@@ -214,6 +214,21 @@ public class InstCcApplicationService {
     }
 
     /**
+     * 获取某用户抄送出去的全部记录（cc_form_user_id = 我），抄送时间倒序。
+     * <p>【我抄送的】列表专用：按发起人维度取数，不能复用 {@link #getByUserId(String)}，
+     * 那条是按接收人查的，两个方向混用会把真实抄送出去的记录全过滤掉。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     *
+     * @param userId 抄送发起人ID
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    public List<InstCc> getByCcFormUserId(String userId) {
+        return instCcRepository.findByCcFormUserId(userId);
+    }
+
+    /**
      * 获取用户未读抄送数量
      * 
      * @param userId 用户ID

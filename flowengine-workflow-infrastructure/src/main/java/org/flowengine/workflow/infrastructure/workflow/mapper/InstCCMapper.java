@@ -41,6 +41,20 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "ORDER BY cc_time DESC")
     List<InstCCPO> selectByUserId(@Param("userId") String userId);
 
+    /**
+     * 查某用户作为抄送发起人（cc_form_user_id = 我）的全部抄送记录。
+     * <p>【我抄送的】列表原本复用 selectByUserId（按接收人查）再用发起人过滤，
+     * 两个条件方向相反，实际只能查到「自己抄给自己」的记录，真实抄送出去的全被过滤掉。
+     * 这里补一条按发起人查的全量语句，过滤口径与 selectByUserId 对齐（未删除记录、未软删除实例）。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     */
+    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_form_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL) " +
+            "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = fe_wf_inst_cc.inst_id AND i.delete_status = 1) " +
+            "ORDER BY cc_time DESC")
+    List<InstCCPO> selectByCcFormUserId(@Param("userId") String userId);
+
     @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL) AND (del_flag = 0 OR del_flag IS NULL) " +
             "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = fe_wf_inst_cc.inst_id AND i.delete_status = 1) " +
             "ORDER BY cc_time DESC")
@@ -96,6 +110,8 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
             "AND (c.read_status = 0 OR c.read_status IS NULL) " +
             // 20261204-chenweihua：被删除的抄送记录不能计入未读角标，否则角标会比列表行数多
             "AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            // 20261204-chenweihua：自己抄给自己不算未读事项，与 /task/copy 列表口径一致
+            "AND (c.cc_form_user_id IS NULL OR c.cc_to_user_id IS NULL OR c.cc_form_user_id <> c.cc_to_user_id) " +
             // 20261130-chenweihua：未读角标不能把软删除实例算进去
             "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = c.inst_id AND i.delete_status = 1)")
     long countUnreadByCcUserId(@Param("userId") String userId);
@@ -112,6 +128,8 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c WHERE c.cc_form_user_id = #{userId} " +
             "AND (c.read_status = 0 OR c.read_status IS NULL) " +
             "AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            // 20261204-chenweihua：自己抄给自己不算「我抄送给别人」，与列表口径一致
+            "AND (c.cc_to_user_id IS NULL OR c.cc_form_user_id <> c.cc_to_user_id) " +
             "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = c.inst_id AND i.delete_status = 1)")
     long countUnreadByCcFormUserId(@Param("userId") String userId);
 
