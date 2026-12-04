@@ -98,6 +98,21 @@ public interface ImMessageRepository {
     void markSessionAsRead(String sessionId, Long userId, String chatType);
 
     /**
+     * 20261204-chenweihua：按 msgId 精确标记已读（可视即已读）。
+     * <p>
+     * 只把 msgIds 里这几条「别人发给我」的消息置为已读，返回实际更新的行数。
+     * 行数为 0 说明这批消息早就是已读，调用方不需要再推回执。
+     */
+    int markMessagesAsRead(String sessionId, Long userId, String chatType, List<String> msgIds);
+
+    /**
+     * 20261204-chenweihua：统计会话内还剩多少条未读消息（别人发来、is_read='0'）。
+     * 私聊用它把 im_session.unread_count 精确覆写，避免「减一」式的长期漂移；
+     * 传入 viewerId（读者）是为了排除该读者已「清空聊天记录」水印之前的消息。
+     */
+    long countUnreadInSession(String sessionId, Long userId, String viewerId, String chatType);
+
+    /**
      * 撤回消息
      */
     void withdraw(String msgId);

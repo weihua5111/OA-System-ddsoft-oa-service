@@ -220,6 +220,63 @@
         </choose>
     </update>
 
+    <!--
+        20261204-chenweihua：按 msgId 精确标记已读（可视即已读）。
+        原 markSessionAsRead 一次把整个会话标完，用户没滚到的历史消息也会被算作已读；
+        这里只更新前端真正看到的那几条，未读角标因此能按「实际看到多少」递减。
+        is_read 在库里是 '0'/'1' 字符列；last_read_time 记录这条消息最后一次被读的时间。
+    -->
+    <update id="markMessagesAsRead">
+        UPDATE im_message
+        SET is_read = '1',
+            last_read_time = NOW()
+        WHERE session_id = #{sessionId}
+          AND is_read = '0'
+          AND del_flag = '0'
+          AND id IN
+        <foreach collection="msgIds" item="msgId" open="(" separator="," close=")">
+            #{msgId}
+        </foreach>
+        <choose>
+            <when test="chatType != null and (chatType == 'group' or chatType == 'groupchat')">
+                AND from_user_id &lt;&gt; #{userId}
+            </when>
+            <otherwise>
+                AND to_user_id = #{userId}
+            </otherwise>
+        </choose>
+    </update>
+
+    <!--
+        会话内「还剩多少条别人发来、我没读」的消息。
+        私有会话用它把 im_session.unread_count 精确覆写，避免「减一」带来的长期漂移。
+        NOT EXISTS 过滤掉「我已清空聊天记录（clear_time 水印）之前」的行：
+        清空只盖自己的水印、消息行仍是 is_read='0'，不过滤就会把已清空的历史重新算成未读。
+    -->
+    <select id="countUnreadInSession" resultType="long">
+        SELECT COUNT(1)
+        FROM im_message m
+        WHERE m.session_id = #{sessionId}
+          AND m.is_read = '0'
+          AND m.del_flag = '0'
+        <choose>
+            <when test="chatType != null and (chatType == 'group' or chatType == 'groupchat')">
+                AND m.from_user_id &lt;&gt; #{userId}
+            </when>
+            <otherwise>
+                AND m.to_user_id = #{userId}
+            </otherwise>
+        </choose>
+          AND NOT EXISTS (
+                SELECT 1 FROM im_session cs
+                WHERE cs.del_flag = '0'
+                  AND cs.clear_time IS NOT NULL
+                  AND CAST(cs.owner_id AS VARCHAR) = #{ownerId}
+                  AND m.send_time &lt;= cs.clear_time
+                  AND m.session_id = cs.owner_id || '_' || cs.target_user_id
+          )
+    </select>
+
     <!-- P1-5：关键词搜索；keyword 原文（大小写不敏感，strpos）
          全局范围：私聊参与者 OR 我所在群的 session_id（群消息 to_user_id=群ID，不能只查 to_user_id=我） -->
     <sql id="SearchVisibility">

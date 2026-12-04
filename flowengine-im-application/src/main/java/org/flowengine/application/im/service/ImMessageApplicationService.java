@@ -57,6 +57,19 @@ public interface ImMessageApplicationService {
      */
     void markAsRead(String readerUserId, String fromUserId, String type);
 
+    /**
+     * 20261204-chenweihua：可视即已读。
+     * <p>
+     * 前端只在消息真正出现在聊天可视区域时才上报它的 msgId，后端按 msgId 精确置读，
+     * 不再「打开会话就算全读」。只有真被置读的行才会写已读记录并推 msg_state。
+     *
+     * @param fromUserId 会话对端：私聊=对方 userId，群聊=groupId
+     * @param type       friend / group
+     * @param msgIds     本次真正看到的消息 ID
+     * @return 该会话剩余的未读条数（前端据此校准角标；出错时为 0）
+     */
+    long markMessagesAsRead(String fromUserId, String type, List<String> msgIds);
+
     void withdrawMessage(String msgId);
 
     long getUnreadCount();

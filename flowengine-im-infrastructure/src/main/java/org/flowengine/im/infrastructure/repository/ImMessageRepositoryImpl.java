@@ -357,6 +357,26 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         mapper.markSessionAsRead(sessionId, userId, chatType != null ? chatType : "friend");
     }
 
+    /**
+     * 20261204-chenweihua：按 msgId 精确标记已读（可视即已读）。
+     * 空集合直接返回 0，避免拼出 `IN ()` 这种非法 SQL。
+     */
+    @Override
+    public int markMessagesAsRead(String sessionId, Long userId, String chatType, java.util.List<String> msgIds) {
+        if (sessionId == null || sessionId.isBlank() || userId == null || msgIds == null || msgIds.isEmpty()) {
+            return 0;
+        }
+        return mapper.markMessagesAsRead(sessionId, userId, chatType != null ? chatType : "friend", msgIds);
+    }
+
+    @Override
+    public long countUnreadInSession(String sessionId, Long userId, String viewerId, String chatType) {
+        if (sessionId == null || sessionId.isBlank() || userId == null) {
+            return 0L;
+        }
+        return mapper.countUnreadInSession(sessionId, userId, viewerId, chatType != null ? chatType : "friend");
+    }
+
     @Override
     public Long getNextConversationSeq(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) {

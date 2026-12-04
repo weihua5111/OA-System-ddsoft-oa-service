@@ -52,4 +52,13 @@ public interface ImChatSessionRepository extends ChatSessionRepository {
      * @return 会话行不存在时返回 false（此时该用户在这一会话里本来就没有可见记录）
      */
     boolean markCleared(String userId, String toUserId, ChatType type);
+
+    /**
+     * 20261204-chenweihua：把会话未读数覆写为指定值（可视即已读按「剩余未读」回写）。
+     * <p>
+     * 与 clearUnread 的区别：那是整体归零，这里只减掉用户真正看到的那几条后的剩余量。
+     *
+     * @param unreadCount 剩余未读条数（<0 按 0 处理）
+     */
+    void setUnread(String userId, String toUserId, ChatType type, int unreadCount);
 }

@@ -34,6 +34,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -248,17 +249,32 @@ public class ImMessageController {
 
     /**
      * 标记消息已读
+     * <p>
+     * 20261204-chenweihua：新增可选 msgIds。带上它表示「可视即已读」——只把这批真正出现在
+     * 聊天可视区域的消息标为已读；不带则保持原会话级语义（移动端/右键标为已读仍在用）。
+     * 返回值是会话剩余的未读条数，前端据此校准角标。
      */
     @SaCheckLogin
     @PostMapping("/read")
-    @Operation(summary = "标记已读", description = "标记来自指定用户/群的消息为已读")
-    public R<Void> markAsRead(
+    @Operation(summary = "标记已读", description = "标记来自指定用户/群的消息为已读；带 msgIds 时只标记这些消息")
+    public R<Long> markAsRead(
             @Parameter(description = "来源用户ID/群ID") @RequestParam String fromUserId,
-            @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type) {
+            @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type,
+            @Parameter(description = "真正看到的消息ID，逗号分隔；为空则整个会话标已读")
+            @RequestParam(required = false) String msgIds) {
         try {
+            if (msgIds != null && !msgIds.isBlank()) {
+                // 逗号分隔串转列表：controller 侧只做拆分，去重/上限在应用服务内收口
+                List<String> ids = Arrays.stream(msgIds.split(","))
+                        .map(String::trim)
+                        .filter(id -> !id.isEmpty())
+                        .toList();
+                return R.ok(messageService.markMessagesAsRead(fromUserId, type, ids));
+            }
             // markAsRead 内已写 readRecord + 推 msg_state；勿再 ackMessage(peerId)——会把对方 ID 当 msgId
             messageService.markAsRead(fromUserId, type);
-            return R.ok();
+            // 会话级已读会把未读清零
+            return R.ok(0L);
         } catch (Exception e) {
             log.error("[Message] 标记已读失败: {}", e.getMessage());
             return R.fail("标记已读失败");

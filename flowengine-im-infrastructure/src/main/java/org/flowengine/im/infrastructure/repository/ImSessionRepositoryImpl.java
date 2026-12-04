@@ -167,6 +167,19 @@ public class ImSessionRepositoryImpl implements ImChatSessionRepository {
         });
     }
 
+    /**
+     * 20261204-chenweihua：把会话未读数覆写为指定值。
+     * 可视即已读只把用户真正看到的消息置读，剩余未读由消息表统计得出后写回这里，
+     * 避免「整体归零」把没看到的未读也一起抹掉。
+     */
+    @Override
+    public void setUnread(String userId, String toUserId, ChatType type, int unreadCount) {
+        findByUserAndTarget(userId, toUserId, type).ifPresent(session -> {
+            sessionMapper.setUnreadCount(session.getId(), Math.max(0, unreadCount));
+            log.debug("会话未读数已覆写: sessionId={}, unread={}", session.getId(), unreadCount);
+        });
+    }
+
     @Override
     public boolean markCleared(String userId, String toUserId, ChatType type) {
         Optional<ImChatSession> session = findByUserAndTarget(userId, toUserId, type);

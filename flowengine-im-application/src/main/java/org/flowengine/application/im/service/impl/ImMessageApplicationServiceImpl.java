@@ -789,6 +789,180 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
+     * 20261204-chenweihua：可视即已读 —— 只把前端真正看到的消息置为已读。
+     * <p>
+     * 与 {@link #markAsRead(String, String)} 的区别：那个是会话级（一次把整个会话标完），
+     * 用户在长会话里没滚到的历史消息也会被算作已读；这里按 msgId 精确置读，
+     * 并按「还剩多少没读」回写 im_session.unread_count，回执也只推本次真读掉的那几条。
+     *
+     * @return 会话剩余未读条数，前端用它覆盖本地角标（以库为准，避免本地估算漂移）
+     */
+    @Override
+    public long markMessagesAsRead(String fromUserId, String type, List<String> msgIds) {
+        Long userId = getCurrentUserId();
+        if (userId == null || fromUserId == null || fromUserId.isBlank() || msgIds == null || msgIds.isEmpty()) {
+            return 0L;
+        }
+        String userIdStr = String.valueOf(userId);
+        String peerId = fromUserId.trim();
+        String chatType = normalizeChatType(type);
+
+        // msgIds 来自前端：清洗空值、去重、限制单批条数，避免一次请求拼出无限长的 IN
+        final int maxBatch = 200;
+        List<String> ids = msgIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .map(String::trim)
+                .distinct()
+                .limit(maxBatch)
+                .toList();
+        if (ids.isEmpty()) {
+            return 0L;
+        }
+
+        String sessionId = buildChatSessionId(userIdStr, peerId, chatType);
+        if (sessionId == null || sessionId.isBlank()) {
+            log.warn("[Message] 可视已读跳过：sessionId 无效 userId={}, peer={}", userIdStr, peerId);
+            return 0L;
+        }
+
+        // 只置读本次上报的消息；SQL 已按 session_id + 收件人/发送人限定，不会越权置读别人的会话
+        int updated = messageRepository.markMessagesAsRead(sessionId, userId, chatType, ids);
+        if (updated <= 0) {
+            // 没有新读的消息（滚动会反复上报同一批）：只回当前剩余未读，不写库、不推回执
+            return currentUnreadCount(userIdStr, userId, peerId, chatType, sessionId, 0);
+        }
+
+        invalidateHistoryCache(userIdStr, peerId, chatType);
+        // 确有新读的消息才落已读记录 + 推回执，滚动重复上报不会打扰发送方
+        recordAndPushVisibleRead(userIdStr, peerId, chatType, sessionId, ids);
+
+        long remaining = currentUnreadCount(userIdStr, userId, peerId, chatType, sessionId, updated);
+        try {
+            chatSessionRepository.setUnread(userIdStr, peerId, ChatType.fromCode(chatType), (int) remaining);
+            messageCacheService.cacheUnreadCount(userIdStr, sessionId, remaining);
+        } catch (Exception e) {
+            log.warn("[Message] 回写未读数失败: userId={}, sessionId={}, err={}", userIdStr, sessionId, e.getMessage());
+        }
+
+        // 全部读完才清「有人@我」与 OA 流程通知镜像：还有没看到的未读就不该把提醒先清了
+        if (remaining == 0) {
+            try {
+                mentionService.clearMentions(userIdStr, sessionId, peerId, chatType);
+            } catch (Exception e) {
+                log.warn("[Message] 可视已读清提及失败（不影响已读）: {}", e.getMessage());
+            }
+            if ("friend".equals(chatType)) {
+                try {
+                    sysNoticeRepository.markFlowNoticesReadBySender(userIdStr, peerId);
+                } catch (Exception e) {
+                    log.warn("[Message] OA 流程通知镜像已读失败（不影响 IM 已读）: {}", e.getMessage());
+                }
+            }
+        }
+        return remaining;
+    }
+
+    /**
+     * 20261204-chenweihua：算出会话当前「还剩多少条没看到」。
+     * <p>
+     * 私聊用消息表统计值（自愈式，不会因为长期减一而漂移）；
+     * 群聊的 is_read 是全员共用一列、无法按成员统计，只能从会话未读里扣掉本次置读的条数。
+     *
+     * @param newlyRead 本次真正置读的条数（只读场景传 0）
+     */
+    private long currentUnreadCount(String readerId, Long readerPk, String peerId, String chatType,
+                                    String sessionId, int newlyRead) {
+        if ("group".equals(chatType)) {
+            int current = chatSessionRepository.findByUserAndTarget(readerId, peerId, ChatType.fromCode(chatType))
+                    .map(s -> s.getUnreadCount() == null ? 0 : s.getUnreadCount())
+                    .orElse(0);
+            return Math.max(0L, (long) current - newlyRead);
+        }
+        return messageRepository.countUnreadInSession(sessionId, readerPk, readerId, chatType);
+    }
+
+    /**
+     * 20261204-chenweihua：为本次真读掉的消息写已读记录，并向发送方推 msg_state。
+     * <p>
+     * 回执里带 msgIds：前端只把这几条标为已读，不会像位点回执那样顺带把更早的消息也算成已读。
+     */
+    private void recordAndPushVisibleRead(String readerId, String peerId, String chatType,
+                                          String sessionId, List<String> msgIds) {
+        try {
+            List<ImMessage> messages = messageRepository.findByIds(msgIds);
+            if (messages == null || messages.isEmpty()) return;
+
+            String readerName;
+            try {
+                readerName = getCurrentUserName(Long.parseLong(readerId));
+            } catch (Exception e) {
+                readerName = "用户" + readerId;
+            }
+
+            ImMessage latest = null;
+            for (ImMessage m : messages) {
+                if (m == null || m.getMsgId() == null || m.getMsgId().isBlank()) continue;
+                // 只对「别人发给我」的消息写已读记录（自己发的消息不存在「我读它」）
+                if (readerId.equals(m.getFromUserId())) continue;
+                readRecordService.recordRead(m.getMsgId(), readerId, readerName, null);
+                if (latest == null || seqOf(m) > seqOf(latest)) latest = m;
+            }
+            if (latest == null) return;
+
+            String endMsgId = latest.getMsgId();
+            // 群聊回执只发给这条消息真正的发送者（群消息发送人各不相同）
+            String receiptTarget = "group".equals(chatType) ? latest.getFromUserId() : peerId;
+            if (receiptTarget == null || receiptTarget.isBlank() || receiptTarget.equals(readerId)) return;
+
+            // 读游标推进到本次读到的最新一条，供后续会话同步判断「从哪儿开始补」
+            try {
+                conversationReadCursorService.markMessageAsRead(
+                        Long.parseLong(readerId), sessionId, latest.getConversationSeq(), endMsgId);
+            } catch (Exception e) {
+                log.warn("[Message] 可视已读更新读游标失败: userId={}, sessionId={}, err={}", readerId, sessionId, e.getMessage());
+            }
+
+            try {
+                auditLogService.logMessageRead(endMsgId, latest.getSessionId(), latest.getFromUserId(),
+                        latest.getFromUsername(), readerId, readerName);
+            } catch (Exception e) {
+                log.debug("[Message] 可视已读审计日志写入跳过: {}", e.getMessage());
+            }
+
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("type", ImPushTypeConstants.MSG_STATE);
+            payload.put("fromId", readerId);
+            payload.put("id", readerId);
+            payload.put("endMsgId", endMsgId == null ? "" : endMsgId);
+            payload.put("msgIds", new ArrayList<>(msgIds));
+            payload.put("toUserId", receiptTarget);
+            if ("group".equals(chatType)) {
+                payload.put("groupId", peerId);
+                payload.put("sessionId", peerId);
+                payload.put("sessionType", "group");
+            }
+            boolean delivered = realtimePushService.pushToUser(receiptTarget, payload);
+            log.info("[Message] 可视已读回执已推送: reader={}, target={}, count={}, online={}",
+                    readerId, receiptTarget, msgIds.size(), delivered);
+
+            // 桥接移动端 appfa SSE 通道：App 端收到事件后按位点就地标已读
+            ImAppfaPushPort appfaPort = appfaPushPortProvider.getIfAvailable();
+            if (appfaPort != null) {
+                appfaPort.pushReadReceipt(readerId, receiptTarget, peerId, chatType, endMsgId);
+            }
+        } catch (Exception e) {
+            log.warn("[Message] 可视已读回执推送失败: reader={}, target={}, err={}", readerId, peerId, e.getMessage());
+        }
+    }
+
+    /** 消息时间位点：优先会话序号，缺失时退化为发送时间，保证能挑出「最新一条」 */
+    private long seqOf(ImMessage m) {
+        if (m == null) return 0L;
+        if (m.getConversationSeq() != null) return m.getConversationSeq();
+        return m.getCreateTime() != null ? m.getCreateTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() : 0L;
+    }
+
+    /**
      * 失效某会话的 history 缓存（改动消息侧数据后都必须调用，否则 TTL 内读到旧行）。
      * <p>
      * 私聊：双方双向失效；群聊：失效操作者 + 全体成员（消息行双方/全员共用，

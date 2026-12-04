@@ -25,6 +25,11 @@ public interface ImSessionMapper extends BaseMapper<ImSessionPO> {
     void resetUnreadCount(@Param("sessionId") String sessionId);
 
     /**
+     * 20261204-chenweihua：按实际剩余未读覆写 unread_count（可视即已读专用）。
+     */
+    void setUnreadCount(@Param("sessionId") String sessionId, @Param("count") int count);
+
+    /**
      * 根据用户ID和目标用户ID查询会话（兼容 varchar 字段类型）
      * 解决 PostgreSQL 类型不匹配问题：character varying = bigint
      */

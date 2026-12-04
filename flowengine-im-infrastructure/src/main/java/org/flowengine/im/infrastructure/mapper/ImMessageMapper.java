@@ -134,6 +134,26 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
                           @Param("userId") Long userId,
                           @Param("chatType") String chatType);
 
+    /**
+     * 20261204-chenweihua：按 msgId 精确标记已读（可视即已读，使用 XML 定义）。
+     * <p>
+     * 只把前端上报的这几条消息从 is_read='0' 改成 '1'，返回值是被真正更新的行数：
+     * 调用方据此判断「是否真有新读的消息」，没有新读的就不必再推回执。
+     */
+    int markMessagesAsRead(@Param("sessionId") String sessionId,
+                           @Param("userId") Long userId,
+                           @Param("chatType") String chatType,
+                           @Param("msgIds") List<String> msgIds);
+
+    /**
+     * 20261204-chenweihua：统计会话内还剩多少条未读（别人发来、is_read='0'）。
+     * 用于精确回写 im_session.unread_count；ownerId 用于排除「我已清空」水印之前的消息。
+     */
+    long countUnreadInSession(@Param("sessionId") String sessionId,
+                              @Param("userId") Long userId,
+                              @Param("ownerId") String ownerId,
+                              @Param("chatType") String chatType);
+
 
 
     /** P2-17新增：查询会话的最大序列号 */
