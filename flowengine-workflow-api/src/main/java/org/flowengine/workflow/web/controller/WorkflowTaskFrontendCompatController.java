@@ -388,8 +388,23 @@ public class WorkflowTaskFrontendCompatController {
                 }).toList();
             }
 
-            // 8) 按 createTime desc 排序（createTime 为空时退回到 0，避免空串破坏排序）
+            // 8) 排序：先「我的待办」实例，再按 createTime desc
+            /**
+             * 20261204-chenweihua：全部 Tab 要求「待办排最前」。
+             * 并集里每一行的来源不同（待办/已办/我发起/抄送），仅看行字段无法可靠区分，
+             * 这里直接用第 1 步拉到的待办实例ID集合做标记：该实例当前有待我处理的任务就排前面。
+             * 分组内仍按创建时间倒序（createTime 为空时退回到空串，避免 NPE 破坏排序）。
+             */
+            final java.util.Set<String> myTodoInstIds = todoList.stream()
+                    .map(TaskVO::getInstId)
+                    .filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.toSet());
             merged.sort((a, b) -> {
+                boolean aTodo = a.getInstId() != null && myTodoInstIds.contains(a.getInstId());
+                boolean bTodo = b.getInstId() != null && myTodoInstIds.contains(b.getInstId());
+                if (aTodo != bTodo) {
+                    return aTodo ? -1 : 1;
+                }
                 String av = a.getCreateTime();
                 String bv = b.getCreateTime();
                 if (av == null) av = "";
@@ -1587,6 +1602,14 @@ public class WorkflowTaskFrontendCompatController {
         vo.setCreateTime(cc.getCreateTime() != null ? cc.getCreateTime().toString() : null);
         vo.setCcTime(cc.getCcTime() != null ? cc.getCcTime().toString() : null);
         vo.setReadTime(cc.getReadTime() != null ? cc.getReadTime().toString() : null);
+        /**
+         * 20261204-chenweihua：抄送来源的行补上「抄送记录ID + 接收人ID」。
+         * 「抄送我的」角标已改为未读数，前端打开一行抄送后要按记录ID回写已读，
+         * 而 taskId/instId 都不是抄送记录主键；接收人ID用于前端判断这条是不是抄给我的，
+         * 防止在「我抄送的」列表里点开时把接收人的未读状态误清掉。
+         */
+        vo.setCcId(cc.getId());
+        vo.setCcToUserId(cc.getCcToUserId());
         // isEnd / isru 按实际 inst.status 推断，不再固定 isEnd=1 / isru=false。
         // 旧实现：抄送列表所有数据都被标 isEnd=1，导致即使抄送关联的流程还在运行中，前端也走"已结束"分支，
         //         表现为"运行中流程的"当前办理人"显示 —"。

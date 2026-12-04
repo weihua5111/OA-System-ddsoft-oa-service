@@ -72,12 +72,18 @@ public class TaskFrontendCompatQueryService {
     /**
      * 批量统计五路任务数量（待办/已办/我的申请/抄送/我的抄送）。
      *
-     * <p>返回的 key 即前端契约，含 10 个字段：
+     * <p>返回的 key 即前端契约，含 12 个字段：
      * <ul>
      *   <li>tab 角标（精确 status=1）：todoCount / doneCount / myApplyCount / ccCount / myCcCount / allRunningCount</li>
+     *   <li>抄送未读角标：ccUnreadCount（抄送我的未读数）/ myCcUnreadCount（我抄送的未读数）</li>
      *   <li>历史口径（含挂起）：myApplyRunningCount / doneRunningCount / ccRunningCount / myCcRunningCount</li>
      * </ul>
      * 两套口径并存是历史原因（20260804 语义变更时保留了旧字段），不在本类统一。
+     *
+     * <p>20261204-chenweihua 新增 ccUnreadCount / myCcUnreadCount：
+     * 「抄送我的」「我抄送的」两个 Tab 的角标要表示「还有多少条抄送没人看」，
+     * 接收人读过（read_status=1）就应该消掉，与 status=1 的运行中口径是两回事。
+     * 原有的 ccCount / myCcCount 仍保持「status=1 行数」口径不动 —— 工作台等其它页面在消费它们。
      *
      * @param userId 用户ID
      * @return 字段名 → 数量
@@ -98,17 +104,24 @@ public class TaskFrontendCompatQueryService {
         long ccRunningCount = instCcRepository.countCcToUserRunning(userId);
         long myCcRunningCount = instCcRepository.countCcFromUserRunning(userId);
 
-        return Map.of(
-                "todoCount", todoCount,
-                "doneCount", doneCount,
-                "myApplyCount", myApplyCount,
-                "myApplyRunningCount", myApplyRunningCount,
-                "doneRunningCount", doneRunningCount,
-                "ccCount", ccCount,
-                "myCcCount", myCcCount,
-                "ccRunningCount", ccRunningCount,
-                "myCcRunningCount", myCcRunningCount,
-                "allRunningCount", allRunningCount
+        // 抄送未读角标：按 read_status 统计，接收人读过后立即从角标里消失
+        long ccUnreadCount = instCcRepository.countUnreadByCcUserId(userId);
+        long myCcUnreadCount = instCcRepository.countUnreadByCcFormUserId(userId);
+
+        // 12 对 key-value 超出 Map.of 的 10 对上限，改用 ofEntries
+        return Map.ofEntries(
+                Map.entry("todoCount", todoCount),
+                Map.entry("doneCount", doneCount),
+                Map.entry("myApplyCount", myApplyCount),
+                Map.entry("myApplyRunningCount", myApplyRunningCount),
+                Map.entry("doneRunningCount", doneRunningCount),
+                Map.entry("ccCount", ccCount),
+                Map.entry("myCcCount", myCcCount),
+                Map.entry("ccUnreadCount", ccUnreadCount),
+                Map.entry("myCcUnreadCount", myCcUnreadCount),
+                Map.entry("ccRunningCount", ccRunningCount),
+                Map.entry("myCcRunningCount", myCcRunningCount),
+                Map.entry("allRunningCount", allRunningCount)
         );
     }
 
@@ -131,7 +144,12 @@ public class TaskFrontendCompatQueryService {
         long allRunningCount = todoRunning + doneRunningCount + myApplyRunningCount
                 + ccRunningCount + myCcRunningCount;
 
-        // 11 对 key-value 超出 Map.of 的 10 对上限，用 ofEntries
+        // 20261204-chenweihua：抄送未读角标是「有没有人看」的通知口径，不按表单维度切分，
+        // 这里与 batchCounts 取同一份用户级未读数，保证两条取数路径的角标含义一致。
+        long ccUnreadCount = instCcRepository.countUnreadByCcUserId(userId);
+        long myCcUnreadCount = instCcRepository.countUnreadByCcFormUserId(userId);
+
+        // 13 对 key-value 超出 Map.of 的 10 对上限，用 ofEntries
         return Map.ofEntries(
                 Map.entry("todoCount", todoRunning),
                 Map.entry("doneCount", doneRunningCount),
@@ -140,6 +158,8 @@ public class TaskFrontendCompatQueryService {
                 Map.entry("doneRunningCount", doneRunningCount),
                 Map.entry("ccCount", ccRunningCount),
                 Map.entry("myCcCount", myCcRunningCount),
+                Map.entry("ccUnreadCount", ccUnreadCount),
+                Map.entry("myCcUnreadCount", myCcUnreadCount),
                 Map.entry("ccRunningCount", ccRunningCount),
                 Map.entry("myCcRunningCount", myCcRunningCount),
                 Map.entry("allRunningCount", allRunningCount),

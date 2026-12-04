@@ -99,6 +99,19 @@ public interface InstCcRepository {
     long countUnreadByCcUserId(String userId);
 
     /**
+     * 统计某用户抄送出去、但接收人仍未阅读的记录数。
+     * <p>与 {@link #countUnreadByCcUserId(String)} 对称：一个看「抄送我的」的未读，
+     * 一个看「我抄送的」的未读，均按 read_status 维度统计。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     *
+     * @param userId 抄送发起人ID
+     * @return 接收人未读的记录数
+     */
+    long countUnreadByCcFormUserId(String userId);
+
+    /**
      * 批量去重：一次取回「该实例下已抄送过的目标用户」。
      *
      * @param instId  流程实例ID

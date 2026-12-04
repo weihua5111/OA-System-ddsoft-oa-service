@@ -76,6 +76,18 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
         return instCCMapper.countUnreadByCcUserId(userId);
     }
 
+    /**
+     * 我抄送出去、接收人仍未阅读的记录数。
+     * <p>SQL 原样转发 {@code InstCCMapper.countUnreadByCcFormUserId}，不在此处改口径。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     */
+    @Override
+    public long countUnreadByCcFormUserId(String userId) {
+        return instCCMapper.countUnreadByCcFormUserId(userId);
+    }
+
     @Override
     public List<String> findCcToUserIds(String instId, List<String> userIds) {
         return instCCMapper.selectCcToUserIds(instId, userIds);

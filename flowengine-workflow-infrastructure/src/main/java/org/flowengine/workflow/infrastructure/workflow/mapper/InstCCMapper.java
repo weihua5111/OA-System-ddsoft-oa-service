@@ -94,9 +94,26 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
 
     @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c WHERE c.cc_to_user_id = #{userId} " +
             "AND (c.read_status = 0 OR c.read_status IS NULL) " +
+            // 20261204-chenweihua：被删除的抄送记录不能计入未读角标，否则角标会比列表行数多
+            "AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
             // 20261130-chenweihua：未读角标不能把软删除实例算进去
             "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = c.inst_id AND i.delete_status = 1)")
     long countUnreadByCcUserId(@Param("userId") String userId);
+
+    /**
+     * 统计我抄送出去、但接收人尚未阅读的抄送记录数。
+     * 用于【我抄送的】tab 右上角角标：某条抄送被接收人读过（read_status=1）后即不再计入。
+     * <p>过滤条件与 {@link #countUnreadByCcUserId} 对称，只把维度从 cc_to_user_id 换成 cc_form_user_id；
+     * 软删除实例同样不计入，避免列表里看不到的实例仍然顶着角标。
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c WHERE c.cc_form_user_id = #{userId} " +
+            "AND (c.read_status = 0 OR c.read_status IS NULL) " +
+            "AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i WHERE i.inst_id = c.inst_id AND i.delete_status = 1)")
+    long countUnreadByCcFormUserId(@Param("userId") String userId);
 
     /**
      * 抄送给我的、对应流程仍在运行中的实例数。

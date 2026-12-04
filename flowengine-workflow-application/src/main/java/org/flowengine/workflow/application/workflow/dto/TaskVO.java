@@ -306,6 +306,34 @@ public class TaskVO {
     private String readTime;
 
     /**
+     * 抄送记录ID（fe_wf_inst_cc.id）。
+     *
+     * <p>只有抄送来源的行（/task/copy 的 received / sent）才有值。
+     * 前端「抄送我的」角标改成未读数后，打开一行抄送要把它回写成已读，
+     * 回写接口 {@code POST /workflow/operation/cc/read/{ccId}} 收的是抄送记录ID，
+     * 而不是实例ID或任务ID，所以必须把这条记录的 id 一并带给前端。</p>
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     */
+    @Schema(description = "抄送记录ID（仅抄送来源的行有值）")
+    @com.fasterxml.jackson.annotation.JsonProperty("ccId")
+    private Long ccId;
+
+    /**
+     * 抄送接收人ID（fe_wf_inst_cc.cc_to_user_id）。
+     *
+     * <p>前端据此判断「这条抄送是不是抄给我的」：只有抄送给我、且我没读过的那条才回写已读，
+     * 避免在「我抄送的」列表里点开时把别人的未读状态误清掉。</p>
+     *
+     * 开发时间：2026-12-04
+     * 作者：chenweihua
+     */
+    @Schema(description = "抄送接收人ID（仅抄送来源的行有值）")
+    @com.fasterxml.jackson.annotation.JsonProperty("ccToUserId")
+    private String ccToUserId;
+
+    /**
      * 可收回 1-不可收回），来自旧端 ProcInst.takeBack
      */
     @Schema(description = "收回标记: 0-可收回 1-不可收回")
