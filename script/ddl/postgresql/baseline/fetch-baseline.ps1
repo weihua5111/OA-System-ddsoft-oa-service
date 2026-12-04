@@ -30,7 +30,17 @@ if ((Test-Path $target) -and (-not $Force)) {
     $url = "$BaseUrl/$file"
     Write-Host "[fetch-baseline] 下载 $url"
     $tmp = "$target.part"
-    Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing
+    } catch {
+        if (Test-Path $tmp) { Remove-Item -Force $tmp }
+        Write-Host "[fetch-baseline] 下载失败：$($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "[fetch-baseline] 常见原因：" -ForegroundColor Yellow
+        Write-Host "  1) Release 里还没有这个附件（发布流水线只自动产出 jar 与 migrations.zip，基线需人工上传）"
+        Write-Host "  2) 网络到 GitHub 不通，改用内网制品库：`$env:BASELINE_URL='https://内网地址/baseline'; .\fetch-baseline.ps1"
+        Write-Host "  3) 已有基线文件（可由 DBA 提供）时，直接放到本目录并跳过本脚本。"
+        exit 1
+    }
     Move-Item -Force $tmp $target
 }
 

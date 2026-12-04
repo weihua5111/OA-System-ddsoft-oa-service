@@ -297,3 +297,7 @@ docs/memory/
 
 /script/ddl/postgresql/baseline/*.dump
 
+# 3) 演示数据是生成物：script/demo/gen-pm-demo.mjs 每次运行都会重写 pm_rich_demo.sql（5.59MB）。
+#    生成物不入库，需要时本地跑 `node script/demo/gen-pm-demo.mjs` 重新生成。
+/script/demo/pm_rich_demo.sql
+

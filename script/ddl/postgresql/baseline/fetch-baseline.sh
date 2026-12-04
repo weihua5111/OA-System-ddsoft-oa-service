@@ -25,7 +25,14 @@ if [[ -f "$TARGET" && "$FORCE" != "--force" ]]; then
   echo "[fetch-baseline] 已存在，跳过下载：$TARGET"
 else
   echo "[fetch-baseline] 下载 $BASE_URL/$FILE"
-  curl -fL --retry 3 --connect-timeout 15 -o "$TARGET.part" "$BASE_URL/$FILE"
+  if ! curl -fL --retry 3 --connect-timeout 15 -o "$TARGET.part" "$BASE_URL/$FILE"; then
+    rm -f "$TARGET.part"
+    echo "[fetch-baseline] 下载失败。常见原因：" >&2
+    echo "  1) Release 里还没有这个附件（发布流水线只自动产出 jar 与 migrations.zip，基线需人工上传）；" >&2
+    echo "  2) 网络到 GitHub 不通，改用内网制品库：BASELINE_URL=https://内网地址/baseline ./fetch-baseline.sh" >&2
+    echo "  3) 已有基线文件（可由 DBA 提供）时，直接放到 $DIR 并跳过本脚本。" >&2
+    exit 1
+  fi
   mv -f "$TARGET.part" "$TARGET"
 fi
 
