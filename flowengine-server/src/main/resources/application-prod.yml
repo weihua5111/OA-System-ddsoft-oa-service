@@ -6,9 +6,36 @@
 # 优雅停机时长需要按生产差异化时，再在这里显式覆盖。
 
 --- # 优雅停机（ dev 同口径同默认值，环境变量可调）
+# 15s → 90s：5000 在线用户对应万级 WebSocket/SSE 长连接，停机时要逐条发关闭帧并等在途
+# 请求收尾，15s 收不完。收不完的后果不是「慢」，而是 Docker 宽限期（默认 10s、
+# compose 里的 stop_grace_period）先到 → SIGKILL → 容器 exit 137，日志里看不到任何
+# 优雅停机的痕迹（历史上已经踩过一次，见 application.yml 顶部 server.shutdown 那段注释）。
+# 配套要求：容器编排侧的 stop_grace_period 必须 >= 本值 + 10s，建议 120s。
 spring:
   lifecycle:
-    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:90s}
+
+--- # Tomcat 接入层容量（5000 在线 / 万级长连接）
+# 【为什么必须显式配】通用段 application.yml 的 server.tomcat 只写了
+#   max-http-form-post-size，max-connections 吃 Spring Boot 默认值 8192。
+#   而 5000 在线用户按「人均 2 个标签页」估算就是 1 万条长连接 —— 默认值直接不够用，
+#   表现是「人越多越连不上」：新连接在 accept 队列排队 → 握手超时 → 前端提示网络异常，
+#   但服务端 CPU、内存、数据库全都正常，最难排查的那一类故障。
+# 【max-connections 与 accept-count 的关系】前者是 Tomcat 已建立连接总数上限（WS/SSE 占满后
+#   普通 HTTP 就排不进来），后者是全连接队列长度，队列满了内核直接 RST。
+# 【为什么不调 threads.max】spring.threads.virtual.enabled=true 时 Tomcat 用虚拟线程执行器，
+#   threads.max 不再生效，调它属于「改了以为生效」的假优化。
+server:
+  tomcat:
+    max-connections: ${TOMCAT_MAX_CONNECTIONS:30000}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:2000}
+    # 默认 100：压测/轮询场景下会频繁重建 TCP，握手成本白白吃掉 CPU
+    max-keep-alive-requests: ${TOMCAT_MAX_KEEPALIVE_REQUESTS:10000}
+    # 建连后等待请求行的上限。长连接完成 Upgrade 后不再受此限制
+    connection-timeout: ${TOMCAT_CONNECTION_TIMEOUT:20s}
+    accesslog:
+      # 访问日志由 Nginx 承担；应用侧再写一份纯属重复 IO，高 QPS 下拖慢磁盘
+      enabled: ${TOMCAT_ACCESSLOG_ENABLED:false}
 
 --- # Sa-Token JWT 配置
 # 安全提示：prod 配置禁止提供任何随源码分发的兜底密钥。
@@ -184,7 +211,13 @@ spring:
         # 最小空闲连接数
         minIdle: ${DATASOURCE_MIN_IDLE:20}
         # 借出连接的等待超时，单位毫秒（HikariCP 下限 250ms）
-        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:10000}
+        # 10000 → 2000（20261204 容量治理）：这是「过载时的排队时长」，不是「容错时长」。
+        #   虚拟线程开启后并发是无界的，数据库连接池是唯一闸门：池被慢 SQL 占满时，
+        #   10 秒的等待会让上万条请求一起挂住 10 秒，前端逐层重试 → 雪崩；
+        #   2 秒则快速失败（抛 CannotGetJdbcConnectionException → 全局异常处理返回 503），
+        #   前端重试能打到空闲的实例上，系统保持「部分降级」而不是「整体卡死」。
+        # 该值必须小于 Nginx 的 proxy_read_timeout（60s）与前端 axios timeout，否则失败发生在最外层。
+        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:2000}
         # 空闲连接在被回收前的存活时间，单位毫秒（HikariCP 下限 10s，且必须小于 maxLifetime）
         idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:300000}
         # 单个连接的最长生命周期，单位毫秒（HikariCP 允许 30s ~ 18h）
@@ -197,7 +230,11 @@ spring:
         # 保活探测间隔（须小于 maxLifetime，0 为关闭）
         keepaliveTime: ${DATASOURCE_KEEPALIVE_TIME:30000}
         # 连接泄漏检测阈值（借出超过该时长未归还则打告警日志，0 为关闭）
-        leak-detection-threshold: ${DATASOURCE_LEAK_DETECTION_THRESHOLD:60000}
+        # 60000 → 0（20261204 容量治理）：开启后每次借出连接都要抓一次调用栈（fillInStackTrace），
+        #   稳态 3000 SQL/s 时这是纯粹的 CPU 与分配开销，而且它只在排障时有价值。
+        #   保持 0 关闭；怀疑连接泄漏（hikaricp.connections.pending 持续 > 0 且 PG active 很低）时，
+        #   临时设 DATASOURCE_LEAK_DETECTION_THRESHOLD=20000 重启复现即可。
+        leak-detection-threshold: ${DATASOURCE_LEAK_DETECTION_THRESHOLD:0}
         # 连接测试查询
         connectionTestQuery: SELECT 1
 
@@ -432,3 +469,30 @@ flowengine:
       #   （LIBREOFFICE_CONVERTER_TOKEN）保持一致；沿用默认值时泄露方可伪造转换调用。
       converter-token: ${FILE_COVER_CONVERTER_TOKEN:71dfcc305467b72636ef83dbf2b67209b5e2f19b7df7cc25}
       backfill-on-startup: ${FILE_COVER_BACKFILL_ON_STARTUP:false}
+
+--- # 集群模式与文件存储共享（5000 并发多节点部署前提）
+# 【为什么要显式声明】file.upload.path 指向的是本机目录，单机看不出任何问题；
+#   一旦部署成两个节点，A 上传的文件 B 读不到，OnlyOffice/kkFileView 回调落到另一节点
+#   预览直接失败，且表现为"偶发"（取决于负载均衡把人打到哪台），极难归因。
+#   FileStorageClusterGuard 在启动期校验这两个开关的一致性：
+#   开了集群却没声明 shared，直接拒绝启动，把问题挡在上线前。
+# 【怎么用】
+#   单机（默认）：什么都不用设，行为与改造前完全一致。
+#   双节点：所有节点挂载同一共享目录（NFS/CephFS/SMB）到 file.upload.path，
+#           并设 FLOWENGINE_CLUSTER_ENABLED=true、FLOWENGINE_FILE_STORAGE_MODE=shared。
+flowengine:
+  cluster:
+    enabled: ${FLOWENGINE_CLUSTER_ENABLED:false}
+  workflow:
+    diagram:
+      # 流程图（BPMN PNG）中文字体文件路径。留空时按 classpath:font/*.ttf → 系统 CJK 字体 解析。
+      # 仓库不内置任何字体（原 simhei.ttf 为商业字体，已移除，见 THIRD_PARTY_NOTICES.md）。
+      # 推荐挂载自备 OFL 字体：-v /opt/fonts:/opt/fonts:ro 并设
+      #   FLOWENGINE_WORKFLOW_DIAGRAM_FONT_PATH=/opt/fonts/SourceHanSansSC-Regular.otf
+      font-path: ${FLOWENGINE_WORKFLOW_DIAGRAM_FONT_PATH:}
+  file:
+    # local = 本机目录；shared = 所有节点可见的共享挂载点
+    storage-mode: ${FLOWENGINE_FILE_STORAGE_MODE:local}
+    # 显式降级开关：确实要在多节点下用本地盘（例如只做读写分离、不做水平扩）时设 true，
+    # 此时只打 ERROR 日志、不拒绝启动。
+    allow-local-in-cluster: ${FLOWENGINE_FILE_ALLOW_LOCAL_IN_CLUSTER:false}

@@ -348,6 +348,13 @@ public class MybatisPlusConfig {
     public PaginationInnerInterceptor paginationInnerInterceptor() {
         PaginationInnerInterceptor paginationInnerInterceptor = new PaginationInnerInterceptor();
         paginationInnerInterceptor.setOverflow(true);
+        // 单页硬上限（20261204 容量治理）：原来只设了 overflow，没有上限，
+        // 一个 pageSize=100000 的请求就能让服务端一次性装配十万行对象 —— 既是 OOM 入口，
+        // 也是压测期最容易触发的"自杀式"请求（前端下拉框误传、脚本遍历、慢接口探测器都会踩到）。
+        // 500 覆盖了系统内所有列表页的实际需要（明细导出走异步导出，不走分页接口）。
+        // 注意：overflow=true 时超过总页数的请求会回落到最后一页，仍会执行 count，
+        // 深分页成本依旧随 offset 增长，翻页需求请改用游标（seek）方式。
+        paginationInnerInterceptor.setMaxLimit(500L);
         return paginationInnerInterceptor;
     }
 

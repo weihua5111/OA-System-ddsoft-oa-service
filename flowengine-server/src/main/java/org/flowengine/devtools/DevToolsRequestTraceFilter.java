@@ -41,8 +41,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * 原因：正常请求的「入参 / 出参」会把控制台刷满 —— 打开步骤设置页
  * 一次就是十几对 REQ/RESP，真正的报错（401/404/500）被淹没在噪音里，
  * 排查时不得不先翻日志文件。改为「成功静默、失败才打」后，
- * 控制台直接呈现异常，配合 logs/sys-console.log 里的 INFO 级
+ * 控制台直接呈现异常，配合 logs/sys-info.log 里的 INFO 级
  * ModuleLoggingInterceptor 记录，成功请求依然可追溯。
+ * （20261204：原写 sys-console.log。该文件是 INFO 流的第二份拷贝，已从 logback root 摘除，
+ *   同一批 INFO 记录改看 sys-info.log，内容一致。）
  *
  * <p>如需临时打开全部请求日志：flowengine.devtools.request-trace.all=true
  *
