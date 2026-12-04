@@ -33,15 +33,18 @@ public class OfficeConversionService {
     private final RestTemplate restTemplate;
     private final RedissonClient redissonClient;
     private final ObjectMapper objectMapper;
+    private final OnlyOfficeUtil onlyOfficeUtil;
 
     public OfficeConversionService(OnlyOfficeProperties properties,
                                   RestTemplate restTemplate,
                                   RedissonClient redissonClient,
-                                  ObjectMapper objectMapper) {
+                                  ObjectMapper objectMapper,
+                                  OnlyOfficeUtil onlyOfficeUtil) {
         this.properties = properties;
         this.restTemplate = restTemplate;
         this.redissonClient = redissonClient;
         this.objectMapper = objectMapper;
+        this.onlyOfficeUtil = onlyOfficeUtil;
     }
 
     /**
@@ -472,18 +475,30 @@ public class OfficeConversionService {
         // OnlyOffice 转换API: POST /ConvertService.ashx
         String url = apiUrl.endsWith("/") ? apiUrl + "ConvertService.ashx" : apiUrl + "/ConvertService.ashx";
 
-        // 构建请求体
+        // 构建请求体（20261204-chenweihua，参数名按 DS 转换接口的约定，改错会直接失败）：
+        //  · async=false：本服务没有回调接收端，async=true 只会建一个空转任务，
+        //    响应里 endConvert 永远是 false ⇒ 每次都判「转换未完成」。
+        //  · outputtype 是**扁平的小写字符串**（"pdf"），不是 {type:"pdf"} 这种对象；
+        //    写成对象 DS 认不出来，会当成没指定输出格式。
         Map<String, Object> requestBody = new HashMap<>();
-        requestBody.put("async", true);
+        requestBody.put("async", false);
         requestBody.put("key", taskId);
         requestBody.put("url", fileUrl);
+        requestBody.put("outputtype", targetFormat);
 
-        Map<String, String> outputType = new HashMap<>();
-        outputType.put("type", targetFormat);
-        requestBody.put("outputType", outputType);
+        // JWT：DS 侧 token.request.inBody=true，转换请求必须把签名后的 token 放进请求体，
+        // payload 就是本次请求的参数；密钥用的是编辑器同一个 flowengine.onlyoffice.jwt-secret。
+        // 没配密钥（或 OnlyOffice 总开关关闭）时 createToken 返回 null，此时不带 token 直接发。
+        String token = onlyOfficeUtil.createToken(new HashMap<>(requestBody));
+        if (StrUtil.isNotBlank(token)) {
+            requestBody.put("token", token);
+        }
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        // 必须显式要 JSON：DS 的 ConvertService 默认吐 XML（<FileResult>），
+        // Jackson 解析不了会直接抛异常，看起来就像"转换服务坏了"。
+        headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 

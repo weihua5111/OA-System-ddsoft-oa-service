@@ -1,5 +1,8 @@
 package org.flowengine.filemanager.application.filemanager.service.office;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.io.Serializable;
 import java.util.List;
 
@@ -13,7 +16,14 @@ public class OnlyOfficeConversionResponse implements Serializable {
 
     /**
      * 任务是否结束
+     *
+     * 20261204-chenweihua：ConvertService.ashx 的 JSON 响应里这个字段叫 {@code endConvert}
+     * （实测 DS 10.0：{"fileUrl":...,"fileType":"pdf","percent":100,"endConvert":true}），
+     * 不是 {@code end}。以前按 {@code end} 映射，Jackson 拿不到值 ⇒ getEnd() 恒为 null
+     * ⇒ 明明转成功了也走进「转换未完成」分支。用 alias 兼容老写法，两种都认。
      */
+    @JsonProperty("endConvert")
+    @JsonAlias("end")
     private Boolean end;
 
     /**
