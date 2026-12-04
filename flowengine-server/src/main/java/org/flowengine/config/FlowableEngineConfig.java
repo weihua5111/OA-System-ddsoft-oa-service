@@ -15,6 +15,7 @@ import org.flowengine.workflow.application.workflow.config.ChineseFontRegistrar;
 import org.flowengine.workflow.infrastructure.workflow.listener.FlowableTaskEventListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.ApplicationContext;
@@ -63,13 +64,18 @@ public class FlowableEngineConfig {
      * @param transactionManager Spring 事务管理器（与业务侧同一个 Bean）
      * @param applicationContext Spring 上下文（供 BPMN 中 ${bean} 表达式解析使用）
      * @param flowableTaskEventListener Flowable任务事件监听器
+     * @param chineseFontRegistrar 中文字体注册器（仅用于保证字体先于引擎解析完成，见方法体注释）
      * @return ProcessEngine 实例
      */
     @Bean
     public ProcessEngine processEngine(DataSource dataSource,
                                        PlatformTransactionManager transactionManager,
                                        ApplicationContext applicationContext,
-                                       FlowableTaskEventListener flowableTaskEventListener) {
+                                       FlowableTaskEventListener flowableTaskEventListener,
+                                       ObjectProvider<ChineseFontRegistrar> chineseFontRegistrar) {
+        // 显式触发注册器初始化（@PostConstruct 完成字体注册与族名解析）：
+        // 用 ObjectProvider 而不是直接注入，是为了在「工作流模块未装配」时仍能启动，不会因缺 Bean 失败。
+        chineseFontRegistrar.getIfAvailable();
         SpringProcessEngineConfiguration configuration = new SpringProcessEngineConfiguration();
 
         configuration.setDataSource(dataSource);
@@ -98,13 +104,17 @@ public class FlowableEngineConfig {
         eventListeners.add(flowableTaskEventListener);
         configuration.setEventListeners(eventListeners);
 
-        // 让 Flowable 部署时自动画的 PNG 也用 SimHei（中文友好）。
-        // 配合 ChineseFontRegistrar（@PostConstruct 已 registerFont 到 GraphicsEnvironment），
-        // 部署 deployment 时 Flowable 画的 PNG、repositoryService.getProcessDiagram 内部画图 都将使用 SimHei。
-        configuration.setActivityFontName(ChineseFontRegistrar.ACTIVITY_FONT_NAME);
-        configuration.setLabelFontName(ChineseFontRegistrar.LABEL_FONT_NAME);
-        configuration.setAnnotationFontName(ChineseFontRegistrar.ANNOTATION_FONT_NAME);
-        log.info("Flowable 引擎已设置中文字体: activity/label/annotation = {}", ChineseFontRegistrar.LABEL_FONT_NAME);
+        // 让 Flowable 部署时自动画的 PNG 也用中文字体（中文友好）。
+        // 字体名由 ChineseFontRegistrar 在启动时解析（外部配置 → classpath:font/*.ttf → 系统 CJK 字体），
+        // 仓库不再内置任何字体文件。把中文/标注/连线字体统一成同一个族名，避免三类文字字形不一致。
+        // 【顺序保证】本方法参数里显式依赖 ChineseFontRegistrar，Spring 会先完成它的 @PostConstruct
+        // （字体注册 + 族名解析），再执行这里的 setXxxFontName，避免拿到回退值。
+        String diagramFont = ChineseFontRegistrar.fontName();
+        configuration.setActivityFontName(diagramFont);
+        configuration.setLabelFontName(diagramFont);
+        configuration.setAnnotationFontName(diagramFont);
+        log.info("Flowable 引擎已设置中文字体: activity/label/annotation = {}, source = {}",
+                diagramFont, ChineseFontRegistrar.resolvedSource());
 
         log.info("Flowable ProcessEngine 配置完成，已注册任务事件监听器: {}",
                 flowableTaskEventListener.getClass().getSimpleName());

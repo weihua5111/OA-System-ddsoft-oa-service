@@ -23,6 +23,24 @@
 
 > 注意：基线里含演示数据（`admin/admin123` 等账号）。正式对外部署前必须改口令、清演示数据。
 
+## 获取基线文件（2026-12-04 起不在仓库内）
+
+`flowengine_baseline_20261201.dump` 是 10MB 二进制且含演示账号数据，**已移出版本库**
+（见仓库 `.gitignore` 末段）。它作为 Release 附件分发，用目录下的脚本下载并自动校验 SHA256：
+
+```bash
+# Linux / macOS / Git Bash
+./fetch-baseline.sh
+
+# Windows PowerShell
+.\fetch-baseline.ps1
+
+# 走内网制品库（默认地址拿不到时）
+BASELINE_URL=https://内网地址/baseline ./fetch-baseline.sh
+```
+
+脚本会把文件落到本目录，并使用下方 SHA256 校验；校验不过会保留文件并报错，不会静默继续。
+
 ## 新环境初始化步骤
 
 ```bash

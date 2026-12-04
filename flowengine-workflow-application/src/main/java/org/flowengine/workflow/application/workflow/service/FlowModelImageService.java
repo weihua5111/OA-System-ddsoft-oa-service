@@ -30,8 +30,8 @@ import java.util.Set;
  * 流程图服务
  *
  * <p>20260719 改造：不再读 deployment 里的 PNG（那些 PNG 是部署时画的，缺中文字体），
- * 改为用 {@link ProcessDiagramGenerator} 实时画图 + 强制使用中文字体名 SimHei
- * （已由 {@link ChineseFontRegistrar} 注册到 JVM GraphicsEnvironment）。</p>
+ * 改为用 {@link ProcessDiagramGenerator} 实时画图 + 使用 {@link ChineseFontRegistrar#fontName()}
+ * 解析出的中文字体（字体来源由部署环境决定，见该类文档）。</p>
  *
  * <p>20260719 进一步优化：画完的 PNG 自动裁剪上下左右透明/空白边距，
  * 这样在浏览器显示时图片会"自然居中"，不需要前端反复调 CSS。</p>
@@ -118,7 +118,7 @@ public class FlowModelImageService {
     /**
      * 统一渲染入口（模型图 / 业务图共用）。
      *
-     * <p>用中文字体实时画图（{@link ChineseFontRegistrar} 已注册 SimHei），
+     * <p>用中文字体实时画图（字体由 {@link ChineseFontRegistrar} 在启动时解析并注册），
      * 画完再 {@link #cropAndCenter(byte[])} 裁掉空白边距。任何异常返回 null，由调用方决定降级。</p>
      *
      * @param highlightedActivities 红框高亮的活动节点 ID
@@ -135,9 +135,9 @@ public class FlowModelImageService {
                     "png",
                     highlightedActivities,
                     highlightedFlows,
-                    ChineseFontRegistrar.ACTIVITY_FONT_NAME,
-                    ChineseFontRegistrar.LABEL_FONT_NAME,
-                    ChineseFontRegistrar.ANNOTATION_FONT_NAME,
+                    ChineseFontRegistrar.fontName(),
+                    ChineseFontRegistrar.fontName(),
+                    ChineseFontRegistrar.fontName(),
                     Thread.currentThread().getContextClassLoader(),
                     1.0,
                     true)) {

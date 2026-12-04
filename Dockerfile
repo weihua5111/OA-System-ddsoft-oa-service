@@ -85,6 +85,19 @@ ENV TZ=Asia/Shanghai \
     # 使 native 内存可观测；oa-entrypoint.sh 还会按容器内存上限自动推导 -Xmx。
     JAVA_OPTS="-Xms512m -Xmx2048m -XX:MaxMetaspaceSize=512m -Xss512k -XX:NativeMemoryTracking=summary"
 
+# 【中文字体 —— 2026-12-04 起必需】
+#   仓库不再内置 simhei.ttf（中易黑体是商业字体，不可再分发），容器基础镜像
+#   eclipse-temurin:25-jre 也不带任何 CJK 字体，缺字体会导致 Flowable 画的流程图
+#   中文 label 全部变成方块。这里装 fontconfig + Noto Sans CJK（OFL-1.1，可随镜像分发），
+#   ChineseFontRegistrar 会自动在系统字体族里发现 "Noto Sans CJK SC"。
+#   若想进一步瘦身：删掉这一层，改用 -v 挂载自备字体并配置
+#   flowengine.workflow.diagram.font-path=/opt/fonts/xxx.otf。
+#   --no-install-recommends + 清 apt 缓存：只保留运行所需字体，不残留包索引。
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fontconfig fonts-noto-cjk \
+    && fc-cache -f \
+    && rm -rf /var/lib/apt/lists/*
+
 # 目录规划：
 #   /flowengine/server      应用工作目录（jar + 日志 + temp）
 #   /opt/flowengine/uploads 文件存储根目录，与 FileStorageUtils 的 Linux 默认值一致

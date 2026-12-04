@@ -98,20 +98,13 @@ docs/env/*.env.bak-*
 # 项目内数据/工具目录（按要求不提交）
 #
 # 20261129-chenweihua：doc/ 与 docs/ 目录（含模块级）默认排除，防止 docs/env 口令入库。
-# 20261203 例外放行：README 直接引用的公共架构文档 + ADR 决策记录 + 本次治理产物。
-# 这些文件经明文口令扫描确认无敏感值；docs/env/*.env 仍由本文件第 94 行独立排除。
-# 注意：docs/20261017-生产部署安全指南.md 含本地口令示例，不放行——README 已改指向 PRODUCTION-SECURITY.md。
-/docs/*
-!/docs/adr/
-!/docs/adr/*.md
-!/docs/architecture/
-!/docs/architecture/*.md
-!/docs/metrics/
-!/docs/metrics/*.jsonl
-!/docs/20260825-模块架构说明书.md
-!/docs/20260903-被排除模块诊断与处置报告.md
-!/docs/20261130-迁移脚本补齐记录.md
-!/docs/20261203-外部代码质量评价核实与优化方案.md
+# 20261203 曾例外放行 adr/、architecture/、metrics/ 与 4 篇公共架构文档（当时经明文口令扫描确认无敏感值）。
+# 20261204-chenweihua：按要求收紧为「整体不进远程仓库」——doc/ 与 docs/ 下的任何文件都不再提交，
+#   原白名单（ADR / architecture / metrics / 4 篇文档）随之失效。
+#   确实需要重新放行某一篇时，在本段之后加 `!/docs/<具体路径>`，并先做一次明文口令扫描；
+#   docs/env/flowengine.env 是真实生产口令，永不入库。
+# 注意：docs/20261017-生产部署安全指南.md 含本地口令示例，历史上就未放行——README 指向 PRODUCTION-SECURITY.md。
+/docs/
 */doc/
 */docs/
 
@@ -283,3 +276,24 @@ docs/memory/
 
 # 许可 3.0 时代文件备份（不纳入版本控制）
 .license-backup-3.0/
+
+######################################################################
+# 20261204-chenweihua：开源发布前仓库卫生 —— 商业字体与大体积二进制出库
+#
+# 1) 商业字体：flowengine-workflow-application/src/main/resources/font/simhei.ttf
+#    是中易黑体（Windows 内置字体）。微软许可只授权在 Windows 上使用，
+#    不允许把字体文件本身再分发，打进 jar 随仓库发布即属侵权。
+#    该文件已 git rm --cached 并从工作区移走，改为运行时解析
+#    （配置 flowengine.workflow.diagram.font-path → classpath:font/ → 系统 CJK 字体，
+#     见 ChineseFontRegistrar）。放行 font/README.md 以保留自备字体说明。
+# 2) 10MB 级基线 dump：只对本机/内网数据库还原有意义，分发走 Release 附件或对象存储。
+#
+# 注意：已跟踪的文件不受忽略规则影响，本次两条已用 git rm --cached 移出索引；
+# 历史提交里仍存在这两个 blob，彻底清除需 git filter-repo 重写历史。
+/flowengine-workflow-application/src/main/resources/font/*.ttf
+/flowengine-workflow-application/src/main/resources/font/*.otf
+/flowengine-workflow-application/src/main/resources/font/*.ttc
+!/flowengine-workflow-application/src/main/resources/font/README.md
+
+/script/ddl/postgresql/baseline/*.dump
+

@@ -9,7 +9,7 @@
     <version>6.0.0</version>
 
     <name>FlowEngine-Vue-Plus</name>
-    <url>https://github.com/flowengine/flowengine-vue-plus</url>
+    <url>https://github.com/llm52283/ddsoft-oa-service</url>
     <description>FlowEngine 企业级工作流平台 - 基于 DDD + Clean Architecture</description>
 
     <licenses>
@@ -102,6 +102,13 @@
         <jacoco.version>0.8.16</jacoco.version>
         <!-- 覆盖率门禁默认关闭；仅核心模块在 -Pci 下显式开启 -->
         <jacoco.check.skip>true</jacoco.check.skip>
+        <!--
+            2026-12-04 修复：jacoco 插件 check execution 里的 <minimum>${jacoco.coverage.minimum}</minimum>
+            只在 ci profile 里定义过，非 CI 构建（含 README 的 mvn install）到 verify 阶段会因该属性
+            未解析而直接失败（BigDecimal 解析异常），与跳过开关无关。这里给出与 ci profile 一致的默认值。
+        -->
+        <jacoco.coverage.minimum>0.50</jacoco.coverage.minimum>
+        <jacoco.coverage.increment>0.70</jacoco.coverage.increment>
 
         <!-- Caffeine 本地缓存版本 (Spring Boot BOM未包含，使用 ${caffeine.version} 引用) -->
         <caffeine.version>3.3.1</caffeine.version>

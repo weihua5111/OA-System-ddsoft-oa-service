@@ -23,6 +23,7 @@
 | Apache POI / FastExcel | Excel 读写 | Apache License 2.0 |
 | kkFileView（上游 cn.keking/kkFileView） | 文档在线预览 | Apache-2.0，许可文本随使用方自行获取的发行包提供 |
 | 前端字体与图标资产 | 界面呈现 | 见 `assets/` 下对应授权文件 |
+| 流程图渲染字体 | 后端生成 BPMN 流程图 PNG 时的中文字形 | **本仓库不包含任何字体文件**。原 `simhei.ttf`（中易黑体 SimHei，商业字体，不可再分发）已于 2026-12-04 移出版本库；运行时按「`flowengine.workflow.diagram.font-path` → `classpath:font/*.ttf` → 系统 CJK 字体」解析，容器镜像内改用 OFL-1.1 的 Noto Sans CJK。自带字体请使用 OFL 类开源字体（思源黑体 / Noto Sans SC），见 `flowengine-workflow-application/src/main/resources/font/README.md` |
 | webtransport4j（io.github.webtransport4j，0.1.0-SNAPSHOT） | IM 模块 WebTransport 真通道（实验性，默认关闭） | 见上游仓库许可；Central 尚无稳定版，jar/pom 随仓库置于 `docker/local-repo/`，仅用于本地 `mvn install` 后编译，运行时需显式开启 `webtransport-enabled` |
 
 ## 待确认项

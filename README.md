@@ -240,29 +240,33 @@ AGPL，商业客户按授权书闭源使用。
 > [`PRODUCTION-SECURITY.md`](./PRODUCTION-SECURITY.md)。
 
 ```bash
-# 1. 克隆后端仓库
+# 1. 克隆仓库（克隆目录名与仓库名一致）
 git clone https://github.com/llm52283/ddsoft-oa-service.git
-cd oa-service
+cd ddsoft-oa-service
 
-# 2. 初始化数据库：还原基线 dump（含结构 + 种子数据 + flyway_schema_history）
-#    migrations 目录里只有增量迁移，空库直接跑 Flyway 会缺一半表，必须先还原基线
+# 2. 取基线 dump 并初始化数据库
+#    基线不在仓库内（10MB 二进制 + 演示数据），用脚本从 Release 下载，自带 SHA256 校验
+./script/ddl/postgresql/baseline/fetch-baseline.sh          # Windows: .\fetch-baseline.ps1
+#    migrations 里只有增量迁移，空库直接跑 Flyway 只能建出约 640/1236 张表，必须先还原基线
 pg_restore -h 127.0.0.1 -U postgres -d postgres --no-owner --no-acl -j 4 \
   script/ddl/postgresql/baseline/flowengine_baseline_20261201.dump
-#    细节见 script/ddl/postgresql/baseline/README.md
+#    细节与校验口径见 script/ddl/postgresql/baseline/README.md
 
 # 3. 修改数据库连接
 # 编辑 flowengine-server/src/main/resources/application-dev.yml
 #   数据源 / Redis 密码按本机环境调整
 
-# 4. 编译项目
-mvn clean compile -DskipTests
+# 4. 编译安装（用仓库自带 wrapper，锁定 Maven 3.9.x，本机不必装 Maven）
+#    -am 会一并构建上游模块，这一步必须 install，否则第 5 步取不到依赖
+./mvnw -pl flowengine-server -am -DskipTests install          # Windows: .\mvnw.cmd ...
 
 # 5. 启动应用（端口 8083）
 # dev profile 默认放行弱密钥自检，无需额外设置环境变量
-mvn -pl flowengine-server spring-boot:run
+java -jar flowengine-server/target/flowengine-server.jar
 ```
 
-业务主进程与独立监控进程（Spring Boot Admin，端口 8848）的打包启动命令见[构建与部署](#构建与部署)。
+> 需要热重载调试时也可用 `./mvnw -pl flowengine-server spring-boot:run`，前提是第 4 步已经
+> `install` 过（否则单模块解析不到上游依赖）。更多构建/部署细节见[构建与部署](#构建与部署)。
 
 ### 验证安装
 
@@ -367,7 +371,7 @@ oa-service/                             # 后端主仓库
 ├── flowengine-bi/         # BI 商业智能报表
 │
 ├── dev/                                # 开发工具（mvnd + 快捷构建脚本）
-├── docs/ doc/                          # 项目文档
+├── docs/ doc/                          # 维护者内部文档（不入库，见 .gitignore）
 └── script/                             # 运维脚本（Docker 等）
 ```
 
@@ -385,10 +389,10 @@ oa-service/                             # 后端主仓库
 
 要点：
 
-- 启动入口为 `flowengine-server`（端口 8083）；监控为独立进程 `flowengine-monitor-admin`（端口 8848，Spring Boot Admin 4.1.5）。
+- 启动入口为 `flowengine-server`（端口 8083），唯一可运行进程；监控用主进程的 Actuator 端点（见[构建与部署](#构建与部署)），独立 SBA 服务端已下线。
 - 合同管理（contract）不是独立模块，而是 `flowengine-application-oa` 下的业务子域；日历协作属 OA 应用层与预约（reservation）范畴，均无独立模块。
-- 已下线模块：代码生成器（RuoYi 6.X 起能力下线）、定时任务调度（由 SnailJob 接管）。溯源见 `docs/20260903-被排除模块诊断与处置报告.md`。
-- 各模块代码量、Controller 数与标准化状态的完整清单见 `docs/20260825-模块架构说明书.md`。
+- 已下线模块：代码生成器（RuoYi 6.X 起能力下线）、定时任务调度（由 SnailJob 接管）、独立监控进程 `flowengine-monitor-admin`（改由主进程 Actuator 承担）。
+- 各模块代码量、Controller 数与标准化状态的完整清单属维护者内部文档（`docs/` 不随仓库分发），模块清单以上表为准。
 
 ### 技术栈
 
@@ -446,7 +450,7 @@ oa-service/                             # 后端主仓库
 4. **架构门禁**：`flowengine-archtest` 模块执行 R1–R5 五条规则；新增模块后须确认规则未被破坏。
 5. **数据库变更走 Flyway**：新增建表 / 改表一律写 `script/ddl/postgresql/migrations` 迁移脚本；已应用的迁移禁止修改内容（Flyway 按全文 checksum 校验），新结构用新版本号。
 6. **手工执行的 SQL 必须回收**：在开发库直接跑过的 DDL/DML（`sql/` 下的临时脚本、psql 手敲、`docker exec` 执行）一律要补一份幂等迁移进 Flyway 目录。否则升级路径有、新环境没有——表现为「本机好、新部署 500」。
-7. **改过已应用的迁移要 repair**：dev 的 `validate-on-migrate=false` 会掩盖 checksum 漂移，生产（`true`）会直接启动失败。动过历史迁移后跑 `node script/tools/flyway-checksum-audit.mjs`，不一致就用 `script/tools/FlywayRepair.java` 刷 checksum、再用 `script/tools/FlywayValidate.java` 确认 `Successfully validated`（做法与记录见 `docs/20261130-迁移脚本补齐记录.md` §6）。每换一个目标库（生产、新环境）都要单独做一遍。
+7. **改过已应用的迁移要 repair**：dev 的 `validate-on-migrate=false` 会掩盖 checksum 漂移，生产（`true`）会直接启动失败。动过历史迁移后跑 `node script/tools/flyway-checksum-audit.mjs`，不一致就用 `script/tools/FlywayRepair.java` 刷 checksum、再用 `script/tools/FlywayValidate.java` 确认 `Successfully validated`。每换一个目标库（生产、新环境）都要单独做一遍。
 
 ---
 
@@ -497,37 +501,45 @@ sa-token:
 
 ```bash
 # 全量构建（跳过测试）
-mvn clean install -DskipTests
+./mvnw clean install -DskipTests
 
 # 增量编译（日常开发，避免每次 clean）
-mvn -pl flowengine-server -am install -DskipTests
+./mvnw -pl flowengine-server -am install -DskipTests
 
 # 构建指定模块及其依赖闭包
-mvn -pl <module> -am install -DskipTests
+./mvnw -pl <module> -am install -DskipTests
 ```
+
+> Windows 用 `mvnw.cmd`（PowerShell 里写成 `.\mvnw.cmd`）。已装 Maven 3.9.x 的机器也可以把 `./mvnw` 换成 `mvn`，两者等价。
 
 `dev/` 目录提供 `build-fast.sh` / `build-all.bat` 等快捷脚本，使用相对路径，需本机 `JAVA_HOME` 指向 JDK 25。
 
 ### 打包启动
 
 ```bash
-# 业务主进程（默认端口 8083）
-mvn -pl flowengine-server -am clean install -DskipTests
-java -jar flowengine-server/target/flowengine-server-6.0.0.jar
-
-# 独立监控进程 Spring Boot Admin（默认端口 8848）
-mvn -pl flowengine-monitor-admin -am clean install -DskipTests
-java -jar flowengine-monitor-admin/target/flowengine-monitor-admin-6.0.0.jar
-# 默认账号 admin / flowengine123（生产环境通过环境变量 ADMIN_USER / ADMIN_PASSWORD 覆盖）
+# 业务主进程（默认端口 8083），产物名由 <finalName> 固定，不带版本号
+./mvnw -pl flowengine-server -am -DskipTests install
+java -jar flowengine-server/target/flowengine-server.jar
 ```
+
+监控走主进程自带的 Actuator 端点（默认只暴露 `health`，用 `ACTUATOR_ENDPOINTS` 放开，
+并用 `ACTUATOR_BASIC_USERNAME` / `ACTUATOR_BASIC_PASSWORD` 做 Basic 鉴权）：
+
+```bash
+ACTUATOR_ENDPOINTS=health,info,metrics,prometheus ACTUATOR_BASIC_PASSWORD=改成强口令 \
+  java -jar flowengine-server/target/flowengine-server.jar
+# 验证：curl -u actuator:改成强口令 http://localhost:8083/actuator/health
+```
+
+> 仓库内**没有**独立的 Spring Boot Admin 服务端进程（历史上的 `flowengine-monitor-admin` 已下线）。
+> `flowengine-server` 只保留 `spring-boot-admin-starter-client`，需要 SBA 面板时自行部署服务端，
+> 并用 `spring.boot.admin.client.url` 指向它。
 
 业务进程启动后会自动向 Admin Server 注册；多实例场景下所有 `flowengine-server` 会显示在同一个 Admin UI 列表里。
 
 ### 编译注意事项
 
-- **增量优先**：日常开发用 `mvn -pl flowengine-server -am install -DskipTests`，不要每次 `clean install`（会全量重编）。
-  |   |   |
-  | - | - |
+- **增量优先**：日常开发用 `./mvnw -pl flowengine-server -am install -DskipTests`，不要每次 `clean install`（会全量重编）。
 - **Windows 并行构建**：使用 `-T 1C` 时可能随机遇到 `Could not acquire lock` / `Error while storing the mojo status` / `AccessDeniedException`（多模块文件竞态）。重试一次通常可通过；频繁失败时改用 `-T 4` 或串行 `-T 1`。编译前可用 `tasklist | findstr java` 检查并清理残留 Java 进程。
 - **Maven 版本影响默认插件版本**：不同小版本默认 `maven-jar-plugin` 版本不同（3.9.11 → 3.4.1，3.9.14 → 3.5.0）。若遇到 `You have to use a classifier to attach supplemental artifacts`，在根 pom 的 `<pluginManagement>` 中显式锁定插件版本。
 - **加大 JVM 内存**：`export MAVEN_OPTS="-Xmx4g -Xms1g -XX:+UseG1GC"`；依赖已缓存时加 `-o` 离线跳过网络检查。
@@ -541,10 +553,31 @@ java -jar flowengine-monitor-admin/target/flowengine-monitor-admin-6.0.0.jar
 
 ### Docker 部署
 
+仓库根目录的 `Dockerfile` 是自包含的多阶段构建（构建阶段自带 Maven 与 JDK 25，运行阶段只有 JRE 25），
+镜像内已装 `fontconfig` + `fonts-noto-cjk`，流程图中文开箱可用。
+
 ```bash
-cd script/docker
-docker-compose up -d
+# 1. 构建镜像（在仓库根目录执行）
+docker build -t ddsoft-oa-service:6.0.0 .
+
+# 2. 准备环境变量文件：prod profile 缺任何密钥都会 fail-fast 拒绝启动
+#    必需项（数据源、Redis、JWT、OnlyOffice、Actuator 等）见 PRODUCTION-SECURITY.md，
+#    写成 KEY=VALUE 一行一项（UTF-8、LF），切勿提交到仓库
+
+# 3. 运行（PostgreSQL / Redis 需另行准备，连接串在 env 文件里指定）
+docker run -d --name oa-service \
+  -p 8083:8083 -p 28083:28083 \
+  -v oa-uploads:/opt/flowengine/uploads \
+  --env-file my-prod.env \
+  ddsoft-oa-service:6.0.0
+
+# 4. 验证
+curl -fsS http://127.0.0.1:8083/actuator/health
 ```
+
+> 仓库不再内置 `script/docker/docker-compose.yml`：依赖中间件（PostgreSQL 18 / Redis / OnlyOffice /
+> kkFileView）的编排属于部署环境资产，各环境差异大（宿主机路径、证书、内网地址），请按
+> [`PRODUCTION-SECURITY.md`](./PRODUCTION-SECURITY.md) 自行维护 compose 或 K8s 清单。
 
 ### 生产环境建议
 
@@ -552,7 +585,7 @@ docker-compose up -d
 2. 集群部署：单实例即可起步；并发压力较大时至少 2 个应用实例 + 负载均衡。
 3. 数据库主从、Redis Sentinel / Cluster。
 4. 配置中心：敏感配置通过环境变量注入。
-5. 监控告警：Spring Boot Admin + Prometheus + Grafana。
+5. 监控告警：主进程 Actuator（`health`/`metrics`/`prometheus`）+ Prometheus + Grafana；需要统一面板时再自建 Spring Boot Admin 服务端。
 
 ---
 
@@ -583,7 +616,7 @@ docker-compose up -d
 
 ### D. 不重复与职责单一（评审）
 
-- [ ] 不与现有模块功能重叠（先查 `docs/20260825-模块架构说明书.md` 模块清单）；确有交集须**复用而非新建**
+- [ ] 不与现有模块功能重叠（先查上文[模块现状](#模块现状)清单）；确有交集须**复用而非新建**
 - [ ] 不属于「应在 `flowengine-admin` 管理端实现」的既有管理功能，避免与 `community-api` / `market-api` / `oaproject-api` 等已存在的管理接口重复
 
 ### E. 质量与文档（准入门槛）
@@ -612,13 +645,19 @@ docker-compose up -d
 
 ## 相关文档
 
-- 模块架构全景与标准化状态：`docs/20260825-模块架构说明书.md`
-- 被排除模块诊断与处置：`docs/20260903-被排除模块诊断与处置报告.md`
-- 架构决策记录（ADR）：`docs/adr/0000-adr-index.md`
-- 架构债务台账：`docs/architecture/arch-debt.md`
-- 生产部署安全指南：`PRODUCTION-SECURITY.md`（仓库根目录，已入库）
-- 质量核实与优化方案：`docs/20261203-外部代码质量评价核实与优化方案.md`
-- 许可与授权：`LICENSE`（AGPL-3.0 全文）、`NOTICE`、`COMMERCIAL.md`（商业许可）、`TRADEMARK.md`、`CLA.md`、`THIRD_PARTY_NOTICES.md`
+仓库内可直接阅读：
+
+- 生产部署安全指南：[`PRODUCTION-SECURITY.md`](./PRODUCTION-SECURITY.md)
+- 贡献流程与规范：[`CONTRIBUTING.md`](./CONTRIBUTING.md)
+- 安全政策与漏洞披露：[`SECURITY.md`](./SECURITY.md)
+- 第三方组件许可：[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)
+- 许可与授权：[`LICENSE`](./LICENSE)（AGPL-3.0 全文）、[`NOTICE`](./NOTICE)、[`COMMERCIAL.md`](./COMMERCIAL.md)（商业许可）、[`TRADEMARK.md`](./TRADEMARK.md)、[`CLA.md`](./CLA.md)
+- 数据库基线与初始化：[`script/ddl/postgresql/baseline/README.md`](./script/ddl/postgresql/baseline/README.md)
+
+架构决策记录（ADR）、模块架构说明书、架构债务台账、历史质量评估报告等属于维护者内部文档，
+**不随仓库分发**（`.gitignore` 已整体排除 `doc/`、`docs/`）。需要其中某一篇的对外版本，
+请在本仓库提 Issue 说明用途。
+
 ---
 
 ## 交流群
