@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    应用市场分类 Mapper。
+
+    历史问题：本接口的 selectShowList / selectByParentId / selectTreeList 三个方法
+    既没有 @Select 注解，也没有对应的 XML 语句定义。MyBatis-Plus 只对标准 CRUD 方法
+    （selectById / selectList / insert / updateById / deleteById …）注入 SQL，
+    自定义方法名不会被自动生成 —— 运行时必然抛
+    Invalid bound statement (not found) for this statement。
+
+    该缺陷此前被「sys_market_app_classify 表在库中根本不存在」掩盖了
+    （先炸在 relation does not exist 上，表补齐后才会浮到这里）。
+
+    语义与同目录的 AppClassifyMapper.xml（sys_app_classify）保持一致：
+    selectShowList    仅取显示中的分类
+    selectByParentId  按父级取子分类
+    selectTreeList    取全部分类，供前端组装树（表带 path 层级路径列）
+-->
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.BusinessMarketAppClassifyMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.MarketAppClassify">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="icon" property="icon"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="path" property="path"/>
+        <result column="is_show" property="isShow"/>
+        <result column="sort" property="sort"/>
+        <result column="head" property="head"/>
+        <!-- select 是 SQL 保留字，实体上已用 @TableField("select_expr") 映射 -->
+        <result column="select_expr" property="select"/>
+        <result column="background_color" property="backgroundColor"/>
+        <result column="text_color" property="textColor"/>
+        <result column="border_color" property="borderColor"/>
+        <result column="border_radius" property="borderRadius"/>
+        <result column="user_ids" property="userIds"/>
+        <result column="dept_ids" property="deptIds"/>
+        <result column="role_ids" property="roleIds"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, code, icon, parent_id, path, is_show, sort, head, select_expr,
+        background_color, text_color, border_color, border_radius,
+        user_ids, dept_ids, role_ids,
+        remark, tenant_id,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectShowList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_market_app_classify
+        WHERE del_flag = '0' AND is_show = '1'
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <select id="selectByParentId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_market_app_classify
+        WHERE del_flag = '0' AND parent_id = #{parentId}
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <select id="selectTreeList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_market_app_classify
+        WHERE del_flag = '0'
+        ORDER BY parent_id ASC, sort ASC, create_time DESC
+    </select>
+
+</mapper>
