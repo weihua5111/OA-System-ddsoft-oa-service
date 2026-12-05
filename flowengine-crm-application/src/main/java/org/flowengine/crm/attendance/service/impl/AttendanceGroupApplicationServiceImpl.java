@@ -8,14 +8,9 @@ import org.flowengine.crm.attendance.service.AttendanceGroupApplicationService;
 import org.flowengine.crm.attendance.domain.entity.AttendanceGroup;
 import org.flowengine.crm.attendance.domain.entity.AttendanceGroupUser;
 import org.flowengine.crm.attendance.domain.entity.AttendanceRule;
-import org.flowengine.crm.attendance.domain.entity.AttendanceUser;
 import org.flowengine.crm.attendance.domain.repository.AttendanceGroupRepository;
 import org.flowengine.crm.attendance.domain.repository.AttendanceGroupUserRepository;
 import org.flowengine.crm.attendance.domain.repository.AttendanceRuleRepository;
-import org.flowengine.crm.attendance.domain.repository.AttendanceUserRepository;
-import org.flowengine.crm.attendance.infrastructure.mapper.AttendanceGroupUserMapper;
-import org.flowengine.crm.attendance.infrastructure.mapper.AttendanceUserMapper;
-import org.flowengine.crm.attendance.infrastructure.persistence.AttendanceGroupUserPO;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,9 +29,7 @@ public class AttendanceGroupApplicationServiceImpl implements AttendanceGroupApp
 
     private final AttendanceGroupRepository groupRepository;
     private final AttendanceRuleRepository ruleRepository;
-    private final AttendanceUserRepository userRepository;
-    private final AttendanceGroupUserMapper groupUserMapper;
-    private final AttendanceUserMapper userMapper;
+    private final AttendanceGroupUserRepository groupUserRepository;
 
     @Override
     @Transactional
@@ -64,19 +57,14 @@ public class AttendanceGroupApplicationServiceImpl implements AttendanceGroupApp
 
         // 关联用户
         if (request.getUserIds() != null && !request.getUserIds().isEmpty()) {
+            // 关联用户:走领域端口,持久化细节由 AttendanceGroupUserRepositoryImpl 适配
             for (Long userId : request.getUserIds()) {
                 AttendanceGroupUser groupUser = new AttendanceGroupUser();
                 groupUser.setUuid(uuid);
                 groupUser.setUserId(userId);
                 groupUser.setCreateBy(operator);
                 groupUser.setDelFlag("0");
-
-                AttendanceGroupUserPO po = new AttendanceGroupUserPO();
-                po.setUuid(uuid);
-                po.setUserId(userId);
-                po.setCreateBy(operator);
-                po.setDelFlag("0");
-                groupUserMapper.insert(po);
+                groupUserRepository.save(groupUser);
             }
         }
 
