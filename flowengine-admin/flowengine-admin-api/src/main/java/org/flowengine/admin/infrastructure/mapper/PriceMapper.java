@@ -139,6 +139,6 @@ public interface PriceMapper extends BaseMapper<PriceEntity> {
      * @param productId 产品ID
      * @return 最大排序值
      */
-    @Select("SELECT COALESCE(MAX(CAST(name AS SIGNED)), 0) FROM fe_price WHERE product_id = #{productId} AND del_flag = 0")
+    @Select("SELECT COALESCE(MAX(substring(name from '^[-]?\\d+')::integer), 0) FROM fe_price WHERE product_id = #{productId} AND del_flag = 0")
     Integer selectMaxSortByProductId(@Param("productId") String productId);
 }

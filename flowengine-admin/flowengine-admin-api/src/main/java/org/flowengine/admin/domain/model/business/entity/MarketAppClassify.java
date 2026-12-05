@@ -49,7 +49,14 @@ public class MarketAppClassify implements Serializable {
     /** PC版本设计 */
     private String head;
 
-    /** 选择应用 */
+    /**
+     * 选择应用
+     *
+     * <p>映射到 {@code select_expr} 列：{@code select} 是 SQL 保留字，
+     * MyBatis-Plus 生成的 SQL 不带引号（{@code SELECT ... select ...}）会直接语法错，
+     * 所以这里显式指定一个非保留字的列名。
+     */
+    @TableField("select_expr")
     private String select;
 
     // ==================== 格式配置 ====================

@@ -25,7 +25,7 @@ public interface IndicatorConfigMapper extends BaseMapper<IndicatorConfigPO> {
     @Select("SELECT * FROM fe_indicator_config WHERE warning_status = #{warningStatus} AND del_flag = 0 ORDER BY create_time DESC")
     List<IndicatorConfigPO> selectByWarningStatus(@Param("warningStatus") String warningStatus);
 
-    @Select("SELECT * FROM fe_indicator_config WHERE FIND_IN_SET(#{userId}, follow_user_ids) > 0 AND del_flag = 0 ORDER BY create_time DESC")
+    @Select("SELECT * FROM fe_indicator_config WHERE #{userId} = ANY(string_to_array(COALESCE(follow_user_ids, ''), ',')) AND del_flag = 0 ORDER BY create_time DESC")
     List<IndicatorConfigPO> selectFollowedByUser(@Param("userId") String userId);
 
     @Select("SELECT * FROM fe_indicator_config WHERE indicator_code = #{indicatorCode} AND del_flag = 0 LIMIT 1")
@@ -37,6 +37,6 @@ public interface IndicatorConfigMapper extends BaseMapper<IndicatorConfigPO> {
     @Select("SELECT COUNT(*) FROM fe_indicator_config WHERE warning_status = #{warningStatus} AND del_flag = 0")
     long countByWarningStatus(@Param("warningStatus") String warningStatus);
 
-    @Select("SELECT COUNT(*) FROM fe_indicator_config WHERE FIND_IN_SET(#{userId}, follow_user_ids) > 0 AND del_flag = 0")
+    @Select("SELECT COUNT(*) FROM fe_indicator_config WHERE #{userId} = ANY(string_to_array(COALESCE(follow_user_ids, ''), ',')) AND del_flag = 0")
     long countFollowedByUser(@Param("userId") String userId);
 }
