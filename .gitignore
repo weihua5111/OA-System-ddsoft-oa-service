@@ -104,24 +104,14 @@ docs/env/*.env.bak-*
 #   确实需要重新放行某一篇时，在本段之后加 `!/docs/<具体路径>`，并先做一次明文口令扫描；
 #   docs/env/flowengine.env 是真实生产口令，永不入库。
 # 注意：docs/20261017-生产部署安全指南.md 含本地口令示例，历史上就未放行——README 指向 PRODUCTION-SECURITY.md。
-# 20261205：按要求恢复「纳入版本库」，逐篇放行、不整体放开——docs/ 共 131MB / 4351 个文件，
-#   含 206 个 .log、80 个 .db、48 个 .db-journal、32 个 .bak 等运行产物，docs/env/flowengine.env 更是真实生产口令。
-#   三段式写法：先用 !/<目录>/ 让目录可下钻（git 无法重新包含父目录已被排除的文件），
-#   再用 /<目录>/* 把内容全部排除，最后逐条 ! 放行具体文件。
-#   目录级放行会让该目录下任何新文件自动进库——20261205 就漏进来 2 篇未经审阅的文档，故收紧为逐篇。
-#   放行前均已做明文口令扫描（PGPASSWORD / password= / 私钥 / sk- / ghp_ / AKIA 全部无命中）。
-#   新增文档要进库必须在此逐条登记；docs/env/ 与 docs/20261017-生产部署安全指南.md 永不放开。
+# 20261205：docs/ 下除开源协议相关文件外，一律不进远程仓库。
+#   同日曾按「逐篇放行」把 6 篇纳入版本库，现已用 filter-branch 把 docs/ 路径从历史中剔除
+#   （11 个提交改写，远程未受影响、仍为快进），磁盘文件保留、仅本地可见。
+#   不整体放开的原因：docs/ 共 131MB / 4351 个文件，含 206 个 .log、80 个 .db、
+#   48 个 .db-journal、32 个 .bak 等运行产物，docs/env/flowengine.env 更是真实生产口令。
+#   要放行某一篇：先做明文口令扫描，再在此逐条登记；docs/env/ 永不放开。
 /docs/*
-!/docs/architecture/
-/docs/architecture/*
-!/docs/architecture/arch-debt.md
-!/docs/architecture/20261205-fence-inventory-F0.md
-!/docs/architecture/20261205-自研模块逐域审计表.md
-!/docs/rules/
-/docs/rules/*
-!/docs/rules/20261006-项目编码规范-定制版.md
-!/docs/rules/20261107-开发执行规范-问题报告与实现取舍.md
-!/docs/20261025-后端二次开发指南.md
+!/docs/20261201-许可切换为AGPL-3.0.md
 */doc/
 */docs/
 
