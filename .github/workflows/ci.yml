@@ -59,7 +59,14 @@ jobs:
         run: python3 scripts/arch/check_class_size.py
       - name: Prod secret defaults guard
         # prod 配置禁止随源码分发的兜底密钥；必须为空占位由环境变量注入。
+        # 存量 7 处公开兜底值冻结在 prod-secret-baseline.txt（已随公开仓库泄漏，须轮换+清空）；
+        # 新增即失败。
         run: python3 scripts/security/check_prod_secret_defaults.py
+      - name: Table schema coverage guard (read-only)
+        # @TableName 映射的表必须真实存在于库中。
+        # 只读门禁：CI 没有 PostgreSQL 服务时自动跳过并退出 0，不阻断构建；
+        # 本地有库时用 PGHOST/PGUSER/PGPASSWORD 连接即可看到缺失清单。
+        run: python3 scripts/arch/check_table_schema_coverage.py
       - name: Architecture debt ledger guard
         # 6 条 @Disabled 架构规则必须登记且未到期；到期或新增未登记规则直接失败。
         run: python3 scripts/arch/check_arch_debt.py
@@ -79,6 +86,8 @@ jobs:
         # 每个门禁脚本自带 fixture 自检，防止规则被改坏后仍假绿。
         run: |
           python3 scripts/arch/check_no_stdout_in_main.py --self-test
+          python3 scripts/arch/check_duplicate_fqns.py --self-test
+          python3 scripts/arch/check_table_schema_coverage.py --self-test
           python3 scripts/arch/check_controller_auth.py --self-test
           python3 scripts/arch/check_class_size.py --self-test
           python3 scripts/arch/check_arch_debt.py --self-test

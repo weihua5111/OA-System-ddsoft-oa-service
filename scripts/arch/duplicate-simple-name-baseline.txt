@@ -1,0 +1,54 @@
+# Frozen baseline of Spring component simple names that exist in more than one package.
+#
+# Why this exists: Spring derives the default bean name from the simple class
+# name, so two components with the same simple name in different packages
+# collide (ConflictingBeanDefinitionException at startup) or shadow each other
+# on injection. The duplicate-FQN gate cannot see this: it compares fully
+# qualified names, and these pairs have different FQNs.
+#
+# Example: org.flowengine.search.common.exception.SearchGlobalExceptionHandler
+#          vs org.flowengine.search.config.SearchGlobalExceptionHandler
+#
+# Most entries live in modules that are NOT wired into flowengine-server yet.
+# Wiring such a module without renaming one side turns this into a startup
+# failure. Entries here are tolerated until that module is wired or dropped;
+# a NEW cross-package name fails the gate.
+#
+# Format: one simple type name per line.
+
+AppController
+AppQuicklyController
+CarouselController
+CenterTaskSyncBackListener
+CheckinController
+CommentController
+CommentRepositoryImpl
+ContactController
+FormDesignApplicationService
+FormDesignController
+FormDesignRepositoryImpl
+FreeFlowController
+HomeDashboardController
+ImAssistantController
+IndexController
+MetaController
+NoteApplicationService
+NoteController
+NoticeRepositoryImpl
+OaMenuRepositoryImpl
+OaMenuTypeRepositoryImpl
+OrderApplicationService
+OrderController
+PortalController
+PortalThemeOptionApplicationService
+PortalThemeOptionController
+ProcessSettingController
+ReportController
+SearchGlobalExceptionHandler
+StatController
+SysMenuController
+SysNoticeController
+SystemConfigController
+TaskApplicationService
+TaskRepositoryImpl
+WebMvcConfig
