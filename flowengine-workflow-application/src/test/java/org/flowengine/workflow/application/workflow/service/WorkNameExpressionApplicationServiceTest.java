@@ -299,7 +299,8 @@ class WorkNameExpressionApplicationServiceTest {
             assertThat(result.getId()).isEqualTo("100");
             verify(workNameConfigRepository).upsertWorkNameConfig(
                     eq("proc-9"), eq(1), eq(0), eq(""), eq(0));
-            verify(workNameConfigRepository).selectByProcId("proc-9");
+            // maxNumber 为 null 时实现会先读一次保留库内计数器，再 upsert 后同事务反查校验——共 2 次
+            verify(workNameConfigRepository, org.mockito.Mockito.times(2)).selectByProcId("proc-9");
         }
     }
 }

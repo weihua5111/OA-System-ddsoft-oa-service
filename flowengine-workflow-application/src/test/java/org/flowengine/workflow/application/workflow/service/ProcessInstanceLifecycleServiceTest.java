@@ -66,6 +66,12 @@ class ProcessInstanceLifecycleServiceTest {
     @Mock
     private org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper procInfoMapper;
 
+    @Mock
+    private org.flowengine.workflow.application.definition.SerialNumberApplicationService serialNumberApplicationService;
+
+    @Mock
+    private org.flowengine.workflow.application.workflow.service.WorkNameEvaluationService workNameEvaluationService;
+
     @InjectMocks
     private ProcessInstanceLifecycleService lifecycleService;
 

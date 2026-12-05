@@ -86,8 +86,9 @@ class FlowLedgerDataServiceQueryTest {
 
     private void givenApiDataSource() {
         when(config.getDataSourceType()).thenReturn(2);
-        // SEC-29-02 后实现先过 SsrfGuard：回环地址会被拒，必须用可解析的公网主机
-        when(config.getDataSource()).thenReturn("http://example.com/api/data");
+        // SEC-29-02 后实现先过 SsrfGuard：用公网 IP 字面量（TEST-NET-3），不依赖 DNS——
+        // 部分环境的 DNS 会把域名解析到 127.0.0.1，被守卫正确拦截，测试假红（环境耦合）
+        when(config.getDataSource()).thenReturn("http://203.0.113.10/api/data");
         when(config.getFieldMapping()).thenReturn(null);
         // 2026-10-16：台账配置按 (flow_id, proc_version) 隔离后，运行时不再固定取 V1，
         // 改为 findByFlowIdList 取该流程下 proc_version 最大的一行，故桩也随之调整。
