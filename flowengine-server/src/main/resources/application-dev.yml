@@ -11,13 +11,10 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:15s}
 
---- # 接口文档暴露面（ prod 同构：同一环境变量，默认值按环境区分）
-# dev 默认开启方便本地联调；prod 默认关闭（fail-closed）。两边配置项与环境变量名一致。
-springdoc:
-  api-docs:
-    enabled: ${API_DOCS_ENABLED:true}
-knife4j:
-  production: ${KNIFE4J_PRODUCTION:false}
+--- # 接口文档暴露面 —— 已下线（2026-12）
+# springdoc / knife4j 运行时依赖已移除（原 flowengine-common-doc 模块 + 15 个模块的 knife4j starter），
+# 仅保留 swagger-annotations-jakarta 纯注解包。/v3/api-docs、/doc.html 端点不再存在，
+# 故 API_DOCS_ENABLED / KNIFE4J_PRODUCTION 两个环境变量已废弃，无需再设置。
 
 --- # Sa-Token JWT 密钥（dev 专属降级，审计 E1）
 # common-satoken.yml 的公开默认密钥已删除（开源后任何人可伪造 JWT）。
@@ -79,39 +76,9 @@ database:
 #   username: admin
 #   password: ${SPRING_BOOT_ADMIN_PASSWORD:flowengine123}
 
---- # snail-job 配置
-# 开发时间：2026-09-07
-# 作者：chenweihua
-# 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
-# 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
-# 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
-snail-job:
-  # 部署：容器里连不到调度中心时用 SNAIL_JOB_ENABLED=false 关掉，
-  # 否则客户端会持续重连刷日志；本机没起 SnailJob 服务时也是同一个现象。
-  enabled: ${SNAIL_JOB_ENABLED:true}
-  # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
-  group: "flowengine_group"
-  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql sj_group_config 表
-  token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
-  server:
-    # 部署：容器内的 localhost 指向容器自己，
-    #   连不到本机的 SnailJob 调度中心，地址改为可被环境变量覆盖。
-    # 与 prod 同口径——SNAIL_JOB_SERVER_* 优先，旧名 SNAIL_JOB_HOST /
-    #   SNAIL_JOB_HTTP_URL 兜底兼容；port 也放开环境变量（原来 dev 写死、prod 可覆盖，不对齐）。
-    host: ${SNAIL_JOB_SERVER_HOST:${SNAIL_JOB_HOST:127.0.0.1}}
-    port: ${SNAIL_JOB_PORT:17888}
-    # HTTP API 调用地址（包含 context-path）
-    http-url: ${SNAIL_JOB_SERVER_HTTP_URL:${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}}
-  # 命名空间UUID 详见 script/sql/ry_job.sql sj_namespace表unique_id字段
-  namespace: ${spring.profiles.active}
-  # 随主应用端口漂移
-  port: 2${server.port}
-  # 客户端ip指定
-  host:
-  # HTTP Client 配置
-  client:
-    # 是否启用 HTTP Client
-    http-enabled: true
+# 定时任务调度（SnailJob）配置段已移除（2026-12）：
+# 原 flowengine-common-job 模块无任何模块依赖、从未进入 classpath，此段配置此前一直未生效。
+# 如后续要接入定时任务，需重新引入 snail-job-client-starter 并新增装配模块后，再恢复本段配置。
 
 --- # 数据源配置
 # 开发时间：2026-09-07

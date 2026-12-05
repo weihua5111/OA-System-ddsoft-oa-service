@@ -61,22 +61,12 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-doc</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-excel</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-idempotent</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-job</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -112,11 +102,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-json</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-encrypt</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -168,19 +153,16 @@
         <module>flowengine-common-redis</module>
         <module>flowengine-common-tenant</module>
         <module>flowengine-common-sensitive</module>
-        <module>flowengine-common-doc</module>
         <!-- 扩展功能包 -->
         <module>flowengine-common-ratelimit</module>
         <module>flowengine-common-mail</module>
         <module>flowengine-common-oss</module>
         <module>flowengine-common-sse</module>
-        <module>flowengine-common-encrypt</module>
         <module>flowengine-common-social</module>
         <module>flowengine-common-excel</module>
         <module>flowengine-common-sms</module>
         <module>flowengine-common-translation</module>
         <module>flowengine-common-websocket</module>
-        <module>flowengine-common-job</module>
         <module>flowengine-common-json</module>
         <!-- 聚合包（standalone 模块） -->
         <module>flowengine-common-exception</module>

@@ -71,10 +71,6 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-encrypt</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-websocket</artifactId>
         </dependency>
         <dependency>

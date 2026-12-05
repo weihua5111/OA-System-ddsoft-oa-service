@@ -29,8 +29,8 @@
         <result column="is_show" property="isShow"/>
         <result column="sort" property="sort"/>
         <result column="head" property="head"/>
-        <!-- select 是 SQL 保留字，实体上已用 @TableField("select_expr") 映射 -->
-        <result column="select_expr" property="select"/>
+        <!-- select 是 SQL 保留字，实体字段已改名为 selectApp，列名与孪生表 sys_app_classify 一致 -->
+        <result column="select_app" property="selectApp"/>
         <result column="background_color" property="backgroundColor"/>
         <result column="text_color" property="textColor"/>
         <result column="border_color" property="borderColor"/>
@@ -48,7 +48,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, name, code, icon, parent_id, path, is_show, sort, head, select_expr,
+        id, name, code, icon, parent_id, path, is_show, sort, head, select_app,
         background_color, text_color, border_color, border_radius,
         user_ids, dept_ids, role_ids,
         remark, tenant_id,

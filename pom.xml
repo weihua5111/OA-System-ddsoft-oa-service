@@ -28,7 +28,6 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>25</java.version>
         <mybatis.version>3.5.19</mybatis.version>
-        <springdoc.version>3.2.0</springdoc.version>
         <therapi-javadoc.version>0.16.0</therapi-javadoc.version>
         <fastexcel.version>1.3.0</fastexcel.version>
         <satoken.version>1.46.0</satoken.version>
@@ -39,7 +38,6 @@
         <redisson.version>4.8.0</redisson.version>
         <lock4j.version>2.2.7</lock4j.version>
         <dynamic-ds.version>4.6.0</dynamic-ds.version>
-        <snailjob.version>1.9.0</snailjob.version>
         <mapstruct-plus.version>1.5.3</mapstruct-plus.version>
         <mapstruct-plus.lombok.version>0.2.0</mapstruct-plus.lombok.version>
         <lombok.version>1.18.48</lombok.version>
@@ -59,7 +57,6 @@
         <swagger-annotations.version>2.2.55</swagger-annotations.version>
         <testcontainers.version>1.20.6</testcontainers.version>
         <resilience4j.version>2.4.0</resilience4j.version>
-        <knife4j.version>4.5.0</knife4j.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
 
         <!-- FlowEngine 扩展依赖 -->
@@ -301,18 +298,6 @@
             <!-- common BOM 已合并至本 pom 的 dependencyManagement（原 ruoyi-common-bom 已删除） -->
 
             <dependency>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
-                <version>${springdoc.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-actuator-autoconfigure</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-
-            <dependency>
                 <groupId>com.github.therapi</groupId>
                 <artifactId>therapi-runtime-javadoc</artifactId>
                 <version>${therapi-javadoc.version}</version>
@@ -447,18 +432,6 @@
                 <version>${redisson.version}</version>
             </dependency>
 
-            <!-- SnailJob Client -->
-            <dependency>
-                <groupId>com.aizuda</groupId>
-                <artifactId>snail-job-client-starter</artifactId>
-                <version>${snailjob.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.aizuda</groupId>
-                <artifactId>snail-job-client-job-core</artifactId>
-                <version>${snailjob.version}</version>
-            </dependency>
-
             <!--安全加密组件-->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
@@ -514,11 +487,6 @@
                 <version>${resilience4j.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.github.xiaoymin</groupId>
-                <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-                <version>${knife4j.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
@@ -559,17 +527,6 @@
                 <version>${owasp-sanitizer.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                <version>${springdoc.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-actuator-autoconfigure</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
                 <groupId>org.springframework.retry</groupId>
                 <artifactId>spring-retry</artifactId>
                 <version>2.0.13</version>
@@ -608,8 +565,10 @@
 
             <!--
                 代码生成器模块与定时任务调度模块已下线：本仓库未保留这两块的历史源码，
-                磁盘上也不存在对应目录。定时任务统一由 SnailJob 接管
-                （见 flowengine-common-job），代码生成能力不再在本工程内提供。
+                磁盘上也不存在对应目录。SnailJob 客户端模块（原 flowengine-common-job）
+                因无任何模块依赖、从未进入 classpath，已一并移除；
+                如后续要接入定时任务，需重新引入 snail-job-client-starter 并新增装配模块。
+                代码生成能力不再在本工程内提供。
                 此处不保留 dependencyManagement 占位，避免误以为模块仍然存在。
             -->
 
@@ -690,11 +649,6 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-doc</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-redis</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -718,11 +672,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-excel</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-job</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>
@@ -753,11 +702,6 @@
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-json</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-encrypt</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>

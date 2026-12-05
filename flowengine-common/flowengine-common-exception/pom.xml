@@ -11,7 +11,7 @@
     </parent>
 
     <artifactId>flowengine-common-exception</artifactId>
-    <description>FlowEngine 通用模块 - 全局异常处理</description>
+    <description>FlowEngine 通用模块 - 业务异常（BusinessException；全局异常处理统一由 flowengine-common-web 的 GlobalExceptionHandler 承担）</description>
 
     <dependencies>
         <dependency>

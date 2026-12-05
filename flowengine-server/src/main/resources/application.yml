@@ -428,8 +428,7 @@ security:
     - /**/*.js
     - /favicon.ico
     - /error
-    - /*/api-docs
-    - /*/api-docs/**
+    # 已删除 /*/api-docs、/*/api-docs/**（2026-12）：接口文档下线后端点不复存在，白名单无意义。
     # 删除僵尸排除规则 /studio/collab。
     # 它是 WebSocket 端点，全仓无对应 HTTP 控制器映射，excludePathPatterns 对它本就不生效，
     # 留着只会让维护者误以为该端点免登录 —— 实际鉴权在 StudioCollabWebSocketConfig
@@ -1204,81 +1203,19 @@ mybatis-plus:
       # 逻辑未删除值（未删除）
       logic-not-delete-value: "0"
 
-# 数据加密
-mybatis-encryptor:
-  # 是否开启加密
-  enable: false
-  # 默认加密算法
-  # R3-026：BASE64 只是可逆编码（Base64Encryptor 无密钥），不是加密；这里仅为框架兜底默认值。
-  # 当前 enable=false 且全仓无 @EncryptField 使用点，拦截器不生效，无实际风险；
-  # 未来若开启加密，必须把这里显式改为 AES/SM4 并配置 password，禁止仅切 enable 而沿用 BASE64。
-  algorithm: BASE64
-  # 编码方式 BASE64/HEX。默认BASE64
-  encode: BASE64
-  # 安全秘钥 对称算法的秘钥 如：AES，SM4
-  password:
-  # 公私钥 非对称算法的公私钥 如：SM2，RSA
-  publicKey:
-  privateKey:
+# 数据加密 / 接口加密 —— 已整体移除（2026-12）
+# 原 flowengine-common-encrypt 模块（mybatis-encryptor + api-decrypt 两段配置）已删除。
+# 退役原因：oa-web 安全审计 M12/E4 —— 浏览器持 RSA 私钥=保密性归零；AES-ECB 无语义安全；
+# 演示密钥对随源码泄露；全仓无 @EncryptField 使用点，4 处 @ApiEncrypt 注解已同步摘除。
+# 传输安全统一交由 TLS（生产强制 HTTPS）。
+# 若未来重启字段/接口加密，需重新引入模块并按"后端独持私钥 + AES-GCM"重新设计，禁止沿用 BASE64。
 
-# api接口加密 ——  已退役（oa-web 安全审计 M12/E4）
-# 退役原因：浏览器持 RSA 私钥=保密性归零；AES-ECB 无语义安全；演示密钥对随源码泄露。
-# 口径冲突修复：原 enabled:true 强制 @ApiEncrypt 接口带加密头，而前端 VITE_APP_ENCRYPT=N
-# 不发头 → register/resetPwd/租户新增/updatePwd 四接口必 403。现关闭全局加密，
-# 传输安全交 TLS（生产强制 HTTPS）；4 处 @ApiEncrypt 注解已同步摘除。
-# flowengine-common-encrypt 随 enabled=false 条件不装配，后续可整体移除依赖。
-api-decrypt:
-  # 是否开启全局接口加密（退役关闭；重新启用须先完成后端独持私钥+AES-GCM 架构改造并整对轮换密钥）
-  enabled: false
-  # AES 加密头标识
-  headerFlag: encrypt-key
-  # 演示密钥对已删除（随源码分发即泄露，git 历史清理见 oa-web 清史脚本）。
-  # 保留空占位：enabled=false 时 ApiDecryptAutoConfiguration 不装配，密钥不被消费；
-  # 未来若重启加密，必须 env 注入独立密钥对，fail-closed。
-  publicKey: '${API_PUBLIC_KEY:}'
-  privateKey: '${API_PRIVATE_KEY:}'
-
-springdoc:
-  # 本项目是纯 Java 工程，Kotlin 支持只会带来副作用。
-  # 打开 /v3/api-docs 时 springdoc 的 KotlinDeprecatedPropertyCustomizer 会走
-  # kotlin-reflect 解析响应模型；IM 语音/视频接口返回 fastjson2 的 JSONObject，
-  # 其 Kotlin 元数据里的 containsKey(String..String?) 联合类型无法被 kotlin-reflect
-  # 映射，抛 KotlinReflectionInternalError，导致整份文档 500。
-  # 关闭后 Java 模型照常解析，IM 接口文档也能正常生成。
-  enable-kotlin: false
-  api-docs:
-    # 默认关闭：接口清单与 Knife4j 在线调试在默认部署下无需认证即可读取。
-    # 开发环境确需调试时显式设置 API_DOCS_ENABLED=true 开启，生产保持关闭。
-    enabled: ${API_DOCS_ENABLED:false}
-  info:
-    # 标题
-    title: 'FlowEngine企业级工作流平台_接口文档'
-    # 描述
-    description: '描述：用于管理集团旗下公司的人员信息,具体包括XXX,XXX模块...'
-    # 版本
-    version: '版本号: ${project.version}'
-    # 作者信息
-    contact:
-      name: Lion Li
-      email: crazylionli@163.com
-      url: https://flowengine.com
-  #这里定义了两个分组，可定义多个，也可以不定义
-  group-configs:
-    - group: 1.演示模块
-      packages-to-scan: org.flowengine.demo
-    - group: 2.通用模块
-      packages-to-scan: org.flowengine.web
-    - group: 3.系统模块
-      packages-to-scan: org.flowengine.system
-    - group: 4.代码生成模块
-      packages-to-scan: org.flowengine.generator
-    # 指标监测模块独立分组：B6 OpenAPI 归档需聚焦本模块端点（default 组实测为空、前 4 组均不含 indicator）
-    - group: 5.指标监测模块
-      packages-to-scan: org.flowengine.indicator
-    # 20261129 P1：默认分组只扫 2 个包，824 个 Controller 大多数不入档。
-    # 增加一个全量分组，保证 OpenAPI 产物覆盖 org.flowengine 下所有接口。
-    - group: 6.全量接口
-      packages-to-scan: org.flowengine
+# 接口文档（SpringDoc / OpenAPI）—— 已整体下线（2026-12）
+# 原 flowengine-common-doc 模块（OpenAPI 元信息、分组、SaToken 元数据解析、Javadoc 解析）已删除，
+# 同时移除了 springdoc 运行时依赖，仅保留 io.swagger.core.v3:swagger-annotations-jakarta 纯注解包。
+# 因此 /v3/api-docs、/swagger-ui、/doc.html 端点不再存在，无需再用 API_DOCS_ENABLED 开关控制。
+# 业务代码中的 @Tag / @Operation / @Schema 注解保留，仅作为源码可读性标注，不产生任何运行时效果。
+# 若未来需要恢复在线文档，需重新引入 springdoc-openapi-starter-webmvc-ui 并新增文档装配模块。
 
 # 防止XSS攻击
 xss:

@@ -127,9 +127,10 @@
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
+        <!-- Swagger 注解（仅注解，不含 springdoc 运行时；在线接口文档已于 2026-12 下线） -->
         <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
         </dependency>
 
         <!-- MapStruct（对象转换） -->

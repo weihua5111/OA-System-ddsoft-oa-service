@@ -19,4 +19,4 @@
 
 > 本文件仅做指针，**摘要一律以主文件为准**，避免两处维护漂移。
 > 历史规则路径已失效，统一以本文件指向的主文件为准。
-> 前端代码在 `D:\dev\ddsoft-oa-web`，桌面前端 `D:\dev\oa-electron`，app 前端 `D:\dev\appfa`，同一份规范。
+> 前端代码在 `D:\dev\ddsoft-oa-web`，桌面前端 `D:\dev\ddsoft-oa-electron`，app 前端 `D:\dev\ddsoft-oa-appfa`，同一份规范。

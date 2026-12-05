@@ -94,10 +94,6 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-doc</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-ratelimit</artifactId>
         </dependency>
         <dependency>
@@ -131,10 +127,6 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-websocket</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-encrypt</artifactId>
         </dependency>
 
         <!-- ========== FlowEngine DDD 领域层模块依赖 ========== -->
@@ -540,7 +532,7 @@
 
         <!--
             20260903-说明：原 RuoYi 6.X 的 generator / job 模块已废弃。
-            定时任务统一走 SnailJob（见 flowengine-common-job），代码生成器下线。
+            定时任务调度未接入（原 flowengine-common-job 无任何模块依赖，已移除），代码生成器下线。
             Admin 客户端：向独立部署的 flowengine-monitor-admin 服务注册上报。
         -->
 

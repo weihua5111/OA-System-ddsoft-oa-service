@@ -52,12 +52,12 @@ public class MarketAppClassify implements Serializable {
     /**
      * 选择应用
      *
-     * <p>映射到 {@code select_expr} 列：{@code select} 是 SQL 保留字，
-     * MyBatis-Plus 生成的 SQL 不带引号（{@code SELECT ... select ...}）会直接语法错，
-     * 所以这里显式指定一个非保留字的列名。
+     * <p>原字段名为 {@code select}，与 SQL 保留字冲突：MyBatis-Plus 生成的
+     * {@code SELECT ... select ...} 不带引号，会直接语法错。改为 {@code selectApp}，
+     * 落到 {@code select_app} 列 —— 与同结构的孪生表 {@code sys_app_classify.select_app}
+     * 及 {@link AppClassifyEntity#selectApp} 保持一致。
      */
-    @TableField("select_expr")
-    private String select;
+    private String selectApp;
 
     // ==================== 格式配置 ====================
     /** 背景颜色 */

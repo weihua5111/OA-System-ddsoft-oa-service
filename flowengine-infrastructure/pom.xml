@@ -58,13 +58,9 @@
             <artifactId>hutool-all</artifactId>
         </dependency>
 
-        <!-- 修复：flowengine-infrastructure/facade/system/dto/SysDeptDTO.java 使用了 Swagger @Schema 注释。原 ruoyi-system 传递依赖已移除。改为显式依赖 springdoc-openapi-starter-webmvc-ui -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-doc</artifactId>
-        </dependency>
-
-        <!-- 修复：flowengine-infrastructure 使用了 Swagger @Schema 注释（io.swagger.v3.oas.annotations.media.Schema），而 flowengine-common-doc 为空占位模块。显式依赖 swagger-annotations-jakarta（版本由父 pom 管理） -->
+        <!-- flowengine-infrastructure 使用 Swagger @Schema 等注解（io.swagger.v3.oas.annotations.*）。
+             2026-12：flowengine-common-doc（SpringDoc 在线文档）已移除，改为显式依赖纯注解包，
+             不含 springdoc 运行时，因此不会暴露 /v3/api-docs 端点（版本由父 pom 管理）。 -->
         <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations-jakarta</artifactId>

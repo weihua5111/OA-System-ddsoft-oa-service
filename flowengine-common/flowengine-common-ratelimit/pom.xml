@@ -11,7 +11,7 @@
     </parent>
 
     <artifactId>flowengine-common-ratelimit</artifactId>
-    <description>FlowEngine 通用模块 - 分级限流</description>
+    <description>FlowEngine 通用模块 - 接口限流（Redis + Redisson RateLimiter，注解式）</description>
 
     <dependencies>
         <dependency>

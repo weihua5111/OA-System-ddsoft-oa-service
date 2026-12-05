@@ -73,12 +73,6 @@
 
         <!-- Sa-Token（通过 flowengine-common-satoken 传递引入，Boot4 版本） -->
 
-        <!-- Knife4j API 文档 -->
-        <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-        </dependency>
-
         <!-- Swagger Annotations (显式依赖，避免版本冲突) -->
         <dependency>
             <groupId>io.swagger.core.v3</groupId>

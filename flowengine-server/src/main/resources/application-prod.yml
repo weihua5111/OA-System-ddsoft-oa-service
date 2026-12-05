@@ -45,15 +45,10 @@ server:
 sa-token:
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:}
 
---- # 接口文档暴露面（prod 默认关闭，dev 保持开启）
-# /v3/api-docs 与 Knife4j /doc.html 在 security.excludes 白名单中，匿名可读全量接口清单。
-# 生产默认关闭（API_DOCS_ENABLED=false + KNIFE4J_PRODUCTION=true）；
-# 若确需在生产开放联调，显式注入 API_DOCS_ENABLED=true 覆盖。
-springdoc:
-  api-docs:
-    enabled: ${API_DOCS_ENABLED:false}
-knife4j:
-  production: ${KNIFE4J_PRODUCTION:true}
+--- # 接口文档暴露面 —— 已下线（2026-12）
+# springdoc / knife4j 运行时依赖已移除，/v3/api-docs 与 Knife4j /doc.html 端点不再存在。
+# 原 security.excludes 中的 /*/api-docs 白名单项随之失效（可后续清理）。
+# API_DOCS_ENABLED / KNIFE4J_PRODUCTION 两个环境变量已废弃，无需再设置。
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
@@ -80,40 +75,9 @@ knife4j:
 #   username: admin
 #   password: ${SPRING_BOOT_ADMIN_PASSWORD:prod-monitor-password-change-in-production}
 
---- # snail-job 配置
-# 开发时间：2026-09-07
-# 作者：chenweihua
-# 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
-# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# dev 同口径：设了环境变量就用环境变量，没设就用默认值，开箱即用。
-# 安全提示：默认令牌随源码公开，实际生产部署请注入 SNAIL_JOB_TOKEN 覆盖。
-snail-job:
-  # 原写死 true，导致部署侧注入的 SNAIL_JOB_ENABLED=false 被忽略
-  # （docker-compose.yml 已注入该变量，用于容器内无调度中心时关闭客户端，否则持续重连刷日志）。
-  # 现与 dev 同口径：有环境变量用环境变量，没有则默认开启。
-  enabled: ${SNAIL_JOB_ENABLED:true}
-  # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
-  group: "flowengine_group"
-  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql sj_group_config 表
-  token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
-  server:
-    # 统一用 dev 侧的 SNAIL_JOB_SERVER_* 命名，旧名 SNAIL_JOB_HOST /
-    # SNAIL_JOB_HTTP_URL 作为内层兜底保留（docs/env/flowengine.env.example 与存量部署脚本用的是旧名）。
-    # 取值优先级：SNAIL_JOB_SERVER_* > 旧名 > 127.0.0.1 默认。两套名字都能生效，不再按 profile 分叉。
-    host: ${SNAIL_JOB_SERVER_HOST:${SNAIL_JOB_HOST:127.0.0.1}}
-    port: ${SNAIL_JOB_PORT:17888}
-    # HTTP API 调用地址（包含 context-path）
-    http-url: ${SNAIL_JOB_SERVER_HTTP_URL:${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}}
-  # 命名空间UUID 详见 script/sql/ry_job.sql sj_namespace表unique_id字段
-  namespace: ${spring.profiles.active}
-  # 随主应用端口漂移
-  port: 2${server.port}
-  # 客户端ip指定
-  host:
-  # HTTP Client 配置
-  client:
-    # 是否启用 HTTP Client
-    http-enabled: true
+# 定时任务调度（SnailJob）配置段已移除（2026-12）：
+# 原 flowengine-common-job 模块无任何模块依赖、从未进入 classpath，此段配置此前一直未生效。
+# 如后续要接入定时任务，需重新引入 snail-job-client-starter 并新增装配模块后，再恢复本段配置。
 
 --- # 数据源配置
 # 开发时间：2026-09-07

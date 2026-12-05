@@ -582,7 +582,7 @@ CREATE TABLE IF NOT EXISTS sys_market_app_classify (
     is_show CHAR(1),
     sort INTEGER,
     head VARCHAR(500),
-    select_expr VARCHAR(255),
+    select_app VARCHAR(255),
     background_color VARCHAR(20),
     text_color VARCHAR(20),
     border_color VARCHAR(20),
@@ -606,7 +606,7 @@ COMMENT ON COLUMN sys_market_app_classify.path IS '层级路径';
 COMMENT ON COLUMN sys_market_app_classify.is_show IS '是否显示，0-隐藏，1-显示';
 COMMENT ON COLUMN sys_market_app_classify.sort IS '排序';
 COMMENT ON COLUMN sys_market_app_classify.head IS 'PC版本设计';
-COMMENT ON COLUMN sys_market_app_classify.select_expr IS '选择应用';
+COMMENT ON COLUMN sys_market_app_classify.select_app IS '选择应用';
 COMMENT ON COLUMN sys_market_app_classify.background_color IS '背景颜色';
 COMMENT ON COLUMN sys_market_app_classify.text_color IS '文字颜色';
 COMMENT ON COLUMN sys_market_app_classify.border_color IS '边框颜色';
