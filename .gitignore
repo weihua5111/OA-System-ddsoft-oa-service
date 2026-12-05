@@ -104,7 +104,15 @@ docs/env/*.env.bak-*
 #   确实需要重新放行某一篇时，在本段之后加 `!/docs/<具体路径>`，并先做一次明文口令扫描；
 #   docs/env/flowengine.env 是真实生产口令，永不入库。
 # 注意：docs/20261017-生产部署安全指南.md 含本地口令示例，历史上就未放行——README 指向 PRODUCTION-SECURITY.md。
-/docs/
+# 20261205：按要求恢复「纳入版本库」，但逐篇放行、不整体放开——docs/ 共 131MB / 4351 个文件，
+#   含 206 个 .log、80 个 .db、48 个 .db-journal、32 个 .bak 等运行产物，docs/env/flowengine.env 更是真实生产口令。
+#   /docs/ 改为 /docs/*：git 无法重新包含「父目录已被排除」的文件，必须先让目录可下钻，再逐条 ! 放行。
+#   放行前已对这 4 篇做明文口令扫描（PGPASSWORD / password= / 私钥 / sk- / ghp_ / AKIA 全部无命中，
+#   唯一「密码」字样是「原文密码已清除」这句说明）。本次只在本地提交，未推送远程。
+/docs/*
+!/docs/architecture/
+!/docs/rules/
+!/docs/20261025-后端二次开发指南.md
 */doc/
 */docs/
 
