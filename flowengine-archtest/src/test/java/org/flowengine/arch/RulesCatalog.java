@@ -1,8 +1,12 @@
 package org.flowengine.arch;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.syntax.elements.ClassesThat;
 import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
+
+import java.util.regex.Pattern;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -166,5 +170,65 @@ public final class RulesCatalog {
                 .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
                 .as("非 CQRS 查询服务不应依赖 infrastructure 层")
                 .because("CQRS 模式下，标记 @CQRSQueryService 的查询服务可以依赖 infrastructure 层");
+    }
+
+    /**
+     * 模块归属判据:Maven 模块名在类文件来源 URI 中的两种合法形态。
+     * <ul>
+     *   <li>reactor 内构建: {@code file:/D:/…/flowengine-crm-application/target/classes/…}</li>
+     *   <li>本地仓库 jar: {@code jar:file:/D:/repositoryRuoYi/org/flowengine/flowengine-crm-application/6.0.0/…}</li>
+     * </ul>
+     * 后缀只接受「直接跟分隔符」或「跟 -数字」,避免 {@code flowengine-crm-application} 误匹配
+     * 同前缀的其他 artifactId。
+     */
+    private static String moduleUriPattern(String artifactId) {
+        return "/" + Pattern.quote(artifactId) + "(/|-\\d)";
+    }
+
+    /**
+     * M1 基础谓词:类是否产自指定 Maven 模块。
+     *
+     * <p>为什么要单独一条模块维度的判据:编码规范 §2.1 写的是「分层靠 Maven 模块边界判定,
+     * 不靠包名」,而 R1–R5 全用 {@code ..application..} / {@code ..domain..} 这类包谓词实现,
+     * 声明与实现并不一致。实际代价已经出现过一次:crm 域的
+     * {@code org.flowengine.crm.attendance.service.impl.AttendanceGroupApplicationServiceImpl}
+     * 直连 Mapper 与 PO,但包名里没有 {@code .application.} 段,已启用的 crm R4 规则看不见它,
+     * 门禁报绿而违规仍然活着。包名是书写习惯,模块边界是 pom 里写死的事实,后者才是可靠判据。
+     *
+     * <p>本谓词不替代 R1–R5,而是与它们并行点灯:包谓词负责「已按规范命名的类」,
+     * 模块谓词负责「命名跑偏但归属明确的类」,两者交集之外的部分才是真实盲区。
+     *
+     * @param artifactId Maven 模块的 artifactId,如 {@code flowengine-crm-application}
+     */
+    public static DescribedPredicate<JavaClass> residesInModule(String artifactId) {
+        String regex = moduleUriPattern(artifactId);
+        return new DescribedPredicate<JavaClass>("位于 Maven 模块 " + artifactId) {
+            @Override
+            public boolean test(JavaClass javaClass) {
+                return javaClass.getSource()
+                        .map(source -> source.getUri().toString())
+                        .map(uri -> uri.contains(artifactId) && uri.matches("(?s).*" + regex + ".*"))
+                        .orElse(false);
+            }
+        };
+    }
+
+    /**
+     * M1:应用层模块不得依赖同域基础设施模块(按 artifactId 判定,与包名写法无关)。
+     *
+     * <p>与 R4 的差别只在 {@code that()} 的依据:R4 问「包名像不像应用层」,
+     * M1 问「这个 class 是不是产自 *-application 模块」。后者不会因包名漂移而漏扫。
+     *
+     * <p>扫描面仍需调用方把两个模块的类都导入,否则目标侧看不到 infrastructure 类会假绿
+     * ——和 R4 的注意事项同源,由 {@code ArchScanTargetIntegrityTests} 与
+     * {@code ModuleBoundaryRulesTests.module_attribution_must_resolve()} 共同拦截。
+     */
+    public static ArchRule applicationModuleShallNotDependOnInfrastructureModule(
+            String applicationArtifact, String infrastructureArtifact) {
+        return noClasses()
+                .that(residesInModule(applicationArtifact))
+                .should().dependOnClassesThat(residesInModule(infrastructureArtifact))
+                .as(applicationArtifact + " 模块不得依赖 " + infrastructureArtifact + " 模块")
+                .because("分层归属应以 Maven 模块边界为判据,包名在本仓库存在三套写法,只用包谓词会漏扫命名跑偏的应用层类");
     }
 }

@@ -1,0 +1,267 @@
+package org.flowengine.arch;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * M1 分层门禁:按 Maven 模块边界判定「应用层不得依赖同域基础设施层」。
+ *
+ * <p><b>与 CleanModulesLayeredRulesTests 的分工</b>:后者用 {@code ..application..} /
+ * {@code ..infrastructure..} 包谓词,只能覆盖「按规范命名包」的类;本类用类的来源模块判定,
+ * 覆盖「包名跑偏但归属清楚」的类。两套并行点灯,交集之外才是真实盲区。
+ *
+ * <p><b>为什么必须有本类</b>:编码规范 §2.1 声明「分层靠 Maven 模块边界判定,不靠包名」,
+ * 但 R1–R5 的实现全是包谓词,声明与实现不符,且已产生一处可复现的假绿——
+ * {@code org.flowengine.crm.attendance.service.impl.AttendanceGroupApplicationServiceImpl}
+ * 直连 {@code AttendanceGroupUserMapper} 与 {@code AttendanceGroupUserPO},
+ * 因包名缺 {@code .application.} 段而不匹配 R4 的 {@code that()},
+ * CRM 明明在白名单、规则明明启用、CI 明明绿,违规却活着。
+ *
+ * <p><b>为什么按 URI 里的 artifactId 判定</b>:ArchUnit 不给「类属于哪个 Maven 模块」的直接 API,
+ * 但 {@code JavaClass.getSource()} 给出类的来源位置。reactor 内构建是
+ * {@code …/flowengine-crm-application/target/classes/…},本地仓库 jar 是
+ * {@code …/flowengine-crm-application/6.0.0/…},两种布局里 artifactId 都是独立路径段,
+ * 因此一条子串判据即可覆盖。该假设由 {@link #module_attribution_must_resolve()} 钉住:
+ * 换成 shaded 胖 jar 之类让归属静默失效的布局时,自检会先红,而不是让整套 M1 退化成假绿。
+ *
+ * <p><b>为什么只扫一次 {@code org.flowengine..}</b>:R4 每个域都要手写 application 与
+ * infrastructure 所在的全部包子树,漏一个前缀规则就因看不到目标类而假绿——
+ * 该文件的历史注释记录了 topology / vote / newscollect 三次因此留下的空扫面,
+ * {@link ArchScanTargetIntegrityTests} 就是为它建的。本类改为「全命名空间扫一次 + 按模块归属分区」,
+ * 前缀枚举这件事从结构上消失,不再有可漏的那个清单。
+ *
+ * <p><b>为什么用棘轮而不是白名单</b>:32 个域里 5 个有存量违规,若按 R4 的做法给它们挂
+ * {@code @Disabled},门禁就永远只保护已经干净的部分,存量还能继续涨(oaproject 注释写 1542 条,
+ * 模块维度实测 3000+,已无人对账)。棘轮把存量数冻结进 {@link #BASELINE_EDGES}:
+ * 涨一条即红,降了必须同步改小基线,新域则从 0 起。于是「挡增量」不依赖有人记得解禁。
+ */
+class ModuleBoundaryRulesTests {
+
+    /**
+     * 全量扫描面。
+     * 刻意不加 {@code DO_NOT_INCLUDE_JARS}:业务模块在 m2 以 jar 存在,
+     * 加了会让 ArchUnit 跳过这些 jar、归属谓词命中 0 类,M1 全线假绿。
+     */
+    private static final JavaClasses ALL = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("org.flowengine..");
+
+    /**
+     * 各域「application 模块 → 同域 infrastructure 模块」的依赖边数基线。
+     *
+     * <p>未列出的域视为基线 0(严格守护)。新域接入时无需改动本表,只要它没有反向依赖就自然通过;
+     * 一旦有反向依赖,必须在此登记存量,并在 {@code docs/architecture/arch-debt.md} 的 M1 一节说明
+     * 成因与解除条件——登记行为本身就是一次「我知道自己在欠债」的确认,
+     * 这正是白名单缺失的那层约束。
+     *
+     * <p>数值为 2026-12-05 全量 {@code clean install} 后由本测试实测(见 {@link #edge_count_ratchet_holds()})。
+     * 必须是新构建的字节码:同一份代码,旧 jar 下 im 测得 263、重建后 264,
+     * 拿陈旧构件当基线会让门禁从第一天起就与 CI 对不上。
+     *
+     * <p>基线只能改小;要改大需附债务编号并说明理由。
+     */
+    private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
+            Map.entry("community", 251),
+            Map.entry("dynamic", 116),
+            Map.entry("form", 329),
+            Map.entry("formtabledocument", 207),
+            Map.entry("im", 264),
+            Map.entry("oaproject", 3134),
+            Map.entry("portal", 94),
+            Map.entry("search", 99),
+            Map.entry("studio", 44),
+            Map.entry("tool", 57),
+            Map.entry("workflow", 4415));
+
+    /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
+    private static final List<String> DOMAINS = List.of(
+            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery", "dynamic",
+            "exam", "filemanager", "form", "formanalysis", "formtabledocument", "home", "hr", "im",
+            "indicator", "note", "notice", "oaproject", "okr", "partner", "pm", "portal", "report",
+            "reservation", "search", "studio", "super-form", "tool", "workai", "workflow");
+
+    private static final String APP_PREFIX = "flowengine-";
+    private static final String APP_SUFFIX = "-application";
+
+    private static String appModule(String domain) {
+        return APP_PREFIX + domain + APP_SUFFIX;
+    }
+
+    private static String infraModule(String domain) {
+        return "flowengine-" + domain + "-infrastructure";
+    }
+
+    /**
+     * 归属自检:模块维度谓词必须对每个域都命中类。
+     *
+     * <p>这条断言不检查架构,它检查「检查器有没有在工作」。空集上
+     * {@code noClasses().that(...)} 判定通过,所以一旦 archtest/pom.xml 漏声明某域的 jar
+     * 或某模块改名,{@link #edge_count_ratchet_holds()} 会把该域算成 0 条边而静默放行。
+     * 让这种情况在这里先红,并直接指出该补哪个 artifact。
+     */
+    @Test
+    @Tag("dev")
+    @Tag("ci")
+    @DisplayName("M1 归属自检:32 个域的 application/infrastructure 模块都必须真的命中类")
+    void module_attribution_must_resolve() {
+        List<String> empty = new ArrayList<>();
+        for (String domain : DOMAINS) {
+            long app = countInModule(appModule(domain));
+            long infra = countInModule(infraModule(domain));
+            if (app == 0 || infra == 0) {
+                empty.add(String.format("%s: %s=%d 类, %s=%d 类",
+                        domain, appModule(domain), app, infraModule(domain), infra));
+            }
+        }
+        assertTrue(empty.isEmpty(),
+                () -> "以下域的模块归属命中 0 个类,M1 会把它们当成「0 条反向依赖」放行(假绿)。两种可能都要排掉:\n"
+                        + String.join("\n", empty)
+                        + "\n  (1) flowengine-archtest/pom.xml 漏声明该 artifact —— 补依赖后重跑;"
+                        + "\n  (2) 模块已改名或删除 —— 从 DOMAINS 中移除该域。"
+                        + "\n不要通过禁用本自检来解决。");
+    }
+
+    /**
+     * 覆盖自检:磁盘上每个 {@code flowengine-*-application} 模块都必须在 {@link #DOMAINS} 里。
+     *
+     * <p>防的是接入面的两个方向漏列:新增一个域却忘了加进 M1(反向依赖从诞生起就不受守护),
+     * 以及删除/改名后基线表里留下死条目(R4 侧的 topology / vote / newscollect 各留下过一次)。
+     * 以磁盘目录而非 pom 为事实来源,因为「模块存在」是「需要被守护」的充分条件,
+     * 而 archtest 是否声明它正是本类要保证的结果,不能反过来当输入。
+     */
+    @Test
+    @Tag("dev")
+    @Tag("ci")
+    @DisplayName("M1 覆盖自检:每个四件套域都必须登记,且登记项必须真实存在")
+    void domain_registration_must_match_disk() {
+        Set<String> onDisk = listApplicationModuleDomains();
+        List<String> missing = onDisk.stream()
+                .filter(d -> !DOMAINS.contains(d))
+                .sorted().collect(Collectors.toList());
+        List<String> stale = DOMAINS.stream()
+                .filter(d -> !onDisk.contains(d))
+                .sorted().collect(Collectors.toList());
+
+        assertTrue(missing.isEmpty() && stale.isEmpty(),
+                () -> "M1 域清单与仓库目录不一致:\n"
+                        + (missing.isEmpty() ? "" : "  新增域未接入 M1(反向依赖不受守护): " + missing
+                        + " —— 加进 DOMAINS,有存量则同时登记 BASELINE_EDGES 并在 arch-debt.md 挂账\n")
+                        + (stale.isEmpty() ? "" : "  清单里的域在磁盘上已无 *-application 模块(死条目): " + stale
+                        + " —— 从 DOMAINS 与 BASELINE_EDGES 中删除\n"));
+    }
+
+    /**
+     * M1 棘轮:任何域「application 模块 → 同域 infrastructure 模块」的依赖边数不得高于基线。
+     *
+     * <p>计数走 {@code getDirectDependenciesFromSelf()},即字节码里的真实引用,
+     * 因此源码没有 import 也能看到(静态通配、同包引用、Lombok/MapStruct 生成的构造器参数都在内)。
+     * 汇总后一次性报出全部超标域,避免改一个跑一次。
+     */
+    @Test
+    @Tag("dev")
+    @Tag("ci")
+    @DisplayName("M1:各域 application 模块对同域 infrastructure 模块的依赖边不得增长")
+    void edge_count_ratchet_holds() {
+        List<String> over = new ArrayList<>();
+        List<String> under = new ArrayList<>();
+        TreeMap<String, Long> measured = new TreeMap<>();
+
+        for (String domain : DOMAINS) {
+            long edges = countBackEdges(domain);
+            measured.put(domain, edges);
+            int baseline = BASELINE_EDGES.getOrDefault(domain, 0);
+            if (edges > baseline) {
+                over.add(String.format("  %-20s 基线 %d → 实测 %d (+%d)", domain, baseline, edges, edges - baseline));
+            } else if (edges < baseline) {
+                under.add(String.format("  %-20s 基线 %d → 实测 %d,请把基线改小", domain, baseline, edges));
+            }
+        }
+
+        System.out.println("[M1] application→infrastructure 模块级依赖边实测: " + measured);
+
+        assertTrue(under.isEmpty(),
+                () -> "以下域的反向依赖已少于登记基线,基线未同步收紧(棘轮只许拧紧):\n"
+                        + String.join("\n", under));
+        assertTrue(over.isEmpty(),
+                () -> "以下域的 application 模块新增了对同域 infrastructure 模块的依赖,违反编码规范 §2.1"
+                        + "「分层靠 Maven 模块边界判定」:\n" + String.join("\n", over)
+                        + "\n正确处置:应用层改为只依赖 domain 的 Repository/端口接口,"
+                        + "持久化细节留在 infrastructure 模块内。"
+                        + "\n禁止处置:调大基线、@Disabled、把类挪个包名来绕开模块归属判定。");
+    }
+
+    // ---------- 内部 ----------
+
+    /** 一个域内 application 模块指向同域 infrastructure 模块的依赖边总数 */
+    private static long countBackEdges(String domain) {
+        String app = appModule(domain);
+        String infra = infraModule(domain);
+        return StreamSupport.stream(ALL.spliterator(), false)
+                .filter(RulesCatalog.residesInModule(app))
+                .mapToLong(c -> c.getDirectDependenciesFromSelf().stream()
+                        .filter(d -> RulesCatalog.residesInModule(infra).test(d.getTargetClass()))
+                        .count())
+                .sum();
+    }
+
+    /**
+     * 命中某 artifact 的类数。
+     * 用 {@code JavaClass.getSource()} 判归属,不用 simple name 反查。
+     */
+    private static long countInModule(String artifactId) {
+        return StreamSupport.stream(ALL.spliterator(), false)
+                .filter(RulesCatalog.residesInModule(artifactId))
+                .count();
+    }
+
+    /**
+     * 从仓库目录推出全部四件套域名。
+     * 与 {@link ArchScanTargetIntegrityTests} 同样的 user.dir 回退查找:surefire 通常在模块目录运行,
+     * 此时模块的父目录才是仓库根。
+     */
+    private static Set<String> listApplicationModuleDomains() {
+        Path repoRoot = Path.of(System.getProperty("user.dir"));
+        if (!Files.isDirectory(repoRoot.resolve("flowengine-archtest"))) {
+            Path parent = repoRoot.getParent();
+            if (parent != null) {
+                repoRoot = parent;
+            }
+        }
+        try (Stream<Path> dirs = Files.list(repoRoot)) {
+            List<String> names = dirs.filter(Files::isDirectory)
+                    .map(p -> p.getFileName().toString())
+                    .collect(Collectors.toList());
+            return names.stream()
+                    .filter(name -> name.startsWith(APP_PREFIX) && name.endsWith(APP_SUFFIX)
+                            // flowengine-application 这类遗留聚合模块前后缀重叠 1 个字符(11+12>22),
+                            // 长度不够就说明中间没有域名,必须在看 endsWith 之后、截取之前挡掉
+                            && name.length() >= APP_PREFIX.length() + APP_SUFFIX.length())
+                    // 真正的四件套域还必须同时存在同名 -infrastructure,否则 M1 没有可比对的两端
+                    .map(name -> name.substring(APP_PREFIX.length(), name.length() - APP_SUFFIX.length()))
+                    .filter(domain -> names.contains(APP_PREFIX + domain + "-infrastructure"))
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+        } catch (IOException e) {
+            throw new IllegalStateException("无法列仓库根目录:" + repoRoot
+                    + "(M1 覆盖自检依赖它判断哪些域必须接入)", e);
+        }
+    }
+}

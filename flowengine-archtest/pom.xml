@@ -166,15 +166,93 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-answer-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-answer-api</artifactId><version>${project.version}</version></dependency>
 
+        <!--
+            M1（模块维度分层门禁）扩面接入的 7 个域：hr / pm / dataquery / indicator /
+            super-form / exam / workai。这 7 个域的源码实测 application→infrastructure
+            反向依赖为 0，此前却因为「包名前缀要逐个手写」而一直没进门禁——
+            ModuleBoundaryRulesTests 按类的来源模块判定归属，只需在这里把 artifact 声明齐，
+            不再需要维护 importPackages 前缀，也就没有「漏一个前缀就假绿」的失效模式。
+            四件套全部声明：缺 infrastructure 会让 M1 看不到依赖目标而空判。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-hr-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-hr-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-hr-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-hr-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-pm-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-pm-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-pm-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-pm-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dataquery-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dataquery-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dataquery-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dataquery-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-indicator-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-indicator-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-indicator-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-indicator-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-exam-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-exam-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-exam-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-exam-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workai-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workai-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workai-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workai-api</artifactId><version>${project.version}</version></dependency>
+
+        <!--
+            以下 6 个域补齐 M1「按 Maven 模块归属判定分层」所需的构件。
+            这 6 个此前从未被 archtest 纳入,属于覆盖缺口;补进来才发现其中确有
+            应用层依赖基础设施层的实例(见 arch-debt.md 的 M1 基线)。
+            其余 2 个未列入的域(business / monitor)没有 -application 模块,
+            不构成「应用层依赖基础设施层」的可能,故不声明。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
             <version>${archunit.version}</version>
             <scope>test</scope>
-        </dependency>
-
-        <!--
+        </dependency>        <!--
             JUnit Jupiter API:archunit-junit5 不传递 junit 自身,
             但 @AnalyzeClasses 通过 JUnit5 extension 接入,
             测试类需用 @Test 触发 JUnit Jupiter 发现 @ArchTest 字段。
