@@ -6,6 +6,7 @@ import org.flowengine.avue.application.support.AvueTableMetaService;
 import org.flowengine.avue.domain.model.entity.FeAvueBinding;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,12 +63,16 @@ class AvueDataServiceRowScopeTest {
     private AvueDataService service;
 
     private MockedStatic<LoginHelper> loginHelper;
+    private MockedStatic<TenantHelper> tenantHelper;
 
     @BeforeEach
     void mockLogin() {
         loginHelper = mockStatic(LoginHelper.class);
         loginHelper.when(LoginHelper::getUserIdStr).thenReturn("U1");
         loginHelper.when(LoginHelper::getDeptId).thenReturn(10L);
+        // 20261129 P0-4 后租户谓词无条件收口，租户值取自 TenantHelper 上下文（不再用方法参数）
+        tenantHelper = mockStatic(TenantHelper.class);
+        tenantHelper.when(TenantHelper::getTenantIdOrDefault).thenReturn("123");
         // 默认无公式配置；lenient：提前抛错的用例不走公式链路
         lenient().when(formulaConfigService.resolve(anyString()))
                 .thenReturn(FormulaConfigService.RuntimeConfig.EMPTY);
@@ -76,6 +81,7 @@ class AvueDataServiceRowScopeTest {
     @AfterEach
     void closeLogin() {
         loginHelper.close();
+        tenantHelper.close();
     }
 
     private static FrmFieldMetaPO meta(String fieldName, String dbType) {
@@ -114,9 +120,11 @@ class AvueDataServiceRowScopeTest {
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
         verify(jdbcTemplate).queryForList(sql.capture(), args.capture());
         assertTrueContains(sql.getValue(), "AND create_by = ?");
-        // 参数序：主键 → 范围值；主键转 long 后仍按参数绑定，不拼进 SQL
+        assertTrueContains(sql.getValue(), "AND tenant_id = ?");
+        // 参数序：主键 → 租户 → 范围值；主键转 long 后仍按参数绑定，不拼进 SQL
         assertEquals(123L, args.getValue()[0]);
-        assertEquals("U1", args.getValue()[1]);
+        assertEquals("123", args.getValue()[1]);
+        assertEquals("U1", args.getValue()[2]);
     }
 
     @Test
@@ -130,10 +138,12 @@ class AvueDataServiceRowScopeTest {
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
         verify(jdbcTemplate).queryForList(sql.capture(), args.capture());
         assertTrueContains(sql.getValue(), "AND dept_id = ?");
-        assertEquals("10", args.getValue()[1]);
+        assertTrueContains(sql.getValue(), "AND tenant_id = ?");
+        assertEquals("123", args.getValue()[1]);
+        assertEquals("10", args.getValue()[2]);
     }
 
-    /** all 档不加范围谓词：只按主键与逻辑删除过滤（列清单里的 create_by/dept_id 是展示列，不是过滤） */
+    /** all 档不加创建人/部门谓词，但 P0-4 后仍带租户谓词（列清单里的 create_by/dept_id 是展示列，不是过滤） */
     @Test
     void get_allScope_noRowFilter() {
         bind("all");
@@ -145,9 +155,10 @@ class AvueDataServiceRowScopeTest {
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
         verify(jdbcTemplate).queryForList(sql.capture(), args.capture());
         assertTrueContains(sql.getValue(), "WHERE id = ? AND del_flag = 0");
+        assertTrueContains(sql.getValue(), "AND tenant_id = ?");
         assertFalse(sql.getValue().contains("AND create_by = ?"), sql.getValue());
         assertFalse(sql.getValue().contains("AND dept_id = ?"), sql.getValue());
-        assertEquals(1, args.getValue().length, "all 档只绑主键一个参数");
+        assertEquals(2, args.getValue().length, "all 档只绑主键与租户两个参数（P0-4 租户谓词无条件收口）");
     }
 
     // ===================== edit：单行改必须把范围并进 UPDATE 谓词 =====================
@@ -164,9 +175,11 @@ class AvueDataServiceRowScopeTest {
         verify(jdbcTemplate).update(sql.capture(), args.capture());
         assertTrueContains(sql.getValue(), "WHERE id = ? AND del_flag = 0");
         assertTrueContains(sql.getValue(), "AND create_by = ?");
-        // 参数尾序钉死：… → id → 范围值，防止把范围值绑到主键位上
+        assertTrueContains(sql.getValue(), "AND tenant_id = ?");
+        // 参数尾序钉死：… → id → 租户 → 范围值，防止把范围值绑到主键位上
         Object[] tail = args.getValue();
-        assertEquals(123L, tail[tail.length - 2]);
+        assertEquals(123L, tail[tail.length - 3]);
+        assertEquals("123", tail[tail.length - 2]);
         assertEquals("U1", tail[tail.length - 1]);
     }
 
@@ -195,6 +208,8 @@ class AvueDataServiceRowScopeTest {
         verify(jdbcTemplate).update(sql.capture(), args.capture());
         assertTrueContains(sql.getValue(), "id IN (?,?)");
         assertTrueContains(sql.getValue(), "AND create_by = ?");
+        assertTrueContains(sql.getValue(), "AND tenant_id = ?");
+        assertEquals("123", args.getValue()[args.getValue().length - 2]);
         assertEquals("U1", args.getValue()[args.getValue().length - 1]);
     }
 
