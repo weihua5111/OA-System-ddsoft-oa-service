@@ -572,11 +572,6 @@
                 此处不保留 dependencyManagement 占位，避免误以为模块仍然存在。
             -->
 
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-demo</artifactId>
-                <version>6.0.0</version>
-            </dependency>
 
 
 
