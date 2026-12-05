@@ -69,6 +69,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("local")
 class PhysicalTableConcurrencyTest {
 
+    /** 测试上下文需 JWT 签名密钥（fail-fast 守门拒绝空密钥）；用运行时随机值，不把任何密钥落进源码 */
+    @org.springframework.test.context.DynamicPropertySource
+    static void jwtSecretKey(org.springframework.test.context.DynamicPropertyRegistry registry) {
+        registry.add("sa-token.jwt-secret-key",
+                () -> java.util.UUID.randomUUID().toString().replace("-", "")
+                        + java.util.UUID.randomUUID().toString().replace("-", ""));
+    }
+
     /** 并发线程数：够触发争用，又不至于把连接池打满 */
     private static final int CONCURRENCY = 8;
 

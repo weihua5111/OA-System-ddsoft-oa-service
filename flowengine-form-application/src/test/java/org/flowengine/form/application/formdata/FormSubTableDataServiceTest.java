@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
@@ -99,7 +100,7 @@ class FormSubTableDataServiceTest {
         // 全量替换：先 DELETE
         verify(jdbcTemplate).update(
             argThat(s -> s != null && s.startsWith("DELETE FROM \"fe_frm_fd_1_items_v1\"")),
-            eq("inst001"), eq("step001"));
+            eq("inst001"), eq("step001"), eq(TenantHelper.getTenantIdOrDefault()));
         // 批量 INSERT 两行
         verify(jdbcTemplate).batchUpdate(
             argThat(s -> s != null && s.startsWith("INSERT INTO \"fe_frm_fd_1_items_v1\"")),
@@ -150,7 +151,7 @@ class FormSubTableDataServiceTest {
 
         service.saveSubTables(schema, "inst001", "step001", formData, "user001");
 
-        verify(jdbcTemplate).update(anyString(), eq("inst001"), eq("step001"));
+        verify(jdbcTemplate).update(anyString(), eq("inst001"), eq("step001"), eq(TenantHelper.getTenantIdOrDefault()));
         verify(jdbcTemplate, never()).batchUpdate(anyString(), anyList());
     }
 
@@ -161,7 +162,7 @@ class FormSubTableDataServiceTest {
 
         service.saveSubTables(schema, "inst001", "step001", formData, "user001");
 
-        verify(jdbcTemplate).update(anyString(), eq("inst001"), eq("step001"));
+        verify(jdbcTemplate).update(anyString(), eq("inst001"), eq("step001"), eq(TenantHelper.getTenantIdOrDefault()));
         verify(jdbcTemplate, never()).batchUpdate(anyString(), anyList());
     }
 
@@ -184,7 +185,7 @@ class FormSubTableDataServiceTest {
 
         when(jdbcTemplate.queryForList(
             argThat(s -> s != null && s.startsWith("SELECT * FROM \"fe_frm_fd_1_items_v1\"")),
-            eq("inst001"), eq("step001"))).thenReturn(dbRows);
+            eq("inst001"), eq("step001"), eq(TenantHelper.getTenantIdOrDefault()))).thenReturn(dbRows);
 
         Map<String, Object> out = service.loadSubTables(schema, "inst001", "step001");
 
@@ -204,7 +205,7 @@ class FormSubTableDataServiceTest {
     @Test
     void loadSubTables_noRows_emptyArrayInMap() {
         // P0-3：无记录必须回填空数组（不能不放 key），调用方据此表达「清空明细」语义
-        when(jdbcTemplate.queryForList(anyString(), eq("inst001"), eq("step001")))
+        when(jdbcTemplate.queryForList(anyString(), eq("inst001"), eq("step001"), eq(TenantHelper.getTenantIdOrDefault())))
             .thenReturn(new ArrayList<>());
 
         Map<String, Object> out = service.loadSubTables(schema, "inst001", "step001");
@@ -217,7 +218,7 @@ class FormSubTableDataServiceTest {
 
     @Test
     void loadSubTables_tableMissing_skipsField() {
-        when(jdbcTemplate.queryForList(anyString(), eq("inst001"), eq("step001")))
+        when(jdbcTemplate.queryForList(anyString(), eq("inst001"), eq("step001"), eq(TenantHelper.getTenantIdOrDefault())))
             .thenThrow(new org.springframework.jdbc.BadSqlGrammarException("x", "SELECT * FROM \"fe_frm_fd_1_items_v1\"", new java.sql.SQLException("relation does not exist")));
 
         Map<String, Object> out = service.loadSubTables(schema, "inst001", "step001");
