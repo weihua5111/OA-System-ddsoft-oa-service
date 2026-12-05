@@ -11,11 +11,19 @@
       "domain": "oaproject",
       "registered_violations": 1542,
       "remeasured_imports": 156,
-      "remeasured_on": "2026-12-03",
+      "remeasured_on": "2026-12-05",
       "growth_check_module": "flowengine-oaproject-application",
       "trend": "different-metric",
       "registered": "2026-09-05",
-      "due": "2026-12-31",
+      "due": "2027-03-31",
+      "extensions": [
+        {
+          "on": "2026-12-05",
+          "from": "2026-12-31",
+          "to": "2027-03-31",
+          "reason": "G7 复测 over=0 improved=0，源码 import 仍为 156 未降；M1 新增后模块维度实测 3134 边（包维度 1542 的约 2 倍），距原到期仅 26 天不可能清零。期内由 M1 棘轮 + G7 双重约束只减不增。"
+        }
+      ],
       "owner": "oaproject owner",
       "release_condition": "application 层改为只依赖 domain Repository 端口"
     },
@@ -25,11 +33,19 @@
       "domain": "workflow",
       "registered_violations": 7667,
       "remeasured_imports": 278,
-      "remeasured_on": "2026-12-03",
+      "remeasured_on": "2026-12-05",
       "growth_check_module": "flowengine-workflow-application",
       "trend": "different-metric",
       "registered": "2026-09-05",
-      "due": "2026-12-31",
+      "due": "2027-03-31",
+      "extensions": [
+        {
+          "on": "2026-12-05",
+          "from": "2026-12-31",
+          "to": "2027-03-31",
+          "reason": "G7 复测 over=0 improved=0，源码 import 仍为 278 未降；M1 模块维度实测 4415 边。距原到期仅 26 天不可能清零，期内由 M1 棘轮 + G7 双重约束只减不增。"
+        }
+      ],
       "owner": "workflow owner",
       "release_condition": "A0-1 全部依赖边归零"
     },
@@ -44,7 +60,15 @@
       "growth_check_note": "converter 包范围与架构规则不一致，静态 import 计数不可复现",
       "trend": "converter-package-scope-not-reproducible",
       "registered": "2026-10-14",
-      "due": "2026-12-31",
+      "due": "2027-03-31",
+      "extensions": [
+        {
+          "on": "2026-12-05",
+          "from": "2026-12-31",
+          "to": "2027-03-31",
+          "reason": "解除条件本身依赖第 6/7 批先完成（converter 换领域模型签名在后），而第 6 批尚含两个大爆炸类已拆到第 7 批；G7 对本条口径不可复现（growth_check_module=null），无法用静态指标证明进展，只能靠 M1 棘轮约束。"
+        }
+      ],
       "owner": "workflow owner",
       "release_condition": "第 6/7 批 Service 切端口完成后 converter 换领域模型签名"
     },
@@ -54,11 +78,19 @@
       "domain": "workflow",
       "registered_violations": 5574,
       "remeasured_imports": 278,
-      "remeasured_on": "2026-12-03",
+      "remeasured_on": "2026-12-05",
       "growth_check_module": "flowengine-workflow-application",
       "trend": "different-metric",
       "registered": "2026-10-15",
-      "due": "2026-12-31",
+      "due": "2027-03-31",
+      "extensions": [
+        {
+          "on": "2026-12-05",
+          "from": "2026-12-31",
+          "to": "2027-03-31",
+          "reason": "G7 复测 over=0 improved=0，源码 import 仍为 278 未降。第 6 批 131 个类中 ProcessInfoApplicationService(138 边) 与 TaskForwardService(116 边) 体量远超其余，已拆到第 7 批单独处理；距原到期 26 天不可能清零，期内只减不增（4919→5574 的反弹为反例）。"
+        }
+      ],
       "owner": "workflow owner",
       "release_condition": "第 6 批违规降到 0；禁止净增长（4919→5574 为反例）"
     },

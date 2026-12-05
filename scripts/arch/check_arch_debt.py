@@ -123,7 +123,61 @@ def report(entries: list[dict]) -> str:
             f"| {e['id']} | `{e['method']}` | {e['domain']} | {registered} | {remeasured} "
             f"| {e.get('trend', '—')} | {e.get('released_on', '—')} | {e['owner']} |"
         )
+
+    # 延期必须留痕：治理原则要求「到期只能显式延期并记录理由」，
+    # 只改 JSON 里的 due 会让理由在人生成的报告里消失，等于静默延期。
+    extended = [e for e in entries if e.get("extensions")]
+    if extended:
+        lines.extend([
+            "",
+            f"## 延期记录（{len(extended)} 条）",
+            "",
+            "延期不是免责：原到期日与理由都留在此处，理由不成立即应恢复启用规则。",
+            "",
+            "| ID | 原到期 | 新到期 | 延期日 | 理由 |",
+            "| --- | --- | --- | --- | --- |",
+        ])
+        for e in extended:
+            for x in e["extensions"]:
+                lines.append(f"| {e['id']} | {x['from']} | {x['to']} | {x['on']} | {x['reason']} |")
+
     lines.extend([
+        "",
+        "## 模块维度基线（M1，不占本登记册编号）",
+        "",
+        "上表口径是 R4：按 `..infrastructure..` **包名**判定，所以只覆盖包名合规的类。"
+        "`flowengine-archtest` 的 `ModuleBoundaryRulesTests`（M1）改用类的**来源 Maven 模块**判定，"
+        "覆盖包名跑偏的那部分——编码规范 §2.1 写的是「分层靠 Maven 模块边界判定，不靠包名」，"
+        "M1 才是按这句话执行的门禁，R1–R6 是历史实现。",
+        "",
+        "M1 的存量数字冻结在 `ModuleBoundaryRulesTests.BASELINE_EDGES`（键为域名，值为依赖边数），"
+        "由 `py scripts/arch/check_arch_debt.py` 的兄弟门禁 `mvn -pl flowengine-archtest test` 直接拦截："
+        "**只减不增，减了必须同步改小**。它不进本登记册的 `entries`，"
+        "因为登记册的校验前提是一条 `@Disabled` 规则（`check_arch_debt.py` 双向核对），"
+        "而 M1 对存量域是启用+棘轮，没有 `@Disabled` 可镜像——这是刻意选择："
+        "挂 `@Disabled` 会让这 11 个域连「不许变差」都没有。",
+        "",
+        "2026-12-05 全量 `clean install` 后实测，32 个四件套域 = 21 个 0 边（严格守护）"
+        "+ 11 个有存量。其中 `dynamic` / `formtabledocument` / `portal` / `search` / `studio` / `tool` "
+        "6 个域此前**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们。",
+        "",
+        "**与本登记册口径冲突处（以 M1 实测为准）**：",
+        "",
+        "- AD-006 记 community「已归零」，包维度确实为 0，但模块维度仍有 251 条边，"
+        "其中 228 条来自 `CommunityService` 一个类。成因不是应用层乱 import——"
+        "community-application 里没有任何 `infrastructure` 的 import 语句——而是公共件被放错了模块："
+        "`CommunityCacheService`(141) / `CommunityBusinessException`(73) / "
+        "`CommunityDistributedLockService`(21) / `CommunityConstants`(12) / `BatchValidationUtils`(4) "
+        "都住在 `flowengine-community-infrastructure` 里，包名却是 `org.flowengine.community.config` / "
+        "`.common.*`。R4 看不见（包名不含 `infrastructure`），所以 AD-006 的解除结论在它的口径内成立。"
+        "整改方向是**把这 5 个类移出 infra 模块**（异常/常量/工具进 domain 或 common，缓存/锁按其真实职责安置），"
+        "而不是给 M1 加豁免。",
+        "- AD-001 记 oaproject 1542 条（包维度），模块维度实测 3134 条，约为 2.0 倍；"
+        "AD-002 workflow 7667 vs 模块维度 4415，方向相反。两套口径不可互相换算，"
+        "只能各自棘轮，这也是 M1 单独建基线而不复用 `registered_violations` 的原因。",
+        "",
+        "复现命令：`mvn -B -ntp -pl flowengine-archtest test -Dtest=ModuleBoundaryRulesTests`"
+        "（测试会打印全部 32 域的实时边数）。",
         "",
         "## 治理原则",
         "",
@@ -137,6 +191,14 @@ def report(entries: list[dict]) -> str:
         "- 2026-12-03：建立登记册，从源码提取 6 条挂账规则（外部评价所称 14 条与实际不符，以源码为准）。",
         "- 2026-12-03：v2 增加源码复测字段。初次实测 AD-005 / AD-006 违规反弹；其余 4 条因统计口径不同不能直接比较。",
         "- 2026-12-03：P1（A 档 7 类）后 AD-005 28→18、AD-006 25→15；P2（B 档窄契约）+ P3（FeFileAuthShareService / CommunityService 专项）后两者均归零，ArchUnit 规则恢复启用，保留 0 基线进入 G7。",
+        "- 2026-12-05：新增 M1（模块维度）门禁与其章节。同日实测发现 crm 一处 CI 全绿的真实假绿"
+        "（`AttendanceGroupApplicationServiceImpl` 直连 Mapper/PO，因包名缺 `.application.` 段而躲过 R4），"
+        "已改走既有 Repository 端口修复；另发现 6 个域从未进入 archtest classpath。",
+        "- 2026-12-05：核对 AD-006 口径——包维度归零成立，模块维度仍有 251 条边（详见 M1 章节）。",
+        "- 2026-12-05：AD-001～AD-004 到期处置。G7 复测 over=0 improved=0（四条挂账的源码 import 一条未降），"
+        "而 M1 实测模块维度边数为 oaproject 3134 / workflow 4415，距原到期 2026-12-31 仅 26 天不可能清零；"
+        "规则恢复启用会直接红掉 CI，故经显式指示延期至 2027-03-31 并逐条记录理由，"
+        "期内由 M1 棘轮（只减不增）与 G7（import 不增长）双重约束。",
     ])
     return "\n".join(lines)
 
