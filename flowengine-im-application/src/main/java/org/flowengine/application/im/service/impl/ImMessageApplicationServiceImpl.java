@@ -828,8 +828,14 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         // 只置读本次上报的消息；SQL 已按 session_id + 收件人/发送人限定，不会越权置读别人的会话
         int updated = messageRepository.markMessagesAsRead(sessionId, userId, chatType, ids);
         if (updated <= 0) {
-            // 没有新读的消息（滚动会反复上报同一批）：只回当前剩余未读，不写库、不推回执
-            return currentUnreadCount(userIdStr, userId, peerId, chatType, sessionId, 0);
+            // 没有新读的消息：滚动会反复上报同一批，也可能上报的 msgId 与库里主键口径不一致。
+            // 这里不推回执，但仍按消息表重算并写回会话未读，避免 im_session.unread_count
+            // 与 im_message.is_read 长期不一致 —— 那种不一致的表现就是「本页已清零、刷新又回弹」。
+            long remaining = currentUnreadCount(userIdStr, userId, peerId, chatType, sessionId, 0);
+            syncSessionUnread(userIdStr, peerId, chatType, sessionId, remaining);
+            log.info("[Message] 可视已读(无新增): userId={}, sessionId={}, 上报={}, 剩余={}",
+                    userIdStr, sessionId, ids.size(), remaining);
+            return remaining;
         }
 
         invalidateHistoryCache(userIdStr, peerId, chatType);
@@ -837,12 +843,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         recordAndPushVisibleRead(userIdStr, peerId, chatType, sessionId, ids);
 
         long remaining = currentUnreadCount(userIdStr, userId, peerId, chatType, sessionId, updated);
-        try {
-            chatSessionRepository.setUnread(userIdStr, peerId, ChatType.fromCode(chatType), (int) remaining);
-            messageCacheService.cacheUnreadCount(userIdStr, sessionId, remaining);
-        } catch (Exception e) {
-            log.warn("[Message] 回写未读数失败: userId={}, sessionId={}, err={}", userIdStr, sessionId, e.getMessage());
-        }
+        syncSessionUnread(userIdStr, peerId, chatType, sessionId, remaining);
+        log.info("[Message] 可视已读: userId={}, sessionId={}, 上报={}, 实读={}, 剩余={}",
+                userIdStr, sessionId, ids.size(), updated, remaining);
 
         // 全部读完才清「有人@我」与 OA 流程通知镜像：还有没看到的未读就不该把提醒先清了
         if (remaining == 0) {
@@ -860,6 +863,21 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             }
         }
         return remaining;
+    }
+
+    /**
+     * 20261205-chenweihua：把会话未读数按消息表口径写回（im_session 列 + Redis 未读缓存）。
+     * <p>
+     * 写失败只记日志、不影响已读主流程：下一次可视上报还会再来校准一次，
+     * 宁可角标暂时偏大，也不要因为缓存/DB 抖动把已读流程整条打断。
+     */
+    private void syncSessionUnread(String userIdStr, String peerId, String chatType, String sessionId, long remaining) {
+        try {
+            chatSessionRepository.setUnread(userIdStr, peerId, ChatType.fromCode(chatType), (int) remaining);
+            messageCacheService.cacheUnreadCount(userIdStr, sessionId, remaining);
+        } catch (Exception e) {
+            log.warn("[Message] 回写未读数失败: userId={}, sessionId={}, err={}", userIdStr, sessionId, e.getMessage());
+        }
     }
 
     /**
