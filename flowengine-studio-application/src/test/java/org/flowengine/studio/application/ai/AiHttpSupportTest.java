@@ -35,8 +35,9 @@ class AiHttpSupportTest {
 
     @Test
     void normalizesBaseUrlTrailingSlash() {
-        assertEquals("https://api.openai.com/v1", AiHttpSupport.normalizeBaseUrl("https://api.openai.com/v1/", ""));
-        // SSRF 守卫（20261018）要求主机可 DNS 解析，fallback 用真实公网域名
-        assertEquals("https://example.com", AiHttpSupport.normalizeBaseUrl("", "https://example.com/"));
+        // 一律用 IP 字面量，零 DNS 依赖：域名解析被劫持到 127.0.0.1 的环境（部分网络）会假红。
+        // 203.0.113.10（TEST-NET-3）公网语义、http+本机字面量是 Ollama 场景的守卫放行路径。
+        assertEquals("https://203.0.113.10/v1", AiHttpSupport.normalizeBaseUrl("https://203.0.113.10/v1/", ""));
+        assertEquals("http://127.0.0.1:11434", AiHttpSupport.normalizeBaseUrl("", "http://127.0.0.1:11434/"));
     }
 }
