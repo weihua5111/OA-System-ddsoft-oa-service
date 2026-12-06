@@ -30,6 +30,7 @@ import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.im.domain.repository.ImUserBlacklistRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
 import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
@@ -151,6 +152,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private final SysNoticeRepository sysNoticeRepository;
 
+    /**
+     * 黑名单仓储 —— 单聊发送前判定「接收人是否拉黑了发送人」，命中则拒收。
+     * 只用于单聊；群聊不做拦截（同群成员仍可正常发言）。
+     */
+    private final ImUserBlacklistRepository blacklistRepository;
+
     @Autowired
     public ImMessageApplicationServiceImpl(
             ImMessageRepository messageRepository,
@@ -177,7 +184,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImGroupFileService groupFileService,
             ImGroupMemberRepository groupMemberRepository,
             GroupRepository groupRepository,
-            SysNoticeRepository sysNoticeRepository) {
+            SysNoticeRepository sysNoticeRepository,
+            ImUserBlacklistRepository blacklistRepository) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -203,6 +211,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.groupMemberRepository = groupMemberRepository;
         this.groupRepository = groupRepository;
         this.sysNoticeRepository = sysNoticeRepository;
+        this.blacklistRepository = blacklistRepository;
     }
 
     /**
@@ -286,6 +295,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             String chatType = normalizeChatType(command.type());
             if ("group".equals(chatType)) {
                 validateGroupMessagePermission(userIdStr, toUserId);
+            }
+
+            // 单聊拒收：接收人已把我拉黑时，消息不落库也不推送，直接告知发送方。
+            // 走唯一索引 (user_id, blocked_user_id) 的点查，不额外建表扫描。
+            if ("friend".equals(chatType) && toUserId != null && !toUserId.isBlank()
+                    && blacklistRepository.exists(toUserId, userIdStr)) {
+                throw new IllegalArgumentException("对方拒收了你的消息");
             }
 
             // ========== 3. 构建会话ID ==========
