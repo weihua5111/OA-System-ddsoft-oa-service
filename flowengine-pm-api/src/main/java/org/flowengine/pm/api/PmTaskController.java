@@ -51,6 +51,22 @@ public class PmTaskController {
                 PmIds.parse(assigneeId), priority, PmIds.parse(iterationId), itemType, PmIds.parse(parentId), keyword)));
     }
 
+    /**
+     * 项目任务补同步到任务中心总表（20261206-chenweihua）
+     *
+     * <p>历史项目任务没有任务中心副本时，详情入口先调本接口按项目补齐再跳转；
+     * 幂等，可重复调用，返回本次补发的任务条数。
+     */
+    @SaCheckPermission("pm:task:query")
+    @PostMapping("/sync-project/{projectId}")
+    public R<Integer> syncProject(@PathVariable String projectId) {
+        Long pid = PmIds.parse(projectId);
+        if (pid == null) {
+            return R.fail("项目ID格式错误");
+        }
+        return R.ok(taskService.syncProjectTasks(pid));
+    }
+
     @SaCheckPermission("pm:task:query")
     @GetMapping("/tree")
     public R<List<Map<String, Object>>> tree(@RequestParam String projectId,

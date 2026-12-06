@@ -585,6 +585,29 @@ public class PmTaskApplicationService {
         }
     }
 
+    /**
+     * 项目任务全量补同步到任务中心总表（20261206-chenweihua）。
+     *
+     * <p>历史项目任务只在保存/流转时发过同步事件，升级前的老数据没有 collab_task 副本；
+     * 详情入口统一到任务中心后，打开老任务前需先补齐。逐条复用 publishSync（监听器按
+     * (source, source_id) 幂等 upsert），可重复调用，不会产生重复副本。
+     *
+     * @return 本次补发的任务条数
+     */
+    public int syncProjectTasks(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        List<PmTask> tasks = taskRepository.selectByProjectId(projectId);
+        if (tasks == null || tasks.isEmpty()) {
+            return 0;
+        }
+        for (PmTask task : tasks) {
+            publishSync(task, "UPSERT");
+        }
+        return tasks.size();
+    }
+
     /** 旧实体 + 本次编辑字段，作为发往总表的同步快照 */
     private PmTask mergeForSync(PmTask existing, PmTask entity) {
         PmTask merged = new PmTask();

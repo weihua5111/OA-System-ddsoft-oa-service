@@ -204,6 +204,34 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /**
+     * 按来源 + 来源任务 ID 查同步副本主键（20261206-chenweihua）。
+     *
+     * <p>同步是幂等的 (source, source_id) 唯一口径，历史数据未同步时返回 null，
+     * 由模块详情入口先补同步再重试；来源 ID 非法（非数字）直接按未找到处理。
+     */
+    @Override
+    public Long getIdBySource(String source, String sourceId) {
+        if (source == null || source.isBlank() || sourceId == null || sourceId.isBlank()) {
+            return null;
+        }
+        Long sid;
+        try {
+            sid = Long.valueOf(sourceId.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        CollabTaskPO po = taskMapper.selectOne(new LambdaQueryWrapper<CollabTaskPO>()
+                .eq(CollabTaskPO::getSource, source.trim().toUpperCase(Locale.ROOT))
+                .eq(CollabTaskPO::getSourceId, sid)
+                .last("limit 1"));
+        if (po == null) {
+            return null;
+        }
+        assertViewAccess(po);
+        return po.getId();
+    }
+
+    /**
      * 直接子任务查询。走 (parent_id) 单条件 + 与主表一致的排序，
      * 分解面板需要「按 sortOrder 稳定展示」，故与 getTreeView 的 createTime 排序刻意不同。
      */
@@ -1264,13 +1292,24 @@ public class OaTaskServiceImpl implements OaTaskService {
         throw new ServiceException("无权操作该任务：仅任务创建人、负责人或成员可操作");
     }
 
-    /** 读操作可见性：写归属之外再放行抄送人（抄送只读不可写） */
+    /** 读操作可见性：写归属之外再放行抄送人（抄送只读不可写）；PM 同步副本跟随项目任务本身可见性 */
     private void assertViewAccess(CollabTaskPO po) {
         Long uid = currentUserId();
-        if (isPrivileged(uid) || isCollaborator(po, uid) || inIdCsv(po.getCcIds(), uid)) {
+        if (isPrivileged(uid) || isCollaborator(po, uid) || inIdCsv(po.getCcIds(), uid) || isPmSyncCopy(po)) {
             return;
         }
         throw new ServiceException("无权查看该任务：仅任务相关人或管理者可查看");
+    }
+
+    /**
+     * PM 同步副本放行查看（20261206-chenweihua）。
+     *
+     * <p>项目任务页/看板/甘特/日历的详情入口已统一到任务中心详情页，能打开这些入口的用户
+     * 本身已具备项目任务查询权限（pm:task:query），任务中心不再按副本成员归属二次拦截；
+     * 写操作仍走 assertWritableAccess 的成员校验，不会因此获得编辑权。
+     */
+    private boolean isPmSyncCopy(CollabTaskPO po) {
+        return "PM".equalsIgnoreCase(po.getSource());
     }
 
     private boolean isPrivileged(Long userId) {

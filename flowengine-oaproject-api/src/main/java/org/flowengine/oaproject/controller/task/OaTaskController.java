@@ -84,6 +84,18 @@ public class OaTaskController extends OaTaskBaseController {
     }
 
     /**
+     * 按来源 + 来源任务 ID 查同步副本主键（20261206-chenweihua）
+     *
+     * <p>项目任务页等模块的详情入口统一跳任务中心详情页时，用它把源任务映射成 collab_task 主键；
+     * 副本不存在（历史数据未同步）返回 null，由前端先补同步再重试。
+     */
+    @GetMapping("/by-source")
+    @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
+    public R<?> getBySource(@RequestParam String source, @RequestParam String sourceId) {
+        return R.ok(taskService.getIdBySource(source, sourceId));
+    }
+
+    /**
      * 查询直接子任务列表（任务分解 / 检查事项关联子任务下拉用）
      *
      * <p>：只返回 parent_id = taskId 的一层子任务，

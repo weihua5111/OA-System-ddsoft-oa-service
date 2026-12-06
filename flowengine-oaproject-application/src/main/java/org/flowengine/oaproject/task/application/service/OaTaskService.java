@@ -17,6 +17,14 @@ public interface OaTaskService {
     OaTaskVO getTaskByTaskNo(String taskNo);
 
     /**
+     * 按来源（PM/CRM）+ 来源任务 ID 查同步副本主键（20261206-chenweihua）。
+     *
+     * <p>项目/客户等模块的详情入口统一到任务中心详情页后，用它把源任务映射成 collab_task 主键；
+     * 副本不存在（历史数据未同步）时返回 null，由调用方先触发一次补同步再重试。
+     */
+    Long getIdBySource(String source, String sourceId);
+
+    /**
      * 查询指定任务的直接子任务列表（parent_id = taskId，只下钻一层）。
      *
      * <p>：任务分解面板与「检查事项必须关联子任务」的下拉都依赖此查询，
