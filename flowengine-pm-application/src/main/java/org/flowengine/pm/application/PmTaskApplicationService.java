@@ -589,12 +589,13 @@ public class PmTaskApplicationService {
                 event.getSourceId(), event.getOperatorId());
     }
 
-    /** 任务中心删除任务后回写 PM：同表先把 PM 侧删除标记也置上（补一刀，防止只删了总表列） */
+    /** 任务中心删除任务后回写 PM：补置 PM 侧删除标记（同表两套标记都要落，避免索引与回收站状态不一致） */
     @Transactional(rollbackFor = Exception.class)
     public void applyCenterDelete(Long sourceId) {
-        if (sourceId == null || taskRepository.selectById(sourceId) == null) {
+        if (sourceId == null) {
             return;
         }
+        // 不先 selectById 判断：任务中心已把总表 del_flag 置 1，带未删条件的查询会查不到
         taskRepository.deleteByIds(List.of(sourceId));
         log.info("[TaskSyncBack] 回写删除 PM 任务: sourceId={}", sourceId);
     }
