@@ -829,7 +829,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         int updated = messageRepository.markMessagesAsRead(sessionId, userId, chatType, ids);
         if (updated <= 0) {
             // 没有新读的消息：滚动会反复上报同一批，也可能上报的 msgId 与库里主键口径不一致。
-            // 这里不推回执，但仍按消息表重算并写回会话未读，避免 im_session.unread_count
+            // 高频路径优化：会话未读已经是 0 时直接返回，不再跑一次 COUNT + UPDATE
+            // （用户反复滚动已读区域时，这里每次上报都会命中，属于最热的空转分支）。
+            var sessionOpt = chatSessionRepository.findByUserAndTarget(userIdStr, peerId, ChatType.fromCode(chatType));
+            if (sessionOpt.isPresent() && sessionOpt.get().getUnRead() <= 0) {
+                return 0L;
+            }
+            // 仍有未读，但本次没有置读任何行：按消息表重算并写回，避免 im_session.unread_count
             // 与 im_message.is_read 长期不一致 —— 那种不一致的表现就是「本页已清零、刷新又回弹」。
             long remaining = currentUnreadCount(userIdStr, userId, peerId, chatType, sessionId, 0);
             syncSessionUnread(userIdStr, peerId, chatType, sessionId, remaining);

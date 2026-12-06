@@ -113,6 +113,7 @@
     <!-- 20261204-chenweihua：按实际剩余未读覆写（可视即已读后由消息表统计得出），不走 update 全字段以免清掉提及列 -->
     <update id="setUnreadCount">
         UPDATE im_session SET unread_count = #{count} WHERE id = #{sessionId}
+          AND COALESCE(unread_count, -1) &lt;&gt; #{count}
     </update>
 
     <update id="incrementUnreadCount">
