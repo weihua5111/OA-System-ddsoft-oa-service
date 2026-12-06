@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -257,5 +258,10 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
         return studioPageMapper.selectCount(new LambdaQueryWrapper<StudioPage>()
                 .eq(StudioPage::getProjectId, projectId)
                 .eq(StudioPage::getDelFlag, NOT_DELETED));
+    }
+
+    @Override
+    public List<StudioPage> selectBatchByIds(Collection<Long> ids) {
+        return studioPageMapper.selectBatchIds(ids);
     }
 }

@@ -1,7 +1,5 @@
 package org.flowengine.studio.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -11,16 +9,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.infrastructure.studio.mapper.StudioCollabOpMapper;
-import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
-import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
-import org.flowengine.infrastructure.studio.mapper.StudioPageMapper;
-import org.flowengine.infrastructure.studio.mapper.StudioShareMapper;
 import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.collab.CollabApplier;
 import org.flowengine.studio.domain.model.entity.StudioCollabOp;
 import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
 import org.flowengine.studio.domain.model.entity.StudioMember;
+import org.flowengine.studio.domain.repository.StudioCollabRepository;
+import org.flowengine.studio.domain.repository.StudioPageRepository;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioShare;
 import org.springframework.dao.DuplicateKeyException;
@@ -83,11 +78,8 @@ public class StudioCollabApplicationService {
     private static final List<String> PAGE_CONTENT_OPTIONAL_KEYS =
             List.of("view", "background", "preview", "workspaceBackground", "breakpoints", "activeBreakpointId");
 
-    private final StudioCollabOpMapper opMapper;
-    private final StudioCollabSnapshotMapper snapshotMapper;
-    private final StudioMemberMapper memberMapper;
-    private final StudioShareMapper shareMapper;
-    private final StudioPageMapper pageMapper;
+    private final StudioCollabRepository collabRepository;
+    private final StudioPageRepository pageRepository;
     /**
      * 压实直接写 studio_page.content，绕开了 Controller 上的 @CacheEvict，
      * 写完必须自己把预览包缓存打掉，否则预览页在 TTL（5 分钟）内一直读旧内容。
@@ -158,22 +150,18 @@ public class StudioCollabApplicationService {
 
     public String ensureRole(String projectId, String userId, String userName) {
         try {
-            StudioMember existing = memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
-                    .eq(StudioMember::getProjectId, projectId)
-                    .eq(StudioMember::getUserId, userId)
-                    .last("limit 1"));
+            StudioMember existing = collabRepository.findMember(projectId, userId);
             if (existing != null && existing.getRole() != null) {
                 return existing.getRole();
             }
-            long count = memberMapper.selectCount(new LambdaQueryWrapper<StudioMember>()
-                    .eq(StudioMember::getProjectId, projectId));
+            long count = collabRepository.countMembers(projectId);
             StudioMember created = new StudioMember();
             created.setProjectId(projectId);
             created.setUserId(userId);
             created.setUserName(userName);
             created.setRole(count == 0 ? "owner" : "editor");
             created.setDelFlag(0);
-            memberMapper.insert(created);
+            collabRepository.insertMember(created);
             return created.getRole();
         } catch (Exception error) {
             log.warn("[StudioCollab] 成员表不可用，按 editor 放行: {}", error.getMessage());
@@ -186,10 +174,7 @@ public class StudioCollabApplicationService {
      */
     public String openMember(String projectId, String userId, String userName, String shareRole) {
         try {
-            StudioMember existing = memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
-                    .eq(StudioMember::getProjectId, projectId)
-                    .eq(StudioMember::getUserId, userId)
-                    .last("limit 1"));
+            StudioMember existing = collabRepository.findMember(projectId, userId);
             if (existing != null && existing.getRole() != null) {
                 return existing.getRole();
             }
@@ -200,7 +185,7 @@ public class StudioCollabApplicationService {
                 created.setUserName(userName);
                 created.setRole(shareRole);
                 created.setDelFlag(0);
-                memberMapper.insert(created);
+                collabRepository.insertMember(created);
                 return shareRole;
             }
             return ensureRole(projectId, userId, userName);
@@ -216,10 +201,7 @@ public class StudioCollabApplicationService {
             return null;
         }
         try {
-            StudioShare row = shareMapper.selectOne(new LambdaQueryWrapper<StudioShare>()
-                    .eq(StudioShare::getProjectId, projectId)
-                    .eq(StudioShare::getTokenHash, sha256(token))
-                    .last("limit 1"));
+            StudioShare row = collabRepository.findShareByTokenHash(projectId, sha256(token));
             if (row == null || !isAssignable(row.getPermission())) {
                 return null;
             }
@@ -235,9 +217,7 @@ public class StudioCollabApplicationService {
         Object lock = shareLocks.computeIfAbsent(projectId, key -> new Object());
         synchronized (lock) {
             try {
-                StudioShare row = shareMapper.selectOne(new LambdaQueryWrapper<StudioShare>()
-                        .eq(StudioShare::getProjectId, projectId)
-                        .last("limit 1"));
+                StudioShare row = collabRepository.findShareByProject(projectId);
                 if (row == null || row.getToken() == null || row.getToken().isBlank()) {
                     String token = UUID.randomUUID().toString().replace("-", "");
                     if (row == null) {
@@ -247,11 +227,11 @@ public class StudioCollabApplicationService {
                         row.setTokenHash(sha256(token));
                         row.setPermission("editor");
                         row.setDelFlag(0);
-                        shareMapper.insert(row);
+                        collabRepository.insertShare(row);
                     } else {
                         row.setToken(token);
                         row.setTokenHash(sha256(token));
-                        shareMapper.updateById(row);
+                        collabRepository.updateShare(row);
                     }
                 }
                 ObjectNode out = objectMapper.createObjectNode();
@@ -272,15 +252,12 @@ public class StudioCollabApplicationService {
             return false;
         }
         try {
-            StudioMember existing = memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
-                    .eq(StudioMember::getProjectId, projectId)
-                    .eq(StudioMember::getUserId, userId)
-                    .last("limit 1"));
+            StudioMember existing = collabRepository.findMember(projectId, userId);
             if (existing == null || "owner".equals(existing.getRole())) {
                 return false;
             }
             existing.setRole(role);
-            memberMapper.updateById(existing);
+            collabRepository.updateMember(existing);
             return true;
         } catch (Exception error) {
             log.warn("[StudioCollab] 改角色失败: {}", error.getMessage());
@@ -291,8 +268,7 @@ public class StudioCollabApplicationService {
     public ArrayNode listMembers(String projectId) {
         ArrayNode list = objectMapper.createArrayNode();
         try {
-            List<StudioMember> rows = memberMapper.selectList(new LambdaQueryWrapper<StudioMember>()
-                    .eq(StudioMember::getProjectId, projectId));
+            List<StudioMember> rows = collabRepository.listMembers(projectId);
             for (StudioMember row : rows) {
                 if (row.getDelFlag() != null && row.getDelFlag() != 0) {
                     continue;
@@ -542,7 +518,7 @@ public class StudioCollabApplicationService {
     /** 读某一页记录；页不存在、id 非法或 content 为空时返回 null。 */
     private StudioPage readPageRow(String pageId) {
         try {
-            StudioPage row = pageMapper.selectById(Long.parseLong(pageId));
+            StudioPage row = pageRepository.selectById(Long.parseLong(pageId));
             return row == null || row.getContent() == null || row.getContent().isBlank() ? null : row;
         } catch (Exception error) {
             log.warn("[StudioCollab] 读页记录失败 pageId={}: {}", pageId, error.getMessage());
@@ -631,17 +607,10 @@ public class StudioCollabApplicationService {
         rooms.remove(projectId);
         shareLocks.remove(projectId);
 
-        int ops = opMapper.delete(new LambdaQueryWrapper<StudioCollabOp>().eq(StudioCollabOp::getProjectId, projectId));
-        int snapshots = snapshotMapper.delete(new LambdaQueryWrapper<StudioCollabSnapshot>()
-                .eq(StudioCollabSnapshot::getProjectId, projectId));
-        int members = memberMapper.update(null, new LambdaUpdateWrapper<StudioMember>()
-                .eq(StudioMember::getProjectId, projectId)
-                .eq(StudioMember::getDelFlag, MEMBER_NOT_DELETED)
-                .set(StudioMember::getDelFlag, MEMBER_DELETED));
-        int shares = shareMapper.update(null, new LambdaUpdateWrapper<StudioShare>()
-                .eq(StudioShare::getProjectId, projectId)
-                .eq(StudioShare::getDelFlag, MEMBER_NOT_DELETED)
-                .set(StudioShare::getDelFlag, MEMBER_DELETED));
+        int ops = collabRepository.deleteOpsByProject(projectId);
+        int snapshots = collabRepository.deleteSnapshotsByProject(projectId);
+        int members = collabRepository.logicalDeleteMembersByProject(projectId);
+        int shares = collabRepository.logicalDeleteSharesByProject(projectId);
         log.debug("[StudioCollab] 项目级联清理 op={} snapshot={} member={} share={}, projectId={}",
                 ops, snapshots, members, shares, projectId);
     }
@@ -667,7 +636,7 @@ public class StudioCollabApplicationService {
     private Room loadRoom(String projectId) {
         Room room = new Room();
         try {
-            StudioCollabSnapshot snapshot = snapshotMapper.selectById(projectId);
+            StudioCollabSnapshot snapshot = collabRepository.findSnapshot(projectId);
             if (snapshot != null && snapshot.getPages() != null) {
                 JsonNode pages = objectMapper.readTree(snapshot.getPages());
                 if (pages.isArray()) {
@@ -680,10 +649,7 @@ public class StudioCollabApplicationService {
                 room.seq = snapshot.getSeq() == null ? 0 : snapshot.getSeq();
             }
             replayOps(projectId, room);
-            List<StudioCollabOp> recent = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
-                    .eq(StudioCollabOp::getProjectId, projectId)
-                    .orderByDesc(StudioCollabOp::getSeq)
-                    .last("limit " + REPLAY_LIMIT));
+            List<StudioCollabOp> recent = collabRepository.selectRecentOps(projectId, REPLAY_LIMIT);
             if (!recent.isEmpty() && recent.get(0).getSeq() != null && recent.get(0).getSeq() > room.seq) {
                 room.seq = recent.get(0).getSeq();
             }
@@ -700,10 +666,7 @@ public class StudioCollabApplicationService {
 
     /** 快照之后的操作按序号补上。压实失败时房间不能停在旧页。 */
     private void replayOps(String projectId, Room room) {
-        List<StudioCollabOp> ops = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
-                .eq(StudioCollabOp::getProjectId, projectId)
-                .gt(StudioCollabOp::getSeq, room.seq)
-                .orderByAsc(StudioCollabOp::getSeq));
+        List<StudioCollabOp> ops = collabRepository.selectOpsAfter(projectId, room.seq);
         for (StudioCollabOp row : ops) {
             ObjectNode op = toOpNode(row);
             if (op == null) {
@@ -721,11 +684,7 @@ public class StudioCollabApplicationService {
      */
     private ArrayNode loadOpsAfter(String projectId, long sinceSeq, long throughSeq) {
         try {
-            List<StudioCollabOp> rows = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
-                    .eq(StudioCollabOp::getProjectId, projectId)
-                    .gt(StudioCollabOp::getSeq, sinceSeq)
-                    .le(StudioCollabOp::getSeq, throughSeq)
-                    .orderByAsc(StudioCollabOp::getSeq));
+            List<StudioCollabOp> rows = collabRepository.selectOpsRange(projectId, sinceSeq, throughSeq);
             if (rows.size() != throughSeq - sinceSeq) {
                 return null;
             }
@@ -794,7 +753,7 @@ public class StudioCollabApplicationService {
                 row.setKind(op.path("kind").asText(""));
                 row.setPayload(op.path("payload").toString());
                 row.setCreateTime(LocalDateTime.now());
-                opMapper.insert(row);
+                collabRepository.insertOp(row);
                 return;
             } catch (DuplicateKeyException dup) {
                 // G5-7：client_op_id 唯一冲突视为幂等跳过（同 id 重发/并发已落库时不该当失败），
@@ -880,11 +839,7 @@ public class StudioCollabApplicationService {
             row.setSeq(seq);
             row.setPages(pagesNode.toString());
             row.setUpdateTime(LocalDateTime.now());
-            if (snapshotMapper.selectById(projectId) == null) {
-                snapshotMapper.insert(row);
-            } else {
-                snapshotMapper.updateById(row);
-            }
+            collabRepository.upsertSnapshot(row);
             writePageContents(pages);
         } catch (Exception error) {
             log.warn("[StudioCollab] 压实失败: {}", error.getMessage());
@@ -915,7 +870,7 @@ public class StudioCollabApplicationService {
         }
         Map<Long, StudioPage> existingById = new HashMap<>();
         if (!pageIds.isEmpty()) {
-            for (StudioPage row : pageMapper.selectBatchIds(pageIds)) {
+            for (StudioPage row : pageRepository.selectBatchByIds(pageIds)) {
                 if (row != null && row.getId() != null) {
                     existingById.put(row.getId(), row);
                 }
@@ -971,7 +926,7 @@ public class StudioCollabApplicationService {
                     patch.setPageName(page.get("name").asText());
                 }
                 patch.setUpdateTime(LocalDateTime.now());
-                pageMapper.updateById(patch);
+                pageRepository.updateById(patch);
             } catch (Exception error) {
                 log.warn("[StudioCollab] 写页 content 失败 id={}: {}", idText, error.getMessage());
             }

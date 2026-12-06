@@ -2,6 +2,7 @@ package org.flowengine.studio.domain.repository;
 
 import org.flowengine.studio.domain.model.entity.StudioPage;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -70,4 +71,7 @@ public interface StudioPageRepository {
 
     /** 徽章数据集 badge_pages：项目下未删除页面数 */
     long countByProject(Long projectId);
+
+    /** 批量按主键读页（协作压实写回前查存在性用）。 */
+    List<StudioPage> selectBatchByIds(Collection<Long> ids);
 }
