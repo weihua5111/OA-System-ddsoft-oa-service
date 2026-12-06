@@ -9,6 +9,7 @@ import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImChatSession;
 import org.flowengine.im.domain.model.value.ChatType;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
+import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,8 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
     private final ImSecurityUtil securityUtil;
     private final ImGroupApplicationService groupApplicationService;
     private final JdbcTemplate jdbcTemplate;
+    /** 会话列表资料缓存（用户昵称/头像、群名/群头像，5 分钟 TTL） */
+    private final ImMessageCacheService messageCacheService;
 
     @Override
     public List<ChatSessionDTO> findListLayimUser() {
@@ -52,7 +55,7 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
             targetIdToQueryId.putIfAbsent(targetId, resolved);
             queryUserIdSet.add(resolved);
         }
-        Map<String, String[]> userInfoMap = queryUserInfoMapByIds(new ArrayList<>(queryUserIdSet));
+        Map<String, String[]> userInfoMap = loadUserInfos(new ArrayList<>(queryUserIdSet));
 
         // 群会话的标题/头像在 im_session 里只是建会话时写的一次性快照（历史实现写成「群聊+群ID」占位），
         // 群改名后不会自己更新；所以与单聊同理，读取时按 group_id 现取 im_group 的真实名称。
@@ -62,7 +65,7 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
             .filter(id -> id != null && !id.isBlank())
             .distinct()
             .toList();
-        Map<String, String[]> groupInfoMap = queryGroupInfoMapByIds(queryGroupIds);
+        Map<String, String[]> groupInfoMap = loadGroupInfos(queryGroupIds);
 
         List<ChatSessionDTO> result = new ArrayList<>();
         for (ImChatSession s : sessions) {
@@ -338,6 +341,54 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
             lastNumericPart = matcher.group(1);
         }
         return lastNumericPart;
+    }
+
+    /**
+     * 会话列表的用户资料：先读 Redis（5 分钟 TTL），缺失的 ID 合并成一次回表并回填缓存。
+     * <p>
+     * 只缓存昵称/头像这类极少变更的资料，会话行本身（未读数、排序、最后一条消息）仍然实时查库，
+     * 所以不会出现「未读数被缓存住」的问题；改名/换头像最迟 5 分钟后自然刷新。
+     */
+    private Map<String, String[]> loadUserInfos(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return new HashMap<>();
+        }
+        Map<String, String[]> cached = messageCacheService.getCachedUserInfos(userIds);
+        List<String> missing = new ArrayList<>(userIds.size());
+        for (String id : userIds) {
+            if (!cached.containsKey(id)) {
+                missing.add(id);
+            }
+        }
+        if (missing.isEmpty()) {
+            return cached;
+        }
+        Map<String, String[]> fromDb = queryUserInfoMapByIds(missing);
+        // 只回填本次真正查到的，查不到的不写空值，避免把「临时查不到」固化 5 分钟
+        messageCacheService.cacheUserInfos(fromDb);
+        cached.putAll(fromDb);
+        return cached;
+    }
+
+    /** 会话列表的群资料：缓存口径与 {@link #loadUserInfos} 一致。 */
+    private Map<String, String[]> loadGroupInfos(List<String> groupIds) {
+        if (groupIds == null || groupIds.isEmpty()) {
+            return new HashMap<>();
+        }
+        Map<String, String[]> cached = messageCacheService.getCachedGroupInfos(groupIds);
+        List<String> missing = new ArrayList<>(groupIds.size());
+        for (String id : groupIds) {
+            if (!cached.containsKey(id)) {
+                missing.add(id);
+            }
+        }
+        if (missing.isEmpty()) {
+            return cached;
+        }
+        Map<String, String[]> fromDb = queryGroupInfoMapByIds(missing);
+        messageCacheService.cacheGroupInfos(fromDb);
+        cached.putAll(fromDb);
+        return cached;
     }
 
     private Map<String, String[]> queryUserInfoMapByIds(List<String> userIds) {

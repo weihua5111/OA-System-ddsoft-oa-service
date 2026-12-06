@@ -6,7 +6,10 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -181,5 +184,105 @@ public class ImMessageCacheService {
 
     public boolean isUserOnline(String userId) {
         return Boolean.TRUE.equals(redisTemplate.hasKey(ONLINE_KEY_PREFIX + userId));
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       会话列表资料缓存（20261206-chenweihua）
+       会话列表每次都要按会话对象批量查 sys_user / im_group 取昵称头像，
+       而这部分资料极少变化；会话行本身（未读数、排序、最后一条消息）必须实时。
+       因此只缓存「资料映射」，不缓存整张列表：未读数不会出现缓存脏读，
+       资料改名/换头像最迟 5 分钟后自然刷新，无需在各写入口做失效。
+       值为 `昵称 \u0001 头像` 的字符串，Redis 异常时一律退化查库，不影响功能。
+       ══════════════════════════════════════════════════════════════════ */
+
+    private static final String SESSION_USER_INFO_KEY_PREFIX = "im:session:uinfo:";
+    private static final String SESSION_GROUP_INFO_KEY_PREFIX = "im:session:ginfo:";
+    /** 资料缓存时长：资料变更最多滞后该时间，会话未读数不受影响 */
+    private static final long SESSION_PROFILE_TTL_SECONDS = 300L;
+    /** 资料字段分隔符：控制字符，正常昵称/头像地址里不会出现 */
+    private static final String PROFILE_SEP = "\u0001";
+
+    /** 批量读会话列表的用户资料（昵称/头像），只返回命中的 ID */
+    public Map<String, String[]> getCachedUserInfos(List<String> userIds) {
+        return getCachedProfiles(SESSION_USER_INFO_KEY_PREFIX, userIds);
+    }
+
+    /** 批量写会话列表的用户资料 */
+    public void cacheUserInfos(Map<String, String[]> userInfos) {
+        cacheProfiles(SESSION_USER_INFO_KEY_PREFIX, userInfos);
+    }
+
+    /** 批量读会话列表的群资料（群名/群头像），只返回命中的 ID */
+    public Map<String, String[]> getCachedGroupInfos(List<String> groupIds) {
+        return getCachedProfiles(SESSION_GROUP_INFO_KEY_PREFIX, groupIds);
+    }
+
+    /** 批量写会话列表的群资料 */
+    public void cacheGroupInfos(Map<String, String[]> groupInfos) {
+        cacheProfiles(SESSION_GROUP_INFO_KEY_PREFIX, groupInfos);
+    }
+
+    /**
+     * 一次 MGET 取回整批资料，未命中或 Redis 异常都只是「少几个命中」，
+     * 调用方按缺失集合回表，功能不受影响。
+     */
+    private Map<String, String[]> getCachedProfiles(String prefix, List<String> ids) {
+        Map<String, String[]> result = new HashMap<>();
+        if (ids == null || ids.isEmpty()) {
+            return result;
+        }
+        List<String> keys = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            if (id != null && !id.isBlank()) {
+                keys.add(prefix + id);
+            }
+        }
+        if (keys.isEmpty()) {
+            return result;
+        }
+        List<Object> values;
+        try {
+            values = redisTemplate.opsForValue().multiGet(keys);
+        } catch (Exception e) {
+            log.warn("[Cache] 会话资料缓存读取失败，回退查库: prefix={}, count={}, err={}", prefix, keys.size(), e.getMessage());
+            return result;
+        }
+        if (values == null) {
+            return result;
+        }
+        for (int i = 0; i < keys.size() && i < values.size(); i++) {
+            Object raw = values.get(i);
+            if (raw == null) {
+                continue;
+            }
+            String text = String.valueOf(raw);
+            int sep = text.indexOf(PROFILE_SEP);
+            String name = sep >= 0 ? text.substring(0, sep) : text;
+            String avatar = sep >= 0 ? text.substring(sep + 1) : "";
+            // key 去掉固定前缀即资料 ID（用户ID / 群ID）
+            result.put(keys.get(i).substring(prefix.length()), new String[]{ name, avatar });
+        }
+        return result;
+    }
+
+    /** 逐条写入资料，单条失败只影响该条（下次读取回表补） */
+    private void cacheProfiles(String prefix, Map<String, String[]> profiles) {
+        if (profiles == null || profiles.isEmpty()) {
+            return;
+        }
+        try {
+            for (Map.Entry<String, String[]> entry : profiles.entrySet()) {
+                if (entry.getKey() == null || entry.getValue() == null) {
+                    continue;
+                }
+                String[] info = entry.getValue();
+                String value = (info.length > 0 && info[0] != null ? info[0] : "")
+                        + PROFILE_SEP
+                        + (info.length > 1 && info[1] != null ? info[1] : "");
+                redisTemplate.opsForValue().set(prefix + entry.getKey(), value, SESSION_PROFILE_TTL_SECONDS, TimeUnit.SECONDS);
+            }
+        } catch (Exception e) {
+            log.warn("[Cache] 会话资料缓存写入失败: prefix={}, count={}, err={}", prefix, profiles.size(), e.getMessage());
+        }
     }
 }
