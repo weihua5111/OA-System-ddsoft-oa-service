@@ -100,4 +100,15 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
         log.debug("[StudioComment] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
         return rows;
     }
+
+    @Override
+    public long countUnresolvedByProject(Long projectId) {
+        // 徽章 badge_unread 语义，查询条件与原 StudioBadgeDatasetApplicationService 内联版逐字一致
+        return studioCommentMapper.selectCount(new LambdaQueryWrapper<StudioComment>()
+                .eq(StudioComment::getProjectId, projectId)
+                .eq(StudioComment::getDelFlag, NOT_DELETED)
+                .and(wrapper -> wrapper.isNull(StudioComment::getResolved)
+                        .or()
+                        .ne(StudioComment::getResolved, "1")));
+    }
 }

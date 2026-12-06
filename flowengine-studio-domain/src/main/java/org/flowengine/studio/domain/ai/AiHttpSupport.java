@@ -1,7 +1,6 @@
-package org.flowengine.studio.infrastructure.ai;
+package org.flowengine.studio.domain.ai;
 
 import org.flowengine.common.core.utils.SsrfGuard;
-import org.flowengine.studio.domain.ai.AiProviderException;
 
 import java.net.InetAddress;
 import java.net.URI;

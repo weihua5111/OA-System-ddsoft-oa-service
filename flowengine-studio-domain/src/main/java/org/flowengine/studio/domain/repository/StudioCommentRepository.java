@@ -30,4 +30,7 @@ public interface StudioCommentRepository {
 
     /** 删项目时级联逻辑删除该项目全部评论（G4-3） */
     int deleteByProjectId(Long projectId);
+
+    /** 徽章数据集 badge_unread：未删除且未解决（resolved 空或非 "1"）的评论数 */
+    long countUnresolvedByProject(Long projectId);
 }

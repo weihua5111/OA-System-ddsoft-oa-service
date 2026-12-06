@@ -1,6 +1,6 @@
 package org.flowengine.studio.application.ai;
 
-import org.flowengine.studio.infrastructure.ai.AiHttpSupport;
+import org.flowengine.studio.domain.ai.AiHttpSupport;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

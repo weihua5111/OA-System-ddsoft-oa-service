@@ -20,7 +20,7 @@ import org.flowengine.studio.domain.ai.AiTaskType;
 import org.flowengine.studio.domain.ai.AiTextChunk;
 import org.flowengine.studio.domain.ai.AiTextRequest;
 import org.flowengine.studio.domain.ai.AiUiGenerationMode;
-import org.flowengine.studio.infrastructure.ai.AiHttpSupport;
+import org.flowengine.studio.domain.ai.AiHttpSupport;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

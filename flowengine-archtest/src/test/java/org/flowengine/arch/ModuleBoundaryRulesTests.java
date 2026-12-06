@@ -88,7 +88,7 @@ class ModuleBoundaryRulesTests {
             Map.entry("oaproject", 3134),
             Map.entry("portal", 94),
             Map.entry("search", 99),
-            Map.entry("studio", 44),
+            Map.entry("studio", 37),
             Map.entry("tool", 57),
             Map.entry("workflow", 4415));
 

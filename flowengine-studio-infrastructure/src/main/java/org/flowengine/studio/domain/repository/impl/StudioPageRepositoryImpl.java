@@ -250,4 +250,12 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
         log.debug("[StudioPage] 级联逻辑删除 {} 条页面, projectId={}", rows, projectId);
         return rows;
     }
+
+    @Override
+    public long countByProject(Long projectId) {
+        // 徽章 badge_pages 语义，查询条件与原 StudioBadgeDatasetApplicationService 内联版逐字一致
+        return studioPageMapper.selectCount(new LambdaQueryWrapper<StudioPage>()
+                .eq(StudioPage::getProjectId, projectId)
+                .eq(StudioPage::getDelFlag, NOT_DELETED));
+    }
 }

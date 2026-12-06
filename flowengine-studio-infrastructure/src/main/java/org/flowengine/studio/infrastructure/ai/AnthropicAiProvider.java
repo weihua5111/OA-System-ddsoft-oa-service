@@ -1,5 +1,6 @@
 package org.flowengine.studio.infrastructure.ai;
 
+import org.flowengine.studio.domain.ai.AiHttpSupport;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;

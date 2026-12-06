@@ -67,4 +67,7 @@ public interface StudioPageRepository {
 
     /** 逻辑删除某项目下的全部页面（删项目时级联） */
     int deleteByProjectId(Long projectId);
+
+    /** 徽章数据集 badge_pages：项目下未删除页面数 */
+    long countByProject(Long projectId);
 }
