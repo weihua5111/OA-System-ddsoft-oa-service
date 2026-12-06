@@ -122,7 +122,10 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
             mail.setSenderId(0L);
             mail.setSenderName("任务系统");
             mail.setStatus(ImMail.STATUS_SENT);
-            imMailService.send(mail, List.of(dto.createUserId()));
+            // 20261206-chenweihua：必须走系统通道 sendBySystem —— 本方法在定时任务线程
+            // （schedule-pool-*）里执行，没有登录上下文，走 send() 会被 requireUserId()
+            // 拦成「用户未登录」，邮件从未真正投递过。
+            imMailService.sendBySystem(mail, List.of(dto.createUserId()));
         } catch (Exception e) {
             log.error("[P2-14] 站内邮件投递失败 userId={}", dto.createUserId(), e);
         }

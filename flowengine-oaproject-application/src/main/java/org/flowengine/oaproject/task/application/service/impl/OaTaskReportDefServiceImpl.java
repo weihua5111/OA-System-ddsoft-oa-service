@@ -150,7 +150,9 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
                     mail.setSenderId(0L);
                     mail.setSenderName("任务系统");
                     mail.setStatus(org.flowengine.im.domain.model.entity.ImMail.STATUS_SENT);
-                    imMailService.send(mail, java.util.List.of(po.getCreatorId()));
+                    // 20261206-chenweihua：定时任务线程没有登录上下文，必须走系统通道
+                    // sendBySystem，走 send() 会抛「用户未登录」导致订阅报表邮件从未投递。
+                    imMailService.sendBySystem(mail, java.util.List.of(po.getCreatorId()));
                 }
             } catch (Exception e) {
                 log.error("[P2-11] 订阅报表邮件投递失败 defId={}", po.getId(), e);

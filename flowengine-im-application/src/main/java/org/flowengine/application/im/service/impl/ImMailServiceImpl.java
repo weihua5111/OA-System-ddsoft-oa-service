@@ -42,6 +42,9 @@ public class ImMailServiceImpl implements ImMailService {
     /** 列表摘要兜底长度：/send 入参契约不含 overview，只能由正文截断生成 */
     private static final int OVERVIEW_MAX_LENGTH = 200;
 
+    /** 系统发件人 ID：im_mail.sender_id 的列默认值就是 0，且无外键，不指向任何 sys_user */
+    private static final long SYSTEM_SENDER_ID = 0L;
+
     private final ImMailRepository mailRepository;
     private final ImMailboxRepository mailboxRepository;
     private final ImMailComposeRepository composeRepository;
@@ -266,6 +269,42 @@ public class ImMailServiceImpl implements ImMailService {
     public void send(ImMail mail, List<Long> receiverIds) {
         // 原实现只落 im_mail，从不写 im_mailbox/im_mail_compose，
         // 导致收件箱永久为空、发件箱/草稿箱永久为空，整个站内信模块无意义。
+        List<Long> targets = validateSendRequest(mail, receiverIds);
+
+        // 原先只在 senderId 为 null 时回填登录用户，
+        // 入参带了别人的 senderId 就直接采纳 —— 邮件会以受害者身份落进 im_mail 和
+        // im_mail_compose，凭空出现在对方发件箱里（listSent 按 sender_id 查），可对他人栽赃。
+        // save() 已有这道校验，send() 漏了，这里补齐。
+        Long userId = requireUserId();
+        if (mail.getSenderId() == null) {
+            // 发件人缺省取当前登录用户，否则 im_mail_compose.sender_id(NOT NULL) 落空，
+            // 且发件箱/删除归属都无从校验
+            mail.setSenderId(userId);
+        } else if (!mail.getSenderId().equals(userId)) {
+            log.warn("[Mail] Send rejected: claimedSenderId={}, userId={}", mail.getSenderId(), userId);
+            throw new ServiceException("无权以他人身份发送邮件");
+        }
+        doSend(mail, targets);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void sendBySystem(ImMail mail, List<Long> receiverIds) {
+        // 定时任务线程（schedule-pool-*）没有登录上下文，走 send() 必然被 requireUserId() 拦成
+        // 「用户未登录」，P2-11 订阅报表、P2-14 强级别通知的站内邮件因此从未投递成功。
+        // 这里只跳过登录/身份校验，入参与落库规则与 send() 完全一致。
+        List<Long> targets = validateSendRequest(mail, receiverIds);
+        // 发件人固定 0（系统）：收件人是靠 im_mailbox.receiver_id 关联的，
+        // 0 号发件人不出现在任何人的发件箱，收件人仍能在收件箱正常看到这封信。
+        mail.setSenderId(SYSTEM_SENDER_ID);
+        doSend(mail, targets);
+    }
+
+    /**
+     * 发信公共校验：正文对象、主题、收件人。收件人取去重后的非空集合。
+     * <p>send() 与 sendBySystem() 共用，保证两条通道的入参口径一致。
+     */
+    private List<Long> validateSendRequest(ImMail mail, List<Long> receiverIds) {
         if (mail == null) {
             throw new ServiceException("邮件内容不能为空");
         }
@@ -281,23 +320,14 @@ public class ImMailServiceImpl implements ImMailService {
         if (targets.isEmpty()) {
             throw new ServiceException("收件人不能为空");
         }
+        return targets;
+    }
 
+    /** 落库发信：senderId 由调用方（send/sendBySystem）定好，本方法只负责写三张表。 */
+    private void doSend(ImMail mail, List<Long> targets) {
         LocalDateTime now = LocalDateTime.now();
         String operator = operator();
 
-        // 原先只在 senderId 为 null 时回填登录用户，
-        // 入参带了别人的 senderId 就直接采纳 —— 邮件会以受害者身份落进 im_mail 和
-        // im_mail_compose，凭空出现在对方发件箱里（listSent 按 sender_id 查），可对他人栽赃。
-        // save() 已有这道校验，send() 漏了，这里补齐。
-        Long userId = requireUserId();
-        if (mail.getSenderId() == null) {
-            // 发件人缺省取当前登录用户，否则 im_mail_compose.sender_id(NOT NULL) 落空，
-            // 且发件箱/删除归属都无从校验
-            mail.setSenderId(userId);
-        } else if (!mail.getSenderId().equals(userId)) {
-            log.warn("[Mail] Send rejected: claimedSenderId={}, userId={}", mail.getSenderId(), userId);
-            throw new ServiceException("无权以他人身份发送邮件");
-        }
         // 同 save()：发送是新建动作，丢弃入参 id，避免变成对他人正文的 UPDATE
         mail.setId(null);
 
