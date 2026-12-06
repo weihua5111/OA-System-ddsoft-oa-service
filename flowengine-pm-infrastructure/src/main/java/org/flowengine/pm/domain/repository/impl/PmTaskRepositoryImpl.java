@@ -143,13 +143,10 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
         wrapper.eq(PmTask::getId, patch.getId());
         wrapper.eq(PmTask::getCollabSource, SOURCE_PM);
         wrapper.eq(PmTask::getDelFlag, NOT_DELETED);
+        // 只写 PM 列（含与总表共用的 title/description/progress/actual_end，值相同重复写无副作用）
+        // 注意：这里不能再额外 set 同一列，PostgreSQL 会报 multiple assignments to same column
         applyPmColumns(wrapper, patch);
-        // 标题/描述/进度/实际完成是总表与 PM 共用的列：任务中心已经写过同样的值，这里重复写一次保证一致
-        wrapper.set(patch.getTitle() != null, PmTask::getTitle, patch.getTitle())
-               .set(patch.getDescription() != null, PmTask::getDescription, patch.getDescription())
-               .set(patch.getProgress() != null, PmTask::getProgress, patch.getProgress())
-               .set(patch.getActualEnd() != null, PmTask::getActualEnd, patch.getActualEnd())
-               .set(PmTask::getUpdateBy, patch.getUpdateBy())
+        wrapper.set(PmTask::getUpdateBy, patch.getUpdateBy())
                .set(PmTask::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
