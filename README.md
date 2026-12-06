@@ -653,7 +653,6 @@ curl -fsS http://127.0.0.1:8083/actuator/health
 - 第三方组件许可：[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)
 - 许可与授权：[`LICENSE`](./LICENSE)（AGPL-3.0 全文）、[`NOTICE`](./NOTICE)、[`COMMERCIAL.md`](./COMMERCIAL.md)（商业许可）、[`TRADEMARK.md`](./TRADEMARK.md)、[`CLA.md`](./CLA.md)
 - 数据库基线与初始化：[`script/ddl/postgresql/baseline/README.md`](./script/ddl/postgresql/baseline/README.md)
-- 项目编码规范：[`20261006-项目编码规范-定制版.md`](./20261006-项目编码规范-定制版.md)、[`20261107-开发执行规范-问题报告与实现取舍.md`](./20261107-开发执行规范-问题报告与实现取舍.md)
 - 架构债务台账：[`arch-debt.md`](./arch-debt.md)（由 `scripts/arch/check_arch_debt.py --report` 生成，勿手工编辑表格）
 - 许可切换说明：[`20261201-许可切换为AGPL-3.0.md`](./20261201-许可切换为AGPL-3.0.md)
 
