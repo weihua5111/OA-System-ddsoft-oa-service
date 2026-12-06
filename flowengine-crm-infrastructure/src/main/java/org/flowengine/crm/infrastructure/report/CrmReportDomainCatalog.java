@@ -197,8 +197,11 @@ final class CrmReportDomainCatalog {
                 .segment(seg(CrmReportSource.TASK)
                         .dateColumn("create_time")
                         .ownerColumn("owner_id")
-                        .group("owner_name", "employeeName")
-                        .field(n("taskCount", "COALESCE(SUM(CASE WHEN status = 'finished' THEN 1 ELSE 0 END), 0)")))
+                        .group("crm_owner_name", "employeeName")
+                        // 20261206-chenweihua：任务已并入 collab_task，报表只取 CRM 来源、按 CRM 状态口径统计
+                        .condition(eq("source", "CRM"))
+                        .condition(eq("crm_del_flag", "0"))
+                        .field(n("taskCount", "COALESCE(SUM(CASE WHEN crm_status = 'finished' THEN 1 ELSE 0 END), 0)")))
                 .segment(seg(CrmReportSource.WORK_REPORT)
                         .dateColumn("submit_time")
                         .ownerColumn("submitter_id")
@@ -213,8 +216,11 @@ final class CrmReportDomainCatalog {
                         .item(cnt("c", "审批处理")))
                 .summary(new SummaryGroup(CrmReportSource.TASK)
                         .dateColumn("create_time")
+                        // 20261206-chenweihua：同上，只统计 CRM 来源任务
+                        .condition(eq("source", "CRM"))
+                        .condition(eq("crm_del_flag", "0"))
                         .item(SummaryItem.of("taskCount", "完成任务",
-                                "COALESCE(SUM(CASE WHEN status = 'finished' THEN 1 ELSE 0 END), 0)", null)))
+                                "COALESCE(SUM(CASE WHEN crm_status = 'finished' THEN 1 ELSE 0 END), 0)", null)))
                 .summary(new SummaryGroup(CrmReportSource.WORK_REPORT)
                         .dateColumn("submit_time")
                         .item(cnt("c", "工作报告")));

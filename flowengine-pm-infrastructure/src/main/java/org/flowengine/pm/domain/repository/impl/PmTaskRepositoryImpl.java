@@ -158,10 +158,10 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
         if (entity.getDelFlag() == null) {
             entity.setDelFlag(NOT_DELETED);
         }
-        entity.setCollabSource(SOURCE_PM);
+        entity.setSource(SOURCE_PM);
         entity.setCollabSourceId(entity.getId());
-        entity.setCollabBizType(BIZ_PROJECT);
-        entity.setCollabBizId(entity.getProjectId());
+        entity.setBizType(BIZ_PROJECT);
+        entity.setBizId(entity.getProjectId());
         entity.setCollabCategory(SOURCE_PM);
         entity.setCollabType(entity.getItemType());
         entity.setCollabTaskNo(entity.getTaskCode());
@@ -359,20 +359,20 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
             return null;
         }
         return switch (status) {
-            case 3, 4, 5 -> "doing";
+            case 3, 4, 5, 7 -> "doing";
             case 6 -> "done";
             case 8, 9 -> "closed";
             default -> "todo";
         };
     }
 
-    /** 总表九态 → PM 状态类别 todo/doing/done/closed（任务中心新建的任务兜底，跨类型报表口径一致） */
+    /** 总表九态 → PM 状态类别 todo/doing/done/closed（任务中心/CRM 新建的任务兜底，跨类型口径一致） */
     private static String statusCategory(Integer status) {
         if (status == null) {
             return null;
         }
         return switch (status) {
-            case 3, 4, 5 -> "doing";
+            case 3, 4, 5, 7 -> "doing";
             case 6 -> "done";
             case 8, 9 -> "closed";
             default -> "todo";

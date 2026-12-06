@@ -27,6 +27,8 @@ public final class FeCrmTaskConverter {
         entity.setBizType(po.getBizType());
         entity.setBizId(po.getBizId());
         entity.setBizName(po.getBizName());
+        // 关联项目（20261206-chenweihua：任务与项目「关联即绑定」）
+        entity.setProjectId(po.getProjectId());
         entity.setStatus(po.getStatus());
         entity.setStartTime(po.getStartTime());
         entity.setDeadline(po.getDeadline());
@@ -75,6 +77,8 @@ public final class FeCrmTaskConverter {
         po.setBizType(entity.getBizType());
         po.setBizId(entity.getBizId());
         po.setBizName(entity.getBizName());
+        // 关联项目（20261206-chenweihua）
+        po.setProjectId(entity.getProjectId());
         po.setStatus(entity.getStatus());
         po.setStartTime(entity.getStartTime());
         po.setDeadline(entity.getDeadline());

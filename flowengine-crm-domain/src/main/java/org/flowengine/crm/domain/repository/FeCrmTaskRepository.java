@@ -37,6 +37,13 @@ public interface FeCrmTaskRepository {
      */
     int updateBatch(List<FeCrmTask> entities);
 
-    /** 逻辑删除（del_flag 置 '1'），返回影响行数 */
+    /**
+     * 任务中心回写专用（20261206-chenweihua）：只更新 CRM 专有列（crm_status / crm_priority /
+     * crm_participants / source_status），不反投影总表 status/priority 整型，
+     * 避免把任务中心刚设的细状态打回 CRM 的粗状态。
+     */
+    int updateCrmOnly(FeCrmTask entity);
+
+    /** 逻辑删除（CRM 与总表两处 del_flag 同置 '1'），返回影响行数 */
     int deleteById(Long id);
 }

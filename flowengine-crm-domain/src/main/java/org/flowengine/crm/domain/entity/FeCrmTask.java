@@ -50,6 +50,12 @@ public class FeCrmTask implements Serializable {
     /** 冗余业务名称，列表直接读 */
     private String bizName;
 
+    /**
+     * 关联项目 ID（20261206-chenweihua）：任务与项目是「关联即绑定」关系，
+     * 绑定后项目页任务列表按 project_id 能直接看到这条 CRM 任务。
+     */
+    private Long projectId;
+
     /** not_started 未开始 / doing 进行中 / cancelled 已取消 / timeout 已超时 / finished 已完成 / unfinished 未完成 */
     private String status;
 

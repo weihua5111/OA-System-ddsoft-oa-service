@@ -497,8 +497,9 @@ public class GlobalSearchApplicationService {
     }
 
     private List<SearchResultDTO.TaskSearchItem> queryCollabTasks(String like) {
+        // 20261206-chenweihua：CRM 任务也存 collab_task，这里排除掉，避免与 CRM 搜索重复命中
         String sql = "SELECT id, task_no, title, description, type, status, priority, create_by, create_time " +
-            "FROM collab_task WHERE del_flag = 0 AND " +
+            "FROM collab_task WHERE del_flag = 0 AND (source IS NULL OR source <> 'CRM') AND " +
             "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
@@ -521,9 +522,11 @@ public class GlobalSearchApplicationService {
     }
 
     private List<SearchResultDTO.TaskSearchItem> queryCrmTasks(String like) {
-        String sql = "SELECT id, task_no, title, content, task_type, status, creator_name, create_time, remark " +
-            "FROM fe_crm_task WHERE del_flag = '0' AND " +
-            "(task_no ILIKE ? OR title ILIKE ? OR content ILIKE ? OR remark ILIKE ?) " +
+        // 20261206-chenweihua：CRM 任务已并入 collab_task（原 id 保留），按 source='CRM' 取
+        String sql = "SELECT id, task_no, title, description AS content, crm_task_type AS task_type, " +
+            "crm_status AS status, crm_creator_name AS creator_name, create_time, crm_remark AS remark " +
+            "FROM collab_task WHERE source = 'CRM' AND crm_del_flag = '0' AND del_flag = 0 AND " +
+            "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ? OR crm_remark ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
             return participateQuery(P_CRM_TASK, sql,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(

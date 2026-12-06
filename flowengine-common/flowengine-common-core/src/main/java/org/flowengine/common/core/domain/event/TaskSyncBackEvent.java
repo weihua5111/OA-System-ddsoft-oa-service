@@ -7,16 +7,17 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 任务反向同步事件（20261206-chenweihua 收窄为 CRM 回写 + 项目任务同表补齐）。
+ * 任务回写事件（20261206-chenweihua：项目任务、CRM 任务均已与总表同一行）。
  *
  * <p>任务管理中心（collab_task，/collab-task/workbench）编辑/删除任务时发布本事件：
  * <ul>
- *   <li>CRM：把变更写回原表 fe_crm_task（与 {@link TaskSyncEvent} 形成双向同步）；</li>
- *   <li>项目任务：已与总表共用同一行，PM 监听后只补齐 pm_ 扩展列，不反向覆盖总表列，
+ *   <li>CRM：同一行上的正文/负责人/计划时间/关联业务由任务中心直接写总表列，
+ *       监听方只把「表示法不同」的列翻译回 CRM 扩展列（crm_status / crm_priority / crm_participants）；</li>
+ *   <li>项目任务：PM 监听后只补齐 pm_ 扩展列，不反向覆盖总表列，
  *       因此不会形成 A→B→A 循环。</li>
  * </ul>
- *
- * @see TaskSyncContext
+ * 20261206-chenweihua：CRM 任务不再生成副本，正向同步事件（TaskSyncEvent）已删除，
+ * 本事件只承担「回写翻译」，不承担「创建副本」。
  */
 @Data
 @Builder
@@ -30,7 +31,7 @@ public class TaskSyncBackEvent implements Serializable {
     /** 目标原系统：CRM / PM */
     private String source;
 
-    /** 原系统任务主键（fe_crm_task.id；项目任务与总表同 id） */
+    /** 原系统任务主键（与总表同一行，等于 collab_task.id） */
     private Long sourceId;
 
     private String title;

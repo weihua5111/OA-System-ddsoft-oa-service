@@ -137,8 +137,8 @@ public class PmTaskApplicationService {
      */
     private static List<Integer> centerStatusCodesOf(String status) {
         return switch (status.toLowerCase(Locale.ROOT)) {
-            case "todo" -> List.of(1, 2, 7);
-            case "doing", "in_progress", "in-progress" -> List.of(3, 4, 5);
+            case "todo" -> List.of(1, 2);
+            case "doing", "in_progress", "in-progress" -> List.of(3, 4, 5, 7);
             case "done", "completed", "finished" -> List.of(6);
             case "closed", "cancelled", "canceled" -> List.of(8, 9);
             default -> List.of();
@@ -148,8 +148,8 @@ public class PmTaskApplicationService {
     /** 总表九态中属于某状态类别的状态码集合（todo/doing/done/closed） */
     private static List<Integer> centerStatusCodesOfCategory(String category) {
         return switch (category.toLowerCase(Locale.ROOT)) {
-            case "todo" -> List.of(1, 2, 7);
-            case "doing" -> List.of(3, 4, 5);
+            case "todo" -> List.of(1, 2);
+            case "doing" -> List.of(3, 4, 5, 7);
             case "done" -> List.of(6);
             case "closed" -> List.of(8, 9);
             default -> List.of();
@@ -247,6 +247,12 @@ public class PmTaskApplicationService {
         m.put("extraJson", t.getExtraJson());
         m.put("description", t.getDescription());
         m.put("version", t.getVersion());
+        // 20261206-chenweihua：来源与关联业务一并返回，树形视图也能识别 CRM 绑定任务并回跳 CRM 详情
+        m.put("source", t.getSource());
+        m.put("sourceUrl", t.getSourceUrl());
+        m.put("bizType", t.getBizType());
+        m.put("bizId", t.getBizId() == null ? null : String.valueOf(t.getBizId()));
+        m.put("bizName", t.getBizName());
         if (rollup != null) {
             if (rollup.envelopeStart().containsKey(t.getId())) {
                 m.put("plannedStart", rollup.envelopeStart().get(t.getId()));

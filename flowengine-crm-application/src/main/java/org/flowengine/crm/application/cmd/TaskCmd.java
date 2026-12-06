@@ -33,6 +33,12 @@ public class TaskCmd implements Serializable {
 
     private String bizName;
 
+    /**
+     * 关联项目 ID（20261206-chenweihua）：任务与项目「关联即绑定」，
+     * 绑定后项目页任务列表能看到这条 CRM 任务；不传表示解除绑定。
+     */
+    private Long projectId;
+
     private String status;
 
     private LocalDateTime startTime;

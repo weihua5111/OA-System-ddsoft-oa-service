@@ -290,10 +290,13 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
         stat.setReceivedAmount(sumOf(paymentMapper, receivedWrapper, "received_amount"));
 
         // 待办与待审批是「我的」语义，只统计当前登录人名下的记录
+        // 20261206-chenweihua：CRM 任务已并入 collab_task，状态/删除标记/来源都要按 crm_ 口径取
         QueryWrapper<FeCrmTaskPO> taskWrapper = new QueryWrapper<>();
         taskWrapper.select(COUNT_ONE);
-        taskWrapper.eq("del_flag", NOT_DELETED);
-        taskWrapper.in("status", PENDING_TASK_STATUSES);
+        taskWrapper.eq("source", "CRM");
+        taskWrapper.eq("crm_del_flag", NOT_DELETED);
+        taskWrapper.eq("del_flag", 0);
+        taskWrapper.in("crm_status", PENDING_TASK_STATUSES);
         taskWrapper.eq("owner_id", ownerId);
         taskWrapper.last(limitOf(SINGLE_ROW_LIMIT));
         stat.setPendingTaskCount(countOf(taskMapper, taskWrapper));
@@ -967,7 +970,10 @@ public class CrmStatRepositoryImpl implements CrmStatRepository {
 
         QueryWrapper<FeCrmTaskPO> taskWrapper = new QueryWrapper<>();
         taskWrapper.select(COUNT_ONE);
-        taskWrapper.eq("del_flag", NOT_DELETED);
+        // 20261206-chenweihua：总表里还有项目任务/任务中心任务，这里只数 CRM 来源
+        taskWrapper.eq("source", "CRM");
+        taskWrapper.eq("crm_del_flag", NOT_DELETED);
+        taskWrapper.eq("del_flag", 0);
         taskWrapper.last(limitOf(SINGLE_ROW_LIMIT));
         stat.setTaskCount(countOf(taskMapper, taskWrapper));
 

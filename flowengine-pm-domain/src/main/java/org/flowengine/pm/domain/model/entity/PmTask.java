@@ -233,22 +233,33 @@ public class PmTask implements Serializable {
     @TableField("del_flag")
     private Integer collabDelFlag;
 
-    /** 来源标记：项目任务固定 PM，PM 行即任务本体（不再是副本） */
-    @JsonIgnore
+    /**
+     * 来源标记（20261206-chenweihua：对外暴露，项目任务页据此区分任务归属）：
+     * PM = 项目任务本体；CRM = 通过「关联项目」绑定到本项目的 CRM 任务；
+     * 空 = 任务中心原生任务。
+     */
     @TableField("source")
-    private String collabSource;
+    private String source;
+
+    /** 来源原系统详情地址（CRM 任务回跳用；PM/原生任务为空） */
+    @TableField("source_url")
+    private String sourceUrl;
 
     @JsonIgnore
     @TableField("source_id")
     private Long collabSourceId;
 
-    @JsonIgnore
+    /** 关联业务类型（CRM 客户/合同等；项目任务固定 project） */
     @TableField("biz_type")
-    private String collabBizType;
+    private String bizType;
 
-    @JsonIgnore
+    /** 关联业务 ID */
     @TableField("biz_id")
-    private Long collabBizId;
+    private Long bizId;
+
+    /** 关联业务名称（项目任务列表展示「相关业务」用） */
+    @TableField("biz_name")
+    private String bizName;
 
     /** 来源原始状态（任务中心展示用） */
     @JsonIgnore
