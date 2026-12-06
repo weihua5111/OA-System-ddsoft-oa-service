@@ -576,7 +576,9 @@ public class PmTaskApplicationService {
         if (event.getFinishTime() != null) patch.setActualEnd(event.getFinishTime());
         if (event.getStatus() != null) {
             String[] status = mapCenterStatus(event.getStatus());
-            if (status != null) {
+            // 跨类别才改 PM 状态：项目工作流状态 key 由项目类型配置驱动（可能是 in_progress 等），
+            // 同类覆盖会让 key 不在配置里，导致 PM 页面的流转校验直接失效
+            if (status != null && !status[1].equals(existing.getStatusCategory())) {
                 patch.setStatus(status[0]);
                 patch.setStatusCategory(status[1]);
             }
