@@ -248,6 +248,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setPlanEnd(dto.planEnd());
         po.setDueDate(dto.dueDate());
         po.setEstHours(dto.estHours() == null ? 0 : dto.estHours());
+        po.setStoryPoints(dto.storyPoints());
         po.setWeight(dto.weight() == null ? 1 : dto.weight());
         po.setAcceptanceCriteria(dto.acceptanceCriteria());
         po.setTags(TaskConverter.joinString(dto.tags()));
@@ -366,6 +367,9 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         if (dto.estHours() != null) {
             po.setEstHours(dto.estHours());
+        }
+        if (dto.storyPoints() != null) {
+            po.setStoryPoints(dto.storyPoints());
         }
         if (dto.weight() != null) {
             po.setWeight(dto.weight());

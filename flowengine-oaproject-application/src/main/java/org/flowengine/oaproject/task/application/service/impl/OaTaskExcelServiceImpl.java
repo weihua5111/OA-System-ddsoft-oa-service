@@ -125,6 +125,8 @@ public class OaTaskExcelServiceImpl implements OaTaskExcelService {
                         parseDate(cell(row, 6)),
                         parseInt(cell(row, 7), 0),
                         1,
+                        // 故事点：Excel 导入模板不含该列，保持默认空值
+                        null,
                         null,
                         splitTags(cell(row, 9)),
                         null, null,

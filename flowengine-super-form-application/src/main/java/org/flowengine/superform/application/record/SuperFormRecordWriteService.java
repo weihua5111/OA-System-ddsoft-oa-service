@@ -205,6 +205,8 @@ public class SuperFormRecordWriteService {
                 dateTimeOf(data.get("dueDate")),
                 intOf(data.get("estHours")),
                 intOf(data.get("weight")),
+                // 故事点：实例页表单暂未提供该控件，显式传 null
+                null,
                 str(data.get("acceptanceCriteria")),
                 null,
                 null,

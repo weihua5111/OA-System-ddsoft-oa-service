@@ -1,5 +1,6 @@
 package org.flowengine.oaproject.task.application.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -29,6 +30,7 @@ import java.util.List;
  * @param completeTime  完成时间
  * @param estHours      预计工时
  * @param actualHours   实际工时
+ * @param storyPoints   故事点（项目任务表单并入后保留）
  * @param weight        权重
  * @param progress      进度0-100
  * @param riskLevel     风险等级
@@ -67,6 +69,8 @@ public record OaTaskVO(
         LocalDateTime completeTime,
         Integer estHours,
         Integer actualHours,
+        // 故事点：项目任务表单并入任务中心后保留的字段 20261206-chenweihua
+        BigDecimal storyPoints,
         Integer weight,
         Integer progress,
         Integer riskLevel,

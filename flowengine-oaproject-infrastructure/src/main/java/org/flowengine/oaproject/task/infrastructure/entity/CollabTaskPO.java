@@ -9,6 +9,7 @@ import lombok.Data;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -113,6 +114,9 @@ public class CollabTaskPO implements Serializable {
 
     /** 实际工时 */
     private Integer actualHours;
+
+    /** 故事点（项目任务表单并入任务中心后保留的字段）20261206-chenweihua */
+    private BigDecimal storyPoints;
 
     /** 权重 */
     private Integer weight;

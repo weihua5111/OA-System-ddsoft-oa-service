@@ -2,6 +2,7 @@ package org.flowengine.oaproject.task.application.dto;
 
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,6 +27,8 @@ public record OaTaskUpdateDTO(
         Integer estHours,
         Integer weight,
         Integer riskLevel,
+        // 故事点：项目任务表单并入任务中心后保留的字段 20261206-chenweihua
+        BigDecimal storyPoints,
         String acceptanceCriteria,
         List<String> tags,
         List<Long> participantIds,
