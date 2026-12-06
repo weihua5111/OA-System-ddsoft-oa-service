@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.infrastructure.pm.mapper.*;
 import org.flowengine.pm.domain.model.entity.PmRecycle;
+import org.flowengine.pm.domain.model.entity.PmTask;
 import org.flowengine.pm.domain.repository.PmRecycleRepository;
 import org.springframework.stereotype.Repository;
 
@@ -122,6 +123,17 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
     public int restoreRows(String table, List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;
+        }
+        if ("pm_task".equals(table)) {
+            // 20261206-chenweihua：项目任务已统一存 collab_task，删除标记有两处——
+            // pm_del_flag 是 PM 自己的，del_flag 是总表（整型，任务中心据此过滤），恢复必须一起清。
+            UpdateWrapper<PmTask> taskWrapper = new UpdateWrapper<>();
+            taskWrapper.in("id", ids)
+                       .eq("pm_del_flag", "1")
+                       .set("pm_del_flag", "0")
+                       .set("del_flag", 0)
+                       .set("update_time", LocalDateTime.now());
+            return taskMapper.update(null, taskWrapper);
         }
         BaseMapper target = mapperOf(table);
         UpdateWrapper<Object> wrapper = new UpdateWrapper<>();

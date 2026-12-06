@@ -1,8 +1,10 @@
 package org.flowengine.pm.domain.model.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import java.io.Serial;
@@ -13,73 +15,243 @@ import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-/** pm_task 实体（：PM 通用项目管理） */
+/**
+ * 项目任务实体（20261206-chenweihua：存储统一到 collab_task）
+ *
+ * <p>项目任务与任务中心现在共用 collab_task 的同一行（id 相同），不再有 pm_task 与同步副本：
+ * <ul>
+ *   <li>语义一致、类型兼容的字段直接落总表列：title / description / parent_id / level /
+ *       progress / tags / actual_start / actual_end / creator_id / story_points / version /
+ *       create_time / update_time / tenant_id；负责人 assigneeId → owner_id；</li>
+ *   <li>PM 专有或与总表类型冲突的字段落 pm_ 扩展列（状态、优先级、计划日期、工时、迭代、
+ *       依赖、基线等），由 {@code PmTaskRepositoryImpl} 写入时投影到总表列，保证任务中心的
+ *       列表、看板、详情与项目页看到的是同一份数据；</li>
+ *   <li>投影列（collabXxx）只给仓储层写库用，{@link JsonIgnore} 保证接口 JSON 契约不变。</li>
+ * </ul>
+ */
 @Data
 @Accessors(chain = true)
-@TableName("pm_task")
+@TableName("collab_task")
 public class PmTask implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 雪花ID，序列化为字符串避免前端精度丢失 */
+    /** 雪花ID，序列化为字符串避免前端精度丢失（与总表 id 同一值） */
     @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     private Long projectId;
+
+    /** 项目内任务序号（总表无此列） */
+    @TableField("pm_task_no")
     private Integer taskNo;
+
+    /** 项目任务编号文本，如 PRJ-12（同步投影到总表 task_no） */
+    @TableField("pm_task_code")
     private String taskCode;
+
     private String title;
+
+    /** 工作项类型 task/story/bug...（同步投影到总表 type） */
+    @TableField("pm_item_type")
     private String itemType;
+
     private Long parentId;
+
+    @TableField("pm_path")
     private String path;
+
     private Integer level;
+
+    @TableField("pm_sort_no")
     private Integer sortNo;
+
+    /** LexoRank 树形排序值 */
+    @TableField("pm_rank")
     private String rank;
+
+    /** 项目工作流状态 key（总表 status 为九态整型投影） */
+    @TableField("pm_status")
     private String status;
+
+    @TableField("pm_status_category")
     private String statusCategory;
+
+    /** P0-P3（总表 priority 为 1-4 整型投影） */
+    @TableField("pm_priority")
     private String priority;
+
+    /** 负责人：直接使用总表 owner_id，项目页与任务中心同一个人 */
+    @TableField("owner_id")
     private Long assigneeId;
+
+    @TableField("pm_assignee_name")
     private String assigneeName;
+
     private Long creatorId;
+
+    @TableField("pm_creator_name")
     private String creatorName;
+
+    /** 计划开始（date）：总表 plan_start 为时间戳，故 PM 原值单独存 */
+    @TableField("pm_planned_start")
     private LocalDate plannedStart;
+
+    @TableField("pm_planned_end")
     private LocalDate plannedEnd;
+
+    @TableField("pm_baseline_start")
     private LocalDate baselineStart;
+
+    @TableField("pm_baseline_end")
     private LocalDate baselineEnd;
+
     private LocalDateTime actualStart;
+
     private LocalDateTime actualEnd;
+
+    /** 预估工时（numeric）：总表 est_hours 为整型投影 */
+    @TableField("pm_estimated_hours")
     private BigDecimal estimatedHours;
+
+    @TableField("pm_remaining_hours")
     private BigDecimal remainingHours;
+
+    /** 已用工时（总表 actual_hours 为整型投影） */
+    @TableField("pm_consumed_hours")
     private BigDecimal consumedHours;
+
+    /** 故事点：总表已有 story_points 列，直接复用 */
     private BigDecimal storyPoints;
+
+    @TableField("pm_duration_days")
     private Integer durationDays;
+
     private Integer progress;
+
+    @TableField("pm_is_milestone")
     private String isMilestone;
+
+    @TableField("pm_iteration_id")
     private Long iterationId;
+
+    @TableField("pm_constraint_type")
     private String constraintType;
+
+    @TableField("pm_constraint_date")
     private LocalDate constraintDate;
+
+    @TableField("pm_total_float")
     private Integer totalFloat;
+
+    @TableField("pm_security_role")
     private String securityRole;
+
+    @TableField("pm_extra_json")
     private String extraJson;
+
     private String tags;
+
+    @TableField("pm_change_freeze")
     private String changeFreeze;
+
+    @TableField("pm_external_id")
     private String externalId;
+
     private String description;
+
     private Integer version;
 
     /** 租户ID（TenantLineInnerInterceptor 自动注入条件，缺列即查不出） */
     private String tenantId;
 
+    @TableField("pm_create_by")
     private String createBy;
 
     private LocalDateTime createTime;
 
+    @TableField("pm_update_by")
     private String updateBy;
 
     private LocalDateTime updateTime;
 
-    /** 逻辑删除（0存在 1删除）：显式过滤，不用 @TableLogic（手动 SqlSessionFactory 下行为不确定） */
+    /** 项目任务逻辑删除（0存在 1删除）：总表 del_flag 同步投影，任务中心据此不再展示 */
+    @TableField("pm_del_flag")
     private String delFlag;
+
+    // ===================== 总表投影列（仅仓储层写库用） =====================
+
+    /** 总表九态状态码（由 statusCategory 派生） */
+    @JsonIgnore
+    @TableField("status")
+    private Integer collabStatus;
+
+    /** 总表优先级 1低/2中/3高/4紧急（由 PM P0-P3 派生） */
+    @JsonIgnore
+    @TableField("priority")
+    private Integer collabPriority;
+
+    /** 总表任务编号（= taskCode） */
+    @JsonIgnore
+    @TableField("task_no")
+    private String collabTaskNo;
+
+    /** 总表任务类型（= itemType） */
+    @JsonIgnore
+    @TableField("type")
+    private String collabType;
+
+    /** 总表分类，项目任务固定 PM */
+    @JsonIgnore
+    @TableField("category")
+    private String collabCategory;
+
+    @JsonIgnore
+    @TableField("plan_start")
+    private LocalDateTime collabPlanStart;
+
+    @JsonIgnore
+    @TableField("plan_end")
+    private LocalDateTime collabPlanEnd;
+
+    @JsonIgnore
+    @TableField("due_date")
+    private LocalDateTime collabDueDate;
+
+    @JsonIgnore
+    @TableField("est_hours")
+    private Integer collabEstHours;
+
+    @JsonIgnore
+    @TableField("actual_hours")
+    private Integer collabActualHours;
+
+    /** 总表逻辑删除（0存在 1删除） */
+    @JsonIgnore
+    @TableField("del_flag")
+    private Integer collabDelFlag;
+
+    /** 来源标记：项目任务固定 PM，PM 行即任务本体（不再是副本） */
+    @JsonIgnore
+    @TableField("source")
+    private String collabSource;
+
+    @JsonIgnore
+    @TableField("source_id")
+    private Long collabSourceId;
+
+    @JsonIgnore
+    @TableField("biz_type")
+    private String collabBizType;
+
+    @JsonIgnore
+    @TableField("biz_id")
+    private Long collabBizId;
+
+    /** 来源原始状态（任务中心展示用） */
+    @JsonIgnore
+    @TableField("source_status")
+    private String collabSourceStatus;
 }

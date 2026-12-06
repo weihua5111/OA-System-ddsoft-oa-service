@@ -144,7 +144,7 @@ public class CollabTaskPO implements Serializable {
     /** 任务来源：COLLAB(原生)/CRM(客户管理)/PM(项目管理)；null 表示原生任务 */
     private String source;
 
-    /** 来源系统任务原始 ID（fe_crm_task.id / pm_task.id） */
+    /** 来源系统任务原始 ID（fe_crm_task.id；项目任务与总表同 id） */
     private Long sourceId;
 
     /** 关联业务类型：customer/lead/opportunity/order/contract/project */

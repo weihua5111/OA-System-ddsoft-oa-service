@@ -16,14 +16,15 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 /**
- * 外部任务同步监听器（20261130-chenweihua）。
+ * 外部任务同步监听器（20261206-chenweihua 收窄为 CRM 专用）。
  *
- * <p>接收 CRM / 项目任务发布的 {@link TaskSyncEvent}，把任务以副本形式写入 collab_task 总表，
+ * <p>项目任务已直接存 collab_task（与任务中心同一行），不再需要同步副本，因此本监听器
+ * 现在只接收 CRM 任务发布的 {@link TaskSyncEvent}，把客户任务以副本形式写入 collab_task 总表，
  * 使 /collab-task/workbench 成为所有任务的统一管理入口。同步是幂等的：
  * 以 (source, source_id) 定位，存在则更新，不存在则插入。
  *
  * <p>【事务边界】用 REQUIRES_NEW 独立事务：原系统任务保存成功后，即使同步副本失败，
- * 也不应回滚原业务；同步失败只记日志，工作台最多少显示一条，不影响 CRM/项目正常使用。
+ * 也不应回滚原业务；同步失败只记日志，工作台最多少显示一条，不影响 CRM 正常使用。
  *
  */
 @Slf4j
@@ -73,7 +74,6 @@ public class ExternalTaskSyncListener {
         po.setPlanEnd(event.getDeadline());
         po.setDueDate(event.getDeadline());
         po.setCompleteTime(event.getFinishTime());
-        po.setProjectId("PM".equalsIgnoreCase(event.getSource()) ? event.getBizId() : null);
 
         // 来源与业务关联（工作台据此筛选/回跳）
         po.setSource(event.getSource());
@@ -110,7 +110,6 @@ public class ExternalTaskSyncListener {
     /**
      * 来源状态 → collab_task 九态。
      * CRM: not_started/doing/finished/unfinished/cancelled/timeout
-     * PM : todo/doing/done/closed（状态 key 由项目配置驱动，这里按常见值兜底）
      */
     private Integer mapStatus(TaskSyncEvent event) {
         String status = event.getSourceStatus();
@@ -143,9 +142,6 @@ public class ExternalTaskSyncListener {
     private String buildSourceUrl(TaskSyncEvent event) {
         if ("CRM".equalsIgnoreCase(event.getSource())) {
             return "/crms/office/task/detail?id=" + event.getSourceId();
-        }
-        if ("PM".equalsIgnoreCase(event.getSource())) {
-            return "/pm/projects/detail/" + event.getBizId() + "?tab=tasks&taskId=" + event.getSourceId();
         }
         return null;
     }

@@ -7,18 +7,14 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 任务反向同步事件（20261130-chenweihua）。
+ * 任务反向同步事件（20261206-chenweihua 收窄为 CRM 回写 + 项目任务同表补齐）。
  *
- * <p>任务管理中心（collab_task，/collab-task/workbench）编辑/删除同步副本时发布本事件，
- * CRM / 项目模块监听后把变更写回各自的原系统表（fe_crm_task / pm_task）。
- * 与 {@link TaskSyncEvent} 配合形成双向同步：
- * <pre>
- *   CRM/PM 写原表 → TaskSyncEvent → collab_task 副本
- *   collab_task 副本写总表 → TaskSyncBackEvent → CRM/PM 原表
- * </pre>
- *
- * <p>【防循环】回写原系统时必须设置 {@link TaskSyncContext#setBackSync(boolean)}，
- * 原系统 publishSync 检测到该标记后不再发布正向事件，避免 A→B→A 无限回写。
+ * <p>任务管理中心（collab_task，/collab-task/workbench）编辑/删除任务时发布本事件：
+ * <ul>
+ *   <li>CRM：把变更写回原表 fe_crm_task（与 {@link TaskSyncEvent} 形成双向同步）；</li>
+ *   <li>项目任务：已与总表共用同一行，PM 监听后只补齐 pm_ 扩展列，不反向覆盖总表列，
+ *       因此不会形成 A→B→A 循环。</li>
+ * </ul>
  *
  * @see TaskSyncContext
  */
@@ -34,7 +30,7 @@ public class TaskSyncBackEvent implements Serializable {
     /** 目标原系统：CRM / PM */
     private String source;
 
-    /** 原系统任务主键（fe_crm_task.id / pm_task.id） */
+    /** 原系统任务主键（fe_crm_task.id；项目任务与总表同 id） */
     private Long sourceId;
 
     private String title;

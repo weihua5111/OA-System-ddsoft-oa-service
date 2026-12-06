@@ -8,12 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.event.TaskSyncBackEvent;
-import org.flowengine.common.core.domain.event.TaskSyncContext;
-import org.flowengine.common.core.domain.event.TaskSyncEvent;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
-import org.springframework.beans.BeanUtils;
-import org.springframework.context.ApplicationEventPublisher;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmConfigs;
@@ -42,6 +38,9 @@ import java.util.*;
  * <p>
  * 树形 WBS + 四类依赖（环检测）+ 工作流跃迁（实际日期自动写入锁定）+ 四视图同源投影。
  * 摘要任务日期=子包络禁直编；基线字段仅冻结写入；安全角色任务无权者整体隐藏。
+ * <p>
+ * 20261206-chenweihua：任务存储已统一到 collab_task（与任务中心同一行），
+ * 本服务不再发布同步事件、不再维护副本，任务中心回写通过 {@link #applyCenterUpdate} 同步 PM 列。
  */
 @Slf4j
 @Service
@@ -52,8 +51,6 @@ public class PmTaskApplicationService {
     private static final int MAX_LEVEL_DEFAULT = 5;
 
     private final PmTaskRepository taskRepository;
-    /** 任务同步到任务管理中心（collab_task 总表） */
-    private final ApplicationEventPublisher eventPublisher;
     private final PmTaskUserRepository taskUserRepository;
     private final PmTaskDepRepository depRepository;
     private final PmProjectRepository projectRepository;
@@ -334,7 +331,6 @@ public class PmTaskApplicationService {
         taskRepository.updateWithVersion(pathPatch, null);
 
         saveTaskUsers(entity.getId(), participants, watchers);
-        publishSync(entity, "UPSERT");
         activityRecorder.record(projectId, "task", entity.getId(), "create", null);
         ruleEngine.fire(projectId, "create", "task", entity.getId(), null, null, null, false);
         if (entity.getAssigneeId() != null && !entity.getAssigneeId().equals(LoginHelper.getUserId())) {
@@ -478,9 +474,7 @@ public class PmTaskApplicationService {
             throw new ServiceException(entity.getVersion() != null ? "任务已被其他人修改，请刷新后重试" : "任务不存在或已被删除",
                     entity.getVersion() != null ? 409 : 500);
         }
-        // 同步必须用「旧值 + 本次改动」的快照：直接传 existing 会把旧标题/旧日期写回总表，
-        // 双向同步下等于用工作台的修改去覆盖原系统后又立刻被旧值冲掉
-        publishSync(mergeForSync(existing, entity), "UPSERT");
+        // 任务与任务中心共用同一行：本次改动已由仓储层投影到总表列，无需再发同步事件
         activityRecorder.record(existing.getProjectId(), "task", existing.getId(), "update", diffs);
         for (Map<String, Object> d : diffs) {
             ruleEngine.fire(existing.getProjectId(), "field_change", "task", existing.getId(),
@@ -535,7 +529,6 @@ public class PmTaskApplicationService {
         List<Map<String, Object>> diffs = activityRecorder.newDiffs();
         diffs.add(PmActivityRecorder.diff("status", existing.getStatus(), target.getKey()));
         existing.setStatus(target.getKey());
-        publishSync(existing, "UPSERT");
         activityRecorder.record(existing.getProjectId(), "task", id, "transition", diffs);
         ruleEngine.fire(existing.getProjectId(), "status_change", "task", id, "status", existing.getStatus(), target.getKey(), false);
         if (existing.getAssigneeId() != null && !existing.getAssigneeId().equals(LoginHelper.getUserId())) {
@@ -545,102 +538,13 @@ public class PmTaskApplicationService {
         }
     }
 
-    /**
-     * 把项目任务同步到任务管理中心总表。
-     * 项目名作为 bizName，项目 ID 作为 bizId（监听器据此把 projectId 指回项目）。
-     */
-    private void publishSync(PmTask task, String action) {
-        // 双向同步防循环：总表回写引起的变更不再往总表发正向事件
-        if (TaskSyncContext.isBackSync()) {
-            log.debug("[TaskSync] 总表回写触发的 PM 任务变更，跳过正向同步: id={}", task.getId());
-            return;
-        }
-        try {
-            String projectName = null;
-            if (task.getProjectId() != null) {
-                PmProject project = projectRepository.selectById(task.getProjectId());
-                projectName = project == null ? null : project.getName();
-            }
-            eventPublisher.publishEvent(TaskSyncEvent.builder()
-                    .action(action)
-                    .source("PM")
-                    .sourceId(task.getId())
-                    .bizType("project")
-                    .bizId(task.getProjectId())
-                    .bizName(projectName)
-                    .title(task.getTitle())
-                    .description(task.getDescription())
-                    .taskType(task.getItemType())
-                    .sourceStatus(task.getStatus())
-                    .priority(task.getPriority())
-                    .ownerId(task.getAssigneeId())
-                    .creatorId(task.getCreatorId())
-                    .deptId(null)
-                    .startTime(toDateTime(task.getPlannedStart()))
-                    .deadline(toDateTime(task.getPlannedEnd()))
-                    .finishTime(task.getActualEnd())
-                    .build());
-        } catch (Exception e) {
-            log.warn("[TaskSync] 发布 PM 任务同步事件失败: id={}", task.getId(), e);
-        }
-    }
+    /* ---------------- 任务中心反向同步（20261206-chenweihua 改为同表回写） ---------------- */
 
     /**
-     * 项目任务全量补同步到任务中心总表（20261206-chenweihua）。
+     * 任务中心编辑任务后回写 PM 扩展列。
      *
-     * <p>历史项目任务只在保存/流转时发过同步事件，升级前的老数据没有 collab_task 副本；
-     * 详情入口统一到任务中心后，打开老任务前需先补齐。逐条复用 publishSync（监听器按
-     * (source, source_id) 幂等 upsert），可重复调用，不会产生重复副本。
-     *
-     * @return 本次补发的任务条数
-     */
-    public int syncProjectTasks(Long projectId) {
-        if (projectId == null) {
-            return 0;
-        }
-        List<PmTask> tasks = taskRepository.selectByProjectId(projectId);
-        if (tasks == null || tasks.isEmpty()) {
-            return 0;
-        }
-        for (PmTask task : tasks) {
-            publishSync(task, "UPSERT");
-        }
-        return tasks.size();
-    }
-
-    /** 旧实体 + 本次编辑字段，作为发往总表的同步快照 */
-    private PmTask mergeForSync(PmTask existing, PmTask entity) {
-        PmTask merged = new PmTask();
-        BeanUtils.copyProperties(existing, merged);
-        if (entity.getTitle() != null) merged.setTitle(entity.getTitle());
-        if (entity.getDescription() != null) merged.setDescription(entity.getDescription());
-        if (entity.getPriority() != null) merged.setPriority(entity.getPriority());
-        if (entity.getPlannedStart() != null) merged.setPlannedStart(entity.getPlannedStart());
-        if (entity.getPlannedEnd() != null) merged.setPlannedEnd(entity.getPlannedEnd());
-        if (entity.getEstimatedHours() != null) merged.setEstimatedHours(entity.getEstimatedHours());
-        if (entity.getRemainingHours() != null) merged.setRemainingHours(entity.getRemainingHours());
-        if (entity.getStoryPoints() != null) merged.setStoryPoints(entity.getStoryPoints());
-        if (entity.getProgress() != null) merged.setProgress(entity.getProgress());
-        if (entity.getIterationId() != null) merged.setIterationId(entity.getIterationId());
-        if (entity.getConstraintType() != null) merged.setConstraintType(entity.getConstraintType());
-        if (entity.getConstraintDate() != null) merged.setConstraintDate(entity.getConstraintDate());
-        if (entity.getSecurityRole() != null) merged.setSecurityRole(entity.getSecurityRole());
-        if (entity.getTags() != null) merged.setTags(entity.getTags());
-        if (entity.getExtraJson() != null) merged.setExtraJson(entity.getExtraJson());
-        if (entity.getIsMilestone() != null) merged.setIsMilestone(entity.getIsMilestone());
-        if (entity.getAssigneeId() != null) {
-            merged.setAssigneeId(entity.getAssigneeId());
-            merged.setAssigneeName(memberName(existing.getProjectId(), entity.getAssigneeId()));
-        }
-        return merged;
-    }
-
-    /* ---------------- 任务中心反向同步（20261130） ---------------- */
-
-    /**
-     * 任务中心工作台编辑同步副本后回写 PM 原任务。
-     *
-     * <p>只覆盖总表能维护的字段；不经过 {@link #update(PmTask)}，
+     * <p>两者已是同一行：总表列由任务中心自己写，这里只补齐 PM 侧独有的列
+     * （状态 key、P0-P3、计划日期、负责人姓名等），不经过 {@link #update(PmTask)}，
      * 避免项目工作流/权限/版本校验把系统回写当成用户编辑拒绝掉。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -650,7 +554,7 @@ public class PmTaskApplicationService {
         }
         PmTask existing = taskRepository.selectById(event.getSourceId());
         if (existing == null) {
-            log.warn("[TaskSyncBack] PM 原任务不存在，忽略回写: sourceId={}", event.getSourceId());
+            log.warn("[TaskSyncBack] PM 任务不存在或已删除，忽略回写: sourceId={}", event.getSourceId());
             return;
         }
         PmTask patch = new PmTask();
@@ -679,12 +583,13 @@ public class PmTaskApplicationService {
         }
         patch.setUpdateBy(event.getOperatorName() != null ? event.getOperatorName() : "task-center");
         patch.setUpdateTime(LocalDateTime.now());
-        taskRepository.updateWithVersion(patch, null);
+        // 只写 PM 扩展列：总表状态可能是 4待提交/5待验收，按类别投影会把它归一成 3进行中
+        taskRepository.updatePmOnly(patch);
         log.info("[TaskSyncBack] 回写 PM 任务: sourceId={}, operator={}",
                 event.getSourceId(), event.getOperatorId());
     }
 
-    /** 任务中心删除同步副本后回写 PM：删除原任务（单条，总表子树已由工作台递归处理） */
+    /** 任务中心删除任务后回写 PM：同表先把 PM 侧删除标记也置上（补一刀，防止只删了总表列） */
     @Transactional(rollbackFor = Exception.class)
     public void applyCenterDelete(Long sourceId) {
         if (sourceId == null || taskRepository.selectById(sourceId) == null) {
@@ -719,10 +624,6 @@ public class PmTaskApplicationService {
             case 4 -> "P0";
             default -> "P2";
         };
-    }
-
-    private LocalDateTime toDateTime(LocalDate date) {
-        return date == null ? null : date.atStartOfDay();
     }
 
     private Map<String, String> parseExtra(String json) {
@@ -776,12 +677,7 @@ public class PmTaskApplicationService {
             ww.in(PmWorklog::getTaskId, subtree);
             List<Long> worklogIds = worklogRepository.selectList(ww).stream().map(PmWorklog::getId).toList();
             taskRepository.deleteByIds(subtree);
-            // 同步删除整个子树在总表中的副本
-            for (Long deletedId : subtree) {
-                PmTask deleted = new PmTask();
-                deleted.setId(deletedId);
-                publishSync(deleted, "DELETE");
-            }
+            // 删除树即删总表同批行（deleteByIds 已同时置总表 del_flag，任务中心不再展示）
             depRepository.deleteByIds(depIds);
             taskUserRepository.deleteByIds(userIds);
             commentRepository.deleteByIds(commentIds);
