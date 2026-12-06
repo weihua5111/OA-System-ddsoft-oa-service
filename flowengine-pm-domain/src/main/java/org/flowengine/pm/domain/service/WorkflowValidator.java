@@ -43,11 +43,12 @@ public class WorkflowValidator {
                                                    String roleCode, Map<String, String> extraValues) {
         PmConfigModel.Workflow wf = config.getWorkflow().get(itemType);
         PmConfigModel.Status target = statusOf(config, itemType, to);
-        statusOf(config, itemType, from);
+        PmConfigModel.Status source = statusOf(config, itemType, from);
         PmConfigModel.Transition tr = wf.getTransitions() == null ? null : wf.getTransitions().stream()
                 .filter(t -> t.getFrom().equals(from) && t.getTo().equals(to)).findFirst().orElse(null);
         if (tr == null) {
-            throw new ServiceException("不允许从「" + from + "」流转到「" + to + "」");
+            // 20261206-chenweihua：异常文案直接回显给用户，用状态显示名（进行中/已关闭）而不是配置 key（doing/closed）
+            throw new ServiceException("不允许从「" + labelOf(source) + "」流转到「" + labelOf(target) + "」");
         }
         if (tr.getRoles() != null && !tr.getRoles().contains(roleCode) && !tr.getRoles().contains("*")) {
             throw new ServiceException("当前角色无权执行该状态流转");
@@ -63,9 +64,17 @@ public class WorkflowValidator {
         return target;
     }
 
+    /**
+     * 状态显示名：优先 name（前端展示的中文名），缺失时退回 key。
+     * 20261206-chenweihua：校验异常文案要直接给用户看，不能出现 doing/closed 这类配置 key。
+     */
+    private String labelOf(PmConfigModel.Status status) {
+        String name = status.getName();
+        return name == null || name.isBlank() ? status.getKey() : name;
+    }
+
     /** 初始状态 = 排序最小的 todo 类别状态 */
-    public PmConfigModel.Status initialStatus(PmConfigModel config, String itemType) {
-        PmConfigModel.Workflow wf = config.getWorkflow().get(itemType);
+    public PmConfigModel.Status initialStatus(PmConfigModel config, String itemType) {        PmConfigModel.Workflow wf = config.getWorkflow().get(itemType);
         if (wf == null || wf.getStatuses() == null || wf.getStatuses().isEmpty()) {
             throw new ServiceException("项目未配置工作项类型 " + itemType + " 的工作流");
         }
