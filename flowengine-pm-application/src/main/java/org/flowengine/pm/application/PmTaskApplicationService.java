@@ -83,19 +83,88 @@ public class PmTaskApplicationService {
         LambdaQueryWrapper<PmTask> w = new LambdaQueryWrapper<>();
         w.eq(PmTask::getProjectId, projectId);
         w.like(StringUtils.isNotBlank(title), PmTask::getTitle, title);
-        w.eq(StringUtils.isNotBlank(status), PmTask::getStatus, status);
-        w.eq(StringUtils.isNotBlank(statusCategory), PmTask::getStatusCategory, statusCategory);
+        // 20261206-chenweihua：状态/优先级/类型筛选要兼顾「任务中心新建的任务」——
+        // 这类任务没有 pm_ 列，只有总表投影列；pm 列为空时用总表值等值比较，
+        // 与列表展示的兜底口径（PmTaskRepositoryImpl#derive）保持一致，避免筛完反而不见任务
+        if (StringUtils.isNotBlank(status)) {
+            List<Integer> codes = centerStatusCodesOf(status);
+            if (codes.isEmpty()) {
+                w.eq(PmTask::getStatus, status);
+            } else {
+                w.and(k -> k.eq(PmTask::getStatus, status)
+                        .or(q -> q.isNull(PmTask::getStatus).in(PmTask::getCollabStatus, codes)));
+            }
+        }
+        if (StringUtils.isNotBlank(statusCategory)) {
+            List<Integer> codes = centerStatusCodesOfCategory(statusCategory);
+            if (codes.isEmpty()) {
+                w.eq(PmTask::getStatusCategory, statusCategory);
+            } else {
+                w.and(k -> k.eq(PmTask::getStatusCategory, statusCategory)
+                        .or(q -> q.isNull(PmTask::getStatusCategory).in(PmTask::getCollabStatus, codes)));
+            }
+        }
         w.eq(assigneeId != null, PmTask::getAssigneeId, assigneeId);
-        w.eq(StringUtils.isNotBlank(priority), PmTask::getPriority, priority);
+        if (StringUtils.isNotBlank(priority)) {
+            Integer code = centerPriorityCode(priority);
+            if (code == null) {
+                w.eq(PmTask::getPriority, priority);
+            } else {
+                w.and(k -> k.eq(PmTask::getPriority, priority)
+                        .or(q -> q.isNull(PmTask::getPriority).eq(PmTask::getCollabPriority, code)));
+            }
+        }
         w.eq(iterationId != null, PmTask::getIterationId, iterationId);
-        w.eq(StringUtils.isNotBlank(itemType), PmTask::getItemType, itemType);
+        if (StringUtils.isNotBlank(itemType)) {
+            w.and(k -> k.eq(PmTask::getItemType, itemType)
+                    .or(q -> q.isNull(PmTask::getItemType).eq(PmTask::getCollabType, itemType)));
+        }
         w.eq(parentId != null, PmTask::getParentId, parentId);
         if (StringUtils.isNotBlank(keyword)) {
-            w.and(k -> k.like(PmTask::getTitle, keyword).or().like(PmTask::getTaskCode, keyword));
+            // 编号列同样兜底：任务中心新建的任务 pm_task_code 为空，编号在总表 task_no
+            w.and(k -> k.like(PmTask::getTitle, keyword)
+                    .or().like(PmTask::getTaskCode, keyword)
+                    .or(q -> q.isNull(PmTask::getTaskCode).like(PmTask::getCollabTaskNo, keyword)));
         }
         applySecurityFilter(w, projectId);
         w.orderByAsc(PmTask::getRank);
         return taskRepository.selectPage(new Page<>(pn, ps), w);
+    }
+
+    /**
+     * 总表九态中属于某 PM 状态 key 的状态码集合（与 PmTaskRepositoryImpl#statusCode 互逆）。
+     * 自定义状态 key（如 review）在总表没有对应值，返回空集合表示只按 pm_status 精确匹配。
+     */
+    private static List<Integer> centerStatusCodesOf(String status) {
+        return switch (status.toLowerCase(Locale.ROOT)) {
+            case "todo" -> List.of(1, 2, 7);
+            case "doing", "in_progress", "in-progress" -> List.of(3, 4, 5);
+            case "done", "completed", "finished" -> List.of(6);
+            case "closed", "cancelled", "canceled" -> List.of(8, 9);
+            default -> List.of();
+        };
+    }
+
+    /** 总表九态中属于某状态类别的状态码集合（todo/doing/done/closed） */
+    private static List<Integer> centerStatusCodesOfCategory(String category) {
+        return switch (category.toLowerCase(Locale.ROOT)) {
+            case "todo" -> List.of(1, 2, 7);
+            case "doing" -> List.of(3, 4, 5);
+            case "done" -> List.of(6);
+            case "closed" -> List.of(8, 9);
+            default -> List.of();
+        };
+    }
+
+    /** PM P0-P3 → 总表 1低/2中/3高/4紧急；未知值返回 null 表示只按 pm_priority 匹配 */
+    private static Integer centerPriorityCode(String priority) {
+        return switch (priority.toUpperCase(Locale.ROOT)) {
+            case "P0" -> 4;
+            case "P1" -> 3;
+            case "P2" -> 2;
+            case "P3" -> 1;
+            default -> null;
+        };
     }
 
     /** 安全角色任务：仅该角色成员 + owner/admin 可见，无权者整体隐藏（含分页计数） */

@@ -237,7 +237,13 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setPriority(dto.priority() == null ? 2 : dto.priority());
         int status = dto.status() == null ? OaTaskStatus.PENDING : dto.status();
         po.setStatus(status);
-        po.setProjectId(dto.projectId());
+        // 20261206-chenweihua：从项目页新建任务只带关联业务（bizType=project、bizId=项目ID），
+        // 这里补 project_id，保证项目页任务列表（按 project_id 取数）能直接看到这条任务
+        Long projectId = dto.projectId();
+        if (projectId == null && "project".equalsIgnoreCase(dto.bizType()) && dto.bizId() != null) {
+            projectId = dto.bizId();
+        }
+        po.setProjectId(projectId);
         po.setModuleId(dto.moduleId());
         po.setDeptId(dto.deptId());
         // 保存任务与模块的关联，模块任务面板据此取数
@@ -262,7 +268,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setReadFlag(0);
         po.setProgress(0);
         // P2-01 自定义字段（按定义校验必填/类型/选项）；P2-06 任务集
-        po.setCustomFields(configService.validateCustomFields(dto.projectId(), dto.customFields()));
+        po.setCustomFields(configService.validateCustomFields(projectId, dto.customFields()));
         po.setSetId(dto.setId());
         po.setCreatorId(userId);
         // 负责人支持手选，未指定时回退为创建人（保持旧默认行为）

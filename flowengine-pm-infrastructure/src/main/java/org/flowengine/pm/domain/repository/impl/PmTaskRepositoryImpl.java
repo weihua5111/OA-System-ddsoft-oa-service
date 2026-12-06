@@ -28,8 +28,9 @@ import java.util.Locale;
  *   <li>投影列：status/priority/plan_start/plan_end/est_hours/actual_hours/task_no/del_flag 等，
  *       由 PM 值派生写入，使任务中心的列表、看板、详情与项目页始终一致。</li>
  * </ul>
- * 所有查询强制限定 {@code source='PM'} 且两处删除标记都为未删除，避免任务中心原生任务
- * 混进项目任务列表（它们没有 pm_ 列，展示会缺字段）。
+ * 20261206-chenweihua：项目页任务列表不再按 {@code source='PM'} 拆分，
+ * 项目下全部任务（PM 新建的与任务中心/项目页新建的）同表展示，只过滤两处删除标记；
+ * 任务中心新建的任务没有 pm_ 列，读出来时由 {@link #derive} 用总表列兜底展示。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -47,11 +48,65 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
     /** 项目任务在总表中的关联业务类型 */
     private static final String BIZ_PROJECT = "project";
 
-    /** 项目任务查询基条件：来源 + PM 未删 + 总表未删 */
+    /**
+     * 项目任务查询基条件（20261206-chenweihua：不再按来源拆分）。
+     *
+     * <p>项目页任务列表现在展示项目下全部任务：PM 新建的任务（source=PM，pm_ 列完整）
+     * 与任务中心/项目页新建的任务（source 为空，只有总表列）都在同一个列表里，
+     * 只保留两处删除标记，避免已删除任务混入。
+     */
     private void applyBaseFilter(LambdaQueryWrapper<PmTask> wrapper) {
-        wrapper.eq(PmTask::getCollabSource, SOURCE_PM);
         wrapper.eq(PmTask::getDelFlag, NOT_DELETED);
         wrapper.eq(PmTask::getCollabDelFlag, 0);
+    }
+
+    /**
+     * 兜底补全展示字段：任务中心新建的任务没有 pm_ 扩展列，
+     * 直接读出来会在项目任务表格里出现空白状态/优先级/计划日期/编号。
+     * 这里只补 null 值（PM 原值优先），且只影响返回对象，不回写数据库。
+     */
+    private PmTask derive(PmTask t) {
+        if (t == null) {
+            return null;
+        }
+        if (t.getStatus() == null) {
+            t.setStatus(statusKey(t.getCollabStatus()));
+        }
+        if (t.getStatusCategory() == null) {
+            t.setStatusCategory(statusCategory(t.getCollabStatus()));
+        }
+        if (t.getPriority() == null) {
+            t.setPriority(priorityKey(t.getCollabPriority()));
+        }
+        if (t.getPlannedStart() == null && t.getCollabPlanStart() != null) {
+            t.setPlannedStart(t.getCollabPlanStart().toLocalDate());
+        }
+        if (t.getPlannedEnd() == null && t.getCollabPlanEnd() != null) {
+            t.setPlannedEnd(t.getCollabPlanEnd().toLocalDate());
+        }
+        if (t.getEstimatedHours() == null && t.getCollabEstHours() != null) {
+            t.setEstimatedHours(BigDecimal.valueOf(t.getCollabEstHours()));
+        }
+        if (t.getConsumedHours() == null && t.getCollabActualHours() != null) {
+            t.setConsumedHours(BigDecimal.valueOf(t.getCollabActualHours()));
+        }
+        if (t.getItemType() == null) {
+            t.setItemType(t.getCollabType());
+        }
+        if (t.getTaskCode() == null) {
+            t.setTaskCode(t.getCollabTaskNo());
+        }
+        if (t.getDelFlag() == null) {
+            t.setDelFlag(NOT_DELETED);
+        }
+        return t;
+    }
+
+    private List<PmTask> deriveAll(List<PmTask> list) {
+        if (list != null) {
+            list.forEach(this::derive);
+        }
+        return list;
     }
 
     @Override
@@ -59,7 +114,7 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
         LambdaQueryWrapper<PmTask> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmTask::getId, id);
         applyBaseFilter(wrapper);
-        return mapper.selectOne(wrapper);
+        return derive(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -70,19 +125,21 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
         LambdaQueryWrapper<PmTask> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(PmTask::getId, ids);
         applyBaseFilter(wrapper);
-        return mapper.selectList(wrapper);
+        return deriveAll(mapper.selectList(wrapper));
     }
 
     @Override
     public List<PmTask> selectList(LambdaQueryWrapper<PmTask> wrapper) {
         applyBaseFilter(wrapper);
-        return mapper.selectList(wrapper);
+        return deriveAll(mapper.selectList(wrapper));
     }
 
     @Override
     public IPage<PmTask> selectPage(IPage<PmTask> page, LambdaQueryWrapper<PmTask> wrapper) {
         applyBaseFilter(wrapper);
-        return mapper.selectPage(page, wrapper);
+        IPage<PmTask> result = mapper.selectPage(page, wrapper);
+        deriveAll(result.getRecords());
+        return result;
     }
 
     @Override
@@ -124,7 +181,6 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
     public int updateWithVersion(PmTask patch, Integer expectedVersion) {
         LambdaUpdateWrapper<PmTask> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(PmTask::getId, patch.getId());
-        wrapper.eq(PmTask::getCollabSource, SOURCE_PM);
         wrapper.eq(PmTask::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
             wrapper.eq(PmTask::getVersion, expectedVersion);
@@ -141,7 +197,6 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
     public int updatePmOnly(PmTask patch) {
         LambdaUpdateWrapper<PmTask> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(PmTask::getId, patch.getId());
-        wrapper.eq(PmTask::getCollabSource, SOURCE_PM);
         wrapper.eq(PmTask::getDelFlag, NOT_DELETED);
         // 只写 PM 列（含与总表共用的 title/description/progress/actual_end，值相同重复写无副作用）
         // 注意：这里不能再额外 set 同一列，PostgreSQL 会报 multiple assignments to same column
@@ -230,7 +285,6 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
         }
         LambdaUpdateWrapper<PmTask> wrapper = new LambdaUpdateWrapper<>();
         wrapper.in(PmTask::getId, ids)
-               .eq(PmTask::getCollabSource, SOURCE_PM)
                .eq(PmTask::getDelFlag, NOT_DELETED)
                .set(PmTask::getDelFlag, DELETED)
                // 总表同步置删，任务中心不再展示这条项目任务
@@ -247,7 +301,6 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
         // 迭代关闭批量迁移：iterationId 为 null 时显式 SET NULL 回待办，version+1 让并发编辑者感知冲突
         LambdaUpdateWrapper<PmTask> wrapper = new LambdaUpdateWrapper<>();
         wrapper.in(PmTask::getId, taskIds)
-               .eq(PmTask::getCollabSource, SOURCE_PM)
                .eq(PmTask::getDelFlag, NOT_DELETED)
                .set(PmTask::getIterationId, iterationId)
                .set(PmTask::getUpdateBy, updateBy)
@@ -297,6 +350,45 @@ public class PmTaskRepositoryImpl implements PmTaskRepository {
             case "P1" -> 3;
             case "P3" -> 1;
             default -> 2;
+        };
+    }
+
+    /** 总表九态 → PM 状态 key（与 statusCode 互逆）：任务中心新建的任务没有 pm_status 时兜底展示 */
+    private static String statusKey(Integer status) {
+        if (status == null) {
+            return null;
+        }
+        return switch (status) {
+            case 3, 4, 5 -> "doing";
+            case 6 -> "done";
+            case 8, 9 -> "closed";
+            default -> "todo";
+        };
+    }
+
+    /** 总表九态 → PM 状态类别 todo/doing/done/closed（任务中心新建的任务兜底，跨类型报表口径一致） */
+    private static String statusCategory(Integer status) {
+        if (status == null) {
+            return null;
+        }
+        return switch (status) {
+            case 3, 4, 5 -> "doing";
+            case 6 -> "done";
+            case 8, 9 -> "closed";
+            default -> "todo";
+        };
+    }
+
+    /** 总表 1低/2中/3高/4紧急 → PM P0-P3（与 priorityCode 互逆） */
+    private static String priorityKey(Integer priority) {
+        if (priority == null) {
+            return null;
+        }
+        return switch (priority) {
+            case 1 -> "P3";
+            case 3 -> "P1";
+            case 4 -> "P0";
+            default -> "P2";
         };
     }
 
