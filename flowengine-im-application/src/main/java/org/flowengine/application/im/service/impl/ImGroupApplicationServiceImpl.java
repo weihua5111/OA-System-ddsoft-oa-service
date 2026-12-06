@@ -3,13 +3,16 @@ package org.flowengine.application.im.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.GroupDTO;
+import org.flowengine.application.im.dto.GroupInviteDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImGroupNotificationService;
 import org.flowengine.application.im.service.ImMessageAuditLogService;
 import org.flowengine.im.domain.model.aggregate.ImGroup;
+import org.flowengine.im.domain.model.aggregate.ImGroupInvite;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.GroupRepository;
+import org.flowengine.im.domain.repository.ImGroupInviteRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
@@ -53,6 +56,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private final ImClusterPushBridge clusterPushBridge;
     /** 成员展示名取自 sys_user，不再落 "用户+ID" 占位名（口径同会话列表）。 */
     private final JdbcTemplate jdbcTemplate;
+    /** 群邀请链接（二维码入群）仓储，20261206-chenweihua */
+    private final ImGroupInviteRepository inviteRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -847,5 +852,139 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         return memberRepository.findByGroupIdAndUserId(groupId, userId)
                 .map(member -> member.getPosition() == GroupPosition.ADMIN)
                 .orElse(false);
+    }
+
+    // ========== 群邀请链接 / 二维码（20261206-chenweihua） ==========
+
+    /** 邀请链接默认有效期（天）：够短能自动失效，够长便于线下分享 */
+    private static final int INVITE_VALID_DAYS = 7;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public GroupInviteDTO createGroupInvite(String groupId) {
+        // 邀请链接等价于入群凭证，只允许能代表群的人生成
+        assertCurrentUserIsOwnerOrAdmin(groupId);
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
+        if (!group.isActive()) {
+            throw new IllegalArgumentException("群已解散");
+        }
+
+        // 已有可用邀请就复用：群主反复打开二维码拿到同一个链接，
+        // 先前分享出去的图片不会因为再点一次就失效。
+        ImGroupInvite invite = inviteRepository.findActiveByGroupId(groupId).orElseGet(() -> {
+            ImGroupInvite created = new ImGroupInvite();
+            created.setId(UUID.randomUUID().toString().replace("-", ""));
+            created.setGroupId(groupId);
+            // token 用无横线 UUID，32 位十六进制：不可枚举，且长度适配 varchar(64)
+            created.setToken(UUID.randomUUID().toString().replace("-", ""));
+            created.setInviterId(getCurrentUserId());
+            created.setInviterName(getCurrentUsername());
+            // 0 = 不限次数，失效只由过期时间控制，避免大群分享时人数被卡住
+            created.setMaxUses(0);
+            created.setUsedCount(0);
+            created.setExpireTime(LocalDateTime.now().plusDays(INVITE_VALID_DAYS));
+            created.setCreateTime(LocalDateTime.now());
+            created.setTenantId(TenantHelper.getTenantIdOrDefault());
+            return inviteRepository.save(created);
+        });
+        return toGroupInviteDTO(invite, group);
+    }
+
+    @Override
+    public GroupInviteDTO getGroupInviteInfo(String token) {
+        ImGroupInvite invite = requireUsableInvite(token);
+        ImGroup group = requireActiveGroup(invite.getGroupId());
+        return toGroupInviteDTO(invite, group);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public GroupInviteDTO joinGroupByInvite(String token) {
+        Long currentUserId = getCurrentUserId();
+        if (currentUserId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        ImGroupInvite invite = requireUsableInvite(token);
+        String groupId = invite.getGroupId();
+        ImGroup group = requireActiveGroup(groupId);
+        String uid = String.valueOf(currentUserId);
+
+        // 幂等：已在群里直接返回，不重复占用使用次数、不重复写成员行
+        if (groupRepository.isMember(groupId, uid)) {
+            return toGroupInviteDTO(invite, group);
+        }
+        // 先占用一次使用次数（并发下靠这条带条件的 UPDATE 防超发），
+        // 失败说明链接刚被用尽，直接拒绝，后面的成员写入随事务一起不落库。
+        if (inviteRepository.increaseUsedCount(invite.getId()) == 0) {
+            throw new IllegalArgumentException("邀请链接已达使用上限");
+        }
+
+        // 展示名取 sys_user 现名，取不到再退回登录名，避免落「用户+ID」占位名
+        String userName = queryDisplayNames(List.of(currentUserId)).get(currentUserId);
+        if (userName == null || userName.isBlank()) {
+            userName = getCurrentUsername();
+        }
+        ImGroupMember member = ImGroupMember.join(groupId, currentUserId, userName, null, GroupPosition.MEMBER);
+        member.setId(UUID.randomUUID().toString().replace("-", ""));
+        member.setCreateTime(LocalDateTime.now());
+        member.setTenantId(TenantHelper.getTenantIdOrDefault());
+        memberRepository.save(member);
+
+        // 与加人接口同口径：失效成员缓存、同步 SSE 白名单、推送成员变更
+        groupMemberCacheService.invalidateGroupMembers(groupId);
+        syncSseGroupMembers(groupId);
+        Map<String, Object> data = new HashMap<>();
+        data.put("userId", uid);
+        data.put("userName", userName);
+        notificationService.notifyGroupUpdate(groupId, "memberAdded", data);
+        auditLogService.logGroupOperation(groupId, "GROUP_INVITE_JOIN", uid, userName, null, null, "via=invite");
+        log.info("[Group] 凭邀请入群: groupId={}, userId={}", groupId, uid);
+
+        return toGroupInviteDTO(invite, group);
+    }
+
+    /**
+     * 校验邀请令牌是否可用：存在、未过期、未用尽。
+     * 三种失败用不同文案，前端可直接提示用户是「无效」还是「过期」。
+     */
+    private ImGroupInvite requireUsableInvite(String token) {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("邀请链接无效");
+        }
+        ImGroupInvite invite = inviteRepository.findByToken(token)
+                .orElseThrow(() -> new IllegalArgumentException("邀请链接无效或已被撤销"));
+        if (invite.isExpired()) {
+            throw new IllegalArgumentException("邀请链接已过期，请联系群管理员重新生成");
+        }
+        if (invite.isExhausted()) {
+            throw new IllegalArgumentException("邀请链接已达使用上限");
+        }
+        return invite;
+    }
+
+    /** 邀请只对未解散的群有效（群解散后残留链接不能把人拉进死群） */
+    private ImGroup requireActiveGroup(String groupId) {
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
+        if (!group.isActive()) {
+            throw new IllegalArgumentException("群已解散");
+        }
+        return group;
+    }
+
+    /** 邀请信息对外模型：群资料现取（改名/换头像后扫码页立即跟着变） */
+    private GroupInviteDTO toGroupInviteDTO(ImGroupInvite invite, ImGroup group) {
+        return GroupInviteDTO.builder()
+                .token(invite.getToken())
+                .groupId(group.getGroupId())
+                .groupName(group.getGroupName())
+                .groupAvatar(group.getGroupAvatar())
+                .memberCount(memberRepository.countByGroupId(group.getGroupId()))
+                .inviterName(invite.getInviterName())
+                .expireTime(invite.getExpireTime())
+                .maxUses(invite.getMaxUses())
+                .usedCount(invite.getUsedCount())
+                .build();
     }
 }

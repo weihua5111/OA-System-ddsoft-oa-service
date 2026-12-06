@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.dto.GroupFilePageDTO;
+import org.flowengine.application.im.dto.GroupInviteDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImGroupFileService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
@@ -397,6 +398,61 @@ public class ImGroupController {
         } catch (Exception e) {
             log.error("[Group] 退出群聊失败: {}", e.getMessage());
             return R.fail(e.getMessage());
+        }
+    }
+
+    /**
+     * 生成（或复用）群邀请链接
+     * 20261206-chenweihua：群二维码/邀请链接入口，仅群主/管理员可生成
+     */
+    @SaCheckLogin
+    @PostMapping("/invite/create")
+    @Operation(summary = "生成群邀请链接", description = "仅群主/管理员；群已有有效邀请时复用同一条，避免分享出去的链接失效")
+    public R<GroupInviteDTO> createInvite(
+            @Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            return R.ok(groupService.createGroupInvite(groupId));
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 生成群邀请链接失败: {}", e.getMessage());
+            return R.fail("生成邀请链接失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 查看邀请信息（扫码/打开链接后、确认入群前）
+     */
+    @SaCheckLogin
+    @GetMapping("/invite/info")
+    @Operation(summary = "查看群邀请信息", description = "凭 token 查看群名称/人数/邀请人，链接无效或过期时返回失败文案")
+    public R<GroupInviteDTO> getInviteInfo(
+            @Parameter(description = "邀请令牌") @RequestParam String token) {
+        try {
+            return R.ok(groupService.getGroupInviteInfo(token));
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 查询群邀请信息失败: {}", e.getMessage());
+            return R.fail("查询邀请信息失败");
+        }
+    }
+
+    /**
+     * 凭邀请链接加入群聊（幂等）
+     */
+    @SaCheckLogin
+    @PostMapping("/invite/join")
+    @Operation(summary = "凭邀请链接入群", description = "已是群成员时直接返回群信息；成功后刷新群成员缓存并推送成员变更")
+    public R<GroupInviteDTO> joinByInvite(
+            @Parameter(description = "邀请令牌") @RequestParam String token) {
+        try {
+            return R.ok(groupService.joinGroupByInvite(token));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 凭邀请入群失败: {}", e.getMessage());
+            return R.fail("加入群聊失败: " + e.getMessage());
         }
     }
 }

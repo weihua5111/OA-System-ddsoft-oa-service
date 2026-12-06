@@ -1,6 +1,7 @@
 package org.flowengine.application.im.service;
 
 import org.flowengine.application.im.dto.GroupDTO;
+import org.flowengine.application.im.dto.GroupInviteDTO;
 
 import java.util.List;
 
@@ -80,4 +81,30 @@ public interface ImGroupApplicationService {
      * 便于异步/桥接路径复用同一口径。
      */
     boolean canMentionAll(String groupId, String userId);
+
+    /**
+     * 生成（或复用）群邀请链接。
+     * <p>仅群主/管理员可操作；群已存在有效邀请时直接返回那一条，
+     * 保证群主多次打开二维码看到的链接一致。
+     *
+     * @param groupId 群ID
+     * @return 邀请链接信息（token + 群资料 + 有效期）
+     */
+    GroupInviteDTO createGroupInvite(String groupId);
+
+    /**
+     * 查看邀请信息（扫码/打开链接后、确认入群前展示）。
+     * <p>不要求已是群成员，但链接必须有效（未过期、未用尽）且群未解散。
+     *
+     * @param token 邀请令牌
+     */
+    GroupInviteDTO getGroupInviteInfo(String token);
+
+    /**
+     * 凭邀请令牌加入群聊（幂等：已是成员直接返回群信息）。
+     *
+     * @param token 邀请令牌
+     * @return 入群后的群信息，供前端直接打开该群会话
+     */
+    GroupInviteDTO joinGroupByInvite(String token);
 }
