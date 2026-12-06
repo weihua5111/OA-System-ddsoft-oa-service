@@ -7,7 +7,7 @@
 
 ### Added
 - 质量门禁套件（2026-12-03）：stdout、Controller 鉴权、类大小、架构债务、测试有效性、prod 密钥默认值六项守卫，均带 `--self-test`。
-- `docs/architecture/arch-debt.md` 与 `scripts/arch/arch-debt.json`：6 条被禁用架构规则的限时挂账登记，CI 到期自动失败。
+- `arch-debt.md` 与 `scripts/arch/arch-debt.json`：6 条被禁用架构规则的限时挂账登记，CI 到期自动失败。
 - `scripts/quality/collect_metrics.py`：15 项质量指标时间序列采集，输出至 `docs/metrics/history.jsonl`。
 - `.github/PULL_REQUEST_TEMPLATE.md`：AI 辅助代码准入清单。
 - `CONTRIBUTING.md`：质量门禁、AI 代码准入、架构债务挂账三章。
@@ -31,4 +31,4 @@
 
 ## 参考
 
-- 完整审计与优化方案：`docs/20261203-外部代码质量评价核实与优化方案.md`
+- 完整审计与优化方案属维护者内部文档（`docs/` 不随仓库分发），需要对外版本请提 Issue 说明用途。

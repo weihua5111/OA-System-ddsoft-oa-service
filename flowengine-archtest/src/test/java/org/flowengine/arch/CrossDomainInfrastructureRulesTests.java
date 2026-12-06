@@ -46,7 +46,7 @@ class CrossDomainInfrastructureRulesTests {
 
     /**
      * 各源模块「application → 别域 infrastructure」依赖边数基线(棘轮:只许改小)。
-     * 未列出的源模块视为基线 0。改大必须附债务编号并在 docs/architecture/arch-debt.md 的 M2 一节说明。
+     * 未列出的源模块视为基线 0。改大必须附债务编号并在 arch-debt.md 的 M2 一节说明。
      */
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
             // 2026-12-05 全量 clean install 后实测回填;仅登记 >0 的键

@@ -69,7 +69,7 @@ class ModuleBoundaryRulesTests {
      * 各域「application 模块 → 同域 infrastructure 模块」的依赖边数基线。
      *
      * <p>未列出的域视为基线 0(严格守护)。新域接入时无需改动本表,只要它没有反向依赖就自然通过;
-     * 一旦有反向依赖,必须在此登记存量,并在 {@code docs/architecture/arch-debt.md} 的 M1 一节说明
+     * 一旦有反向依赖,必须在此登记存量,并在 {@code arch-debt.md} 的 M1 一节说明
      * 成因与解除条件——登记行为本身就是一次「我知道自己在欠债」的确认,
      * 这正是白名单缺失的那层约束。
      *
