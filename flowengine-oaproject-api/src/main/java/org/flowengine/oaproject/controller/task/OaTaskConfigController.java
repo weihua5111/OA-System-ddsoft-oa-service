@@ -193,7 +193,10 @@ public class OaTaskConfigController extends OaTaskBaseController {
         org.flowengine.oaproject.task.application.dto.OaTaskCreateDTO dto =
                 new org.flowengine.oaproject.task.application.dto.OaTaskCreateDTO(
                         title, description, null, null, 2, null, form.getProjectId(), null, null,
-                        null, null, null, 0, 1, null, null, null, null, 2, form.getCreateBy(), null, null, null, null,
+                        null, null, null, 0, 1,
+                        // 故事点：表单收集场景不采集该字段，显式传 null
+                        null,
+                        null, null, null, null, 2, form.getCreateBy(), null, null, null, null,
                         null, null, null);
         Long taskId = taskService.createTask(dto, form.getCreateBy() == null ? 0L : form.getCreateBy(), "表单收集");
         return R.ok(taskId);
