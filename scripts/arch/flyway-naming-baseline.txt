@@ -1,0 +1,38 @@
+# Flyway 迁移命名基线（存量冻结）
+#
+# 规范（见编码规范 §2.4）：迁移文件放在 script/ddl/postgresql/migrations/，
+# 命名 V{yyyyMMdd}_{NN}__{描述}.sql，版本号全局唯一。
+#
+# 本文件登记**存量不符合上述命名**的迁移文件名。这些文件已经应用在库里，
+# 内容与文件名都不可改（已应用迁移永久冻结），因此只登记、不整改。
+#
+# 规则：
+#   * 门禁只对**不在本基线里**的迁移检查命名规范；新增文件必须符合规范。
+#   * 基线只允许变短：某个文件被删除或改名后，把对应行删掉。
+#   * 门禁发现基线里有已不存在的文件时，会打印「可收紧基线」提示（不失败）。
+#
+# 存量共 23 个：22 个是 V{yyyyMMdd}__{描述}.sql（无 _NN 序号），
+# 1 个是早期的语义化版本 V1.0.2__。
+V1.0.2__fe_wf_timing_submit.sql
+V20260409__cqrs_readmodel_index.sql
+V20260428__fe_file_manager_extension.sql
+V20260625__add_status_to_sys_app_classify.sql
+V20260626__add_type_to_sys_app_classify.sql
+V20260723__fe_wf_inst_bpmn_snapshot.sql
+V20260727__fe_wf_model_add_model_step_json.sql
+V20260730__flowable_seed_next_dbid.sql
+V20260802__drop_step_config_table.sql
+V20260805__drop_step_setting_v3_tables.sql
+V20260907__add_file_convert_record.sql
+V20260908__fe_file_manager_library_fields.sql
+V20260909__fe_file_manager_file_exists.sql
+V20260916__studio_schema.sql
+V20260924__studio_ai_provider.sql
+V20260930__studio_preference_and_view_session.sql
+V20261002__personal_config_kv.sql
+V20261003__oa_planning.sql
+V20261004__business_entrance.sql
+V20261005__fe_file_manager_fulltext_search.sql
+V20261013__frm_tenant_id_varchar.sql
+V20261015__wf_query_perf_indexes.sql
+V20261018__wf_query_perf_indexes.sql

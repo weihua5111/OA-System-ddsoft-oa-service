@@ -67,6 +67,12 @@ jobs:
         # 只读门禁：CI 没有 PostgreSQL 服务时自动跳过并退出 0，不阻断构建；
         # 本地有库时用 PGHOST/PGUSER/PGPASSWORD 连接即可看到缺失清单。
         run: python3 scripts/arch/check_table_schema_coverage.py
+      - name: Flyway migration integrity guard
+        # 纯静态、不连库：迁移文件名必须是 Flyway 认得的形式、版本号全局唯一
+        # （按 Flyway 规范化口径，_ 与 . 等价、数字段忽略前导零）、
+        # 新增迁移必须符合 V{yyyyMMdd}_{NN}__{描述}.sql。
+        # 存量 23 个历史命名冻结在 scripts/arch/flyway-naming-baseline.txt，只允许变短。
+        run: python3 scripts/arch/check_flyway_integrity.py
       - name: Architecture debt ledger guard
         # 6 条 @Disabled 架构规则必须登记且未到期；到期或新增未登记规则直接失败。
         run: python3 scripts/arch/check_arch_debt.py
@@ -94,6 +100,7 @@ jobs:
           python3 scripts/arch/check_arch_violation_growth.py --self-test
           python3 scripts/arch/check_test_quality.py --self-test
           python3 scripts/arch/check_dynamic_table_tenant.py --self-test
+          python3 scripts/arch/check_flyway_integrity.py --self-test
           python3 scripts/security/check_prod_secret_defaults.py --self-test
           python3 scripts/security/check_anonymous_endpoints.py --self-test
           python3 scripts/quality/collect_metrics.py --self-test
