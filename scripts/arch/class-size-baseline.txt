@@ -3,7 +3,6 @@
   flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/meeting/service/impl/MeetingServiceImpl.java
   flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/service/OaCalendarAppService.java
   flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/personnel/service/impl/PersonnelServiceImpl.java
-  flowengine-application-oa/src/main/java/org/flowengine/application/oa/menu/service/OaMenuAppService.java
   flowengine-avue-application/src/main/java/org/flowengine/avue/application/AvueDataService.java
   flowengine-common/flowengine-common-core/src/main/java/org/flowengine/common/core/security/FileSecurityValidator.java
   flowengine-common/flowengine-common-redis/src/main/java/org/flowengine/common/redis/utils/RedisUtils.java

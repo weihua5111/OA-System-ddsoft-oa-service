@@ -1,8 +1,4 @@
 # Frozen baseline of source-level duplicate FQNs.
 # Pruned 2026-12-03: 43 stale entries removed (duplicates already resolved).
+# Pruned 2026-12-07: first batch removed the last 3 community api/infrastructure duplicates.
 # New duplicates must be removed before they can be added here.
-# Remaining entries are tolerated until community api/infrastructure split is done.
-
-org.flowengine.community.common.exception.CommunityBusinessException
-org.flowengine.community.config.CommunityIdempotentService
-org.flowengine.community.config.CommunityRedisConfig

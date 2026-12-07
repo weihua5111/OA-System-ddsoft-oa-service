@@ -155,11 +155,12 @@ def report(entries: list[dict]) -> str:
         "**只减不增，减了必须同步改小**。它不进本登记册的 `entries`，"
         "因为登记册的校验前提是一条 `@Disabled` 规则（`check_arch_debt.py` 双向核对），"
         "而 M1 对存量域是启用+棘轮，没有 `@Disabled` 可镜像——这是刻意选择："
-        "挂 `@Disabled` 会让这 11 个域连「不许变差」都没有。",
+        "挂 `@Disabled` 会让这 5 个域连「不许变差」都没有。",
         "",
-        "2026-12-05 全量 `clean install` 后实测，32 个四件套域 = 21 个 0 边（严格守护）"
-        "+ 11 个有存量。其中 `dynamic` / `formtabledocument` / `portal` / `search` / `studio` / `tool` "
-        "6 个域此前**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们。",
+        "2026-12-05 全量 `clean install` 后实测 32 域，第四批删除 7 个不运行的四件套域后剩 25 域："
+        "20 个 0 边（严格守护）+ 5 个有存量。被删的 `dynamic` / `formtabledocument` / `portal` / "
+        "`search` / `tool` 此前**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们；"
+        "`studio` 仍在守护清单内。",
         "",
         "**与本登记册口径冲突处（以 M1 实测为准）**：",
         "",
@@ -177,7 +178,7 @@ def report(entries: list[dict]) -> str:
         "只能各自棘轮，这也是 M1 单独建基线而不复用 `registered_violations` 的原因。",
         "",
         "复现命令：`mvn -B -ntp -pl flowengine-archtest test -Dtest=ModuleBoundaryRulesTests`"
-        "（测试会打印全部 32 域的实时边数）。",
+        "（测试会打印当前登记域的实时边数）。",
         "",
         "## 治理原则",
         "",
@@ -199,6 +200,8 @@ def report(entries: list[dict]) -> str:
         "而 M1 实测模块维度边数为 oaproject 3134 / workflow 4415，距原到期 2026-12-31 仅 26 天不可能清零；"
         "规则恢复启用会直接红掉 CI，故经显式指示延期至 2027-03-31 并逐条记录理由，"
         "期内由 M1 棘轮（只减不增）与 G7（import 不增长）双重约束。",
+        "- 2026-12-07：第四批删除 7 个不运行的四件套域、4 个孤儿模块与 business 三模块；"
+        "M1/M2 域清单与基线同步收缩，只减不增；note 四件套接入 server 运行时。",
     ])
     return "\n".join(lines)
 

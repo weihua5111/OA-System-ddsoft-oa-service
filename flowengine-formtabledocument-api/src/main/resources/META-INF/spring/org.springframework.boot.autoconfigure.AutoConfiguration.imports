@@ -1,4 +1,0 @@
-org.flowengine.formtabledocument.config.FormtabledocumentAutoConfiguration
-org.flowengine.formtabledocument.config.FormtabledocumentVirtualThreadConfig
-org.flowengine.formtabledocument.config.FormtabledocumentCaffeineConfig
-org.flowengine.formtabledocument.config.FormtabledocumentRateLimiterConfig

@@ -26,12 +26,6 @@
             <artifactId>flowengine-monitor-domain</artifactId>
         </dependency>
 
-        <!-- 新增：flowengine-business-domain（业务领域层：商业专用组合套餐/审核配置） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-business-domain</artifactId>
-        </dependency>
-
         <!-- 优化：移除对基础设施层的直接依赖，遵循 DDD 依赖倒置原则 -->
         <!--
              DDD 架构约束：Application 层只依赖 Domain 层（领域接口），

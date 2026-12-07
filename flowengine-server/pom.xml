@@ -158,6 +158,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-carousel-api</artifactId>
         </dependency>
+        <!-- 笔记四件套接入运行时：api 传递引入 application/domain/infrastructure，Controller 由全局包扫描注册 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-note-api</artifactId>
+            <version>6.0.0</version>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-filemanager-api</artifactId>

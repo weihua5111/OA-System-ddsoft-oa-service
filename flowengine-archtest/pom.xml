@@ -79,10 +79,6 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-api</artifactId><version>${project.version}</version></dependency>
 
         <!-- 模式 A:org.flowengine.formanalysis.* -->
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-api</artifactId><version>${project.version}</version></dependency>
 
         <!-- 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
              infrastructure 在 org.flowengine.infrastructure.<domain> -->
@@ -91,10 +87,6 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-api</artifactId><version>${project.version}</version></dependency>
 
 
         <!--
@@ -216,35 +208,15 @@
             其余 2 个未列入的域(business / monitor)没有 -application 模块,
             不构成「应用层依赖基础设施层」的可能,故不声明。
         -->
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-api</artifactId><version>${project.version}</version></dependency>
 
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-infrastructure</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-api</artifactId><version>${project.version}</version></dependency>
 
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>

@@ -1,4 +1,0 @@
-org.flowengine.portal.config.PortalAutoConfiguration
-org.flowengine.portal.config.PortalVirtualThreadConfig
-org.flowengine.portal.config.PortalCaffeineConfig
-org.flowengine.portal.config.PortalRateLimiterConfig

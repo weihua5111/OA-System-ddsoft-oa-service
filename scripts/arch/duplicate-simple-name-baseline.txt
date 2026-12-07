@@ -6,8 +6,8 @@
 # on injection. The duplicate-FQN gate cannot see this: it compares fully
 # qualified names, and these pairs have different FQNs.
 #
-# Example: org.flowengine.search.common.exception.SearchGlobalExceptionHandler
-#          vs org.flowengine.search.config.SearchGlobalExceptionHandler
+# Example: org.flowengine.note.api.controller.NoteController
+#          vs org.flowengine.workflow.web.portal.NoteController
 #
 # Most entries live in modules that are NOT wired into flowengine-server yet.
 # Wiring such a module without renaming one side turns this into a startup
@@ -18,7 +18,6 @@
 
 AppController
 AppQuicklyController
-CarouselController
 CenterTaskSyncBackListener
 CheckinController
 CommentController
@@ -35,20 +34,13 @@ MetaController
 NoteApplicationService
 NoteController
 NoticeRepositoryImpl
-OaMenuRepositoryImpl
-OaMenuTypeRepositoryImpl
 OrderApplicationService
 OrderController
 PortalController
-PortalThemeOptionApplicationService
-PortalThemeOptionController
 ProcessSettingController
-ReportController
-SearchGlobalExceptionHandler
 StatController
 SysMenuController
 SysNoticeController
 SystemConfigController
 TaskApplicationService
 TaskRepositoryImpl
-WebMvcConfig

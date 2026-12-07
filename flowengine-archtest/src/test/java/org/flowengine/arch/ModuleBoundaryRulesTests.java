@@ -81,22 +81,17 @@ class ModuleBoundaryRulesTests {
      */
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
             Map.entry("community", 251),
-            Map.entry("dynamic", 116),
             Map.entry("form", 329),
-            Map.entry("formtabledocument", 207),
             Map.entry("im", 264),
             Map.entry("oaproject", 3134),
-            Map.entry("portal", 94),
-            Map.entry("search", 99),
-            Map.entry("tool", 57),
             Map.entry("workflow", 4415));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
-            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery", "dynamic",
-            "exam", "filemanager", "form", "formanalysis", "formtabledocument", "home", "hr", "im",
-            "indicator", "note", "notice", "oaproject", "okr", "partner", "pm", "portal", "report",
-            "reservation", "search", "studio", "super-form", "tool", "workai", "workflow");
+            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "exam", "filemanager", "form", "home", "hr", "im",
+            "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
+            "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String APP_PREFIX = "flowengine-";
     private static final String APP_SUFFIX = "-application";
@@ -120,7 +115,7 @@ class ModuleBoundaryRulesTests {
     @Test
     @Tag("dev")
     @Tag("ci")
-    @DisplayName("M1 归属自检:32 个域的 application/infrastructure 模块都必须真的命中类")
+    @DisplayName("M1 归属自检:已登记域的 application/infrastructure 模块都必须真的命中类")
     void module_attribution_must_resolve() {
         List<String> empty = new ArrayList<>();
         for (String domain : DOMAINS) {

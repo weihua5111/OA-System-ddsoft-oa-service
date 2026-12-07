@@ -1,9 +1,0 @@
-# FlowEngine 表格文档模块配置示例
-# 将此文件内容复制到 application.yml 中使用
-flowengine:
-  formtabledocument:
-    enabled: true  # 是否启用表格文档模块
-    virtualThreadEnabled: true  # 虚拟线程池是否启用
-    tableEnabled: true  # 表格管理是否启用
-    documentEnabled: true  # 文档管理是否启用
-    importExportEnabled: true  # 导入导出是否启用

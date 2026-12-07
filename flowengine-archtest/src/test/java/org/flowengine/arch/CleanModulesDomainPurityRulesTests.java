@@ -8,9 +8,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * R1/R2 领域层纯度门禁:domain 包名干净的 6 个域
- * (home / configuration / note / notice / formanalysis / oaproject)。
+ * (home / configuration / note / notice / oaproject)。
  *
- * <p>这 6 个域的 domain 代码集中在 {@code org.flowengine.<domain>.domain..} 单一子树,
+ * <p>这 5 个域的 domain 代码集中在 {@code org.flowengine.<domain>.domain..} 单一子树,
  * 用 {@code ..domain..} 子串可精准锁定,不会误伤共享 {@code org.flowengine.domain} 模块
  * (该模块因历史债仍带 5 个 PO,不能纳入本批强校验)。
  *
@@ -35,7 +35,6 @@ class CleanModulesDomainPurityRulesTests {
     // NEWCOLLECT 扫面与对应测试方法一并移除。
     private static final JavaClasses NOTE = importAll("org.flowengine.note..");
     private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
-    private static final JavaClasses FORMANALYSIS = importAll("org.flowengine.formanalysis..");
     private static final JavaClasses OAPROJECT = importAll("org.flowengine.oaproject..");
 
     /**
@@ -116,20 +115,6 @@ class CleanModulesDomainPurityRulesTests {
     @Tag("ci")
     void notice_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(NOTICE);
-    }
-
-    @Test
-    @Tag("dev")
-    @Tag("ci")
-    void formanalysis_domain_should_not_contain_Mapper_types() {
-        RulesCatalog.domainShallNotContainMapper().check(FORMANALYSIS);
-    }
-
-    @Test
-    @Tag("dev")
-    @Tag("ci")
-    void formanalysis_domain_should_not_contain_PO_types() {
-        RulesCatalog.domainShallNotContainPO().check(FORMANALYSIS);
     }
 
     @Test

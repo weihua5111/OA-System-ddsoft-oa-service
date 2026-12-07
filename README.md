@@ -335,9 +335,7 @@ oa-service/                             # 后端主仓库
 ├── flowengine-domain/                  # 核心领域层（纯 Java，零框架依赖）
 ├── flowengine-infrastructure/          # 核心基础设施层（事件存储 / ReadModel / Cache）
 ├── flowengine-application/             # 核心应用层（ApplicationService / CQRS Handler）
-├── flowengine-application-oa/          # OA 应用服务聚合（菜单/市场/会议/项目/任务/协同）
 ├── flowengine-cqrs/                    # CQRS 调度框架（Dispatcher + 8 拦截器 + 异常转译）
-├── flowengine-adapter/                 # 六边形架构适配器层（Controller / RPC / MQ / 多级缓存）
 │
 │   # —— 业务模块：标准 DDD 四件套（聚合 pom + 四件套子模块平铺于根目录）——
 │
@@ -346,7 +344,6 @@ oa-service/                             # 后端主仓库
 ├── flowengine-im/    +  -domain/-infrastructure/-application/-api    # 即时通讯
 ├── flowengine-workflow/ + -domain/-infrastructure/-application/-api  # 工作流（Flowable）
 ├── flowengine-community/ + -domain/-infrastructure/-application/-api # 社区论坛
-├── flowengine-report/ + -domain/-infrastructure/-application/-api    # 报表
 ├── flowengine-filemanager/ + ...                                      # 文件管理
 ├── flowengine-market/ + ...                                           # 应用市场
 ├── flowengine-notice/ + ...                                           # 通知公告
@@ -361,14 +358,12 @@ oa-service/                             # 后端主仓库
 │
 ├── flowengine-library/            # 知识库（domain/infrastructure/api，缺 application）
 ├── flowengine-cms/                # 内容管理（domain/infrastructure，缺 application/api）
-├── flowengine-business/           # 商机管理（domain/infrastructure/application-business）
 ├── flowengine-monitor/            # 监控域（domain/infrastructure/application-monitor）
 │
 │   # —— 业务模块：单 jar ——
 │
 ├── flowengine-panel/      # 工作台/仪表盘面板
 ├── flowengine-database/   # 数据库管理（SQL 编辑器 + 动态数据源）
-├── flowengine-bi/         # BI 商业智能报表
 │
 ├── dev/                                # 开发工具（mvnd + 快捷构建脚本）
 ├── docs/ doc/                          # 维护者内部文档（不入库，见 .gitignore）
@@ -381,16 +376,16 @@ oa-service/                             # 后端主仓库
 
 | 形态                                                 | 数量     | 模块                                                                                                                                                                                                                                                                             |
 | -------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 标准四件套（domain / infrastructure / application / api） | **33** | wiki、form、report、im、community、workflow、formanalysis、questionnaire、ebook、attendance、newscollect、note、filemanager、market、notice、service、tool、formtabledocument、dynamic、configuration、carousel、vote、search、topic、portal、oaproject、avue、crm、okr、reservation、studio、super-form、home |
-| 部分层（迭代中补全四件套）                                      | 4      | library（3 层）、cms（2 层）、business（聚合 + 3 层）、monitor（3 层）                                                                                                                                                                                                                          |
-| 单 jar                                              | 4      | panel、database、bi、app-admin                                                                                                                                                                                                                                                    |
-| 核心层 / 聚合                                           | 多      | common、domain、infrastructure、application、application-oa、cqrs、adapter、modules、admin、server、application-business、application-monitor 等                                                                                                                                           |
+| 标准四件套（domain / infrastructure / application / api） | **26** | wiki、form、im、community、workflow、questionnaire、ebook、attendance、newscollect、note、filemanager、market、notice、service、configuration、carousel、vote、topic、oaproject、avue、crm、okr、reservation、studio、super-form、home |
+| 部分层（迭代中补全四件套）                                      | 3      | library（3 层）、cms（2 层）、monitor（3 层）                                                                                                                                                                                                                                          |
+| 单 jar                                              | 3      | panel、database、app-admin                                                                                                                                                                                                                                                    |
+| 核心层 / 聚合                                           | 多      | common、domain、infrastructure、application、cqrs、modules、admin、server、application-monitor 等                                                                                                                                           |
 
 
 要点：
 
 - 启动入口为 `flowengine-server`（端口 8083），唯一可运行进程；监控用主进程的 Actuator 端点（见[构建与部署](#构建与部署)），独立 SBA 服务端已下线。
-- 合同管理（contract）不是独立模块，而是 `flowengine-application-oa` 下的业务子域；日历协作属 OA 应用层与预约（reservation）范畴，均无独立模块。
+- 合同管理按业务语义分两套：admin-api 的业务合同（金额/付款/争议/风险）与 hr-api 的员工劳动合同，二者同名不同义，均保留；日历协作属预约（reservation）范畴。
 - 已下线模块：代码生成器（RuoYi 6.X 起能力下线）、定时任务调度（由 SnailJob 接管）、独立监控进程 `flowengine-monitor-admin`（改由主进程 Actuator 承担）。
 - 各模块代码量、Controller 数与标准化状态的完整清单属维护者内部文档（`docs/` 不随仓库分发），模块清单以上表为准。
 

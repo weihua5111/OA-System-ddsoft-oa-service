@@ -44,7 +44,6 @@ class CleanModulesLayeredRulesTests {
     // NEWCOLLECT 扫面与对应测试方法一并移除，避免留下「前缀存在但仓库无此模块」的空扫面。
     private static final JavaClasses NOTE = importAll("org.flowengine.note..");
     private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
-    private static final JavaClasses FORMANALYSIS = importAll("org.flowengine.formanalysis..");
 
     // 模式 C:oaproject 全部代码在 org.flowengine.oaproject.* 下(含 meeting/task 子域)
     private static final JavaClasses OAPROJECT = importAll("org.flowengine.oaproject..");
@@ -76,10 +75,6 @@ class CleanModulesLayeredRulesTests {
             "org.flowengine.application.carousel..",
             "org.flowengine.carousel.application..",
             "org.flowengine.infrastructure.carousel..");
-    private static final JavaClasses REPORT = importAll(
-            "org.flowengine.application.report..",
-            "org.flowengine.report.application..",
-            "org.flowengine.infrastructure.report..");
     // 原 TOPOLOGY 分组已删除。topology 模块在 b77c7a89(2026-09-05) 被整体移除，
     // 当次提交只清理了 archtest/pom.xml 的 4 条依赖，漏删了这里的 importAll 与测试方法，
     // 于是留下一个「前缀存在但仓库无此模块」的空扫面（application/infrastructure 两前缀均导入 0 类）。
@@ -143,13 +138,6 @@ class CleanModulesLayeredRulesTests {
     @Tag("ci")
     void notice_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(NOTICE);
-    }
-
-    @Test
-    @Tag("dev")
-    @Tag("ci")
-    void report_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().check(REPORT);
     }
 
     // topology 域 R4 的测试已于 20261010 删除：该模块在 b77c7a89(2026-09-05) 被整体移除，
@@ -340,13 +328,6 @@ class CleanModulesLayeredRulesTests {
     @Tag("ci")
     void community_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(COMMUNITY);
-    }
-
-    @Test
-    @Tag("dev")
-    @Tag("ci")
-    void formanalysis_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().check(FORMANALYSIS);
     }
 
     // reservation 域 20261009 整改完成:原先 OrderApplicationService / ReservationDataScopeResolver

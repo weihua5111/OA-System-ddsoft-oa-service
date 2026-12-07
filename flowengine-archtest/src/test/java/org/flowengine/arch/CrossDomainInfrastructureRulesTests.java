@@ -56,10 +56,10 @@ class CrossDomainInfrastructureRulesTests {
     );
 
     private static final List<String> DOMAINS = List.of(
-            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery", "dynamic",
-            "exam", "filemanager", "form", "formanalysis", "formtabledocument", "home", "hr", "im",
-            "indicator", "note", "notice", "oaproject", "okr", "partner", "pm", "portal", "report",
-            "reservation", "search", "studio", "super-form", "tool", "workai", "workflow");
+            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "exam", "filemanager", "form", "home", "hr", "im",
+            "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
+            "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String ADMIN_SOURCE = "flowengine-admin-api";
 
@@ -74,7 +74,7 @@ class CrossDomainInfrastructureRulesTests {
     @Test
     @Tag("dev")
     @Tag("ci")
-    @DisplayName("M2 归属自检:32 域 application 与 admin-api 必须真的命中类")
+    @DisplayName("M2 归属自检:已登记域 application 与 admin-api 必须真的命中类")
     void module_attribution_must_resolve() {
         List<String> empty = new ArrayList<>();
         for (String domain : DOMAINS) {
