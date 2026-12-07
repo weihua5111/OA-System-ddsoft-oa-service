@@ -73,6 +73,54 @@ public class NoteApplicationService {
         return notes.stream().map(this::toNoteDTO).toList();
     }
 
+    /**
+     * Get logically deleted notes
+     */
+    @Transactional(readOnly = true)
+    public List<NoteDTO> getDeletedNotes(Long userId) {
+        return domainService.getDeletedNotes(userId).stream().map(this::toNoteDTO).toList();
+    }
+
+    /**
+     * Search notes by keyword
+     */
+    @Transactional(readOnly = true)
+    public List<NoteDTO> searchNotes(Long userId, String keyword) {
+        return domainService.searchNotes(userId, keyword).stream().map(this::toNoteDTO).toList();
+    }
+
+    /**
+     * Toggle pinned flag
+     */
+    @Transactional
+    public void toggleTop(Long noteId, Long userId) {
+        domainService.toggleTop(noteId, userId);
+    }
+
+    /**
+     * Toggle starred flag
+     */
+    @Transactional
+    public void toggleStar(Long noteId, Long userId) {
+        domainService.toggleStar(noteId, userId);
+    }
+
+    /**
+     * Restore a logically deleted note
+     */
+    @Transactional
+    public void restoreNote(Long noteId, Long userId) {
+        domainService.restoreNote(noteId, userId);
+    }
+
+    /**
+     * Permanently delete a note
+     */
+    @Transactional
+    public void permanentDeleteNote(Long noteId, Long userId) {
+        domainService.permanentDeleteNote(noteId, userId);
+    }
+
     // ==================== Label operations ====================
 
     /**
@@ -80,6 +128,12 @@ public class NoteApplicationService {
      */
     @Transactional
     public NoteLabelDTO createLabel(NoteLabelSaveDTO dto, Long userId) {
+        if (dto.noteLabel() == null || dto.noteLabel().isBlank()) {
+            throw new IllegalArgumentException("Label name cannot be blank");
+        }
+        if (dto.noteLabel().length() > 100) {
+            throw new IllegalArgumentException("Label name cannot exceed 100 characters");
+        }
         log.info("Creating label, userId={}, labelName={}", userId, dto.noteLabel());
         NoteLabel entity = domainService.createLabel(
             userId, dto.noteLabel(), dto.noteLabelType()
@@ -189,7 +243,9 @@ public class NoteApplicationService {
             entity.getCreateBy(),
             entity.getCreateTime(),
             entity.getUpdateBy(),
-            entity.getUpdateTime()
+            entity.getUpdateTime(),
+            entity.getIsTop(),
+            entity.getIsStar()
         );
     }
 

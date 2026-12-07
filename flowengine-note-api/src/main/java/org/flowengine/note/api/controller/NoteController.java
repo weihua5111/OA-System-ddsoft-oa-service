@@ -48,6 +48,20 @@ public class NoteController {
         return Result.success(applicationService.getUserNotes(userId));
     }
 
+    @GetMapping("/search")
+    @Operation(summary = "Search notes", description = "Search user notes by keyword")
+    public Result<List<NoteDTO>> search(@RequestParam String keyword) {
+        Long userId = SecurityUtils.getUserId();
+        return Result.success(applicationService.searchNotes(userId, keyword));
+    }
+
+    @GetMapping("/recycle-bin")
+    @Operation(summary = "Get recycle bin", description = "Get logically deleted notes")
+    public Result<List<NoteDTO>> recycleBin() {
+        Long userId = SecurityUtils.getUserId();
+        return Result.success(applicationService.getDeletedNotes(userId));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Get note", description = "Get note by ID")
     public Result<NoteDTO> getNote(
@@ -62,6 +76,34 @@ public class NoteController {
             @Parameter(description = "Note ID") @PathVariable Long id) {
         Long userId = SecurityUtils.getUserId();
         applicationService.deleteNote(id, userId);
+        return Result.success();
+    }
+
+    @PutMapping("/{id}/top")
+    @Operation(summary = "Toggle pinned", description = "Toggle pinned flag of a note")
+    public Result<Void> toggleTop(@PathVariable Long id) {
+        applicationService.toggleTop(id, SecurityUtils.getUserId());
+        return Result.success();
+    }
+
+    @PutMapping("/{id}/star")
+    @Operation(summary = "Toggle starred", description = "Toggle starred flag of a note")
+    public Result<Void> toggleStar(@PathVariable Long id) {
+        applicationService.toggleStar(id, SecurityUtils.getUserId());
+        return Result.success();
+    }
+
+    @PostMapping("/{id}/restore")
+    @Operation(summary = "Restore note", description = "Restore a logically deleted note")
+    public Result<Void> restore(@PathVariable Long id) {
+        applicationService.restoreNote(id, SecurityUtils.getUserId());
+        return Result.success();
+    }
+
+    @DeleteMapping("/{id}/permanent")
+    @Operation(summary = "Permanently delete note", description = "Delete a note permanently")
+    public Result<Void> permanentDelete(@PathVariable Long id) {
+        applicationService.permanentDeleteNote(id, SecurityUtils.getUserId());
         return Result.success();
     }
 

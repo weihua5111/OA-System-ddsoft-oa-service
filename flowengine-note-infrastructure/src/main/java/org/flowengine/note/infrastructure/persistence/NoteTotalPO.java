@@ -31,4 +31,6 @@ public class NoteTotalPO {
     private Long updateBy;
     private LocalDateTime updateTime;
     private Integer delFlag;
+    private Integer isTop;
+    private Integer isStar;
 }

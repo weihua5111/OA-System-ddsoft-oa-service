@@ -92,6 +92,56 @@ public class NoteDomainService {
     }
 
     /**
+     * Get logically deleted notes
+     */
+    public List<NoteTotal> getDeletedNotes(Long userId) {
+        return noteTotalRepository.findByUserIdAndDelFlag(userId, 1);
+    }
+
+    /**
+     * Search notes by keyword in title or content
+     */
+    public List<NoteTotal> searchNotes(Long userId, String keyword) {
+        return noteTotalRepository.searchByKeyword(userId, keyword);
+    }
+
+    /**
+     * Toggle pinned flag
+     */
+    public void toggleTop(Long noteId, Long userId) {
+        requireActiveNote(noteId, userId, "无权置顶他人便签");
+        noteTotalRepository.toggleTop(noteId, userId);
+    }
+
+    /**
+     * Toggle starred flag
+     */
+    public void toggleStar(Long noteId, Long userId) {
+        requireActiveNote(noteId, userId, "无权星标他人便签");
+        noteTotalRepository.toggleStar(noteId, userId);
+    }
+
+    /**
+     * Restore a logically deleted note
+     */
+    public void restoreNote(Long noteId, Long userId) {
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        requireOwner(note, userId, "无权恢复他人便签");
+        noteTotalRepository.restoreById(noteId, userId);
+    }
+
+    /**
+     * Permanently delete a note
+     */
+    public void permanentDeleteNote(Long noteId, Long userId) {
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        requireOwner(note, userId, "无权彻底删除他人便签");
+        noteTotalRepository.permanentDeleteById(noteId, userId);
+    }
+
+    /**
      * Record view action
      */
     public void recordView(Long noteId, Long userId, String ip, String driver) {
@@ -262,6 +312,19 @@ public class NoteDomainService {
         if (note.getUserId() == null || !note.getUserId().equals(userId)) {
             throw new SecurityException(message);
         }
+    }
+
+    /**
+     * 校验当前用户为便签创建人且便签未删除
+     */
+    private NoteTotal requireActiveNote(Long noteId, Long userId, String message) {
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        requireOwner(note, userId, message);
+        if (note.getDelFlag() != null && note.getDelFlag() == 1) {
+            throw new IllegalArgumentException("Note already deleted, id=" + noteId);
+        }
+        return note;
     }
 
     /**

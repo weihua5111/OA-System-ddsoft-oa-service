@@ -36,6 +36,8 @@ public class NoteTotalRepositoryImpl implements NoteTotalRepository {
         entity.setUpdateBy(po.getUpdateBy());
         entity.setUpdateTime(po.getUpdateTime());
         entity.setDelFlag(po.getDelFlag());
+        entity.setIsTop(po.getIsTop());
+        entity.setIsStar(po.getIsStar());
         return entity;
     }
 
@@ -56,6 +58,8 @@ public class NoteTotalRepositoryImpl implements NoteTotalRepository {
         po.setUpdateBy(entity.getUpdateBy());
         po.setUpdateTime(entity.getUpdateTime());
         po.setDelFlag(entity.getDelFlag());
+        po.setIsTop(entity.getIsTop());
+        po.setIsStar(entity.getIsStar());
         return po;
     }
 
@@ -94,5 +98,30 @@ public class NoteTotalRepositoryImpl implements NoteTotalRepository {
     @Override
     public long countByUserId(Long userId) {
         return mapper.countByUserId(userId);
+    }
+
+    @Override
+    public List<NoteTotal> searchByKeyword(Long userId, String keyword) {
+        return mapper.searchByKeyword(userId, keyword).stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public void toggleTop(Long id, Long userId) {
+        mapper.toggleTop(id, userId);
+    }
+
+    @Override
+    public void toggleStar(Long id, Long userId) {
+        mapper.toggleStar(id, userId);
+    }
+
+    @Override
+    public void restoreById(Long id, Long userId) {
+        mapper.restoreById(id, userId);
+    }
+
+    @Override
+    public void permanentDeleteById(Long id, Long userId) {
+        mapper.permanentDeleteById(id, userId);
     }
 }

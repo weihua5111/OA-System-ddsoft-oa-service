@@ -71,6 +71,12 @@ public class NoteTotal {
     @TableLogic
     private Integer delFlag;
 
+    /** Pinned flag: 0-no, 1-yes */
+    private Integer isTop;
+
+    /** Starred flag: 0-no, 1-yes */
+    private Integer isStar;
+
     /** Private label type */
     public static final String LABEL_TYPE_PRIVATE = "0";
 

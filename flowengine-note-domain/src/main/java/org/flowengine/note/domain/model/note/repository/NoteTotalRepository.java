@@ -16,4 +16,9 @@ public interface NoteTotalRepository {
     List<NoteTotal> findByUserIdAndDelFlag(Long userId, Integer delFlag);
     void logicalDeleteById(Long id);
     long countByUserId(Long userId);
+    List<NoteTotal> searchByKeyword(Long userId, String keyword);
+    void toggleTop(Long id, Long userId);
+    void toggleStar(Long id, Long userId);
+    void restoreById(Long id, Long userId);
+    void permanentDeleteById(Long id, Long userId);
 }

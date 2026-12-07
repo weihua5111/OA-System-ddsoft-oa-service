@@ -19,5 +19,7 @@ public record NoteDTO(
     Long createBy,
     LocalDateTime createTime,
     Long updateBy,
-    LocalDateTime updateTime
+    LocalDateTime updateTime,
+    Integer isTop,
+    Integer isStar
 ) {}

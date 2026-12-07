@@ -6,9 +6,6 @@
 # on injection. The duplicate-FQN gate cannot see this: it compares fully
 # qualified names, and these pairs have different FQNs.
 #
-# Example: org.flowengine.note.api.controller.NoteController
-#          vs org.flowengine.workflow.web.portal.NoteController
-#
 # Most entries live in modules that are NOT wired into flowengine-server yet.
 # Wiring such a module without renaming one side turns this into a startup
 # failure. Entries here are tolerated until that module is wired or dropped;
@@ -31,8 +28,6 @@ HomeDashboardController
 ImAssistantController
 IndexController
 MetaController
-NoteApplicationService
-NoteController
 NoticeRepositoryImpl
 OrderApplicationService
 OrderController
