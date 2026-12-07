@@ -837,4 +837,31 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
         po.setRemark(domain.getRemark());
         return po;
     }
+
+    // ==================== 报表查询透传 ====================
+    // 报表应用服务需要按白名单校验后的表名/字段名做动态查询，
+    // 由仓储层持有 Mapper，应用层只面对端口。
+
+    @Override
+    public List<String> selectFormDataTables(String tableNamePattern) {
+        return formDesignMapper.selectFormDataTables(tableNamePattern);
+    }
+
+    @Override
+    public List<String> selectTableColumns(String tableName, String columnName) {
+        return formDesignMapper.selectTableColumns(tableName, columnName);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFormDetailData(List<String> tables, String selectFields, String userId,
+                                                           String deptId, String startTime, String endTime, String period) {
+        return formDesignMapper.selectFormDetailData(tables, selectFields, userId, deptId, startTime, endTime, period);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFormCompositionData(List<String> tables, String field, String userId,
+                                                                String deptId, String startTime, String endTime, String period,
+                                                                List<String> specifyDataList) {
+        return formDesignMapper.selectFormCompositionData(tables, field, userId, deptId, startTime, endTime, period, specifyDataList);
+    }
 }

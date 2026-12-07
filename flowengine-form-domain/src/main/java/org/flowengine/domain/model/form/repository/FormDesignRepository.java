@@ -205,4 +205,23 @@ public interface FormDesignRepository {
      * 统计分页总数
      */
     long countFormPage(org.flowengine.application.form.dto.FormDesignQueryDTO query);
+
+    // 以下方法供报表与权限应用服务使用。加端口是为了让应用层不直接持有 Mapper/PO：
+    // 报表类原先在 form-api 里直连 Mapper，归位到 application 模块后会产生反向依赖。
+
+    /** 按表名模式查表单数据表（表名已由调用方白名单校验） */
+    List<String> selectFormDataTables(String tableNamePattern);
+
+    /** 查表中是否存在指定字段（字段名已由调用方白名单校验） */
+    List<String> selectTableColumns(String tableName, String columnName);
+
+    /** 表单明细数据参数化查询 */
+    List<Map<String, Object>> selectFormDetailData(List<String> tables, String selectFields, String userId,
+                                                    String deptId, String startTime, String endTime, String period);
+
+    /** 组成分析参数化查询 */
+    List<Map<String, Object>> selectFormCompositionData(List<String> tables, String field, String userId,
+                                                         String deptId, String startTime, String endTime, String period,
+                                                         List<String> specifyDataList);
+
 }

@@ -13,13 +13,8 @@
 
     <artifactId>flowengine-form-api</artifactId>
     <description>
-        非标准分层模块（已标记为混合分层，详见 docs/20260725-非标准模块分布说明.md）：
-        FlowEngine 表单设计器 API + 基础设施混合层模块。
-        本模块包含：
-        1. API 层：org.flowengine.api.form.* 下的 Controller
-        2. 基础设施层：org.flowengine.infrastructure.form.* 下的 Mapper/PO/RepositoryImpl/AutoConfiguration
-        详细分层归属说明见 docs/20260725-非标准模块分层归属说明.md §3.1
-        后续重构路径见 §6.3（迁移到 flowengine-form-infrastructure）。
+        表单设计器接口层：Controller、请求/响应 DTO 与自动装配入口。
+        领域实体、应用服务与基础设施实现已分别归位到 form-domain / form-application / form-infrastructure。
     </description>
 
     <dependencies>
@@ -29,10 +24,16 @@
             <artifactId>flowengine-form-domain</artifactId>
         </dependency>
 
-        <!-- 表单 API 已切换依赖专用 form-application，逐步收拢通用 application 依赖 -->
+        <!-- 表单 API 依赖应用层编排 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-form-application</artifactId>
+        </dependency>
+
+        <!-- 接口层少量 DTO 引用持久化对象，显式声明避免依赖传递断裂 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-infrastructure</artifactId>
         </dependency>
 
         <!-- Redis 缓存 -->

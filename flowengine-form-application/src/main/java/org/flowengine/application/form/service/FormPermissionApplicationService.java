@@ -5,8 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.form.dto.FormPermissionDTO;
 import org.flowengine.domain.model.form.aggregate.FormDesign;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
-import org.flowengine.infrastructure.form.mapper.FormDesignMapper;
-import org.flowengine.infrastructure.form.persistence.FormDesignPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +23,6 @@ public class FormPermissionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormPermissionApplicationService.class);
 
     private final FormDesignRepository repository;
-    private final FormDesignMapper formDesignMapper;
 
     /**
      * 保存表单权限
@@ -96,14 +93,19 @@ public class FormPermissionApplicationService {
                                           Integer pageNo, Integer pageSize) {
         Map<String, Object> result = new HashMap<>();
 
-        int offset = (pageNo - 1) * pageSize;
+        // 通过领域仓储分页查询，避免应用层直连 Mapper；查询条件与原 Mapper 一致
+        org.flowengine.application.form.dto.FormDesignQueryDTO query =
+                new org.flowengine.application.form.dto.FormDesignQueryDTO();
+        query.setFormName(formName);
+        query.setFormGroup(formGroup);
+        if (type != null) {
+            query.setType(String.valueOf(type));
+        }
+        query.setPageNo(pageNo);
+        query.setPageSize(pageSize);
 
-        // 查询列表
-        List<FormDesignPO> list = formDesignMapper.selectFormListWithFollow(
-                null, formName, formGroup, null, type, null, null, null, "create_time desc", offset, pageSize);
-
-        // 统计总数
-        int total = formDesignMapper.countFormListWithFollow(null, formName, formGroup, null, type, null, null, null);
+        List<FormDesign> list = repository.findFormPage(query);
+        long total = repository.countFormPage(query);
 
         result.put("list", list);
         result.put("total", total);

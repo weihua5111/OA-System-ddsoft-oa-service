@@ -186,6 +186,17 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-indicator-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-indicator-api</artifactId><version>${project.version}</version></dependency>
 
+        <!-- form 四件套已归位到标准分层，接入 archtest 让 M1/M2 真正守护（此前不在 classpath，门禁假绿） -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-form-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-form-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-form-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-form-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- monitor 三模块（application 模块名为 flowengine-application-monitor，属历史命名） -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-monitor-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-monitor-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-application-monitor</artifactId><version>${project.version}</version></dependency>
+
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-infrastructure</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-super-form-application</artifactId><version>${project.version}</version></dependency>

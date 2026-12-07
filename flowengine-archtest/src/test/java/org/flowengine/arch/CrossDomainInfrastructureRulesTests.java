@@ -59,11 +59,15 @@ class CrossDomainInfrastructureRulesTests {
             "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
-            "reservation", "studio", "super-form", "workai", "workflow");
+            "monitor", "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String ADMIN_SOURCE = "flowengine-admin-api";
 
     private static String appModule(String domain) {
+        // monitor 是历史命名，application 模块为 flowengine-application-monitor。
+        if ("monitor".equals(domain)) {
+            return "flowengine-application-monitor";
+        }
         return "flowengine-" + domain + "-application";
     }
 

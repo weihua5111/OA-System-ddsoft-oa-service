@@ -91,12 +91,17 @@ class ModuleBoundaryRulesTests {
             "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
-            "reservation", "studio", "super-form", "workai", "workflow");
+            "monitor", "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String APP_PREFIX = "flowengine-";
     private static final String APP_SUFFIX = "-application";
 
     private static String appModule(String domain) {
+        // monitor 是历史命名，application 模块为 flowengine-application-monitor（前后缀顺序与其他域相反）。
+        // 特殊映射只为兼容既有模块名，不放松任何判定。
+        if ("monitor".equals(domain)) {
+            return "flowengine-application-monitor";
+        }
         return APP_PREFIX + domain + APP_SUFFIX;
     }
 
@@ -244,7 +249,7 @@ class ModuleBoundaryRulesTests {
             List<String> names = dirs.filter(Files::isDirectory)
                     .map(p -> p.getFileName().toString())
                     .collect(Collectors.toList());
-            return names.stream()
+            Set<String> domains = names.stream()
                     .filter(name -> name.startsWith(APP_PREFIX) && name.endsWith(APP_SUFFIX)
                             // flowengine-application 这类遗留聚合模块前后缀重叠 1 个字符(11+12>22),
                             // 长度不够就说明中间没有域名,必须在看 endsWith 之后、截取之前挡掉
@@ -253,6 +258,13 @@ class ModuleBoundaryRulesTests {
                     .map(name -> name.substring(APP_PREFIX.length(), name.length() - APP_SUFFIX.length()))
                     .filter(domain -> names.contains(APP_PREFIX + domain + "-infrastructure"))
                     .collect(Collectors.toCollection(LinkedHashSet::new));
+            // 历史命名：flowengine-application-monitor 对应 domain "monitor"，
+            // 其基础设施模块是 flowengine-monitor-infrastructure。纳入后 M1 才能守护 monitor。
+            if (names.contains("flowengine-application-monitor")
+                    && names.contains("flowengine-monitor-infrastructure")) {
+                domains.add("monitor");
+            }
+            return domains;
         } catch (IOException e) {
             throw new IllegalStateException("无法列仓库根目录:" + repoRoot
                     + "(M1 覆盖自检依赖它判断哪些域必须接入)", e);

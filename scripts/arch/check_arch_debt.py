@@ -157,10 +157,12 @@ def report(entries: list[dict]) -> str:
         "而 M1 对存量域是启用+棘轮，没有 `@Disabled` 可镜像——这是刻意选择："
         "挂 `@Disabled` 会让这 5 个域连「不许变差」都没有。",
         "",
-        "2026-12-05 全量 `clean install` 后实测 32 域，第四批删除 7 个不运行的四件套域后剩 25 域："
-        "20 个 0 边（严格守护）+ 5 个有存量。被删的 `dynamic` / `formtabledocument` / `portal` / "
-        "`search` / `tool` 此前**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们；"
-        "`studio` 仍在守护清单内。",
+        "2026-12-05 全量 `clean install` 后实测 32 域，第四批删除 7 个不运行的四件套域后剩 25 域，"
+        "第五批给 monitor 补覆盖后共 26 域：21 个 0 边（严格守护）+ 5 个有存量。"
+        "被删的 `dynamic` / `formtabledocument` / `portal` / `search` / `tool` 此前"
+        "**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们；`studio` 仍在守护清单内。"
+        "第五批 form 归位到标准四层后 M1 实测 329 边（与归位前基线持平，归位暴露的直连 Mapper 已改走仓储端口），"
+        "monitor 三模块接入后 M1 实测 0 边（domain 单向依赖，无反向）。",
         "",
         "**与本登记册口径冲突处（以 M1 实测为准）**：",
         "",
@@ -202,6 +204,11 @@ def report(entries: list[dict]) -> str:
         "期内由 M1 棘轮（只减不增）与 G7（import 不增长）双重约束。",
         "- 2026-12-07：第四批删除 7 个不运行的四件套域、4 个孤儿模块与 business 三模块；"
         "M1/M2 域清单与基线同步收缩，只减不增；note 四件套接入 server 运行时。",
+        "- 2026-12-07：第五批 form 归位到标准四层（api 中的 application/domain/infrastructure 类物理迁移，"
+        "不改 package 与 URL），两处直连 Mapper 改走仓储端口，M1 边数保持 329；"
+        "monitor 三模块（历史命名 flowengine-application-monitor）补入 M1/M2 覆盖，实测 0 边。"
+        "im 因归位后 M1 由 264 激增至 877（底层的 infrastructure 服务类被应用层直接注入），"
+        "按指示回退归位、维持现状，留待后续专项重构服务层端口。",
     ])
     return "\n".join(lines)
 

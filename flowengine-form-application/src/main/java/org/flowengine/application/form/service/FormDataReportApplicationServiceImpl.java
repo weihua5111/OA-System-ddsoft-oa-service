@@ -5,9 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.form.dto.*;
 import org.flowengine.domain.model.form.aggregate.FormDesign;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
-import org.flowengine.infrastructure.form.mapper.FormDesignMapper;
-import org.flowengine.infrastructure.form.mapper.FormFollowMapper;
-import org.flowengine.infrastructure.form.persistence.FormFollowPO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,8 +30,6 @@ import java.util.stream.Collectors;
 public class FormDataReportApplicationServiceImpl implements FormDataReportApplicationService {
 
     private final FormDesignRepository repository;
-    private final FormDesignMapper formDesignMapper;
-    private final FormFollowMapper formFollowMapper;
 
     @Value("${spring.datasource.name:}")
     private String databaseName;
@@ -198,7 +193,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             }
             
             // 获取用户关注的表单ID列表
-            List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
+            List<String> followFormIds = repository.findFollowFormIds(userId);
             Set<String> followSet = new HashSet<>(followFormIds);
             
             return list.stream().map(form -> {
@@ -298,23 +293,11 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             // form_id 是 varchar 类型，需要转换
             String formIdStr = String.valueOf(formId);
 
-            // 检查是否已关注
-            Integer exists = formFollowMapper.existsByFormIdAndUserId(formIdStr, userId);
-            if (exists != null && exists > 0) {
-                // 取消关注
-                formFollowMapper.deleteByFormIdAndUserId(formIdStr, userId);
-                log.info("取消关注表单: formId={}, userId={}", formId, userId);
-                return false;
-            } else {
-                // 添加关注
-                FormFollowPO follow = new FormFollowPO();
-                follow.setFormId(formIdStr);
-                follow.setUserId(userId);
-                follow.setCreateBy(userId);
-                formFollowMapper.insert(follow);
-                log.info("添加关注表单: formId={}, userId={}", formId, userId);
-                return true;
-            }
+            // 通过领域仓储翻转关注状态，避免应用层直连 Mapper
+            boolean followed = repository.isFollowWithInterest(formIdStr, userId);
+            boolean result = repository.toggleFollow(formIdStr, userId, !followed);
+            log.info("切换表单关注: formId={}, userId={}, followed={}", formId, userId, result);
+            return result;
         } catch (Exception e) {
             log.error("关注操作失败: formId={}, userId={}", formId, userId, e);
             throw new RuntimeException("关注操作失败: " + e.getMessage());
@@ -328,7 +311,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             int followCount = 0;
             if (userId != null) {
                 // form_id 是 varchar 类型
-                List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
+                List<String> followFormIds = repository.findFollowFormIds(userId);
                 followCount = followFormIds.size();
             }
             
@@ -380,7 +363,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
             // form_id 是 varchar 类型
             // 获取关注的表单ID列表
-            List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
+            List<String> followFormIds = repository.findFollowFormIds(userId);
             report.setIfFollowWithInterest(followFormIds.contains(String.valueOf(formId)));
             
             // 根据数据周期设置默认时间范围
@@ -442,7 +425,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
             // form_id 是 varchar 类型
             // 获取关注的表单ID列表
-            List<String> followFormIds = formFollowMapper.selectFormIdsByUserId(userId);
+            List<String> followFormIds = repository.findFollowFormIds(userId);
             vo.setIfFollowWithInterest(followFormIds.contains(String.valueOf(formId)));
             
             return vo;
@@ -557,7 +540,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
             // 查询该表单对应的所有数据表
             String tableNamePattern = "form_data_%_" + formId + "_" + form.getFormVersion();
-            List<String> tables = formDesignMapper.selectFormDataTables(tableNamePattern);
+            List<String> tables = repository.selectFormDataTables(tableNamePattern);
 
             if (tables == null || tables.isEmpty()) {
                 log.info("表单明细数据查询: 未找到表单数据表, pattern={}", tableNamePattern);
@@ -576,7 +559,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
             // 改为参数化查询，多表 UNION ALL 由 Mapper XML 负责，
             // 表名与字段名均已通过白名单校验，过滤值走 #{} 预编译，不再拼接 SQL 字符串。
-            List<Map<String, Object>> dataList = formDesignMapper.selectFormDetailData(
+            List<Map<String, Object>> dataList = repository.selectFormDetailData(
                     tables, selectFields.toString(), userIdParam, deptIdParam, startTimeParam, endTimeParam, period);
             result.setData(dataList);
             result.setTotal((long) dataList.size());
@@ -804,7 +787,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
             // 查询该表单对应的所有数据表
             String tableNamePattern = "form_data_%_" + formId + "_" + design.getFormVersion();
-            List<String> tables = formDesignMapper.selectFormDataTables(tableNamePattern);
+            List<String> tables = repository.selectFormDataTables(tableNamePattern);
             
             if (tables == null || tables.isEmpty()) {
                 log.info("组成分析: 未找到表单数据表, pattern={}", tableNamePattern);
@@ -869,7 +852,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                         continue;
                     }
                     // 检查该表中是否存在该字段
-                    List<String> columnExists = formDesignMapper.selectTableColumns(tableName, field);
+                    List<String> columnExists = repository.selectTableColumns(tableName, field);
                     if (columnExists == null || columnExists.isEmpty()) {
                         continue;
                     }
@@ -881,7 +864,7 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 }
 
                 // 执行查询获取分组统计结果
-                List<Map<String, Object>> queryResult = formDesignMapper.selectFormCompositionData(
+                List<Map<String, Object>> queryResult = repository.selectFormCompositionData(
                         fieldTables, field, userIdParam, deptIdParam, startTimeParam, endTimeParam,
                         period, specifyDataList);
                     
