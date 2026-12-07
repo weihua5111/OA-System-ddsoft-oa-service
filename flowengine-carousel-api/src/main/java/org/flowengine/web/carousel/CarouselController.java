@@ -5,14 +5,19 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.application.carousel.dto.*;
 import org.flowengine.application.carousel.service.CarouselApplicationService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 轮播图管理 Controller
@@ -29,6 +34,17 @@ import java.util.Map;
 public class CarouselController {
 
     private final CarouselApplicationService carouselService;
+
+    /**
+     * 文件"业务确认"标记端口（可选注入）。
+     * 由 flowengine-filemanager-application 实现；不直接依赖它以免循环依赖，
+     * 单模块启动时没有该 Bean 也只跳过临时态确认。
+     */
+    private final ObjectProvider<org.flowengine.common.core.file.FileReferenceMarker> fileReferenceMarker;
+
+    /** 轮播图目录由静态映射对外可读，后缀收口到图片类型，避免脚本文件同域执行。 */
+    private static final Set<String> ALLOWED_IMAGE_SUFFIXES =
+            Set.of("png", "jpg", "jpeg", "gif", "webp", "bmp");
 
     /**
      * 查询轮播图列表
@@ -222,6 +238,35 @@ public class CarouselController {
         } catch (Exception e) {
             log.error("更新图片排序失败", e);
             return R.fail("更新失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 登记轮播图图片（接收统一上传入口返回的 fileHref）
+     * POST /carousel/image/upload
+     *
+     * <p>字节流已由 /admin/file_upload/direct?type=carousel 上传，这里只校验 href 合法性与
+     * 图片后缀，并把文件从临时态转为已确认，避免被 72h 回收任务误删。</p>
+     */
+    @SaCheckPermission("carousel:manage")
+    @PostMapping("/image/upload")
+    public R<String> uploadImage(@RequestParam Long carouselId, @RequestParam String fileHref) {
+        try {
+            String href = FileStorageUtils.requireValidHref(fileHref, FileStorageUtils.MODULE_CAROUSEL);
+            String suffix = href.substring(href.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+            if (!ALLOWED_IMAGE_SUFFIXES.contains(suffix)) {
+                log.warn("[轮播图登记] 非图片后缀被拒绝: href={}", href);
+                return R.fail("仅支持 png / jpg / jpeg / gif / webp / bmp 格式的图片");
+            }
+            fileReferenceMarker.ifAvailable(marker -> marker.markReferenced(href));
+            log.info("轮播图图片登记成功: carouselId={}, href={}", carouselId, href);
+            return R.ok(href);
+        } catch (ServiceException e) {
+            log.warn("[轮播图登记] 被拒绝: {}", e.getMessage());
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[轮播图登记] 失败", e);
+            return R.fail("登记失败，请稍后重试或联系管理员");
         }
     }
 
