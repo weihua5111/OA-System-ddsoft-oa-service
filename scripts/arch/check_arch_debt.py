@@ -162,7 +162,9 @@ def report(entries: list[dict]) -> str:
         "被删的 `dynamic` / `formtabledocument` / `portal` / `search` / `tool` 此前"
         "**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们；`studio` 仍在守护清单内。"
         "第五批 form 归位到标准四层后 M1 实测 329 边（与归位前基线持平，归位暴露的直连 Mapper 已改走仓储端口），"
-        "monitor 三模块接入后 M1 实测 0 边（domain 单向依赖，无反向）。",
+        "monitor 三模块接入后 M1 实测 0 边（domain 单向依赖，无反向）。"
+        "2026-12-07 全量 `clean install` 复测后 oaproject 由 3134 降至 3097（第四批清理其 PO 后自然收敛），"
+        "基线同步收紧，其余域持平。",
         "",
         "**与本登记册口径冲突处（以 M1 实测为准）**：",
         "",
@@ -178,6 +180,11 @@ def report(entries: list[dict]) -> str:
         "- AD-001 记 oaproject 1542 条（包维度），模块维度实测 3134 条，约为 2.0 倍；"
         "AD-002 workflow 7667 vs 模块维度 4415，方向相反。两套口径不可互相换算，"
         "只能各自棘轮，这也是 M1 单独建基线而不复用 `registered_violations` 的原因。",
+        "- AD-007：im 基线 264 → 270。基线冻结于 2026-12-05，之后并行开发线合入 5 个 im 功能 commit"
+        "（站内邮件发信通道、群邀请链接与二维码、黑名单与消息举报、会话 Redis 缓存、已读上报去重复 COUNT），"
+        "新增 6 条 application → infrastructure 边（直连 infrastructure 的 Mapper / PO / RepositoryImpl / CacheService）。"
+        "im 归位专项按指示回退、不做超范围重写，故按「改大需附债务编号并说明理由」以实测登记；"
+        "解除条件为 im 服务层端口重构后按实测收紧。",
         "",
         "复现命令：`mvn -B -ntp -pl flowengine-archtest test -Dtest=ModuleBoundaryRulesTests`"
         "（测试会打印当前登记域的实时边数）。",

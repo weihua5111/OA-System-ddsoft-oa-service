@@ -41,6 +41,18 @@
             <artifactId>jakarta.validation-api</artifactId>
         </dependency>
 
+        <!-- Swagger Annotations（FormDesignQueryDTO 上的 @Schema 注解需要） -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <!-- Fastjson2（FormDomainService 校验表单内容 JSON 格式需要） -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+
         <!-- SLF4J（日志门面） -->
         <dependency>
             <groupId>org.slf4j</groupId>
