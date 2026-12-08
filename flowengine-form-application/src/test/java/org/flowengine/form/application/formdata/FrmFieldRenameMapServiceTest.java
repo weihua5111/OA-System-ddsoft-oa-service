@@ -1,10 +1,10 @@
 package org.flowengine.form.application.formdata;
 
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.form.infrastructure.mapper.FrmFieldMetaMapper;
-import org.flowengine.form.infrastructure.mapper.FrmFieldRenameMapMapper;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO;
+import org.flowengine.form.domain.repository.formdata.FieldMetaStorePort;
+import org.flowengine.form.domain.repository.formdata.FieldRenameMapStorePort;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
+import org.flowengine.form.domain.model.formdata.FieldRenameMap;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -42,10 +42,10 @@ import static org.mockito.Mockito.when;
 class FrmFieldRenameMapServiceTest {
 
     @Mock
-    private FrmFieldRenameMapMapper renameMapMapper;
+    private FieldRenameMapStorePort renameMapStore;
 
     @Mock
-    private FrmFieldMetaMapper fieldMetaMapper;
+    private FieldMetaStorePort fieldMetaStore;
 
     @Mock
     private JdbcTemplate jdbcTemplate;
@@ -53,8 +53,14 @@ class FrmFieldRenameMapServiceTest {
     @InjectMocks
     private FrmFieldRenameMapService service;
 
-    private FrmFieldMetaPO meta(String fieldName, String dbColumn, String lifecycle) {
-        FrmFieldMetaPO po = new FrmFieldMetaPO();
+    @org.junit.jupiter.api.BeforeEach
+    void stubFactory() {
+        when(renameMapStore.create()).thenAnswer(inv ->
+            new org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO());
+    }
+
+    private FieldMeta meta(String fieldName, String dbColumn, String lifecycle) {
+        FieldMeta po = new org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO();
         po.setFieldName(fieldName);
         po.setDbColumn(dbColumn);
         po.setLifecycle(lifecycle);
@@ -67,7 +73,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("用例1：无映射时用新字段自己的列")
     void noMappingUsesOwnColumn() {
-        List<FrmFieldMetaPO> metas = List.of(meta("Fnew", "f_Fnew", "ACTIVE"));
+        List<FieldMeta> metas = List.of(meta("Fnew", "f_Fnew", "ACTIVE"));
         String col = service.resolveDbColumn(metas, Map.of(), "Fnew");
         assertEquals("f_Fnew", col);
     }
@@ -75,7 +81,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("用例2：有映射时用旧字段的列（历史值立即可见）")
     void mappingUsesOldColumn() {
-        List<FrmFieldMetaPO> metas = List.of(
+        List<FieldMeta> metas = List.of(
             meta("Fnew", "f_Fnew", "ACTIVE"),
             meta("Fold", "f_Fold", "RETIRED"));
         // 这就是整个 B5 的价值：新组件 Fnew 读到的是 f_Fold 的历史值
@@ -86,7 +92,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("用例3：多条映射各行独立生效，互不串行")
     void multipleMappingsIndependent() {
-        List<FrmFieldMetaPO> metas = List.of(
+        List<FieldMeta> metas = List.of(
             meta("Fnew1", "f_Fnew1", "ACTIVE"),
             meta("Fold1", "f_Fold1", "RETIRED"),
             meta("Fnew2", "f_Fnew2", "ACTIVE"),
@@ -107,7 +113,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("loadRenameMappings 读失败时降级为空 Map（表单仍能打开）")
     void loadDegradesGracefully() {
-        when(renameMapMapper.selectList(any())).thenThrow(new RuntimeException("表不存在"));
+        when(renameMapStore.selectList(any())).thenThrow(new RuntimeException("表不存在"));
         // 降级方向必须是"无映射"：多显示一个空字段好过整页打不开
         assertTrue(service.loadRenameMappings("fd_1").isEmpty());
     }
@@ -115,10 +121,10 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("loadRenameMappings 正常返回 new→old 映射")
     void loadReturnsMappings() {
-        FrmFieldRenameMapPO po = new FrmFieldRenameMapPO();
+        FieldRenameMap po = new org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO();
         po.setNewField("Fnew");
         po.setOldField("Fold");
-        when(renameMapMapper.selectList(any())).thenReturn(List.of(po));
+        when(renameMapStore.selectList(any())).thenReturn(List.of(po));
         assertEquals(Map.of("Fnew", "Fold"), service.loadRenameMappings("fd_1"));
     }
 
@@ -127,17 +133,17 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验1：newField 不存在则拒绝")
     void rejectsUnknownNewField() {
-        when(fieldMetaMapper.selectList(any())).thenReturn(List.of());
+        when(fieldMetaStore.selectList(any())).thenReturn(List.of());
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
         assertTrue(e.getMessage().contains("新字段不存在"));
-        verify(renameMapMapper, never()).insert(any(FrmFieldRenameMapPO.class));
+        verify(renameMapStore, never()).insert(any(FieldRenameMap.class));
     }
 
     @Test
     @DisplayName("校验1：newField 存在但非 ACTIVE 则拒绝")
     void rejectsNonActiveNewField() {
-        when(fieldMetaMapper.selectList(any()))
+        when(fieldMetaStore.selectList(any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "RETIRED")));
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
@@ -147,7 +153,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验2：oldField 不存在则拒绝")
     void rejectsUnknownOldField() {
-        when(fieldMetaMapper.selectList(any()))
+        when(fieldMetaStore.selectList(any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of());
         ServiceException e = assertThrows(ServiceException.class,
@@ -158,7 +164,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验2：oldField 存在但非 RETIRED 则拒绝（不能关联活跃字段）")
     void rejectsNonRetiredOldField() {
-        when(fieldMetaMapper.selectList(any()))
+        when(fieldMetaStore.selectList(any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "ACTIVE")));
         ServiceException e = assertThrows(ServiceException.class,
@@ -169,12 +175,12 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验3：同一 newField 已有映射则拒绝（给友好错误而非 500）")
     void rejectsDuplicateMapping() {
-        when(fieldMetaMapper.selectList(any()))
+        when(fieldMetaStore.selectList(any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "RETIRED")));
-        FrmFieldRenameMapPO existing = new FrmFieldRenameMapPO();
+        FieldRenameMap existing = new org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO();
         existing.setId(9L);
-        when(renameMapMapper.selectOne(any())).thenReturn(existing);
+        when(renameMapStore.selectOne(any())).thenReturn(existing);
 
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
@@ -193,14 +199,14 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("正常路径：校验通过后落库，冗余快照旧列名")
     void savesMappingSuccessfully() {
-        when(fieldMetaMapper.selectList(any()))
+        when(fieldMetaStore.selectList(any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "RETIRED")));
-        when(renameMapMapper.selectOne(any())).thenReturn(null);
+        when(renameMapStore.selectOne(any())).thenReturn(null);
         when(jdbcTemplate.queryForList(anyString(), eq(Integer.class), anyLong()))
             .thenReturn(List.of(2));
 
-        FrmFieldRenameMapPO saved = service.saveMapping("fd_1", "Fnew", "Fold", null, "alice");
+        FieldRenameMap saved = service.saveMapping("fd_1", "Fnew", "Fold", null, "alice");
 
         assertEquals("fd_1", saved.getFormKey());
         assertEquals("Fnew", saved.getNewField());
@@ -209,29 +215,29 @@ class FrmFieldRenameMapServiceTest {
         assertEquals(2, saved.getOldVersion(), "未传版本时应从 table_id 反查");
         // 20261018 M-7 后取真实租户号，与实现同口径（纯单测无 Spring 上下文时可能为 null）
         assertEquals(org.flowengine.common.tenant.helper.TenantHelper.getTenantIdOrDefault(), saved.getTenantId());
-        verify(renameMapMapper).insert(any(FrmFieldRenameMapPO.class));
+        verify(renameMapStore).insert(any(FieldRenameMap.class));
     }
 
     @Test
     @DisplayName("反查版本失败时退回 v1，不阻断保存")
     void versionFallbackDoesNotBlockSave() {
-        when(fieldMetaMapper.selectList(any()))
+        when(fieldMetaStore.selectList(any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "RETIRED")));
-        when(renameMapMapper.selectOne(any())).thenReturn(null);
+        when(renameMapStore.selectOne(any())).thenReturn(null);
         when(jdbcTemplate.queryForList(anyString(), eq(Integer.class), anyLong()))
             .thenThrow(new RuntimeException("查询失败"));
 
-        FrmFieldRenameMapPO saved = service.saveMapping("fd_1", "Fnew", "Fold", null, "alice");
+        FieldRenameMap saved = service.saveMapping("fd_1", "Fnew", "Fold", null, "alice");
         assertEquals(1, saved.getOldVersion());
     }
 
     @Test
     @DisplayName("删除映射：存在时返回 true，不存在时返回 false")
     void deleteMapping() {
-        when(renameMapMapper.delete(any())).thenReturn(1);
+        when(renameMapStore.delete(any())).thenReturn(1);
         assertTrue(service.deleteMapping("fd_1", "Fnew"));
-        when(renameMapMapper.delete(any())).thenReturn(0);
+        when(renameMapStore.delete(any())).thenReturn(0);
         assertFalse(service.deleteMapping("fd_1", "Fnew"));
     }
 
@@ -246,7 +252,7 @@ class FrmFieldRenameMapServiceTest {
     @DisplayName("formKey 含单引号时被转义，不构成 SQL 注入")
     void escapesSqlLiteral() {
         // formKey 走 inSql 字符串拼接，必须转义；否则 ' OR '1'='1 可读全表元数据
-        when(fieldMetaMapper.selectList(any())).thenReturn(List.of());
+        when(fieldMetaStore.selectList(any())).thenReturn(List.of());
         assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_' OR '1'='1", "Fnew", "Fold", 1, "alice"));
     }

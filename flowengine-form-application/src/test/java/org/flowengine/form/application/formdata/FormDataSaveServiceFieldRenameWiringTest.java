@@ -1,6 +1,6 @@
 package org.flowengine.form.application.formdata;
 
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -69,7 +69,7 @@ class FormDataSaveServiceFieldRenameWiringTest {
     private FormDataSaveService service;
 
     private void givenPhysicalTable() {
-        FrmPhysicalTablePO po = new FrmPhysicalTablePO();
+        PhysicalTable po = new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
         po.setTableName("fe_frm_fd_1_v1");
         po.setFormVersion(1);
         when(migrationService.findActivePhysicalTable("fd_1")).thenReturn(po);
@@ -131,7 +131,7 @@ class FormDataSaveServiceFieldRenameWiringTest {
     void mappingLoadFailure_degradesToDirectRead() {
         // FrmFieldRenameMapService 内部已把异常降级为空 map；
         // 这里守的是「即使它抛了，读路径也不能让整页表单打不开」
-        FrmPhysicalTablePO po = new FrmPhysicalTablePO();
+        PhysicalTable po = new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
         po.setTableName("fe_frm_fd_1_v1");
         po.setFormVersion(1);
         when(migrationService.findActivePhysicalTable("fd_1")).thenReturn(po);

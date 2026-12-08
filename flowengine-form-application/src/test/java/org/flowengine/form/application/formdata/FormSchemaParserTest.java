@@ -151,7 +151,7 @@ class FormSchemaParserTest {
         subMeta.add(sub1);
         metaItems.put("subFields", subMeta);
 
-        org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO po =
+        org.flowengine.form.domain.model.formdata.PhysicalTable po =
             new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
         po.setFormKey("fd_1");
         po.setFormVersion(1);

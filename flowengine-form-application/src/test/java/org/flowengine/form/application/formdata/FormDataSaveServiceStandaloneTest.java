@@ -1,7 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import org.flowengine.form.application.formdata.FormDataSaveService.SaveResult;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -87,7 +87,7 @@ class FormDataSaveServiceStandaloneTest {
         lenient().when(tableManager.getTableName(anyString(), anyInt())).thenReturn("fe_frm_fd_6_v1");
         // 物理表已存在且版本匹配 ⇒ ensureTableForForm 走"表已存在"分支直接返回表名，
         // 不再要求能解析出 schema。用例聚焦"写什么"，不去模拟建表链路。
-        FrmPhysicalTablePO po = new FrmPhysicalTablePO();
+        PhysicalTable po = new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
         po.setFormKey("fd_6");
         po.setFormVersion(1);
         po.setTableName("fe_frm_fd_6_v1");

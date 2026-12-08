@@ -328,7 +328,7 @@ class FormDataSaveServiceTest {
         items.setPhysical(true);
         schema.setFields(java.util.List.of(items));
 
-        org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO po =
+        org.flowengine.form.domain.model.formdata.PhysicalTable po =
             new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
         po.setFormKey("fd_1");
         po.setFormVersion(1);
@@ -369,7 +369,7 @@ class FormDataSaveServiceTest {
         items.setPhysical(true);
         schema.setFields(java.util.List.of(name, items));
 
-        org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO po =
+        org.flowengine.form.domain.model.formdata.PhysicalTable po =
             new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
         po.setFormKey("fd_1");
         po.setFormVersion(1);
