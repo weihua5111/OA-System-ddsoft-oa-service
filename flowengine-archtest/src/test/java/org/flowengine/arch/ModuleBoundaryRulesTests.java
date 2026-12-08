@@ -81,7 +81,6 @@ class ModuleBoundaryRulesTests {
      * <p>基线只能改小;要改大需附债务编号并说明理由。
      */
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
-            Map.entry("community", 251),
             Map.entry("form", 329),
             // AD-007：基线冻结后并行开发线合入 5 个 im 功能 commit，新增 6 条反向边；
             // 归位专项已按指示回退，暂按实测登记，服务层端口重构后收紧。

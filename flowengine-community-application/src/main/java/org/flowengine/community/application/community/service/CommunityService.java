@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.community.application.community.dto.*;
 import org.flowengine.community.common.constant.CommunityConstants;
 import org.flowengine.community.common.exception.CommunityBusinessException;
-import org.flowengine.community.config.*;
+import org.flowengine.community.domain.service.CommunityCachePort;
+import org.flowengine.community.domain.service.CommunityDistributedLockPort;
+import org.flowengine.community.common.util.CommunityLockKeys;
 import org.flowengine.community.application.community.dto.WeiboPublishDTO;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
@@ -43,8 +45,8 @@ public class CommunityService {
     private final CommunityWorkRepository workRepo;
     private final CommunityQuestionnaireRepository questionnaireRepo;
     private final CommunityEbookRepository ebookRepo;
-    private final CommunityCacheService cacheService;
-    private final CommunityDistributedLockService lockService;
+    private final CommunityCachePort cacheService;
+    private final CommunityDistributedLockPort lockService;
     private final ThreadPoolTaskExecutor communityTaskExecutor;
 
     // ==================== 文章管理 ====================
@@ -79,7 +81,7 @@ public class CommunityService {
 
     @Transactional(rollbackFor = Exception.class)
     public Long publishArticle(ArticleCreateDTO dto, String userId, String userName, String userPhoto) {
-        String lockKey = CommunityDistributedLockService.articleCreateLockKey(dto.getArticleTitle());
+        String lockKey = CommunityLockKeys.articleCreateLockKey(dto.getArticleTitle());
         return lockService.executeWithLock(lockKey, () -> {
             ArticleInfo article = new ArticleInfo();
             article.setArticleTitle(dto.getArticleTitle());
@@ -308,7 +310,7 @@ public class CommunityService {
         if (article == null) {
             throw CommunityBusinessException.articleNotFound();
         }
-        String lockKey = CommunityDistributedLockService.commentPublishLockKey(dto.getArticleId(), userId);
+        String lockKey = CommunityLockKeys.commentPublishLockKey(dto.getArticleId(), userId);
         return lockService.executeWithLock(lockKey, () -> {
             ArticleReplyInfo comment = new ArticleReplyInfo();
             comment.setArticleId(String.valueOf(dto.getArticleId()));
@@ -659,7 +661,7 @@ public class CommunityService {
             }
         }
 
-        String lockKey = CommunityDistributedLockService.voteSubmitLockKey(dto.getVoteId(), userId);
+        String lockKey = CommunityLockKeys.voteSubmitLockKey(dto.getVoteId(), userId);
         return lockService.executeWithLock(lockKey, () -> {
             // 检查是否已投票
             int count = voteRepo.countByVoteIdAndUserId(
@@ -997,7 +999,7 @@ public class CommunityService {
                 activity.getCurrentParticipants() >= activity.getMaxParticipants()) {
             throw CommunityBusinessException.activityFull();
         }
-        String lockKey = CommunityDistributedLockService.activityRegisterLockKey(dto.getActivityId(), userId);
+        String lockKey = CommunityLockKeys.activityRegisterLockKey(dto.getActivityId(), userId);
         return lockService.executeWithLock(lockKey, () -> {
             // 防止重复报名
             CommunityActivityRegistration existing = activityRepo.selectByActivityIdAndUserId(

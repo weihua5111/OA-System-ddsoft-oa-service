@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.community.domain.service.CommunityCachePort;
 import org.flowengine.community.common.constant.CommunityConstants;
 import org.flowengine.community.common.util.CommunityCacheUtil;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -29,7 +30,7 @@ import java.util.Set;
  */
 @Service
 @RequiredArgsConstructor
-public class CommunityCacheService {
+public class CommunityCacheService implements CommunityCachePort {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommunityCacheService.class);
 

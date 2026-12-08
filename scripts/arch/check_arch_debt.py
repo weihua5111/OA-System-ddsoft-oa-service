@@ -158,7 +158,7 @@ def report(entries: list[dict]) -> str:
         "挂 `@Disabled` 会让这 5 个域连「不许变差」都没有。",
         "",
         "2026-12-05 全量 `clean install` 后实测 32 域，第四批删除 7 个不运行的四件套域后剩 25 域，"
-        "第五批给 monitor 补覆盖后共 26 域：21 个 0 边（严格守护）+ 5 个有存量。"
+        "第五批给 monitor 补覆盖后共 26 域，第六批 community 归零后：22 个 0 边（严格守护）+ 4 个有存量。"
         "被删的 `dynamic` / `formtabledocument` / `portal` / `search` / `tool` 此前"
         "**根本不在 archtest 的 classpath 上**，任何分层规则都没看过它们；`studio` 仍在守护清单内。"
         "第五批 form 归位到标准四层后 M1 实测 329 边（与归位前基线持平，归位暴露的直连 Mapper 已改走仓储端口），"
@@ -168,15 +168,14 @@ def report(entries: list[dict]) -> str:
         "",
         "**与本登记册口径冲突处（以 M1 实测为准）**：",
         "",
-        "- AD-006 记 community「已归零」，包维度确实为 0，但模块维度仍有 251 条边，"
-        "其中 228 条来自 `CommunityService` 一个类。成因不是应用层乱 import——"
-        "community-application 里没有任何 `infrastructure` 的 import 语句——而是公共件被放错了模块："
+        "- AD-006 记 community「已归零」，包维度 2026-12-03 已解除，模块维度 251 条边曾长期未清"
+        "（其中 228 条来自 `CommunityService`）。成因不是应用层乱 import，而是公共件被放错模块："
         "`CommunityCacheService`(141) / `CommunityBusinessException`(73) / "
         "`CommunityDistributedLockService`(21) / `CommunityConstants`(12) / `BatchValidationUtils`(4) "
-        "都住在 `flowengine-community-infrastructure` 里，包名却是 `org.flowengine.community.config` / "
-        "`.common.*`。R4 看不见（包名不含 `infrastructure`），所以 AD-006 的解除结论在它的口径内成立。"
-        "整改方向是**把这 5 个类移出 infra 模块**（异常/常量/工具进 domain 或 common，缓存/锁按其真实职责安置），"
-        "而不是给 M1 加豁免。",
+        "住在 `flowengine-community-infrastructure`，包名却是 `org.flowengine.community.config` / `.common.*`，"
+        "R4 看不见、M1 看得见。第六批已按真实职责归位：异常/常量/工具/锁 key 物理迁入 domain（package 不变），"
+        "缓存/锁服务抽 domain 端口（`CommunityCachePort` / `CommunityDistributedLockPort`）、"
+        "Redis 实现留在 infra，应用层改注入端口。M1 实测 251 → 0，AD-006 在模块维度也已解除。",
         "- AD-001 记 oaproject 1542 条（包维度），模块维度实测 3134 条，约为 2.0 倍；"
         "AD-002 workflow 7667 vs 模块维度 4415，方向相反。两套口径不可互相换算，"
         "只能各自棘轮，这也是 M1 单独建基线而不复用 `registered_violations` 的原因。",
@@ -216,6 +215,9 @@ def report(entries: list[dict]) -> str:
         "monitor 三模块（历史命名 flowengine-application-monitor）补入 M1/M2 覆盖，实测 0 边。"
         "im 因归位后 M1 由 264 激增至 877（底层的 infrastructure 服务类被应用层直接注入），"
         "按指示回退归位、维持现状，留待后续专项重构服务层端口。",
+        "- 2026-12-08：第六批 community 归零。异常/常量/校验工具/锁 key 物理迁入 domain（package 不变）；"
+        "缓存与分布式锁服务抽 domain 端口，Redis/Caffeine 实现留在 infra，应用层改注入端口。"
+        "M1 实测 251 → 0，基线移除 community 条目，AD-006 在模块维度解除。",
     ])
     return "\n".join(lines)
 

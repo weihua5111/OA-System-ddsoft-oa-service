@@ -1,6 +1,7 @@
 package org.flowengine.community.config;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.community.domain.service.CommunityDistributedLockPort;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Component;
@@ -21,7 +22,7 @@ import java.util.function.Supplier;
  */
 @Component
 @RequiredArgsConstructor
-public class CommunityDistributedLockService {
+public class CommunityDistributedLockService implements CommunityDistributedLockPort {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommunityDistributedLockService.class);
 
@@ -74,54 +75,5 @@ public class CommunityDistributedLockService {
             runnable.run();
             return null;
         });
-    }
-
-    /**
-     * 文章创建分布式锁Key
-     */
-    public static String articleCreateLockKey(String title) {
-        return "article:create:" + title.hashCode();
-    }
-
-    /**
-     * 文章更新分布式锁Key
-     */
-    public static String articleUpdateLockKey(Long id) {
-        return "article:update:" + id;
-    }
-
-    /**
-     * 评论提交防重分布式锁Key
-     */
-    public static String commentPublishLockKey(Long articleId, String userId) {
-        return "comment:publish:" + articleId + ":" + userId;
-    }
-
-    /**
-     * 问答创建分布式锁Key
-     */
-    public static String questionCreateLockKey(String title) {
-        return "question:create:" + title.hashCode();
-    }
-
-    /**
-     * 投票提交分布式锁Key
-     */
-    public static String voteSubmitLockKey(Long voteId, String userId) {
-        return "vote:submit:" + voteId + ":" + userId;
-    }
-
-    /**
-     * 活动报名分布式锁Key
-     */
-    public static String activityRegisterLockKey(Long activityId, String userId) {
-        return "activity:register:" + activityId + ":" + userId;
-    }
-
-    /**
-     * 活动签到分布式锁Key
-     */
-    public static String activitySigninLockKey(Long activityId, String userId) {
-        return "activity:signin:" + activityId + ":" + userId;
     }
 }
