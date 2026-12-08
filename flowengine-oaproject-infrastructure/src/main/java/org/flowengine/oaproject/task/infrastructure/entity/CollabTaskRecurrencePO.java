@@ -8,6 +8,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskRecurrence;
 
 /**
  * 周期任务持久化实体（collab_task_recurrence，B-P2-06）
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_recurrence")
-public class CollabTaskRecurrencePO implements Serializable {
+public class CollabTaskRecurrencePO implements CollabTaskRecurrence, Serializable {
 
     private static final long serialVersionUID = 1L;
 

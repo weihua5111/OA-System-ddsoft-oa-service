@@ -8,6 +8,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskMetricDaily;
 
 /**
  * 任务度量每日快照（P2-10）
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_metric_daily")
-public class CollabTaskMetricDailyPO implements Serializable {
+public class CollabTaskMetricDailyPO implements CollabTaskMetricDaily, Serializable {
 
     private static final long serialVersionUID = 1L;
 

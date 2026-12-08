@@ -3,10 +3,10 @@ package org.flowengine.oaproject.task.application.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.flowengine.oaproject.task.application.service.OaTaskMetricService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskMetricDailyPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMetricDailyMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskMetricDaily;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskMetricDailyStorePort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -31,23 +31,23 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskMetricServiceImpl implements OaTaskMetricService {
 
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskMetricDailyMapper metricMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskMetricDailyStorePort metricPort;
 
-    public OaTaskMetricServiceImpl(CollabTaskMapper taskMapper, CollabTaskMetricDailyMapper metricMapper) {
-        this.taskMapper = taskMapper;
-        this.metricMapper = metricMapper;
+    public OaTaskMetricServiceImpl(CollabTaskStorePort taskPort, CollabTaskMetricDailyStorePort metricPort) {
+        this.taskPort = taskPort;
+        this.metricPort = metricPort;
     }
 
     @Override
     public int snapshotDaily() {
         LocalDate today = LocalDate.now();
-        List<CollabTaskPO> all = taskMapper.selectList(Wrappers.emptyWrapper());
-        Map<Long, List<CollabTaskPO>> byProject = all.stream()
+        List<CollabTask> all = taskPort.selectList(Wrappers.emptyWrapper());
+        Map<Long, List<CollabTask>> byProject = all.stream()
                 .collect(Collectors.groupingBy(t -> t.getProjectId() == null ? 0L : t.getProjectId()));
         int count = 0;
         count += upsert(today, 0L, all);
-        for (Map.Entry<Long, List<CollabTaskPO>> e : byProject.entrySet()) {
+        for (Map.Entry<Long, List<CollabTask>> e : byProject.entrySet()) {
             if (e.getKey() != 0L) {
                 count += upsert(today, e.getKey(), e.getValue());
             }
@@ -55,7 +55,7 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
         return count;
     }
 
-    private int upsert(LocalDate date, Long projectId, List<CollabTaskPO> tasks) {
+    private int upsert(LocalDate date, Long projectId, List<CollabTask> tasks) {
         int total = tasks.size();
         int done = (int) tasks.stream().filter(t -> Objects.equals(t.getStatus(), OaTaskStatus.COMPLETED)).count();
         int inProgress = (int) tasks.stream().filter(t -> Objects.equals(t.getStatus(), OaTaskStatus.IN_PROGRESS)).count();
@@ -68,11 +68,11 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
                         && !Objects.equals(t.getStatus(), OaTaskStatus.CLOSED))
                 .map(t -> BigDecimal.valueOf(t.getEstHours() == null ? 0 : t.getEstHours()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        CollabTaskMetricDailyPO existing = metricMapper.selectOne(Wrappers.<CollabTaskMetricDailyPO>lambdaQuery()
-                .eq(CollabTaskMetricDailyPO::getStatDate, date)
-                .eq(CollabTaskMetricDailyPO::getProjectId, projectId));
+        CollabTaskMetricDaily existing = metricPort.selectOne(Wrappers.<CollabTaskMetricDaily>query()
+                .eq("stat_date", date)
+                .eq("project_id", projectId));
         if (existing == null) {
-            CollabTaskMetricDailyPO po = new CollabTaskMetricDailyPO();
+            CollabTaskMetricDaily po = metricPort.create();
             po.setStatDate(date);
             po.setProjectId(projectId);
             po.setTotal(total);
@@ -82,7 +82,7 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
             po.setCreated(created);
             po.setRemainingHours(remaining);
             po.setCreateTime(LocalDateTime.now());
-            metricMapper.insert(po);
+            metricPort.insert(po);
         } else {
             existing.setTotal(total);
             existing.setDone(done);
@@ -90,30 +90,30 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
             existing.setOverdue(overdue);
             existing.setCreated(created);
             existing.setRemainingHours(remaining);
-            metricMapper.updateById(existing);
+            metricPort.updateById(existing);
         }
         return 1;
     }
 
-    private boolean isOverdue(CollabTaskPO t) {
+    private boolean isOverdue(CollabTask t) {
         return t.getDueDate() != null && t.getDueDate().isBefore(LocalDateTime.now())
                 && !Objects.equals(t.getStatus(), OaTaskStatus.COMPLETED)
                 && !Objects.equals(t.getStatus(), OaTaskStatus.CANCELLED)
                 && !Objects.equals(t.getStatus(), OaTaskStatus.CLOSED);
     }
 
-    private List<CollabTaskMetricDailyPO> snapshots(Long projectId, int days) {
+    private List<CollabTaskMetricDaily> snapshots(Long projectId, int days) {
         LocalDate from = LocalDate.now().minusDays(Math.max(1, days) - 1L);
-        return metricMapper.selectList(Wrappers.<CollabTaskMetricDailyPO>lambdaQuery()
-                .eq(CollabTaskMetricDailyPO::getProjectId, projectId == null ? 0L : projectId)
-                .ge(CollabTaskMetricDailyPO::getStatDate, from)
-                .orderByAsc(CollabTaskMetricDailyPO::getStatDate));
+        return metricPort.selectList(Wrappers.<CollabTaskMetricDaily>query()
+                .eq("project_id", projectId == null ? 0L : projectId)
+                .ge("stat_date", from)
+                .orderByAsc("stat_date"));
     }
 
     @Override
     public List<Map<String, Object>> burndown(Long projectId, int days) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (CollabTaskMetricDailyPO s : snapshots(projectId, days)) {
+        for (CollabTaskMetricDaily s : snapshots(projectId, days)) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("date", s.getStatDate().toString());
             row.put("remaining", s.getTotal() - s.getDone());
@@ -126,7 +126,7 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
     @Override
     public List<Map<String, Object>> cumulativeFlow(Long projectId, int days) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (CollabTaskMetricDailyPO s : snapshots(projectId, days)) {
+        for (CollabTaskMetricDaily s : snapshots(projectId, days)) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("date", s.getStatDate().toString());
             row.put("done", s.getDone());
@@ -140,9 +140,9 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
 
     @Override
     public Map<String, Object> cycleTime(Long projectId) {
-        List<CollabTaskPO> done = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                .eq(CollabTaskPO::getStatus, OaTaskStatus.COMPLETED)
-                .eq(projectId != null, CollabTaskPO::getProjectId, projectId));
+        List<CollabTask> done = taskPort.selectList(Wrappers.<CollabTask>query()
+                .eq("status", OaTaskStatus.COMPLETED)
+                .eq(projectId != null, "project_id", projectId));
         List<Long> cycles = done.stream()
                 .filter(t -> t.getCompleteTime() != null && t.getCreateTime() != null)
                 .map(t -> ChronoUnit.DAYS.between(t.getCreateTime().toLocalDate(), t.getCompleteTime().toLocalDate()))
@@ -156,8 +156,8 @@ public class OaTaskMetricServiceImpl implements OaTaskMetricService {
 
     @Override
     public Map<String, Object> overdueDistribution(Long projectId) {
-        List<CollabTaskPO> overdue = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                        .eq(projectId != null, CollabTaskPO::getProjectId, projectId))
+        List<CollabTask> overdue = taskPort.selectList(Wrappers.<CollabTask>query()
+                        .eq(projectId != null, "project_id", projectId))
                 .stream().filter(this::isOverdue).collect(Collectors.toList());
         Map<Long, Long> byOwner = overdue.stream()
                 .collect(Collectors.groupingBy(t -> t.getOwnerId() == null ? 0L : t.getOwnerId(), Collectors.counting()));

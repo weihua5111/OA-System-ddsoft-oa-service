@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskFavorite;
 
 /**
  * 任务收藏持久化实体（collab_task_favorite）
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_favorite")
-public class CollabTaskFavoritePO implements Serializable {
+public class CollabTaskFavoritePO implements CollabTaskFavorite, Serializable {
 
     private static final long serialVersionUID = 1L;
 

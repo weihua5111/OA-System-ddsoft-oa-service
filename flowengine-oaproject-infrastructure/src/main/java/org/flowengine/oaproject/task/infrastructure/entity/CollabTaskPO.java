@@ -11,6 +11,7 @@ import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
 
 /**
  * 协同任务持久化实体（collab_task 表，doc §5 对齐）
@@ -21,7 +22,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName(value = "collab_task", autoResultMap = true)
-public class CollabTaskPO implements Serializable {
+public class CollabTaskPO implements CollabTask, Serializable {
 
     private static final long serialVersionUID = 1L;
 

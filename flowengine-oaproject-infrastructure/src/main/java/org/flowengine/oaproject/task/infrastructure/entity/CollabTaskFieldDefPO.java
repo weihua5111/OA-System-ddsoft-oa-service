@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskFieldDef;
 
 /**
  * 任务自定义字段定义（P2-01）
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName(value = "collab_task_field_def", autoResultMap = true)
-public class CollabTaskFieldDefPO implements Serializable {
+public class CollabTaskFieldDefPO implements CollabTaskFieldDef, Serializable {
 
     private static final long serialVersionUID = 1L;
 

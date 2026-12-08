@@ -1,6 +1,6 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.oaproject.task.application.dto.OaTaskAcceptanceCreateDTO;
@@ -10,8 +10,8 @@ import org.flowengine.oaproject.task.application.service.OaTaskAcceptanceService
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAcceptancePO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskAcceptanceMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskAcceptance;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskAcceptanceStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -39,16 +39,16 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     /** 驳回 */
     private static final int RESULT_REJECT = 2;
 
-    private final CollabTaskAcceptanceMapper acceptanceMapper;
+    private final CollabTaskAcceptanceStorePort acceptancePort;
     private final OaTaskService taskService;
     private final ObjectMapper objectMapper;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskAcceptanceServiceImpl(CollabTaskAcceptanceMapper acceptanceMapper,
+    public OaTaskAcceptanceServiceImpl(CollabTaskAcceptanceStorePort acceptancePort,
                                        OaTaskService taskService,
                                        ObjectMapper objectMapper,
                                        OaTaskLogService taskLogService) {
-        this.acceptanceMapper = acceptanceMapper;
+        this.acceptancePort = acceptancePort;
         this.taskService = taskService;
         this.objectMapper = objectMapper;
         this.taskLogService = taskLogService;
@@ -56,15 +56,15 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
 
     @Override
     public List<OaTaskAcceptanceVO> listByTask(Long taskId) {
-        return acceptanceMapper.selectList(new LambdaQueryWrapper<CollabTaskAcceptancePO>()
-                        .eq(CollabTaskAcceptancePO::getTaskId, taskId)
-                        .orderByDesc(CollabTaskAcceptancePO::getId))
+        return acceptancePort.selectList(new QueryWrapper<CollabTaskAcceptance>()
+                        .eq("task_id", taskId)
+                        .orderByDesc("id"))
                 .stream().map(po -> toVO(po, null)).collect(Collectors.toList());
     }
 
     @Override
     public OaTaskAcceptanceVO detail(Long id) {
-        CollabTaskAcceptancePO po = getOrNull(id);
+        CollabTaskAcceptance po = getOrNull(id);
         if (po == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("验收单不存在: id=" + id);
         }
@@ -77,7 +77,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         // 先校验任务处于可发起验收状态（待提交/待验收），校验失败抛异常不产生脏单；
         // 事务保证校验成功后落库，避免脏验收单残留。
         requireInAuditStatus(dto.taskId(), userId);
-        CollabTaskAcceptancePO po = new CollabTaskAcceptancePO();
+        CollabTaskAcceptance po = acceptancePort.create();
         po.setTaskId(dto.taskId());
         po.setMode(dto.mode());
         po.setResult(RESULT_PENDING);
@@ -88,7 +88,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         po.setCreateBy(userId);
         po.setApproverId(userId);
         po.setApproverName(userName);
-        acceptanceMapper.insert(po);
+        acceptancePort.insert(po);
         // 补操作日志：发起验收（after 拼 mode+明细数）
         taskLogService.record(dto.taskId(), "acceptance", "发起验收", null,
                 dto.mode() + "，明细" + (dto.acceptanceItems() == null ? 0 : dto.acceptanceItems().size()) + "项",
@@ -99,7 +99,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void approve(Long id, Integer score, String comment, Long userId, String userName) {
-        CollabTaskAcceptancePO po = getOrNull(id);
+        CollabTaskAcceptance po = getOrNull(id);
         if (po == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("验收单不存在: id=" + id);
         }
@@ -116,12 +116,12 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         if (reached) {
             po.setResult(RESULT_PASS);
             po.setApproveTime(LocalDateTime.now());
-            acceptanceMapper.updateById(po);
+            acceptancePort.updateById(po);
             // 单人/会签达标 → 驱动任务完成态（ACCEPTING→COMPLETED）
             taskService.updateTaskStatus(po.getTaskId(), OaTaskStatus.COMPLETED, userId, userName);
         } else {
             // 会签/逐级未达标：仅记录本次通过，任务仍停留待验收
-            acceptanceMapper.updateById(po);
+            acceptancePort.updateById(po);
         }
         // 补操作日志：验收通过（after 拼 score+comment）
         taskLogService.record(po.getTaskId(), "acceptance", "验收通过", null,
@@ -131,7 +131,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void reject(Long id, String reason, Long userId, String userName) {
-        CollabTaskAcceptancePO po = getOrNull(id);
+        CollabTaskAcceptance po = getOrNull(id);
         if (po == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("验收单不存在: id=" + id);
         }
@@ -146,7 +146,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         po.setApproverId(userId);
         po.setApproverName(userName);
         po.setApproveTime(LocalDateTime.now());
-        acceptanceMapper.updateById(po);
+        acceptancePort.updateById(po);
         // 驳回 → 退回进行中（ACCEPTING/SUBMITTED → IN_PROGRESS），由状态机校验
         taskService.rejectTask(po.getTaskId(), reason, userId, userName);
     }
@@ -175,8 +175,8 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         return "single".equalsIgnoreCase(mode) ? 1 : 2;
     }
 
-    private CollabTaskAcceptancePO getOrNull(Long id) {
-        return id == null ? null : acceptanceMapper.selectById(id);
+    private CollabTaskAcceptance getOrNull(Long id) {
+        return id == null ? null : acceptancePort.selectById(id);
     }
 
     private String writeJson(List<String> items) {
@@ -199,7 +199,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
         }
     }
 
-    private OaTaskAcceptanceVO toVO(CollabTaskAcceptancePO po, Integer taskStatus) {
+    private OaTaskAcceptanceVO toVO(CollabTaskAcceptance po, Integer taskStatus) {
         return new OaTaskAcceptanceVO(
                 po.getId(),
                 po.getTaskId(),

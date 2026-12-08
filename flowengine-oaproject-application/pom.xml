@@ -26,12 +26,9 @@
             <artifactId>flowengine-oaproject-domain</artifactId>
             <version>6.0.0</version>
         </dependency>
-        <!-- FlowEngine OAProject Infrastructure（Mapper/Entity，task 应用服务直接使用） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-oaproject-infrastructure</artifactId>
-            <version>6.0.0</version>
-        </dependency>
+        <!-- 2026-12-08 第十三批（A2 端口化）后应用层已零引用 infrastructure：
+             PO/Mapper 全部换成 task.domain.model 接口与 task.domain.repository 端口，
+             故移除本依赖。需要 infrastructure 的模块（api 的 Controller 直接用 PO）自行显式声明。 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>

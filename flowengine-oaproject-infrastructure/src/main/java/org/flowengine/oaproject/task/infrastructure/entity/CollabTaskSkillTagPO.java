@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskSkillTag;
 
 /**
  * 技能标签持久化实体（collab_task_skill_tag，B-P3-03）
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_skill_tag")
-public class CollabTaskSkillTagPO implements Serializable {
+public class CollabTaskSkillTagPO implements CollabTaskSkillTag, Serializable {
 
     private static final long serialVersionUID = 1L;
 

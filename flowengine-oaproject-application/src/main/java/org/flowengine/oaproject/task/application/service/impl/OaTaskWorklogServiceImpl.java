@@ -1,14 +1,14 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskWorklogCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskWorklogVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskWorklogService;
 import org.flowengine.oaproject.task.common.constant.OaTaskConstants;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskWorklogPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskWorklogMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskWorklog;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskWorklogStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -39,35 +39,35 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
     /** 单日超标准 */
     private static final int ABNORMAL_YES = 1;
 
-    private final CollabTaskWorklogMapper worklogMapper;
+    private final CollabTaskWorklogStorePort worklogPort;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskWorklogServiceImpl(CollabTaskWorklogMapper worklogMapper,
+    public OaTaskWorklogServiceImpl(CollabTaskWorklogStorePort worklogPort,
                                     OaTaskLogService taskLogService) {
-        this.worklogMapper = worklogMapper;
+        this.worklogPort = worklogPort;
         this.taskLogService = taskLogService;
     }
 
     @Override
     public List<OaTaskWorklogVO> listByTask(Long taskId) {
-        return worklogMapper.selectList(new LambdaQueryWrapper<CollabTaskWorklogPO>()
-                        .eq(CollabTaskWorklogPO::getTaskId, taskId)
-                        .orderByDesc(CollabTaskWorklogPO::getWorkDate))
+        return worklogPort.selectList(new QueryWrapper<CollabTaskWorklog>()
+                        .eq("task_id", taskId)
+                        .orderByDesc("work_date"))
                 .stream().map(OaTaskWorklogServiceImpl::toVO).collect(Collectors.toList());
     }
 
     @Override
     public List<OaTaskWorklogVO> listMine(Long userId, Integer status) {
-        return worklogMapper.selectList(new LambdaQueryWrapper<CollabTaskWorklogPO>()
-                        .eq(CollabTaskWorklogPO::getCreateBy, userId)
-                        .eq(status != null, CollabTaskWorklogPO::getStatus, status)
-                        .orderByDesc(CollabTaskWorklogPO::getWorkDate))
+        return worklogPort.selectList(new QueryWrapper<CollabTaskWorklog>()
+                        .eq("create_by", userId)
+                        .eq(status != null, "status", status)
+                        .orderByDesc("work_date"))
                 .stream().map(OaTaskWorklogServiceImpl::toVO).collect(Collectors.toList());
     }
 
     @Override
     public Long create(OaTaskWorklogCreateDTO dto, Long userId) {
-        CollabTaskWorklogPO po = new CollabTaskWorklogPO();
+        CollabTaskWorklog po = worklogPort.create();
         po.setTaskId(dto.taskId());
         po.setWorkDate(dto.workDate());
         po.setHours(dto.hours() == null ? 0 : dto.hours());
@@ -75,7 +75,7 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
         po.setStatus(STATUS_PENDING);
         po.setAbnormalFlag(po.getHours() > OaTaskConstants.DAILY_WORKHOUR_LIMIT ? ABNORMAL_YES : ABNORMAL_NO);
         po.setCreateBy(userId);
-        worklogMapper.insert(po);
+        worklogPort.insert(po);
         // 补操作日志：登记工时
         taskLogService.record(dto.taskId(), "worklog", "登记工时", null, po.getHours() + "小时",
                 userId, LoginHelper.getUsername());
@@ -84,33 +84,33 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
 
     @Override
     public void approve(Long id, String comment, Long userId, String userName) {
-        CollabTaskWorklogPO po = getPending(id);
+        CollabTaskWorklog po = getPending(id);
         po.setStatus(STATUS_APPROVED);
         po.setAuditUserId(userId);
         po.setAuditUserName(userName);
         po.setAuditComment(StringUtils.hasText(comment) ? comment : "同意");
         po.setAuditTime(LocalDateTime.now());
-        worklogMapper.updateById(po);
+        worklogPort.updateById(po);
         // 补操作日志：工时审批通过
         taskLogService.record(po.getTaskId(), "worklog", "工时审批通过", "待审批", "已通过", userId, userName);
     }
 
     @Override
     public void reject(Long id, String comment, Long userId, String userName) {
-        CollabTaskWorklogPO po = getPending(id);
+        CollabTaskWorklog po = getPending(id);
         po.setStatus(STATUS_REJECTED);
         po.setAuditUserId(userId);
         po.setAuditUserName(userName);
         po.setAuditComment(StringUtils.hasText(comment) ? comment : "驳回");
         po.setAuditTime(LocalDateTime.now());
-        worklogMapper.updateById(po);
+        worklogPort.updateById(po);
         // 补操作日志：工时审批驳回
         taskLogService.record(po.getTaskId(), "worklog", "工时审批驳回", "待审批", "已驳回", userId, userName);
     }
 
     /** 取出待审批记录，非待审批则拒绝审批。 */
-    private CollabTaskWorklogPO getPending(Long id) {
-        CollabTaskWorklogPO po = worklogMapper.selectById(id);
+    private CollabTaskWorklog getPending(Long id) {
+        CollabTaskWorklog po = worklogPort.selectById(id);
         if (po == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("工时记录不存在: id=" + id);
         }
@@ -120,7 +120,7 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
         return po;
     }
 
-    private static OaTaskWorklogVO toVO(CollabTaskWorklogPO po) {
+    private static OaTaskWorklogVO toVO(CollabTaskWorklog po) {
         return new OaTaskWorklogVO(
                 po.getId(),
                 po.getTaskId(),

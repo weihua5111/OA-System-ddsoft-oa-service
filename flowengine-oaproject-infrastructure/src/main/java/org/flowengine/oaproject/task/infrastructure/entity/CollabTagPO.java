@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTag;
 
 /**
  * 标签字典（P2-05）
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_tag")
-public class CollabTagPO implements Serializable {
+public class CollabTagPO implements CollabTag, Serializable {
 
     private static final long serialVersionUID = 1L;
 

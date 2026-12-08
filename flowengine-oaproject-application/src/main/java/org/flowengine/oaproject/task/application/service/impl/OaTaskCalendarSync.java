@@ -1,9 +1,9 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabCalendarEventPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabCalendarEventMapper;
+import org.flowengine.oaproject.task.domain.model.CollabCalendarEvent;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabCalendarEventStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -23,23 +23,23 @@ public class OaTaskCalendarSync {
     private static final Logger log = LoggerFactory.getLogger(OaTaskCalendarSync.class);
     private static final String SOURCE_TYPE = "collab_task";
 
-    private final CollabCalendarEventMapper eventMapper;
+    private final CollabCalendarEventStorePort eventPort;
 
-    public OaTaskCalendarSync(CollabCalendarEventMapper eventMapper) {
-        this.eventMapper = eventMapper;
+    public OaTaskCalendarSync(CollabCalendarEventStorePort eventPort) {
+        this.eventPort = eventPort;
     }
 
-    public void sync(CollabTaskPO task) {
+    public void sync(CollabTask task) {
         try {
             if (task.getOwnerId() == null || task.getDueDate() == null) {
                 return;
             }
-            CollabCalendarEventPO existing = eventMapper.selectOne(Wrappers.<CollabCalendarEventPO>lambdaQuery()
-                    .eq(CollabCalendarEventPO::getSourceType, SOURCE_TYPE)
-                    .eq(CollabCalendarEventPO::getSourceId, task.getId()));
+            CollabCalendarEvent existing = eventPort.selectOne(Wrappers.<CollabCalendarEvent>query()
+                    .eq("source_type", SOURCE_TYPE)
+                    .eq("source_id", task.getId()));
             LocalDateTime start = task.getPlanStart() != null ? task.getPlanStart() : task.getDueDate().toLocalDate().atStartOfDay();
             if (existing == null) {
-                CollabCalendarEventPO ev = new CollabCalendarEventPO();
+                CollabCalendarEvent ev = eventPort.create();
                 ev.setUserId(task.getOwnerId());
                 ev.setTitle("任务截止：" + task.getTitle());
                 ev.setContent("任务编号 " + task.getTaskNo() + "，请及时处理。");
@@ -53,7 +53,7 @@ public class OaTaskCalendarSync {
                 ev.setCreateBy(String.valueOf(task.getUpdateBy()));
                 ev.setCreateTime(LocalDateTime.now());
                 ev.setDelFlag("0");
-                eventMapper.insert(ev);
+                eventPort.insert(ev);
             } else {
                 existing.setTitle("任务截止：" + task.getTitle());
                 existing.setStartTime(start);
@@ -61,7 +61,7 @@ public class OaTaskCalendarSync {
                 existing.setUserId(task.getOwnerId());
                 existing.setUpdateBy(String.valueOf(task.getUpdateBy()));
                 existing.setUpdateTime(LocalDateTime.now());
-                eventMapper.updateById(existing);
+                eventPort.updateById(existing);
             }
         } catch (Exception e) {
             log.error("[P2-15] 任务日程同步失败 taskId={}", task.getId(), e);

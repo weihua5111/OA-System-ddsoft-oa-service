@@ -15,9 +15,8 @@ import java.util.Optional;
 /**
  * 任务仓储实现
  *
- * <p>：显式 bean 名。本类与 {@code org.flowengine.oaproject.task.infrastructure.ct.
- * repository.TaskRepositoryImpl} 的默认 bean 名（taskRepositoryImpl）相同，两者都在
- * {@code org.flowengine} 扫描范围内，Spring 组件扫描会抛 ConflictingBeanDefinitionException
+ * <p>：显式 bean 名。默认 bean 名（taskRepositoryImpl）在 {@code org.flowengine} 扫描范围内
+ * 与其它模块的同名实现冲突，Spring 组件扫描会抛 ConflictingBeanDefinitionException
  * 导致应用起不来。全仓没有任何按名注入 "taskRepositoryImpl" 的引用（注入都按 TaskRepository 类型），
  * 所以这里只改名、不动实现。
  */

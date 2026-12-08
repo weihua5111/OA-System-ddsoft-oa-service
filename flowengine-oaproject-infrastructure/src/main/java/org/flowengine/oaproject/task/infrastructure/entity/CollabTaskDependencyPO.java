@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskDependency;
 
 /**
  * 任务依赖持久化实体（collab_task_dependency，前驱/后继 FS/SS/FF/SF）
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_dependency")
-public class CollabTaskDependencyPO implements Serializable {
+public class CollabTaskDependencyPO implements CollabTaskDependency, Serializable {
 
     private static final long serialVersionUID = 1L;
 

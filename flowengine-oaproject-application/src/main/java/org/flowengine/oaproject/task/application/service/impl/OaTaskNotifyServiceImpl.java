@@ -10,10 +10,10 @@ import org.flowengine.oaproject.task.application.dto.OaTaskNotifyRuleDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyRuleVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyVO;
 import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskNotifyPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskNotifyRulePO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskNotifyMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskNotifyRuleMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskNotify;
+import org.flowengine.oaproject.task.domain.model.CollabTaskNotifyRule;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskNotifyStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskNotifyRuleStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,15 +42,15 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     private static final Logger log = LoggerFactory.getLogger(OaTaskNotifyServiceImpl.class);
     private static final int LEVEL_STRONG = 2;
 
-    private final CollabTaskNotifyMapper notifyMapper;
-    private final CollabTaskNotifyRuleMapper ruleMapper;
+    private final CollabTaskNotifyStorePort notifyPort;
+    private final CollabTaskNotifyRuleStorePort rulePort;
     private final ImMailService imMailService;
 
-    public OaTaskNotifyServiceImpl(CollabTaskNotifyMapper notifyMapper,
-                                   CollabTaskNotifyRuleMapper ruleMapper,
+    public OaTaskNotifyServiceImpl(CollabTaskNotifyStorePort notifyPort,
+                                   CollabTaskNotifyRuleStorePort rulePort,
                                    ImMailService imMailService) {
-        this.notifyMapper = notifyMapper;
-        this.ruleMapper = ruleMapper;
+        this.notifyPort = notifyPort;
+        this.rulePort = rulePort;
         this.imMailService = imMailService;
     }
 
@@ -71,21 +70,21 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
         // 审计 P3 修复：规则与未读合并通知按批次一次性预加载，消除每接收人 2 次规则查询的 N+1
         List<Long> userIds = dtos.stream().map(OaTaskNotifyCreateDTO::createUserId)
                 .filter(Objects::nonNull).distinct().collect(Collectors.toList());
-        Map<Long, CollabTaskNotifyRulePO> ruleMap = new HashMap<>();
+        Map<Long, CollabTaskNotifyRule> ruleMap = new HashMap<>();
         if (!userIds.isEmpty()) {
-            for (CollabTaskNotifyRulePO rule : ruleMapper.selectList(Wrappers.<CollabTaskNotifyRulePO>lambdaQuery()
-                    .in(CollabTaskNotifyRulePO::getUserId, userIds))) {
+            for (CollabTaskNotifyRule rule : rulePort.selectList(Wrappers.<CollabTaskNotifyRule>query()
+                    .in("user_id", userIds))) {
                 ruleMap.putIfAbsent(rule.getUserId(), rule);
             }
         }
         List<String> mergeKeys = dtos.stream().map(OaTaskNotifyCreateDTO::mergeKey)
                 .filter(k -> k != null && !k.isBlank()).distinct().collect(Collectors.toList());
-        Map<String, CollabTaskNotifyPO> unreadMap = new HashMap<>();
+        Map<String, CollabTaskNotify> unreadMap = new HashMap<>();
         if (!userIds.isEmpty() && !mergeKeys.isEmpty()) {
-            for (CollabTaskNotifyPO n : notifyMapper.selectList(Wrappers.<CollabTaskNotifyPO>lambdaQuery()
-                    .in(CollabTaskNotifyPO::getUserId, userIds)
-                    .in(CollabTaskNotifyPO::getMergeKey, mergeKeys)
-                    .eq(CollabTaskNotifyPO::getReadFlag, 0))) {
+            for (CollabTaskNotify n : notifyPort.selectList(Wrappers.<CollabTaskNotify>query()
+                    .in("user_id", userIds)
+                    .in("merge_key", mergeKeys)
+                    .eq("read_flag", 0))) {
                 unreadMap.putIfAbsent(n.getUserId() + ":" + n.getMergeKey(), n);
             }
         }
@@ -134,13 +133,13 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     @Override
     public IPage<OaTaskNotifyVO> listMy(long userId, long pageNo, long pageSize,
                                         Integer readFlag, Integer level, String channel) {
-        Page<CollabTaskNotifyPO> page = new Page<>(pageNo, pageSize);
-        notifyMapper.selectPage(page, Wrappers.<CollabTaskNotifyPO>lambdaQuery()
-                .eq(CollabTaskNotifyPO::getUserId, userId)
-                .eq(readFlag != null, CollabTaskNotifyPO::getReadFlag, readFlag)
-                .eq(level != null, CollabTaskNotifyPO::getLevel, level)
-                .eq(channel != null && !channel.isBlank(), CollabTaskNotifyPO::getChannel, channel)
-                .orderByDesc(CollabTaskNotifyPO::getCreateTime));
+        Page<CollabTaskNotify> page = new Page<>(pageNo, pageSize);
+        notifyPort.selectPage(page, Wrappers.<CollabTaskNotify>query()
+                .eq("user_id", userId)
+                .eq(readFlag != null, "read_flag", readFlag)
+                .eq(level != null, "level", level)
+                .eq(channel != null && !channel.isBlank(), "channel", channel)
+                .orderByDesc("create_time"));
         Page<OaTaskNotifyVO> result = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
         result.setRecords(page.getRecords().stream()
                 .map(p -> new OaTaskNotifyVO(p.getId(), p.getTaskId(), p.getChannel(), p.getTitle(),
@@ -154,28 +153,28 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     public void markRead(Long userId, Long notifyId) {
         if (notifyId == null) {
             // 全部已读
-            List<CollabTaskNotifyPO> list = notifyMapper.selectList(Wrappers.<CollabTaskNotifyPO>lambdaQuery()
-                    .eq(CollabTaskNotifyPO::getUserId, userId)
-                    .eq(CollabTaskNotifyPO::getReadFlag, 0));
-            for (CollabTaskNotifyPO p : list) {
+            List<CollabTaskNotify> list = notifyPort.selectList(Wrappers.<CollabTaskNotify>query()
+                    .eq("user_id", userId)
+                    .eq("read_flag", 0));
+            for (CollabTaskNotify p : list) {
                 p.setReadFlag(1);
                 p.setReadTime(LocalDateTime.now());
-                notifyMapper.updateById(p);
+                notifyPort.updateById(p);
             }
             return;
         }
-        CollabTaskNotifyPO po = notifyMapper.selectById(notifyId);
+        CollabTaskNotify po = notifyPort.selectById(notifyId);
         if (po != null && po.getUserId() != null && po.getUserId().equals(userId)) {
             po.setReadFlag(1);
             po.setReadTime(LocalDateTime.now());
-            notifyMapper.updateById(po);
+            notifyPort.updateById(po);
         }
     }
 
     @Override
     public List<OaTaskNotifyRuleVO> listRule(Long userId) {
-        return ruleMapper.selectList(Wrappers.<CollabTaskNotifyRulePO>lambdaQuery()
-                        .eq(userId != null, CollabTaskNotifyRulePO::getUserId, userId))
+        return rulePort.selectList(Wrappers.<CollabTaskNotifyRule>query()
+                        .eq(userId != null, "user_id", userId))
                 .stream().map(r -> new OaTaskNotifyRuleVO(r.getId(), r.getUserId(), r.getChannel(),
                         r.getDndStart(), r.getDndEnd(), r.getAdvanceDays(), r.getMergeFlag(), r.getEnabled()))
                 .collect(Collectors.toList());
@@ -184,14 +183,14 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveRule(OaTaskNotifyRuleDTO dto, Long userId) {
-        CollabTaskNotifyRulePO po;
+        CollabTaskNotifyRule po;
         if (dto.ruleId() != null) {
-            po = ruleMapper.selectById(dto.ruleId());
+            po = rulePort.selectById(dto.ruleId());
             if (po == null) {
-                po = new CollabTaskNotifyRulePO();
+                po = rulePort.create();
             }
         } else {
-            po = new CollabTaskNotifyRulePO();
+            po = rulePort.create();
         }
         Long targetUser = dto.setUserId() != null ? dto.setUserId() : userId;
         po.setUserId(targetUser);
@@ -204,9 +203,9 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
         if (po.getId() == null) {
             po.setCreateBy(userId);
             po.setCreateTime(LocalDateTime.now());
-            ruleMapper.insert(po);
+            rulePort.insert(po);
         } else {
-            ruleMapper.updateById(po);
+            rulePort.updateById(po);
         }
     }
 
@@ -221,29 +220,29 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     // ==================== 内部逻辑 ====================
 
     /** 合并推送判定：命中批次预加载的未读同类记录则复用，不新增。 */
-    private boolean isMerged(OaTaskNotifyCreateDTO dto, Map<Long, CollabTaskNotifyRulePO> ruleMap,
-                             Map<String, CollabTaskNotifyPO> unreadMap) {
-        CollabTaskNotifyRulePO rule = ruleMap.get(dto.createUserId());
+    private boolean isMerged(OaTaskNotifyCreateDTO dto, Map<Long, CollabTaskNotifyRule> ruleMap,
+                             Map<String, CollabTaskNotify> unreadMap) {
+        CollabTaskNotifyRule rule = ruleMap.get(dto.createUserId());
         if (rule == null || rule.getMergeFlag() == null || rule.getMergeFlag() != 1
                 || dto.mergeKey() == null || dto.mergeKey().isBlank()) {
             return false;
         }
-        CollabTaskNotifyPO first = unreadMap.get(dto.createUserId() + ":" + dto.mergeKey());
+        CollabTaskNotify first = unreadMap.get(dto.createUserId() + ":" + dto.mergeKey());
         if (first == null) {
             return false;
         }
         first.setContent(first.getContent() == null ? dto.content() + "\n(合并N条)"
                 : first.getContent() + "\n" + dto.content());
-        notifyMapper.updateById(first);
+        notifyPort.updateById(first);
         return true;
     }
 
     /** 免打扰抑制判定：普通级别在免打扰窗口内被抑制。 */
-    private boolean isSuppressed(OaTaskNotifyCreateDTO dto, Map<Long, CollabTaskNotifyRulePO> ruleMap) {
+    private boolean isSuppressed(OaTaskNotifyCreateDTO dto, Map<Long, CollabTaskNotifyRule> ruleMap) {
         if (dto.level() != null && dto.level() >= LEVEL_STRONG) {
             return false;
         }
-        CollabTaskNotifyRulePO rule = ruleMap.get(dto.createUserId());
+        CollabTaskNotifyRule rule = ruleMap.get(dto.createUserId());
         if (rule == null || rule.getEnabled() == null || rule.getEnabled() != 1
                 || rule.getDndStart() == null || rule.getDndEnd() == null) {
             return false;
@@ -262,7 +261,7 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
     }
 
     private Long persist(OaTaskNotifyCreateDTO dto) {
-        CollabTaskNotifyPO po = new CollabTaskNotifyPO();
+        CollabTaskNotify po = notifyPort.create();
         po.setUserId(dto.createUserId());
         po.setTaskId(dto.createTaskId());
         po.setChannel(dto.channel() == null ? "system" : dto.channel());
@@ -274,7 +273,7 @@ public class OaTaskNotifyServiceImpl implements OaTaskNotifyService {
         po.setMergeKey(dto.mergeKey());
         po.setReadFlag(0);
         po.setCreateTime(LocalDateTime.now());
-        notifyMapper.insert(po);
+        notifyPort.insert(po);
         return po.getId();
     }
 }

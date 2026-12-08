@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskShare;
 
 /**
  * 分享链接持久化实体（collab_task_share，B-P3-01）
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_share")
-public class CollabTaskSharePO implements Serializable {
+public class CollabTaskSharePO implements CollabTaskShare, Serializable {
 
     private static final long serialVersionUID = 1L;
 

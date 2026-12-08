@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskTemplate;
 
 /**
  * 任务模板（P2-03，snapshot 含子树/检查项/默认值/日期偏移）
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName(value = "collab_task_template", autoResultMap = true)
-public class CollabTaskTemplatePO implements Serializable {
+public class CollabTaskTemplatePO implements CollabTaskTemplate, Serializable {
 
     private static final long serialVersionUID = 1L;
 

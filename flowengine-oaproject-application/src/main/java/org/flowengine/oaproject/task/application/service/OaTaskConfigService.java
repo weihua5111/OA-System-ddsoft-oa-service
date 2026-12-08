@@ -1,11 +1,11 @@
 package org.flowengine.oaproject.task.application.service;
 
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTagPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFieldDefPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFormPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSetPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskStatusConfigPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskViewPO;
+import org.flowengine.oaproject.task.domain.model.CollabTag;
+import org.flowengine.oaproject.task.domain.model.CollabTaskFieldDef;
+import org.flowengine.oaproject.task.domain.model.CollabTaskForm;
+import org.flowengine.oaproject.task.domain.model.CollabTaskSet;
+import org.flowengine.oaproject.task.domain.model.CollabTaskStatusConfig;
+import org.flowengine.oaproject.task.domain.model.CollabTaskView;
 
 import java.util.List;
 import java.util.Map;
@@ -18,9 +18,9 @@ import java.util.Map;
 public interface OaTaskConfigService {
 
     // ---- 自定义字段（P2-01） ----
-    List<CollabTaskFieldDefPO> listFields(Long projectId);
+    List<CollabTaskFieldDef> listFields(Long projectId);
 
-    Long saveField(CollabTaskFieldDefPO po, Long userId);
+    Long saveField(CollabTaskFieldDef po, Long userId);
 
     void deleteField(Long id);
 
@@ -28,9 +28,9 @@ public interface OaTaskConfigService {
     String validateCustomFields(Long projectId, Map<String, Object> values);
 
     // ---- 状态工作流（P2-02） ----
-    List<CollabTaskStatusConfigPO> listStatusConfig(Long projectId);
+    List<CollabTaskStatusConfig> listStatusConfig(Long projectId);
 
-    void saveStatusConfig(List<CollabTaskStatusConfigPO> configs, Long userId);
+    void saveStatusConfig(List<CollabTaskStatusConfig> configs, Long userId);
 
     /** 项目是否允许 from→to 流转；无配置时回退默认 9 态状态机 */
     boolean canTransition(Long projectId, Integer from, Integer to);
@@ -39,9 +39,9 @@ public interface OaTaskConfigService {
     List<Integer> nextStatuses(Long projectId, Integer from);
 
     // ---- 标签字典（P2-05） ----
-    List<CollabTagPO> listTags();
+    List<CollabTag> listTags();
 
-    Long saveTag(CollabTagPO po, Long userId);
+    Long saveTag(CollabTag po, Long userId);
 
     void deleteTag(Long id);
 
@@ -51,25 +51,25 @@ public interface OaTaskConfigService {
     List<Long> taskTagIds(Long taskId);
 
     // ---- 任务集（P2-06） ----
-    List<CollabTaskSetPO> listSets(Long projectId);
+    List<CollabTaskSet> listSets(Long projectId);
 
-    Long saveSet(CollabTaskSetPO po, Long userId);
+    Long saveSet(CollabTaskSet po, Long userId);
 
     void deleteSet(Long id);
 
     // ---- 保存视图（P3-08） ----
-    List<CollabTaskViewPO> listViews(Long userId);
+    List<CollabTaskView> listViews(Long userId);
 
-    Long saveView(CollabTaskViewPO po, Long userId);
+    Long saveView(CollabTaskView po, Long userId);
 
     void deleteView(Long id, Long userId);
 
     // ---- 收集表单（P2-15） ----
-    List<CollabTaskFormPO> listForms();
+    List<CollabTaskForm> listForms();
 
-    Long saveForm(CollabTaskFormPO po, Long userId);
+    Long saveForm(CollabTaskForm po, Long userId);
 
     void deleteForm(Long id);
 
-    CollabTaskFormPO formByToken(String token);
+    CollabTaskForm formByToken(String token);
 }

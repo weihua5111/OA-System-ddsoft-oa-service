@@ -8,6 +8,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskNotifyRule;
 
 /**
  * 通知规则持久化实体（collab_task_notify_rule，B-P3-02：免打扰/提前N/合并）
@@ -15,7 +16,7 @@ import java.time.LocalTime;
  */
 @Data
 @TableName("collab_task_notify_rule")
-public class CollabTaskNotifyRulePO implements Serializable {
+public class CollabTaskNotifyRulePO implements CollabTaskNotifyRule, Serializable {
 
     private static final long serialVersionUID = 1L;
 

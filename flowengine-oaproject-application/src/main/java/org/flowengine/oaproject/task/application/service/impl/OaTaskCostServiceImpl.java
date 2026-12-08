@@ -9,8 +9,8 @@ import org.flowengine.oaproject.task.application.dto.OaTaskCostSummaryVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCostVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCostService;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCostPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCostMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskCost;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskCostStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,12 +28,12 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskCostServiceImpl implements OaTaskCostService {
 
-    private final CollabTaskCostMapper costMapper;
+    private final CollabTaskCostStorePort costPort;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskCostServiceImpl(CollabTaskCostMapper costMapper,
+    public OaTaskCostServiceImpl(CollabTaskCostStorePort costPort,
                                  OaTaskLogService taskLogService) {
-        this.costMapper = costMapper;
+        this.costPort = costPort;
         this.taskLogService = taskLogService;
     }
 
@@ -43,7 +43,7 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
         if (dto.createTaskId() == null) {
             throw new MybatisPlusException("任务不能为空");
         }
-        CollabTaskCostPO po = new CollabTaskCostPO();
+        CollabTaskCost po = costPort.create();
         po.setTaskId(dto.createTaskId());
         po.setCostType(dto.costType() == null ? "other" : dto.costType());
         po.setAmount(dto.amount() == null ? BigDecimal.ZERO : dto.amount());
@@ -53,7 +53,7 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
         po.setCostDate(dto.costDate());
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
-        costMapper.insert(po);
+        costPort.insert(po);
         // 补操作日志：新增成本
         taskLogService.record(dto.createTaskId(), "cost", "新增成本", null,
                 po.getAmount().toPlainString() + " " + po.getCurrency(), userId, LoginHelper.getUsername());
@@ -62,20 +62,20 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
 
     @Override
     public List<OaTaskCostVO> list(Long taskId) {
-        return costMapper.selectList(Wrappers.<CollabTaskCostPO>lambdaQuery()
-                        .eq(taskId != null, CollabTaskCostPO::getTaskId, taskId)
-                        .orderByDesc(CollabTaskCostPO::getCostDate))
+        return costPort.selectList(Wrappers.<CollabTaskCost>query()
+                        .eq(taskId != null, "task_id", taskId)
+                        .orderByDesc("cost_date"))
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
     @Override
     public OaTaskCostSummaryVO summary(Long taskId) {
-        List<CollabTaskCostPO> pos = costMapper.selectList(Wrappers.<CollabTaskCostPO>lambdaQuery()
-                .eq(CollabTaskCostPO::getTaskId, taskId));
+        List<CollabTaskCost> pos = costPort.selectList(Wrappers.<CollabTaskCost>query()
+                .eq("task_id", taskId));
         BigDecimal totalAmount = BigDecimal.ZERO;
         BigDecimal totalEst = BigDecimal.ZERO;
         Map<String, CostAmountVO> byType = new LinkedHashMap<>();
-        for (CollabTaskCostPO po : pos) {
+        for (CollabTaskCost po : pos) {
             BigDecimal amt = po.getAmount() == null ? BigDecimal.ZERO : po.getAmount();
             BigDecimal est = po.getEstAmount() == null ? BigDecimal.ZERO : po.getEstAmount();
             totalAmount = totalAmount.add(amt);
@@ -93,8 +93,8 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
     @Override
     public void delete(Long id) {
         // 先取成本快照，删除成功后补操作日志（操作人取登录态）
-        CollabTaskCostPO po = costMapper.selectById(id);
-        costMapper.deleteById(id);
+        CollabTaskCost po = costPort.selectById(id);
+        costPort.deleteById(id);
         if (po != null) {
             taskLogService.record(po.getTaskId(), "cost", "删除成本",
                     po.getAmount() == null ? null : po.getAmount().toPlainString(), null,
@@ -102,7 +102,7 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
         }
     }
 
-    private OaTaskCostVO toVO(CollabTaskCostPO po) {
+    private OaTaskCostVO toVO(CollabTaskCost po) {
         return new OaTaskCostVO(po.getId(), po.getTaskId(), po.getCostType(), po.getAmount(),
                 po.getEstAmount(), po.getCurrency(), po.getDescription(), po.getCostDate(),
                 po.getCreateBy(), po.getCreateTime());

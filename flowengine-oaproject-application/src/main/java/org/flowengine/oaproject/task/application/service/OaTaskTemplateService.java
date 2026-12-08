@@ -1,6 +1,6 @@
 package org.flowengine.oaproject.task.application.service;
 
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskTemplatePO;
+import org.flowengine.oaproject.task.domain.model.CollabTaskTemplate;
 
 import java.util.List;
 
@@ -10,7 +10,7 @@ import java.util.List;
  */
 public interface OaTaskTemplateService {
 
-    List<CollabTaskTemplatePO> list(Long projectId);
+    List<CollabTaskTemplate> list(Long projectId);
 
     /** 从任务保存模板（含子树/检查项/参与人/相对日期偏移） */
     Long saveFromTask(Long taskId, String name, String description, Long userId);

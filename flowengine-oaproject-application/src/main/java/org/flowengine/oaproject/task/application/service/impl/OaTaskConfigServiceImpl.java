@@ -5,20 +5,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.service.OaTaskConfigService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTagPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFieldDefPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFormPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSetPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskStatusConfigPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskTagPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskViewPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTagMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskFieldDefMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskFormMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskSetMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskStatusConfigMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskTagMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskViewMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTag;
+import org.flowengine.oaproject.task.domain.model.CollabTaskFieldDef;
+import org.flowengine.oaproject.task.domain.model.CollabTaskForm;
+import org.flowengine.oaproject.task.domain.model.CollabTaskSet;
+import org.flowengine.oaproject.task.domain.model.CollabTaskStatusConfig;
+import org.flowengine.oaproject.task.domain.model.CollabTaskTag;
+import org.flowengine.oaproject.task.domain.model.CollabTaskView;
+import org.flowengine.oaproject.task.domain.repository.CollabTagStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskFieldDefStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskFormStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskSetStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStatusConfigStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskTagStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskViewStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,46 +41,46 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
 
     private static final Set<String> FIELD_TYPES = Set.of("text", "number", "date", "select", "member");
 
-    private final CollabTaskFieldDefMapper fieldMapper;
-    private final CollabTaskStatusConfigMapper statusMapper;
-    private final CollabTagMapper tagMapper;
-    private final CollabTaskTagMapper taskTagMapper;
-    private final CollabTaskSetMapper setMapper;
-    private final CollabTaskViewMapper viewMapper;
-    private final CollabTaskFormMapper formMapper;
+    private final CollabTaskFieldDefStorePort fieldPort;
+    private final CollabTaskStatusConfigStorePort statusPort;
+    private final CollabTagStorePort tagPort;
+    private final CollabTaskTagStorePort taskTagPort;
+    private final CollabTaskSetStorePort setPort;
+    private final CollabTaskViewStorePort viewPort;
+    private final CollabTaskFormStorePort formPort;
     private final ObjectMapper objectMapper;
 
-    public OaTaskConfigServiceImpl(CollabTaskFieldDefMapper fieldMapper,
-                                   CollabTaskStatusConfigMapper statusMapper,
-                                   CollabTagMapper tagMapper,
-                                   CollabTaskTagMapper taskTagMapper,
-                                   CollabTaskSetMapper setMapper,
-                                   CollabTaskViewMapper viewMapper,
-                                   CollabTaskFormMapper formMapper,
+    public OaTaskConfigServiceImpl(CollabTaskFieldDefStorePort fieldPort,
+                                   CollabTaskStatusConfigStorePort statusPort,
+                                   CollabTagStorePort tagPort,
+                                   CollabTaskTagStorePort taskTagPort,
+                                   CollabTaskSetStorePort setPort,
+                                   CollabTaskViewStorePort viewPort,
+                                   CollabTaskFormStorePort formPort,
                                    ObjectMapper objectMapper) {
-        this.fieldMapper = fieldMapper;
-        this.statusMapper = statusMapper;
-        this.tagMapper = tagMapper;
-        this.taskTagMapper = taskTagMapper;
-        this.setMapper = setMapper;
-        this.viewMapper = viewMapper;
-        this.formMapper = formMapper;
+        this.fieldPort = fieldPort;
+        this.statusPort = statusPort;
+        this.tagPort = tagPort;
+        this.taskTagPort = taskTagPort;
+        this.setPort = setPort;
+        this.viewPort = viewPort;
+        this.formPort = formPort;
         this.objectMapper = objectMapper;
     }
 
     // ==================== 自定义字段 ====================
 
     @Override
-    public List<CollabTaskFieldDefPO> listFields(Long projectId) {
-        return fieldMapper.selectList(Wrappers.<CollabTaskFieldDefPO>lambdaQuery()
-                .and(w -> w.isNull(CollabTaskFieldDefPO::getProjectId)
-                        .or().eq(projectId != null, CollabTaskFieldDefPO::getProjectId, projectId))
-                .eq(CollabTaskFieldDefPO::getEnabled, 1)
-                .orderByAsc(CollabTaskFieldDefPO::getSortOrder));
+    public List<CollabTaskFieldDef> listFields(Long projectId) {
+        return fieldPort.selectList(Wrappers.<CollabTaskFieldDef>query()
+                .and(w -> w.isNull("project_id")
+                        .or().eq(projectId != null, "project_id", projectId))
+                .eq("enabled", 1)
+                .orderByAsc("sort_order"));
     }
 
     @Override
-    public Long saveField(CollabTaskFieldDefPO po, Long userId) {
+    public Long saveField(CollabTaskFieldDef po, Long userId) {
         if (po.getFieldKey() == null || !po.getFieldKey().matches("[a-zA-Z][a-zA-Z0-9_]{0,63}")) {
             throw new ServiceException("字段标识须为字母开头的字母数字下划线（≤64位）");
         }
@@ -96,25 +96,25 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
         if (po.getId() == null) {
             po.setCreateBy(userId);
             po.setCreateTime(LocalDateTime.now());
-            fieldMapper.insert(po);
+            fieldPort.insert(po);
         } else {
             po.setUpdateBy(userId);
             po.setUpdateTime(LocalDateTime.now());
-            fieldMapper.updateById(po);
+            fieldPort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public void deleteField(Long id) {
-        fieldMapper.deleteById(id);
+        fieldPort.deleteById(id);
     }
 
     @Override
     public String validateCustomFields(Long projectId, Map<String, Object> values) {
-        List<CollabTaskFieldDefPO> defs = listFields(projectId);
+        List<CollabTaskFieldDef> defs = listFields(projectId);
         Map<String, Object> clean = new HashMap<>();
-        for (CollabTaskFieldDefPO def : defs) {
+        for (CollabTaskFieldDef def : defs) {
             Object v = values == null ? null : values.get(def.getFieldKey());
             boolean empty = v == null || (v instanceof String s && s.isBlank());
             if (empty) {
@@ -160,34 +160,34 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
     // ==================== 状态工作流 ====================
 
     @Override
-    public List<CollabTaskStatusConfigPO> listStatusConfig(Long projectId) {
-        return statusMapper.selectList(Wrappers.<CollabTaskStatusConfigPO>lambdaQuery()
-                .eq(CollabTaskStatusConfigPO::getProjectId, projectId == null ? 0L : projectId)
-                .eq(CollabTaskStatusConfigPO::getEnabled, 1)
-                .orderByAsc(CollabTaskStatusConfigPO::getSortOrder));
+    public List<CollabTaskStatusConfig> listStatusConfig(Long projectId) {
+        return statusPort.selectList(Wrappers.<CollabTaskStatusConfig>query()
+                .eq("project_id", projectId == null ? 0L : projectId)
+                .eq("enabled", 1)
+                .orderByAsc("sort_order"));
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void saveStatusConfig(List<CollabTaskStatusConfigPO> configs, Long userId) {
+    public void saveStatusConfig(List<CollabTaskStatusConfig> configs, Long userId) {
         if (configs == null || configs.isEmpty()) {
             return;
         }
         Long projectId = configs.get(0).getProjectId() == null ? 0L : configs.get(0).getProjectId();
-        statusMapper.delete(Wrappers.<CollabTaskStatusConfigPO>lambdaQuery()
-                .eq(CollabTaskStatusConfigPO::getProjectId, projectId));
-        for (CollabTaskStatusConfigPO c : configs) {
+        statusPort.delete(Wrappers.<CollabTaskStatusConfig>query()
+                .eq("project_id", projectId));
+        for (CollabTaskStatusConfig c : configs) {
             c.setId(null);
             c.setProjectId(projectId);
             c.setCreateBy(userId);
             c.setCreateTime(LocalDateTime.now());
-            statusMapper.insert(c);
+            statusPort.insert(c);
         }
     }
 
     @Override
     public boolean canTransition(Long projectId, Integer from, Integer to) {
-        List<CollabTaskStatusConfigPO> configs = listStatusConfig(projectId);
+        List<CollabTaskStatusConfig> configs = listStatusConfig(projectId);
         if (configs.isEmpty()) {
             return OaTaskStatus.canTransition(from, to);
         }
@@ -200,7 +200,7 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
 
     @Override
     public List<Integer> nextStatuses(Long projectId, Integer from) {
-        List<CollabTaskStatusConfigPO> configs = listStatusConfig(projectId);
+        List<CollabTaskStatusConfig> configs = listStatusConfig(projectId);
         if (configs.isEmpty()) {
             List<Integer> out = new ArrayList<>();
             for (int code = 1; code <= 9; code++) {
@@ -231,44 +231,44 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
     // ==================== 标签字典 ====================
 
     @Override
-    public List<CollabTagPO> listTags() {
-        return tagMapper.selectList(Wrappers.<CollabTagPO>lambdaQuery()
-                .orderByDesc(CollabTagPO::getUseCount));
+    public List<CollabTag> listTags() {
+        return tagPort.selectList(Wrappers.<CollabTag>query()
+                .orderByDesc("use_count"));
     }
 
     @Override
-    public Long saveTag(CollabTagPO po, Long userId) {
+    public Long saveTag(CollabTag po, Long userId) {
         if (po.getName() == null || po.getName().isBlank()) {
             throw new ServiceException("标签名称必填");
         }
         if (po.getId() == null) {
             po.setCreateBy(userId);
             po.setCreateTime(LocalDateTime.now());
-            tagMapper.insert(po);
+            tagPort.insert(po);
         } else {
-            tagMapper.updateById(po);
+            tagPort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public void deleteTag(Long id) {
-        tagMapper.deleteById(id);
-        taskTagMapper.delete(Wrappers.<CollabTaskTagPO>lambdaQuery().eq(CollabTaskTagPO::getTagId, id));
+        tagPort.deleteById(id);
+        taskTagPort.delete(Wrappers.<CollabTaskTag>query().eq("tag_id", id));
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void tagTask(Long taskId, List<Long> tagIds) {
         List<Long> old = taskTagIds(taskId);
-        taskTagMapper.delete(Wrappers.<CollabTaskTagPO>lambdaQuery().eq(CollabTaskTagPO::getTaskId, taskId));
+        taskTagPort.delete(Wrappers.<CollabTaskTag>query().eq("task_id", taskId));
         List<Long> ids = tagIds == null ? List.of() : tagIds;
         for (Long tagId : ids) {
-            CollabTaskTagPO rel = new CollabTaskTagPO();
+            CollabTaskTag rel = taskTagPort.create();
             rel.setTaskId(taskId);
             rel.setTagId(tagId);
             rel.setCreateTime(LocalDateTime.now());
-            taskTagMapper.insert(rel);
+            taskTagPort.insert(rel);
         }
         // 使用计数增减（只统计变化量，避免全量重算）
         for (Long tagId : old) {
@@ -284,98 +284,98 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
     }
 
     private void adjustUseCount(Long tagId, int delta) {
-        CollabTagPO tag = tagMapper.selectById(tagId);
+        CollabTag tag = tagPort.selectById(tagId);
         if (tag != null) {
             tag.setUseCount(Math.max(0, (tag.getUseCount() == null ? 0 : tag.getUseCount()) + delta));
-            tagMapper.updateById(tag);
+            tagPort.updateById(tag);
         }
     }
 
     @Override
     public List<Long> taskTagIds(Long taskId) {
-        return taskTagMapper.selectList(Wrappers.<CollabTaskTagPO>lambdaQuery()
-                        .eq(CollabTaskTagPO::getTaskId, taskId))
-                .stream().map(CollabTaskTagPO::getTagId).collect(Collectors.toList());
+        return taskTagPort.selectList(Wrappers.<CollabTaskTag>query()
+                        .eq("task_id", taskId))
+                .stream().map(CollabTaskTag::getTagId).collect(Collectors.toList());
     }
 
     // ==================== 任务集 ====================
 
     @Override
-    public List<CollabTaskSetPO> listSets(Long projectId) {
-        return setMapper.selectList(Wrappers.<CollabTaskSetPO>lambdaQuery()
-                .eq(projectId != null, CollabTaskSetPO::getProjectId, projectId)
-                .orderByAsc(CollabTaskSetPO::getSortOrder));
+    public List<CollabTaskSet> listSets(Long projectId) {
+        return setPort.selectList(Wrappers.<CollabTaskSet>query()
+                .eq(projectId != null, "project_id", projectId)
+                .orderByAsc("sort_order"));
     }
 
     @Override
-    public Long saveSet(CollabTaskSetPO po, Long userId) {
+    public Long saveSet(CollabTaskSet po, Long userId) {
         if (po.getProjectId() == null || po.getName() == null || po.getName().isBlank()) {
             throw new ServiceException("任务集须归属项目且名称必填");
         }
         if (po.getId() == null) {
             po.setCreateBy(userId);
             po.setCreateTime(LocalDateTime.now());
-            setMapper.insert(po);
+            setPort.insert(po);
         } else {
             po.setUpdateBy(userId);
             po.setUpdateTime(LocalDateTime.now());
-            setMapper.updateById(po);
+            setPort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public void deleteSet(Long id) {
-        setMapper.deleteById(id);
+        setPort.deleteById(id);
     }
 
     // ==================== 保存视图 ====================
 
     @Override
-    public List<CollabTaskViewPO> listViews(Long userId) {
-        return viewMapper.selectList(Wrappers.<CollabTaskViewPO>lambdaQuery()
-                .eq(CollabTaskViewPO::getUserId, userId)
-                .orderByDesc(CollabTaskViewPO::getUpdateTime));
+    public List<CollabTaskView> listViews(Long userId) {
+        return viewPort.selectList(Wrappers.<CollabTaskView>query()
+                .eq("user_id", userId)
+                .orderByDesc("update_time"));
     }
 
     @Override
-    public Long saveView(CollabTaskViewPO po, Long userId) {
+    public Long saveView(CollabTaskView po, Long userId) {
         if (po.getName() == null || po.getName().isBlank() || po.getQuery() == null) {
             throw new ServiceException("视图名称与查询条件必填");
         }
         po.setUserId(userId);
         if (po.getId() == null) {
             po.setCreateTime(LocalDateTime.now());
-            viewMapper.insert(po);
+            viewPort.insert(po);
         } else {
-            CollabTaskViewPO existing = viewMapper.selectById(po.getId());
+            CollabTaskView existing = viewPort.selectById(po.getId());
             if (existing == null || !Objects.equals(existing.getUserId(), userId)) {
                 throw new ServiceException("视图不存在或无权修改");
             }
             po.setUpdateTime(LocalDateTime.now());
-            viewMapper.updateById(po);
+            viewPort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public void deleteView(Long id, Long userId) {
-        CollabTaskViewPO existing = viewMapper.selectById(id);
+        CollabTaskView existing = viewPort.selectById(id);
         if (existing != null && Objects.equals(existing.getUserId(), userId)) {
-            viewMapper.deleteById(id);
+            viewPort.deleteById(id);
         }
     }
 
     // ==================== 收集表单 ====================
 
     @Override
-    public List<CollabTaskFormPO> listForms() {
-        return formMapper.selectList(Wrappers.<CollabTaskFormPO>lambdaQuery()
-                .orderByDesc(CollabTaskFormPO::getCreateTime));
+    public List<CollabTaskForm> listForms() {
+        return formPort.selectList(Wrappers.<CollabTaskForm>query()
+                .orderByDesc("create_time"));
     }
 
     @Override
-    public Long saveForm(CollabTaskFormPO po, Long userId) {
+    public Long saveForm(CollabTaskForm po, Long userId) {
         if (po.getName() == null || po.getName().isBlank()) {
             throw new ServiceException("表单名称必填");
         }
@@ -385,22 +385,22 @@ public class OaTaskConfigServiceImpl implements OaTaskConfigService {
             }
             po.setCreateBy(userId);
             po.setCreateTime(LocalDateTime.now());
-            formMapper.insert(po);
+            formPort.insert(po);
         } else {
-            formMapper.updateById(po);
+            formPort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public void deleteForm(Long id) {
-        formMapper.deleteById(id);
+        formPort.deleteById(id);
     }
 
     @Override
-    public CollabTaskFormPO formByToken(String token) {
-        return formMapper.selectOne(Wrappers.<CollabTaskFormPO>lambdaQuery()
-                .eq(CollabTaskFormPO::getToken, token)
-                .eq(CollabTaskFormPO::getEnabled, 1));
+    public CollabTaskForm formByToken(String token) {
+        return formPort.selectOne(Wrappers.<CollabTaskForm>query()
+                .eq("token", token)
+                .eq("enabled", 1));
     }
 }

@@ -6,10 +6,10 @@ import org.flowengine.oaproject.task.application.dto.OaTaskReportDefDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskReportDefVO;
 import org.flowengine.oaproject.task.application.service.OaTaskReportDefService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskReportDefPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskReportDefMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskReportDef;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskReportDefStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -34,29 +34,29 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
 
     private static final Logger log = LoggerFactory.getLogger(OaTaskReportDefServiceImpl.class);
 
-    private final CollabTaskReportDefMapper reportDefMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskReportDefStorePort reportDefPort;
+    private final CollabTaskStorePort taskPort;
     private final org.flowengine.application.im.service.ImMailService imMailService;
 
-    public OaTaskReportDefServiceImpl(CollabTaskReportDefMapper reportDefMapper,
-                                      CollabTaskMapper taskMapper,
+    public OaTaskReportDefServiceImpl(CollabTaskReportDefStorePort reportDefPort,
+                                      CollabTaskStorePort taskPort,
                                       org.flowengine.application.im.service.ImMailService imMailService) {
-        this.reportDefMapper = reportDefMapper;
-        this.taskMapper = taskMapper;
+        this.reportDefPort = reportDefPort;
+        this.taskPort = taskPort;
         this.imMailService = imMailService;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long save(OaTaskReportDefDTO dto, Long userId) {
-        CollabTaskReportDefPO po;
+        CollabTaskReportDef po;
         if (dto.id() != null) {
-            po = reportDefMapper.selectById(dto.id());
+            po = reportDefPort.selectById(dto.id());
             if (po == null) {
-                po = new CollabTaskReportDefPO();
+                po = reportDefPort.create();
             }
         } else {
-            po = new CollabTaskReportDefPO();
+            po = reportDefPort.create();
         }
         po.setName(dto.name());
         po.setConfigJson(dto.configJson());
@@ -67,40 +67,40 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
         if (po.getId() == null) {
             po.setCreatorId(userId);
             po.setCreateTime(LocalDateTime.now());
-            reportDefMapper.insert(po);
+            reportDefPort.insert(po);
         } else {
             po.setUpdateTime(LocalDateTime.now());
-            reportDefMapper.updateById(po);
+            reportDefPort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public List<OaTaskReportDefVO> listMine(Long userId) {
-        return reportDefMapper.selectList(Wrappers.<CollabTaskReportDefPO>lambdaQuery()
-                        .eq(CollabTaskReportDefPO::getCreatorId, userId)
-                        .orderByDesc(CollabTaskReportDefPO::getCreateTime))
+        return reportDefPort.selectList(Wrappers.<CollabTaskReportDef>query()
+                        .eq("creator_id", userId)
+                        .orderByDesc("create_time"))
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
     @Override
     public void delete(Long id, Long userId) {
-        CollabTaskReportDefPO po = reportDefMapper.selectById(id);
+        CollabTaskReportDef po = reportDefPort.selectById(id);
         if (po == null) {
             return;
         }
-        reportDefMapper.deleteById(id);
+        reportDefPort.deleteById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<Map<String, Object>> generate(Long id) {
-        CollabTaskReportDefPO po = getExisting(id);
-        List<CollabTaskPO> tasks = loadTasks(po.getScope(), po.getProjectId(), po.getCreatorId());
+        CollabTaskReportDef po = getExisting(id);
+        List<CollabTask> tasks = loadTasks(po.getScope(), po.getProjectId(), po.getCreatorId());
 
         // 按状态分布
         Map<String, Object> dist = new LinkedHashMap<>();
-        for (CollabTaskPO t : tasks) {
+        for (CollabTask t : tasks) {
             String name = OaTaskStatus.nameOf(t.getStatus());
             dist.merge(name, 1, (a, b) -> ((Number) a).intValue() + 1);
         }
@@ -121,20 +121,20 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
         result.add(summary);
 
         po.setLastGenerateTime(LocalDateTime.now());
-        reportDefMapper.updateById(po);
+        reportDefPort.updateById(po);
         return result;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int generateSubscribed() {
-        List<CollabTaskReportDefPO> subscribed = reportDefMapper.selectList(
-                Wrappers.<CollabTaskReportDefPO>lambdaQuery()
-                        .eq(CollabTaskReportDefPO::getEnabled, 1)
-                        .isNotNull(CollabTaskReportDefPO::getScheduleCron)
-                        .ne(CollabTaskReportDefPO::getScheduleCron, ""));
+        List<CollabTaskReportDef> subscribed = reportDefPort.selectList(
+                Wrappers.<CollabTaskReportDef>query()
+                        .eq("enabled", 1)
+                        .isNotNull("schedule_cron")
+                        .ne("schedule_cron", ""));
         int count = 0;
-        for (CollabTaskReportDefPO po : subscribed) {
+        for (CollabTaskReportDef po : subscribed) {
             List<Map<String, Object>> rows = generate(po.getId());
             // P2-11：订阅报表邮件投递（站内邮件留痕）；失败仅记日志，不影响生成
             try {
@@ -167,30 +167,30 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
 
     // ==================== 内部工具 ====================
 
-    private List<CollabTaskPO> loadTasks(String scope, Long projectId, Long creatorId) {
+    private List<CollabTask> loadTasks(String scope, Long projectId, Long creatorId) {
         if (projectId != null) {
-            return taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                    .eq(CollabTaskPO::getProjectId, projectId));
+            return taskPort.selectList(Wrappers.<CollabTask>query()
+                    .eq("project_id", projectId));
         }
         if ("my".equalsIgnoreCase(scope)) {
-            return taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                    .eq(CollabTaskPO::getCreatorId, creatorId));
+            return taskPort.selectList(Wrappers.<CollabTask>query()
+                    .eq("creator_id", creatorId));
         }
         if ("project".equalsIgnoreCase(scope)) {
             return List.of();
         }
-        return taskMapper.selectList(null);
+        return taskPort.selectList(null);
     }
 
-    private CollabTaskReportDefPO getExisting(Long id) {
-        CollabTaskReportDefPO po = reportDefMapper.selectById(id);
+    private CollabTaskReportDef getExisting(Long id) {
+        CollabTaskReportDef po = reportDefPort.selectById(id);
         if (po == null) {
             throw new MybatisPlusException("报表定义不存在: id=" + id);
         }
         return po;
     }
 
-    private OaTaskReportDefVO toVO(CollabTaskReportDefPO po) {
+    private OaTaskReportDefVO toVO(CollabTaskReportDef po) {
         return new OaTaskReportDefVO(po.getId(), po.getName(), po.getConfigJson(), po.getScope(),
                 po.getProjectId(), po.getCreatorId(), po.getScheduleCron(), po.getEnabled(),
                 po.getLastGenerateTime(), po.getCreateTime(), po.getUpdateTime());

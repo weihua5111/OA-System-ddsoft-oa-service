@@ -99,9 +99,8 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(HOME);
     }
 
-    // 整改期暂放开:oaproject application 直连 infrastructure(实测 1542 处依赖边),
-    // 待 application 层改为只依赖 domain 的 Repository 端口后移除 @Disabled
-    @Disabled("oaproject 应用层整改期:R4 仍有 1542 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // 2026-12-08 第十三批（A2 端口化第 3~6 批）后 oaproject application 对 infrastructure
+    // 的反向依赖实测归零（源码 import 0 处、M1 模块级 0 边），解除条件满足，规则恢复启用。
     @Test
     @Tag("dev")
     @Tag("ci")

@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskFileVersion;
 
 /**
  * 文件版本持久化实体（collab_task_file_version，B-P3-05）
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_file_version")
-public class CollabTaskFileVersionPO implements Serializable {
+public class CollabTaskFileVersionPO implements CollabTaskFileVersion, Serializable {
 
     private static final long serialVersionUID = 1L;
 

@@ -5,7 +5,7 @@ import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.TaskPermScopeVO;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabDataScopeMapper;
+import org.flowengine.oaproject.task.domain.repository.CollabDataScopePort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,10 +28,10 @@ public class OaTaskPermServiceImpl implements OaTaskPermService {
     /** MEMBER 缺省隐藏的敏感字段 */
     private static final List<String> SENSITIVE_FIELDS = List.of("cost", "actualHours", "project");
 
-    private final CollabDataScopeMapper dataScopeMapper;
+    private final CollabDataScopePort dataScopePort;
 
-    public OaTaskPermServiceImpl(CollabDataScopeMapper dataScopeMapper) {
-        this.dataScopeMapper = dataScopeMapper;
+    public OaTaskPermServiceImpl(CollabDataScopePort dataScopePort) {
+        this.dataScopePort = dataScopePort;
     }
 
     @Override
@@ -82,14 +82,14 @@ public class OaTaskPermServiceImpl implements OaTaskPermService {
         String kind = resolveKind();
         switch (kind) {
             case "deptAndChild":
-                return user.getDeptId() == null ? List.of() : dataScopeMapper.selectDeptAndChildIds(user.getDeptId());
+                return user.getDeptId() == null ? List.of() : dataScopePort.selectDeptAndChildIds(user.getDeptId());
             case "dept":
                 return user.getDeptId() == null ? List.of() : List.of(user.getDeptId());
             case "custom": {
                 Set<Long> ids = new HashSet<>();
                 for (RoleDTO role : roles) {
                     if ("2".equals(role.getDataScope()) && role.getRoleId() != null) {
-                        ids.addAll(dataScopeMapper.selectRoleCustomDeptIds(role.getRoleId()));
+                        ids.addAll(dataScopePort.selectRoleCustomDeptIds(role.getRoleId()));
                     }
                 }
                 return new ArrayList<>(ids);

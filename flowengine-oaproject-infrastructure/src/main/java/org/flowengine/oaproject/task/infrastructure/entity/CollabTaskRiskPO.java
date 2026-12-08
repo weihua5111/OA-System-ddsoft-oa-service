@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskRisk;
 
 /**
  * 任务风险事件持久化实体（collab_task_risk，B-P2-01）
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_risk")
-public class CollabTaskRiskPO implements Serializable {
+public class CollabTaskRiskPO implements CollabTaskRisk, Serializable {
 
     private static final long serialVersionUID = 1L;
 

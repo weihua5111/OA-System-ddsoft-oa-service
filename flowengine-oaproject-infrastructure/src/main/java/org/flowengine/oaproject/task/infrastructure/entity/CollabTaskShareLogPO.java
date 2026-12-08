@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskShareLog;
 
 /**
  * 分享访问日志持久化实体（collab_task_share_log，B-P3-01，审计级不可删）
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_share_log")
-public class CollabTaskShareLogPO implements Serializable {
+public class CollabTaskShareLogPO implements CollabTaskShareLog, Serializable {
 
     private static final long serialVersionUID = 1L;
 

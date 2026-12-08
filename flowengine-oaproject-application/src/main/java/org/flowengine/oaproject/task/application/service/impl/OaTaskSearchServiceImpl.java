@@ -6,17 +6,16 @@ import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.application.service.OaTaskSearchService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCommentPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCommentMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskComment;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskCommentStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 任务全文检索实现（P2-13）
@@ -28,15 +27,15 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskSearchServiceImpl implements OaTaskSearchService {
 
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskCommentMapper commentMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskCommentStorePort commentPort;
     private final OaTaskPermService permService;
 
-    public OaTaskSearchServiceImpl(CollabTaskMapper taskMapper,
-                                   CollabTaskCommentMapper commentMapper,
+    public OaTaskSearchServiceImpl(CollabTaskStorePort taskPort,
+                                   CollabTaskCommentStorePort commentPort,
                                    OaTaskPermService permService) {
-        this.taskMapper = taskMapper;
-        this.commentMapper = commentMapper;
+        this.taskPort = taskPort;
+        this.commentPort = commentPort;
         this.permService = permService;
     }
 
@@ -49,16 +48,16 @@ public class OaTaskSearchServiceImpl implements OaTaskSearchService {
         int cap = Math.max(1, Math.min(limit, 100));
         Set<Long> ids = new LinkedHashSet<>();
         // 标题/描述/编号
-        taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                        .and(w -> w.like(CollabTaskPO::getTitle, kw)
-                                .or().like(CollabTaskPO::getDescription, kw)
-                                .or().like(CollabTaskPO::getTaskNo, kw))
+        taskPort.selectList(Wrappers.<CollabTask>query()
+                        .and(w -> w.like("title", kw)
+                                .or().like("description", kw)
+                                .or().like("task_no", kw))
                         .last("LIMIT " + cap))
                 .forEach(t -> ids.add(t.getId()));
         // 评论内容命中回溯任务
         if (ids.size() < cap) {
-            commentMapper.selectList(Wrappers.<CollabTaskCommentPO>lambdaQuery()
-                            .like(CollabTaskCommentPO::getContent, kw)
+            commentPort.selectList(Wrappers.<CollabTaskComment>query()
+                            .like("content", kw)
                             .last("LIMIT " + cap))
                     .forEach(c -> ids.add(c.getTaskId()));
         }
@@ -70,9 +69,9 @@ public class OaTaskSearchServiceImpl implements OaTaskSearchService {
         boolean privileged = OaTaskPermService.ROLE_SYSTEM.equals(role) || OaTaskPermService.ROLE_LEADER.equals(role);
         boolean hideCost = !permService.canViewField(uid, "cost");
         boolean hideProject = !permService.canViewField(uid, "project");
-        List<CollabTaskPO> tasks = taskMapper.selectBatchIds(ids);
+        List<CollabTask> tasks = taskPort.selectBatchIds(ids);
         List<OaTaskVO> out = new ArrayList<>();
-        for (CollabTaskPO t : tasks) {
+        for (CollabTask t : tasks) {
             if (!privileged && !isRelated(t, uid)) {
                 continue;
             }
@@ -84,7 +83,7 @@ public class OaTaskSearchServiceImpl implements OaTaskSearchService {
         return out;
     }
 
-    private boolean isRelated(CollabTaskPO t, Long uid) {
+    private boolean isRelated(CollabTask t, Long uid) {
         if (uid == null) {
             return false;
         }

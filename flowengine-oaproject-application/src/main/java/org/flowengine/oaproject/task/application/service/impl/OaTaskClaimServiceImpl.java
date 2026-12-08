@@ -7,12 +7,12 @@ import org.flowengine.oaproject.task.application.dto.OaTaskClaimVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecommendVO;
 import org.flowengine.oaproject.task.application.service.OaTaskClaimService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskClaimPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSkillTagPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskClaimMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskSkillTagMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskClaim;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskSkillTag;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskClaimStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskSkillTagStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,16 +38,16 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
     private static final int STATUS_OPEN = 1;
     private static final int STATUS_CLAIMED = 0;
 
-    private final CollabTaskClaimMapper claimMapper;
-    private final CollabTaskSkillTagMapper skillMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskClaimStorePort claimPort;
+    private final CollabTaskSkillTagStorePort skillPort;
+    private final CollabTaskStorePort taskPort;
 
-    public OaTaskClaimServiceImpl(CollabTaskClaimMapper claimMapper,
-                                  CollabTaskSkillTagMapper skillMapper,
-                                  CollabTaskMapper taskMapper) {
-        this.claimMapper = claimMapper;
-        this.skillMapper = skillMapper;
-        this.taskMapper = taskMapper;
+    public OaTaskClaimServiceImpl(CollabTaskClaimStorePort claimPort,
+                                  CollabTaskSkillTagStorePort skillPort,
+                                  CollabTaskStorePort taskPort) {
+        this.claimPort = claimPort;
+        this.skillPort = skillPort;
+        this.taskPort = taskPort;
     }
 
     @Override
@@ -56,12 +56,12 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
         if (dto.createTaskId() == null) {
             throw new MybatisPlusException("任务不能为空");
         }
-        CollabTaskClaimPO po = new CollabTaskClaimPO();
+        CollabTaskClaim po = claimPort.create();
         po.setTaskId(dto.createTaskId());
         po.setStatus(STATUS_OPEN);
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
-        claimMapper.insert(po);
+        claimPort.insert(po);
         // 写入任务技能要求（覆盖式）
         replaceSkill(null, dto.createTaskId(), dto.skillTags(), userId);
         return po.getId();
@@ -69,12 +69,12 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
 
     @Override
     public List<OaTaskClaimVO> listPool(Integer status) {
-        List<CollabTaskClaimPO> pos = claimMapper.selectList(Wrappers.<CollabTaskClaimPO>lambdaQuery()
-                .eq(status != null, CollabTaskClaimPO::getStatus, status)
-                .orderByDesc(CollabTaskClaimPO::getCreateTime));
+        List<CollabTaskClaim> pos = claimPort.selectList(Wrappers.<CollabTaskClaim>query()
+                .eq(status != null, "status", status)
+                .orderByDesc("create_time"));
         List<OaTaskClaimVO> result = new ArrayList<>();
-        for (CollabTaskClaimPO p : pos) {
-            CollabTaskPO task = p.getTaskId() == null ? null : taskMapper.selectById(p.getTaskId());
+        for (CollabTaskClaim p : pos) {
+            CollabTask task = p.getTaskId() == null ? null : taskPort.selectById(p.getTaskId());
             result.add(new OaTaskClaimVO(p.getId(), p.getTaskId(),
                     task == null ? null : task.getTitle(),
                     p.getClaimerId(), p.getClaimerName(), p.getStatus(), p.getClaimTime(), p.getCreateTime()));
@@ -85,7 +85,7 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void claim(Long id, Long userId, String userName) {
-        CollabTaskClaimPO po = claimMapper.selectById(id);
+        CollabTaskClaim po = claimPort.selectById(id);
         if (po == null || po.getStatus() == null || po.getStatus() != STATUS_OPEN) {
             throw new MybatisPlusException("该任务已被认领或池条目不存在: id=" + id);
         }
@@ -93,7 +93,7 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
         po.setClaimerName(userName);
         po.setStatus(STATUS_CLAIMED);
         po.setClaimTime(LocalDateTime.now());
-        claimMapper.updateById(po);
+        claimPort.updateById(po);
     }
 
     @Override
@@ -107,11 +107,11 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
         }
         Set<String> reqSet = new HashSet<>(required);
         // 用户维度技能：userId -> tag 集
-        List<CollabTaskSkillTagPO> userSkills = skillMapper.selectList(
-                Wrappers.<CollabTaskSkillTagPO>lambdaQuery()
-                        .isNotNull(CollabTaskSkillTagPO::getUserId));
+        List<CollabTaskSkillTag> userSkills = skillPort.selectList(
+                Wrappers.<CollabTaskSkillTag>query()
+                        .isNotNull("user_id"));
         Map<Long, Set<String>> userTagMap = new HashMap<>();
-        for (CollabTaskSkillTagPO s : userSkills) {
+        for (CollabTaskSkillTag s : userSkills) {
             if (s.getUserId() == null) {
                 continue;
             }
@@ -146,16 +146,16 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
 
     @Override
     public List<String> listUserSkills(Long userId) {
-        return skillMapper.selectList(Wrappers.<CollabTaskSkillTagPO>lambdaQuery()
-                        .eq(userId != null, CollabTaskSkillTagPO::getUserId, userId))
-                .stream().map(CollabTaskSkillTagPO::getTag).collect(Collectors.toList());
+        return skillPort.selectList(Wrappers.<CollabTaskSkillTag>query()
+                        .eq(userId != null, "user_id", userId))
+                .stream().map(CollabTaskSkillTag::getTag).collect(Collectors.toList());
     }
 
     @Override
     public List<String> listTaskSkills(Long taskId) {
-        return skillMapper.selectList(Wrappers.<CollabTaskSkillTagPO>lambdaQuery()
-                        .eq(taskId != null, CollabTaskSkillTagPO::getTaskId, taskId))
-                .stream().map(CollabTaskSkillTagPO::getTag).collect(Collectors.toList());
+        return skillPort.selectList(Wrappers.<CollabTaskSkillTag>query()
+                        .eq(taskId != null, "task_id", taskId))
+                .stream().map(CollabTaskSkillTag::getTag).collect(Collectors.toList());
     }
 
     // ==================== 内部工具 ====================
@@ -163,12 +163,12 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
     /** 覆盖式替换某维度（用户或任务）的技能标签。 */
     private void replaceSkill(Long userId, Long taskId, List<String> tags, Long operator) {
         if (userId != null) {
-            skillMapper.delete(Wrappers.<CollabTaskSkillTagPO>lambdaQuery()
-                    .eq(CollabTaskSkillTagPO::getUserId, userId));
+            skillPort.delete(Wrappers.<CollabTaskSkillTag>query()
+                    .eq("user_id", userId));
         }
         if (taskId != null) {
-            skillMapper.delete(Wrappers.<CollabTaskSkillTagPO>lambdaQuery()
-                    .eq(CollabTaskSkillTagPO::getTaskId, taskId));
+            skillPort.delete(Wrappers.<CollabTaskSkillTag>query()
+                    .eq("task_id", taskId));
         }
         if (tags == null || tags.isEmpty()) {
             return;
@@ -178,27 +178,27 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
             if (tag == null || tag.isBlank()) {
                 continue;
             }
-            CollabTaskSkillTagPO s = new CollabTaskSkillTagPO();
+            CollabTaskSkillTag s = skillPort.create();
             s.setUserId(userId);
             s.setTaskId(taskId);
             s.setTag(tag.trim());
             s.setCreateBy(operator);
             s.setCreateTime(now);
-            skillMapper.insert(s);
+            skillPort.insert(s);
         }
     }
 
     /** 计算每个用户当前活跃占用数（参加抢单池已领取 + 在办/待办任务负责人）。 */
     private Map<Long, Long> loadMap() {
         Map<Long, Long> load = new HashMap<>();
-        List<CollabTaskClaimPO> claimed = claimMapper.selectList(Wrappers.<CollabTaskClaimPO>lambdaQuery()
-                .eq(CollabTaskClaimPO::getStatus, STATUS_CLAIMED)
-                .isNotNull(CollabTaskClaimPO::getClaimerId));
-        for (CollabTaskClaimPO c : claimed) {
+        List<CollabTaskClaim> claimed = claimPort.selectList(Wrappers.<CollabTaskClaim>query()
+                .eq("status", STATUS_CLAIMED)
+                .isNotNull("claimer_id"));
+        for (CollabTaskClaim c : claimed) {
             load.merge(c.getClaimerId(), 1L, Long::sum);
         }
-        List<CollabTaskPO> tasks = taskMapper.selectList(null);
-        for (CollabTaskPO t : tasks) {
+        List<CollabTask> tasks = taskPort.selectList(null);
+        for (CollabTask t : tasks) {
             Integer st = t.getStatus();
             // 仅统计在办/待办/待提交/待验收等活跃态，已完成/取消/结束不计负载
             if (t.getOwnerId() != null && st != null

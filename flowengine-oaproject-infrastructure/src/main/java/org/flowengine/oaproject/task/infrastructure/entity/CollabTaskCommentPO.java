@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskComment;
 
 /**
  * 任务评论持久化实体（collab_task_comment）。
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_comment")
-public class CollabTaskCommentPO implements Serializable {
+public class CollabTaskCommentPO implements CollabTaskComment, Serializable {
 
     private static final long serialVersionUID = 1L;
 

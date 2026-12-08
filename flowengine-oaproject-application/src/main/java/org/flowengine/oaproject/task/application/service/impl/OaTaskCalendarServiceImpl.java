@@ -5,8 +5,8 @@ import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.OaTaskCalendarVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCalendarService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -29,10 +29,10 @@ public class OaTaskCalendarServiceImpl implements OaTaskCalendarService {
     /** 单任务最大展开天数，避免异常数据放大响应。 */
     private static final int MAX_SPAN_DAYS = 366;
 
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskStorePort taskPort;
 
-    public OaTaskCalendarServiceImpl(CollabTaskMapper taskMapper) {
-        this.taskMapper = taskMapper;
+    public OaTaskCalendarServiceImpl(CollabTaskStorePort taskPort) {
+        this.taskPort = taskPort;
     }
 
     @Override
@@ -47,21 +47,21 @@ public class OaTaskCalendarServiceImpl implements OaTaskCalendarService {
         LocalDate lower = start.minusDays(MAX_SPAN_DAYS);
         LocalDate upper = end.plusDays(1);
 
-        List<CollabTaskPO> tasks = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                .eq(projectId != null, CollabTaskPO::getProjectId, projectId)
-                .eq(ownerId != null, CollabTaskPO::getOwnerId, ownerId)
+        List<CollabTask> tasks = taskPort.selectList(Wrappers.<CollabTask>query()
+                .eq(projectId != null, "project_id", projectId)
+                .eq(ownerId != null, "owner_id", ownerId)
                 .and(w -> w
-                        .between(CollabTaskPO::getPlanStart, lower.atStartOfDay(), upper.atTime(23, 59, 59))
+                        .between("plan_start", lower.atStartOfDay(), upper.atTime(23, 59, 59))
                         .or()
-                        .between(CollabTaskPO::getPlanEnd, lower.atStartOfDay(), upper.atTime(23, 59, 59))
+                        .between("plan_end", lower.atStartOfDay(), upper.atTime(23, 59, 59))
                         .or()
-                        .between(CollabTaskPO::getDueDate, lower.atStartOfDay(), upper.atTime(23, 59, 59))));
+                        .between("due_date", lower.atStartOfDay(), upper.atTime(23, 59, 59))));
         if (tasks.isEmpty()) {
             return List.of();
         }
 
         Map<LocalDate, List<OaTaskVO>> bucket = new LinkedHashMap<>();
-        for (CollabTaskPO po : tasks) {
+        for (CollabTask po : tasks) {
             OaTaskVO vo = TaskConverter.toVO(po);
             for (LocalDate day : expandDays(po, start, end)) {
                 bucket.computeIfAbsent(day, k -> new ArrayList<>()).add(vo);
@@ -75,7 +75,7 @@ public class OaTaskCalendarServiceImpl implements OaTaskCalendarService {
     /**
      * 计算任务在查询区间内实际占用的日期集合。
      */
-    private List<LocalDate> expandDays(CollabTaskPO po, LocalDate start, LocalDate end) {
+    private List<LocalDate> expandDays(CollabTask po, LocalDate start, LocalDate end) {
         LocalDate tStart = firstDate(po.getPlanStart(), po.getDueDate());
         LocalDate tEnd = lastDate(po.getPlanEnd(), po.getDueDate());
         if (tStart == null && tEnd == null) {

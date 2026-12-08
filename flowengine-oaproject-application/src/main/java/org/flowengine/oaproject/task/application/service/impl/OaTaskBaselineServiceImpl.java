@@ -10,10 +10,10 @@ import org.flowengine.oaproject.task.application.dto.OaTaskBaselineItemVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskBaselineVO;
 import org.flowengine.oaproject.task.application.service.OaTaskBaselineService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskBaselinePO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskBaselineMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskBaseline;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskBaselineStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,15 +33,15 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
 
-    private final CollabTaskBaselineMapper baselineMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskBaselineStorePort baselinePort;
+    private final CollabTaskStorePort taskPort;
     private final ObjectMapper objectMapper;
 
-    public OaTaskBaselineServiceImpl(CollabTaskBaselineMapper baselineMapper,
-                                     CollabTaskMapper taskMapper,
+    public OaTaskBaselineServiceImpl(CollabTaskBaselineStorePort baselinePort,
+                                     CollabTaskStorePort taskPort,
                                      ObjectMapper objectMapper) {
-        this.baselineMapper = baselineMapper;
-        this.taskMapper = taskMapper;
+        this.baselinePort = baselinePort;
+        this.taskPort = taskPort;
         this.objectMapper = objectMapper;
     }
 
@@ -49,34 +49,34 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
     @Transactional(rollbackFor = Exception.class)
     public Long save(OaTaskBaselineCreateDTO dto, Long userId) {
         // 计算同范围内最大版本号
-        List<CollabTaskBaselinePO> siblings = listPo(dto.projectId());
+        List<CollabTaskBaseline> siblings = listPo(dto.projectId());
         int nextVersion = siblings.stream()
-                .mapToInt(CollabTaskBaselinePO::getVersion)
+                .mapToInt(CollabTaskBaseline::getVersion)
                 .max().orElse(0) + 1;
 
-        List<CollabTaskPO> tasks = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                .eq(dto.projectId() != null, CollabTaskPO::getProjectId, dto.projectId()));
+        List<CollabTask> tasks = taskPort.selectList(Wrappers.<CollabTask>query()
+                .eq(dto.projectId() != null, "project_id", dto.projectId()));
         List<OaTaskBaselineItemVO> items = tasks.stream()
                 .map(this::toItem)
                 .collect(Collectors.toList());
         String snapshot = writeJson(items);
 
         // 同范围旧的当前基线置 0
-        for (CollabTaskBaselinePO b : siblings) {
+        for (CollabTaskBaseline b : siblings) {
             if (Objects.equals(b.getIsCurrent(), 1)) {
                 b.setIsCurrent(0);
-                baselineMapper.updateById(b);
+                baselinePort.updateById(b);
             }
         }
 
-        CollabTaskBaselinePO po = new CollabTaskBaselinePO();
+        CollabTaskBaseline po = baselinePort.create();
         po.setName(dto.name());
         po.setProjectId(dto.projectId());
         po.setSnapshot(snapshot);
         po.setVersion(nextVersion);
         po.setIsCurrent(1);
         po.setCreateBy(userId);
-        baselineMapper.insert(po);
+        baselinePort.insert(po);
         return po.getId();
     }
 
@@ -91,27 +91,27 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void switchTo(Long id) {
-        CollabTaskBaselinePO target = getExisting(id);
-        List<CollabTaskBaselinePO> siblings = listPo(target.getProjectId());
-        for (CollabTaskBaselinePO b : siblings) {
+        CollabTaskBaseline target = getExisting(id);
+        List<CollabTaskBaseline> siblings = listPo(target.getProjectId());
+        for (CollabTaskBaseline b : siblings) {
             int current = Objects.equals(b.getId(), id) ? 1 : 0;
             if (!Objects.equals(b.getIsCurrent(), current)) {
                 b.setIsCurrent(current);
-                baselineMapper.updateById(b);
+                baselinePort.updateById(b);
             }
         }
     }
 
     @Override
     public List<OaTaskBaselineItemVO> items(Long baselineId) {
-        CollabTaskBaselinePO po = getExisting(baselineId);
+        CollabTaskBaseline po = getExisting(baselineId);
         return new ArrayList<>(parseItems(po.getSnapshot()).values());
     }
 
     @Override
     public List<OaTaskBaselineCompareVO> compare(Long baseId, Long targetId) {
-        CollabTaskBaselinePO base = getExisting(baseId);
-        CollabTaskBaselinePO target = getExisting(targetId);
+        CollabTaskBaseline base = getExisting(baseId);
+        CollabTaskBaseline target = getExisting(targetId);
         Map<Long, OaTaskBaselineItemVO> baseMap = parseItems(base.getSnapshot());
         Map<Long, OaTaskBaselineItemVO> targetMap = parseItems(target.getSnapshot());
 
@@ -141,21 +141,21 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        CollabTaskBaselinePO po = getExisting(id);
-        baselineMapper.deleteById(po.getId());
+        CollabTaskBaseline po = getExisting(id);
+        baselinePort.deleteById(po.getId());
     }
 
     // ==================== 内部工具 ====================
 
-    private void diffField(List<OaTaskBaselineCompareVO> out, CollabTaskBaselinePO base,
-                           CollabTaskBaselinePO target, OaTaskBaselineItemVO tv,
+    private void diffField(List<OaTaskBaselineCompareVO> out, CollabTaskBaseline base,
+                           CollabTaskBaseline target, OaTaskBaselineItemVO tv,
                            OaTaskBaselineItemVO bv, String field, String baseVal, String targetVal) {
         if (!Objects.equals(baseVal, targetVal)) {
             out.add(diff(base, target, tv, bv, field, baseVal, targetVal));
         }
     }
 
-    private OaTaskBaselineCompareVO diff(CollabTaskBaselinePO base, CollabTaskBaselinePO target,
+    private OaTaskBaselineCompareVO diff(CollabTaskBaseline base, CollabTaskBaseline target,
                                          OaTaskBaselineItemVO tv, OaTaskBaselineItemVO bv,
                                          String field, String baseVal, String targetVal) {
         OaTaskBaselineItemVO anchor = tv != null ? tv : bv;
@@ -163,18 +163,18 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
                 anchor.taskId(), anchor.taskNo(), anchor.title(), field, baseVal, targetVal);
     }
 
-    private OaTaskBaselineItemVO toItem(CollabTaskPO po) {
+    private OaTaskBaselineItemVO toItem(CollabTask po) {
         return new OaTaskBaselineItemVO(po.getId(), po.getTaskNo(), po.getTitle(),
                 po.getPlanStart(), po.getPlanEnd(), po.getProgress(), po.getStatus());
     }
 
-    private List<CollabTaskBaselinePO> listPo(Long projectId) {
-        return baselineMapper.selectList(Wrappers.<CollabTaskBaselinePO>lambdaQuery()
-                .eq(projectId != null, CollabTaskBaselinePO::getProjectId, projectId));
+    private List<CollabTaskBaseline> listPo(Long projectId) {
+        return baselinePort.selectList(Wrappers.<CollabTaskBaseline>query()
+                .eq(projectId != null, "project_id", projectId));
     }
 
-    private CollabTaskBaselinePO getExisting(Long id) {
-        CollabTaskBaselinePO po = baselineMapper.selectById(id);
+    private CollabTaskBaseline getExisting(Long id) {
+        CollabTaskBaseline po = baselinePort.selectById(id);
         if (po == null) {
             throw new MybatisPlusException("基线不存在: id=" + id);
         }

@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.flowengine.oaproject.task.application.dto.OaTaskLoadVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLoadService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,23 +23,23 @@ import java.util.Map;
 @Service
 public class OaTaskLoadServiceImpl implements OaTaskLoadService {
 
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskStorePort taskPort;
 
-    public OaTaskLoadServiceImpl(CollabTaskMapper taskMapper) {
-        this.taskMapper = taskMapper;
+    public OaTaskLoadServiceImpl(CollabTaskStorePort taskPort) {
+        this.taskPort = taskPort;
     }
 
     @Override
     public List<OaTaskLoadVO> load(Long projectId, Long deptId) {
-        List<CollabTaskPO> active = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                .eq(projectId != null, CollabTaskPO::getProjectId, projectId)
-                .eq(deptId != null, CollabTaskPO::getDeptId, deptId)
-                .notIn(CollabTaskPO::getStatus,
+        List<CollabTask> active = taskPort.selectList(Wrappers.<CollabTask>query()
+                .eq(projectId != null, "project_id", projectId)
+                .eq(deptId != null, "dept_id", deptId)
+                .notIn("status",
                         OaTaskStatus.COMPLETED, OaTaskStatus.CANCELLED, OaTaskStatus.CLOSED));
 
         // 按负责人聚合
         Map<Long, MutableLoad> agg = new LinkedHashMap<>();
-        for (CollabTaskPO po : active) {
+        for (CollabTask po : active) {
             if (po.getOwnerId() == null) {
                 continue;
             }

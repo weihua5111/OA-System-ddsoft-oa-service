@@ -75,7 +75,8 @@ class ModuleBoundaryRulesTests {
      *
      * <p>数值由本测试在全量 {@code clean install} 后实测(见 {@link #edge_count_ratchet_holds()})；
      * 2026-12-07 复测后按只减不增原则收紧 oaproject 基线；2026-12-08 第八批 form 端口化后收紧至 269，
-     * 同日第九批 formdata 领域接口化后 form 归零。
+     * 同日第九批 formdata 领域接口化后 form 归零；同日第十三批 oaproject A2 端口化第 3~6 批完成后
+     * oaproject 归零（2662 → 0），登记项已移除、转为严格守护。
      * 必须是新构建的字节码:同一份代码,旧 jar 下 im 测得 263、重建后 264,
      * 拿陈旧构件当基线会让门禁从第一天起就与 CI 对不上。
      *
@@ -84,7 +85,8 @@ class ModuleBoundaryRulesTests {
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
             // AD-007：2026-12-08 第十二批把 15 个 infrastructure 类型换成领域行接口与仓储端口，
             // 实测 270 → 0，登记项移除，转为「基线 0」严格守护。
-            Map.entry("oaproject", 3076),
+            // oaproject 已于 2026-12-08 第十三批（A2 端口化第 3~6 批）实测归零，
+            // 按只减不增移除登记项，转为「基线 0」严格守护：新增一条反向边即红。
             Map.entry("workflow", 4415));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */

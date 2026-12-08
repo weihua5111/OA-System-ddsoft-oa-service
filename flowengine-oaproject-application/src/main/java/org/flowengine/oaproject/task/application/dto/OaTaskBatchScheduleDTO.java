@@ -1,6 +1,5 @@
 package org.flowengine.oaproject.task.application.dto;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 

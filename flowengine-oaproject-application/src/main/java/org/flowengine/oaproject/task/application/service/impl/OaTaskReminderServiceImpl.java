@@ -6,14 +6,14 @@ import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
 import org.flowengine.oaproject.task.application.service.OaTaskReminderService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskNotifyPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskNotifyRulePO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskReadPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskNotifyMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskNotifyRuleMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskReadMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskNotify;
+import org.flowengine.oaproject.task.domain.model.CollabTaskNotifyRule;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskRead;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskNotifyStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskNotifyRuleStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskReadStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -50,23 +50,23 @@ public class OaTaskReminderServiceImpl implements OaTaskReminderService {
     /** 未配置提醒规则时的默认提前预警天数 */
     private static final int DEFAULT_ADVANCE_DAYS = 3;
 
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskNotifyMapper notifyMapper;
-    private final CollabTaskNotifyRuleMapper ruleMapper;
-    private final CollabTaskReadMapper readMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskNotifyStorePort notifyPort;
+    private final CollabTaskNotifyRuleStorePort rulePort;
+    private final CollabTaskReadStorePort readPort;
     private final OaTaskNotifyService notifyService;
     private final org.flowengine.oaproject.task.application.service.OaTaskAutomationService automationService;
 
-    public OaTaskReminderServiceImpl(CollabTaskMapper taskMapper,
-                                     CollabTaskNotifyMapper notifyMapper,
-                                     CollabTaskNotifyRuleMapper ruleMapper,
-                                     CollabTaskReadMapper readMapper,
+    public OaTaskReminderServiceImpl(CollabTaskStorePort taskPort,
+                                     CollabTaskNotifyStorePort notifyPort,
+                                     CollabTaskNotifyRuleStorePort rulePort,
+                                     CollabTaskReadStorePort readPort,
                                      OaTaskNotifyService notifyService,
                                      org.flowengine.oaproject.task.application.service.OaTaskAutomationService automationService) {
-        this.taskMapper = taskMapper;
-        this.notifyMapper = notifyMapper;
-        this.ruleMapper = ruleMapper;
-        this.readMapper = readMapper;
+        this.taskPort = taskPort;
+        this.notifyPort = notifyPort;
+        this.rulePort = rulePort;
+        this.readPort = readPort;
         this.notifyService = notifyService;
         this.automationService = automationService;
     }
@@ -74,25 +74,25 @@ public class OaTaskReminderServiceImpl implements OaTaskReminderService {
     @Override
     public int scanReminders() {
         LocalDate today = LocalDate.now();
-        List<CollabTaskPO> tasks = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                .isNotNull(CollabTaskPO::getDueDate)
-                .notIn(CollabTaskPO::getStatus, OaTaskStatus.COMPLETED, OaTaskStatus.CANCELLED, OaTaskStatus.CLOSED));
+        List<CollabTask> tasks = taskPort.selectList(Wrappers.<CollabTask>query()
+                .isNotNull("due_date")
+                .notIn("status", OaTaskStatus.COMPLETED, OaTaskStatus.CANCELLED, OaTaskStatus.CLOSED));
         // 审计 P1/P2 修复：规则与当日去重集合一次性批量加载，消除每任务/每用户的 N+1 查询
         Map<Long, Integer> advanceMap = new HashMap<>();
-        for (CollabTaskNotifyRulePO rule : ruleMapper.selectList(Wrappers.emptyWrapper())) {
+        for (CollabTaskNotifyRule rule : rulePort.selectList(Wrappers.emptyWrapper())) {
             if (rule.getUserId() != null && rule.getAdvanceDays() != null) {
                 advanceMap.putIfAbsent(rule.getUserId(), rule.getAdvanceDays());
             }
         }
         Set<String> sentKeys = new HashSet<>();
         LocalDateTime dayStart = today.atStartOfDay();
-        for (CollabTaskNotifyPO n : notifyMapper.selectList(Wrappers.<CollabTaskNotifyPO>lambdaQuery()
-                .eq(CollabTaskNotifyPO::getBizType, "reminder")
-                .ge(CollabTaskNotifyPO::getCreateTime, dayStart))) {
+        for (CollabTaskNotify n : notifyPort.selectList(Wrappers.<CollabTaskNotify>query()
+                .eq("biz_type", "reminder")
+                .ge("create_time", dayStart))) {
             sentKeys.add(n.getUserId() + ":" + n.getMergeKey());
         }
         int sent = 0;
-        for (CollabTaskPO task : tasks) {
+        for (CollabTask task : tasks) {
             try {
                 sent += remindOne(task, today, advanceMap, sentKeys);
             } catch (Exception e) {
@@ -102,7 +102,7 @@ public class OaTaskReminderServiceImpl implements OaTaskReminderService {
         return sent;
     }
 
-    private int remindOne(CollabTaskPO task, LocalDate today, Map<Long, Integer> advanceMap, Set<String> sentKeys) {
+    private int remindOne(CollabTask task, LocalDate today, Map<Long, Integer> advanceMap, Set<String> sentKeys) {
         long days = ChronoUnit.DAYS.between(today, task.getDueDate().toLocalDate());
         List<Long> owners = listOf(task.getOwnerId());
         if (days > 0) {
@@ -142,7 +142,7 @@ public class OaTaskReminderServiceImpl implements OaTaskReminderService {
     }
 
     /** 按用户当日去重后发送（去重集合由扫描批次预加载，发送后追加，同批不重复发） */
-    private int sendTier(CollabTaskPO task, List<Long> targets, int level, String title, String content,
+    private int sendTier(CollabTask task, List<Long> targets, int level, String title, String content,
                          String mergeKey, Set<String> sentKeys) {
         List<OaTaskNotifyCreateDTO> dtos = targets.stream()
                 .filter(Objects::nonNull)
@@ -160,24 +160,24 @@ public class OaTaskReminderServiceImpl implements OaTaskReminderService {
     public int scanUnreadReceipts() {
         LocalDateTime threshold = LocalDateTime.now().minusHours(24);
         // 审计 M2：加上限，避免未读回执随数据增长无界全表扫
-        List<CollabTaskReadPO> unread = readMapper.selectList(Wrappers.<CollabTaskReadPO>lambdaQuery()
-                .eq(CollabTaskReadPO::getReadFlag, 0)
-                .le(CollabTaskReadPO::getCreateTime, threshold)
+        List<CollabTaskRead> unread = readPort.selectList(Wrappers.<CollabTaskRead>query()
+                .eq("read_flag", 0)
+                .le("create_time", threshold)
                 .last("LIMIT 5000"));
-        Map<Long, List<CollabTaskReadPO>> byUser = unread.stream()
+        Map<Long, List<CollabTaskRead>> byUser = unread.stream()
                 .filter(r -> r.getUserId() != null)
-                .collect(Collectors.groupingBy(CollabTaskReadPO::getUserId));
+                .collect(Collectors.groupingBy(CollabTaskRead::getUserId));
         LocalDate today = LocalDate.now();
         LocalDateTime dayStart = today.atStartOfDay();
         // 当日已发 unread 提醒批量预加载，消除每用户一次 count 查询
         Set<String> sentUnread = new HashSet<>();
-        for (CollabTaskNotifyPO n : notifyMapper.selectList(Wrappers.<CollabTaskNotifyPO>lambdaQuery()
-                .eq(CollabTaskNotifyPO::getBizType, "unread")
-                .ge(CollabTaskNotifyPO::getCreateTime, dayStart))) {
+        for (CollabTaskNotify n : notifyPort.selectList(Wrappers.<CollabTaskNotify>query()
+                .eq("biz_type", "unread")
+                .ge("create_time", dayStart))) {
             sentUnread.add(String.valueOf(n.getUserId()));
         }
         int sent = 0;
-        for (Map.Entry<Long, List<CollabTaskReadPO>> entry : byUser.entrySet()) {
+        for (Map.Entry<Long, List<CollabTaskRead>> entry : byUser.entrySet()) {
             Long uid = entry.getKey();
             String mergeKey = "unread:" + uid + ":" + today;
             if (sentUnread.contains(String.valueOf(uid))) {

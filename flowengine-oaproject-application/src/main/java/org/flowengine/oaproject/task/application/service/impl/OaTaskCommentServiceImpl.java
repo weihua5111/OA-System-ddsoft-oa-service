@@ -1,6 +1,6 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
@@ -10,10 +10,10 @@ import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskCommentService;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCommentPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCommentMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskComment;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskCommentStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 /**
  * 任务评论服务实现（补齐空壳桩，真实持久化）。
  *
- * <p>基于 MyBatis-Plus {@link CollabTaskCommentMapper} 落库到 collab_task_comment；
+ * <p>基于 MyBatis-Plus {@link CollabTaskCommentStorePort} 落库到 collab_task_comment；
  * 支持楼中楼(parentId)、点赞计数、内外可见范围过滤与逻辑删除。
  *
  */
@@ -35,17 +35,17 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     /** 普通评论类型 */
     private static final String TYPE_NORMAL = "1";
 
-    private final CollabTaskCommentMapper commentMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskCommentStorePort commentPort;
+    private final CollabTaskStorePort taskPort;
     private final OaTaskNotifyService notifyService;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskCommentServiceImpl(CollabTaskCommentMapper commentMapper,
-                                    CollabTaskMapper taskMapper,
+    public OaTaskCommentServiceImpl(CollabTaskCommentStorePort commentPort,
+                                    CollabTaskStorePort taskPort,
                                     OaTaskNotifyService notifyService,
                                     OaTaskLogService taskLogService) {
-        this.commentMapper = commentMapper;
-        this.taskMapper = taskMapper;
+        this.commentPort = commentPort;
+        this.taskPort = taskPort;
         this.notifyService = notifyService;
         this.taskLogService = taskLogService;
     }
@@ -53,7 +53,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     @Override
     public List<OaTaskCommentVO> getCommentTree(Long taskId) {
         // 一次查出该任务的顶层评论，楼中楼由前端按 parentId 组装；这里按创建时间正序稳定展示
-        List<CollabTaskCommentPO> top = queryComments(taskId, null, 0, 500);
+        List<CollabTaskComment> top = queryComments(taskId, null, 0, 500);
         return top.stream()
                 .map(this::toVO)
                 .collect(Collectors.toList());
@@ -68,7 +68,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
 
     @Override
     public Long createComment(OaTaskCommentCreateDTO dto, Long userId, String userName, String userPhoto) {
-        CollabTaskCommentPO po = new CollabTaskCommentPO();
+        CollabTaskComment po = commentPort.create();
         po.setTaskId(dto.taskId());
         po.setContent(dto.comment());
         po.setParentId(null);
@@ -80,7 +80,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         po.setUserPhoto(userPhoto);
         po.setAtUsers(TaskConverter.joinLong(dto.atUsers()));
         po.setCreateBy(userId);
-        commentMapper.insert(po);
+        commentPort.insert(po);
         notifyComment(dto.taskId(), dto.atUsers(), userId, userName, dto.comment());
         // 补操作日志：发表评论
         taskLogService.record(dto.taskId(), "comment", "发表评论", null, dto.comment(), userId, userName);
@@ -89,7 +89,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
 
     @Override
     public Long replyComment(Long parentId, OaTaskCommentCreateDTO dto, Long userId, String userName, String userPhoto) {
-        CollabTaskCommentPO po = new CollabTaskCommentPO();
+        CollabTaskComment po = commentPort.create();
         po.setTaskId(dto.taskId());
         po.setContent(dto.comment());
         po.setParentId(parentId);
@@ -101,7 +101,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         po.setUserPhoto(userPhoto);
         po.setAtUsers(TaskConverter.joinLong(dto.atUsers()));
         po.setCreateBy(userId);
-        commentMapper.insert(po);
+        commentPort.insert(po);
         notifyComment(dto.taskId(), dto.atUsers(), userId, userName, dto.comment());
         // 补操作日志：回复评论
         taskLogService.record(dto.taskId(), "comment", "回复评论", null, dto.comment(), userId, userName);
@@ -110,7 +110,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
 
     @Override
     public void updateComment(Long id, String comment, Long userId) {
-        CollabTaskCommentPO po = commentMapper.selectById(id);
+        CollabTaskComment po = commentPort.selectById(id);
         if (po == null || !Objects.equals(po.getUserId(), userId)) {
             throw new org.flowengine.common.core.exception.ServiceException("评论不存在或无权限修改");
         }
@@ -118,7 +118,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
         String before = po.getContent();
         po.setContent(comment);
         po.setUpdateBy(userId);
-        commentMapper.updateById(po);
+        commentPort.updateById(po);
         // 补操作日志：编辑评论
         taskLogService.record(po.getTaskId(), "comment", "编辑评论", before, comment,
                 userId, LoginHelper.getUsername());
@@ -126,14 +126,14 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
 
     @Override
     public void deleteComment(Long id, Long userId) {
-        CollabTaskCommentPO po = commentMapper.selectById(id);
+        CollabTaskComment po = commentPort.selectById(id);
         if (po == null) {
             return;
         }
         if (!Objects.equals(po.getUserId(), userId)) {
             throw new org.flowengine.common.core.exception.ServiceException("无权限删除该评论");
         }
-        commentMapper.deleteById(id);
+        commentPort.deleteById(id);
         // 补操作日志：删除评论
         taskLogService.record(po.getTaskId(), "comment", "删除评论", po.getContent(), null,
                 userId, LoginHelper.getUsername());
@@ -141,10 +141,10 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
 
     @Override
     public void likeComment(Long id) {
-        CollabTaskCommentPO po = commentMapper.selectById(id);
+        CollabTaskComment po = commentPort.selectById(id);
         if (po != null) {
             po.setLikeCount(po.getLikeCount() == null ? 1 : po.getLikeCount() + 1);
-            commentMapper.updateById(po);
+            commentPort.updateById(po);
             // 补操作日志：点赞评论（操作人取登录态）
             taskLogService.record(po.getTaskId(), "comment", "点赞评论", null,
                     String.valueOf(po.getLikeCount()), LoginHelper.getUserId(), LoginHelper.getUsername());
@@ -153,10 +153,10 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
 
     @Override
     public void unlikeComment(Long id) {
-        CollabTaskCommentPO po = commentMapper.selectById(id);
+        CollabTaskComment po = commentPort.selectById(id);
         if (po != null && po.getLikeCount() != null && po.getLikeCount() > 0) {
             po.setLikeCount(po.getLikeCount() - 1);
-            commentMapper.updateById(po);
+            commentPort.updateById(po);
             // 补操作日志：取消点赞（操作人取登录态）
             taskLogService.record(po.getTaskId(), "comment", "取消点赞", null,
                     String.valueOf(po.getLikeCount()), LoginHelper.getUserId(), LoginHelper.getUsername());
@@ -169,15 +169,15 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
             return;
         }
         // 仅删除当前用户自己的评论，避免越权； 改留 PO 以便删除后逐条补操作日志
-        List<CollabTaskCommentPO> own = ids.stream()
-                .map(commentMapper::selectById)
+        List<CollabTaskComment> own = ids.stream()
+                .map(commentPort::selectById)
                 .filter(po -> po != null && Objects.equals(po.getUserId(), userId))
                 .collect(Collectors.toList());
         if (!own.isEmpty()) {
-            commentMapper.deleteBatchIds(own.stream()
-                    .map(CollabTaskCommentPO::getId).collect(Collectors.toList()));
+            commentPort.deleteBatchIds(own.stream()
+                    .map(CollabTaskComment::getId).collect(Collectors.toList()));
             // 补操作日志：删除评论（批量逐条留痕）
-            for (CollabTaskCommentPO po : own) {
+            for (CollabTaskComment po : own) {
                 taskLogService.record(po.getTaskId(), "comment", "删除评论", po.getContent(), null,
                         userId, LoginHelper.getUsername());
             }
@@ -185,15 +185,15 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     }
 
     /** 按任务 + 父评论 + 分页查询评论。 */
-    private List<CollabTaskCommentPO> queryComments(Long taskId, Long parentId, int offset, int limit) {
-        return commentMapper.selectList(new LambdaQueryWrapper<CollabTaskCommentPO>()
-                        .eq(CollabTaskCommentPO::getTaskId, taskId)
-                        .eq(parentId == null, CollabTaskCommentPO::getParentId, parentId)
+    private List<CollabTaskComment> queryComments(Long taskId, Long parentId, int offset, int limit) {
+        return commentPort.selectList(new QueryWrapper<CollabTaskComment>()
+                        .eq("task_id", taskId)
+                        .eq(parentId == null, "parent_id", parentId)
                         .last(limit > 0 ? "LIMIT " + limit + " OFFSET " + offset : "")
-                        .orderByAsc(CollabTaskCommentPO::getId));
+                        .orderByAsc("id"));
     }
 
-    private OaTaskCommentVO toVO(CollabTaskCommentPO po) {
+    private OaTaskCommentVO toVO(CollabTaskComment po) {
         return new OaTaskCommentVO(po.getId(), po.getTaskId(), po.getParentId(), po.getContent(),
                 po.getUserId(), po.getUserName(), po.getScope(), po.getLikeCount(),
                 TaskConverter.toLongList(po.getAtUsers()), po.getCreateTime());
@@ -205,7 +205,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
      */
     private void notifyComment(Long taskId, List<Long> atUsers, Long userId, String userName, String content) {
         try {
-            CollabTaskPO task = taskMapper.selectById(taskId);
+            CollabTask task = taskPort.selectById(taskId);
             if (task == null) {
                 return;
             }

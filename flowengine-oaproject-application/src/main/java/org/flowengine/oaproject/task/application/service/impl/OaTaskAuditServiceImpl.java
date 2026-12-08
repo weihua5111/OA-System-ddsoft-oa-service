@@ -1,6 +1,6 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.oaproject.task.application.dto.OaTaskAuditCreateDTO;
@@ -9,13 +9,12 @@ import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskAuditService;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAuditPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskAuditMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskAudit;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskAuditStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,16 +37,16 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
     /** 未通过 */
     private static final int CHECK_FAIL = 2;
 
-    private final CollabTaskAuditMapper auditMapper;
+    private final CollabTaskAuditStorePort auditPort;
     private final OaTaskService taskService;
     private final ObjectMapper objectMapper;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskAuditServiceImpl(CollabTaskAuditMapper auditMapper,
+    public OaTaskAuditServiceImpl(CollabTaskAuditStorePort auditPort,
                                   OaTaskService taskService,
                                   ObjectMapper objectMapper,
                                   OaTaskLogService taskLogService) {
-        this.auditMapper = auditMapper;
+        this.auditPort = auditPort;
         this.taskService = taskService;
         this.objectMapper = objectMapper;
         this.taskLogService = taskLogService;
@@ -64,7 +63,7 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
         boolean pass = !deliverables.isEmpty();
         String detail = pass ? null : "必填交付物清单为空，请补充后再提交";
 
-        CollabTaskAuditPO po = new CollabTaskAuditPO();
+        CollabTaskAudit po = auditPort.create();
         po.setTaskId(dto.taskId());
         po.setSubmitNote(dto.submitNote());
         po.setDeliverableList(writeList(deliverables));
@@ -77,7 +76,7 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
         po.setSubmitterId(userId);
         po.setSubmitterName(userName);
         po.setSubmitTime(LocalDateTime.now());
-        auditMapper.insert(po);
+        auditPort.insert(po);
         // 补操作日志：提交审计
         taskLogService.record(dto.taskId(), "audit", "提交审计", null,
                 pass ? "校验通过" : "校验未通过", userId, userName);
@@ -86,15 +85,15 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
 
     @Override
     public List<OaTaskAuditVO> listByTask(Long taskId) {
-        return auditMapper.selectList(new LambdaQueryWrapper<CollabTaskAuditPO>()
-                        .eq(CollabTaskAuditPO::getTaskId, taskId)
-                        .orderByDesc(CollabTaskAuditPO::getId))
+        return auditPort.selectList(new QueryWrapper<CollabTaskAudit>()
+                        .eq("task_id", taskId)
+                        .orderByDesc("id"))
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
     @Override
     public OaTaskAuditVO detail(Long id) {
-        CollabTaskAuditPO po = auditMapper.selectById(id);
+        CollabTaskAudit po = auditPort.selectById(id);
         if (po == null) {
             throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("审计记录不存在: id=" + id);
         }
@@ -156,7 +155,7 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
         }
     }
 
-    private OaTaskAuditVO toVO(CollabTaskAuditPO po) {
+    private OaTaskAuditVO toVO(CollabTaskAudit po) {
         return new OaTaskAuditVO(
                 po.getId(),
                 po.getTaskId(),

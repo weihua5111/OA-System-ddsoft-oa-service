@@ -9,6 +9,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskCheckRecord;
 
 /**
  * 检查事项的定时检查记录（collab_task_check_record）
@@ -20,7 +21,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_check_record")
-public class CollabTaskCheckRecordPO implements Serializable {
+public class CollabTaskCheckRecordPO implements CollabTaskCheckRecord, Serializable {
 
     private static final long serialVersionUID = 1L;
 

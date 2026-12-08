@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -17,13 +17,12 @@ import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.*;
-import org.flowengine.oaproject.task.infrastructure.mapper.*;
+import org.flowengine.oaproject.task.domain.model.*;
+import org.flowengine.oaproject.task.domain.repository.*;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.Locale;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -47,14 +46,14 @@ import java.util.stream.Collectors;
 @Service("oaProjectTaskServiceImpl")
 public class OaTaskServiceImpl implements OaTaskService {
 
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskMemberMapper memberMapper;
-    private final CollabTaskDependencyMapper dependencyMapper;
-    private final CollabTaskFavoriteMapper favoriteMapper;
-    private final CollabTaskLogMapper logMapper;
-    private final CollabTaskReadMapper readMapper;
-    private final CollabTaskChecklistMapper checklistMapper;
-    private final CollabTaskRelationMapper relationMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskMemberStorePort memberPort;
+    private final CollabTaskDependencyStorePort dependencyPort;
+    private final CollabTaskFavoriteStorePort favoritePort;
+    private final CollabTaskLogStorePort logPort;
+    private final CollabTaskReadStorePort readPort;
+    private final CollabTaskChecklistStorePort checklistPort;
+    private final CollabTaskRelationStorePort relationPort;
     private final OaTaskPermService taskPermService;
     private final OaTaskNotifyService notifyService;
     private final OaTaskConfigService configService;
@@ -63,28 +62,28 @@ public class OaTaskServiceImpl implements OaTaskService {
     /** 任务中心反向同步：同步副本的编辑/删除回写 CRM / PM 原系统 */
     private final ApplicationEventPublisher eventPublisher;
 
-    public OaTaskServiceImpl(CollabTaskMapper taskMapper,
-                             CollabTaskMemberMapper memberMapper,
-                             CollabTaskDependencyMapper dependencyMapper,
-                             CollabTaskFavoriteMapper favoriteMapper,
-                             CollabTaskLogMapper logMapper,
-                             CollabTaskReadMapper readMapper,
-                             CollabTaskChecklistMapper checklistMapper,
-                             CollabTaskRelationMapper relationMapper,
+    public OaTaskServiceImpl(CollabTaskStorePort taskPort,
+                             CollabTaskMemberStorePort memberPort,
+                             CollabTaskDependencyStorePort dependencyPort,
+                             CollabTaskFavoriteStorePort favoritePort,
+                             CollabTaskLogStorePort logPort,
+                             CollabTaskReadStorePort readPort,
+                             CollabTaskChecklistStorePort checklistPort,
+                             CollabTaskRelationStorePort relationPort,
                              OaTaskPermService taskPermService,
                              OaTaskNotifyService notifyService,
                              OaTaskConfigService configService,
                              OaTaskAutomationService automationService,
                              OaTaskCalendarSync calendarSync,
                              ApplicationEventPublisher eventPublisher) {
-        this.taskMapper = taskMapper;
-        this.memberMapper = memberMapper;
-        this.dependencyMapper = dependencyMapper;
-        this.favoriteMapper = favoriteMapper;
-        this.logMapper = logMapper;
-        this.readMapper = readMapper;
-        this.checklistMapper = checklistMapper;
-        this.relationMapper = relationMapper;
+        this.taskPort = taskPort;
+        this.memberPort = memberPort;
+        this.dependencyPort = dependencyPort;
+        this.favoritePort = favoritePort;
+        this.logPort = logPort;
+        this.readPort = readPort;
+        this.checklistPort = checklistPort;
+        this.relationPort = relationPort;
         this.taskPermService = taskPermService;
         this.notifyService = notifyService;
         this.configService = configService;
@@ -99,7 +98,7 @@ public class OaTaskServiceImpl implements OaTaskService {
      * <p>只有 source=CRM/PM 且带 sourceId 的副本才回写；任务中心原生任务没有来源，直接跳过。
      * 回写失败只记日志，不影响工作台本身的保存结果。
      */
-    private void publishBackSync(CollabTaskPO po, String action, Long userId, String userName) {
+    private void publishBackSync(CollabTask po, String action, Long userId, String userName) {
         if (po == null || po.getSource() == null || po.getSourceId() == null) {
             return;
         }
@@ -139,24 +138,24 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public IPage<OaTaskVO> queryTaskPage(OaTaskQueryDTO query) {
-        Page<CollabTaskPO> page = new Page<>(query.pageNoValue(), query.pageSizeValue());
-        LambdaQueryWrapper<CollabTaskPO> qw = new LambdaQueryWrapper<>();
+        Page<CollabTask> page = new Page<>(query.pageNoValue(), query.pageSizeValue());
+        QueryWrapper<CollabTask> qw = new QueryWrapper<>();
         if (hasText(query.keyword())) {
-            qw.and(w -> w.like(CollabTaskPO::getTitle, query.keyword())
-                    .or().like(CollabTaskPO::getDescription, query.keyword()));
+            qw.and(w -> w.like("title", query.keyword())
+                    .or().like("description", query.keyword()));
         }
-        qw.eq(query.status() != null, CollabTaskPO::getStatus, query.status());
-        qw.eq(query.priority() != null, CollabTaskPO::getPriority, query.priority());
-        qw.eq(query.projectId() != null, CollabTaskPO::getProjectId, query.projectId());
+        qw.eq(query.status() != null, "status", query.status());
+        qw.eq(query.priority() != null, "priority", query.priority());
+        qw.eq(query.projectId() != null, "project_id", query.projectId());
         // 按关联业务取数（客户 / 项目 / 合同等模块的任务面板与任务中心同源）
         applyBizFilters(qw, query);
-        qw.eq(query.ownerId() != null, CollabTaskPO::getOwnerId, query.ownerId());
-        qw.eq(query.creatorId() != null, CollabTaskPO::getCreatorId, query.creatorId());
+        qw.eq(query.ownerId() != null, "owner_id", query.ownerId());
+        qw.eq(query.creatorId() != null, "creator_id", query.creatorId());
         // 截止日期范围：起/止分别用 ge/le，避免 eq 连到同一字段导致范围恒空
-        qw.ge(query.dueStart() != null, CollabTaskPO::getDueDate, query.dueStart());
-        qw.le(query.dueEnd() != null, CollabTaskPO::getDueDate, query.dueEnd());
+        qw.ge(query.dueStart() != null, "due_date", query.dueStart());
+        qw.le(query.dueEnd() != null, "due_date", query.dueEnd());
         if (hasText(query.tag())) {
-            qw.like(CollabTaskPO::getTags, query.tag());
+            qw.like("tags", query.tag());
         }
         // P1-10：补齐原被前端 toQuery 丢弃的筛选条件
         applyAdvancedFilters(qw, query);
@@ -164,7 +163,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         // MEMBER=self 的矩阵只在前端展示用，抓包即可越权读全员任务
         applyDataScope(qw);
         applyOrdering(qw, query);
-        Page<CollabTaskPO> result = taskMapper.selectPage(page, qw);
+        Page<CollabTask> result = taskPort.selectPage(page, qw);
         Page<OaTaskVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
         Long uid = currentUserId();
         boolean hideCost = !taskPermService.canViewField(uid, "cost");
@@ -177,7 +176,7 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public OaTaskVO getTaskDetail(Long id) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertViewAccess(po);
         return maskedVO(po);
     }
@@ -194,8 +193,8 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public OaTaskVO getTaskByTaskNo(String taskNo) {
-        CollabTaskPO po = taskMapper.selectOne(
-                new LambdaQueryWrapper<CollabTaskPO>().eq(CollabTaskPO::getTaskNo, taskNo));
+        CollabTask po = taskPort.selectOne(
+                new QueryWrapper<CollabTask>().eq("task_no", taskNo));
         if (po == null) {
             throw new ServiceException("任务不存在: taskNo=" + taskNo);
         }
@@ -212,15 +211,15 @@ public class OaTaskServiceImpl implements OaTaskService {
         if (taskId == null) {
             return List.of();
         }
-        CollabTaskPO parent = requireTask(taskId, "任务不存在: id=" + taskId);
+        CollabTask parent = requireTask(taskId, "任务不存在: id=" + taskId);
         assertViewAccess(parent);
         Long uid = currentUserId();
         boolean hideCost = !taskPermService.canViewField(uid, "cost");
         boolean hideProject = !taskPermService.canViewField(uid, "project");
-        return taskMapper.selectList(new LambdaQueryWrapper<CollabTaskPO>()
-                        .eq(CollabTaskPO::getParentId, taskId)
-                        .orderByAsc(CollabTaskPO::getSortOrder)
-                        .orderByAsc(CollabTaskPO::getId))
+        return taskPort.selectList(new QueryWrapper<CollabTask>()
+                        .eq("parent_id", taskId)
+                        .orderByAsc("sort_order")
+                        .orderByAsc("id"))
                 .stream()
                 .map(po -> TaskConverter.maskSensitive(TaskConverter.toVO(po), hideCost, hideProject))
                 .collect(Collectors.toList());
@@ -229,7 +228,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createTask(OaTaskCreateDTO dto, Long userId, String userName) {
-        CollabTaskPO po = new CollabTaskPO();
+        CollabTask po = taskPort.create();
         po.setTitle(dto.title());
         po.setDescription(dto.description());
         po.setType(dto.type());
@@ -281,7 +280,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setTaskNo(generateTaskNo());
         // 父子层级：继承父节点层级与根节点
         if (dto.parentId() != null) {
-            CollabTaskPO parent = taskMapper.selectById(dto.parentId());
+            CollabTask parent = taskPort.selectById(dto.parentId());
             if (parent == null) {
                 throw new ServiceException("父任务不存在: id=" + dto.parentId());
             }
@@ -293,7 +292,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             po.setRootId(parent.getRootId() == null ? parent.getId() : parent.getRootId());
             po.setLevel(childLevel);
         }
-        taskMapper.insert(po);
+        taskPort.insert(po);
         // 负责人成员：手选负责人非创建人时姓名服务端不可知（前端展示走 CSV 映射，成员表存 null 名可接受，
         // 与 addTeamWorker 同口径），仅创建人本人时写入其姓名。
         saveMember(po.getId(), ownerId, Objects.equals(ownerId, userId) ? userName : null, "owner");
@@ -315,7 +314,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateTask(OaTaskUpdateDTO dto, Long userId, String userName) {
-        CollabTaskPO po = requireTask(dto.id(), "任务不存在: id=" + dto.id());
+        CollabTask po = requireTask(dto.id(), "任务不存在: id=" + dto.id());
         assertTaskCollaborator(po, userId);
         String before = describe(po);
         if (dto.title() != null) {
@@ -336,7 +335,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         if (dto.parentId() != null && !Objects.equals(dto.parentId(), po.getParentId())) {
             // 移动父级必须防环 + 重算整棵子树层级（P0-11）：
             // 原实现直改 parentId，可造 A→B→A 环，且 level/rootId 全部失真
-            CollabTaskPO parent = requireTask(dto.parentId(), "父任务不存在: id=" + dto.parentId());
+            CollabTask parent = requireTask(dto.parentId(), "父任务不存在: id=" + dto.parentId());
             assertNoCycle(po.getId(), dto.parentId());
             int newLevel = (parent.getLevel() == null ? 1 : parent.getLevel()) + 1;
             if (newLevel + subtreeDepth(po.getId()) - 1 > 5) {
@@ -423,7 +422,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         publishBackSync(po, "UPSERT", userId, userName);
         writeLog(po.getId(), "update", "更新任务", before, describe(po), userId, userName);
         // P2-15：日期/负责人变化同步日程
@@ -433,38 +432,38 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteTask(Long id, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         LocalDateTime now = LocalDateTime.now();
         // 整棵子树递归软删（P0-09）：原只删直接子任务，
         // 5 层嵌套下孙任务成孤儿；成员/依赖按子树全量清理，避免悬空引用
-        List<Long> subtreeIds = taskMapper.selectSubtreeIds(id);
+        List<Long> subtreeIds = taskPort.selectSubtreeIds(id);
         // MP 逻辑删除仅置 del_flag=1，不填充删除人/删除时间；此处显式一并写入，
         // 保证回收站视图 delete_time 排序与 deleteBy/deleteTime 展示正常（B-P1-03）
         updateSoftDelete(id, userId, now);
         publishBackSync(po, "DELETE", userId, userName);
         // 子树中可能还有其它模块的同步副本：工作台整棵软删时逐个回写，避免原系统留下孤儿任务
         for (Long childId : subtreeIds) {
-            publishBackSync(taskMapper.selectById(childId), "DELETE", userId, userName);
+            publishBackSync(taskPort.selectById(childId), "DELETE", userId, userName);
         }
-        taskMapper.softDeleteSubtree(id, userId);
+        taskPort.softDeleteSubtree(id, userId);
         List<Long> allIds = new ArrayList<>(subtreeIds);
         allIds.add(id);
-        memberMapper.delete(new LambdaQueryWrapper<CollabTaskMemberPO>().in(CollabTaskMemberPO::getTaskId, allIds));
-        dependencyMapper.delete(new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                .in(CollabTaskDependencyPO::getTaskId, allIds)
-                .or().in(CollabTaskDependencyPO::getTargetTaskId, allIds));
+        memberPort.delete(new QueryWrapper<CollabTaskMember>().in("task_id", allIds));
+        dependencyPort.delete(new QueryWrapper<CollabTaskDependency>()
+                .in("task_id", allIds)
+                .or().in("target_task_id", allIds));
         writeLog(id, "delete", "删除任务", po.getTitle(), null, userId, userName);
     }
 
     /** 软删单个任务：置 del_flag=1 同时写入删除人/删除时间。 */
     private void updateSoftDelete(Long id, Long userId, LocalDateTime now) {
-        CollabTaskPO updateVal = new CollabTaskPO();
+        CollabTask updateVal = taskPort.create();
         updateVal.setDeleteBy(userId);
         updateVal.setDeleteTime(now);
-        taskMapper.update(updateVal, new LambdaUpdateWrapper<CollabTaskPO>()
-                .eq(CollabTaskPO::getId, id)
-                .set(CollabTaskPO::getDelFlag, 1));
+        taskPort.update(updateVal, new UpdateWrapper<CollabTask>()
+                .eq("id", id)
+                .set("del_flag", 1));
     }
 
     @Override
@@ -486,7 +485,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateTaskStatus(Long id, Integer status, String reason, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         // 状态类端点补归属校验（P0-06）：原仅 update/delete/finish/assign
         // 校验，持 task:task:edit 的任意登录用户可改他人任务状态/进度
         assertTaskCollaborator(po, userId);
@@ -510,13 +509,13 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         if (Objects.equals(before, OaTaskStatus.COMPLETED)) {
             // 重开：清除完成标记。updateById 默认忽略 null 字段，必须显式 set null
-            taskMapper.update(null, new LambdaUpdateWrapper<CollabTaskPO>()
-                    .eq(CollabTaskPO::getId, id)
-                    .set(CollabTaskPO::getCompleteTime, null)
-                    .set(CollabTaskPO::getActualEnd, null));
+            taskPort.update(null, new UpdateWrapper<CollabTask>()
+                    .eq("id", id)
+                    .set("complete_time", null)
+                    .set("actual_end", null));
             // 同步事件的载荷取自 po，必须同步清掉内存里的旧完成时间
             po.setCompleteTime(null);
             po.setActualEnd(null);
@@ -550,14 +549,14 @@ public class OaTaskServiceImpl implements OaTaskService {
         if (progress == null || progress < 0 || progress > 100) {
             throw new ServiceException("进度必须在0-100之间");
         }
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         // 先取旧值再更新，保证日志 before/after 反映真实前后值（§13.8 diff）
         Integer before = po.getProgress();
         po.setProgress(progress);
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         publishBackSync(po, "UPSERT", userId, userName);
         writeLog(id, "progress", "更新进度", before == null ? "" : String.valueOf(before), String.valueOf(progress), userId, userName);
     }
@@ -565,7 +564,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void finishTask(Long id, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         // /finish 明确为「强制完成」语义（P0-08）：跳过提交验收顺序，
         // 但拒绝从终态（已取消/已结束）完成，且独立留痕；常规完成仍走 submit→accept 正路
@@ -584,7 +583,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setProgress(100);
         po.setUpdateBy(userId);
         po.setUpdateTime(now);
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         publishBackSync(po, "UPSERT", userId, userName);
         writeLog(id, "finish", "强制完成（跳过提交验收）",
                 OaTaskStatus.nameOf(before), OaTaskStatus.nameOf(OaTaskStatus.COMPLETED), userId, userName);
@@ -622,7 +621,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     public void submitForAccept(Long id, Long userId, String userName) {
         updateTaskStatus(id, OaTaskStatus.ACCEPTING, userId, userName);
         // P1-02：提交验收后强提醒创建人/负责人组织验收
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         notifyUsers(po, List.of(po.getCreatorId(), po.getOwnerId()), "accept", "任务待验收",
                 "「" + po.getTitle() + "」已提交验收，请及时处理", 2, userId);
     }
@@ -630,7 +629,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void rejectTask(Long id, String reason, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         // 负责人豁免驳回前置状态（负责人可从任意状态提交验收，驳回同口径）；
         // 非负责人仍须待提交/待验收
@@ -643,7 +642,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setStatus(OaTaskStatus.IN_PROGRESS);
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         publishBackSync(po, "UPSERT", userId, userName);
         writeLog(id, "reject", "验收驳回", OaTaskStatus.nameOf(before), reason, userId, userName);
         // P1-02：驳回强提醒负责人，附驳回原因
@@ -663,13 +662,13 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void assignExecutor(Long id, Long executorId, String executorName, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         Long before = po.getOwnerId();
         po.setOwnerId(executorId);
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         publishBackSync(po, "UPSERT", userId, userName);
         saveMember(id, executorId, executorName, "owner");
         writeLog(id, "assign", "指派负责人",
@@ -698,7 +697,7 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public List<KanbanColumnVO> getKanbanView(OaTaskQueryDTO query) {
-        List<CollabTaskPO> all = loadAll(query);
+        List<CollabTask> all = loadAll(query);
         Long uid = currentUserId();
         boolean hideCost = !taskPermService.canViewField(uid, "cost");
         boolean hideProject = !taskPermService.canViewField(uid, "project");
@@ -717,18 +716,18 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public List<GanttTaskVO> getGanttView(OaTaskQueryDTO query) {
-        List<CollabTaskPO> all = loadAll(query);
+        List<CollabTask> all = loadAll(query);
         // 批量加载全部任务的依赖并按 taskId 分组，避免每条任务的 N+1 查询
-        List<Long> ids = all.stream().map(CollabTaskPO::getId).collect(Collectors.toList());
-        Map<Long, List<CollabTaskDependencyPO>> depsByTask = dependencyMapper.selectList(
-                        new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                                .in(!ids.isEmpty(), CollabTaskDependencyPO::getTaskId, ids)
-                                .orderByAsc(CollabTaskDependencyPO::getCreateTime))
+        List<Long> ids = all.stream().map(CollabTask::getId).collect(Collectors.toList());
+        Map<Long, List<CollabTaskDependency>> depsByTask = dependencyPort.selectList(
+                        new QueryWrapper<CollabTaskDependency>()
+                                .in(!ids.isEmpty(), "task_id", ids)
+                                .orderByAsc("create_time"))
                 .stream()
-                .collect(Collectors.groupingBy(CollabTaskDependencyPO::getTaskId));
+                .collect(Collectors.groupingBy(CollabTaskDependency::getTaskId));
 
         List<GanttTaskVO> result = new ArrayList<>();
-        for (CollabTaskPO po : all) {
+        for (CollabTask po : all) {
             if (po.getPlanStart() == null && po.getPlanEnd() == null) {
                 continue; // 无排期任务不进入甘特
             }
@@ -752,9 +751,9 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public List<TaskTreeVO> getTreeView(OaTaskQueryDTO query) {
-        List<CollabTaskPO> all = loadAll(query);
+        List<CollabTask> all = loadAll(query);
         List<TaskTreeVO> roots = new ArrayList<>();
-        for (CollabTaskPO po : all) {
+        for (CollabTask po : all) {
             if (po.getParentId() == null) {
                 roots.add(buildTree(po, all));
             }
@@ -763,7 +762,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         return roots;
     }
 
-    private TaskTreeVO buildTree(CollabTaskPO node, List<CollabTaskPO> all) {
+    private TaskTreeVO buildTree(CollabTask node, List<CollabTask> all) {
         List<TaskTreeVO> children = all.stream()
                 .filter(c -> Objects.equals(c.getParentId(), node.getId()))
                 .map(c -> buildTree(c, all))
@@ -776,17 +775,17 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public OaTaskStatisticsVO getTaskStatistics(Long userId, Long projectId) {
-        LambdaQueryWrapper<CollabTaskPO> qw = new LambdaQueryWrapper<>();
-        qw.eq(projectId != null, CollabTaskPO::getProjectId, projectId);
+        QueryWrapper<CollabTask> qw = new QueryWrapper<>();
+        qw.eq(projectId != null, "project_id", projectId);
         applyDataScope(qw);
         return statistics(qw);
     }
 
     @Override
     public OaTaskStatisticsVO getMyTaskStatistics(Long userId) {
-        LambdaQueryWrapper<CollabTaskPO> qw = new LambdaQueryWrapper<>();
-        qw.and(w -> w.eq(CollabTaskPO::getOwnerId, userId)
-                .or().eq(CollabTaskPO::getCreatorId, userId));
+        QueryWrapper<CollabTask> qw = new QueryWrapper<>();
+        qw.and(w -> w.eq("owner_id", userId)
+                .or().eq("creator_id", userId));
         return statistics(qw);
     }
 
@@ -794,35 +793,35 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public void markAsRead(Long id, Long userId) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         // P1-06：按人回执（权威）；任务级 read_flag 保留兼容旧展示，不再作为已读判据
-        CollabTaskReadPO receipt = readMapper.selectOne(new LambdaQueryWrapper<CollabTaskReadPO>()
-                .eq(CollabTaskReadPO::getTaskId, id)
-                .eq(CollabTaskReadPO::getUserId, userId));
+        CollabTaskRead receipt = readPort.selectOne(new QueryWrapper<CollabTaskRead>()
+                .eq("task_id", id)
+                .eq("user_id", userId));
         if (receipt == null) {
-            receipt = new CollabTaskReadPO();
+            receipt = readPort.create();
             receipt.setTaskId(id);
             receipt.setUserId(userId);
             receipt.setReadFlag(1);
             receipt.setReadTime(LocalDateTime.now());
             receipt.setCreateTime(LocalDateTime.now());
-            readMapper.insert(receipt);
+            readPort.insert(receipt);
         } else if (!Objects.equals(receipt.getReadFlag(), 1)) {
             receipt.setReadFlag(1);
             receipt.setReadTime(LocalDateTime.now());
-            readMapper.updateById(receipt);
+            readPort.updateById(receipt);
         }
         po.setReadFlag(1);
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         writeLog(id, "read", "标记已读", null, String.valueOf(userId), userId, "");
     }
 
     @Override
     public List<Object> getReadReceipts(Long taskId) {
         requireTask(taskId, "任务不存在: id=" + taskId);
-        return readMapper.selectList(new LambdaQueryWrapper<CollabTaskReadPO>()
-                        .eq(CollabTaskReadPO::getTaskId, taskId)
-                        .orderByAsc(CollabTaskReadPO::getCreateTime))
+        return readPort.selectList(new QueryWrapper<CollabTaskRead>()
+                        .eq("task_id", taskId)
+                        .orderByAsc("create_time"))
                 .stream()
                 .map(r -> (Object) new ReadReceiptItem(r.getUserId(), r.getReadFlag(), r.getReadTime()))
                 .collect(Collectors.toList());
@@ -841,15 +840,15 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long copyTask(Long id, boolean withChildren, Long userId, String userName) {
-        CollabTaskPO src = requireTask(id, "任务不存在: id=" + id);
+        CollabTask src = requireTask(id, "任务不存在: id=" + id);
         // BFS 收集源子树（含根），逐层复制并记录 旧ID→新ID 映射
         Map<Long, Long> idMap = new HashMap<>();
-        List<CollabTaskPO> level = List.of(src);
+        List<CollabTask> level = List.of(src);
         Long newRootId = null;
         while (!level.isEmpty()) {
-            List<CollabTaskPO> next = new ArrayList<>();
-            for (CollabTaskPO node : level) {
-                CollabTaskPO copy = new CollabTaskPO();
+            List<CollabTask> next = new ArrayList<>();
+            for (CollabTask node : level) {
+                CollabTask copy = taskPort.create();
                 copy.setTitle(Objects.equals(node.getId(), id) ? node.getTitle() + "(副本)" : node.getTitle());
                 copy.setDescription(node.getDescription());
                 copy.setType(node.getType());
@@ -879,15 +878,15 @@ public class OaTaskServiceImpl implements OaTaskService {
                 if (node.getParentId() != null && idMap.containsKey(node.getParentId())) {
                     copy.setParentId(idMap.get(node.getParentId()));
                 }
-                taskMapper.insert(copy);
+                taskPort.insert(copy);
                 idMap.put(node.getId(), copy.getId());
                 if (Objects.equals(node.getId(), id)) {
                     newRootId = copy.getId();
                 }
                 // 成员随 copy（负责人重置为操作人，其余参与成员保留）
-                List<CollabTaskMemberPO> members = memberMapper.selectList(new LambdaQueryWrapper<CollabTaskMemberPO>()
-                        .eq(CollabTaskMemberPO::getTaskId, node.getId()));
-                for (CollabTaskMemberPO m : members) {
+                List<CollabTaskMember> members = memberPort.selectList(new QueryWrapper<CollabTaskMember>()
+                        .eq("task_id", node.getId()));
+                for (CollabTaskMember m : members) {
                     if ("owner".equals(m.getRoleType())) {
                         saveMember(copy.getId(), userId, userName, "owner");
                     } else {
@@ -895,18 +894,18 @@ public class OaTaskServiceImpl implements OaTaskService {
                     }
                 }
                 if (withChildren) {
-                    next.addAll(taskMapper.selectList(new LambdaQueryWrapper<CollabTaskPO>()
-                            .eq(CollabTaskPO::getParentId, node.getId())));
+                    next.addAll(taskPort.selectList(new QueryWrapper<CollabTask>()
+                            .eq("parent_id", node.getId())));
                 }
             }
             level = next;
         }
         // 检查项随 copy：taskId/subTaskId 都映射到新树
         List<Long> sourceIds = new ArrayList<>(idMap.keySet());
-        List<CollabTaskChecklistPO> items = checklistMapper.selectList(new LambdaQueryWrapper<CollabTaskChecklistPO>()
-                .in(CollabTaskChecklistPO::getTaskId, sourceIds));
-        for (CollabTaskChecklistPO item : items) {
-            CollabTaskChecklistPO ci = new CollabTaskChecklistPO();
+        List<CollabTaskChecklist> items = checklistPort.selectList(new QueryWrapper<CollabTaskChecklist>()
+                .in("task_id", sourceIds));
+        for (CollabTaskChecklist item : items) {
+            CollabTaskChecklist ci = checklistPort.create();
             ci.setTaskId(idMap.get(item.getTaskId()));
             ci.setTitle(item.getTitle());
             ci.setChecked(0);
@@ -917,13 +916,13 @@ public class OaTaskServiceImpl implements OaTaskService {
             ci.setAssigneeId(item.getAssigneeId());
             ci.setCreateBy(userId);
             ci.setCreateTime(LocalDateTime.now());
-            checklistMapper.insert(ci);
+            checklistPort.insert(ci);
         }
         // 副本根节点 rootId 指向自身（子树 rootId 在插入时未设，统一回填）
         if (newRootId != null) {
-            taskMapper.update(null, new LambdaUpdateWrapper<CollabTaskPO>()
-                    .in(CollabTaskPO::getId, idMap.values())
-                    .set(CollabTaskPO::getRootId, newRootId));
+            taskPort.update(null, new UpdateWrapper<CollabTask>()
+                    .in("id", idMap.values())
+                    .set("root_id", newRootId));
         }
         writeLog(newRootId, "copy", withChildren ? "复制任务（含子树/检查项/成员）" : "复制任务",
                 String.valueOf(id), String.valueOf(newRootId), userId, userName);
@@ -933,22 +932,22 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void moveToProject(Long id, Long projectId, String projectName, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         Long before = po.getProjectId();
         po.setProjectId(projectId);
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         writeLog(id, "move", "移动项目", String.valueOf(before), String.valueOf(projectId), userId, userName);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void convertToChildTask(Long id, Long parentId, Long userId, String userName) {
-        CollabTaskPO child = requireTask(id, "任务不存在: id=" + id);
+        CollabTask child = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(child, userId);
-        CollabTaskPO parent = requireTask(parentId, "父任务不存在: id=" + parentId);
+        CollabTask parent = requireTask(parentId, "父任务不存在: id=" + parentId);
         assertNoCycle(id, parentId);
         int childLevel = (parent.getLevel() == null ? 1 : parent.getLevel()) + 1;
         if (childLevel + subtreeDepth(id) - 1 > 5) {
@@ -959,21 +958,21 @@ public class OaTaskServiceImpl implements OaTaskService {
         child.setLevel(childLevel);
         child.setUpdateBy(userId);
         child.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(child);
+        taskPort.updateById(child);
         refreshSubtree(id, childLevel, child.getRootId());
         writeLog(id, "toChild", "转为子任务", String.valueOf(id), String.valueOf(parentId), userId, userName);
     }
 
     @Override
     public void upgradeToParentTask(Long id, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         po.setParentId(null);
         po.setRootId(null);
         po.setLevel(1);
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        taskMapper.updateById(po);
+        taskPort.updateById(po);
         // 脱离子树后，后代的根改为自身（：原实现后代 rootId 仍指向旧根）
         refreshSubtree(id, 1, id);
         writeLog(id, "toParent", "升级为父任务", null, null, userId, userName);
@@ -984,7 +983,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addTeamWorker(Long id, String userIds, Long userId, String userName) {
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         for (Long uid : TaskConverter.toLongList(userIds)) {
             saveMember(id, uid, null, "teamworker");
@@ -995,20 +994,20 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     public void deleteTeamWorker(Long id, Long workerId, String userName) {
         // 接口签名无操作人参数，取登录态做归属校验（与 addTeamWorker 同口径）
-        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, currentUserId());
-        memberMapper.delete(new LambdaQueryWrapper<CollabTaskMemberPO>()
-                .eq(CollabTaskMemberPO::getTaskId, id)
-                .eq(CollabTaskMemberPO::getUserId, workerId));
+        memberPort.delete(new QueryWrapper<CollabTaskMember>()
+                .eq("task_id", id)
+                .eq("user_id", workerId));
         // 补操作日志：移除协作者（操作人ID取登录态）
         writeLog(id, "teamworker", "移除协作者", null, String.valueOf(workerId), currentUserId(), userName);
     }
 
     @Override
     public List<Object> getTeamWorkerList(Long taskId) {
-        return memberMapper.selectList(new LambdaQueryWrapper<CollabTaskMemberPO>()
-                        .eq(CollabTaskMemberPO::getTaskId, taskId)
-                        .orderByAsc(CollabTaskMemberPO::getCreateTime))
+        return memberPort.selectList(new QueryWrapper<CollabTaskMember>()
+                        .eq("task_id", taskId)
+                        .orderByAsc("create_time"))
                 .stream().map(m -> new WorkerItem(m.getUserId(), m.getUserName(), m.getRoleType()))
                 .collect(Collectors.toList());
     }
@@ -1037,26 +1036,26 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         // 环检测：若 predecessorId 已（传递）依赖 id，则本次添加会成环
         assertDependencyAcyclic(id, predecessorId);
-        if (dependencyMapper.selectCount(new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                .eq(CollabTaskDependencyPO::getTaskId, id)
-                .eq(CollabTaskDependencyPO::getTargetTaskId, predecessorId)) > 0) {
+        if (dependencyPort.selectCount(new QueryWrapper<CollabTaskDependency>()
+                .eq("task_id", id)
+                .eq("target_task_id", predecessorId)) > 0) {
             return;
         }
-        CollabTaskDependencyPO dep = new CollabTaskDependencyPO();
+        CollabTaskDependency dep = dependencyPort.create();
         dep.setTaskId(id);
         dep.setTargetTaskId(predecessorId);
         dep.setDepType(type);
         dep.setLagDays(lagDays == null || lagDays < 0 ? 0 : lagDays);
-        dependencyMapper.insert(dep);
+        dependencyPort.insert(dep);
         // 补操作日志：新增前置任务（操作人ID取登录态）
         writeLog(id, "predecessor", "新增前置任务", null, String.valueOf(predecessorId), currentUserId(), userName);
     }
 
     @Override
     public void deletePredecessor(Long id, Long predecessorId) {
-        dependencyMapper.delete(new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                .eq(CollabTaskDependencyPO::getTaskId, id)
-                .eq(CollabTaskDependencyPO::getTargetTaskId, predecessorId));
+        dependencyPort.delete(new QueryWrapper<CollabTaskDependency>()
+                .eq("task_id", id)
+                .eq("target_task_id", predecessorId));
         // 补操作日志：删除前置任务（操作人取登录态）
         writeLog(id, "predecessor", "删除前置任务", String.valueOf(predecessorId), null,
                 currentUserId(), LoginHelper.getUsername());
@@ -1064,9 +1063,9 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public List<Object> getPredecessorList(Long taskId) {
-        return dependencyMapper.selectList(new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                        .eq(CollabTaskDependencyPO::getTaskId, taskId)
-                        .orderByAsc(CollabTaskDependencyPO::getCreateTime))
+        return dependencyPort.selectList(new QueryWrapper<CollabTaskDependency>()
+                        .eq("task_id", taskId)
+                        .orderByAsc("create_time"))
                 .stream().map(DependencyItem::new).collect(Collectors.toList());
     }
 
@@ -1082,9 +1081,9 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public List<Object> getSuccessorList(Long taskId) {
-        return dependencyMapper.selectList(new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                        .eq(CollabTaskDependencyPO::getTargetTaskId, taskId)
-                        .orderByAsc(CollabTaskDependencyPO::getCreateTime))
+        return dependencyPort.selectList(new QueryWrapper<CollabTaskDependency>()
+                        .eq("target_task_id", taskId)
+                        .orderByAsc("create_time"))
                 .stream().map(d -> new DependencyItem(d.getId(), d.getTaskId(), d.getDepType()))
                 .collect(Collectors.toList());
     }
@@ -1093,15 +1092,15 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public List<OaTaskVO> getFavoriteTasks(Long userId) {
-        List<Long> taskIds = favoriteMapper.selectList(new LambdaQueryWrapper<CollabTaskFavoritePO>()
-                        .eq(CollabTaskFavoritePO::getUserId, userId))
-                .stream().map(CollabTaskFavoritePO::getTaskId).collect(Collectors.toList());
+        List<Long> taskIds = favoritePort.selectList(new QueryWrapper<CollabTaskFavorite>()
+                        .eq("user_id", userId))
+                .stream().map(CollabTaskFavorite::getTaskId).collect(Collectors.toList());
         if (taskIds.isEmpty()) {
             return List.of();
         }
         boolean hideCost = !taskPermService.canViewField(userId, "cost");
         boolean hideProject = !taskPermService.canViewField(userId, "project");
-        return taskMapper.selectBatchIds(taskIds).stream()
+        return taskPort.selectBatchIds(taskIds).stream()
                 .map(po -> TaskConverter.maskSensitive(TaskConverter.toVO(po), hideCost, hideProject))
                 .collect(Collectors.toList());
     }
@@ -1109,14 +1108,14 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     public void addFavorite(Long id, Long userId) {
         requireTask(id, "任务不存在: id=" + id);
-        if (favoriteMapper.selectCount(new LambdaQueryWrapper<CollabTaskFavoritePO>()
-                .eq(CollabTaskFavoritePO::getTaskId, id)
-                .eq(CollabTaskFavoritePO::getUserId, userId)) == 0) {
-            CollabTaskFavoritePO f = new CollabTaskFavoritePO();
+        if (favoritePort.selectCount(new QueryWrapper<CollabTaskFavorite>()
+                .eq("task_id", id)
+                .eq("user_id", userId)) == 0) {
+            CollabTaskFavorite f = favoritePort.create();
             f.setTaskId(id);
             f.setUserId(userId);
             f.setCreateTime(LocalDateTime.now());
-            favoriteMapper.insert(f);
+            favoritePort.insert(f);
             // 补操作日志：收藏任务（仅实际新增时留痕）
             writeLog(id, "favorite", "收藏任务", null, null, userId, LoginHelper.getUsername());
         }
@@ -1124,18 +1123,18 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public void removeFavorite(Long id, Long userId) {
-        favoriteMapper.delete(new LambdaQueryWrapper<CollabTaskFavoritePO>()
-                .eq(CollabTaskFavoritePO::getTaskId, id)
-                .eq(CollabTaskFavoritePO::getUserId, userId));
+        favoritePort.delete(new QueryWrapper<CollabTaskFavorite>()
+                .eq("task_id", id)
+                .eq("user_id", userId));
         // 补操作日志：取消收藏
         writeLog(id, "favorite", "取消收藏", null, null, userId, LoginHelper.getUsername());
     }
 
     @Override
     public boolean isFavorite(Long id, Long userId) {
-        return favoriteMapper.selectCount(new LambdaQueryWrapper<CollabTaskFavoritePO>()
-                .eq(CollabTaskFavoritePO::getTaskId, id)
-                .eq(CollabTaskFavoritePO::getUserId, userId)) > 0;
+        return favoritePort.selectCount(new QueryWrapper<CollabTaskFavorite>()
+                .eq("task_id", id)
+                .eq("user_id", userId)) > 0;
     }
 
     // ==================== 内部工具 ====================
@@ -1145,7 +1144,7 @@ public class OaTaskServiceImpl implements OaTaskService {
      * 通知是旁路副作用：失败只记错误日志，不回滚主操作（任务写成功但通知失败时，
      * 用户仍能在通知中心看到历史，而主操作回滚会造成「改了又没改」的更坏体验）。
      */
-    private void notifyUsers(CollabTaskPO po, List<Long> userIds, String bizType,
+    private void notifyUsers(CollabTask po, List<Long> userIds, String bizType,
                              String title, String content, int level, Long excludeUserId) {
         try {
             List<OaTaskNotifyCreateDTO> dtos = userIds.stream()
@@ -1162,7 +1161,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /** 通知任务相关人：负责人 + 创建人 + 参与人（排除操作人） */
-    private void notifyTaskRelated(CollabTaskPO po, String bizType, String title, String content,
+    private void notifyTaskRelated(CollabTask po, String bizType, String title, String content,
                                    int level, Long excludeUserId) {
         List<Long> related = new ArrayList<>();
         related.add(po.getOwnerId());
@@ -1172,12 +1171,12 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /** P1-05：前置任务完成 → 通知后继任务负责人可以启动 */
-    private void notifySuccessorOwners(CollabTaskPO completed, Long excludeUserId) {
-        List<CollabTaskDependencyPO> successors = dependencyMapper.selectList(
-                new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                        .eq(CollabTaskDependencyPO::getTargetTaskId, completed.getId()));
-        for (CollabTaskDependencyPO dep : successors) {
-            CollabTaskPO succ = taskMapper.selectById(dep.getTaskId());
+    private void notifySuccessorOwners(CollabTask completed, Long excludeUserId) {
+        List<CollabTaskDependency> successors = dependencyPort.selectList(
+                new QueryWrapper<CollabTaskDependency>()
+                        .eq("target_task_id", completed.getId()));
+        for (CollabTaskDependency dep : successors) {
+            CollabTask succ = taskPort.selectById(dep.getTaskId());
             if (succ != null) {
                 notifyUsers(succ, List.of(succ.getOwnerId()), "unblock", "前置任务已完成",
                         "「" + completed.getTitle() + "」已完成，你的任务「" + succ.getTitle() + "」可以启动了",
@@ -1187,7 +1186,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /** P1-06：为负责人/参与人/抄送人补应读名单（幂等，已存在不覆盖已读状态） */
-    private void ensureReadReceipts(CollabTaskPO po) {
+    private void ensureReadReceipts(CollabTask po) {
         Set<Long> users = new HashSet<>();
         if (po.getOwnerId() != null) {
             users.add(po.getOwnerId());
@@ -1195,31 +1194,31 @@ public class OaTaskServiceImpl implements OaTaskService {
         users.addAll(TaskConverter.toLongList(po.getParticipantIds()));
         users.addAll(TaskConverter.toLongList(po.getCcIds()));
         for (Long uid : users) {
-            if (readMapper.selectCount(new LambdaQueryWrapper<CollabTaskReadPO>()
-                    .eq(CollabTaskReadPO::getTaskId, po.getId())
-                    .eq(CollabTaskReadPO::getUserId, uid)) == 0) {
-                CollabTaskReadPO r = new CollabTaskReadPO();
+            if (readPort.selectCount(new QueryWrapper<CollabTaskRead>()
+                    .eq("task_id", po.getId())
+                    .eq("user_id", uid)) == 0) {
+                CollabTaskRead r = readPort.create();
                 r.setTaskId(po.getId());
                 r.setUserId(uid);
                 r.setReadFlag(0);
                 r.setCreateTime(LocalDateTime.now());
-                readMapper.insert(r);
+                readPort.insert(r);
             }
         }
     }
 
     /** P1-05：FS 前置未完成时禁止开始（列出阻塞任务标题） */
-    private void assertPredecessorsCompleted(CollabTaskPO po) {
-        List<CollabTaskDependencyPO> deps = dependencyMapper.selectList(
-                new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                        .eq(CollabTaskDependencyPO::getTaskId, po.getId()));
+    private void assertPredecessorsCompleted(CollabTask po) {
+        List<CollabTaskDependency> deps = dependencyPort.selectList(
+                new QueryWrapper<CollabTaskDependency>()
+                        .eq("task_id", po.getId()));
         List<String> blockers = new ArrayList<>();
-        for (CollabTaskDependencyPO dep : deps) {
+        for (CollabTaskDependency dep : deps) {
             String type = dep.getDepType() == null ? "FS" : dep.getDepType();
             if (!"FS".equals(type)) {
                 continue;
             }
-            CollabTaskPO pre = taskMapper.selectById(dep.getTargetTaskId());
+            CollabTask pre = taskPort.selectById(dep.getTargetTaskId());
             if (pre != null && !Objects.equals(pre.getStatus(), OaTaskStatus.COMPLETED)) {
                 blockers.add(pre.getTitle());
             }
@@ -1242,14 +1241,14 @@ public class OaTaskServiceImpl implements OaTaskService {
             if (!visited.add(cur)) {
                 continue;
             }
-            dependencyMapper.selectList(new LambdaQueryWrapper<CollabTaskDependencyPO>()
-                            .eq(CollabTaskDependencyPO::getTaskId, cur))
+            dependencyPort.selectList(new QueryWrapper<CollabTaskDependency>()
+                            .eq("task_id", cur))
                     .forEach(d -> stack.add(d.getTargetTaskId()));
         }
     }
 
-    private CollabTaskPO requireTask(Long id, String msg) {
-        CollabTaskPO po = taskMapper.selectById(id);
+    private CollabTask requireTask(Long id, String msg) {
+        CollabTask po = taskPort.selectById(id);
         if (po == null) {
             throw new ServiceException(msg);
         }
@@ -1260,7 +1259,7 @@ public class OaTaskServiceImpl implements OaTaskService {
      * 任务写操作归属校验：SYSTEM/LEADER 放行；否则需为创建人、负责人、参与者或任务成员，
      * 防止仅持 task:task:edit 等全局权限点的任意登录用户跨任务改/删/完成/指派。
      */
-    private void assertTaskCollaborator(CollabTaskPO po, Long userId) {
+    private void assertTaskCollaborator(CollabTask po, Long userId) {
         if (userId == null) {
             throw new ServiceException("未登录或登录已过期");
         }
@@ -1271,7 +1270,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     }
 
     /** 读操作可见性：写归属之外再放行抄送人（抄送只读不可写）；项目任务跟随项目任务本身的可见性 */
-    private void assertViewAccess(CollabTaskPO po) {
+    private void assertViewAccess(CollabTask po) {
         Long uid = currentUserId();
         if (isPrivileged(uid) || isCollaborator(po, uid) || inIdCsv(po.getCcIds(), uid) || isPmTask(po)) {
             return;
@@ -1286,7 +1285,7 @@ public class OaTaskServiceImpl implements OaTaskService {
      * 统一到任务中心详情页；能打开这些入口的用户本身已具备项目任务查询权限（pm:task:query），
      * 任务中心不再按成员归属二次拦截。写操作仍走 assertWritableAccess 的成员校验，不会因此获得编辑权。
      */
-    private boolean isPmTask(CollabTaskPO po) {
+    private boolean isPmTask(CollabTask po) {
         return "PM".equalsIgnoreCase(po.getSource());
     }
 
@@ -1295,14 +1294,14 @@ public class OaTaskServiceImpl implements OaTaskService {
         return OaTaskPermService.ROLE_SYSTEM.equals(role) || OaTaskPermService.ROLE_LEADER.equals(role);
     }
 
-    private boolean isCollaborator(CollabTaskPO po, Long userId) {
+    private boolean isCollaborator(CollabTask po, Long userId) {
         return Objects.equals(po.getCreatorId(), userId)
                 || Objects.equals(po.getCreateBy(), userId)
                 || Objects.equals(po.getOwnerId(), userId)
                 || inIdCsv(po.getParticipantIds(), userId)
-                || memberMapper.selectCount(new LambdaQueryWrapper<CollabTaskMemberPO>()
-                        .eq(CollabTaskMemberPO::getTaskId, po.getId())
-                        .eq(CollabTaskMemberPO::getUserId, userId)) > 0;
+                || memberPort.selectCount(new QueryWrapper<CollabTaskMember>()
+                        .eq("task_id", po.getId())
+                        .eq("user_id", userId)) > 0;
     }
 
     private Long currentUserId() {
@@ -1322,7 +1321,7 @@ public class OaTaskServiceImpl implements OaTaskService {
      * 部门集合来自角色 data_scope（本部门/本部门及以下/自定义），由权限服务解析。
      * CSV 列用逗号包夹匹配，避免 userId=1 命中 11/21 的子串误判；成员表走参数化 EXISTS。
      */
-    private void applyDataScope(LambdaQueryWrapper<CollabTaskPO> qw) {
+    private void applyDataScope(QueryWrapper<CollabTask> qw) {
         Long uid = currentUserId();
         String kind = taskPermService.scopeOf(uid).dataScope();
         if ("all".equals(kind)) {
@@ -1331,19 +1330,19 @@ public class OaTaskServiceImpl implements OaTaskService {
         List<Long> deptIds = taskPermService.scopeDeptIds(uid);
         String pad = "%," + uid + ",%";
         qw.and(w -> {
-            w.eq(CollabTaskPO::getOwnerId, uid)
-                    .or().eq(CollabTaskPO::getCreatorId, uid)
+            w.eq("owner_id", uid)
+                    .or().eq("creator_id", uid)
                     .or().apply("(',' || COALESCE(participant_ids, '') || ',') LIKE {0}", pad)
                     .or().apply("(',' || COALESCE(cc_ids, '') || ',') LIKE {0}", pad)
                     .or().apply("EXISTS (SELECT 1 FROM collab_task_member m WHERE m.task_id = collab_task.id AND m.user_id = {0})", uid);
             if (!deptIds.isEmpty()) {
-                w.or().in(CollabTaskPO::getDeptId, deptIds);
+                w.or().in("dept_id", deptIds);
             }
         });
     }
 
     /** 单条 VO 脱敏入口（详情/按编号查询用） */
-    private OaTaskVO maskedVO(CollabTaskPO po) {
+    private OaTaskVO maskedVO(CollabTask po) {
         Long uid = currentUserId();
         return TaskConverter.maskSensitive(TaskConverter.toVO(po),
                 !taskPermService.canViewField(uid, "cost"),
@@ -1361,7 +1360,7 @@ public class OaTaskServiceImpl implements OaTaskService {
             if (Objects.equals(cursor, taskId)) {
                 throw new ServiceException("不能形成父子循环：目标父任务是当前任务的后代");
             }
-            CollabTaskPO p = taskMapper.selectById(cursor);
+            CollabTask p = taskPort.selectById(cursor);
             cursor = p == null ? null : p.getParentId();
         }
     }
@@ -1371,9 +1370,9 @@ public class OaTaskServiceImpl implements OaTaskService {
         int depth = 1;
         List<Long> level = List.of(rootId);
         while (depth <= 5) {
-            List<Long> next = taskMapper.selectList(new LambdaQueryWrapper<CollabTaskPO>()
-                            .in(CollabTaskPO::getParentId, level))
-                    .stream().map(CollabTaskPO::getId).collect(Collectors.toList());
+            List<Long> next = taskPort.selectList(new QueryWrapper<CollabTask>()
+                            .in("parent_id", level))
+                    .stream().map(CollabTask::getId).collect(Collectors.toList());
             if (next.isEmpty()) {
                 return depth;
             }
@@ -1388,18 +1387,18 @@ public class OaTaskServiceImpl implements OaTaskService {
         List<Long> parents = List.of(rootId);
         int level = rootLevel;
         while (level < 5) {
-            List<CollabTaskPO> children = taskMapper.selectList(new LambdaQueryWrapper<CollabTaskPO>()
-                    .in(CollabTaskPO::getParentId, parents));
+            List<CollabTask> children = taskPort.selectList(new QueryWrapper<CollabTask>()
+                    .in("parent_id", parents));
             if (children.isEmpty()) {
                 return;
             }
             level++;
             final int childLevel = level;
-            taskMapper.update(null, new LambdaUpdateWrapper<CollabTaskPO>()
-                    .in(CollabTaskPO::getParentId, parents)
-                    .set(CollabTaskPO::getLevel, childLevel)
-                    .set(CollabTaskPO::getRootId, rootIdValue));
-            parents = children.stream().map(CollabTaskPO::getId).collect(Collectors.toList());
+            taskPort.update(null, new UpdateWrapper<CollabTask>()
+                    .in("parent_id", parents)
+                    .set("level", childLevel)
+                    .set("root_id", rootIdValue));
+            parents = children.stream().map(CollabTask::getId).collect(Collectors.toList());
         }
     }
 
@@ -1415,16 +1414,16 @@ public class OaTaskServiceImpl implements OaTaskService {
         return false;
     }
 
-    private List<CollabTaskPO> loadAll(OaTaskQueryDTO query) {
-        LambdaQueryWrapper<CollabTaskPO> qw = new LambdaQueryWrapper<>();
-        qw.eq(query != null && query.status() != null, CollabTaskPO::getStatus, query == null ? null : query.status());
-        qw.eq(query != null && query.projectId() != null, CollabTaskPO::getProjectId, query == null ? null : query.projectId());
+    private List<CollabTask> loadAll(OaTaskQueryDTO query) {
+        QueryWrapper<CollabTask> qw = new QueryWrapper<>();
+        qw.eq(query != null && query.status() != null, "status", query == null ? null : query.status());
+        qw.eq(query != null && query.projectId() != null, "project_id", query == null ? null : query.projectId());
         applyBizFilters(qw, query);
-        qw.eq(query != null && query.ownerId() != null, CollabTaskPO::getOwnerId, query == null ? null : query.ownerId());
+        qw.eq(query != null && query.ownerId() != null, "owner_id", query == null ? null : query.ownerId());
         applyAdvancedFilters(qw, query);
         applyDataScope(qw);
-        qw.orderByAsc(CollabTaskPO::getSortOrder).orderByAsc(CollabTaskPO::getId);
-        return taskMapper.selectList(qw);
+        qw.orderByAsc("sort_order").orderByAsc("id");
+        return taskPort.selectList(qw);
     }
 
     /**
@@ -1437,74 +1436,73 @@ public class OaTaskServiceImpl implements OaTaskService {
      * <p>历史任务中心原生任务只填了 project_id、没有 biz_*，项目面板额外用 project_id 兜底，
      * 避免老数据突然从项目任务面板消失。
      */
-    private void applyBizFilters(LambdaQueryWrapper<CollabTaskPO> qw, OaTaskQueryDTO q) {
+    private void applyBizFilters(QueryWrapper<CollabTask> qw, OaTaskQueryDTO q) {
         if (q == null) {
             return;
         }
-        qw.eq(hasText(q.source()), CollabTaskPO::getSource, q.source());
+        qw.eq(hasText(q.source()), "source", q.source());
         if (!hasText(q.bizType()) && q.bizId() == null) {
             return;
         }
         qw.and(w -> {
-            w.eq(hasText(q.bizType()), CollabTaskPO::getBizType, q.bizType())
-                    .eq(q.bizId() != null, CollabTaskPO::getBizId, q.bizId());
+            w.eq(hasText(q.bizType()), "biz_type", q.bizType())
+                    .eq(q.bizId() != null, "biz_id", q.bizId());
             if ("project".equalsIgnoreCase(q.bizType()) && q.bizId() != null) {
-                w.or().eq(CollabTaskPO::getProjectId, q.bizId());
+                w.or().eq("project_id", q.bizId());
             }
         });
     }
 
     /** P1-10 高级筛选：仅逾期/仅阻塞/风险/类型/父任务（阻塞=风险级≥3，与甘特 bar-blocked 同口径） */
-    private void applyAdvancedFilters(LambdaQueryWrapper<CollabTaskPO> qw, OaTaskQueryDTO q) {
+    private void applyAdvancedFilters(QueryWrapper<CollabTask> qw, OaTaskQueryDTO q) {
         if (q == null) {
             return;
         }
         if (Boolean.TRUE.equals(q.overdueOnly())) {
-            qw.lt(CollabTaskPO::getDueDate, LocalDateTime.now())
-                    .notIn(CollabTaskPO::getStatus, OaTaskStatus.COMPLETED, OaTaskStatus.CANCELLED, OaTaskStatus.CLOSED);
+            qw.lt("due_date", LocalDateTime.now())
+                    .notIn("status", OaTaskStatus.COMPLETED, OaTaskStatus.CANCELLED, OaTaskStatus.CLOSED);
         }
         if (Boolean.TRUE.equals(q.blockedOnly())) {
-            qw.ge(CollabTaskPO::getRiskLevel, 3);
+            qw.ge("risk_level", 3);
         }
         if (Boolean.TRUE.equals(q.riskOnly())) {
-            qw.ge(CollabTaskPO::getRiskLevel, 2);
+            qw.ge("risk_level", 2);
         }
         if (hasText(q.type())) {
-            qw.eq(CollabTaskPO::getType, q.type());
+            qw.eq("type", q.type());
         }
-        qw.eq(q.parentId() != null, CollabTaskPO::getParentId, q.parentId());
+        qw.eq(q.parentId() != null, "parent_id", q.parentId());
     }
 
     /** 排序字段白名单（防注入）：未指定/非法字段回退创建时间倒序 */
-    private static final Map<String, com.baomidou.mybatisplus.core.toolkit.support.SFunction<CollabTaskPO, ?>> ORDER_FIELDS =
+    private static final Map<String, String> ORDER_FIELDS =
             Map.of(
-                    "createTime", CollabTaskPO::getCreateTime,
-                    "dueDate", CollabTaskPO::getDueDate,
-                    "planEnd", CollabTaskPO::getPlanEnd,
-                    "priority", CollabTaskPO::getPriority,
-                    "progress", CollabTaskPO::getProgress,
-                    "status", CollabTaskPO::getStatus
+                    "createTime", "create_time",
+                    "dueDate", "due_date",
+                    "planEnd", "plan_end",
+                    "priority", "priority",
+                    "progress", "progress",
+                    "status", "status"
             );
 
-    private void applyOrdering(LambdaQueryWrapper<CollabTaskPO> qw, OaTaskQueryDTO query) {
+    private void applyOrdering(QueryWrapper<CollabTask> qw, OaTaskQueryDTO query) {
         // ORDER_FIELDS 是 Map.of 不可变 Map，get(null) 会直接抛
         // NullPointerException（JDK ImmutableCollections.probe 的 pk 空指针）。前端不传
         // orderBy 时 query.orderBy() 为 null，必须先判空再查白名单，null 回退默认排序。
         String orderBy = query == null ? null : query.orderBy();
-        com.baomidou.mybatisplus.core.toolkit.support.SFunction<CollabTaskPO, ?> col =
-                orderBy == null ? null : ORDER_FIELDS.get(orderBy);
+        String col = orderBy == null ? null : ORDER_FIELDS.get(orderBy);
         if (col == null) {
-            qw.orderByDesc(CollabTaskPO::getCreateTime);
+            qw.orderByDesc("create_time");
             return;
         }
         qw.orderBy(true, "asc".equalsIgnoreCase(query.orderDir()), col);
     }
 
-    private OaTaskStatisticsVO statistics(LambdaQueryWrapper<CollabTaskPO> base) {
+    private OaTaskStatisticsVO statistics(QueryWrapper<CollabTask> base) {
         // 单次查询按范围(taskId/projectId/ownerId)加载任务，内存聚合统计；
         // 避免原先 4 次 selectCount + 1 次 selectList 的 5 次 DB 往返
         //（逻辑删除已由 MP 自动追加 del_flag=0，overdue 依赖完整集合在内存判定）
-        List<CollabTaskPO> all = taskMapper.selectList(base.clone());
+        List<CollabTask> all = taskPort.selectList(base.clone());
         long total = all.size();
         long finished = all.stream()
                 .filter(t -> Objects.equals(t.getStatus(), OaTaskStatus.COMPLETED)).count();
@@ -1516,14 +1514,14 @@ public class OaTaskServiceImpl implements OaTaskService {
         return new OaTaskStatisticsVO(total, finished, total - finished, inProgress, overdue, cancelled);
     }
 
-    private boolean isOverdue(CollabTaskPO po) {
+    private boolean isOverdue(CollabTask po) {
         return po.getDueDate() != null && po.getDueDate().isBefore(LocalDateTime.now())
                 && !Objects.equals(po.getStatus(), OaTaskStatus.COMPLETED)
                 && !Objects.equals(po.getStatus(), OaTaskStatus.CANCELLED)
                 && !Objects.equals(po.getStatus(), OaTaskStatus.CLOSED);
     }
 
-    private String riskClass(CollabTaskPO po) {
+    private String riskClass(CollabTask po) {
         boolean overdue = isOverdue(po);
         if (overdue) {
             return "bar-overdue";
@@ -1538,23 +1536,23 @@ public class OaTaskServiceImpl implements OaTaskService {
         if (userId == null) {
             return;
         }
-        if (memberMapper.selectCount(new LambdaQueryWrapper<CollabTaskMemberPO>()
-                .eq(CollabTaskMemberPO::getTaskId, taskId)
-                .eq(CollabTaskMemberPO::getUserId, userId)) > 0) {
+        if (memberPort.selectCount(new QueryWrapper<CollabTaskMember>()
+                .eq("task_id", taskId)
+                .eq("user_id", userId)) > 0) {
             return;
         }
-        CollabTaskMemberPO m = new CollabTaskMemberPO();
+        CollabTaskMember m = memberPort.create();
         m.setTaskId(taskId);
         m.setUserId(userId);
         m.setUserName(userName);
         m.setRoleType(roleType);
         m.setCreateTime(LocalDateTime.now());
-        memberMapper.insert(m);
+        memberPort.insert(m);
     }
 
     private void writeLog(Long taskId, String actionType, String desc,
                           String before, String after, Long operatorId, String operatorName) {
-        CollabTaskLogPO log = new CollabTaskLogPO();
+        CollabTaskLog log = logPort.create();
         log.setTaskId(taskId);
         log.setActionType(actionType);
         log.setActionDesc(desc);
@@ -1563,10 +1561,10 @@ public class OaTaskServiceImpl implements OaTaskService {
         log.setOperatorId(operatorId);
         log.setOperatorName(operatorName);
         log.setCreateTime(LocalDateTime.now());
-        logMapper.insert(log);
+        logPort.insert(log);
     }
 
-    private String describe(CollabTaskPO po) {
+    private String describe(CollabTask po) {
         return po.getTitle() + (po.getProgress() == null ? "" : "|进度" + po.getProgress());
     }
 
@@ -1589,7 +1587,7 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     /** 依赖条目 */
     public record DependencyItem(Long id, Long taskId, String depType) {
-        DependencyItem(CollabTaskDependencyPO d) {
+        DependencyItem(CollabTaskDependency d) {
             this(d.getId(), d.getTaskId(), d.getDepType());
         }
     }

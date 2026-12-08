@@ -9,19 +9,18 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.service.OaTaskTemplateService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskChecklistPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskTemplatePO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskChecklistMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskTemplateMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskChecklist;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskTemplate;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskChecklistStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskTemplateStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,33 +35,33 @@ import java.util.Map;
 @Service
 public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
 
-    private final CollabTaskTemplateMapper templateMapper;
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskChecklistMapper checklistMapper;
+    private final CollabTaskTemplateStorePort templatePort;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskChecklistStorePort checklistPort;
     private final ObjectMapper objectMapper;
 
-    public OaTaskTemplateServiceImpl(CollabTaskTemplateMapper templateMapper,
-                                     CollabTaskMapper taskMapper,
-                                     CollabTaskChecklistMapper checklistMapper,
+    public OaTaskTemplateServiceImpl(CollabTaskTemplateStorePort templatePort,
+                                     CollabTaskStorePort taskPort,
+                                     CollabTaskChecklistStorePort checklistPort,
                                      ObjectMapper objectMapper) {
-        this.templateMapper = templateMapper;
-        this.taskMapper = taskMapper;
-        this.checklistMapper = checklistMapper;
+        this.templatePort = templatePort;
+        this.taskPort = taskPort;
+        this.checklistPort = checklistPort;
         this.objectMapper = objectMapper;
     }
 
     @Override
-    public List<CollabTaskTemplatePO> list(Long projectId) {
-        return templateMapper.selectList(Wrappers.<CollabTaskTemplatePO>lambdaQuery()
-                .and(w -> w.isNull(CollabTaskTemplatePO::getProjectId)
-                        .or().eq(projectId != null, CollabTaskTemplatePO::getProjectId, projectId))
-                .orderByDesc(CollabTaskTemplatePO::getCreateTime));
+    public List<CollabTaskTemplate> list(Long projectId) {
+        return templatePort.selectList(Wrappers.<CollabTaskTemplate>query()
+                .and(w -> w.isNull("project_id")
+                        .or().eq(projectId != null, "project_id", projectId))
+                .orderByDesc("create_time"));
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long saveFromTask(Long taskId, String name, String description, Long userId) {
-        CollabTaskPO root = taskMapper.selectById(taskId);
+        CollabTask root = taskPort.selectById(taskId);
         if (root == null) {
             throw new ServiceException("任务不存在: id=" + taskId);
         }
@@ -74,19 +73,19 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
         snapshot.set("root", buildNode(root, base));
         ArrayNode checklists = snapshot.putArray("checklists");
         collectChecklists(taskId, base, checklists);
-        CollabTaskTemplatePO po = new CollabTaskTemplatePO();
+        CollabTaskTemplate po = templatePort.create();
         po.setName(name);
         po.setDescription(description);
         po.setProjectId(root.getProjectId());
         po.setSnapshot(snapshot.toString());
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
-        templateMapper.insert(po);
+        templatePort.insert(po);
         return po.getId();
     }
 
     /** 递归构建子树节点（日期转偏移） */
-    private ObjectNode buildNode(CollabTaskPO task, LocalDate base) {
+    private ObjectNode buildNode(CollabTask task, LocalDate base) {
         ObjectNode node = objectMapper.createObjectNode();
         node.put("title", task.getTitle());
         node.put("description", task.getDescription());
@@ -103,16 +102,16 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
         node.put("endOffset", offset(base, task.getPlanEnd()));
         node.put("dueOffset", offset(base, task.getDueDate()));
         ArrayNode children = node.putArray("children");
-        taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                        .eq(CollabTaskPO::getParentId, task.getId()))
+        taskPort.selectList(Wrappers.<CollabTask>query()
+                        .eq("parent_id", task.getId()))
                 .forEach(c -> children.add(buildNode(c, base)));
         return node;
     }
 
     private void collectChecklists(Long taskId, LocalDate base, ArrayNode out) {
-        List<CollabTaskChecklistPO> items = checklistMapper.selectList(Wrappers.<CollabTaskChecklistPO>lambdaQuery()
-                .eq(CollabTaskChecklistPO::getTaskId, taskId));
-        for (CollabTaskChecklistPO item : items) {
+        List<CollabTaskChecklist> items = checklistPort.selectList(Wrappers.<CollabTaskChecklist>query()
+                .eq("task_id", taskId));
+        for (CollabTaskChecklist item : items) {
             ObjectNode n = objectMapper.createObjectNode();
             n.put("title", item.getTitle());
             n.put("checkCycle", item.getCheckCycle());
@@ -120,8 +119,8 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
             n.put("dueOffset", item.getDueDate() == null ? null : ChronoUnit.DAYS.between(base, item.getDueDate()));
             out.add(n);
         }
-        taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                        .eq(CollabTaskPO::getParentId, taskId))
+        taskPort.selectList(Wrappers.<CollabTask>query()
+                        .eq("parent_id", taskId))
                 .forEach(c -> collectChecklists(c.getId(), base, out));
     }
 
@@ -132,7 +131,7 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long instantiate(Long templateId, Long userId, String userName) {
-        CollabTaskTemplatePO tpl = templateMapper.selectById(templateId);
+        CollabTaskTemplate tpl = templatePort.selectById(templateId);
         if (tpl == null) {
             throw new ServiceException("模板不存在: id=" + templateId);
         }
@@ -149,7 +148,7 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
         JsonNode checklists = snapshot.get("checklists");
         if (checklists != null && checklists.isArray()) {
             for (JsonNode item : checklists) {
-                CollabTaskChecklistPO ci = new CollabTaskChecklistPO();
+                CollabTaskChecklist ci = checklistPort.create();
                 ci.setTaskId(rootId);
                 ci.setTitle(item.path("title").asText(""));
                 ci.setChecked(0);
@@ -161,7 +160,7 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
                 }
                 ci.setCreateBy(userId);
                 ci.setCreateTime(LocalDateTime.now());
-                checklistMapper.insert(ci);
+                checklistPort.insert(ci);
             }
         }
         return rootId;
@@ -175,7 +174,7 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
         if (level > 5) {
             throw new ServiceException("模板子任务最多支持5层嵌套");
         }
-        CollabTaskPO po = new CollabTaskPO();
+        CollabTask po = taskPort.create();
         po.setTitle(node.path("title").asText("未命名任务"));
         po.setDescription(node.path("description").asText(null));
         po.setType(node.path("type").asText(null));
@@ -203,10 +202,10 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
         po.setCreateTime(LocalDateTime.now());
         po.setUpdateTime(LocalDateTime.now());
         po.setTaskNo("CT" + IdWorker.getId());
-        taskMapper.insert(po);
+        taskPort.insert(po);
         if (parentId == null) {
             po.setRootId(po.getId());
-            taskMapper.updateById(po);
+            taskPort.updateById(po);
         }
         JsonNode children = node.get("children");
         if (children != null && children.isArray()) {
@@ -223,6 +222,6 @@ public class OaTaskTemplateServiceImpl implements OaTaskTemplateService {
 
     @Override
     public void delete(Long id) {
-        templateMapper.deleteById(id);
+        templatePort.deleteById(id);
     }
 }

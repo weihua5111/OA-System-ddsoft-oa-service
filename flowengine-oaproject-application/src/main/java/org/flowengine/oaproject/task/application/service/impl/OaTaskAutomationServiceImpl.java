@@ -8,12 +8,12 @@ import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskAutomationService;
 import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAutomationLogPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAutomationPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskAutomationLogMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskAutomationMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskAutomationLog;
+import org.flowengine.oaproject.task.domain.model.CollabTaskAutomation;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskAutomationLogStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskAutomationStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -38,34 +38,34 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
 
     private static final Logger log = LoggerFactory.getLogger(OaTaskAutomationServiceImpl.class);
 
-    private final CollabTaskAutomationMapper ruleMapper;
-    private final CollabTaskAutomationLogMapper logMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskAutomationStorePort rulePort;
+    private final CollabTaskAutomationLogStorePort logPort;
+    private final CollabTaskStorePort taskPort;
     private final OaTaskNotifyService notifyService;
     private final ObjectMapper objectMapper;
 
-    public OaTaskAutomationServiceImpl(CollabTaskAutomationMapper ruleMapper,
-                                       CollabTaskAutomationLogMapper logMapper,
-                                       CollabTaskMapper taskMapper,
+    public OaTaskAutomationServiceImpl(CollabTaskAutomationStorePort rulePort,
+                                       CollabTaskAutomationLogStorePort logPort,
+                                       CollabTaskStorePort taskPort,
                                        OaTaskNotifyService notifyService,
                                        ObjectMapper objectMapper) {
-        this.ruleMapper = ruleMapper;
-        this.logMapper = logMapper;
-        this.taskMapper = taskMapper;
+        this.rulePort = rulePort;
+        this.logPort = logPort;
+        this.taskPort = taskPort;
         this.notifyService = notifyService;
         this.objectMapper = objectMapper;
     }
 
     @Override
-    public List<CollabTaskAutomationPO> list(Long projectId) {
-        return ruleMapper.selectList(Wrappers.<CollabTaskAutomationPO>lambdaQuery()
-                .and(w -> w.isNull(CollabTaskAutomationPO::getProjectId)
-                        .or().eq(projectId != null, CollabTaskAutomationPO::getProjectId, projectId))
-                .orderByDesc(CollabTaskAutomationPO::getCreateTime));
+    public List<CollabTaskAutomation> list(Long projectId) {
+        return rulePort.selectList(Wrappers.<CollabTaskAutomation>query()
+                .and(w -> w.isNull("project_id")
+                        .or().eq(projectId != null, "project_id", projectId))
+                .orderByDesc("create_time"));
     }
 
     @Override
-    public Long save(CollabTaskAutomationPO po, Long userId) {
+    public Long save(CollabTaskAutomation po, Long userId) {
         if (po.getName() == null || po.getName().isBlank()) {
             throw new org.flowengine.common.core.exception.ServiceException("规则名称必填");
         }
@@ -75,28 +75,28 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
         if (po.getId() == null) {
             po.setCreateBy(userId);
             po.setCreateTime(LocalDateTime.now());
-            ruleMapper.insert(po);
+            rulePort.insert(po);
         } else {
             po.setUpdateBy(userId);
             po.setUpdateTime(LocalDateTime.now());
-            ruleMapper.updateById(po);
+            rulePort.updateById(po);
         }
         return po.getId();
     }
 
     @Override
     public void delete(Long id) {
-        ruleMapper.deleteById(id);
+        rulePort.deleteById(id);
     }
 
     @Override
-    public void onTaskEvent(CollabTaskPO task, String eventType, Map<String, Object> context) {
-        List<CollabTaskAutomationPO> rules = ruleMapper.selectList(Wrappers.<CollabTaskAutomationPO>lambdaQuery()
-                .eq(CollabTaskAutomationPO::getEnabled, 1)
-                .eq(CollabTaskAutomationPO::getTriggerType, eventType)
-                .and(w -> w.isNull(CollabTaskAutomationPO::getProjectId)
-                        .or().eq(CollabTaskAutomationPO::getProjectId, task.getProjectId())));
-        for (CollabTaskAutomationPO rule : rules) {
+    public void onTaskEvent(CollabTask task, String eventType, Map<String, Object> context) {
+        List<CollabTaskAutomation> rules = rulePort.selectList(Wrappers.<CollabTaskAutomation>query()
+                .eq("enabled", 1)
+                .eq("trigger_type", eventType)
+                .and(w -> w.isNull("project_id")
+                        .or().eq("project_id", task.getProjectId())));
+        for (CollabTaskAutomation rule : rules) {
             try {
                 if (!matchesTrigger(rule, context)) {
                     continue;
@@ -110,7 +110,7 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
         }
     }
 
-    private boolean matchesTrigger(CollabTaskAutomationPO rule, Map<String, Object> context) {
+    private boolean matchesTrigger(CollabTaskAutomation rule, Map<String, Object> context) {
         JsonNode cfg = parse(rule.getTriggerConfig());
         if (cfg == null || cfg.isEmpty()) {
             return true;
@@ -124,7 +124,7 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
         return true;
     }
 
-    private void executeAction(CollabTaskAutomationPO rule, CollabTaskPO task) {
+    private void executeAction(CollabTaskAutomation rule, CollabTask task) {
         JsonNode cfg = parse(rule.getActionConfig());
         switch (rule.getActionType()) {
             case "notify" -> {
@@ -141,7 +141,7 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
                     throw new IllegalArgumentException("set_field 动作缺少 fieldKey");
                 }
                 String key = cfg.get("fieldKey").asText();
-                CollabTaskPO upd = new CollabTaskPO();
+                CollabTask upd = taskPort.create();
                 upd.setId(task.getId());
                 if ("priority".equals(key)) {
                     upd.setPriority(cfg.get("value").asInt());
@@ -151,20 +151,20 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
                     throw new IllegalArgumentException("set_field 仅支持 priority/riskLevel");
                 }
                 upd.setUpdateTime(LocalDateTime.now());
-                taskMapper.updateById(upd);
+                taskPort.updateById(upd);
             }
             case "assign" -> {
                 if (cfg == null || !cfg.has("assigneeId")) {
                     throw new IllegalArgumentException("assign 动作缺少 assigneeId");
                 }
-                CollabTaskPO upd = new CollabTaskPO();
+                CollabTask upd = taskPort.create();
                 upd.setId(task.getId());
                 upd.setOwnerId(cfg.get("assigneeId").asLong());
                 upd.setUpdateTime(LocalDateTime.now());
-                taskMapper.updateById(upd);
+                taskPort.updateById(upd);
             }
             case "create_subtask" -> {
-                CollabTaskPO sub = new CollabTaskPO();
+                CollabTask sub = taskPort.create();
                 sub.setTitle(cfg != null && cfg.has("subtaskTitle") ? cfg.get("subtaskTitle").asText() : "自动化子任务");
                 sub.setParentId(task.getId());
                 sub.setRootId(task.getRootId() == null ? task.getId() : task.getRootId());
@@ -180,7 +180,7 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
                 sub.setCreateTime(LocalDateTime.now());
                 sub.setUpdateTime(LocalDateTime.now());
                 sub.setTaskNo("CT" + IdWorker.getId());
-                taskMapper.insert(sub);
+                taskPort.insert(sub);
             }
             default -> throw new IllegalArgumentException("未知动作类型: " + rule.getActionType());
         }
@@ -198,23 +198,23 @@ public class OaTaskAutomationServiceImpl implements OaTaskAutomationService {
     }
 
     private void writeLog(Long ruleId, Long taskId, String result, String message) {
-        CollabTaskAutomationLogPO po = new CollabTaskAutomationLogPO();
+        CollabTaskAutomationLog po = logPort.create();
         po.setRuleId(ruleId);
         po.setTaskId(taskId);
         po.setResult(result);
         po.setMessage(message == null ? null : message.substring(0, Math.min(message.length(), 480)));
         po.setCreateTime(LocalDateTime.now());
-        logMapper.insert(po);
+        logPort.insert(po);
     }
 
     @Override
     public List<Map<String, Object>> logs(Long ruleId, int limit) {
-        List<CollabTaskAutomationLogPO> rows = logMapper.selectList(Wrappers.<CollabTaskAutomationLogPO>lambdaQuery()
-                .eq(ruleId != null, CollabTaskAutomationLogPO::getRuleId, ruleId)
-                .orderByDesc(CollabTaskAutomationLogPO::getCreateTime)
+        List<CollabTaskAutomationLog> rows = logPort.selectList(Wrappers.<CollabTaskAutomationLog>query()
+                .eq(ruleId != null, "rule_id", ruleId)
+                .orderByDesc("create_time")
                 .last("LIMIT " + Math.max(1, Math.min(limit, 200))));
         List<Map<String, Object>> out = new ArrayList<>();
-        for (CollabTaskAutomationLogPO r : rows) {
+        for (CollabTaskAutomationLog r : rows) {
             Map<String, Object> row = new HashMap<>();
             row.put("id", r.getId());
             row.put("ruleId", r.getRuleId());

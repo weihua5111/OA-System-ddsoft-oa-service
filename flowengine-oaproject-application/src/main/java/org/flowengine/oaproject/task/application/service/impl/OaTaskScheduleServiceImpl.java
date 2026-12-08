@@ -2,10 +2,10 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.flowengine.oaproject.task.application.service.OaTaskScheduleService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskLogPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskLogMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskLog;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskLogStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +21,13 @@ import java.util.List;
 @Service
 public class OaTaskScheduleServiceImpl implements OaTaskScheduleService {
 
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskLogMapper logMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskLogStorePort logPort;
 
-    public OaTaskScheduleServiceImpl(CollabTaskMapper taskMapper,
-                                     CollabTaskLogMapper logMapper) {
-        this.taskMapper = taskMapper;
-        this.logMapper = logMapper;
+    public OaTaskScheduleServiceImpl(CollabTaskStorePort taskPort,
+                                     CollabTaskLogStorePort logPort) {
+        this.taskPort = taskPort;
+        this.logPort = logPort;
     }
 
     @Override
@@ -36,11 +36,11 @@ public class OaTaskScheduleServiceImpl implements OaTaskScheduleService {
         if (taskIds == null || taskIds.isEmpty() || shiftDays == 0) {
             return 0;
         }
-        List<CollabTaskPO> tasks = taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                .in(CollabTaskPO::getId, taskIds));
+        List<CollabTask> tasks = taskPort.selectList(Wrappers.<CollabTask>query()
+                .in("id", taskIds));
         int updated = 0;
         LocalDateTime now = LocalDateTime.now();
-        for (CollabTaskPO po : tasks) {
+        for (CollabTask po : tasks) {
             LocalDateTime oldStart = po.getPlanStart();
             LocalDateTime oldEnd = po.getPlanEnd();
             LocalDateTime oldDue = po.getDueDate();
@@ -49,7 +49,7 @@ public class OaTaskScheduleServiceImpl implements OaTaskScheduleService {
             po.setDueDate(shift(oldDue, shiftDays));
             po.setUpdateTime(now);
             po.setUpdateBy(operatorId);
-            taskMapper.updateById(po);
+            taskPort.updateById(po);
             appendLog(po.getId(), oldStart, oldEnd, oldDue, po, operatorId, operatorName);
             updated++;
         }
@@ -61,8 +61,8 @@ public class OaTaskScheduleServiceImpl implements OaTaskScheduleService {
     }
 
     private void appendLog(Long taskId, LocalDateTime oldStart, LocalDateTime oldEnd, LocalDateTime oldDue,
-                           CollabTaskPO po, Long operatorId, String operatorName) {
-        CollabTaskLogPO log = new CollabTaskLogPO();
+                           CollabTask po, Long operatorId, String operatorName) {
+        CollabTaskLog log = logPort.create();
         log.setTaskId(taskId);
         log.setActionType("schedule");
         log.setActionDesc("批量排程平移 " + (oldStart == null ? "?" : oldStart) + " → "
@@ -72,6 +72,6 @@ public class OaTaskScheduleServiceImpl implements OaTaskScheduleService {
         log.setOperatorId(operatorId);
         log.setOperatorName(operatorName);
         log.setCreateTime(LocalDateTime.now());
-        logMapper.insert(log);
+        logPort.insert(log);
     }
 }

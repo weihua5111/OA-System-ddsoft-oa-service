@@ -1,6 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -12,12 +13,12 @@ import org.flowengine.oaproject.task.application.dto.OaTaskCheckRecordCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckRecordVO;
 import org.flowengine.oaproject.task.application.service.OaTaskCheckItemService;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskCheckRecordPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskChecklistPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskCheckRecordMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskChecklistMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskCheckRecord;
+import org.flowengine.oaproject.task.domain.model.CollabTaskChecklist;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskCheckRecordStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskChecklistStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,24 +66,24 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     private static final DateTimeFormatter DATETIME_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private final CollabTaskChecklistMapper checklistMapper;
-    private final CollabTaskCheckRecordMapper recordMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskChecklistStorePort checklistPort;
+    private final CollabTaskCheckRecordStorePort recordPort;
+    private final CollabTaskStorePort taskPort;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskCheckItemServiceImpl(CollabTaskChecklistMapper checklistMapper,
-                                      CollabTaskCheckRecordMapper recordMapper,
-                                      CollabTaskMapper taskMapper,
+    public OaTaskCheckItemServiceImpl(CollabTaskChecklistStorePort checklistPort,
+                                      CollabTaskCheckRecordStorePort recordPort,
+                                      CollabTaskStorePort taskPort,
                                       OaTaskLogService taskLogService) {
-        this.checklistMapper = checklistMapper;
-        this.recordMapper = recordMapper;
-        this.taskMapper = taskMapper;
+        this.checklistPort = checklistPort;
+        this.recordPort = recordPort;
+        this.taskPort = taskPort;
         this.taskLogService = taskLogService;
     }
 
     @Override
     public List<OaTaskCheckItemVO> getCheckList(Long taskId) {
-        List<CollabTaskChecklistPO> list = queryByTask(taskId);
+        List<CollabTaskChecklist> list = queryByTask(taskId);
         if (list.isEmpty()) {
             return Collections.emptyList();
         }
@@ -93,7 +94,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
     @Override
     public OaTaskCheckProgressVO getCheckProgress(Long taskId) {
-        List<CollabTaskChecklistPO> list = queryByTask(taskId);
+        List<CollabTaskChecklist> list = queryByTask(taskId);
         int total = list.size();
         int checked = (int) list.stream()
                 .filter(po -> po.getChecked() != null && po.getChecked() == 1).count();
@@ -105,7 +106,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     public Long addCheckItem(OaTaskCheckItemCreateDTO dto, Long userId) {
         assertSubTaskBelongsToTask(dto.taskId(), dto.subTaskId());
 
-        CollabTaskChecklistPO po = new CollabTaskChecklistPO();
+        CollabTaskChecklist po = checklistPort.create();
         po.setTaskId(dto.taskId());
         po.setTitle(dto.content());
         po.setChecked(0);
@@ -119,7 +120,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         po.setAssigneeId(dto.assigneeId());
         po.setSortOrder(nextSortOrder(dto.taskId()));
         po.setCreateBy(userId);
-        checklistMapper.insert(po);
+        checklistPort.insert(po);
         // 补操作日志：新建检查事项
         taskLogService.record(dto.taskId(), "checklist", "新建检查事项", null, dto.content(),
                 userId, LoginHelper.getUsername());
@@ -129,7 +130,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateCheckItem(Long id, OaTaskCheckItemCreateDTO dto, Long userId) {
-        CollabTaskChecklistPO po = requireItem(id);
+        CollabTaskChecklist po = requireItem(id);
         // 仅新建人可编辑；历史数据 createBy 为空时放行，避免旧事项无人能改
         if (po.getCreateBy() != null && !po.getCreateBy().equals(userId)) {
             throw new ServiceException("只有新建人才能编辑该检查事项");
@@ -140,14 +141,14 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         // 编辑支持全部字段。用 LambdaUpdateWrapper 显式 set 列——
         // 检查人/截止日/下次检查日传 null 即清空（updateById 默认忽略 null 字段，清不掉）；
         // 子任务/周期非 null 才更新，防止部分字段调用误清关联
-        checklistMapper.update(null, new LambdaUpdateWrapper<CollabTaskChecklistPO>()
-                .eq(CollabTaskChecklistPO::getId, id)
-                .set(CollabTaskChecklistPO::getTitle, dto.content())
-                .set(dto.subTaskId() != null, CollabTaskChecklistPO::getSubTaskId, dto.subTaskId())
-                .set(dto.checkCycle() != null, CollabTaskChecklistPO::getCheckCycle, normalizeCycle(dto.checkCycle()))
-                .set(CollabTaskChecklistPO::getNextCheckDate, parseDate(dto.nextCheckDate(), "下次检查日期"))
-                .set(CollabTaskChecklistPO::getDueDate, parseDate(dto.dueDate(), "截止日期"))
-                .set(CollabTaskChecklistPO::getAssigneeId, dto.assigneeId()));
+        checklistPort.update(null, new UpdateWrapper<CollabTaskChecklist>()
+                .eq("id", id)
+                .set("title", dto.content())
+                .set(dto.subTaskId() != null, "sub_task_id", dto.subTaskId())
+                .set(dto.checkCycle() != null, "check_cycle", normalizeCycle(dto.checkCycle()))
+                .set("next_check_date", parseDate(dto.nextCheckDate(), "下次检查日期"))
+                .set("due_date", parseDate(dto.dueDate(), "截止日期"))
+                .set("assignee_id", dto.assigneeId()));
         // 补操作日志：更新检查事项（before 取旧标题）
         taskLogService.record(po.getTaskId(), "checklist", "更新检查事项", po.getTitle(), dto.content(),
                 userId, LoginHelper.getUsername());
@@ -155,13 +156,13 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
     @Override
     public void toggleCheckItem(Long id, boolean isChecked, Long userId, String userName) {
-        CollabTaskChecklistPO po = requireItem(id);
+        CollabTaskChecklist po = requireItem(id);
         // 先捕获切换前状态，供操作日志 before/after 展示
         String before = po.getChecked() != null && po.getChecked() == 1 ? "已勾选" : "未勾选";
         // 手工勾选只改 checked，不动 next_check_date：到期提示由前端对已勾选项忽略即可，
         // 在此改写计划日期会让「定时检查」的节奏被一次手工勾选打乱
         po.setChecked(isChecked ? 1 : 0);
-        checklistMapper.updateById(po);
+        checklistPort.updateById(po);
         // 补操作日志：切换检查项状态
         taskLogService.record(po.getTaskId(), "checklist", "切换检查项状态", before,
                 isChecked ? "已勾选" : "未勾选", userId, userName);
@@ -170,8 +171,8 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     @Override
     public void deleteCheckItem(Long id, Long userId) {
         // 先取标题/任务ID，删除成功后补操作日志
-        CollabTaskChecklistPO po = checklistMapper.selectById(id);
-        checklistMapper.deleteById(id);
+        CollabTaskChecklist po = checklistPort.selectById(id);
+        checklistPort.deleteById(id);
         if (po != null) {
             taskLogService.record(po.getTaskId(), "checklist", "删除检查事项", po.getTitle(), null,
                     userId, LoginHelper.getUsername());
@@ -186,13 +187,13 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         Long logTaskId = null;
         for (int i = 0; i < items.size(); i++) {
             Long id = items.get(i).taskId();
-            CollabTaskChecklistPO po = checklistMapper.selectById(id);
+            CollabTaskChecklist po = checklistPort.selectById(id);
             if (po != null) {
                 if (logTaskId == null) {
                     logTaskId = po.getTaskId();
                 }
                 po.setSortOrder(i);
-                checklistMapper.updateById(po);
+                checklistPort.updateById(po);
             }
         }
         // 补操作日志：检查项排序
@@ -212,7 +213,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         int sort = nextSortOrder(taskId);
         LocalDate today = LocalDate.now();
         for (String content : contents) {
-            CollabTaskChecklistPO po = new CollabTaskChecklistPO();
+            CollabTaskChecklist po = checklistPort.create();
             po.setTaskId(taskId);
             po.setTitle(content);
             po.setChecked(0);
@@ -222,7 +223,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
             po.setNextCheckDate(today);
             po.setSortOrder(sort++);
             po.setCreateBy(userId);
-            checklistMapper.insert(po);
+            checklistPort.insert(po);
         }
         // 补操作日志：批量新建检查事项
         taskLogService.record(taskId, "checklist", "批量新建检查事项", null,
@@ -232,13 +233,13 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long addCheckRecord(OaTaskCheckRecordCreateDTO dto, Long userId, String userName) {
-        CollabTaskChecklistPO item = requireItem(dto.checkItemId());
+        CollabTaskChecklist item = requireItem(dto.checkItemId());
         LocalDate checkDate = dto.checkDate() == null || dto.checkDate().isBlank()
                 ? LocalDate.now()
                 : parseDate(dto.checkDate(), "检查日期");
         int finished = dto.finished() == null ? 0 : dto.finished();
 
-        CollabTaskCheckRecordPO record = new CollabTaskCheckRecordPO();
+        CollabTaskCheckRecord record = recordPort.create();
         record.setCheckItemId(item.getId());
         record.setTaskId(item.getTaskId());
         record.setSubTaskId(item.getSubTaskId());
@@ -247,21 +248,21 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         record.setFinished(finished);
         record.setCheckBy(userId);
         record.setCheckByName(userName);
-        recordMapper.insert(record);
+        recordPort.insert(record);
 
         // 以本次检查日期为基准顺延，而不是以旧的 next_check_date 为基准：
         // 补填历史检查记录时不会出现「下次日期仍然早于本次日期」的倒退
         boolean once = CYCLE_ONCE.equals(item.getCheckCycle());
         LocalDate next = once ? null : nextOccurrence(item.getCheckCycle(), checkDate);
-        checklistMapper.update(null, new LambdaUpdateWrapper<CollabTaskChecklistPO>()
-                .eq(CollabTaskChecklistPO::getId, item.getId())
-                .set(CollabTaskChecklistPO::getNextCheckDate, next)
+        checklistPort.update(null, new UpdateWrapper<CollabTaskChecklist>()
+                .eq("id", item.getId())
+                .set("next_check_date", next)
                 // checked 只代表「该事项是否终结」，不能由一轮检查结果决定：
                 // checked 的前端语义是划线完成，而「检查结果」按钮与「今日待检查」提示都排斥已勾选项，
                 // 若周期项一次通过就置 1，下一轮到期时按钮会被永久禁用、再也无法填写；
                 // 因此只有 ONCE 项（填完即终结、next 已置空）才跟随本次结论改写 checked，
                 // 周期项保持原值，终结由用户手工勾选完成
-                .set(CollabTaskChecklistPO::getChecked, once ? (finished == 1 ? 1 : 0) : item.getChecked()));
+                .set("checked", once ? (finished == 1 ? 1 : 0) : item.getChecked()));
         // 补操作日志：新增检查记录
         taskLogService.record(item.getTaskId(), "checkrecord", "新增检查记录", null, dto.result(),
                 userId, userName);
@@ -270,10 +271,10 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
     @Override
     public List<OaTaskCheckRecordVO> listCheckRecords(Long checkItemId) {
-        return recordMapper.selectList(new LambdaQueryWrapper<CollabTaskCheckRecordPO>()
-                        .eq(CollabTaskCheckRecordPO::getCheckItemId, checkItemId)
-                        .orderByDesc(CollabTaskCheckRecordPO::getCheckDate)
-                        .orderByDesc(CollabTaskCheckRecordPO::getId))
+        return recordPort.selectList(new QueryWrapper<CollabTaskCheckRecord>()
+                        .eq("check_item_id", checkItemId)
+                        .orderByDesc("check_date")
+                        .orderByDesc("id"))
                 .stream()
                 .map(po -> new OaTaskCheckRecordVO(
                         po.getId(),
@@ -290,15 +291,15 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     }
 
     /** 按任务查全部检查事项（排序：sortOrder 优先，其次 id 保证稳定）。 */
-    private List<CollabTaskChecklistPO> queryByTask(Long taskId) {
-        return checklistMapper.selectList(new LambdaQueryWrapper<CollabTaskChecklistPO>()
-                .eq(CollabTaskChecklistPO::getTaskId, taskId)
-                .orderByAsc(CollabTaskChecklistPO::getSortOrder)
-                .orderByAsc(CollabTaskChecklistPO::getId));
+    private List<CollabTaskChecklist> queryByTask(Long taskId) {
+        return checklistPort.selectList(new QueryWrapper<CollabTaskChecklist>()
+                .eq("task_id", taskId)
+                .orderByAsc("sort_order")
+                .orderByAsc("id"));
     }
 
-    private CollabTaskChecklistPO requireItem(Long id) {
-        CollabTaskChecklistPO po = checklistMapper.selectById(id);
+    private CollabTaskChecklist requireItem(Long id) {
+        CollabTaskChecklist po = checklistPort.selectById(id);
         if (po == null) {
             throw new ServiceException("检查项不存在: id=" + id);
         }
@@ -307,7 +308,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
 
     private int nextSortOrder(Long taskId) {
         return queryByTask(taskId).stream()
-                .map(CollabTaskChecklistPO::getSortOrder)
+                .map(CollabTaskChecklist::getSortOrder)
                 .filter(Objects::nonNull)
                 .mapToInt(Integer::intValue)
                 .max().orElse(0) + 1;
@@ -323,7 +324,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         if (subTaskId == null) {
             throw new ServiceException("检查事项必须关联子任务，请先在「任务分解」中新建子任务");
         }
-        CollabTaskPO subTask = taskMapper.selectById(subTaskId);
+        CollabTask subTask = taskPort.selectById(subTaskId);
         if (subTask == null) {
             throw new ServiceException("关联的子任务不存在: id=" + subTaskId);
         }
@@ -332,20 +333,20 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
         }
     }
 
-    private Map<Long, String> loadSubTaskTitles(List<CollabTaskChecklistPO> list) {
+    private Map<Long, String> loadSubTaskTitles(List<CollabTaskChecklist> list) {
         Set<Long> ids = list.stream()
-                .map(CollabTaskChecklistPO::getSubTaskId)
+                .map(CollabTaskChecklist::getSubTaskId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
         if (ids.isEmpty()) {
             return Collections.emptyMap();
         }
         Map<Long, String> map = new HashMap<>();
-        taskMapper.selectBatchIds(ids).forEach(t -> map.put(t.getId(), t.getTitle()));
+        taskPort.selectBatchIds(ids).forEach(t -> map.put(t.getId(), t.getTitle()));
         return map;
     }
 
-    private OaTaskCheckItemVO toVO(CollabTaskChecklistPO po, Map<Long, String> titleMap) {
+    private OaTaskCheckItemVO toVO(CollabTaskChecklist po, Map<Long, String> titleMap) {
         return new OaTaskCheckItemVO(
                 po.getId(),
                 po.getTitle(),

@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskCost;
 
 /**
  * 成本台账持久化实体（collab_task_cost，B-P4-02）
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_cost")
-public class CollabTaskCostPO implements Serializable {
+public class CollabTaskCostPO implements CollabTaskCost, Serializable {
 
     private static final long serialVersionUID = 1L;
 

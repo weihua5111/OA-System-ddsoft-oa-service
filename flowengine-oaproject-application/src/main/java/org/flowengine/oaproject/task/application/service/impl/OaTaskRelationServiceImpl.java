@@ -7,10 +7,10 @@ import org.flowengine.oaproject.task.application.dto.OaTaskRelationCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRelationVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskRelationService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskRelationPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskRelationMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskRelation;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskRelationStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,15 +26,15 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskRelationServiceImpl implements OaTaskRelationService {
 
-    private final CollabTaskRelationMapper relationMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskRelationStorePort relationPort;
+    private final CollabTaskStorePort taskPort;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskRelationServiceImpl(CollabTaskRelationMapper relationMapper,
-                                     CollabTaskMapper taskMapper,
+    public OaTaskRelationServiceImpl(CollabTaskRelationStorePort relationPort,
+                                     CollabTaskStorePort taskPort,
                                      OaTaskLogService taskLogService) {
-        this.relationMapper = relationMapper;
-        this.taskMapper = taskMapper;
+        this.relationPort = relationPort;
+        this.taskPort = taskPort;
         this.taskLogService = taskLogService;
     }
 
@@ -44,7 +44,7 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
         if (dto.createTaskId() == null || dto.relationType() == null || dto.relationType().isBlank()) {
             throw new MybatisPlusException("任务与关联类型不能为空");
         }
-        CollabTaskRelationPO po = new CollabTaskRelationPO();
+        CollabTaskRelation po = relationPort.create();
         po.setTaskId(dto.createTaskId());
         po.setTargetTaskId(dto.targetTaskId());
         po.setTargetType(dto.targetType() == null ? "task" : dto.targetType());
@@ -54,7 +54,7 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
         po.setRemark(dto.remark());
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
-        relationMapper.insert(po);
+        relationPort.insert(po);
         // 补操作日志：新增关联
         taskLogService.record(dto.createTaskId(), "relation", "新增关联", null, dto.relationType(),
                 userId, LoginHelper.getUsername());
@@ -63,17 +63,17 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
 
     @Override
     public List<OaTaskRelationVO> list(Long taskId) {
-        List<CollabTaskRelationPO> pos = relationMapper.selectList(Wrappers.<CollabTaskRelationPO>lambdaQuery()
-                .eq(CollabTaskRelationPO::getTaskId, taskId)
-                .orderByDesc(CollabTaskRelationPO::getCreateTime));
+        List<CollabTaskRelation> pos = relationPort.selectList(Wrappers.<CollabTaskRelation>query()
+                .eq("task_id", taskId)
+                .orderByDesc("create_time"));
         // 预取 task 类型关联的目标任务标题
         List<Long> targetIds = pos.stream()
                 .filter(p -> "task".equals(p.getTargetType()) && p.getTargetTaskId() != null)
-                .map(CollabTaskRelationPO::getTargetTaskId)
+                .map(CollabTaskRelation::getTargetTaskId)
                 .distinct().collect(Collectors.toList());
         Map<Long, String> titleMap = targetIds.isEmpty() ? Map.of()
-                : taskMapper.selectBatchIds(targetIds).stream()
-                .collect(Collectors.toMap(CollabTaskPO::getId, CollabTaskPO::getTitle, (a, b) -> a));
+                : taskPort.selectBatchIds(targetIds).stream()
+                .collect(Collectors.toMap(CollabTask::getId, CollabTask::getTitle, (a, b) -> a));
 
         return pos.stream().map(p -> new OaTaskRelationVO(p.getId(), p.getTaskId(), p.getTargetTaskId(),
                 titleMap.get(p.getTargetTaskId()), p.getTargetType(), p.getExternalNo(),
@@ -84,8 +84,8 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
     @Override
     public void delete(Long id) {
         // 先取关联类型，删除成功后补操作日志（操作人取登录态）
-        CollabTaskRelationPO po = relationMapper.selectById(id);
-        relationMapper.deleteById(id);
+        CollabTaskRelation po = relationPort.selectById(id);
+        relationPort.deleteById(id);
         if (po != null) {
             taskLogService.record(po.getTaskId(), "relation", "删除关联", po.getRelationType(), null,
                     LoginHelper.getUserId(), LoginHelper.getUsername());

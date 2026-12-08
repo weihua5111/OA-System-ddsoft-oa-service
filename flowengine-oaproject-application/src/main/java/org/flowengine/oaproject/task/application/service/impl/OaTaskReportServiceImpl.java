@@ -1,6 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -20,14 +21,14 @@ import org.flowengine.oaproject.task.application.service.OaTaskCheckItemService;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskReportService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskLogPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskReportPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskReviewActionPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskLogMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskReportMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskReviewActionMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskLog;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskReport;
+import org.flowengine.oaproject.task.domain.model.CollabTaskReviewAction;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskLogStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskReportStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskReviewActionStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -74,37 +75,37 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private final CollabTaskReportMapper reportMapper;
+    private final CollabTaskReportStorePort reportPort;
     /**
      * 整改转检查项不再自己 insert collab_task_checklist，
      * 改调检查事项服务，保证「必须关联直接子任务」这条约束只有一处实现。
      */
     private final OaTaskCheckItemService checkItemService;
-    private final CollabTaskReviewActionMapper reviewActionMapper;
+    private final CollabTaskReviewActionStorePort reviewActionPort;
     /** 结项需读任务成员/到期时间并回写状态，故直接依赖任务主表 */
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskLogMapper logMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskLogStorePort logPort;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskReportServiceImpl(CollabTaskReportMapper reportMapper,
+    public OaTaskReportServiceImpl(CollabTaskReportStorePort reportPort,
                                    OaTaskCheckItemService checkItemService,
-                                   CollabTaskReviewActionMapper reviewActionMapper,
-                                   CollabTaskMapper taskMapper,
-                                   CollabTaskLogMapper logMapper,
+                                   CollabTaskReviewActionStorePort reviewActionPort,
+                                   CollabTaskStorePort taskPort,
+                                   CollabTaskLogStorePort logPort,
                                    OaTaskLogService taskLogService) {
-        this.reportMapper = reportMapper;
+        this.reportPort = reportPort;
         this.checkItemService = checkItemService;
-        this.reviewActionMapper = reviewActionMapper;
-        this.taskMapper = taskMapper;
-        this.logMapper = logMapper;
+        this.reviewActionPort = reviewActionPort;
+        this.taskPort = taskPort;
+        this.logPort = logPort;
         this.taskLogService = taskLogService;
     }
 
     @Override
     public List<OaTaskReportVO> getReportList(Long taskId) {
-        return reportMapper.selectList(new LambdaQueryWrapper<CollabTaskReportPO>()
-                        .eq(CollabTaskReportPO::getTaskId, taskId)
-                        .orderByDesc(CollabTaskReportPO::getCreateTime))
+        return reportPort.selectList(new QueryWrapper<CollabTaskReport>()
+                        .eq("task_id", taskId)
+                        .orderByDesc("create_time"))
                 .stream().map(OaTaskReportServiceImpl::toVO).collect(Collectors.toList());
     }
 
@@ -123,20 +124,20 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     @Override
     public List<OaTaskReportVO> getReportListByUserId(Long userId) {
-        return reportMapper.selectList(new LambdaQueryWrapper<CollabTaskReportPO>()
-                        .eq(CollabTaskReportPO::getCreateBy, userId)
-                        .orderByDesc(CollabTaskReportPO::getCreateTime))
+        return reportPort.selectList(new QueryWrapper<CollabTaskReport>()
+                        .eq("create_by", userId)
+                        .orderByDesc("create_time"))
                 .stream().map(OaTaskReportServiceImpl::toVO).collect(Collectors.toList());
     }
 
     @Override
     public IPage<OaTaskReportVO> getReportPage(Long taskId, int pageNo, int pageSize) {
-        long total = reportMapper.selectCount(new LambdaQueryWrapper<CollabTaskReportPO>()
-                .eq(CollabTaskReportPO::getTaskId, taskId));
+        long total = reportPort.selectCount(new QueryWrapper<CollabTaskReport>()
+                .eq("task_id", taskId));
         Page<OaTaskReportVO> page = new Page<>(pageNo, pageSize, total);
-        List<CollabTaskReportPO> rows = reportMapper.selectList(new LambdaQueryWrapper<CollabTaskReportPO>()
-                .eq(CollabTaskReportPO::getTaskId, taskId)
-                .orderByDesc(CollabTaskReportPO::getCreateTime)
+        List<CollabTaskReport> rows = reportPort.selectList(new QueryWrapper<CollabTaskReport>()
+                .eq("task_id", taskId)
+                .orderByDesc("create_time")
                 .last("LIMIT " + pageSize + " OFFSET " + (long) (pageNo - 1) * pageSize));
         page.setRecords(rows.stream().map(OaTaskReportServiceImpl::toVO).collect(Collectors.toList()));
         return page;
@@ -144,13 +145,13 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     @Override
     public OaTaskReportVO getReportDetail(Long id) {
-        CollabTaskReportPO po = getOrNull(id);
+        CollabTaskReport po = getOrNull(id);
         return po == null ? null : toVO(po);
     }
 
     @Override
     public Long createReport(OaTaskReportCreateDTO dto, Long userId, String userName) {
-        CollabTaskReportPO po = new CollabTaskReportPO();
+        CollabTaskReport po = reportPort.create();
         po.setTaskId(dto.taskId());
         po.setReportType(StringUtils.hasText(dto.reportType()) ? dto.reportType() : "daily");
         po.setWorkDate(StringUtils.hasText(dto.workDate()) ? dto.workDate() : LocalDate.now().toString());
@@ -168,7 +169,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         po.setSubmitterName(userName);
         po.setReviewStatus(REVIEW_NONE);
         po.setCreateBy(userId);
-        reportMapper.insert(po);
+        reportPort.insert(po);
         log.info("[OaTaskReportService] 创建汇报, taskId={}, id={}", dto.taskId(), po.getId());
         // 补操作日志：提交汇报
         taskLogService.record(dto.taskId(), "report", "提交汇报", null, po.getReportType(), userId, userName);
@@ -181,27 +182,27 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
      */
     @Override
     public void updateReport(Long id, OaTaskReportCreateDTO dto, Long userId) {
-        CollabTaskReportPO po = getOrNull(id);
+        CollabTaskReport po = getOrNull(id);
         if (po == null) {
             throw new ServiceException("汇报不存在: id=" + id);
         }
-        reportMapper.update(null, new LambdaUpdateWrapper<CollabTaskReportPO>()
-                .eq(CollabTaskReportPO::getId, id)
-                .set(CollabTaskReportPO::getContent, dto.content())
-                .set(CollabTaskReportPO::getWorkItems, dto.workItems())
-                .set(CollabTaskReportPO::getFinished, dto.finished())
-                .set(CollabTaskReportPO::getFinishProgress, dto.finishProgress())
-                .set(CollabTaskReportPO::getActualHours, dto.actualHours())
-                .set(CollabTaskReportPO::getProblems, dto.problems())
-                .set(CollabTaskReportPO::getSolutions, dto.solutions())
-                .set(CollabTaskReportPO::getSupports, dto.supports())
-                .set(CollabTaskReportPO::getNextPlan, dto.nextPlan())
+        reportPort.update(null, new UpdateWrapper<CollabTaskReport>()
+                .eq("id", id)
+                .set("content", dto.content())
+                .set("work_items", dto.workItems())
+                .set("finished", dto.finished())
+                .set("finish_progress", dto.finishProgress())
+                .set("actual_hours", dto.actualHours())
+                .set("problems", dto.problems())
+                .set("solutions", dto.solutions())
+                .set("supports", dto.supports())
+                .set("next_plan", dto.nextPlan())
                 // 修改后回到未批阅状态，需重新批阅
-                .set(CollabTaskReportPO::getReviewStatus, REVIEW_NONE)
-                .set(CollabTaskReportPO::getReviewApproved, null)
-                .set(CollabTaskReportPO::getReviewerId, null)
-                .set(CollabTaskReportPO::getReviewerName, null)
-                .set(CollabTaskReportPO::getReviewTime, null));
+                .set("review_status", REVIEW_NONE)
+                .set("review_approved", null)
+                .set("reviewer_id", null)
+                .set("reviewer_name", null)
+                .set("review_time", null));
         // 补操作日志：编辑汇报
         taskLogService.record(po.getTaskId(), "report", "编辑汇报", null, dto.content(),
                 userId, LoginHelper.getUsername());
@@ -209,11 +210,11 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     @Override
     public void deleteReport(Long id, Long userId) {
-        CollabTaskReportPO po = getOrNull(id);
+        CollabTaskReport po = getOrNull(id);
         if (po == null) {
             return;
         }
-        reportMapper.deleteById(id);
+        reportPort.deleteById(id);
         // 补操作日志：删除汇报
         taskLogService.record(po.getTaskId(), "report", "删除汇报", po.getContent(), null,
                 userId, LoginHelper.getUsername());
@@ -224,7 +225,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         // 点赞量未建模；留空实现，避免破坏既有接口契约
         log.info("[OaTaskReportService] 点赞汇报, id={}", id);
         // 补操作日志：点赞汇报（操作人取登录态）
-        CollabTaskReportPO po = getOrNull(id);
+        CollabTaskReport po = getOrNull(id);
         if (po != null) {
             taskLogService.record(po.getTaskId(), "report", "点赞汇报", null, null,
                     LoginHelper.getUserId(), LoginHelper.getUsername());
@@ -238,7 +239,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     @Override
     public void reviewReport(Long id, OaTaskReportReviewDTO dto, Long reviewerId, String reviewerName) {
-        CollabTaskReportPO po = getOrNull(id);
+        CollabTaskReport po = getOrNull(id);
         if (po == null) {
             throw new ServiceException("汇报不存在: id=" + id);
         }
@@ -248,7 +249,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         po.setReviewerId(reviewerId);
         po.setReviewerName(reviewerName);
         po.setReviewTime(LocalDateTime.now());
-        reportMapper.updateById(po);
+        reportPort.updateById(po);
         // 补操作日志：审核汇报
         taskLogService.record(po.getTaskId(), "report", "审核汇报", null,
                 Boolean.TRUE.equals(dto.approved()) ? "认可" : "不认可", reviewerId, reviewerName);
@@ -259,7 +260,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         if (!StringUtils.hasText(content)) {
             throw new ServiceException("整改要求不能为空");
         }
-        CollabTaskReportPO po = getOrNull(reportId);
+        CollabTaskReport po = getOrNull(reportId);
         if (po == null) {
             throw new ServiceException("汇报不存在: reportId=" + reportId);
         }
@@ -268,14 +269,14 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         Long itemId = checkItemService.addCheckItem(new OaTaskCheckItemCreateDTO(
                 po.getTaskId(), content, subTaskId, null, null, null, null), userId);
         // 记录整改动作（闭环留痕）
-        CollabTaskReviewActionPO action = new CollabTaskReviewActionPO();
+        CollabTaskReviewAction action = reviewActionPort.create();
         action.setReportId(reportId);
         action.setTaskId(po.getTaskId());
         action.setActionType("checklist");
         action.setTargetId(itemId);
         action.setContent(content);
         action.setCreateBy(userId);
-        reviewActionMapper.insert(action);
+        reviewActionPort.insert(action);
         // 补操作日志：汇报转任务（整改转检查项）
         taskLogService.record(po.getTaskId(), "report", "汇报转任务", null, content,
                 userId, LoginHelper.getUsername());
@@ -284,18 +285,18 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     @Override
     public List<OaTaskTeamSummaryVO> teamSummary(String workDatePrefix, int limit) {
-        LambdaQueryWrapper<CollabTaskReportPO> wrapper = new LambdaQueryWrapper<CollabTaskReportPO>()
-                .like(StringUtils.hasText(workDatePrefix), CollabTaskReportPO::getWorkDate, workDatePrefix)
-                .orderByDesc(CollabTaskReportPO::getCreateTime)
+        QueryWrapper<CollabTaskReport> wrapper = new QueryWrapper<CollabTaskReport>()
+                .like(StringUtils.hasText(workDatePrefix), "work_date", workDatePrefix)
+                .orderByDesc("create_time")
                 .last(limit > 0 ? "LIMIT " + limit : "");
-        List<CollabTaskReportPO> rows = reportMapper.selectList(wrapper);
+        List<CollabTaskReport> rows = reportPort.selectList(wrapper);
         // 按 (汇报人, 归属周期) 分组
-        Map<String, List<CollabTaskReportPO>> groups = rows.stream().collect(
+        Map<String, List<CollabTaskReport>> groups = rows.stream().collect(
                 Collectors.groupingBy(r -> groupKey(r.getCreateBy(), r.getWorkDate()), LinkedHashMap::new,
                         Collectors.toList()));
         List<OaTaskTeamSummaryVO> result = new ArrayList<>();
         groups.forEach((key, list) -> {
-            CollabTaskReportPO first = list.get(0);
+            CollabTaskReport first = list.get(0);
             long reviewed = list.stream().filter(r -> r.getReviewStatus() != null && r.getReviewStatus() == REVIEW_DONE).count();
             result.add(new OaTaskTeamSummaryVO(
                     first.getCreateBy(),
@@ -321,7 +322,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long submitClosingReport(OaTaskClosingReportDTO dto, Long userId, String userName) {
-        CollabTaskPO task = taskMapper.selectById(dto.taskId());
+        CollabTask task = taskPort.selectById(dto.taskId());
         if (task == null) {
             throw new ServiceException("任务不存在: id=" + dto.taskId());
         }
@@ -329,11 +330,11 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
             throw new ServiceException("只有任务负责人可以提交结项汇报");
         }
 
-        List<CollabTaskReportPO> memberReports = reportMapper.selectList(
-                new LambdaQueryWrapper<CollabTaskReportPO>()
-                        .eq(CollabTaskReportPO::getTaskId, dto.taskId())
-                        .eq(CollabTaskReportPO::getReportCategory, CATEGORY_MEMBER)
-                        .orderByDesc(CollabTaskReportPO::getCreateTime));
+        List<CollabTaskReport> memberReports = reportPort.selectList(
+                new QueryWrapper<CollabTaskReport>()
+                        .eq("task_id", dto.taskId())
+                        .eq("report_category", CATEGORY_MEMBER)
+                        .orderByDesc("create_time"));
 
         // 门槛：本次提交中补齐的评价 + 历史已评价的，必须覆盖全部参与人汇报
         Map<Long, OaTaskClosingReviewItemDTO> reviewMap = new LinkedHashMap<>();
@@ -346,7 +347,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         }
         List<Long> unreviewed = memberReports.stream()
                 .filter(r -> r.getReviewApproved() == null && !reviewMap.containsKey(r.getId()))
-                .map(CollabTaskReportPO::getId)
+                .map(CollabTaskReport::getId)
                 .collect(Collectors.toList());
         if (!unreviewed.isEmpty()) {
             throw new ServiceException("还有 " + unreviewed.size() + " 条参与人汇报未评价，请逐条填写是否认可及理由后再结项");
@@ -355,24 +356,24 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         LocalDateTime now = LocalDateTime.now();
         // 落评价（本次携带的才覆盖，历史已评价的保持原样）
         reviewMap.forEach((reportId, item) -> {
-            CollabTaskReportPO target = memberReports.stream()
+            CollabTaskReport target = memberReports.stream()
                     .filter(r -> r.getId().equals(reportId)).findFirst().orElse(null);
             if (target == null) {
                 throw new ServiceException("评价的汇报不属于本任务: id=" + reportId);
             }
-            reportMapper.update(null, new LambdaUpdateWrapper<CollabTaskReportPO>()
-                    .eq(CollabTaskReportPO::getId, reportId)
-                    .set(CollabTaskReportPO::getReviewStatus, REVIEW_DONE)
-                    .set(CollabTaskReportPO::getReviewApproved,
+            reportPort.update(null, new UpdateWrapper<CollabTaskReport>()
+                    .eq("id", reportId)
+                    .set("review_status", REVIEW_DONE)
+                    .set("review_approved",
                             Boolean.TRUE.equals(item.approved()) ? FINISHED_YES : FINISHED_NO)
-                    .set(CollabTaskReportPO::getReviewComment, item.reviewComment())
-                    .set(CollabTaskReportPO::getReviewerId, userId)
-                    .set(CollabTaskReportPO::getReviewerName, userName)
-                    .set(CollabTaskReportPO::getReviewTime, now));
+                    .set("review_comment", item.reviewComment())
+                    .set("reviewer_id", userId)
+                    .set("reviewer_name", userName)
+                    .set("review_time", now));
         });
 
         // 落负责人结项汇报本体
-        CollabTaskReportPO owner = new CollabTaskReportPO();
+        CollabTaskReport owner = reportPort.create();
         owner.setTaskId(dto.taskId());
         owner.setReportType("closing");
         owner.setWorkDate(LocalDate.now().toString());
@@ -388,11 +389,11 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         owner.setReviewerName(userName);
         owner.setReviewTime(now);
         owner.setCreateBy(userId);
-        reportMapper.insert(owner);
+        reportPort.insert(owner);
 
         Integer beforeStatus = task.getStatus();
         if (dto.finished() != null && dto.finished() == FINISHED_YES) {
-            CollabTaskPO update = new CollabTaskPO();
+            CollabTask update = taskPort.create();
             update.setId(task.getId());
             update.setStatus(OaTaskStatus.COMPLETED);
             update.setProgress(100);
@@ -400,16 +401,16 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
             update.setActualEnd(now);
             update.setUpdateBy(userId);
             update.setUpdateTime(now);
-            taskMapper.updateById(update);
+            taskPort.updateById(update);
             writeStatusLog(dto.taskId(), "负责人结项", OaTaskStatus.nameOf(beforeStatus),
                     OaTaskStatus.nameOf(OaTaskStatus.COMPLETED), userId, userName);
         } else if (dto.progress() != null) {
-            CollabTaskPO update = new CollabTaskPO();
+            CollabTask update = taskPort.create();
             update.setId(task.getId());
             update.setProgress(dto.progress());
             update.setUpdateBy(userId);
             update.setUpdateTime(now);
-            taskMapper.updateById(update);
+            taskPort.updateById(update);
         }
 
         log.info("[OaTaskReportService] 结项汇报, taskId={}, finished={}, id={}",
@@ -419,7 +420,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     @Override
     public List<OaTaskReportStatVO> getMemberReportStats(Long taskId) {
-        CollabTaskPO task = taskMapper.selectById(taskId);
+        CollabTask task = taskPort.selectById(taskId);
         if (task == null) {
             throw new ServiceException("任务不存在: id=" + taskId);
         }
@@ -430,22 +431,22 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         }
         memberIds.addAll(TaskConverter.toLongList(task.getParticipantIds()));
 
-        List<CollabTaskReportPO> memberReports = reportMapper.selectList(
-                new LambdaQueryWrapper<CollabTaskReportPO>()
-                        .eq(CollabTaskReportPO::getTaskId, taskId)
-                        .eq(CollabTaskReportPO::getReportCategory, CATEGORY_MEMBER)
-                        .orderByDesc(CollabTaskReportPO::getCreateTime));
+        List<CollabTaskReport> memberReports = reportPort.selectList(
+                new QueryWrapper<CollabTaskReport>()
+                        .eq("task_id", taskId)
+                        .eq("report_category", CATEGORY_MEMBER)
+                        .orderByDesc("create_time"));
 
-        Map<Long, List<CollabTaskReportPO>> byUser = memberReports.stream()
+        Map<Long, List<CollabTaskReport>> byUser = memberReports.stream()
                 .filter(r -> r.getCreateBy() != null)
-                .collect(Collectors.groupingBy(CollabTaskReportPO::getCreateBy, LinkedHashMap::new,
+                .collect(Collectors.groupingBy(CollabTaskReport::getCreateBy, LinkedHashMap::new,
                         Collectors.toList()));
 
         boolean overdueBase = isOverdue(task);
         List<OaTaskReportStatVO> result = new ArrayList<>(memberIds.size());
         for (Long uid : memberIds) {
-            List<CollabTaskReportPO> list = byUser.getOrDefault(uid, List.of());
-            CollabTaskReportPO latest = list.isEmpty() ? null : list.get(0);
+            List<CollabTaskReport> list = byUser.getOrDefault(uid, List.of());
+            CollabTaskReport latest = list.isEmpty() ? null : list.get(0);
             int unreviewed = (int) list.stream().filter(r -> r.getReviewApproved() == null).count();
             result.add(new OaTaskReportStatVO(
                     uid,
@@ -465,7 +466,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
             if (memberIds.contains(uid)) {
                 return;
             }
-            CollabTaskReportPO latest = list.get(0);
+            CollabTaskReport latest = list.get(0);
             int unreviewed = (int) list.stream().filter(r -> r.getReviewApproved() == null).count();
             result.add(new OaTaskReportStatVO(uid, latest.getSubmitterName(), "PARTICIPANT", list.size(),
                     true, formatDateTime(latest.getCreateTime()), latest.getFinished(),
@@ -478,7 +479,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
      * 任务是否超时：已过计划结束日或到期日，且尚未完成/关闭。
      * 完成态不再判超时，避免结项后仍标红。
      */
-    private boolean isOverdue(CollabTaskPO task) {
+    private boolean isOverdue(CollabTask task) {
         Integer status = task.getStatus();
         if (Objects.equals(status, OaTaskStatus.COMPLETED) || Objects.equals(status, OaTaskStatus.CLOSED)
                 || Objects.equals(status, OaTaskStatus.CANCELLED)) {
@@ -490,7 +491,7 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
 
     private void writeStatusLog(Long taskId, String desc, String before, String after,
                                 Long operatorId, String operatorName) {
-        CollabTaskLogPO entity = new CollabTaskLogPO();
+        CollabTaskLog entity = logPort.create();
         entity.setTaskId(taskId);
         entity.setActionType("status");
         entity.setActionDesc(desc);
@@ -499,22 +500,22 @@ public class OaTaskReportServiceImpl implements OaTaskReportService {
         entity.setOperatorId(operatorId);
         entity.setOperatorName(operatorName);
         entity.setCreateTime(LocalDateTime.now());
-        logMapper.insert(entity);
+        logPort.insert(entity);
     }
 
     private String groupKey(Long createBy, String workDate) {
         return (createBy == null ? "0" : createBy) + "#" + (workDate == null ? "" : workDate);
     }
 
-    private CollabTaskReportPO getOrNull(Long id) {
-        return id == null ? null : reportMapper.selectById(id);
+    private CollabTaskReport getOrNull(Long id) {
+        return id == null ? null : reportPort.selectById(id);
     }
 
     private static String formatDateTime(LocalDateTime time) {
         return time == null ? null : DT.format(time);
     }
 
-    private static OaTaskReportVO toVO(CollabTaskReportPO po) {
+    private static OaTaskReportVO toVO(CollabTaskReport po) {
         String submitterName = po.getSubmitterName();
         OaTaskReportVO.TaskMemberVO member =
                 new OaTaskReportVO.TaskMemberVO(po.getCreateBy(), submitterName, null);

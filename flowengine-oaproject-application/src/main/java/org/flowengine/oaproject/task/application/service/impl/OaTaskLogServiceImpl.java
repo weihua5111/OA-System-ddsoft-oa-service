@@ -8,12 +8,12 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskLogVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskMemberPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskLogPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskLogMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMemberMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskMember;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskLog;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskLogStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskMemberStorePort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -30,18 +30,18 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskLogServiceImpl implements OaTaskLogService {
 
-    private final CollabTaskLogMapper logMapper;
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskMemberMapper memberMapper;
+    private final CollabTaskLogStorePort logPort;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskMemberStorePort memberPort;
     private final OaTaskPermService taskPermService;
 
-    public OaTaskLogServiceImpl(CollabTaskLogMapper logMapper,
-                                CollabTaskMapper taskMapper,
-                                CollabTaskMemberMapper memberMapper,
+    public OaTaskLogServiceImpl(CollabTaskLogStorePort logPort,
+                                CollabTaskStorePort taskPort,
+                                CollabTaskMemberStorePort memberPort,
                                 OaTaskPermService taskPermService) {
-        this.logMapper = logMapper;
-        this.taskMapper = taskMapper;
-        this.memberMapper = memberMapper;
+        this.logPort = logPort;
+        this.taskPort = taskPort;
+        this.memberPort = memberPort;
         this.taskPermService = taskPermService;
     }
 
@@ -50,7 +50,7 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
                        String before, String after, Long operatorId, String operatorName) {
         // 与 OaTaskServiceImpl.writeLog 同口径：逐字段落审计表，
         // 事务随调用方（调用方须在操作成功后调用，失败不记日志）
-        CollabTaskLogPO log = new CollabTaskLogPO();
+        CollabTaskLog log = logPort.create();
         log.setTaskId(taskId);
         log.setActionType(actionType);
         log.setActionDesc(desc);
@@ -59,7 +59,7 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
         log.setOperatorId(operatorId);
         log.setOperatorName(operatorName);
         log.setCreateTime(LocalDateTime.now());
-        logMapper.insert(log);
+        logPort.insert(log);
     }
 
     @Override
@@ -77,12 +77,12 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
         }
         long current = Math.max(1, pageNo);
         long size = Math.max(1, Math.min(200, pageSize));
-        Page<CollabTaskLogPO> page = new Page<>(current, size);
-        logMapper.selectPage(page, Wrappers.<CollabTaskLogPO>lambdaQuery()
-                .eq(taskId != null, CollabTaskLogPO::getTaskId, taskId)
-                .eq(operatorId != null, CollabTaskLogPO::getOperatorId, operatorId)
-                .eq(actionType != null && !actionType.isBlank(), CollabTaskLogPO::getActionType, actionType)
-                .orderByDesc(CollabTaskLogPO::getId));
+        Page<CollabTaskLog> page = new Page<>(current, size);
+        logPort.selectPage(page, Wrappers.<CollabTaskLog>query()
+                .eq(taskId != null, "task_id", taskId)
+                .eq(operatorId != null, "operator_id", operatorId)
+                .eq(actionType != null && !actionType.isBlank(), "action_type", actionType)
+                .orderByDesc("id"));
         Page<OaTaskLogVO> result = new Page<>(current, size, page.getTotal());
         result.setRecords(page.getRecords().stream()
                 .map(OaTaskLogServiceImpl::toVO)
@@ -96,9 +96,9 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
         if (!isPrivileged(currentUser)) {
             assertCollaborator(taskId, currentUser);
         }
-        List<CollabTaskLogPO> rows = logMapper.selectList(Wrappers.<CollabTaskLogPO>lambdaQuery()
-                .eq(taskId != null, CollabTaskLogPO::getTaskId, taskId)
-                .orderByAsc(CollabTaskLogPO::getId));
+        List<CollabTaskLog> rows = logPort.selectList(Wrappers.<CollabTaskLog>query()
+                .eq(taskId != null, "task_id", taskId)
+                .orderByAsc("id"));
         return rows.stream().map(OaTaskLogServiceImpl::toVO).collect(Collectors.toList());
     }
 
@@ -113,14 +113,14 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
                 operatorId = currentUser;
             }
         }
-        List<CollabTaskLogPO> rows = logMapper.selectList(Wrappers.<CollabTaskLogPO>lambdaQuery()
-                .eq(taskId != null, CollabTaskLogPO::getTaskId, taskId)
-                .eq(operatorId != null, CollabTaskLogPO::getOperatorId, operatorId)
-                .eq(actionType != null && !actionType.isBlank(), CollabTaskLogPO::getActionType, actionType)
-                .orderByAsc(CollabTaskLogPO::getId));
+        List<CollabTaskLog> rows = logPort.selectList(Wrappers.<CollabTaskLog>query()
+                .eq(taskId != null, "task_id", taskId)
+                .eq(operatorId != null, "operator_id", operatorId)
+                .eq(actionType != null && !actionType.isBlank(), "action_type", actionType)
+                .orderByAsc("id"));
         StringBuilder csv = new StringBuilder("id,taskId,actionType,actionDesc,beforeValue,afterValue,"
                 + "operatorId,operatorName,createTime\n");
-        for (CollabTaskLogPO po : rows) {
+        for (CollabTaskLog po : rows) {
             csv.append(po.getId()).append(',')
                     .append(po.getTaskId()).append(',')
                     .append(csvCell(po.getActionType())).append(',')
@@ -144,7 +144,7 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
         if (taskId == null) {
             throw new ServiceException("无权查看任务日志：请指定你参与的任务");
         }
-        CollabTaskPO po = taskMapper.selectById(taskId);
+        CollabTask po = taskPort.selectById(taskId);
         if (po == null) {
             throw new ServiceException("任务不存在");
         }
@@ -152,9 +152,9 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
                 || Objects.equals(po.getCreateBy(), userId)
                 || Objects.equals(po.getOwnerId(), userId)
                 || inIdCsv(po.getParticipantIds(), userId)
-                || memberMapper.selectCount(Wrappers.<CollabTaskMemberPO>lambdaQuery()
-                        .eq(CollabTaskMemberPO::getTaskId, taskId)
-                        .eq(CollabTaskMemberPO::getUserId, userId)) > 0) {
+                || memberPort.selectCount(Wrappers.<CollabTaskMember>query()
+                        .eq("task_id", taskId)
+                        .eq("user_id", userId)) > 0) {
             return;
         }
         throw new ServiceException("无权查看该任务日志");
@@ -184,7 +184,7 @@ public class OaTaskLogServiceImpl implements OaTaskLogService {
         return escaped;
     }
 
-    private static OaTaskLogVO toVO(CollabTaskLogPO po) {
+    private static OaTaskLogVO toVO(CollabTaskLog po) {
         boolean changed = !Objects.equals(po.getBeforeValue(), po.getAfterValue());
         return new OaTaskLogVO(po.getId(), po.getTaskId(), po.getActionType(), po.getActionDesc(),
                 po.getBeforeValue(), po.getAfterValue(), po.getOperatorId(), po.getOperatorName(),

@@ -2,7 +2,7 @@ package org.flowengine.oaproject.task.application.converter;
 
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
 
 import java.util.Arrays;
 import java.util.List;
@@ -99,7 +99,7 @@ public final class TaskConverter {
     /**
      * PO → VO
      */
-    public static OaTaskVO toVO(CollabTaskPO po) {
+    public static OaTaskVO toVO(CollabTask po) {
         if (po == null) {
             return null;
         }

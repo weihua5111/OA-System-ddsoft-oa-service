@@ -10,12 +10,12 @@ import org.flowengine.oaproject.task.application.dto.OaTaskShareVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.application.service.OaTaskShareService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskShareLogPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSharePO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskShareLogMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskShareMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskShareLog;
+import org.flowengine.oaproject.task.domain.model.CollabTaskShare;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskShareLogStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskShareStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,20 +35,20 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
 
     private static final int STATUS_VALID = 1;
 
-    private final CollabTaskShareMapper shareMapper;
-    private final CollabTaskShareLogMapper shareLogMapper;
-    private final CollabTaskMapper taskMapper;
+    private final CollabTaskShareStorePort sharePort;
+    private final CollabTaskShareLogStorePort shareLogPort;
+    private final CollabTaskStorePort taskPort;
     private final OaTaskPermService taskPermService;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskShareServiceImpl(CollabTaskShareMapper shareMapper,
-                                  CollabTaskShareLogMapper shareLogMapper,
-                                  CollabTaskMapper taskMapper,
+    public OaTaskShareServiceImpl(CollabTaskShareStorePort sharePort,
+                                  CollabTaskShareLogStorePort shareLogPort,
+                                  CollabTaskStorePort taskPort,
                                   OaTaskPermService taskPermService,
                                   OaTaskLogService taskLogService) {
-        this.shareMapper = shareMapper;
-        this.shareLogMapper = shareLogMapper;
-        this.taskMapper = taskMapper;
+        this.sharePort = sharePort;
+        this.shareLogPort = shareLogPort;
+        this.taskPort = taskPort;
         this.taskPermService = taskPermService;
         this.taskLogService = taskLogService;
     }
@@ -59,7 +59,7 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         if (dto.createTaskId() == null) {
             throw new MybatisPlusException("被分享任务不能为空");
         }
-        CollabTaskSharePO po = new CollabTaskSharePO();
+        CollabTaskShare po = sharePort.create();
         po.setTaskId(dto.createTaskId());
         po.setToken(UUID.randomUUID().toString().replace("-", ""));
         po.setCreatorId(userId);
@@ -70,7 +70,7 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         po.setStatus(STATUS_VALID);
         po.setViewCount(0);
         po.setCreateBy(userId);
-        shareMapper.insert(po);
+        sharePort.insert(po);
         // 补操作日志：创建分享
         taskLogService.record(dto.createTaskId(), "share", "创建分享", null, po.getPermission(),
                 userId, LoginHelper.getUsername());
@@ -81,9 +81,9 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     public List<OaTaskShareVO> listByTask(Long taskId) {
         Long currentUser = LoginHelper.getUserId();
         boolean privileged = isPrivileged(currentUser);
-        return shareMapper.selectList(Wrappers.<CollabTaskSharePO>lambdaQuery()
-                        .eq(taskId != null, CollabTaskSharePO::getTaskId, taskId)
-                        .orderByDesc(CollabTaskSharePO::getCreateTime))
+        return sharePort.selectList(Wrappers.<CollabTaskShare>query()
+                        .eq(taskId != null, "task_id", taskId)
+                        .orderByDesc("create_time"))
                 .stream()
                 .filter(po -> privileged || java.util.Objects.equals(po.getCreatorId(), currentUser))
                 .map(this::toVO).collect(Collectors.toList());
@@ -92,10 +92,10 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void revoke(Long shareId, Long userId) {
-        CollabTaskSharePO po = getExisting(shareId);
+        CollabTaskShare po = getExisting(shareId);
         po.setStatus(0);
         po.setCreateBy(userId);
-        shareMapper.updateById(po);
+        sharePort.updateById(po);
         // 补操作日志：撤销分享
         taskLogService.record(po.getTaskId(), "share", "撤销分享", "有效", "已撤销",
                 userId, LoginHelper.getUsername());
@@ -106,9 +106,9 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         if (token == null || token.isBlank()) {
             return null;
         }
-        CollabTaskSharePO po = shareMapper.selectOne(Wrappers.<CollabTaskSharePO>lambdaQuery()
-                .eq(CollabTaskSharePO::getToken, token)
-                .eq(CollabTaskSharePO::getStatus, STATUS_VALID));
+        CollabTaskShare po = sharePort.selectOne(Wrappers.<CollabTaskShare>query()
+                .eq("token", token)
+                .eq("status", STATUS_VALID));
         if (po == null || isExpired(po)) {
             return null;
         }
@@ -123,31 +123,31 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void logAccess(Long shareId, String visitorName, String visitorIp, String visitorUa, String action) {
-        CollabTaskShareLogPO log = new CollabTaskShareLogPO();
+        CollabTaskShareLog log = shareLogPort.create();
         log.setShareId(shareId);
         log.setVisitorName(visitorName);
         log.setVisitorIp(visitorIp);
         log.setVisitorUa(visitorUa);
         log.setAction(action);
         log.setAccessTime(LocalDateTime.now());
-        shareLogMapper.insert(log);
+        shareLogPort.insert(log);
 
-        CollabTaskSharePO po = getExisting(shareId);
+        CollabTaskShare po = getExisting(shareId);
         po.setViewCount(po.getViewCount() == null ? 1 : po.getViewCount() + 1);
-        shareMapper.updateById(po);
+        sharePort.updateById(po);
     }
 
     @Override
     public List<OaTaskShareLogVO> listLog(Long shareId) {
-        CollabTaskSharePO po = getExisting(shareId);
+        CollabTaskShare po = getExisting(shareId);
         Long currentUser = LoginHelper.getUserId();
         if (!isPrivileged(currentUser) && !java.util.Objects.equals(po.getCreatorId(), currentUser)) {
             // 不区分"不存在/无权"，避免枚举 shareId 探测他人分享访问日志
             throw new ServiceException("分享不存在");
         }
-        return shareLogMapper.selectList(Wrappers.<CollabTaskShareLogPO>lambdaQuery()
-                        .eq(CollabTaskShareLogPO::getShareId, shareId)
-                        .orderByDesc(CollabTaskShareLogPO::getAccessTime))
+        return shareLogPort.selectList(Wrappers.<CollabTaskShareLog>query()
+                        .eq("share_id", shareId)
+                        .orderByDesc("access_time"))
                 .stream().map(l -> new OaTaskShareLogVO(l.getId(), l.getShareId(), l.getVisitorName(),
                         l.getVisitorIp(), l.getVisitorUa(), l.getAction(), l.getAccessTime()))
                 .collect(Collectors.toList());
@@ -158,20 +158,20 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
         return OaTaskPermService.ROLE_SYSTEM.equals(role) || OaTaskPermService.ROLE_LEADER.equals(role);
     }
 
-    private CollabTaskSharePO getExisting(Long id) {
-        CollabTaskSharePO po = shareMapper.selectById(id);
+    private CollabTaskShare getExisting(Long id) {
+        CollabTaskShare po = sharePort.selectById(id);
         if (po == null) {
             throw new MybatisPlusException("分享不存在: id=" + id);
         }
         return po;
     }
 
-    private boolean isExpired(CollabTaskSharePO po) {
+    private boolean isExpired(CollabTaskShare po) {
         return po.getExpireTime() != null && po.getExpireTime().isBefore(LocalDateTime.now());
     }
 
-    private OaTaskShareVO toVO(CollabTaskSharePO po) {
-        CollabTaskPO task = po.getTaskId() == null ? null : taskMapper.selectById(po.getTaskId());
+    private OaTaskShareVO toVO(CollabTaskShare po) {
+        CollabTask task = po.getTaskId() == null ? null : taskPort.selectById(po.getTaskId());
         return new OaTaskShareVO(po.getId(), po.getTaskId(),
                 task == null ? null : task.getTitle(),
                 po.getToken(), po.getPermission(), po.getExpireTime(), po.getWatermark(),

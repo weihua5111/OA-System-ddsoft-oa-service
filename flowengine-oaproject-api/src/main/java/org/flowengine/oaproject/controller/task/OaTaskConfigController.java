@@ -2,6 +2,8 @@ package org.flowengine.oaproject.controller.task;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.oaproject.task.application.service.OaTaskConfigService;
+import org.flowengine.oaproject.task.domain.model.CollabTaskForm;
+import org.flowengine.oaproject.task.domain.model.CollabTaskStatusConfig;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTagPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFieldDefPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFormPO;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -76,7 +79,10 @@ public class OaTaskConfigController extends OaTaskBaseController {
     @PostMapping("/status/save")
     @SaCheckPermission("task:task:edit")
     public R<?> saveStatus(@RequestBody List<CollabTaskStatusConfigPO> configs) {
-        configService.saveStatusConfig(configs, uid());
+        // 服务签名已切到领域接口（List<CollabTaskStatusConfig>）；泛型不协变，
+        // 而 @RequestBody 必须是可实例化的 PO，故此处显式拷贝一份。
+        List<CollabTaskStatusConfig> items = new ArrayList<>(configs);
+        configService.saveStatusConfig(items, uid());
         return R.ok();
     }
 
@@ -170,7 +176,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
     /** 公开表单定义（token 访问，无需登录） */
     @GetMapping("/form/public/{token}")
     public R<?> publicForm(@PathVariable String token) {
-        CollabTaskFormPO form = configService.formByToken(token);
+        CollabTaskForm form = configService.formByToken(token);
         if (form == null) {
             return R.fail("表单不存在或已停用");
         }
@@ -180,7 +186,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
     /** 公开表单提交 → 自动建任务（P2-15，token 访问，无需登录） */
     @PostMapping("/form/submit/{token}")
     public R<?> submitForm(@PathVariable String token, @RequestBody Map<String, Object> body) {
-        CollabTaskFormPO form = configService.formByToken(token);
+        CollabTaskForm form = configService.formByToken(token);
         if (form == null) {
             return R.fail("表单不存在或已停用");
         }

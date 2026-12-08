@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabCalendarEvent;
 
 /**
  * 宿主 OA 日历事件（fe_oa_calendar_event，P2-15 任务→日程单向同步集成点）。
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("fe_oa_calendar_event")
-public class CollabCalendarEventPO implements Serializable {
+public class CollabCalendarEventPO implements CollabCalendarEvent, Serializable {
 
     private static final long serialVersionUID = 1L;
 

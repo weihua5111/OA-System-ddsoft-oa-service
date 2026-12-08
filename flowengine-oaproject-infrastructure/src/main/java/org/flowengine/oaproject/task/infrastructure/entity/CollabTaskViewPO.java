@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskView;
 
 /**
  * 用户保存的筛选视图（P3-08）
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName(value = "collab_task_view", autoResultMap = true)
-public class CollabTaskViewPO implements Serializable {
+public class CollabTaskViewPO implements CollabTaskView, Serializable {
 
     private static final long serialVersionUID = 1L;
 

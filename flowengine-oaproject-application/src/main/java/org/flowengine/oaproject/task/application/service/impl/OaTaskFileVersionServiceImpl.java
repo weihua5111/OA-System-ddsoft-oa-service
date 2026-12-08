@@ -7,8 +7,8 @@ import org.flowengine.oaproject.task.application.dto.OaTaskFileVersionCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskFileVersionVO;
 import org.flowengine.oaproject.task.application.service.OaTaskFileVersionService;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFileVersionPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskFileVersionMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskFileVersion;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskFileVersionStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,12 +23,12 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
 
-    private final CollabTaskFileVersionMapper versionMapper;
+    private final CollabTaskFileVersionStorePort versionPort;
     private final OaTaskLogService taskLogService;
 
-    public OaTaskFileVersionServiceImpl(CollabTaskFileVersionMapper versionMapper,
+    public OaTaskFileVersionServiceImpl(CollabTaskFileVersionStorePort versionPort,
                                         OaTaskLogService taskLogService) {
-        this.versionMapper = versionMapper;
+        this.versionPort = versionPort;
         this.taskLogService = taskLogService;
     }
 
@@ -39,13 +39,13 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
             throw new MybatisPlusException("任务不能为空");
         }
         // 计算同任务同附件范围的下一版本号
-        List<CollabTaskFileVersionPO> existing = versionMapper.selectList(
-                Wrappers.<CollabTaskFileVersionPO>lambdaQuery()
-                        .eq(CollabTaskFileVersionPO::getTaskId, dto.createTaskId())
-                        .eq(dto.attachmentId() != null, CollabTaskFileVersionPO::getAttachmentId, dto.attachmentId()));
-        int next = existing.stream().mapToInt(CollabTaskFileVersionPO::getVersionNo).max().orElse(0) + 1;
+        List<CollabTaskFileVersion> existing = versionPort.selectList(
+                Wrappers.<CollabTaskFileVersion>query()
+                        .eq("task_id", dto.createTaskId())
+                        .eq(dto.attachmentId() != null, "attachment_id", dto.attachmentId()));
+        int next = existing.stream().mapToInt(CollabTaskFileVersion::getVersionNo).max().orElse(0) + 1;
 
-        CollabTaskFileVersionPO po = new CollabTaskFileVersionPO();
+        CollabTaskFileVersion po = versionPort.create();
         po.setTaskId(dto.createTaskId());
         po.setAttachmentId(dto.attachmentId());
         po.setVersionNo(next);
@@ -56,7 +56,7 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
         po.setHashCode(dto.contentHash());
         po.setUploadBy(userId);
         po.setUploadTime(LocalDateTime.now());
-        versionMapper.insert(po);
+        versionPort.insert(po);
         // 补操作日志：新增文件版本
         taskLogService.record(dto.createTaskId(), "fileversion", "新增文件版本", null,
                 "V" + next + " " + dto.fileName(), userId, LoginHelper.getUsername());
@@ -65,10 +65,10 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
 
     @Override
     public List<OaTaskFileVersionVO> list(Long taskId, Long attachmentId) {
-        return versionMapper.selectList(Wrappers.<CollabTaskFileVersionPO>lambdaQuery()
-                        .eq(taskId != null, CollabTaskFileVersionPO::getTaskId, taskId)
-                        .eq(attachmentId != null, CollabTaskFileVersionPO::getAttachmentId, attachmentId)
-                        .orderByDesc(CollabTaskFileVersionPO::getVersionNo))
+        return versionPort.selectList(Wrappers.<CollabTaskFileVersion>query()
+                        .eq(taskId != null, "task_id", taskId)
+                        .eq(attachmentId != null, "attachment_id", attachmentId)
+                        .orderByDesc("version_no"))
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
@@ -81,15 +81,15 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
     @Override
     public void delete(Long id) {
         // 先取文件名，删除成功后补操作日志（操作人取登录态）
-        CollabTaskFileVersionPO po = versionMapper.selectById(id);
-        versionMapper.deleteById(id);
+        CollabTaskFileVersion po = versionPort.selectById(id);
+        versionPort.deleteById(id);
         if (po != null) {
             taskLogService.record(po.getTaskId(), "fileversion", "删除文件版本", po.getFileName(), null,
                     LoginHelper.getUserId(), LoginHelper.getUsername());
         }
     }
 
-    private OaTaskFileVersionVO toVO(CollabTaskFileVersionPO po) {
+    private OaTaskFileVersionVO toVO(CollabTaskFileVersion po) {
         return new OaTaskFileVersionVO(po.getId(), po.getTaskId(), po.getAttachmentId(),
                 po.getVersionNo(), po.getFileName(), po.getFileUrl(), po.getFileSize(),
                 po.getFileType(), po.getHashCode(), po.getUploadBy(), po.getUploadTime());

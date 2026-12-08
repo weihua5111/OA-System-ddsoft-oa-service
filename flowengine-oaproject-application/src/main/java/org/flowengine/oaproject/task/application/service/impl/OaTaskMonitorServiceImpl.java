@@ -10,17 +10,16 @@ import org.flowengine.oaproject.task.application.dto.OaTaskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskMonitorService;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.common.constant.OaTaskConstants;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskMemberPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskRiskPO;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskMemberMapper;
-import org.flowengine.oaproject.task.infrastructure.mapper.CollabTaskRiskMapper;
+import org.flowengine.oaproject.task.domain.model.CollabTaskMember;
+import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskRisk;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskMemberStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskRiskStorePort;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,18 +33,18 @@ import java.util.stream.Collectors;
 @Service
 public class OaTaskMonitorServiceImpl implements OaTaskMonitorService {
 
-    private final CollabTaskMapper taskMapper;
-    private final CollabTaskRiskMapper riskMapper;
-    private final CollabTaskMemberMapper memberMapper;
+    private final CollabTaskStorePort taskPort;
+    private final CollabTaskRiskStorePort riskPort;
+    private final CollabTaskMemberStorePort memberPort;
     private final OaTaskPermService taskPermService;
 
-    public OaTaskMonitorServiceImpl(CollabTaskMapper taskMapper,
-                                    CollabTaskRiskMapper riskMapper,
-                                    CollabTaskMemberMapper memberMapper,
+    public OaTaskMonitorServiceImpl(CollabTaskStorePort taskPort,
+                                    CollabTaskRiskStorePort riskPort,
+                                    CollabTaskMemberStorePort memberPort,
                                     OaTaskPermService taskPermService) {
-        this.taskMapper = taskMapper;
-        this.riskMapper = riskMapper;
-        this.memberMapper = memberMapper;
+        this.taskPort = taskPort;
+        this.riskPort = riskPort;
+        this.memberPort = memberPort;
         this.taskPermService = taskPermService;
     }
 
@@ -69,28 +68,28 @@ public class OaTaskMonitorServiceImpl implements OaTaskMonitorService {
         // riskOnly：先取存在待处理风险的任务集合作为过滤范围
         Set<Long> riskTaskIds = null;
         if (query.riskOnly() != null && query.riskOnly() == 1) {
-            List<CollabTaskRiskPO> risks = riskMapper.selectList(Wrappers.<CollabTaskRiskPO>lambdaQuery()
-                    .eq(CollabTaskRiskPO::getDelFlag, 0)
-                    .eq(CollabTaskRiskPO::getStatus, OaTaskConstants.RISK_STATUS_PENDING));
-            riskTaskIds = risks.stream().map(CollabTaskRiskPO::getTaskId).collect(Collectors.toSet());
+            List<CollabTaskRisk> risks = riskPort.selectList(Wrappers.<CollabTaskRisk>query()
+                    .eq("del_flag", 0)
+                    .eq("status", OaTaskConstants.RISK_STATUS_PENDING));
+            riskTaskIds = risks.stream().map(CollabTaskRisk::getTaskId).collect(Collectors.toSet());
             // 无任何风险任务时直接返回空页，避免 IN () 非法 SQL
             if (riskTaskIds.isEmpty()) {
                 return new Page<>(current, size, 0);
             }
         }
 
-        Page<CollabTaskPO> page = new Page<>(current, size);
-        taskMapper.selectPage(page, Wrappers.<CollabTaskPO>lambdaQuery()
-                .eq(query.deptId() != null, CollabTaskPO::getDeptId, query.deptId())
-                .eq(query.memberId() != null, CollabTaskPO::getOwnerId, query.memberId())
-                .eq(query.status() != null, CollabTaskPO::getStatus, query.status())
-                .in(riskTaskIds != null, CollabTaskPO::getId, riskTaskIds)
-                .in(visibleTaskIds != null, CollabTaskPO::getId, visibleTaskIds)
+        Page<CollabTask> page = new Page<>(current, size);
+        taskPort.selectPage(page, Wrappers.<CollabTask>query()
+                .eq(query.deptId() != null, "dept_id", query.deptId())
+                .eq(query.memberId() != null, "owner_id", query.memberId())
+                .eq(query.status() != null, "status", query.status())
+                .in(riskTaskIds != null, "id", riskTaskIds)
+                .in(visibleTaskIds != null, "id", visibleTaskIds)
                 .and(query.keyword() != null && !query.keyword().isBlank(),
-                        w -> w.like(CollabTaskPO::getTitle, query.keyword())
-                                .or().like(CollabTaskPO::getTaskNo, query.keyword()))
-                .orderByDesc(CollabTaskPO::getPriority)
-                .orderByAsc(CollabTaskPO::getDueDate));
+                        w -> w.like("title", query.keyword())
+                                .or().like("task_no", query.keyword()))
+                .orderByDesc("priority")
+                .orderByAsc("due_date"));
 
         List<OaTaskVO> records = page.getRecords().stream()
                 .map(TaskConverter::toVO)
@@ -106,14 +105,14 @@ public class OaTaskMonitorServiceImpl implements OaTaskMonitorService {
         if (userId == null) {
             return ids;
         }
-        memberMapper.selectList(Wrappers.<CollabTaskMemberPO>lambdaQuery()
-                        .eq(CollabTaskMemberPO::getUserId, userId))
+        memberPort.selectList(Wrappers.<CollabTaskMember>query()
+                        .eq("user_id", userId))
                 .forEach(m -> ids.add(m.getTaskId()));
-        taskMapper.selectList(Wrappers.<CollabTaskPO>lambdaQuery()
-                        .eq(CollabTaskPO::getDelFlag, 0)
-                        .and(w -> w.eq(CollabTaskPO::getOwnerId, userId)
-                                .or().eq(CollabTaskPO::getCreatorId, userId)
-                                .or().eq(CollabTaskPO::getCreateBy, userId)))
+        taskPort.selectList(Wrappers.<CollabTask>query()
+                        .eq("del_flag", 0)
+                        .and(w -> w.eq("owner_id", userId)
+                                .or().eq("creator_id", userId)
+                                .or().eq("create_by", userId)))
                 .forEach(t -> ids.add(t.getId()));
         return ids;
     }

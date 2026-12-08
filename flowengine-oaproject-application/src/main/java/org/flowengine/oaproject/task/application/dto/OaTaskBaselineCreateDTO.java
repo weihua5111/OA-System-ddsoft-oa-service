@@ -1,7 +1,6 @@
 package org.flowengine.oaproject.task.application.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * 保存基线入参（B-P2-05）

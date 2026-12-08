@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import org.flowengine.oaproject.task.domain.model.CollabTaskStatusConfig;
 
 /**
  * 任务状态工作流配置（P2-02）
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("collab_task_status_config")
-public class CollabTaskStatusConfigPO implements Serializable {
+public class CollabTaskStatusConfigPO implements CollabTaskStatusConfig, Serializable {
 
     private static final long serialVersionUID = 1L;
 
