@@ -12,7 +12,7 @@ import org.flowengine.app.web.domain.bo.EcBrowseHistoryBo;
 import org.flowengine.app.web.domain.vo.EcBrowseHistoryVo;
 import org.flowengine.app.web.service.IEcBrowseHistoryService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,27 +58,27 @@ public class EcBrowseHistoryController {
     @PostMapping("/record")
     @Operation(summary = "记录访问", description = "同 URL 更新访问时间而非新增")
     public R<Void> record(@Valid @RequestBody EcBrowseHistoryBo bo) {
-        return historyService.record(bo) ? R.ok() : R.fail("记录失败");
+        return historyService.record(bo) ? R.ok("success") : R.fail("记录失败");
     }
 
     @SaCheckLogin
     @DeleteMapping("/delete")
     @Operation(summary = "删除单条浏览历史")
     public R<Void> delete(@Parameter(description = "记录ID") @RequestParam Long id) {
-        return historyService.delete(id) ? R.ok() : R.fail("删除失败，记录不存在");
+        return historyService.delete(id) ? R.ok("success") : R.fail("删除失败，记录不存在");
     }
 
     @SaCheckLogin
     @DeleteMapping("/clear")
     @Operation(summary = "清空浏览历史")
     public R<Void> clear() {
-        return historyService.clear() ? R.ok() : R.fail("清空失败");
+        return historyService.clear() ? R.ok("success") : R.fail("清空失败");
     }
 
     @SaCheckLogin
     @DeleteMapping("/trim")
     @Operation(summary = "裁剪浏览历史", description = "按访问时间保留最近 keepCount 条")
     public R<Void> trim(@Parameter(description = "保留条数") @RequestParam(defaultValue = "200") Integer keepCount) {
-        return keepCount != null && historyService.trim(keepCount) ? R.ok() : R.fail("裁剪失败");
+        return keepCount != null && historyService.trim(keepCount) ? R.ok("success") : R.fail("裁剪失败");
     }
 }

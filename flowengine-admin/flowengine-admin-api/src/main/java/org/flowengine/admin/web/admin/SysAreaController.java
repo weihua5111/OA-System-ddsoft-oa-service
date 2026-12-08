@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.service.SysAreaService;
 import org.flowengine.admin.domain.entity.SysAreaEntity;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -181,6 +181,6 @@ public class SysAreaController {
      * 统一响应转换
      */
     private R<Void> toAjax(boolean result) {
-        return result ? R.ok() : R.fail();
+        return result ? R.ok("success") : R.fail("operation failed");
     }
 }

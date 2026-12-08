@@ -16,7 +16,7 @@ import org.flowengine.workflow.application.workflow.request.task.TaskDelegateReq
 import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.common.annotation.Idempotent;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.validation.annotation.Validated;
@@ -116,7 +116,7 @@ public class WorkflowTaskController {
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.claimTask(taskId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/complete")
@@ -128,7 +128,7 @@ public class WorkflowTaskController {
     public R<Void> completeTask(
             @Validated @RequestBody TaskActionDTO dto) {
         taskApplicationService.completeTask(dto.getTaskId(), dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delegate")
@@ -142,7 +142,7 @@ public class WorkflowTaskController {
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.delegateTask(taskId, targetUserId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/transfer")
@@ -156,7 +156,7 @@ public class WorkflowTaskController {
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.transferTask(taskId, targetUserId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/reject")
@@ -170,7 +170,7 @@ public class WorkflowTaskController {
             @Parameter(description = "审批意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.rejectTask(taskId, opinion, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/reject/to-step")
@@ -185,7 +185,7 @@ public class WorkflowTaskController {
             @Parameter(description = "审批意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.rejectTaskToStep(taskId, targetStepId, opinion, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{taskId}/rejectable-steps")
@@ -206,7 +206,7 @@ public class WorkflowTaskController {
             @Parameter(description = "撤回意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.withdrawProcess(instId, userId, opinion);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/forward")
@@ -221,7 +221,7 @@ public class WorkflowTaskController {
             @Parameter(description = "转发意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.forwardTask(taskId, targetUserId, opinion, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/sign/users")
@@ -249,7 +249,7 @@ public class WorkflowTaskController {
             @Parameter(description = "会签类型: parallel(并行), sequential(串行)") @RequestParam(defaultValue = "parallel") String signType,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.addSign(instId, stepId, targetUserId, signType, userId);
-        return new R<>(R.SUCCESS_CODE, "加签成功", "加签成功");
+        return new R<>(R.SUCCESS, "加签成功", "加签成功");
     }
 
     @PostMapping("/remove-sign/typed")
@@ -260,7 +260,7 @@ public class WorkflowTaskController {
             @Parameter(description = "减签意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.removeSign(taskId, targetUserId, opinion, userId);
-        return new R<>(R.SUCCESS_CODE, "减签成功", "减签成功");
+        return new R<>(R.SUCCESS, "减签成功", "减签成功");
     }
 
     @PostMapping("/add-sign")
@@ -271,7 +271,7 @@ public class WorkflowTaskController {
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.addSign(instId, stepId, targetUserId, userId);
-        return new R<>(R.SUCCESS_CODE, "加签成功", "加签成功");
+        return new R<>(R.SUCCESS, "加签成功", "加签成功");
     }
 
     @PostMapping("/remove-sign")
@@ -281,7 +281,7 @@ public class WorkflowTaskController {
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         taskApplicationService.removeSign(taskId, targetUserId, userId);
-        return new R<>(R.SUCCESS_CODE, "减签成功", "减签成功");
+        return new R<>(R.SUCCESS, "减签成功", "减签成功");
     }
 
     // ==================== 任务办理页面专用接口 ====================
@@ -317,7 +317,7 @@ public class WorkflowTaskController {
             @Validated @RequestBody TaskCompleteRequest request) {
         log.info("完成任务办理: taskId={}, comment={}", taskId, request.getComment());
         taskApplicationService.handleCompleteTask(taskId, request);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{taskId}/handle/delegate")
@@ -327,7 +327,7 @@ public class WorkflowTaskController {
             @Validated @RequestBody TaskDelegateRequest request) {
         log.info("转交任务: taskId={}, targetUserId={}", taskId, request.getUserId());
         taskApplicationService.handleDelegateTask(taskId, request);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{taskId}/handle/back")
@@ -337,7 +337,7 @@ public class WorkflowTaskController {
             @Validated @RequestBody TaskBackRequest request) {
         log.info("退回任务: taskId={}, targetStepKey={}", taskId, request.getTargetStepKey());
         taskApplicationService.handleBackTask(taskId, request);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{taskId}/handle/reject")
@@ -348,7 +348,7 @@ public class WorkflowTaskController {
             @Validated @RequestBody TaskRejectRequest request) {
         log.info("驳回任务: taskId={}, opinion={}", taskId, request.getOpinion());
         taskApplicationService.handleRejectTask(taskId, request);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 临时会签人接口 ====================
@@ -376,7 +376,7 @@ public class WorkflowTaskController {
             operatorId = userId;
         }
         String result = taskApplicationService.addTempSignUser(taskId, targetUserId, operatorId, opinion);
-        return new R<>(R.SUCCESS_CODE, result, result);
+        return new R<>(R.SUCCESS, result, result);
     }
 
     @GetMapping("/temp-sign/list")
@@ -417,7 +417,7 @@ public class WorkflowTaskController {
             @Parameter(description = "是否保留原办理人权限") @RequestParam(defaultValue = "true") Boolean keepOriginalPermission) {
         log.info("转发任务（保留记录）: taskId={}, targetUserId={}, keepOriginal={}", taskId, targetUserId, keepOriginalPermission);
         String result = taskApplicationService.forwardTaskWithRecord(taskId, targetUserId, opinion, userId, keepOriginalPermission);
-        return new R<>(R.SUCCESS_CODE, result, result);
+        return new R<>(R.SUCCESS, result, result);
     }
 
     @GetMapping("/forward/records")

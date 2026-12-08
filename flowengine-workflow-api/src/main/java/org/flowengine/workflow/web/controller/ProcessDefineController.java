@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessDefineQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefineUpdateDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessDefineApplicationService;
 import org.flowengine.workflow.application.workflow.vo.ProcDefVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,7 +49,7 @@ public class ProcessDefineController {
         String userId = getCurrentUserId();
         log.info("更新流程定义请求: id={}, userId={}", dto.getId(), userId);
         processDefineApplicationService.update(dto, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{id}")
@@ -84,7 +84,7 @@ public class ProcessDefineController {
         String userId = getCurrentUserId();
         log.info("发布流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.publish(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/{id}/disable")
@@ -94,7 +94,7 @@ public class ProcessDefineController {
         String userId = getCurrentUserId();
         log.info("禁用流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.disable(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{id}")
@@ -104,7 +104,7 @@ public class ProcessDefineController {
         String userId = getCurrentUserId();
         log.info("删除流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.delete(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

@@ -13,7 +13,7 @@ import org.flowengine.admin.application.dto.AppSaveDTO;
 import org.flowengine.admin.application.business.service.AppService;
 import org.flowengine.admin.application.vo.AppTreeVO;
 import org.flowengine.admin.domain.model.business.entity.AppEntity;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -84,7 +84,7 @@ public class AppController {
             @Parameter(description = "应用ID") @PathVariable Long id) {
         boolean success = appService.deleteApp(id);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         }
         return R.fail("删除应用失败");
     }
@@ -96,7 +96,7 @@ public class AppController {
             @Parameter(description = "应用ID") @PathVariable Long id) {
         boolean success = appService.enable(id);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         }
         return R.fail("启用应用失败");
     }
@@ -108,7 +108,7 @@ public class AppController {
             @Parameter(description = "应用ID") @PathVariable Long id) {
         boolean success = appService.disable(id);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         }
         return R.fail("禁用应用失败");
     }

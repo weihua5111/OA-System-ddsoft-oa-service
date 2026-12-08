@@ -10,7 +10,7 @@ import org.flowengine.app.web.domain.bo.NewtabPageSettingsBo;
 import org.flowengine.app.web.domain.vo.NewtabPageSettingsVo;
 import org.flowengine.app.web.service.INewtabPageSettingsService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -57,7 +57,7 @@ public class NewtabPageSettingsController {
             return R.fail("无权限维护页面设置配置");
         }
         boolean result = pageSettingsService.update(bo);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     @SaCheckLogin
@@ -68,7 +68,7 @@ public class NewtabPageSettingsController {
             return R.fail("无权限维护页面设置配置");
         }
         boolean result = pageSettingsService.delete(id);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     @SaCheckLogin
@@ -115,7 +115,7 @@ public class NewtabPageSettingsController {
     @PostMapping("/save-or-update")
     @Operation(summary = "保存或更新当前用户的个人页面设置", description = "按当前登录用户 upsert 个人页面设置")
     public R<Void> saveOrUpdate(@RequestBody NewtabPageSettingsBo bo) {
-        return pageSettingsService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+        return pageSettingsService.saveOrUpdateForCurrentUser(bo) ? R.ok("success") : R.fail("保存失败");
     }
 
     /**

@@ -13,7 +13,7 @@ import org.flowengine.app.web.domain.bo.EcAccessMonitorLogBo;
 import org.flowengine.app.web.domain.vo.EcAccessMonitorLogVo;
 import org.flowengine.app.web.service.IEcAccessMonitorLogService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,21 +61,21 @@ public class EcAccessMonitorLogController {
     @PostMapping("/record")
     @Operation(summary = "上报单条监控日志")
     public R<Void> record(@Valid @RequestBody EcAccessMonitorLogBo bo) {
-        return monitorLogService.record(bo) ? R.ok() : R.fail("上报失败");
+        return monitorLogService.record(bo) ? R.ok("success") : R.fail("上报失败");
     }
 
     @SaCheckLogin
     @PostMapping("/batch-record")
     @Operation(summary = "批量上报监控日志", description = "请求体为 {records:[...]}")
     public R<Void> batchRecord(@Valid @RequestBody BatchRecordRequest body) {
-        return monitorLogService.batchRecord(body.getRecords()) ? R.ok() : R.fail("批量上报失败");
+        return monitorLogService.batchRecord(body.getRecords()) ? R.ok("success") : R.fail("批量上报失败");
     }
 
     @SaCheckLogin
     @DeleteMapping("/clear")
     @Operation(summary = "清空监控日志")
     public R<Void> clear() {
-        return monitorLogService.clear() ? R.ok() : R.fail("清空失败");
+        return monitorLogService.clear() ? R.ok("success") : R.fail("清空失败");
     }
 
     /** 批量上报外层包装，05 契约 §6.3 请求体形如 {"records":[...]} */

@@ -26,7 +26,6 @@ FormDesignRepositoryImpl
 FreeFlowController
 HomeDashboardController
 ImAssistantController
-IndexController
 MetaController
 NoticeRepositoryImpl
 OrderApplicationService

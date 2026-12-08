@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImBlacklistService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +37,7 @@ public class ImBlacklistController {
     public R<Void> add(@Parameter(description = "被拉黑用户ID") @RequestParam String targetUserId) {
         try {
             blacklistService.add(targetUserId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Blacklist] 拉黑失败: targetUserId={}, err={}", targetUserId, e.getMessage());
             return R.fail(e.getMessage());
@@ -50,7 +50,7 @@ public class ImBlacklistController {
     public R<Void> remove(@Parameter(description = "被解除拉黑的用户ID") @RequestParam String targetUserId) {
         try {
             blacklistService.remove(targetUserId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Blacklist] 解除拉黑失败: targetUserId={}, err={}", targetUserId, e.getMessage());
             return R.fail(e.getMessage());

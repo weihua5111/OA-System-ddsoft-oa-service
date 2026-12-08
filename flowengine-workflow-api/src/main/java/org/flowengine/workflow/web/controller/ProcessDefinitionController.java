@@ -7,7 +7,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.model.FlowModelApplicationService;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
@@ -280,7 +280,7 @@ public class ProcessDefinitionController {
         // 引擎定义挂起/激活/删除无已注册权限点，内联管理员守卫
         assertDefinitionManageAdmin();
         processDefinitionApplicationService.suspend(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/{id}/activate")
@@ -288,7 +288,7 @@ public class ProcessDefinitionController {
     public R<Void> activate(@PathVariable String id) {
         assertDefinitionManageAdmin();
         processDefinitionApplicationService.activate(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{id}")
@@ -298,7 +298,7 @@ public class ProcessDefinitionController {
             @RequestParam(required = false, defaultValue = "false") boolean cascade) {
         assertDefinitionManageAdmin();
         processDefinitionApplicationService.delete(id, cascade);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/deploy/{modelId}")
@@ -334,7 +334,7 @@ public class ProcessDefinitionController {
             return R.fail("无法解析模型ID: " + modelId);
         }
         flowModelApplicationService.undeploy(resolvedId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -467,7 +467,7 @@ public class ProcessDefinitionController {
     @PostMapping("/sort")
     @Operation(summary = "应用中心排序(兼容)")
     public R<Void> processAppSort(@RequestBody List<Map<String, Object>> items) {
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -516,7 +516,7 @@ public class ProcessDefinitionController {
         if (definitionId == null || String.valueOf(definitionId).isBlank()) {
             return R.fail("definitionId不能为空");
         }
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/key/{key}")

@@ -337,6 +337,35 @@ public class MeetingServiceImpl implements IMeetingService {
             if (isUpdate) {
                 agendaMapper.deleteByMeetingId(meetingId);
             }
+
+            // 20261208-chenweihua：汇报部门/汇报人原先在议程循环内逐条 selectById，
+            // 议程条数直接放大数据库往返。改为先按 id 批量预取再回填，查询次数与议程数解耦；
+            // 只改查询方式，写入字段与顺序保持不变。
+            Set<Long> reportDeptIds = new HashSet<>();
+            Set<Long> reportUserIds = new HashSet<>();
+            for (MeetingSaveDTO.AgendaDTO a : dto.getOaMeetingAgendaList()) {
+                if (StringUtils.hasText(a.getReportDept())) {
+                    try {
+                        reportDeptIds.add(Long.parseLong(a.getReportDept()));
+                    } catch (NumberFormatException ignore) {
+                        // 历史非数字部门 ID：保持原样，不预取
+                    }
+                }
+                if (StringUtils.hasText(a.getReportUser())) {
+                    try {
+                        reportUserIds.add(Long.parseLong(a.getReportUser()));
+                    } catch (NumberFormatException ignore) {
+                        // 历史非数字用户 ID：保持原样，不预取
+                    }
+                }
+            }
+            Map<Long, SysDeptEntity> deptMap = reportDeptIds.isEmpty() ? Map.of()
+                    : sysDeptMapper.selectBatchIds(reportDeptIds).stream()
+                            .collect(Collectors.toMap(SysDeptEntity::getDeptId, d -> d, (a, b) -> a));
+            Map<Long, SysUserEntity> userMap = reportUserIds.isEmpty() ? Map.of()
+                    : sysUserMapper.selectBatchIds(reportUserIds).stream()
+                            .collect(Collectors.toMap(SysUserEntity::getUserId, u -> u, (a, b) -> a));
+
             for (MeetingSaveDTO.AgendaDTO a : dto.getOaMeetingAgendaList()) {
                 OaMeetingAgendaEntity agenda = new OaMeetingAgendaEntity();
                 agenda.setMeetingId(meetingId);
@@ -346,16 +375,19 @@ public class MeetingServiceImpl implements IMeetingService {
                 agenda.setConclusion(a.getConclusion());
 
                 if (StringUtils.hasText(a.getReportDept())) {
-                    agenda.setReportDeptId(Long.parseLong(a.getReportDept()));
-                    var dept = sysDeptMapper.selectById(Long.parseLong(a.getReportDept()));
+                    // 非数字 ID 维持原行为：parseLong 照常抛异常，不在批量化改造中吞掉
+                    Long deptId = Long.parseLong(a.getReportDept());
+                    agenda.setReportDeptId(deptId);
+                    SysDeptEntity dept = deptMap.get(deptId);
                     if (dept != null) {
                         agenda.setReportDeptName(dept.getDeptName());
                     }
                 }
 
                 if (StringUtils.hasText(a.getReportUser())) {
-                    agenda.setReportUserId(Long.parseLong(a.getReportUser()));
-                    var reportUser = sysUserMapper.selectById(Long.parseLong(a.getReportUser()));
+                    Long userIdVal = Long.parseLong(a.getReportUser());
+                    agenda.setReportUserId(userIdVal);
+                    SysUserEntity reportUser = userMap.get(userIdVal);
                     if (reportUser != null) {
                         agenda.setReportUserName(reportUser.getUserName());
                         agenda.setReportUserAvatar(reportUser.getAvatar());

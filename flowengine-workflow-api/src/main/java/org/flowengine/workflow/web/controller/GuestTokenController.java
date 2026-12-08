@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.security.GuestTokenService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -85,7 +85,7 @@ public class GuestTokenController {
         log.debug("刷新Token有效期: tokenPrefix={}..., expireMinutes={}", StrUtil.sub(token, 0, 10), expireMinutes);
         boolean success = guestTokenService.refreshToken(token, expireMinutes);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         } else {
             return R.fail("Token不存在或已过期");
         }
@@ -102,7 +102,7 @@ public class GuestTokenController {
         log.debug("注销访客Token: tokenPrefix={}...", StrUtil.sub(token, 0, 10));
         boolean success = guestTokenService.logout(token);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         } else {
             return R.fail("Token不存在");
         }

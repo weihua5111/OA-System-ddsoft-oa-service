@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.IMSettings;
 import org.flowengine.admin.infrastructure.business.mapper.IMSettingsMapper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -77,7 +77,7 @@ public class ImMsgSettingController {
                 // 更新：updateBy/updateTime 由 MetaObjectHandler 自动填充
                 imSettingsMapper.updateById(settings);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存 IM 设置失败: {}", e.getMessage());
             return R.fail("保存 IM 设置失败: " + e.getMessage());
@@ -98,7 +98,7 @@ public class ImMsgSettingController {
                 return R.fail("删除失败：参数 id 为空");
             }
             imSettingsMapper.deleteById(id);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除 IM 设置失败: {}", e.getMessage());
             return R.fail("删除 IM 设置失败: " + e.getMessage());

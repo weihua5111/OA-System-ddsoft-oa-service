@@ -11,7 +11,7 @@ import org.flowengine.app.web.domain.bo.SystemWatermarkConfigBo;
 import org.flowengine.app.web.domain.vo.SystemWatermarkConfigVo;
 import org.flowengine.app.web.service.ISystemWatermarkConfigService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +64,7 @@ public class SystemWatermarkConfigController {
             return R.fail("无权限更新全局配置");
         }
         boolean result = watermarkConfigService.update(bo);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     /**
@@ -78,7 +78,7 @@ public class SystemWatermarkConfigController {
             return R.fail("无权限删除全局配置");
         }
         boolean result = watermarkConfigService.delete(id);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     /**
@@ -137,7 +137,7 @@ public class SystemWatermarkConfigController {
             return R.fail("无权限保存全局默认配置");
         }
         boolean result = watermarkConfigService.saveOrUpdateForCurrentUser(bo);
-        return result ? R.ok() : R.fail("保存失败");
+        return result ? R.ok("success") : R.fail("保存失败");
     }
 
     @SaCheckLogin

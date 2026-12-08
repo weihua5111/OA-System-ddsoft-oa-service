@@ -12,7 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.application.workflow.service.FlowLedgerService;
 import org.flowengine.workflow.application.workflow.service.FormDataApplicationService;
 import org.flowengine.workflow.application.workflow.vo.FlowLedgerColumnVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,7 +74,7 @@ public class ModelLedgerFrontendController {
             return R.ok(result);
         }
         log.warn("保存台账配置(前端匹配)未真存: procId={}, result={}", request.getProcId(), result);
-        return new R<>(R.FAIL_CODE, "保存失败：数据库未确认写入", result);
+        return new R<>(R.FAIL, "保存失败：数据库未确认写入", result);
     }
 
     /**

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.ImSettingsCorner;
 import org.flowengine.admin.infrastructure.business.mapper.ImSettingsCornerMapper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -39,7 +39,7 @@ public class ImSettingsCornerController {
             } else {
                 settingsCornerMapper.updateById(setting);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存左上角自定义失败: {}", e.getMessage());
             return R.fail("保存左上角自定义失败: " + e.getMessage());
@@ -53,7 +53,7 @@ public class ImSettingsCornerController {
             @Parameter(description = "左上角自定义ID") @RequestParam String id) {
         try {
             settingsCornerMapper.deleteById(id);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除左上角自定义失败: {}", e.getMessage());
             return R.fail("删除左上角自定义失败: " + e.getMessage());

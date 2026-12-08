@@ -17,7 +17,7 @@ import org.flowengine.workflow.application.workflow.service.TaskApplicationServi
 import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicationService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

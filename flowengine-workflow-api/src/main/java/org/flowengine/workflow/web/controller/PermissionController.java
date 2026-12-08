@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.permission.PermissionApplicationService;
 import org.flowengine.workflow.application.permission.dto.*;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -72,7 +72,7 @@ public class PermissionController {
     public R<Void> saveStepPermission(@RequestBody PermissionSaveRequest request) {
         log.info("保存步骤权限: processDefId={}, stepKey={}", request.getProcessDefId(), request.getStepKey());
         permissionApplicationService.saveStepPermission(request);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

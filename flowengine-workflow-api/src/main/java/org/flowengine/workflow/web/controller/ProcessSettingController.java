@@ -9,7 +9,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessSettingCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessSettingQueryDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessSettingApplicationService;
 import org.flowengine.workflow.application.workflow.vo.ProcSettingVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -51,7 +51,7 @@ public class ProcessSettingController {
         String userId = getCurrentUserId();
         log.info("更新设置请求: id={}, userId={}", id, userId);
         processSettingApplicationService.update(id, dto, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{id}")
@@ -88,7 +88,7 @@ public class ProcessSettingController {
         String userId = getCurrentUserId();
         log.info("切换设置状态: id={}, status={}, userId={}", id, status, userId);
         processSettingApplicationService.toggleStatus(id, status, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{id}")
@@ -99,7 +99,7 @@ public class ProcessSettingController {
         String userId = getCurrentUserId();
         log.info("删除设置请求: id={}, userId={}", id, userId);
         processSettingApplicationService.delete(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

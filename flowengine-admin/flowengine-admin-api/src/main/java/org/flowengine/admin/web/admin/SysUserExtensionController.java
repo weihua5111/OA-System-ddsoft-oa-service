@@ -8,7 +8,7 @@ import org.flowengine.admin.domain.entity.SysUserContact;
 import org.flowengine.admin.domain.entity.SysUserDegree;
 import org.flowengine.admin.domain.entity.SysUserExtension;
 import org.flowengine.admin.domain.entity.SysUserJob;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -281,6 +281,6 @@ public class SysUserExtensionController {
      * 统一响应转换
      */
     private R<Void> toAjax(boolean result) {
-        return result ? R.ok() : R.fail();
+        return result ? R.ok("success") : R.fail("operation failed");
     }
 }

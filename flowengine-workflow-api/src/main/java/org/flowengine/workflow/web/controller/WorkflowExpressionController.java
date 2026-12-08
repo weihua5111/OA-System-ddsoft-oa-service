@@ -11,7 +11,7 @@ import org.flowengine.workflow.application.workflow.dto.PreviewExpressionDTO;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.application.workflow.dto.WorkNameExpressionDTO;
 import org.flowengine.workflow.application.workflow.service.WorkflowExpressionService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,7 +51,7 @@ public class WorkflowExpressionController {
         }
         // Service 抛 IllegalStateException 会触发全局异常；这里兜底处理返回 saved=false 的情况
         log.warn("保存工作名称表达式未真存: procId={}, result={}", dto.getProcId(), result);
-        return new R<>(R.FAIL_CODE, "保存失败：数据库未确认写入", result);
+        return new R<>(R.FAIL, "保存失败：数据库未确认写入", result);
     }
 
     @GetMapping("/variables")
@@ -70,6 +70,6 @@ public class WorkflowExpressionController {
     @PostMapping("/preview")
     @Operation(summary = "预览表达式", description = "预览表达式渲染结果")
     public R<String> preview(@RequestBody PreviewExpressionDTO dto) {
-        return new R<>(R.SUCCESS_CODE, "success", expressionService.preview(dto));
+        return new R<>(R.SUCCESS, "success", expressionService.preview(dto));
     }
 }

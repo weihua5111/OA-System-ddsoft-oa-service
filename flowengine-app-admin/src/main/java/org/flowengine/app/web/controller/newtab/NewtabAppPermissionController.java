@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.service.INewtabAppPermissionService;
 import org.flowengine.app.web.service.INewtabAppPermissionService.PermissionConfig;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -54,7 +54,7 @@ public class NewtabAppPermissionController {
                 request.deptIds(),
                 request.roleIds()
         );
-        return result ? R.ok() : R.fail("保存失败");
+        return result ? R.ok("success") : R.fail("保存失败");
     }
 
     /**
@@ -70,7 +70,7 @@ public class NewtabAppPermissionController {
             return R.fail("无权限维护应用可见性配置");
         }
         boolean result = permissionService.deletePermissions(appId);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     /**

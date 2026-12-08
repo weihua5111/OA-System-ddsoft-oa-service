@@ -17,7 +17,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitio
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;

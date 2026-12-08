@@ -9,7 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.application.im.service.ImCalendarService;
 import org.flowengine.im.domain.model.entity.ImCalendar;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -78,7 +78,7 @@ public class ImCalendarController {
         calendar.setId(null);
         calendar.setUserId(currentUserId);
         calendarService.save(calendar);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SaCheckLogin
@@ -96,7 +96,7 @@ public class ImCalendarController {
         }
         calendar.setUserId(currentUserId);
         calendarService.save(calendar);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SaCheckLogin
@@ -110,7 +110,7 @@ public class ImCalendarController {
             return R.fail(403, "无权删除他人日历");
         }
         calendarService.deleteById(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SaCheckLogin
@@ -126,7 +126,7 @@ public class ImCalendarController {
             return R.fail(403, "无权修改他人日历");
         }
         calendarService.resize(id, startTime, endTime);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SaCheckLogin
@@ -142,7 +142,7 @@ public class ImCalendarController {
             return R.fail(403, "无权修改他人日历");
         }
         calendarService.drag(id, startTime, endTime);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.service.ProcessInfoApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -73,7 +73,7 @@ public class WorkflowProcessLegacyCompatController {
         String operator = pickUserId(userId != null && !userId.isBlank() ? userId : me);
         log.info("旧端退回上一步兼容调用: instId={}, taskId={}, operator={}", instId, taskId, operator);
         processOperationService.backToPreviousStep(taskId, opinion, operator);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

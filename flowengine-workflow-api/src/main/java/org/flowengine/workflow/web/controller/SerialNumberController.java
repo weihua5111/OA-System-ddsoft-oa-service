@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.definition.SerialNumberApplicationSer
 import org.flowengine.workflow.application.definition.dto.SerialNumberDTO;
 import org.flowengine.workflow.application.definition.dto.SerialNumberSaveRequest;
 import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,6 +50,6 @@ public class SerialNumberController {
         log.info("保存流程编号配置: definitionId={}", request.getDefinitionId());
         Long userId = LoginHelper.getUserId();
         serialNumberApplicationService.saveSerialNumberConfig(request, userId);
-        return R.ok();
+        return R.ok("success");
     }
 }

@@ -11,7 +11,7 @@ import org.flowengine.admin.application.oa.project.dto.CalendarEventVO;
 import org.flowengine.admin.application.oa.project.dto.CalendarReplySaveRequest;
 import org.flowengine.admin.application.oa.project.dto.CalendarReplyVO;
 import org.flowengine.admin.application.oa.project.service.OaCalendarAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

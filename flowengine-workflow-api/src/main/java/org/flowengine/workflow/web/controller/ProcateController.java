@@ -11,7 +11,7 @@ import org.flowengine.workflow.application.workflow.service.ProcessInstanceAppli
 import org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService;
 import org.flowengine.workflow.application.workflow.vo.CategoryVO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -119,7 +119,7 @@ public class ProcateController {
     public R<Void> saveCategory(@Validated @RequestBody CategoryVO category) {
         log.info("保存流程分类: name={}", category.getCategoryName());
         categoryApplicationService.saveCategoryVO(category);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -136,7 +136,7 @@ public class ProcateController {
             throw new WorkflowBusinessException("存在子分类，无法删除");
         }
         categoryApplicationService.deleteCategoryById(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

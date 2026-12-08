@@ -3,7 +3,7 @@ package org.flowengine.database.web.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.database.domain.bo.ConnectionQueryBo;
 import org.flowengine.database.domain.bo.TestConnectionBo;
 import org.flowengine.database.domain.entity.DatabaseConnection;
@@ -120,7 +120,7 @@ public class DatabaseConnController {
         connection.setId(id);
         String operator = getCurrentUsername();
         boolean result = databaseConnService.updateConnection(connection, operator);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     /**
@@ -130,7 +130,7 @@ public class DatabaseConnController {
     @DeleteMapping("/{id}")
     public R<Void> deleteConnection(@PathVariable Long id) {
         boolean result = databaseConnService.deleteConnection(id);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     /**
@@ -153,7 +153,7 @@ public class DatabaseConnController {
     public R<Void> testConnection(@PathVariable Long id) {
         boolean result = databaseConnService.testConnection(id);
         if (result) {
-            return R.ok();
+            return R.ok("success");
         } else {
             return R.fail("连接失败");
         }
@@ -182,7 +182,7 @@ public class DatabaseConnController {
     @PutMapping("/{id}/default")
     public R<Void> setDefaultConnection(@PathVariable Long id) {
         boolean result = databaseConnService.setDefaultConnection(id);
-        return result ? R.ok() : R.fail("设置失败");
+        return result ? R.ok("success") : R.fail("设置失败");
     }
 
     /**
@@ -192,7 +192,7 @@ public class DatabaseConnController {
     @PutMapping("/{id}/status")
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         boolean result = databaseConnService.updateStatus(id, status);
-        return result ? R.ok() : R.fail("状态更新失败");
+        return result ? R.ok("success") : R.fail("状态更新失败");
     }
 
     // ==================== 辅助方法 ====================

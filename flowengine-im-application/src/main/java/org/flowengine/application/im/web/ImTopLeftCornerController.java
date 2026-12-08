@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.application.im.service.ImTopLeftCornerApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.model.value.CornerPosition;
@@ -232,7 +232,7 @@ public class ImTopLeftCornerController {
         Long userId = requireCurrentUserId();
         try {
             cornerService.delete(id, userId != null ? userId.toString() : null);
-            return R.ok();
+            return R.ok("success");
         } catch (ServiceException e) {
             log.warn("Reject delete on corner not owned by caller: {}", e.getMessage());
             return R.fail(403, e.getMessage());
@@ -252,7 +252,7 @@ public class ImTopLeftCornerController {
         Long userId = requireCurrentUserId();
         try {
             cornerService.enable(id, userId != null ? userId.toString() : null);
-            return R.ok();
+            return R.ok("success");
         } catch (ServiceException e) {
             log.warn("Reject enable on corner not owned by caller: {}", e.getMessage());
             return R.fail(403, e.getMessage());
@@ -272,7 +272,7 @@ public class ImTopLeftCornerController {
         Long userId = requireCurrentUserId();
         try {
             cornerService.disable(id, userId != null ? userId.toString() : null);
-            return R.ok();
+            return R.ok("success");
         } catch (ServiceException e) {
             log.warn("Reject disable on corner not owned by caller: {}", e.getMessage());
             return R.fail(403, e.getMessage());
@@ -299,7 +299,7 @@ public class ImTopLeftCornerController {
                 return R.fail("Corner not found");
             }
             cornerService.recordClick(id);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("Failed to record click: {}", e.getMessage());
             return R.fail("Failed to record click");

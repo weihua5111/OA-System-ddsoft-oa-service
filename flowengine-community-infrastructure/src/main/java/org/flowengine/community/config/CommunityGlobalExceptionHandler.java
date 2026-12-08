@@ -1,6 +1,6 @@
 package org.flowengine.community.config;
 
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.community.common.exception.CommunityBusinessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;

@@ -11,7 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.AddFavoriteCommand;
 import org.flowengine.application.im.dto.MessageFavoriteDTO;
 import org.flowengine.application.im.service.ImFavoriteApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -33,7 +33,7 @@ public class ImFavoriteController {
     public R<Void> addFavorite(@RequestBody @Valid AddFavoriteCommand command) {
         try {
             boolean success = favoriteService.addFavorite(command.msgId());
-            return success ? R.ok() : R.fail("收藏失败");
+            return success ? R.ok("success") : R.fail("收藏失败");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -56,7 +56,7 @@ public class ImFavoriteController {
             } else {
                 return R.fail("id 或 msgId 不能为空");
             }
-            return success ? R.ok() : R.fail("取消收藏失败");
+            return success ? R.ok("success") : R.fail("取消收藏失败");
         } catch (Exception e) {
             log.error("[Favorite] 取消收藏失败: {}", e.getMessage());
             return R.fail("取消收藏失败: " + e.getMessage());

@@ -21,7 +21,7 @@ import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 // 开发时间：2026-09-07
 // 作者：chenweihua
@@ -175,7 +175,7 @@ public class ImMessageController {
     public R<Void> clearSearchHistory() {
         try {
             messageService.clearSearchHistory();
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Message] 清空搜索历史失败: {}", e.getMessage(), e);
             return R.fail("清空搜索历史失败");
@@ -214,7 +214,7 @@ public class ImMessageController {
             @Parameter(description = "会话类型 friend|group") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
             messageService.clearMentionUnread(toUserId, type);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Message] 清零提及未读失败: toUserId={}, err={}", toUserId, e.getMessage(), e);
             return R.fail("清零提及未读失败");
@@ -291,7 +291,7 @@ public class ImMessageController {
             @Parameter(description = "消息ID") @RequestParam String msgId) {
         try {
             messageService.withdrawMessage(msgId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Message] 撤回消息失败: {}", e.getMessage());
             return R.fail("撤回消息失败");
@@ -361,7 +361,7 @@ public class ImMessageController {
             @Parameter(description = "消息ID") @RequestParam String msgId) {
         try {
             messageService.deleteMessage(msgId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Message] 删除消息失败: {}", e.getMessage());
             return R.fail("删除消息失败");
@@ -437,7 +437,7 @@ public class ImMessageController {
                         ? String.valueOf(userId) + "_" + toUserId
                         : toUserId + "_" + userId);
             messageService.clearSessionMessages(sessionId, chatType);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Message] 清空聊天记录失败: {}", e.getMessage());
             return R.fail("清空聊天记录失败");

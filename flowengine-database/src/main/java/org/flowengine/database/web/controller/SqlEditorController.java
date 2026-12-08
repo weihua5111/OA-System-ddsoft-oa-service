@@ -3,7 +3,7 @@ package org.flowengine.database.web.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.database.domain.bo.SqlExecuteBo;
 import org.flowengine.database.domain.entity.SqlExecuteLog;
 import org.flowengine.database.domain.vo.ColumnInfoVo;

@@ -32,7 +32,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-SKIP_DIRS = {"target", ".git", "build", "node_modules", ".idea", ".vscode"}
+# 20261208-chenweihua：kkfileview/ 被 .gitignore 整体排除；本地副本里的 cn.keking.*
+# 组件不应进入本仓 bean 名冲突基线，否则本地与干净 checkout 会得到两个不同结果。
+SKIP_DIRS = {"target", ".git", "build", "node_modules", ".idea", ".vscode", "kkfileview"}
 
 PKG_RE = re.compile(
     r"^\s*package\s+([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*;"

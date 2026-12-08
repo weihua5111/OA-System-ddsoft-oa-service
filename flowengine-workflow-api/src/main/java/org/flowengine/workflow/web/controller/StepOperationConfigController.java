@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.step.StepOperationConfigApplicationServiceImpl;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigSaveRequest;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,6 +51,6 @@ public class StepOperationConfigController {
         log.info("保存步骤操作配置: definitionId={}, stepId={}", 
                 request.getDefinitionId(), request.getStepId());
         stepOperationConfigApplicationService.saveConfig(request);
-        return R.ok();
+        return R.ok("success");
     }
 }

@@ -1,7 +1,7 @@
 package org.flowengine.application.im.web;
 
 import org.flowengine.application.im.service.ImTypingService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -66,7 +66,7 @@ class ImTypingControllerTest {
     void responsesAreWrappedInUniformEnvelope() {
         when(securityUtil.getCurrentUserIdString()).thenReturn("100");
         R<Map<String, Object>> envelope = controller.startTyping("200", "friend");
-        assertEquals(R.SUCCESS_CODE, envelope.getCode());
+        assertEquals(R.SUCCESS, envelope.getCode());
         assertNotNull(envelope.getData());
         assertEquals(true, envelope.getData().get("success"));
     }

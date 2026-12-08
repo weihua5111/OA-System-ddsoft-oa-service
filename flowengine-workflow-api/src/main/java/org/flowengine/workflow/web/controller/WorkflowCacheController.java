@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.HighPerformanceCacheService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -114,7 +114,7 @@ public class WorkflowCacheController {
         assertCacheManageAdmin();
         log.info("重置缓存统计");
         cacheService.resetStats();
-        return new R<>(R.SUCCESS_CODE, "重置成功", "重置成功");
+        return new R<>(R.SUCCESS, "重置成功", "重置成功");
     }
 
     /**

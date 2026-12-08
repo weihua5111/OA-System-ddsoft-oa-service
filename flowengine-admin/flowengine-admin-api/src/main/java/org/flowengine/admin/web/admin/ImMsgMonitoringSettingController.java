@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.ImMsgMonitoringSetting;
 import org.flowengine.admin.infrastructure.business.mapper.ImMsgMonitoringSettingMapper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -39,7 +39,7 @@ public class ImMsgMonitoringSettingController {
             } else {
                 msgMonitoringSettingMapper.updateById(setting);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存聊天监控配置失败: {}", e.getMessage());
             return R.fail("保存聊天监控配置失败: " + e.getMessage());
@@ -53,7 +53,7 @@ public class ImMsgMonitoringSettingController {
             @Parameter(description = "聊天监控配置ID") @RequestParam Long msgMonitoringId) {
         try {
             msgMonitoringSettingMapper.deleteById(msgMonitoringId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除聊天监控配置失败: {}", e.getMessage());
             return R.fail("删除聊天监控配置失败: " + e.getMessage());

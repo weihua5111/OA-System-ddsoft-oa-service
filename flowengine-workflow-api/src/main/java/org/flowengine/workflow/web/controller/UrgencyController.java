@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.UrgencyChangeRequest;
 import org.flowengine.workflow.application.workflow.service.UrgencyApplicationService;
 import org.flowengine.workflow.application.workflow.vo.UrgencyChangeLogVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -41,7 +41,7 @@ public class UrgencyController {
 
         var changeRequest = new UrgencyChangeRequest(request.getInstId(), request.getNewUrgency(), null);
         urgencyApplicationService.changeUrgency(changeRequest, changeUserId, changeUserName);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{instId}")
@@ -50,7 +50,7 @@ public class UrgencyController {
             @Parameter(description = "流程实例ID") @PathVariable String instId) {
         log.info("获取紧急程度: instId={}", instId);
         String urgency = urgencyApplicationService.getUrgency(instId);
-        return new R<>(R.SUCCESS_CODE, "success", urgency);
+        return new R<>(R.SUCCESS, "success", urgency);
     }
 
     @GetMapping("/{instId}/name")
@@ -59,7 +59,7 @@ public class UrgencyController {
             @Parameter(description = "流程实例ID") @PathVariable String instId) {
         log.info("获取紧急程度名称: instId={}", instId);
         String urgencyName = urgencyApplicationService.getUrgencyName(instId);
-        return new R<>(R.SUCCESS_CODE, "success", urgencyName);
+        return new R<>(R.SUCCESS, "success", urgencyName);
     }
 
     @GetMapping("/{instId}/history")

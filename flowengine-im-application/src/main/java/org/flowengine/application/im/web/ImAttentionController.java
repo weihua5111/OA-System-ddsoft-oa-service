@@ -9,7 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImAttentionApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -48,7 +48,7 @@ public class ImAttentionController {
             @Parameter(description = "目标用户ID") @RequestParam String toUserId) {
         try {
             attentionService.addAttention(toUserId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Attention] 添加关注失败: {}", e.getMessage());
             return R.fail("添加关注失败: " + e.getMessage());
@@ -65,7 +65,7 @@ public class ImAttentionController {
             @Parameter(description = "目标用户ID") @RequestParam String toUserId) {
         try {
             attentionService.deleteAttention(toUserId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Attention] 取消关注失败: {}", e.getMessage());
             return R.fail("取消关注失败: " + e.getMessage());
@@ -100,7 +100,7 @@ public class ImAttentionController {
             @Parameter(description = "目标用户ID") @RequestParam String toUserId) {
         try {
             attentionService.removeSession(toUserId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Attention] 移除会话失败: {}", e.getMessage());
             return R.fail("移除会话失败: " + e.getMessage());

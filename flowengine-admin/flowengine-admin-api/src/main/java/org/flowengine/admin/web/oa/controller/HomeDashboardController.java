@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
 import org.flowengine.admin.application.oa.project.service.OaDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -91,6 +91,6 @@ public class HomeDashboardController {
             @Parameter(description = "应用ID") @PathVariable String id) {
         log.info("移除快捷应用: id={}", id);
         dashboardAppService.removeQuickApp(id);
-        return R.ok();
+        return R.ok("success");
     }
 }

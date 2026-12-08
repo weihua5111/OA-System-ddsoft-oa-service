@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImAssistantApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -188,7 +188,7 @@ public class ImAssistantController {
             @Parameter(description = "转接原因") @RequestParam(required = false) String reason) {
         try {
             assistantService.transferToHuman(sessionId, receiverId, assistantId, reason);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -208,7 +208,7 @@ public class ImAssistantController {
             @Parameter(description = "满意度评分 1-5") @RequestParam(required = false) Integer rating) {
         try {
             assistantService.endConsult(sessionId, rating);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -230,7 +230,7 @@ public class ImAssistantController {
             @Parameter(description = "问题解决") @RequestParam(required = false) Boolean resolved) {
         try {
             assistantService.submitFeedback(sessionId, rating, comment, resolved);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -280,7 +280,7 @@ public class ImAssistantController {
             if (setting.containsKey("isHistory")) po.setIsHistory(setting.getString("isHistory"));
 
             assistantService.saveAssistantSetting(po);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Assistant] 保存设置失败: {}", e.getMessage());
             return R.fail("保存设置失败: " + e.getMessage());

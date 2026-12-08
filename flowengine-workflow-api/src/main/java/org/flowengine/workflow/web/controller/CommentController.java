@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.CommentService;
 import org.flowengine.workflow.application.workflow.vo.CommentVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -72,7 +72,7 @@ public class CommentController {
     public R<String> deleteComment(
             @Parameter(description = "评论ID") @PathVariable String commentId) {
         commentService.deleteComment(commentId);
-        return new R<>(R.SUCCESS_CODE, "success", "删除成功");
+        return new R<>(R.SUCCESS, "success", "删除成功");
     }
 
     @PutMapping("/{commentId}")
@@ -89,6 +89,6 @@ public class CommentController {
             @Parameter(description = "意见ID") @RequestParam String opinionId,
             @Parameter(description = "评分") @RequestParam Integer score) {
         commentService.addOpinionScore(opinionId, score);
-        return R.ok();
+        return R.ok("success");
     }
 }

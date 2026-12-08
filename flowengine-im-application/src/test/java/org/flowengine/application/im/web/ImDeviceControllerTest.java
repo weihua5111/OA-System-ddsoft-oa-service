@@ -1,6 +1,6 @@
 package org.flowengine.application.im.web;
 
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImDeviceKickService;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -41,7 +41,7 @@ class ImDeviceControllerTest {
     void listRequiresLogin() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(null);
         R<Map<String, Object>> r = controller.listDevices();
-        assertEquals(R.FAIL_CODE, r.getCode());
+        assertEquals(R.FAIL, r.getCode());
         assertEquals("未登录", r.getMsg());
         verify(devicePresenceService, never()).listDevices(any());
     }
@@ -52,7 +52,7 @@ class ImDeviceControllerTest {
         when(devicePresenceService.listDevices("100"))
                 .thenReturn(List.of(Map.of("deviceId", "d1", "deviceType", "WEB")));
         R<Map<String, Object>> r = controller.listDevices();
-        assertEquals(R.SUCCESS_CODE, r.getCode());
+        assertEquals(R.SUCCESS, r.getCode());
         assertEquals(true, r.getData().get("success"));
         assertEquals(1, r.getData().get("count"));
     }
@@ -62,7 +62,7 @@ class ImDeviceControllerTest {
         when(securityUtil.getCurrentUserIdString()).thenReturn("100");
         when(deviceKickService.kick("100", "d2", "d1")).thenReturn(Map.of("success", true));
         R<Map<String, Object>> r = controller.kickDevice("d2", "d1");
-        assertEquals(R.SUCCESS_CODE, r.getCode());
+        assertEquals(R.SUCCESS, r.getCode());
         assertEquals(true, r.getData().get("success"));
         verify(deviceKickService).kick("100", "d2", "d1");
     }
@@ -71,7 +71,7 @@ class ImDeviceControllerTest {
     void kickRejectsWhenNotLogin() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(" ");
         R<Map<String, Object>> r = controller.kickDevice("d2", "d1");
-        assertEquals(R.FAIL_CODE, r.getCode());
+        assertEquals(R.FAIL, r.getCode());
         verify(deviceKickService, never()).kick(any(), any(), any());
     }
 }

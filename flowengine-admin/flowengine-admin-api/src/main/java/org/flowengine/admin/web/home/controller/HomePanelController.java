@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.HomePanelDTO;
 import org.flowengine.admin.application.home.dto.SaveHomePanelRequest;
 import org.flowengine.admin.application.home.service.HomePanelAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -97,7 +97,7 @@ public class HomePanelController {
             return R.fail("默认模板不能删除");
         }
         boolean success = homePanelAppService.delHomePanel(id);
-        return success ? R.ok() : R.fail("删除失败");
+        return success ? R.ok("success") : R.fail("删除失败");
     }
 
     /**

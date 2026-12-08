@@ -32,6 +32,13 @@ public class PmRiskController {
         return R.ok(TableDataInfo.build(riskService.page(pageNum, pageSize, PmIds.parse(projectId), status, level)));
     }
 
+    /** 20261206-chenweihua：总览跨项目高分风险，按项目可见性过滤 */
+    @SaCheckPermission("pm:risk:query")
+    @GetMapping("/top-red")
+    public R<List<PmRisk>> topRed(@RequestParam(required = false, defaultValue = "5") Integer limit) {
+        return R.ok(riskService.topRed(limit == null ? 5 : limit));
+    }
+
     @SaCheckPermission("pm:risk:query")
     @GetMapping("/{id}")
     public R<PmRisk> get(@PathVariable String id) {

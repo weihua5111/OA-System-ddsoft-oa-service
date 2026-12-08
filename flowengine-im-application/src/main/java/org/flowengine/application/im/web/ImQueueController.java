@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageQueueService;
 import org.flowengine.common.core.constant.TenantConstants;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.validation.annotation.Validated;
@@ -61,7 +61,7 @@ public class ImQueueController {
             }
             messageQueueService.sendMessageToQueue(
                 String.valueOf(userId), toUserId, content);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Queue] 发送消息到队列失败: {}", e.getMessage());
             return R.fail("发送失败");
@@ -81,7 +81,7 @@ public class ImQueueController {
             @Parameter(description = "消息内容") @RequestParam String content) {
         try {
             messageQueueService.pushMessageToQueue(userId, msgId, content);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Queue] 推送消息失败: {}", e.getMessage());
             return R.fail("推送失败");
@@ -102,7 +102,7 @@ public class ImQueueController {
             @Parameter(description = "TTL（秒）") @RequestParam(required = false, defaultValue = "604800") Long ttl) {
         try {
             messageQueueService.storeOfflineMessage(userId, msgId, content, ttl);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Queue] 存储离线消息失败: {}", e.getMessage());
             return R.fail("存储失败");
@@ -122,7 +122,7 @@ public class ImQueueController {
             @Parameter(description = "消息内容") @RequestParam String content) {
         try {
             messageQueueService.pushBatchMessagesToQueue(userIds, msgId, content);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Queue] 批量推送失败: {}", e.getMessage());
             return R.fail("批量推送失败");
@@ -172,7 +172,7 @@ public class ImQueueController {
             @Parameter(description = "保留消息数量") @RequestParam(defaultValue = "10000") Long maxLen) {
         try {
             messageQueueService.trimQueues(maxLen);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Queue] 清理队列失败: {}", e.getMessage());
             return R.fail("清理失败");

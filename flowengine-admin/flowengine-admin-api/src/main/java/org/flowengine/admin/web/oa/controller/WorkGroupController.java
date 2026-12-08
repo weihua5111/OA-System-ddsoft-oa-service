@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.WorkGroupDTO;
 import org.flowengine.admin.application.home.dto.WorkGroupMemberDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

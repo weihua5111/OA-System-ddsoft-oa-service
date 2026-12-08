@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.workflow.dto.UrgeRequest;
 import org.flowengine.workflow.application.workflow.dto.UrgeResult;
 import org.flowengine.workflow.application.workflow.dto.UrgeSingleRequest;
 import org.flowengine.workflow.application.workflow.service.UrgeApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.vo.UrgeRecordVO;
 import org.flowengine.workflow.web.dto.UrgeInstanceRequest;
 import org.flowengine.workflow.web.dto.UrgeInstanceResponse;

@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.expression.ExpressionApplicationService;
 import org.flowengine.workflow.application.expression.dto.ExpressionPreviewRequest;
 import org.flowengine.workflow.application.expression.dto.ExpressionPreviewResponse;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;

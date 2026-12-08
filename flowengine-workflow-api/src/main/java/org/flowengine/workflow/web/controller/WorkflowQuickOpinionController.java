@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.WorkflowQuickOpinionService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionDTO;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionGroupDTO;
 import org.springframework.web.bind.annotation.*;
@@ -63,7 +63,7 @@ public class WorkflowQuickOpinionController {
             @Parameter(description = "意见ID") @PathVariable Long opinionId,
             @RequestBody QuickOpinionDTO dto) {
         quickOpinionService.update(opinionId, dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{opinionId}")
@@ -72,7 +72,7 @@ public class WorkflowQuickOpinionController {
     public R<Void> delete(
             @Parameter(description = "意见ID") @PathVariable Long opinionId) {
         quickOpinionService.delete(opinionId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/group/{groupId}")
@@ -82,7 +82,7 @@ public class WorkflowQuickOpinionController {
             @Parameter(description = "分组ID") @PathVariable Long groupId,
             @RequestBody QuickOpinionGroupDTO dto) {
         quickOpinionService.updateGroup(groupId, dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/group/{groupId}")
@@ -91,7 +91,7 @@ public class WorkflowQuickOpinionController {
     public R<Void> deleteGroup(
             @Parameter(description = "分组ID") @PathVariable Long groupId) {
         quickOpinionService.deleteGroup(groupId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/reset")
@@ -100,6 +100,6 @@ public class WorkflowQuickOpinionController {
     public R<Void> resetToDefault(
             @Parameter(description = "用户ID") @RequestParam Long userId) {
         quickOpinionService.resetToDefault(userId);
-        return R.ok();
+        return R.ok("success");
     }
 }

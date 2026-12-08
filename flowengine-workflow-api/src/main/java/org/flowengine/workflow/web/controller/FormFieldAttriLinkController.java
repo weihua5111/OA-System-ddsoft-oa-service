@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.definition.FormFieldAttriLinkApplicationService;
 import org.flowengine.workflow.application.step.dto.FormFieldAttriLinkDTO;
 import org.flowengine.workflow.application.step.dto.FormFieldAttriLinkSaveRequest;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -52,6 +52,6 @@ public class FormFieldAttriLinkController {
         log.info("保存表单字段属性链接配置: definitionId={}", request.getDefinitionId());
         Long userId = LoginHelper.getUserId();
         formFieldAttriLinkApplicationService.saveFormFieldAttriLink(request, userId);
-        return R.ok();
+        return R.ok("success");
     }
 }

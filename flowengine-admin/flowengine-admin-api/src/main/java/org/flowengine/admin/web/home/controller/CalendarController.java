@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.CalendarEventDTO;
 import org.flowengine.admin.application.home.dto.SaveCalendarEventRequest;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -62,6 +62,6 @@ public class CalendarController {
             @Parameter(description = "事件ID") @PathVariable String id) {
         log.info("删除日程: eventId={}", id);
         boolean success = homeDashboardAppService.deleteCalendarEvent(id);
-        return success ? R.ok() : R.fail("删除失败");
+        return success ? R.ok("success") : R.fail("删除失败");
     }
 }

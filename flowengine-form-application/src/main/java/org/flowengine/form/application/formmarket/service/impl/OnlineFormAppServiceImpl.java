@@ -23,9 +23,9 @@ import org.flowengine.form.application.formmarket.service.IOnlineFormAppService;
 import org.flowengine.form.domain.model.aggregate.FormComment;
 import org.flowengine.form.domain.model.aggregate.OnlineForm;
 import org.flowengine.form.domain.model.aggregate.OnlineFormCategory;
-import org.flowengine.form.infrastructure.mapper.FormCommentMapper;
-import org.flowengine.form.infrastructure.mapper.OnlineFormCategoryMapper;
-import org.flowengine.form.infrastructure.mapper.OnlineFormMapper;
+import org.flowengine.form.domain.repository.formmarket.FormCommentStorePort;
+import org.flowengine.form.domain.repository.formmarket.OnlineFormCategoryStorePort;
+import org.flowengine.form.domain.repository.formmarket.OnlineFormStorePort;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,9 +43,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OnlineFormAppServiceImpl implements IOnlineFormAppService {
 
-    private final OnlineFormMapper onlineFormMapper;
-    private final FormCommentMapper commentMapper;
-    private final OnlineFormCategoryMapper categoryMapper;
+    private final OnlineFormStorePort onlineFormMapper;
+    private final FormCommentStorePort commentMapper;
+    private final OnlineFormCategoryStorePort categoryMapper;
 
     @Override
     public Page<OnlineFormVO> getFormPage(OnlineFormQueryDTO query) {

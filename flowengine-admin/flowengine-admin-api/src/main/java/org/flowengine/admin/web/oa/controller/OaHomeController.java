@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
 import org.flowengine.admin.application.oa.project.service.OaHomeAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,7 +60,7 @@ public class OaHomeController {
     public R<Void> savePanel(@RequestBody HomePanelDTO panel) {
         log.info("保存用户面板配置");
         homeAppService.savePanel(panel);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/config")

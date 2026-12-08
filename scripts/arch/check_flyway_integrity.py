@@ -21,10 +21,12 @@
     本门禁补上其中**不需要连库就能查**的部分：
 
     1. 文件名必须是 Flyway 认得的 ``V{版本}__{描述}.sql`` 或 ``R__{描述}.sql``；
-    2. 版本号全局唯一 —— 按 **Flyway 的规范化口径**比较（``_`` 与 ``.`` 等价、
-       数字段忽略前导零），因为 ``20261206_01`` 与 ``20261206_1``、``20261206.01``
-       在 Flyway 眼里是同一个版本，库里存的就是规范化形式（如 ``20261205.01``）；
-    3. 新增迁移必须符合 ``V{yyyyMMdd}_{NN}`` 命名，且日期必须是真实存在的日期；
+    2. 版本号全局唯一 —— 按 **Flyway 的真实口径**比较（依据 ``flyway-core-12.4.0.jar``
+       的 ``javap -c`` 反编译：``_`` 与 ``.`` 等价、每段用 ``BigInteger`` 解析故
+       前导零被忽略、末尾 0 段被剥掉），因此 ``20261206_01`` 与 ``20261206_1``、
+       ``20261206.01``、``1.0`` 与 ``1`` 在 Flyway 眼里都是同一个版本；
+    3. 新增迁移必须符合 ``V{yyyyMMdd}_{NN}`` 命名，日期必须是真实存在的日期，
+       且版本号每一段都必须是纯数字（非数字段会让 Flyway 启动时抛异常）；
     4. 门禁扫描的目录必须与 ``flyway.locations`` 配置一致 —— 否则门禁会在
        错误的地方「全绿」。
 
@@ -62,15 +64,34 @@ CONFORMING_VERSION_RE = re.compile(r"^(?P<day>\d{8})_(?P<seq>\d{2})$")
 DESC_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 
 
-def normalize_version(version: str) -> str:
-    """按 Flyway 口径规范化版本号：分段、去掉数字段前导零。
+def normalize_version(version: str) -> tuple[str | None, str | None]:
+    """按 Flyway 12.4.0 ``MigrationVersion`` 的真实口径规范化版本号。
 
-    ``20261206_01`` / ``20261206.1`` / ``20261206_001`` -> ``20261206.1``
+    口径来自对 ``flyway-core-12.4.0.jar`` 的 ``javap -c`` 反编译：
+
+    * 构造器先做 ``version.replace('_', '.')`` —— 下划线与点等价；
+    * ``tokenize`` 用 ``SPLIT_REGEX = \\.(?=\\d)`` 切分；
+    * 每段交给 ``new BigInteger(part)`` —— **前导零被忽略**，且非数字段会抛
+      ``FlywayException``（应用启动直接失败）；
+    * ``tokenize`` 会**剥掉末尾的 0 段** —— ``1.0`` 与 ``1``、``20261207_00``
+      与 ``20261207`` 是同一个版本；
+    * ``equals`` 走 ``compareTo == 0``，短列表用 ``getOrZero`` 补零比较。
+
+    返回 ``(规范化键, 错误信息)``；解析失败时键为 None。
     """
-    parts = []
-    for part in VERSION_SPLIT_RE.split(version):
-        parts.append(str(int(part)) if part.isdigit() else part)
-    return ".".join(parts)
+    text = version.replace("_", ".")
+    parts = re.split(r"\.(?=\d)", text)
+    numbers: list[int] = []
+    for part in parts:
+        if not part.isdigit():
+            return None, (
+                f"版本号段 {part!r} 不是纯数字 —— Flyway 用 BigInteger 解析，"
+                "会在启动时抛 FlywayException"
+            )
+        numbers.append(int(part))
+    while numbers and numbers[-1] == 0:
+        numbers.pop()
+    return ".".join(str(n) for n in numbers), None
 
 
 def load_baseline(root: Path) -> set[str]:
@@ -162,7 +183,10 @@ def check_directory(migrations: Path, baseline: set[str]) -> tuple[list[str], li
         stats["versioned"] += 1
         version = m.group("version")
         desc = m.group("desc")
-        key = normalize_version(version)
+        key, err = normalize_version(version)
+        if err:
+            violations.append(f"{name} :: {err}")
+            continue
         seen.setdefault(key, []).append(name)
 
         if not DESC_RE.match(desc):
@@ -239,8 +263,23 @@ def self_test() -> int:
         v, _n, _s = check_directory(migrations, load_baseline(root))
         assert any("版本号重复" in x for x in v), f"self-test failed: 未识别规范化重复 -> {v}"
 
-        # 3) 下划线与点等价
-        assert normalize_version("20261206_01") == normalize_version("20261206.01") == "20261206.1"
+        # 3) 下划线与点等价、前导零忽略、末尾 0 段剥掉
+        assert normalize_version("20261206_01")[0] == normalize_version("20261206.01")[0] == "20261206.1"
+        assert normalize_version("1.0")[0] == normalize_version("1")[0] == "1"
+        assert normalize_version("20261207_00")[0] == normalize_version("20261207")[0] == "20261207"
+        assert normalize_version("1.0.2")[0] == "1.0.2"
+
+        # 3b) 末尾 0 段导致的重复必须报出来
+        (root / BASELINE_FILE).write_text("V20260409__legacy.sql\nV20261207__legacy2.sql\n", encoding="utf-8")
+        write(["V20261207__legacy2.sql", "V20261207_00__sneaky.sql"])
+        v, _n, _s = check_directory(migrations, load_baseline(root))
+        assert any("版本号重复" in x for x in v), f"self-test failed: 未识别末尾 0 段重复 -> {v}"
+        (root / BASELINE_FILE).write_text("V20260409__legacy.sql\n", encoding="utf-8")
+
+        # 3c) 非数字版本段必须报（Flyway 会抛 FlywayException）
+        write(["V2026120a_01__bad_part.sql"])
+        v, _n, _s = check_directory(migrations, load_baseline(root))
+        assert any("不是纯数字" in x for x in v), f"self-test failed: 未识别非数字版本段 -> {v}"
 
         # 4) 新增不合规命名（不在基线）-> 必须报
         write(["V20261208__no_seq.sql"])

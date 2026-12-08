@@ -15,7 +15,7 @@ import org.flowengine.workflow.config.ResilienceLimit;
 import org.flowengine.workflow.application.workflow.vo.InstBackVO;
 import org.flowengine.workflow.application.workflow.vo.InstCCVO;
 import org.flowengine.workflow.application.workflow.vo.InstUrgeVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,7 +45,7 @@ public class ProcessOperationController {
     public R<String> backProcess(@Validated @RequestBody ProcessBackDTO dto) {
         log.info("退回流程请求: instId={}", dto.getInstId());
         processOperationService.backProcess(dto);
-        return new R<>(R.SUCCESS_CODE, "退回成功", "退回成功");
+        return new R<>(R.SUCCESS, "退回成功", "退回成功");
     }
 
     @GetMapping("/back/history")
@@ -66,7 +66,7 @@ public class ProcessOperationController {
     public R<String> urgeProcess(@Validated @RequestBody ProcessUrgeDTO dto) {
         log.info("催办流程请求: instId={}", dto.getInstId());
         processOperationService.urgeProcess(dto);
-        return new R<>(R.SUCCESS_CODE, "催办成功", "催办成功");
+        return new R<>(R.SUCCESS, "催办成功", "催办成功");
     }
 
     @GetMapping("/urge/history")
@@ -96,7 +96,7 @@ public class ProcessOperationController {
     public R<String> ccProcess(@Validated @RequestBody ProcessCCDTO dto) {
         log.info("抄送流程请求: instId={}", dto.getInstId());
         processOperationService.ccProcess(dto);
-        return new R<>(R.SUCCESS_CODE, "抄送成功", "抄送成功");
+        return new R<>(R.SUCCESS, "抄送成功", "抄送成功");
     }
 
     @GetMapping("/cc/my")

@@ -11,7 +11,7 @@ import org.flowengine.application.im.dto.MonitoringOperationDTO;
 import org.flowengine.application.im.dto.MonitoringSessionDTO;
 import org.flowengine.application.im.dto.MonitoringSessionListDTO;
 import org.flowengine.application.im.service.ImMonitoringSessionService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

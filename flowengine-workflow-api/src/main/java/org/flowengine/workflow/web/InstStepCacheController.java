@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.UserCacheService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,6 +44,6 @@ public class InstStepCacheController {
         String target = explicit ? userId : LoginHelper.getUserIdStr();
         log.info("清除用户缓存: userId={}", target);
         userCacheService.clearUserCache(target);
-        return R.ok();
+        return R.ok("success");
     }
 }

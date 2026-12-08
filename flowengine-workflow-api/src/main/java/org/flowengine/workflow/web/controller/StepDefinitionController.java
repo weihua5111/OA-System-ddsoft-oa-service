@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.step.StepDefinitionApplicationService;
 import org.flowengine.workflow.application.step.dto.*;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -106,7 +106,7 @@ public class StepDefinitionController {
             @Parameter(description = "步骤ID", required = true) @PathVariable Long stepId) {
         log.info("删除步骤定义: stepId={}", stepId);
         stepDefinitionApplicationService.delete(String.valueOf(stepId));
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

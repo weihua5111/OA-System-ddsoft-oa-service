@@ -14,12 +14,10 @@ import org.flowengine.form.application.formmarket.dto.TemplateCategoryVO;
 import org.flowengine.form.application.formmarket.service.IFormTemplateAppService;
 import org.flowengine.form.domain.model.aggregate.FormTemplate;
 import org.flowengine.form.domain.model.aggregate.FormTemplateFavorite;
-import org.flowengine.form.domain.model.aggregate.OnlineForm;
 import org.flowengine.form.domain.model.aggregate.TemplateCategory;
-import org.flowengine.form.infrastructure.mapper.FormTemplateFavoriteMapper;
-import org.flowengine.form.infrastructure.mapper.FormTemplateMapper;
-import org.flowengine.form.infrastructure.mapper.OnlineFormMapper;
-import org.flowengine.form.infrastructure.mapper.TemplateCategoryMapper;
+import org.flowengine.form.domain.repository.formmarket.FormTemplateFavoriteStorePort;
+import org.flowengine.form.domain.repository.formmarket.FormTemplateStorePort;
+import org.flowengine.form.domain.repository.formmarket.TemplateCategoryStorePort;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -39,10 +37,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FormTemplateAppServiceImpl implements IFormTemplateAppService {
 
-    private final FormTemplateMapper templateMapper;
-    private final FormTemplateFavoriteMapper favoriteMapper;
-    private final TemplateCategoryMapper categoryMapper;
-    private final OnlineFormMapper onlineFormMapper;
+    private final FormTemplateStorePort templateMapper;
+    private final FormTemplateFavoriteStorePort favoriteMapper;
+    private final TemplateCategoryStorePort categoryMapper;
 
     @Override
     public Page<FormTemplateVO> getTemplatePage(FormTemplateQueryDTO query) {

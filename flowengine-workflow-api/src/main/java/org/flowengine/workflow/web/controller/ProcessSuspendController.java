@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.service.ProcessSuspendApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import cn.dev33.satoken.annotation.SaCheckLogin;

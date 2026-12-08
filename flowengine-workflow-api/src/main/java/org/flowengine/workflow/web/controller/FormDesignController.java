@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.form.dto.*;
 import org.flowengine.workflow.application.form.dto.FormDesignSaveRequest;
 import org.flowengine.workflow.application.form.dto.FormImportRequest;
@@ -75,7 +75,7 @@ public class FormDesignController {
     public R<String> getFormJson(
             @Parameter(description = "表单ID") @PathVariable Long id) {
         String json = formDesignApplicationService.getFormJson(id);
-        return new R<>(R.SUCCESS_CODE, "success", json);
+        return new R<>(R.SUCCESS, "success", json);
     }
 
     /**
@@ -107,7 +107,7 @@ public class FormDesignController {
     public R<Void> delete(
             @Parameter(description = "表单ID") @PathVariable Long id) {
         formDesignApplicationService.delete(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -119,7 +119,7 @@ public class FormDesignController {
     public R<Void> deploy(
             @Parameter(description = "表单ID") @PathVariable Long id) {
         formDesignApplicationService.deploy(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -171,7 +171,7 @@ public class FormDesignController {
         if (json == null) {
             return R.fail("表单不存在");
         }
-        return new R<>(R.SUCCESS_CODE, "success", json);
+        return new R<>(R.SUCCESS, "success", json);
     }
 
     /**
@@ -197,7 +197,7 @@ public class FormDesignController {
         if (json == null) {
             return R.fail("表单不存在");
         }
-        return new R<>(R.SUCCESS_CODE, "success", json);
+        return new R<>(R.SUCCESS, "success", json);
     }
 
     @GetMapping("/render/{id}")

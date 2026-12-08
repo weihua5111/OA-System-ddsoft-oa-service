@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.vo.NewtabRecentAppVo;
 import org.flowengine.app.web.service.INewtabRecentAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,7 +54,7 @@ public class NewtabRecentAppController {
             @Parameter(description = "应用ID") @RequestParam Long appId,
             @Parameter(description = "来源:pc/mobile") @RequestParam(required = false, defaultValue = "pc") String source) {
         boolean result = recentAppService.recordUse(appId, source);
-        return result ? R.ok() : R.fail("记录失败");
+        return result ? R.ok("success") : R.fail("记录失败");
     }
 
     /**
@@ -67,6 +67,6 @@ public class NewtabRecentAppController {
     public R<Void> clear(
             @Parameter(description = "来源:pc/mobile") @RequestParam(required = false, defaultValue = "pc") String source) {
         boolean result = recentAppService.clear(source);
-        return result ? R.ok() : R.fail("清空失败");
+        return result ? R.ok("success") : R.fail("清空失败");
     }
 }

@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.workflow.dto.ClearCacheDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.application.workflow.service.HighPerformanceMonitorService;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceStatisticsService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
@@ -115,7 +115,7 @@ public class WorkflowPerformanceController {
         requireAdmin("重置全局性能统计");
         log.info("重置性能统计数据");
         monitorService.resetStats();
-        return new R<>(R.SUCCESS_CODE, "重置成功", "重置成功");
+        return new R<>(R.SUCCESS, "重置成功", "重置成功");
     }
 
     // ==================== 流程实例统计接口 ====================

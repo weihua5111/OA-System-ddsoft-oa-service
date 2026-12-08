@@ -11,7 +11,7 @@ import org.flowengine.app.web.domain.vo.NewtabAppLayoutAllVo;
 import org.flowengine.app.web.domain.vo.NewtabAppLayoutVo;
 import org.flowengine.app.web.service.INewtabAppLayoutService;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -68,7 +68,7 @@ public class NewtabAppLayoutController {
             @Parameter(description = "布局数据") @RequestBody List<Map<String, Object>> layoutData) {
         Long userId = getCurrentUserId();
         boolean result = layoutService.updateZoneLayout(userId, zone, layoutData);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     /**
@@ -80,7 +80,7 @@ public class NewtabAppLayoutController {
     public R<Void> updateAllLayout(@RequestBody NewtabAppLayoutBo bo) {
         Long userId = getCurrentUserId();
         boolean result = layoutService.updateAllLayout(userId, bo.getAllZones());
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     /**
@@ -93,7 +93,7 @@ public class NewtabAppLayoutController {
             @Parameter(description = "区域标识") @RequestParam String zone) {
         Long userId = getCurrentUserId();
         boolean result = layoutService.clearZoneLayout(userId, zone);
-        return result ? R.ok() : R.fail("清空失败");
+        return result ? R.ok("success") : R.fail("清空失败");
     }
 
     /**
@@ -105,7 +105,7 @@ public class NewtabAppLayoutController {
     public R<Void> clearAllLayout() {
         Long userId = getCurrentUserId();
         boolean result = layoutService.clearAllLayout(userId);
-        return result ? R.ok() : R.fail("清空失败");
+        return result ? R.ok("success") : R.fail("清空失败");
     }
 
     /**

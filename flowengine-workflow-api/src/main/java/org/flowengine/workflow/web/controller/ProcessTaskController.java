@@ -11,7 +11,7 @@ import org.flowengine.workflow.application.workflow.service.ProcessTaskApplicati
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.vo.ProcOpinionVO;
 import org.flowengine.workflow.application.workflow.vo.ProcTaskVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -71,7 +71,7 @@ public class ProcessTaskController {
         }
         log.info("签收任务请求: taskId={}, userId={}", taskId, userId);
         processTaskApplicationService.claim(taskId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/complete")
@@ -80,7 +80,7 @@ public class ProcessTaskController {
         String userId = getCurrentUserId();
         log.info("完成任务请求: taskId={}, action={}, userId={}", dto.getTaskId(), dto.getActionType(), userId);
         processTaskApplicationService.complete(dto, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

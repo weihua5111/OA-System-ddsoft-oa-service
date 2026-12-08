@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
 import org.flowengine.admin.application.oa.project.service.OaKanbanAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,7 +52,7 @@ public class OaKanbanController {
             @Parameter(description = "列ID") @RequestParam String columnId) {
         log.info("移动任务到指定列: taskId={}, columnId={}", taskId, columnId);
         kanbanAppService.moveTaskToColumn(taskId, columnId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/column")
@@ -70,7 +70,7 @@ public class OaKanbanController {
             @Validated @RequestBody KanbanColumnCreateDTO dto) {
         log.info("更新看板列: id={}", id);
         kanbanAppService.updateColumn(id, dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/column/{id}")
@@ -79,7 +79,7 @@ public class OaKanbanController {
             @Parameter(description = "列ID") @PathVariable String id) {
         log.info("删除看板列: id={}", id);
         kanbanAppService.deleteColumn(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/column/sort")
@@ -87,6 +87,6 @@ public class OaKanbanController {
     public R<Void> updateColumnSort(@RequestBody List<String> columnIds) {
         log.info("更新看板列排序: columnIds={}", columnIds);
         kanbanAppService.updateColumnSort(columnIds);
-        return R.ok();
+        return R.ok("success");
     }
 }

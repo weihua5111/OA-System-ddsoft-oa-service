@@ -12,7 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.RejectResponse;
 import org.flowengine.workflow.application.workflow.service.ProcessRejectApplicationService;
 import org.flowengine.workflow.application.workflow.vo.BackHistoryVO;
 import org.flowengine.workflow.application.workflow.vo.BackableStepVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

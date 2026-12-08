@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.OpinionApplicationService;
 import org.flowengine.workflow.application.workflow.service.OpinionScoreApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.web.dto.OpinionScoreRequest;
 import org.flowengine.workflow.web.dto.OpinionScoreResponse;
 import org.springframework.validation.annotation.Validated;
@@ -93,7 +93,7 @@ public class OpinionController {
 
         var score = opinionScoreApplicationService.getUserOpinionScore(opinionId, userId);
         if (score == null) {
-        return new R<>(R.SUCCESS_CODE, "success", null);
+        return new R<>(R.SUCCESS, "success", null);
         }
 
         OpinionScoreResponse response = new OpinionScoreResponse(
@@ -119,6 +119,6 @@ public class OpinionController {
             @Parameter(description = "评分ID") @PathVariable @NotNull Long scoreId) {
         log.info("删除意见评分: scoreId={}", scoreId);
         opinionScoreApplicationService.deleteOpinionScore(scoreId);
-        return R.ok();
+        return R.ok("success");
     }
 }

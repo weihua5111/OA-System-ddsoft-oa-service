@@ -12,7 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatistic
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskVO;
 import org.flowengine.workflow.application.workflow.service.*;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.common.annotation.Idempotent;
 import org.flowengine.workflow.web.support.CurrentUser;
 import org.springframework.validation.annotation.Validated;
@@ -109,7 +109,7 @@ public class ProcessFrontendController {
     public R<Void> submit(@Validated @RequestBody TaskActionDTO dto) {
         log.info("提交任务: taskId={}", dto.getTaskId());
         taskApplicationService.completeTask(dto.getTaskId(), dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -125,7 +125,7 @@ public class ProcessFrontendController {
         // 身份一律取登录态，忽略客户端传入的 me
         me = CurrentUser.id(me);
         taskApplicationService.rejectTask(taskId, opinion, me);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -155,7 +155,7 @@ public class ProcessFrontendController {
         // 身份一律取登录态，忽略客户端传入的 me
         me = CurrentUser.id(me);
         taskApplicationService.addSign(instId, stepId, targetUserId, signType, me);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -171,7 +171,7 @@ public class ProcessFrontendController {
         // 身份一律取登录态，忽略客户端传入的 me
         me = CurrentUser.id(me);
         taskApplicationService.delegateTask(taskId, targetUserId, me);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -187,7 +187,7 @@ public class ProcessFrontendController {
         // 身份一律取登录态，忽略客户端传入的 me
         me = CurrentUser.id(me);
         taskApplicationService.withdrawProcess(instId, me, opinion);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 收藏接口 ====================
@@ -201,7 +201,7 @@ public class ProcessFrontendController {
         me = CurrentUser.id(me);
         log.info("收藏流程: procInstId={}, me={}", procInstId, me);
         instFavoriteApplicationService.favorite(me, procInstId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/cancelFavoriteProcess")
@@ -213,7 +213,7 @@ public class ProcessFrontendController {
         me = CurrentUser.id(me);
         log.info("取消收藏流程: procInstId={}, me={}", procInstId, me);
         instFavoriteApplicationService.cancelFavorite(me, procInstId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/isFavorite")
@@ -262,7 +262,7 @@ public class ProcessFrontendController {
         me = CurrentUser.id(me);
         log.info("催办流程: instId={}, me={}", instId, me);
         processApplicationService.urgeProcess(instId, me, null);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

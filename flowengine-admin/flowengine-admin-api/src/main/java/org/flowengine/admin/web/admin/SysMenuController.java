@@ -11,7 +11,7 @@ import org.flowengine.admin.application.dto.SysMenuSaveDTO;
 import org.flowengine.admin.application.service.SysMenuApplicationService;
 import org.flowengine.system.menu.domain.SysMenuEntity;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -118,7 +118,7 @@ public class SysMenuController {
     public R<Void> delete(
             @Parameter(description = "菜单ID") @PathVariable Long menuId) {
         menuService.delete(menuId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/check/menuName")

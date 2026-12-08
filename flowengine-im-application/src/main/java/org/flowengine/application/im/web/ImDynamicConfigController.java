@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImDynamicConfigMonitor;
 import org.flowengine.infrastructure.im.config.ImDynamicConfigService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

@@ -13,7 +13,7 @@ import org.flowengine.application.im.dto.GroupInviteDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImGroupFileService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -126,7 +126,7 @@ public class ImGroupController {
         try {
             int result = groupService.appendGroupUser(groupId, memberIds, memberNames);
             if (result == 0) {
-                return R.ok();
+                return R.ok("success");
             }
             return R.fail("添加成员失败");
         } catch (Exception e) {
@@ -147,7 +147,7 @@ public class ImGroupController {
         try {
             int result = groupService.deleteGroupUser(groupId, targetUserId);
             if (result == 0) {
-                return R.ok();
+                return R.ok("success");
             } else if (result == -2) {
                 return R.fail("不能移除群主");
             }
@@ -173,7 +173,7 @@ public class ImGroupController {
             }
             groupService.deleteGroup(groupId, userId);
             log.info("[Group] 解散群: groupId={}, userId={}", groupId, userId);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -194,7 +194,7 @@ public class ImGroupController {
             @Parameter(description = "群头像URL") @RequestParam(required = false) String groupAvatar) {
         try {
             groupService.updateGroup(groupId, groupName, groupAvatar);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Group] 更新群信息失败: {}", e.getMessage());
             return R.fail("更新群信息失败: " + e.getMessage());
@@ -213,7 +213,7 @@ public class ImGroupController {
             @Parameter(description = "角色：1群主 2管理员 3成员") @RequestParam String position) {
         try {
             groupService.setGroupRole(groupId, userIds, position);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Group] 设置角色失败: {}", e.getMessage());
             return R.fail("设置角色失败: " + e.getMessage());
@@ -231,7 +231,7 @@ public class ImGroupController {
             @Parameter(description = "新群主用户ID") @RequestParam String newOwnerId) {
         try {
             groupService.transferOwner(groupId, newOwnerId);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -292,7 +292,7 @@ public class ImGroupController {
             @Parameter(description = "是否全员禁言") @RequestParam boolean allMuted) {
         try {
             groupService.setAllMuted(groupId, allMuted);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -329,7 +329,7 @@ public class ImGroupController {
             boolean mute = "1".equals(isEstoppel);
             groupService.muteMember(groupId, userId, mute);
             log.info("[Group] 设置禁言: groupId={}, userId={}, isEstoppel={}", groupId, userId, isEstoppel);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -394,7 +394,7 @@ public class ImGroupController {
             @Parameter(description = "群ID") @RequestParam String groupId) {
         try {
             groupService.leaveGroup(groupId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Group] 退出群聊失败: {}", e.getMessage());
             return R.fail(e.getMessage());

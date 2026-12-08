@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
 import org.flowengine.admin.application.oa.project.service.OaGanttAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,7 +51,7 @@ public class OaGanttController {
     public R<Void> updateTaskDates(@Validated @RequestBody GanttTaskUpdateDTO dto) {
         log.info("更新甘特图任务日期: taskId={}", dto.getId());
         ganttAppService.updateTaskDates(dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/task/progress")
@@ -61,6 +61,6 @@ public class OaGanttController {
             @Parameter(description = "进度") @RequestParam Integer progress) {
         log.info("更新甘特图任务进度: taskId={}, progress={}", taskId, progress);
         ganttAppService.updateTaskProgress(taskId, progress);
-        return R.ok();
+        return R.ok("success");
     }
 }

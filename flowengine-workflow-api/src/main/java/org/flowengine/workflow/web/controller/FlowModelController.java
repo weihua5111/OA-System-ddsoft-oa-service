@@ -18,7 +18,7 @@ import org.flowengine.workflow.application.model.request.FlowModelXmlRequest;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.excel.utils.ExcelUtil;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -127,7 +127,7 @@ public class FlowModelController {
             return R.fail("无法解析模型ID: " + id);
         }
         String xml = flowModelApplicationService.getModelXml(modelId);
-        return new R<>(R.SUCCESS_CODE, "success", xml);
+        return new R<>(R.SUCCESS, "success", xml);
     }
 
     /**
@@ -140,7 +140,7 @@ public class FlowModelController {
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id,
             @Valid @RequestBody FlowModelXmlRequest request) {
         flowModelApplicationService.saveXml(resolve(id), request);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -161,7 +161,7 @@ public class FlowModelController {
         try {
             String stepsJson = objectMapper.writeValueAsString(body.get("steps"));
             flowModelApplicationService.saveStepsCache(modelId, stepsJson);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("保存步骤缓存失败: id={}", id, e);
             return R.fail("保存步骤缓存失败: " + e.getMessage());
@@ -219,7 +219,7 @@ public class FlowModelController {
     public R<Void> delete(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id) {
         flowModelApplicationService.delete(resolve(id));
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/_resolve/{id}")
@@ -301,7 +301,7 @@ public class FlowModelController {
         String operatorName = LoginHelper.getUsername();
         String operateIp = getClientIp(request);
         flowModelApplicationService.purgeModel(modelId, operatorId, operatorName, operateIp);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 操作日志 ====================
@@ -366,7 +366,7 @@ public class FlowModelController {
                 truncate(LoginHelper.getUsername(), 64),
                 truncate(getClientIp(request), 128),
                 truncate(body.getRemark(), 512));
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

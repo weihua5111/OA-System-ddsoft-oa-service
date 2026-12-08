@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.workflow.service.TimingSubmitRuleApplicationService;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleRequest;
@@ -61,7 +61,7 @@ public class TimingSubmitRuleController {
                 request.getDefinitionId(), request.getProcVersion(), request.getEnabled(),
                 request.getRules() != null ? request.getRules().size() : 0);
         timingSubmitRuleApplicationService.saveOrUpdate(request);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -78,7 +78,7 @@ public class TimingSubmitRuleController {
             @Parameter(description = "流程定义ID") @PathVariable String definitionId) {
         log.info("删除定时提交规则配置: definitionId={}, procVersion={}", definitionId, procVersion);
         timingSubmitRuleApplicationService.deleteByDefinitionId(definitionId, procVersion);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -97,6 +97,6 @@ public class TimingSubmitRuleController {
             @Parameter(description = "流程定义ID") @PathVariable String definitionId) {
         log.info("切换定时提交状态: definitionId={}, procVersion={}, enabled={}", definitionId, procVersion, enabled);
         timingSubmitRuleApplicationService.toggleEnabled(definitionId, procVersion, enabled);
-        return R.ok();
+        return R.ok("success");
     }
 }

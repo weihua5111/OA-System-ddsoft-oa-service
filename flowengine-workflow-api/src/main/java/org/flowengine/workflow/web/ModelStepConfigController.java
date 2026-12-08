@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.OaStepApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkNameApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,7 +40,7 @@ public class ModelStepConfigController {
     public R<Void> saveOaStep(@RequestBody Map<String, Object> params) {
         log.info("保存OA步骤: {}", params);
         oaStepApplicationService.saveOaStep(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -54,7 +54,7 @@ public class ModelStepConfigController {
             @RequestBody List<Map<String, Object>> steps) {
         log.info("批量保存OA步骤: procId={}, count={}", procId, steps.size());
         oaStepApplicationService.saveOaSteps(procId, steps);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -95,7 +95,7 @@ public class ModelStepConfigController {
     public R<Void> saveOaVStep(@RequestBody Map<String, Object> params) {
         log.info("保存OA虚拟步骤: {}", params);
         oaStepApplicationService.saveOavStep(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -121,7 +121,7 @@ public class ModelStepConfigController {
             @Parameter(description = "虚拟步骤ID") @PathVariable String id) {
         log.info("删除OA虚拟步骤: id={}", id);
         oaStepApplicationService.deleteOavStep(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ========== 工作名称表达式配置 ==========
@@ -135,7 +135,7 @@ public class ModelStepConfigController {
     public R<Void> saveWorkNameExpression(@RequestBody Map<String, Object> params) {
         log.info("保存工作名称表达式: {}", params);
         workNameApplicationService.saveWorkNameExpression(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -174,7 +174,7 @@ public class ModelStepConfigController {
             @Parameter(description = "表达式ID") @RequestParam Long id) {
         log.info("删除工作名称表达式: id={}", id);
         workNameApplicationService.deleteExpression(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -189,6 +189,6 @@ public class ModelStepConfigController {
         for (Map<String, Object> expr : expressions) {
             workNameApplicationService.saveWorkNameExpression(expr);
         }
-        return R.ok();
+        return R.ok("success");
     }
 }

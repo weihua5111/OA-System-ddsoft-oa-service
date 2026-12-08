@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.definition.FormMacroApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,7 +61,7 @@ public class FormMacroController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("保存宏: userId={}", userId);
         formMacroApplicationService.saveMacro(macro, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -77,7 +77,7 @@ public class FormMacroController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("更新宏: id={}, userId={}", id, userId);
         formMacroApplicationService.updateMacro(id, macro, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -91,7 +91,7 @@ public class FormMacroController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("删除宏: id={}, userId={}", id, userId);
         formMacroApplicationService.deleteMacro(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

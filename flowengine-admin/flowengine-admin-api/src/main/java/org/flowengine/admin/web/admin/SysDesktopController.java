@@ -7,7 +7,7 @@ import org.flowengine.admin.application.service.SysDesktopService;
 import org.flowengine.admin.domain.entity.SysDesktopConfig;
 import org.flowengine.admin.domain.entity.SysDesktopMenu;
 import org.flowengine.admin.domain.entity.SysDesktopToolbar;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -122,6 +122,6 @@ public class SysDesktopController {
     }
 
     private R<Void> toAjax(boolean result) {
-        return result ? R.ok() : R.fail();
+        return result ? R.ok("success") : R.fail("operation failed");
     }
 }

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.HighPerformanceOpsService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,7 +39,7 @@ public class WorkflowOpsController {
         assertOpsAdmin();
         log.info("设置日志级别: logger={}, level={}", loggerName, level);
         opsService.setLogLevel(loggerName, level);
-        return new R<>(R.SUCCESS_CODE, "设置成功", "设置成功");
+        return new R<>(R.SUCCESS, "设置成功", "设置成功");
     }
 
     @DeleteMapping("/log/level")
@@ -50,7 +50,7 @@ public class WorkflowOpsController {
         assertOpsAdmin();
         log.info("重置日志级别: logger={}", loggerName);
         opsService.resetLogLevel(loggerName);
-        return new R<>(R.SUCCESS_CODE, "重置成功", "重置成功");
+        return new R<>(R.SUCCESS, "重置成功", "重置成功");
     }
 
     @GetMapping("/log/history")
@@ -75,7 +75,7 @@ public class WorkflowOpsController {
         assertOpsAdmin();
         log.info("设置优化开关: flag={}, enabled={}", flagName, enabled);
         opsService.setOptimizationFlag(flagName, enabled);
-        return new R<>(R.SUCCESS_CODE, "设置成功", "设置成功");
+        return new R<>(R.SUCCESS, "设置成功", "设置成功");
     }
 
     @GetMapping("/optimization/flag")
@@ -93,7 +93,7 @@ public class WorkflowOpsController {
         assertOpsAdmin();
         log.info("应用优化配置: profile={}", profile);
         opsService.applyOptimizationProfile(profile);
-        return new R<>(R.SUCCESS_CODE, "应用成功", "应用成功");
+        return new R<>(R.SUCCESS, "应用成功", "应用成功");
     }
 
     @GetMapping("/rebuild/status")
@@ -115,7 +115,7 @@ public class WorkflowOpsController {
         String taskId = opsService.createRebuildTask(procId,
                 java.time.LocalDateTime.parse(startTime),
                 java.time.LocalDateTime.parse(endTime));
-        return new R<>(R.SUCCESS_CODE, "success", taskId);
+        return new R<>(R.SUCCESS, "success", taskId);
     }
 
     @DeleteMapping("/rebuild/task")
@@ -126,7 +126,7 @@ public class WorkflowOpsController {
         assertOpsAdmin();
         log.info("取消重建任务: taskId={}", taskId);
         opsService.cancelRebuildTask(taskId);
-        return new R<>(R.SUCCESS_CODE, "取消成功", "取消成功");
+        return new R<>(R.SUCCESS, "取消成功", "取消成功");
     }
 
     @GetMapping("/rebuild/tasks")

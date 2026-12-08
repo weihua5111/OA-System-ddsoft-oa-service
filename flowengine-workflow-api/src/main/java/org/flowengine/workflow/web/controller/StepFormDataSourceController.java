@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.StepFormDataSourceDTO;
 import org.flowengine.workflow.application.workflow.service.StepFormDataSourceService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -75,7 +75,7 @@ public class StepFormDataSourceController {
     public R<String> saveDataSource(@Validated @RequestBody StepFormDataSourceDTO dto) {
         log.info("保存数据源: stepId={}", dto.getStepId());
         dataSourceService.saveDataSource(dto);
-        return new R<>(R.SUCCESS_CODE, "保存成功", "保存成功");
+        return new R<>(R.SUCCESS, "保存成功", "保存成功");
     }
 
     @PostMapping("/batch-save")
@@ -86,7 +86,7 @@ public class StepFormDataSourceController {
             @Validated @RequestBody List<StepFormDataSourceDTO> dataSources) {
         log.info("批量保存数据源: stepId={}", stepId);
         dataSourceService.batchSaveDataSource(stepId, dataSources);
-        return new R<>(R.SUCCESS_CODE, "保存成功", "保存成功");
+        return new R<>(R.SUCCESS, "保存成功", "保存成功");
     }
 
     @DeleteMapping("/{dataSourceId}")
@@ -95,6 +95,6 @@ public class StepFormDataSourceController {
     public R<String> deleteDataSource(
             @Parameter(description = "数据源ID") @PathVariable String dataSourceId) {
         dataSourceService.deleteDataSource(dataSourceId);
-        return new R<>(R.SUCCESS_CODE, "删除成功", "删除成功");
+        return new R<>(R.SUCCESS, "删除成功", "删除成功");
     }
 }

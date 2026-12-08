@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageReportService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,7 +37,7 @@ public class ImMessageReportController {
             @Parameter(description = "补充说明，可空") @RequestParam(required = false) String description) {
         try {
             reportService.submit(msgId, reason, description);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Report] 举报失败: msgId={}, reason={}, err={}", msgId, reason, e.getMessage());
             return R.fail(e.getMessage());

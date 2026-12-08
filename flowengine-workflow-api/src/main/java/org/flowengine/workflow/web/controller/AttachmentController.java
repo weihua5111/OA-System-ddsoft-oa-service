@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.AttachmentService;
 import org.flowengine.workflow.application.workflow.vo.AttachmentVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.vo.AttachmentPermissionVO;
 import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
@@ -130,7 +130,7 @@ public class AttachmentController {
     public R<String> deleteAttachment(
             @Parameter(description = "文件ID") @PathVariable String fileId) {
         attachmentService.deleteAttachment(fileId);
-        return new R<>(R.SUCCESS_CODE, "success", "删除成功");
+        return new R<>(R.SUCCESS, "success", "删除成功");
     }
 
     @PostMapping("/batch-delete")
@@ -142,7 +142,7 @@ public class AttachmentController {
         for (String fileId : fileIds) {
             attachmentService.deleteAttachment(fileId);
         }
-        return new R<>(R.SUCCESS_CODE, "success", "批量删除成功");
+        return new R<>(R.SUCCESS, "success", "批量删除成功");
     }
 
     @GetMapping("/{fileId}/download-url")
@@ -155,7 +155,7 @@ public class AttachmentController {
             return R.<String>fail("附件不存在");
         }
         String downloadUrl = fileAccessUrl + "/" + attachment.getFileUrl();
-        return new R<>(R.SUCCESS_CODE, "success", downloadUrl);
+        return new R<>(R.SUCCESS, "success", downloadUrl);
     }
 
     @GetMapping("/{fileId}/permission")
@@ -173,6 +173,6 @@ public class AttachmentController {
             @Parameter(description = "文件路径") @RequestParam String path) {
         log.info("按路径删除附件");
         attachmentService.deleteByPath(path);
-        return R.ok();
+        return R.ok("success");
     }
 }

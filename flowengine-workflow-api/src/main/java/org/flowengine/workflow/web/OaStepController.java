@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.OaStepApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,7 +48,7 @@ public class OaStepController {
             @RequestBody Map<String, Object> params) {
         log.info("保存OA步骤: procId={}", params.get("procId"));
         oaStepApplicationService.saveOaStep(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -61,7 +61,7 @@ public class OaStepController {
             @RequestBody List<Map<String, Object>> steps) {
         log.info("批量保存OA步骤: procId={}, count={}", procId, steps.size());
         oaStepApplicationService.saveOaSteps(procId, steps);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -85,7 +85,7 @@ public class OaStepController {
             @RequestBody Map<String, Object> params) {
         log.info("保存OA视图步骤: procId={}, vStepId={}", params.get("procId"), params.get("vStepId"));
         oaStepApplicationService.saveOaVStep(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -97,7 +97,7 @@ public class OaStepController {
             @Parameter(description = "视图步骤ID") @RequestParam String vStepId) {
         log.info("删除OA视图步骤: vStepId={}", vStepId);
         oaStepApplicationService.deleteOavStep(vStepId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

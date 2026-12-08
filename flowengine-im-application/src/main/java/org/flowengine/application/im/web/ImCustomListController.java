@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.im.dto.*;
 import org.flowengine.application.im.service.ImCustomListApplicationService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -119,7 +119,7 @@ public class ImCustomListController {
         Long userId = securityUtil.getCurrentUserId();
         try {
             customListService.deleteCustomList(customListId, userId);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         }
@@ -157,7 +157,7 @@ public class ImCustomListController {
         Long userId = securityUtil.getCurrentUserId();
         try {
             customListService.removeMember(customListId, userId, memberUserId);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         }
@@ -193,6 +193,6 @@ public class ImCustomListController {
             @RequestBody List<Long> memberUserIds) {
         Long userId = securityUtil.getCurrentUserId();
         customListService.reorderMembers(customListId, userId, memberUserIds);
-        return R.ok();
+        return R.ok("success");
     }
 }

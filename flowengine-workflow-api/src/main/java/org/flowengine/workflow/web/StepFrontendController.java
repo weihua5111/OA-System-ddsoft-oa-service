@@ -12,7 +12,7 @@ import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.application.workflow.converter.OpinionFrontendConverter;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -237,7 +237,7 @@ public class StepFrontendController {
             }
         }
         boolean success = opinionApplicationService.updateOpinion(opinionId, content, userId);
-        return success ? R.ok() : R.fail();
+        return success ? R.ok("success") : R.fail("operation failed");
     }
 
     @GetMapping("/deleteOpinion")
@@ -254,7 +254,7 @@ public class StepFrontendController {
             }
         }
         boolean success = opinionApplicationService.deleteOpinion(opinionId, userId);
-        return success ? R.ok() : R.fail();
+        return success ? R.ok("success") : R.fail("operation failed");
     }
 
     @GetMapping("/opinionsList")

@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.ImMsgForbiddeSetting;
 import org.flowengine.admin.infrastructure.business.mapper.ImMsgForbiddeSettingMapper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -39,7 +39,7 @@ public class ImMsgForbiddeSettingController {
             } else {
                 msgForbiddeSettingMapper.updateById(setting);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存禁用IM配置失败: {}", e.getMessage());
             return R.fail("保存禁用IM配置失败: " + e.getMessage());
@@ -53,7 +53,7 @@ public class ImMsgForbiddeSettingController {
             @Parameter(description = "禁用IM配置ID") @RequestParam Long msgForbiddenId) {
         try {
             msgForbiddeSettingMapper.deleteById(msgForbiddenId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除禁用IM配置失败: {}", e.getMessage());
             return R.fail("删除禁用IM配置失败: " + e.getMessage());

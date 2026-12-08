@@ -9,7 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.application.im.service.ImMailService;
 import org.flowengine.im.domain.model.entity.ImMail;
@@ -57,7 +57,7 @@ public class ImMailController {
     @Operation(summary = "新建邮件", description = "创建新的邮件(草稿)")
     public R<Void> save(@Valid @RequestBody ImMail mail) {
         mailService.save(mail);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SaCheckLogin
@@ -66,7 +66,7 @@ public class ImMailController {
     public R<Void> delete(
             @Parameter(description = "邮件ID") @PathVariable Long id) {
         mailService.delete(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 收件箱 ====================
@@ -101,7 +101,7 @@ public class ImMailController {
     public R<Void> markAsRead(
             @Parameter(description = "收件箱记录ID") @PathVariable Long id) {
         mailService.markAsRead(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SaCheckLogin
@@ -110,7 +110,7 @@ public class ImMailController {
     public R<Void> deleteInbox(
             @Parameter(description = "收件箱记录ID") @PathVariable Long id) {
         mailService.deleteInbox(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 发件箱 ====================
@@ -137,7 +137,7 @@ public class ImMailController {
     public R<Void> deleteCompose(
             @Parameter(description = "发件记录ID") @PathVariable Long id) {
         mailService.deleteCompose(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 发送邮件 ====================
@@ -156,7 +156,7 @@ public class ImMailController {
         List<Number> receiverIdList = (List<Number>) params.get("receiverIds");
         List<Long> receiverIds = receiverIdList.stream().map(Number::longValue).toList();
         mailService.send(mail, receiverIds);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 当前用户便捷接口 ====================

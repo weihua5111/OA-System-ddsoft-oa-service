@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.UrgeProcessDTO;
 import org.flowengine.workflow.application.workflow.service.InstCcApplicationService;
@@ -88,7 +88,7 @@ public class WorkflowOperationCompatController {
     @Operation(summary = "标记抄送已阅")
     public R<Void> markCcRead(@PathVariable Long ccId) {
         instCcApplicationService.updateCcReadTimeByCcId(ccId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/back")
@@ -105,7 +105,7 @@ public class WorkflowOperationCompatController {
         // 兼容策略：workflow/operation/back 与旧端 /process/backPrevStep 统一复用真实退回服务，
         // 避免兼容入口成功返回但不执行业务动作的“假可用”。
         processOperationService.backToPreviousStep(taskId, opinion, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

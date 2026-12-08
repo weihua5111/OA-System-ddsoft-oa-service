@@ -9,7 +9,7 @@ import org.flowengine.admin.application.home.dto.CheckinDTO;
 import org.flowengine.admin.application.home.dto.CheckinRequest;
 import org.flowengine.admin.application.home.dto.CheckinStatsDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 

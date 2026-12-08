@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.application.workflow.service.WorkNameExpressionApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkNameExpressionApplicationService.WorkNameExpressionCommand;

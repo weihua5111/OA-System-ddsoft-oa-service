@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.RelatedDataApplicationService;
 import org.flowengine.workflow.application.workflow.vo.RelatedDataVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -126,7 +126,7 @@ public class RelatedDataController {
                             .dataValue(request.getDataValue())
                             .build()
             );
-            return R.ok();
+            return R.ok("success");
         } catch (RuntimeException e) {
             return R.fail(e.getMessage());
         }
@@ -144,7 +144,7 @@ public class RelatedDataController {
 
         try {
             relatedDataApplicationService.delete(id);
-            return R.ok();
+            return R.ok("success");
         } catch (RuntimeException e) {
             return R.fail(e.getMessage());
         }
@@ -199,7 +199,7 @@ public class RelatedDataController {
         log.info("删除流程实例的所有关联数据: instId={}", instId);
 
         relatedDataApplicationService.deleteByInstId(instId);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ==================== 请求DTO ====================

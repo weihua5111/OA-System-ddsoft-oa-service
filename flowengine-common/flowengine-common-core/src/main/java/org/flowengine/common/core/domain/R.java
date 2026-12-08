@@ -173,6 +173,15 @@ public class R<T> implements Serializable {
 
     // ==================== 状态判断 ====================
 
+    /**
+     * 20261208-chenweihua：历史 common.result.R 有同名实例方法，Jackson 会序列化为 success 字段。
+     * 两套 R 迁移后必须保持响应 JSON 一致，因此统一 R 也暴露该实例方法；
+     * 新代码判断成功请优先用静态 isSuccess(R)。
+     */
+    public boolean isSuccess() {
+        return code == SUCCESS;
+    }
+
     public static <T> Boolean isError(R<T> ret) {
         return !isSuccess(ret);
     }

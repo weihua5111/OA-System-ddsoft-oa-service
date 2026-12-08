@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.WorkflowStampService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.StampUsageDTO;
 import org.flowengine.workflow.application.workflow.dto.WorkflowStampDTO;
 import org.springframework.web.bind.annotation.*;
@@ -67,7 +67,7 @@ public class WorkflowStampController {
     @SaCheckPermission("workflow:stamp:edit")
     public R<Void> update(@RequestBody WorkflowStampDTO dto) {
         stampService.update(dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{stampId}")
@@ -76,7 +76,7 @@ public class WorkflowStampController {
     public R<Void> delete(
             @Parameter(description = "印章ID") @PathVariable Long stampId) {
         stampService.delete(stampId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/setDefault")
@@ -85,7 +85,7 @@ public class WorkflowStampController {
     public R<Void> setDefault(
             @Parameter(description = "印章ID") @RequestParam Long stampId) {
         stampService.setDefault(stampId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/use")
@@ -109,7 +109,7 @@ public class WorkflowStampController {
     public R<Void> deleteUsage(
             @Parameter(description = "使用记录ID") @PathVariable Long usageId) {
         stampService.deleteUsage(usageId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/instance/{instId}")

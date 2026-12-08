@@ -48,6 +48,10 @@ jobs:
       - name: Redis KEYS guard
         # 裸 KEYS 会阻塞 Redis；统一走 RedisUtils.keys() 的 SCAN 实现。
         run: python3 scripts/arch/check_no_bare_redis_keys.py
+      - name: N+1 read guard
+        # 循环体内按单条主键读（selectById/getById 等）是 N+1 热点；存量 210 处冻结在基线，
+        # 新增即失败，修复请用 selectBatchIds 批量预取后刷新基线。
+        run: python3 scripts/arch/check_no_n1_reads.py
       - name: No stdout in main sources
         # 生产路径禁止 System.out/err；存量 13 处（启动 banner/devtools）冻结在基线。
         run: python3 scripts/arch/check_no_stdout_in_main.py
@@ -85,6 +89,12 @@ jobs:
       - name: R4 violation growth guard
         # application -> infrastructure 的 import 行数冻结在 arch-debt.json 基线，新增即失败。
         run: python3 scripts/arch/check_arch_violation_growth.py
+      - name: Legacy R usage guard
+        # 历史 common.result.R 冻结在 215 个文件；新代码统一使用 core.domain.R。
+        run: python3 scripts/arch/check_legacy_r_usage.py
+      - name: Static OpenAPI contract guard
+        # 运行时 springdoc 已下线；契约产物由源码注解静态导出，此处校验无漂移。
+        run: python3 scripts/quality/export_api_contract.py --check
       - name: Core domain JaCoCo gates
         # workflow/crm/hr：总量冻结基线（目标 50%，只降即失败）+ 增量行覆盖 >= 70%。
         run: python3 scripts/quality/check_jacoco_gates.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"
@@ -92,12 +102,17 @@ jobs:
         # 每个门禁脚本自带 fixture 自检，防止规则被改坏后仍假绿。
         run: |
           python3 scripts/arch/check_no_stdout_in_main.py --self-test
+          python3 scripts/arch/check_no_n1_reads.py --self-test
           python3 scripts/arch/check_duplicate_fqns.py --self-test
           python3 scripts/arch/check_table_schema_coverage.py --self-test
           python3 scripts/arch/check_controller_auth.py --self-test
           python3 scripts/arch/check_class_size.py --self-test
           python3 scripts/arch/check_arch_debt.py --self-test
           python3 scripts/arch/check_arch_violation_growth.py --self-test
+          python3 scripts/arch/check_legacy_r_usage.py --self-test
+          python3 scripts/arch/analyze_legacy_r_migration.py --self-test
+          python3 scripts/arch/migrate_legacy_r.py --self-test
+          python3 scripts/quality/export_api_contract.py --self-test
           python3 scripts/arch/check_test_quality.py --self-test
           python3 scripts/arch/check_dynamic_table_tenant.py --self-test
           python3 scripts/arch/check_flyway_integrity.py --self-test

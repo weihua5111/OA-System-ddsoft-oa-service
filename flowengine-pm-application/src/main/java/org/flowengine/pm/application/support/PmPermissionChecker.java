@@ -160,6 +160,11 @@ public class PmPermissionChecker {
                 || snapshot(project.getId(), project).isMember();
     }
 
+    /** 20261206-chenweihua：按项目 ID 判断内容可见性，供跨项目只读聚合在内存里过滤 */
+    public boolean canReadContent(Long projectId) {
+        return projectId != null && canReadContent(liteProject(projectId));
+    }
+
     /** 归档项目只读冻结：写操作前调用 */
     public void requireWritable(Long projectId) {
         PmProject p = requireProject(projectId);

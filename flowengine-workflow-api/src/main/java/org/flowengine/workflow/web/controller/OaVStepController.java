@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.step.dto.OaVStepDTO;
 import org.flowengine.workflow.application.step.dto.OaVStepSaveRequest;
 import org.flowengine.workflow.application.step.service.OaVStepApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -89,7 +89,7 @@ public class OaVStepController {
     public R<Void> update(@RequestBody OaVStepSaveRequest request) {
         log.info("更新虚拟步骤: id={}", request.getId());
         boolean success = oaVStepApplicationService.update(request);
-        return success ? R.ok() : R.fail("更新失败");
+        return success ? R.ok("success") : R.fail("更新失败");
     }
 
     /**
@@ -102,7 +102,7 @@ public class OaVStepController {
             @Parameter(description = "主键ID") @RequestParam Long id) {
         log.info("删除虚拟步骤: id={}", id);
         boolean success = oaVStepApplicationService.delete(id);
-        return success ? R.ok() : R.fail("删除失败");
+        return success ? R.ok("success") : R.fail("删除失败");
     }
 
     /**
@@ -115,7 +115,7 @@ public class OaVStepController {
             @Parameter(description = "虚拟步骤ID") @RequestParam Integer vstepid) {
         log.info("根据VStepId删除: vstepid={}", vstepid);
         boolean success = oaVStepApplicationService.deleteByVStepId(vstepid);
-        return success ? R.ok() : R.fail("删除失败");
+        return success ? R.ok("success") : R.fail("删除失败");
     }
 
     /**

@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
 import org.flowengine.admin.application.oa.project.service.OaCommentAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,7 +42,7 @@ public class OaCommentController {
     public R<Void> add(@Validated @RequestBody CommentCreateDTO dto) {
         log.info("添加评论: taskId={}", dto.getTaskId());
         commentAppService.addComment(dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/like")
@@ -51,7 +51,7 @@ public class OaCommentController {
             @Parameter(description = "评论ID") @RequestParam String commentId) {
         log.info("点赞评论: commentId={}", commentId);
         commentAppService.likeComment(commentId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{id}")
@@ -60,6 +60,6 @@ public class OaCommentController {
             @Parameter(description = "评论ID") @PathVariable String id) {
         log.info("删除评论: id={}", id);
         commentAppService.deleteComment(id);
-        return R.ok();
+        return R.ok("success");
     }
 }

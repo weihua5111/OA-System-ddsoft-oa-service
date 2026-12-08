@@ -15,7 +15,7 @@ import org.flowengine.workflow.application.workflow.service.AppBusinessQueryServ
 import org.flowengine.workflow.application.workflow.service.ModelApplicationService;
 import org.flowengine.workflow.application.workflow.vo.WorkflowModelVO;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -188,7 +188,7 @@ public class ModelController {
         }
         logger.info("删除流程模型(软删除): id={}", resolvedId);
         modelApplicationService.deleteModel(resolvedId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/authenticDelModelInfo")
@@ -198,7 +198,7 @@ public class ModelController {
             @Parameter(description = "模型ID") @RequestParam(required = true) String modelId) {
         logger.info("真实删除流程模型: modelId={}", modelId);
         modelApplicationService.authenticDeleteModel(modelId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{id}/external-use")
@@ -212,7 +212,7 @@ public class ModelController {
             return R.fail("无法解析模型ID: " + id);
         }
         modelApplicationService.updateModelExternalUse(resolvedId, String.valueOf(externalUse));
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/export/{id}")
@@ -279,7 +279,7 @@ public class ModelController {
     public R<Void> updateProcInst(@RequestBody Map<String, Object> config) {
         logger.info("更新流程实例配置: {}", config);
         modelApplicationService.updateProcInstConfig(config);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/saveWorkNameExpression")
@@ -287,7 +287,7 @@ public class ModelController {
     public R<Void> saveWorkNameExpression(@RequestBody Map<String, Object> params) {
         logger.info("保存工作名称表达式: {}", params);
         modelApplicationService.saveWorkNameExpression(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/preview")
@@ -378,7 +378,7 @@ public class ModelController {
             @RequestBody Map<String, Object> kbSet) {
         logger.info("保存流程应用配置: modelId={}", modelId);
         modelApplicationService.saveModelKbSet(modelId, kbSet);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -414,7 +414,7 @@ public class ModelController {
     public R<Void> saveDataSourceParamTest(@RequestBody Map<String, Object> params) {
         logger.info("保存数据源参数测试: {}", params);
         modelApplicationService.saveDataSourceParamTest(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/stepFormSpecifyDataSourceCheck")

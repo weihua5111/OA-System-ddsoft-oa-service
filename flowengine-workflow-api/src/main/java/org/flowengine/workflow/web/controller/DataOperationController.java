@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.definition.DataOperationApplicationService;
 import org.flowengine.workflow.application.step.dto.DataOperationSaveRequest;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
@@ -54,7 +54,7 @@ public class DataOperationController {
         assertDataOpAdmin();
         log.info("执行数据操作: definitionId={}, triggerTiming={}", definitionId, triggerTiming);
         dataOperationApplicationService.executeDataOperation(definitionId, triggerTiming, Map.of());
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/save")
@@ -65,7 +65,7 @@ public class DataOperationController {
         assertDataOpAdmin();
         Long operatorId = LoginHelper.getUserId();
         dataOperationApplicationService.saveDataOperation(request, operatorId == null ? 0L : operatorId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping({"/repair", "/fix"})

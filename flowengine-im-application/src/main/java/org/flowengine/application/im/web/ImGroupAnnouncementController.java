@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.AnnouncementDTO;
 import org.flowengine.application.im.service.ImGroupAnnouncementService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +35,7 @@ public class ImGroupAnnouncementController {
             @Parameter(description = "公告内容") @RequestParam String content) {
         try {
             announcementService.publish(groupId, content);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Announcement] 发布失败: {}", e.getMessage());
             return R.fail(e.getMessage());
@@ -79,7 +79,7 @@ public class ImGroupAnnouncementController {
             @Parameter(description = "公告ID") @RequestParam String announcementId) {
         try {
             announcementService.markRead(groupId, announcementId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Announcement] 标记已读失败: {}", e.getMessage());
             return R.fail(e.getMessage());
@@ -93,7 +93,7 @@ public class ImGroupAnnouncementController {
             @Parameter(description = "公告ID") @RequestParam String id) {
         try {
             announcementService.delete(id);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Announcement] 删除失败: {}", e.getMessage());
             return R.fail(e.getMessage());

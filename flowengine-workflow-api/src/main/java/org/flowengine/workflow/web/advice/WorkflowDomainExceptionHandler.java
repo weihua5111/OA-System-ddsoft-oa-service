@@ -2,7 +2,7 @@ package org.flowengine.workflow.web.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;

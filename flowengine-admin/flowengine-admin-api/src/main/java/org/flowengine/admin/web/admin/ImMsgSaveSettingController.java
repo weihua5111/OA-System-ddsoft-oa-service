@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.*;
 import org.flowengine.admin.infrastructure.business.mapper.*;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -84,7 +84,7 @@ public class ImMsgSaveSettingController {
             } else {
                 msgSaveSettingMapper.updateById(setting);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存消息存储时长失败: {}", e.getMessage());
             return R.fail("保存消息存储时长失败: " + e.getMessage());
@@ -101,7 +101,7 @@ public class ImMsgSaveSettingController {
             @Parameter(description = "消息存储时长配置ID") @RequestParam Long msgSaveId) {
         try {
             msgSaveSettingMapper.deleteById(msgSaveId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除消息存储时长失败: {}", e.getMessage());
             return R.fail("删除消息存储时长失败: " + e.getMessage());

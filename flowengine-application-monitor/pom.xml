@@ -35,11 +35,10 @@
             <artifactId>flowengine-monitor-domain</artifactId>
         </dependency>
 
-        <!-- 依赖监控基础设施层 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-monitor-infrastructure</artifactId>
-        </dependency>
+        <!-- 2026-12-08 移除对 flowengine-monitor-infrastructure 的依赖：
+             应用层不得依赖基础设施层（M1 反向依赖）。已核实本模块全部类零 import
+             org.flowengine.monitor.infrastructure.*，原依赖为纯冗余通道。
+             infrastructure 改由 flowengine-monitor-api 带到运行时 classpath。 -->
 
         <!-- 依赖核心通用模块 -->
         <dependency>

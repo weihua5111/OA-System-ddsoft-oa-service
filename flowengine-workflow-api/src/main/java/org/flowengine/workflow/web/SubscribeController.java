@@ -11,7 +11,7 @@ import org.flowengine.workflow.application.workflow.dto.FlowSubscribeDTO;
 import org.flowengine.workflow.application.workflow.dto.SubscribeResultVO;
 import org.flowengine.workflow.application.workflow.service.WorkflowSubscriptionApplicationService;
 import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -77,7 +77,7 @@ public class SubscribeController {
         // 归属校验（存在 + 属于当前用户 + 未软删除）已下沉到应用服务，
         // 校验不通过时同样静默返回成功，保持原有对外行为不变。
         workflowSubscriptionApplicationService.cancelBySubscriptionId(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -140,7 +140,7 @@ public class SubscribeController {
         // 归属校验与「enabled=false 即取消订阅 / type 变更」的判断
         // 全部下沉到应用服务，本层只管解析入参与返回。
         workflowSubscriptionApplicationService.updateSubscriptionById(id, userId, updateData);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -185,7 +185,7 @@ public class SubscribeController {
         // 原先在此用 LambdaQueryWrapper 直查通知表做归属校验、
         // 再调 Mapper.markAsRead。两步均已下沉到应用服务。
         workflowSubscriptionApplicationService.markNotifyAsRead(messageId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     private Long parseLong(String value) {

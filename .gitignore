@@ -308,3 +308,8 @@ docs/memory/
 #    生成物不入库，需要时本地跑 `node script/demo/gen-pm-demo.mjs` 重新生成。
 /script/demo/pm_rich_demo.sql
 
+
+# doc/ 下的开发者文档放行：仅 md；已逐篇扫描明文口令，含口令的部署类文档不入库
+# 放在文件末尾以覆盖前面的 /doc/ 旧规则；模块级 doc/docs 与运行产物继续排除
+!/doc/
+!/doc/**/*.md

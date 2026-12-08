@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.NotificationApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -75,7 +75,7 @@ public class NotificationController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("标记通知为已读: notificationId={}", notificationId);
         notificationApplicationService.markAsRead(notificationId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -87,7 +87,7 @@ public class NotificationController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("批量标记已读: userId={}", userId);
         notificationApplicationService.markAllAsRead(userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/read/batch")
@@ -116,7 +116,7 @@ public class NotificationController {
     public R<Void> deleteNotification(@RequestParam String notificationId) {
         // 归属校验用登录态 userId，防枚举 ID 删除他人通知
         notificationApplicationService.deleteNotification(notificationId, StpUtil.getLoginIdAsString());
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete/batch")
@@ -163,6 +163,6 @@ public class NotificationController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("订阅动作: instId={}, userId={}, subscribe={}", instId, userId, subscribe);
         notificationApplicationService.subscribe(instId, userId, subscribe);
-        return R.ok();
+        return R.ok("success");
     }
 }

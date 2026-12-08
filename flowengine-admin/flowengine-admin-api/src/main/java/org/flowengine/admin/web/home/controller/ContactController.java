@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.ContactDTO;
 import org.flowengine.admin.application.home.dto.ContactSearchDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

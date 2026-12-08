@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.QuickAppDTO;
 import org.flowengine.admin.application.home.dto.SaveQuickAppRequest;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -47,6 +47,6 @@ public class QuickAppController {
     public R<Void> saveQuickAppConfig(@RequestBody @Valid SaveQuickAppRequest request) {
         log.info("保存快捷应用配置: appIds={}", request.getAppIds());
         boolean success = homeDashboardAppService.saveQuickAppConfig(request);
-        return success ? R.ok() : R.fail("保存失败");
+        return success ? R.ok("success") : R.fail("保存失败");
     }
 }

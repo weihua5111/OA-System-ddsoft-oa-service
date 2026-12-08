@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.ImSettingsCustomList;
 import org.flowengine.admin.infrastructure.business.mapper.ImSettingsCustomListMapper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -39,7 +39,7 @@ public class ImSettingsCustomListController {
             } else {
                 settingsCustomListMapper.updateById(setting);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存列表自定义失败: {}", e.getMessage());
             return R.fail("保存列表自定义失败: " + e.getMessage());
@@ -53,7 +53,7 @@ public class ImSettingsCustomListController {
             @Parameter(description = "列表自定义ID") @RequestParam String id) {
         try {
             settingsCustomListMapper.deleteById(id);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除列表自定义失败: {}", e.getMessage());
             return R.fail("删除列表自定义失败: " + e.getMessage());

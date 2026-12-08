@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.AuthorityMatrixDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessAuthorityDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessAuthorityService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.validation.annotation.Validated;
@@ -100,7 +100,7 @@ public class ProcessAuthorityController {
         }
         log.info("保存流程权限: flowId={}, authorityType={}, count={}", flowId, defaultAuthType, authorities.size());
         processAuthorityService.saveAuthority(flowId, authorities);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/save-matrix")
@@ -115,7 +115,7 @@ public class ProcessAuthorityController {
             return R.fail("流程ID不能为空");
         }
         processAuthorityService.saveAuthority(resolvedFlowId, authorities == null ? List.of() : authorities);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/save-rules")
@@ -141,7 +141,7 @@ public class ProcessAuthorityController {
             }
         }
         processAuthorityService.saveAuthority(flowId, rules);
-        return R.ok();
+        return R.ok("success");
     }
 
     private ProcessAuthorityDTO toAuthorityDTO(Map<?, ?> rawMap, Integer defaultAuthType) {
@@ -214,7 +214,7 @@ public class ProcessAuthorityController {
     public R<Void> deleteAuthority(
             @Parameter(description = "权限ID") @PathVariable String authorityId) {
         processAuthorityService.deleteAuthority(authorityId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/batch-delete")
@@ -222,7 +222,7 @@ public class ProcessAuthorityController {
     @SaCheckPermission("workflow:authority:remove")
     public R<Void> batchDeleteAuthority(@RequestBody List<String> authorityIds) {
         processAuthorityService.batchDeleteAuthority(authorityIds);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete-all")
@@ -241,7 +241,7 @@ public class ProcessAuthorityController {
         }
         log.info("清空权限: flowId={}, authorityType={}", flowId, authType);
         processAuthorityService.deleteByFlowIdAndType(flowId, authType);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete-all-users")
@@ -254,7 +254,7 @@ public class ProcessAuthorityController {
         Integer authType = parseIntOrConvert(authTypeStr, null);
         if (authType == null) authType = 1;
         processAuthorityService.deleteUserByFlowIdAndType(flowId, authType);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete-all-depts")
@@ -267,7 +267,7 @@ public class ProcessAuthorityController {
         Integer authType = parseIntOrConvert(authTypeStr, null);
         if (authType == null) authType = 1;
         processAuthorityService.deleteDeptByFlowIdAndType(flowId, authType);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete-all-posts")
@@ -280,7 +280,7 @@ public class ProcessAuthorityController {
         Integer authType = parseIntOrConvert(authTypeStr, null);
         if (authType == null) authType = 1;
         processAuthorityService.deletePostByFlowIdAndType(flowId, authType);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete-all-roles")
@@ -293,7 +293,7 @@ public class ProcessAuthorityController {
         Integer authType = parseIntOrConvert(authTypeStr, null);
         if (authType == null) authType = 1;
         processAuthorityService.deleteRoleByFlowIdAndType(flowId, authType);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delete-one")
@@ -325,7 +325,7 @@ public class ProcessAuthorityController {
         } else {
             return R.fail("缺少 userId/deptId/postId/roleId");
         }
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/check-start")
@@ -407,7 +407,7 @@ public class ProcessAuthorityController {
             processAuthorityService.saveProcessUserAuthority(modelId, authorityType, dataList);
             log.info("【权限保存-saveProcessUserAuthority】service 执行完成, modelId={}, authorityType={}", modelId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("保存用户权限失败", e);
             return R.fail("保存失败: " + e.getMessage());
@@ -429,7 +429,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteProcessUserAuthority(modelId, userId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除用户权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -450,7 +450,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteAllProcessUserAuthority(modelId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除所有用户权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -521,7 +521,7 @@ public class ProcessAuthorityController {
             processAuthorityService.saveProcessDeptAuthority(modelId, authorityType, dataList);
             log.info("【权限保存-saveProcessDeptAuthority】service 执行完成");
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("保存部门权限失败", e);
             return R.fail("保存失败: " + e.getMessage());
@@ -543,7 +543,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteProcessDeptAuthority(modelId, deptId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除部门权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -564,7 +564,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteAllProcessDeptAuthority(modelId, authorityType);
             
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除所有部门权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -623,7 +623,7 @@ public class ProcessAuthorityController {
             processAuthorityService.saveProcessPostAuthority(modelId, authorityType, dataList);
             log.info("【权限保存-saveProcessPostAuthority】service 执行完成");
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("保存岗位权限失败", e);
             return R.fail("保存失败: " + e.getMessage());
@@ -645,7 +645,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteProcessPostAuthority(modelId, postId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除岗位权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -666,7 +666,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteAllProcessPostAuthority(modelId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除所有岗位权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -725,7 +725,7 @@ public class ProcessAuthorityController {
             processAuthorityService.saveProcessRoleAuthority(modelId, authorityType, dataList);
             log.info("【权限保存-saveProcessRoleAuthority】service 执行完成");
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("保存角色权限失败", e);
             return R.fail("保存失败: " + e.getMessage());
@@ -747,7 +747,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteProcessRoleAuthority(modelId, roleId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除角色权限失败", e);
             return R.fail("删除失败: " + e.getMessage());
@@ -768,7 +768,7 @@ public class ProcessAuthorityController {
             Integer authorityType = convertAuthType(authType);
             processAuthorityService.deleteAllProcessRoleAuthority(modelId, authorityType);
 
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除所有角色权限失败", e);
             return R.fail("删除失败: " + e.getMessage());

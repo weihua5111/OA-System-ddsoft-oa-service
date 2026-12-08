@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.vo.NewtabMyAppVo;
 import org.flowengine.app.web.service.INewtabMyAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,7 +51,7 @@ public class NewtabMyAppController {
     public R<Void> collect(
             @Parameter(description = "应用ID") @RequestParam Long appId) {
         boolean result = myAppService.collect(appId);
-        return result ? R.ok() : R.fail("收藏失败");
+        return result ? R.ok("success") : R.fail("收藏失败");
     }
 
     /**
@@ -64,7 +64,7 @@ public class NewtabMyAppController {
     public R<Void> uncollect(
             @Parameter(description = "应用ID") @RequestParam Long appId) {
         boolean result = myAppService.uncollect(appId);
-        return result ? R.ok() : R.fail("取消收藏失败");
+        return result ? R.ok("success") : R.fail("取消收藏失败");
     }
 
     /**
@@ -90,7 +90,7 @@ public class NewtabMyAppController {
     public R<Void> setTop(
             @Parameter(description = "应用ID") @RequestParam Long appId) {
         boolean result = myAppService.setTop(appId);
-        return result ? R.ok() : R.fail("置顶失败");
+        return result ? R.ok("success") : R.fail("置顶失败");
     }
 
     /**
@@ -103,6 +103,6 @@ public class NewtabMyAppController {
     public R<Void> cancelTop(
             @Parameter(description = "应用ID") @RequestParam Long appId) {
         boolean result = myAppService.cancelTop(appId);
-        return result ? R.ok() : R.fail("取消置顶失败");
+        return result ? R.ok("success") : R.fail("取消置顶失败");
     }
 }

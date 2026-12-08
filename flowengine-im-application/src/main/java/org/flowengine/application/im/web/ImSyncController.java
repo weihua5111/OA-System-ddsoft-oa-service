@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSyncApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.im.dto.SyncRecordDTO;
 import org.flowengine.im.dto.SyncDeviceDTO;
 import org.flowengine.im.dto.SyncRequestDTO;
@@ -104,7 +104,7 @@ public class ImSyncController {
 
             SyncRecordDTO record = syncService.getLatestSyncRecord(userId, deviceId);
             if (record == null) {
-                return R.ok();
+                return R.ok("success");
             }
             return R.ok(record);
         } catch (Exception e) {
@@ -192,7 +192,7 @@ public class ImSyncController {
             }
 
             syncService.deviceHeartbeat(deviceId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Sync] Device heartbeat failed: {}", e.getMessage());
             return R.fail("Device heartbeat failed");
@@ -225,7 +225,7 @@ public class ImSyncController {
             }
 
             syncService.unregisterDevice(deviceId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Sync] Unregister device failed: {}", e.getMessage());
             return R.fail("Unregister device failed");

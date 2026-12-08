@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.definition.FlowButtonConfigApplicatio
 import org.flowengine.workflow.application.step.dto.FlowButtonConfigDTO;
 import org.flowengine.workflow.application.step.dto.FlowButtonConfigSaveRequest;
 import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,6 +52,6 @@ public class FlowButtonConfigController {
         log.info("保存流程按钮配置: definitionId={}", request.getDefinitionId());
         Long userId = LoginHelper.getUserId();
         flowButtonConfigApplicationService.saveButtonConfig(request, userId);
-        return R.ok();
+        return R.ok("success");
     }
 }

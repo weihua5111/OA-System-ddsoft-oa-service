@@ -10,7 +10,7 @@ import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImMessageReadReceiptService;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,7 +45,7 @@ public class ImMessageOperationController {
                 ackDTO.traceId()
         );
         boolean success = messageStateService.processAck(safe);
-        return success ? R.ok() : R.fail("ACK处理失败");
+        return success ? R.ok("success") : R.fail("ACK处理失败");
     }
 
     @PostMapping("/withdraw")
@@ -64,7 +64,7 @@ public class ImMessageOperationController {
                 withdrawDTO.sessionId()
         );
         boolean success = withdrawService.withdrawMessage(safe);
-        return success ? R.ok() : R.fail("撤回失败");
+        return success ? R.ok("success") : R.fail("撤回失败");
     }
 
     @GetMapping("/withdraw/check")
@@ -103,7 +103,7 @@ public class ImMessageOperationController {
                 readReceiptDTO.deviceId()
         );
         boolean success = readReceiptService.markAsRead(safe);
-        return success ? R.ok() : R.fail("标记已读失败");
+        return success ? R.ok("success") : R.fail("标记已读失败");
     }
 
     @PostMapping("/read/batch")

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-monitor-api</artifactId>
+    <packaging>jar</packaging>
+    <name>flowengine-monitor-api</name>
+    <description>
+        FlowEngine 监控接口层（Controller）。
+        2026-12-08 新建：把原先散落在 application / infrastructure 两层的 3 个 Controller 归位到 api 层，
+        补齐 monitor 四件套（api / application / domain / infrastructure）。
+        URL 与方法签名保持不变，仅物理位置与包名变化：
+        - MonitorConnectionPoolController  ← flowengine-application-monitor (org.flowengine.application.monitor.web)
+        - MonitorWebSocketController       ← flowengine-application-monitor (org.flowengine.application.monitor.web)
+        - MonitorWebSocketLogController    ← flowengine-monitor-infrastructure (org.flowengine.monitor.controller)
+        Controller 由 server 的 @SpringBootApplication(scanBasePackages = "org.flowengine") 全局扫描注册。
+    </description>
+
+    <dependencies>
+        <!-- 依赖监控应用层（传递引入 monitor-domain） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-application-monitor</artifactId>
+        </dependency>
+
+        <!-- 依赖监控基础设施层：api 需把 infrastructure 带到运行时 classpath，RepositoryImpl 才能装配 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-monitor-infrastructure</artifactId>
+        </dependency>
+
+        <!-- 依赖监控领域层（显式声明：Controller 直接使用 domain 的 VO / 聚合 / 领域服务接口） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-monitor-domain</artifactId>
+        </dependency>
+
+        <!-- 依赖核心通用模块（R / TableDataInfo） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
+
+        <!-- 权限注解 @SaCheckPermission -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-satoken</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Swagger / OpenAPI Annotations -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

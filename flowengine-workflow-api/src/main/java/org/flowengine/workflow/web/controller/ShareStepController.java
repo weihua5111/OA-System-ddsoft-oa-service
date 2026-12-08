@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.component.ShareStepComponent;
 import org.flowengine.workflow.domain.model.step.ShareStepConfig;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -52,7 +52,7 @@ public class ShareStepController {
         log.info("更新共享步骤配置: id={}", id);
         dto.setId(id);
         shareStepComponent.updateShareConfig(dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -66,7 +66,7 @@ public class ShareStepController {
             @Parameter(description = "用户ID") @RequestParam Long userId) {
         log.info("删除共享步骤配置: id={}, userId={}", id, userId);
         shareStepComponent.deleteShareConfig(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

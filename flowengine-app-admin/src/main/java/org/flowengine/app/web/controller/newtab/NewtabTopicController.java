@@ -10,7 +10,7 @@ import org.flowengine.app.web.domain.bo.NewtabTopicBo;
 import org.flowengine.app.web.domain.vo.NewtabTopicVo;
 import org.flowengine.app.web.service.INewtabTopicService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -57,7 +57,7 @@ public class NewtabTopicController {
             return R.fail("无权限维护专题目录");
         }
         boolean result = topicService.updateTopic(bo);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     @SaCheckLogin
@@ -68,7 +68,7 @@ public class NewtabTopicController {
             return R.fail("无权限维护专题目录");
         }
         boolean result = topicService.deleteTopic(id);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     @SaCheckLogin

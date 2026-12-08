@@ -31,6 +31,14 @@ public class PmMyController {
         return R.ok(myService.tasks(status, pageNum, pageSize));
     }
 
+    /** 20261206-chenweihua：总览「今日关注」专用，与 dashboard 共用 taskWrapper 可见性口径 */
+    @SaCheckLogin
+    @GetMapping("/due-tasks")
+    public R<Map<String, Object>> dueTasks(@RequestParam(required = false) Integer pageNum,
+                                           @RequestParam(required = false) Integer pageSize) {
+        return R.ok(myService.dueTasks(pageNum, pageSize));
+    }
+
     @SaCheckLogin
     @GetMapping("/approvals")
     public R<Map<String, Object>> approvals() {

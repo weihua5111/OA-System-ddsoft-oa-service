@@ -3,7 +3,7 @@ package org.flowengine.database.web.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.database.domain.entity.SqlExecuteLog;
 import org.flowengine.database.service.ISqlLogService;
 import org.springframework.web.bind.annotation.*;
@@ -128,7 +128,7 @@ public class SqlLogController {
     public R<Void> deleteHistory(@PathVariable Long id) {
         try {
             boolean result = sqlLogService.removeById(id);
-            return result ? R.ok() : R.fail("删除失败");
+            return result ? R.ok("success") : R.fail("删除失败");
         } catch (Exception e) {
             log.error("删除历史记录失败: {}", e.getMessage());
             return R.fail("删除历史记录失败: " + e.getMessage());

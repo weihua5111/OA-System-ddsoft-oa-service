@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.FreeFlowApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,7 +48,7 @@ public class FreeFlowController {
             @RequestBody Map<String, Object> params) {
         log.info("申请自由流程: definitionId={}", params.get("definitionId"));
         String instId = freeFlowApplicationService.applyFreeFlow(params);
-        return new R<>(R.SUCCESS_CODE, "success", instId);
+        return new R<>(R.SUCCESS, "success", instId);
     }
 
     /**
@@ -60,7 +60,7 @@ public class FreeFlowController {
             @RequestBody Map<String, Object> params) {
         log.info("审批自由流程: instId={}", params.get("instId"));
         freeFlowApplicationService.approveFreeFlow(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -99,6 +99,6 @@ public class FreeFlowController {
             @Parameter(description = "取消原因") @RequestParam(required = false) String reason) {
         log.info("取消自由流程: instId={}", instId);
         freeFlowApplicationService.cancelFreeFlow(instId, reason);
-        return R.ok();
+        return R.ok("success");
     }
 }

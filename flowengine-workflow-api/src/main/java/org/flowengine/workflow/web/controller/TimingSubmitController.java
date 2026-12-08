@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.TimingSubmitApiService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRequest;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitResponse;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftCallbackDTO;
@@ -85,7 +85,7 @@ public class TimingSubmitController {
         if (result == null || !result.getSuccess()) {
             return R.fail(result != null ? result.getMessage() : "草稿保存失败");
         }
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/instance/{instanceId}/timing-submit")

@@ -3,7 +3,7 @@ package org.flowengine.workflow.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.service.FreeFlowApplicationService;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,7 +40,7 @@ public class FreeFlowController {
     @Operation(summary = "审批自由流程")
     public R<Void> approve(@RequestBody Map<String, Object> params) {
         freeFlowApplicationService.approveFreeFlow(params);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/apply-list")
@@ -63,6 +63,6 @@ public class FreeFlowController {
         String instId = params.get("instId") == null ? null : String.valueOf(params.get("instId"));
         String reason = params.get("reason") == null ? null : String.valueOf(params.get("reason"));
         freeFlowApplicationService.cancelFreeFlow(instId, reason);
-        return R.ok();
+        return R.ok("success");
     }
 }

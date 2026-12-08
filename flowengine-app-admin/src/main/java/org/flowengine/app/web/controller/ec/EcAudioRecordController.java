@@ -11,7 +11,7 @@ import org.flowengine.app.web.domain.bo.EcAudioRecordBo;
 import org.flowengine.app.web.domain.vo.EcAudioRecordVo;
 import org.flowengine.app.web.service.IEcAudioRecordService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -64,13 +64,13 @@ public class EcAudioRecordController {
     @PostMapping("/create")
     @Operation(summary = "新增录音记录")
     public R<Void> create(@Valid @RequestBody EcAudioRecordBo bo) {
-        return audioRecordService.add(bo) ? R.ok() : R.fail("新增失败");
+        return audioRecordService.add(bo) ? R.ok("success") : R.fail("新增失败");
     }
 
     @SaCheckLogin
     @DeleteMapping("/delete")
     @Operation(summary = "删除录音记录")
     public R<Void> delete(@Parameter(description = "记录ID") @RequestParam Long id) {
-        return audioRecordService.delete(id) ? R.ok() : R.fail("删除失败，记录不存在");
+        return audioRecordService.delete(id) ? R.ok("success") : R.fail("删除失败，记录不存在");
     }
 }

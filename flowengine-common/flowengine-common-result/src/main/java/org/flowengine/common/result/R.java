@@ -1,42 +1,44 @@
 package org.flowengine.common.result;
 
-import java.io.Serializable;
+import java.io.Serial;
 
 /**
- * 统一响应结果（历史第二套 R）。
+ * 迁移期兼容响应类型：保留历史 API 与默认文案，同时把类型统一到
+ * {@link org.flowengine.common.core.domain.R}。
  *
- * <p>20261129 P1 治理说明：项目中同时存在 {@code org.flowengine.common.core.domain.R}
- * 与本类，前者已被 609 个文件使用，是本项目的主流响应类型；本类主要留在 workflow-api 等
- * 历史模块中。<b>两套并存是迁移期现状，不是两套不同语义</b>：新代码一律使用
- * {@code common.core.domain.R}，本类只做兼容性保留，后续按模块逐步迁移后删除。
- * 本类与 core 版本 API 不完全等价（后者有 isSuccess(R)/okMsg/fail(T) 等静态方法），
- * 迁移时不能简单全局替换 import。</p>
+ * <p>20261208-chenweihua：本类原有 215 个使用文件，直接删除或全局替换 import 会改变
+ * 成功文案（success → 操作成功）和 warn 状态码（301 → 601）。这里改为继承统一 R，
+ * 并覆写静态方法保持历史行为；新代码禁止再 import 本类，由静态门禁冻结存量。</p>
  *
  * @param <T> 数据类型
+ * @deprecated 迁移期兼容类，新代码请使用 {@link org.flowengine.common.core.domain.R}
  */
-public class R<T> implements Serializable {
+@Deprecated
+public class R<T> extends org.flowengine.common.core.domain.R<T> {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
-    public static final int SUCCESS_CODE = 200;
-    public static final int FAIL_CODE = 500;
+    /** 兼容历史常量名。 */
+    public static final int SUCCESS_CODE = org.flowengine.common.core.domain.R.SUCCESS;
+    /** 兼容历史常量名。 */
+    public static final int FAIL_CODE = org.flowengine.common.core.domain.R.FAIL;
+    /** 历史 warn 状态码与统一 R 的 HttpStatus.WARN(601) 不同，必须保留。 */
+    private static final int LEGACY_WARN_CODE = 301;
 
-    private int code;
-    private String msg;
-    private T data;
-
-    public R() {}
+    public R() {
+        super();
+    }
 
     public R(int code, String msg) {
-        this.code = code;
-        this.msg = msg;
+        super(code, msg);
     }
 
     public R(int code, String msg, T data) {
-        this.code = code;
-        this.msg = msg;
-        this.data = data;
+        super(code, msg, data);
     }
+
+    // ==================== 成功响应 ====================
 
     public static <T> R<T> ok() {
         return new R<>(SUCCESS_CODE, "success");
@@ -58,6 +60,12 @@ public class R<T> implements Serializable {
         return ok(msg);
     }
 
+    public static <T> R<T> okMsg(String msg, T data) {
+        return ok(msg, data);
+    }
+
+    // ==================== 失败响应 ====================
+
     public static <T> R<T> fail() {
         return new R<>(FAIL_CODE, "operation failed");
     }
@@ -66,12 +74,30 @@ public class R<T> implements Serializable {
         return new R<>(FAIL_CODE, msg);
     }
 
+    public static <T> R<T> fail(T data) {
+        return new R<>(FAIL_CODE, "operation failed", data);
+    }
+
+    public static <T> R<T> fail(String msg, T data) {
+        return new R<>(FAIL_CODE, msg, data);
+    }
+
     public static <T> R<T> fail(int code, String msg) {
         return new R<>(code, msg);
     }
 
+    public static <T> R<T> fail(String code, String msg) {
+        return new R<>(Integer.parseInt(code), msg);
+    }
+
+    // ==================== 警告/特殊状态响应 ====================
+
     public static <T> R<T> warn(String msg) {
-        return new R<>(301, msg);
+        return new R<>(LEGACY_WARN_CODE, msg);
+    }
+
+    public static <T> R<T> warn(String msg, T data) {
+        return new R<>(LEGACY_WARN_CODE, msg, data);
     }
 
     public static <T> R<T> unauthorized(String msg) {
@@ -82,46 +108,28 @@ public class R<T> implements Serializable {
         return new R<>(403, msg);
     }
 
-    public int getCode() {
-        return code;
-    }
+    // ==================== 状态判断与流式 API ====================
 
-    public void setCode(int code) {
-        this.code = code;
-    }
-
-    public String getMsg() {
-        return msg;
-    }
-
-    public void setMsg(String msg) {
-        this.msg = msg;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public void setData(T data) {
-        this.data = data;
-    }
-
-    public R<T> code(int code) {
-        this.code = code;
-        return this;
-    }
-
-    public R<T> msg(String msg) {
-        this.msg = msg;
-        return this;
-    }
-
-    public R<T> data(T data) {
-        this.data = data;
-        return this;
-    }
-
+    /** 历史实例方法；统一 R 提供的是静态方法 isSuccess(R)，签名不同不冲突。 */
     public boolean isSuccess() {
-        return code == SUCCESS_CODE;
+        return getCode() == SUCCESS_CODE;
+    }
+
+    @Override
+    public R<T> code(int code) {
+        super.code(code);
+        return this;
+    }
+
+    @Override
+    public R<T> msg(String msg) {
+        super.msg(msg);
+        return this;
+    }
+
+    @Override
+    public R<T> data(T data) {
+        super.data(data);
+        return this;
     }
 }

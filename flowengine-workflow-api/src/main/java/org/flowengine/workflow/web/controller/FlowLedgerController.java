@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.FlowLedgerConfigDTO;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.application.workflow.service.FlowLedgerService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,7 +57,7 @@ public class FlowLedgerController {
         }
         log.warn("保存台账配置未真存: flowId={}, procVersion={}, result={}",
                 dto.getFlowId(), dto.getProcVersion(), result);
-        return new R<>(R.FAIL_CODE, "保存失败：数据库未确认写入", result);
+        return new R<>(R.FAIL, "保存失败：数据库未确认写入", result);
     }
 
     @DeleteMapping("/config/{configId}")
@@ -65,7 +65,7 @@ public class FlowLedgerController {
     public R<String> deleteConfig(
             @Parameter(description = "配置ID") @PathVariable String configId) {
         flowLedgerService.deleteConfig(configId);
-        return new R<>(R.SUCCESS_CODE, "删除成功", null);
+        return new R<>(R.SUCCESS, "删除成功", null);
     }
 
     /**

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.HighPerformanceDiagnosticService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -96,6 +96,6 @@ public class WorkflowDiagnosticController {
     public R<String> resetDiagnostics() {
         log.info("重置诊断统计数据");
         diagnosticService.resetStats();
-        return new R<>(R.SUCCESS_CODE, "重置成功", "重置成功");
+        return new R<>(R.SUCCESS, "重置成功", "重置成功");
     }
 }

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSysMessageApplicationService;
 import org.flowengine.application.im.dto.SysMessageDTO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -87,7 +87,7 @@ public class ImSysMessageController {
             @Parameter(description = "消息ID") @RequestParam String msgId) {
         try {
             sysMessageService.markAsRead(msgId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[SysMsg] 标记已读失败: {}", e.getMessage());
             return R.fail("标记已读失败");
@@ -107,7 +107,7 @@ public class ImSysMessageController {
                 return R.fail("用户未登录");
             }
             sysMessageService.markAllAsRead(userId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[SysMsg] 全部已读失败: {}", e.getMessage());
             return R.fail("全部已读失败");

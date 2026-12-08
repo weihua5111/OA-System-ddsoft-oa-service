@@ -13,7 +13,7 @@ import org.flowengine.workflow.application.workflow.dto.SubscribeResult;
 import org.flowengine.workflow.application.workflow.service.SubscriptionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.FavoriteVO;
 import org.flowengine.workflow.application.workflow.vo.SubscribeVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -71,7 +71,7 @@ public class SubscriptionController {
                 subscribeType, procKey, instId, cancelUserId);
 
         boolean success = subscriptionApplicationService.unsubscribe(subscribeType, procKey, instId, cancelUserId);
-        return success ? R.ok() : R.fail("订阅不存在");
+        return success ? R.ok("success") : R.fail("订阅不存在");
     }
 
     /**
@@ -144,7 +144,7 @@ public class SubscriptionController {
                 favoriteType, procKey, instId, cancelUserId);
 
         boolean success = subscriptionApplicationService.cancelFavoriteProcess(favoriteType, procKey, instId, cancelUserId);
-        return success ? R.ok() : R.fail("收藏不存在");
+        return success ? R.ok("success") : R.fail("收藏不存在");
     }
 
     /**

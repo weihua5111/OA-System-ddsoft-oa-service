@@ -10,7 +10,7 @@ import org.flowengine.app.web.domain.bo.SystemBasicConfigBo;
 import org.flowengine.app.web.domain.vo.SystemBasicConfigVo;
 import org.flowengine.app.web.service.ISystemBasicConfigService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -55,7 +55,7 @@ public class SystemBasicConfigController {
         if (!isAdminOperator()) {
             return R.fail("无权限更新全局配置");
         }
-        return basicConfigService.update(bo) ? R.ok() : R.fail("更新失败");
+        return basicConfigService.update(bo) ? R.ok("success") : R.fail("更新失败");
     }
 
     @SaCheckLogin
@@ -65,7 +65,7 @@ public class SystemBasicConfigController {
         if (!isAdminOperator()) {
             return R.fail("无权限删除全局配置");
         }
-        return basicConfigService.delete(id) ? R.ok() : R.fail("删除失败");
+        return basicConfigService.delete(id) ? R.ok("success") : R.fail("删除失败");
     }
 
     @SaCheckLogin
@@ -113,7 +113,7 @@ public class SystemBasicConfigController {
         if (!isAdminOperator()) {
             return R.fail("无权限保存全局默认配置");
         }
-        return basicConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+        return basicConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok("success") : R.fail("保存失败");
     }
 
     @SaCheckLogin

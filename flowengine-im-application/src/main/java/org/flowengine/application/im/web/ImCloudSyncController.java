@@ -10,7 +10,7 @@ import org.flowengine.application.im.service.ImCloudSyncService;
 import org.flowengine.im.application.dto.CloudSyncRequestDTO;
 import org.flowengine.im.application.dto.CloudSyncResponseDTO;
 import org.flowengine.im.application.dto.UserPublicKeyDTO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.po.ImSyncRecordPO;
 import org.springframework.validation.annotation.Validated;
@@ -152,7 +152,7 @@ public class ImCloudSyncController {
                 return R.fail("用户未登录");
             }
             cloudSyncService.deleteSyncRecord(String.valueOf(userId), deviceId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[CloudSync] 删除同步记录失败: {}", e.getMessage());
             return R.fail("删除同步记录失败");

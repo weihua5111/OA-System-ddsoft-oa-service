@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.CategoryApplicationService;
 import org.flowengine.workflow.application.workflow.vo.CategoryVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -118,7 +118,7 @@ public class CategoryController {
             normalized.put("categoryCode", normalized.get("code"));
         }
         categoryApplicationService.saveCategory(normalized);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{id}")
@@ -127,7 +127,7 @@ public class CategoryController {
         // 删除分类属管理动作，内联管理员守卫
         assertCategoryManageAdmin();
         categoryApplicationService.deleteCategory(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     private Map<String, Object> normalizeCategoryMap(Map<String, Object> raw) {

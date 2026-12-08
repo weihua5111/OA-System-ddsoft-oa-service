@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.NextStepVO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
@@ -808,7 +808,7 @@ public class WorkflowTaskFrontendCompatController {
             dto.setOpinion(opinion);
             dto.setApprovalResult(1); // 1=通过
             taskApplicationService.completeTask(taskId, dto);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[快捷审批] 失败: taskId={}, err={}", taskId, e.getMessage());
             return R.fail("审批失败: " + e.getMessage());
@@ -844,7 +844,7 @@ public class WorkflowTaskFrontendCompatController {
                 // 驳回到发起人
                 taskApplicationService.rejectTask(taskId, opinion, userId);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[退回任务] 失败: taskId={}, err={}", taskId, e.getMessage());
             return R.fail("退回失败: " + e.getMessage());
@@ -866,7 +866,7 @@ public class WorkflowTaskFrontendCompatController {
         }
         try {
             taskApplicationService.unclaimTask(taskId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[取消签收] 失败: taskId={}, err={}", taskId, e.getMessage());
             return R.fail("取消签收失败: " + e.getMessage());
@@ -953,7 +953,7 @@ public class WorkflowTaskFrontendCompatController {
             // 改用已有的 InstCcApplicationService.updateCcReadTimeByCcId（同一 domain 端口，
             // readTime 由服务内部取 now()，语义一致）
             instCcApplicationService.updateCcReadTimeByCcId(ccId);
-            return R.ok();
+            return R.ok("success");
         } catch (NumberFormatException e) {
             log.warn("[确认抄送] 解析ccId失败: id={}", id);
             return R.fail("无效的抄送ID");
@@ -974,7 +974,7 @@ public class WorkflowTaskFrontendCompatController {
             // 本次只做分层搬迁，不借机新增副作用。
             int rows = taskFrontendCompatQueryService.deleteCcById(ccId);
             if (rows > 0) {
-                return R.ok();
+                return R.ok("success");
             } else {
                 return R.fail("抄送记录不存在");
             }
@@ -1102,7 +1102,7 @@ public class WorkflowTaskFrontendCompatController {
 
         try {
             favoriteProcessApplicationService.favorite(userId, procKey);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[收藏流程] 失败: procKey={}, err={}", procKey, e.getMessage());
             return R.fail("收藏失败: " + e.getMessage());
@@ -1126,7 +1126,7 @@ public class WorkflowTaskFrontendCompatController {
             } else {
                 return R.fail("流程定义Key不能为空");
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[取消收藏] 失败: procKey={}, err={}", procKey, e.getMessage());
             return R.fail("取消收藏失败: " + e.getMessage());
@@ -1261,7 +1261,7 @@ public class WorkflowTaskFrontendCompatController {
         try {
             // 调用 ProcessInstanceController 相同的服务方法
             processInstanceApplicationService.deleteProcessInst(instId, reason, resolvedOperatorId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[删除流程] 失败: instId={}, err={}", instId, e.getMessage());
             return R.fail("删除失败: " + e.getMessage());
@@ -1293,7 +1293,7 @@ public class WorkflowTaskFrontendCompatController {
         dto.setFromUserId(resolvedUserId);
         dto.setToUserId(body == null ? null : stringValue(body, "targetUserId", "toUserId"));
         processOperationService.urgeProcess(dto);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/claim")
@@ -1313,7 +1313,7 @@ public class WorkflowTaskFrontendCompatController {
         // 签收人只认登录态，忽略 query/body 里的 userId/me/operatorId
         String resolvedUserId = CurrentUser.id(userId);
         taskApplicationService.claimTask(resolvedTaskId, resolvedUserId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/complete")
@@ -1375,24 +1375,24 @@ public class WorkflowTaskFrontendCompatController {
         try {
             if ("reject".equalsIgnoreCase(action) || "sendBack".equalsIgnoreCase(action)) {
                 taskApplicationService.rejectTask(body.getTaskId(), body.getOpinion(), body.getUserId());
-                return R.ok();
+                return R.ok("success");
             }
             if ("transfer".equalsIgnoreCase(action)) {
                 if (body.getTargetUserId() == null || body.getTargetUserId().isBlank()) {
                     return R.fail("目标用户ID不能为空");
                 }
                 taskApplicationService.transferTask(body.getTaskId(), body.getTargetUserId(), body.getUserId());
-                return R.ok();
+                return R.ok("success");
             }
             if ("delegate".equalsIgnoreCase(action) || "entrust".equalsIgnoreCase(action)) {
                 if (body.getTargetUserId() == null || body.getTargetUserId().isBlank()) {
                     return R.fail("目标用户ID不能为空");
                 }
                 taskApplicationService.delegateTask(body.getTaskId(), body.getTargetUserId(), body.getUserId());
-                return R.ok();
+                return R.ok("success");
             }
             taskApplicationService.completeTask(body.getTaskId(), body);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -1643,7 +1643,7 @@ public class WorkflowTaskFrontendCompatController {
         // 驳回操作人只认登录态，忽略 body 里的 userId
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTask(body.getTaskId(), body.getOpinion(), userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/reject/to-step")
@@ -1660,7 +1660,7 @@ public class WorkflowTaskFrontendCompatController {
         // 防止冒用他人身份驳回/跳转其任务（服务层 verifyOperatorAuthorized 还会再校验办理人身份）。
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/withdraw")
@@ -1672,7 +1672,7 @@ public class WorkflowTaskFrontendCompatController {
         // 撤回操作人只认登录态，忽略 body 里的 userId
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.withdrawProcess(body.getInstId(), userId, body.getOpinion());
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delegate")
@@ -1687,7 +1687,7 @@ public class WorkflowTaskFrontendCompatController {
         // 委托操作人只认登录态，忽略 body 里的 userId
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.delegateTask(body.getTaskId(), body.getTargetUserId(), userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/transfer")
@@ -1707,7 +1707,7 @@ public class WorkflowTaskFrontendCompatController {
         taskApplicationService.transferTask(body.getTaskId(), body.getTargetUserId(), body.getUserId());
         recordTaskLog(instInfo[0], instInfo[1], body.getTaskId(), body.getUserId(), "TRANSFER",
                 "转派任务至用户=" + body.getTargetUserId(), "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/forward")
@@ -1723,7 +1723,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("用户ID不能为空");
         }
         taskApplicationService.forwardTask(body.getTaskId(), body.getTargetUserId(), body.getOpinion(), body.getUserId());
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/add-sign")
@@ -1764,7 +1764,7 @@ public class WorkflowTaskFrontendCompatController {
                 resolvedTargetUserId, resolvedUserId, "加签");
         recordTaskLog(resolvedInstId, resolvedStepId, null, resolvedUserId, "ADD_SIGN",
                 "加签至用户=" + resolvedTargetUserId, "SUCCESS");
-        return new R<>(R.SUCCESS_CODE, "加签成功", "加签成功");
+        return new R<>(R.SUCCESS, "加签成功", "加签成功");
     }
 
     @PostMapping("/add-sign/typed")
@@ -1784,7 +1784,7 @@ public class WorkflowTaskFrontendCompatController {
         }
         String signType = body.getSignType() == null || body.getSignType().isBlank() ? "parallel" : body.getSignType();
         taskApplicationService.addSign(body.getInstId(), body.getStepId(), body.getTargetUserId(), signType, body.getUserId());
-        return new R<>(R.SUCCESS_CODE, "加签成功", "加签成功");
+        return new R<>(R.SUCCESS, "加签成功", "加签成功");
     }
 
     @PostMapping("/remove-sign")
@@ -1800,7 +1800,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.<String>fail("用户ID不能为空");
         }
         taskApplicationService.removeSign(body.getTaskId(), body.getTargetUserId(), body.getUserId());
-        return new R<>(R.SUCCESS_CODE, "减签成功", "减签成功");
+        return new R<>(R.SUCCESS, "减签成功", "减签成功");
     }
 
     @PostMapping("/remove-sign/typed")
@@ -1816,7 +1816,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.<String>fail("用户ID不能为空");
         }
         taskApplicationService.removeSign(body.getTaskId(), body.getTargetUserId(), body.getOpinion(), body.getUserId());
-        return new R<>(R.SUCCESS_CODE, "减签成功", "减签成功");
+        return new R<>(R.SUCCESS, "减签成功", "减签成功");
     }
 
     @PostMapping("/add-temp-sign")
@@ -1843,13 +1843,13 @@ public class WorkflowTaskFrontendCompatController {
             }
             String result = taskApplicationService.addTempSignUserByInstStep(
                     body.getInstId(), body.getStepId(), targetUserId, operatorId, body.getOpinion());
-            return new R<>(R.SUCCESS_CODE, result, result);
+            return new R<>(R.SUCCESS, result, result);
         }
         if (body.getTaskId() == null || body.getTaskId().isBlank()) {
             return R.<String>fail("任务ID不能为空");
         }
         String result = taskApplicationService.addTempSignUser(body.getTaskId(), targetUserId, operatorId, body.getOpinion());
-        return new R<>(R.SUCCESS_CODE, result, result);
+        return new R<>(R.SUCCESS, result, result);
     }
 
     @GetMapping({"/nodes", "/node-list", "/chain"})
@@ -1880,7 +1880,7 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("任务ID不能为空");
         }
         taskApplicationService.completeTask(body.getTaskId(), body);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/jump")
@@ -1898,7 +1898,7 @@ public class WorkflowTaskFrontendCompatController {
         // 防止冒用他人身份驳回/跳转其任务（服务层 verifyOperatorAuthorized 还会再校验办理人身份）。
         String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTaskToStep(body.getTaskId(), body.getTargetStepId(), body.getOpinion(), userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @Data

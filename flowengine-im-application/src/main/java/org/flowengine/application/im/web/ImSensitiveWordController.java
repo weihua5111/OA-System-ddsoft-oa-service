@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSensitiveWordManagementService;
 import org.flowengine.application.im.service.ImSensitiveWordService;
 import org.flowengine.common.core.constant.TenantConstants;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.im.domain.model.entity.ImSensitiveWord;
 import org.springframework.web.bind.annotation.*;
 

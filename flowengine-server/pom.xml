@@ -523,17 +523,12 @@
         </dependency>
 
         <!-- ========== FlowEngine 监控模块 ========== -->
+        <!-- 2026-12-08 起只依赖 flowengine-monitor-api，由它传递引入
+             flowengine-application-monitor / flowengine-monitor-domain /
+             flowengine-monitor-infrastructure，与其他四件套域保持一致。 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-monitor-domain</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-monitor-infrastructure</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-application-monitor</artifactId>
+            <artifactId>flowengine-monitor-api</artifactId>
         </dependency>
 
         <!--

@@ -1,6 +1,6 @@
 package org.flowengine.application.im.web;
 
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImUserStatusService;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,7 +73,7 @@ class ImStatusControllerTest {
     void responsesAreWrappedInUniformEnvelope() {
         when(securityUtil.getCurrentUserIdString()).thenReturn("100");
         R<Map<String, Object>> envelope = controller.updateStatus("busy");
-        assertEquals(R.SUCCESS_CODE, envelope.getCode());
+        assertEquals(R.SUCCESS, envelope.getCode());
         assertNotNull(envelope.getData());
         assertEquals(true, envelope.getData().get("success"));
     }

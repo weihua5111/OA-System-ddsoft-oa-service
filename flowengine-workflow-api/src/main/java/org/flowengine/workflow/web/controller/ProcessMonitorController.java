@@ -18,7 +18,7 @@ import org.flowengine.workflow.application.workflow.service.TaskApplicationServi
 import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicationService;
 import org.flowengine.workflow.application.workflow.vo.MonitorStatVO;
 import org.flowengine.workflow.application.workflow.vo.InstTimingSubmitVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.web.support.CurrentUser;
@@ -334,7 +334,7 @@ public class ProcessMonitorController {
         me = CurrentUser.id(me);
         boolean success = processMonitorApplicationService.deleteInstTimingSubmit(instId, me);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         } else {
             return R.fail("删除失败");
         }
@@ -353,7 +353,7 @@ public class ProcessMonitorController {
         }
         me = CurrentUser.id(me);
         boolean success = processMonitorApplicationService.deleteInstTimingSubmit(resolvedInstId, me);
-        return success ? R.ok() : R.fail("删除失败");
+        return success ? R.ok("success") : R.fail("删除失败");
     }
 
     /**
@@ -498,7 +498,7 @@ public class ProcessMonitorController {
         // 操作人只取登录态，忽略 body 中可伪造的 operatorId/userId
         String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         processMonitorApplicationService.addOperateLog(data, operatorId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping({"/stop", "/stopProcessInst"})
@@ -526,7 +526,7 @@ public class ProcessMonitorController {
             } catch (Exception logEx) {
                 log.warn("20260718-记录终止操作日志失败: instId={}, err={}", instId, logEx.getMessage());
             }
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -561,7 +561,7 @@ public class ProcessMonitorController {
             } catch (Exception logEx) {
                 log.warn("20260718-记录恢复操作日志失败: instId={}, err={}", instId, logEx.getMessage());
             }
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {
@@ -681,7 +681,7 @@ public class ProcessMonitorController {
             } catch (Exception logEx) {
                 log.warn("20261126-记录转交操作日志失败: instId={}, err={}", instId, logEx.getMessage());
             }
-            return R.ok();
+            return R.ok("success");
         } catch (WorkflowBusinessException e) {
             return R.fail(e.getMessage());
         } catch (Exception e) {

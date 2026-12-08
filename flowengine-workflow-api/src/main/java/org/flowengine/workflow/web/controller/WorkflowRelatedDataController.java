@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.service.ProcessInfoApplicationService;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,7 +49,7 @@ public class WorkflowRelatedDataController {
 
         log.info("保存关联数据: instanceId={}, stepId={}, count={}", instanceId, stepId, dataList.size());
         processInfoApplicationService.saveRelatedData(instanceId, stepId, dataList);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/delete")
@@ -58,7 +58,7 @@ public class WorkflowRelatedDataController {
             @Parameter(description = "实例ID或instId:stepId") @RequestParam String id) {
         log.info("删除关联数据: id={}", id);
         processInfoApplicationService.deleteRelatedData(id);
-        return R.ok();
+        return R.ok("success");
     }
 
     @SuppressWarnings("unchecked")

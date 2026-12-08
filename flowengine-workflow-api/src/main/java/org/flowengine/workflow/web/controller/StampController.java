@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.StampApplicationService;
 import org.flowengine.workflow.application.workflow.vo.StampVO;
 import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -167,7 +167,7 @@ public class StampController {
                         .build()
         );
 
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -184,7 +184,7 @@ public class StampController {
 
         try {
             stampApplicationService.deleteStamp(id, userId);
-            return R.ok();
+            return R.ok("success");
         } catch (RuntimeException e) {
             return R.fail(e.getMessage());
         }
@@ -204,7 +204,7 @@ public class StampController {
 
         try {
             stampApplicationService.setDefaultStamp(id, userId);
-            return R.ok();
+            return R.ok("success");
         } catch (RuntimeException e) {
             return R.fail(e.getMessage());
         }

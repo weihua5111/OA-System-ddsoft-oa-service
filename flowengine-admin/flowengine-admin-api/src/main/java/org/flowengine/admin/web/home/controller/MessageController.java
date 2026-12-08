@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.MessageDTO;
 import org.flowengine.admin.application.home.dto.UnreadCountDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -70,6 +70,6 @@ public class MessageController {
             @Parameter(description = "消息ID") @PathVariable Long id) {
         log.info("标记消息已读: messageId={}", id);
         boolean success = homeDashboardAppService.markMessageRead(id);
-        return success ? R.ok() : R.fail("标记失败");
+        return success ? R.ok("success") : R.fail("标记失败");
     }
 }

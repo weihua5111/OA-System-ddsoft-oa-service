@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.bo.EcUserLockBo;
 import org.flowengine.app.web.domain.vo.EcUserLockVo;
 import org.flowengine.app.web.service.IEcUserLockService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,7 +40,7 @@ public class EcUserLockController {
     @PutMapping("/set-password")
     @Operation(summary = "设置锁屏密码", description = "服务端 BCrypt 哈希后存储")
     public R<Void> setPassword(@RequestBody EcUserLockBo bo) {
-        return userLockService.setPassword(bo.getPassword()) ? R.ok() : R.fail("设置失败");
+        return userLockService.setPassword(bo.getPassword()) ? R.ok("success") : R.fail("设置失败");
     }
 
     @SaCheckLogin
@@ -54,6 +54,6 @@ public class EcUserLockController {
     @PutMapping("/set-lock")
     @Operation(summary = "设置锁屏状态")
     public R<Void> setLock(@RequestBody EcUserLockBo bo) {
-        return userLockService.setLock(Boolean.TRUE.equals(bo.getIsLock())) ? R.ok() : R.fail("设置失败");
+        return userLockService.setLock(Boolean.TRUE.equals(bo.getIsLock())) ? R.ok("success") : R.fail("设置失败");
     }
 }

@@ -12,7 +12,7 @@ import org.flowengine.application.im.service.ImChannelTester;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImSmartChannelSelector;
 import org.flowengine.application.im.service.ImWebTransportService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;

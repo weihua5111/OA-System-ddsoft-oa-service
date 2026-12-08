@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.vo.SystemUserConfigVo;
 import org.flowengine.app.web.service.ISystemUserConfigService;
 import org.flowengine.common.core.xss.HtmlEscapeUtils;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -46,6 +46,6 @@ public class SystemUserConfigController {
         // XSS 过滤器会将引号等字符转义为 HTML 实体（如 &#34;），此处还原
         // 这样既保留了 XSS 防护，又能正确存储 JSON 字符串
         userConfigService.save(configType, HtmlEscapeUtils.unescapeHtml(configContent));
-        return R.ok();
+        return R.ok("success");
     }
 }

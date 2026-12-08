@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageAckDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,6 +36,6 @@ public class ImMessageStateController {
             return R.fail("未登录");
         }
         messageStateService.ack(ack.msgId(), uid, ack.status());
-        return R.ok();
+        return R.ok("success");
     }
 }

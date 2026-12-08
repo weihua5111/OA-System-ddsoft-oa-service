@@ -9,7 +9,7 @@ import org.flowengine.workflow.application.portal.dto.SearchHistoryDTO;
 import org.flowengine.workflow.application.portal.dto.SearchFavoriteDTO;
 import org.flowengine.workflow.application.portal.dto.SearchResultDTO;
 import org.flowengine.workflow.application.portal.service.GlobalSearchApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.*;
 
@@ -97,7 +97,7 @@ public class WorkflowSearchController {
             @Parameter(description = "当前用户ID（忽略，取登录态）") @RequestParam(required = false) String userId) {
         String currentUserId = LoginHelper.getUserIdStr();
         searchService.unfavoriteKeyword(id, currentUserId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -110,7 +110,7 @@ public class WorkflowSearchController {
             @Parameter(description = "关键词") @RequestParam String keyword) {
         String currentUserId = LoginHelper.getUserIdStr();
         searchService.deleteSearchHistory(currentUserId, keyword);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -122,7 +122,7 @@ public class WorkflowSearchController {
             @Parameter(description = "当前用户ID（忽略，取登录态）") @RequestParam(required = false) String userId) {
         String currentUserId = LoginHelper.getUserIdStr();
         searchService.clearSearchHistory(currentUserId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -134,6 +134,6 @@ public class WorkflowSearchController {
             @Parameter(description = "当前用户ID（忽略，取登录态）") @RequestParam(required = false) String userId) {
         String currentUserId = LoginHelper.getUserIdStr();
         searchService.clearSearchFavorites(currentUserId);
-        return R.ok();
+        return R.ok("success");
     }
 }

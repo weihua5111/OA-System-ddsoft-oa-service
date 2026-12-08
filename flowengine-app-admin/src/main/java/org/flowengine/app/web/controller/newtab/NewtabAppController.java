@@ -13,7 +13,7 @@ import org.flowengine.app.web.service.INewtabAppService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.core.validate.AddGroup;
 import org.flowengine.common.core.validate.EditGroup;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -66,7 +66,7 @@ public class NewtabAppController {
             return R.fail("无权限维护应用目录");
         }
         boolean result = appService.updateApp(bo);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 
     /**
@@ -81,7 +81,7 @@ public class NewtabAppController {
             return R.fail("无权限维护应用目录");
         }
         boolean result = appService.deleteApp(id);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     /**
@@ -167,6 +167,6 @@ public class NewtabAppController {
             return R.fail("无权限维护应用目录");
         }
         boolean result = appService.toggleStatus(id, status);
-        return result ? R.ok() : R.fail("操作失败");
+        return result ? R.ok("success") : R.fail("操作失败");
     }
 }

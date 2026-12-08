@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.WorkNameApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,7 +65,7 @@ public class WorkNameController {
         assertExpressionAdmin();
         log.info("保存工作名称表达式: procId={}", procId);
         workNameApplicationService.saveWorkNameExpression(procId, expression, expressionType, defaultTitle);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -78,7 +78,7 @@ public class WorkNameController {
             @RequestBody(required = false) Map<String, String> variables) {
         log.info("预览标题: expression={}", expression);
         String preview = workNameApplicationService.previewTitle(expression, variables != null ? variables : new java.util.HashMap<>());
-        return new R<>(R.SUCCESS_CODE, "success", preview);
+        return new R<>(R.SUCCESS, "success", preview);
     }
 
     /**
@@ -105,7 +105,7 @@ public class WorkNameController {
         assertExpressionAdmin();
         log.info("批量保存表达式: count={}", expressions.size());
         workNameApplicationService.saveWorkNameExpressions(expressions);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -119,7 +119,7 @@ public class WorkNameController {
         assertExpressionAdmin();
         log.info("删除表达式: procId={}", procId);
         workNameApplicationService.deleteWorkNameExpression(procId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

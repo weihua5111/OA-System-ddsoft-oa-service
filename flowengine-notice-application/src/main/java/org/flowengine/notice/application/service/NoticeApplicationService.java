@@ -1,6 +1,6 @@
 package org.flowengine.notice.application.service;
 
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 
 import java.util.List;
 import java.util.Map;

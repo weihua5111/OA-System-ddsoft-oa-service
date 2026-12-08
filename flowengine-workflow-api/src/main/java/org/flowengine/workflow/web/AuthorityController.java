@@ -7,7 +7,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.AuthorityApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.web.bind.annotation.*;
@@ -52,7 +52,7 @@ public class AuthorityController {
         assertAuthorityManageAdmin();
         log.info("保存用户权限: flowId={}, count={}", flowId, authorities.size());
         authorityApplicationService.saveUserAuthorities(flowId, authorities);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -65,7 +65,7 @@ public class AuthorityController {
             @Parameter(description = "权限ID") @RequestParam String authorityId) {
         log.info("删除用户权限: authorityId={}", authorityId);
         authorityApplicationService.deleteUserAuthority(authorityId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -91,7 +91,7 @@ public class AuthorityController {
         assertAuthorityManageAdmin();
         log.info("保存部门权限: flowId={}, count={}", flowId, authorities.size());
         authorityApplicationService.saveDeptAuthorities(flowId, authorities);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -104,7 +104,7 @@ public class AuthorityController {
             @Parameter(description = "权限ID") @RequestParam String authorityId) {
         log.info("删除部门权限: authorityId={}", authorityId);
         authorityApplicationService.deleteDeptAuthority(authorityId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

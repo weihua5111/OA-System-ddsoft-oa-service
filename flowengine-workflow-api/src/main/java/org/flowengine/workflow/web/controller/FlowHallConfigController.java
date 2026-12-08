@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.workflow.application.definition.FlowHallConfigApplicationService;
 import org.flowengine.workflow.application.definition.dto.FlowHallConfigDTO;
@@ -61,7 +61,7 @@ public class FlowHallConfigController {
     @PostMapping
     public R<Void> saveHallConfig(@RequestBody FlowHallConfigDTO dto) {
         flowHallConfigApplicationService.save(dto, LoginHelper.getUserIdStr());
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -72,6 +72,6 @@ public class FlowHallConfigController {
     public R<Void> deleteHallConfig(
             @Parameter(description = "流程定义ID") @PathVariable String definitionId) {
         flowHallConfigApplicationService.deleteByDefinitionId(definitionId);
-        return R.ok();
+        return R.ok("success");
     }
 }

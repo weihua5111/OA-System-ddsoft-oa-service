@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.bo.NewtabQuickAppBo;
 import org.flowengine.app.web.domain.vo.NewtabQuickAppVo;
 import org.flowengine.app.web.service.INewtabQuickAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -55,7 +55,7 @@ public class NewtabQuickAppController {
             @Valid @RequestBody List<NewtabQuickAppBo> list,
             @Parameter(description = "来源:pc/mobile") @RequestParam(required = false, defaultValue = "pc") String source) {
         boolean result = quickAppService.batchSave(list, source);
-        return result ? R.ok() : R.fail("保存失败");
+        return result ? R.ok("success") : R.fail("保存失败");
     }
 
     /**
@@ -67,7 +67,7 @@ public class NewtabQuickAppController {
     @Operation(summary = "添加快捷应用", description = "添加单个快捷应用")
     public R<Void> add(@Valid @RequestBody NewtabQuickAppBo bo) {
         boolean result = quickAppService.add(bo);
-        return result ? R.ok() : R.fail("添加失败");
+        return result ? R.ok("success") : R.fail("添加失败");
     }
 
     /**
@@ -80,7 +80,7 @@ public class NewtabQuickAppController {
     public R<Void> delete(
             @Parameter(description = "快捷应用ID") @RequestParam Long id) {
         boolean result = quickAppService.delete(id);
-        return result ? R.ok() : R.fail("删除失败");
+        return result ? R.ok("success") : R.fail("删除失败");
     }
 
     /**
@@ -92,6 +92,6 @@ public class NewtabQuickAppController {
     @Operation(summary = "更新排序", description = "拖拽排序后更新")
     public R<Void> updateSort(@Valid @RequestBody List<NewtabQuickAppBo> list) {
         boolean result = quickAppService.updateSort(list);
-        return result ? R.ok() : R.fail("更新失败");
+        return result ? R.ok("success") : R.fail("更新失败");
     }
 }

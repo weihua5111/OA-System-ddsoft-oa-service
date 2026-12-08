@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.workflow.service.BookmarkApplicationS
 import org.flowengine.workflow.application.workflow.service.BookmarkApplicationService.BookmarkAddRequest;
 import org.flowengine.workflow.application.workflow.service.BookmarkApplicationService.BookmarkUpdateRequest;
 import org.flowengine.workflow.application.workflow.vo.BookmarkVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -72,7 +72,7 @@ public class BookmarkController {
     public R<Void> updateBookmark(@RequestBody BookmarkUpdateRequest request) {
         log.info("更新书签: id={}, name={}", request.getId(), request.getBookmarkName());
         bookmarkApplicationService.updateBookmark(request);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -87,7 +87,7 @@ public class BookmarkController {
             @Parameter(description = "用户ID") @RequestParam Long userId) {
         log.info("删除书签: id={}, userId={}", id, userId);
         bookmarkApplicationService.deleteBookmark(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**

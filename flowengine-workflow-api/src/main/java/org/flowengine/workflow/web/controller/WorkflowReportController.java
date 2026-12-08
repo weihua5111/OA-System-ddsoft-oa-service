@@ -6,7 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.service.WorkflowReportApplicationService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowReportQuery;
 import org.springframework.web.bind.annotation.GetMapping;

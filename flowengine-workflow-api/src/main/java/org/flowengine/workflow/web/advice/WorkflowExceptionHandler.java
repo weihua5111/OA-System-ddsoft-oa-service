@@ -1,7 +1,7 @@
 package org.flowengine.workflow.web.advice;
 
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.service.CategoryApplicationService;
 import org.springframework.web.bind.annotation.*;
 
@@ -97,7 +97,7 @@ public class WorkflowCategoryCompatController {
         }
         try {
             categoryApplicationService.saveCategory(normalized);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail("参数错误: " + e.getMessage());
         } catch (IllegalStateException e) {
@@ -127,7 +127,7 @@ public class WorkflowCategoryCompatController {
         }
         try {
             categoryApplicationService.updateCategory(normalized);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail("参数错误: " + e.getMessage());
         } catch (IllegalStateException e) {
@@ -144,7 +144,7 @@ public class WorkflowCategoryCompatController {
         log.info("删除流程分类(兼容): id={}", id);
         try {
             categoryApplicationService.deleteCategory(id);
-            return R.ok();
+            return R.ok("success");
         } catch (IllegalArgumentException e) {
             return R.fail("参数错误: " + e.getMessage());
         } catch (IllegalStateException e) {
@@ -172,7 +172,7 @@ public class WorkflowCategoryCompatController {
     public R<Void> sort(@RequestBody List<Map<String, Object>> sortList) {
         try {
             categoryApplicationService.sortCategories(sortList);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("分类排序失败", e);
             return R.fail("排序失败: " + e.getMessage());

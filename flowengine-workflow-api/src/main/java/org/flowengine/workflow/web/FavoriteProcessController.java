@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.FavoriteProcessApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,7 +41,7 @@ public class FavoriteProcessController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("收藏流程: procKey={}, userId={}", procKey, userId);
         favoriteProcessApplicationService.favorite(userId, procKey);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -55,7 +55,7 @@ public class FavoriteProcessController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("取消收藏: procKey={}, userId={}", procKey, userId);
         favoriteProcessApplicationService.cancelFavorite(userId, procKey);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -104,7 +104,7 @@ public class FavoriteProcessController {
     public R<Void> top(@RequestParam String procKey) {
         String userId = StpUtil.getLoginIdAsString();
         favoriteProcessApplicationService.topFavorite(userId, procKey);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/sort")

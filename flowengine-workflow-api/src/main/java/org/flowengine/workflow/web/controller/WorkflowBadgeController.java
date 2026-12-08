@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.workflow.application.workflow.service.WorkflowBadgeService;
 import org.flowengine.workflow.application.workflow.vo.WorkflowBadgeVO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.WorkflowBadgeDTO;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,7 +61,7 @@ public class WorkflowBadgeController {
             @Parameter(description = "抄送数量") @RequestParam(defaultValue = "0") Integer ccCount) {
         Long userId = LoginHelper.getUserId();
         badgeService.refreshBadge(userId, todoCount, doneCount, ccCount);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/list")

@@ -8,7 +8,7 @@ import org.flowengine.workflow.application.workflow.dto.ExportFlowDataDTO;
 import org.flowengine.workflow.application.workflow.dto.ReportValueRequestDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessApplicationService;
 import org.flowengine.workflow.application.workflow.service.ReportValueService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import cn.dev33.satoken.annotation.SaCheckLogin;
@@ -44,7 +44,7 @@ public class WorkFlowInstFrontendController {
 
         try {
             String result = reportValueService.calculateReportValue(request, null);
-            return new R<>(R.SUCCESS_CODE, "success", result);
+            return new R<>(R.SUCCESS, "success", result);
         } catch (Exception e) {
             log.error("获取报表控件计算值失败: {}", e.getMessage(), e);
             return R.<String>fail("计算失败: " + e.getMessage());

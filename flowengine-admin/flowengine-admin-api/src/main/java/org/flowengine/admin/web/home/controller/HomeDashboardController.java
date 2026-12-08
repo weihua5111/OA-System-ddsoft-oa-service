@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.home.dto.*;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -76,7 +76,7 @@ public class HomeDashboardController {
     public R<Void> saveQuickAppConfig(@RequestBody @Valid SaveQuickAppRequest request) {
         log.info("保存快捷应用配置: appIds={}", request.getAppIds());
         boolean success = homeDashboardAppService.saveQuickAppConfig(request);
-        return success ? R.ok() : R.fail("保存失败");
+        return success ? R.ok("success") : R.fail("保存失败");
     }
 
     // ==================== 流程模块 ====================
@@ -147,7 +147,7 @@ public class HomeDashboardController {
             @Parameter(description = "消息ID") @PathVariable Long id) {
         log.info("标记消息已读: messageId={}", id);
         boolean success = homeDashboardAppService.markMessageRead(id);
-        return success ? R.ok() : R.fail("标记失败");
+        return success ? R.ok("success") : R.fail("标记失败");
     }
 
     // ==================== 新闻公告模块 ====================
@@ -221,7 +221,7 @@ public class HomeDashboardController {
             @Parameter(description = "事件ID") @PathVariable String id) {
         log.info("删除日程: eventId={}", id);
         boolean success = homeDashboardAppService.deleteCalendarEvent(id);
-        return success ? R.ok() : R.fail("删除失败");
+        return success ? R.ok("success") : R.fail("删除失败");
     }
 
     // ==================== 会议模块 ====================

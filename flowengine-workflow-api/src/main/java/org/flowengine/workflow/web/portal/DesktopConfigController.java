@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.portal.dto.DesktopConfigDTO;
 import org.flowengine.workflow.application.portal.service.DesktopConfigApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -79,7 +79,7 @@ public class DesktopConfigController {
             @Parameter(description = "配置ID") @PathVariable Long id,
             @Parameter(description = "当前用户ID") @RequestParam String userId) {
         configService.deleteConfig(id, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     /**
@@ -92,6 +92,6 @@ public class DesktopConfigController {
             @Parameter(description = "当前用户ID") @RequestParam String userId,
             @Parameter(description = "配置类型") @RequestParam Integer configType) {
         configService.setDefault(id, userId, configType);
-        return R.ok();
+        return R.ok("success");
     }
 }

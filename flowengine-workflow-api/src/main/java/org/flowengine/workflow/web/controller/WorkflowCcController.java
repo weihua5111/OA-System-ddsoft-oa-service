@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.workflow.application.workflow.service.InstCcApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.CcResponse;
 import org.flowengine.workflow.application.workflow.dto.CcReadTimeResponse;

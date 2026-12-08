@@ -2,7 +2,7 @@ package org.flowengine.notice.application.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.notice.application.service.NoticeApplicationService;
 import org.flowengine.notice.domain.model.notice.aggregate.Notice;
 import org.flowengine.notice.domain.service.notice.NoticeDomainService;

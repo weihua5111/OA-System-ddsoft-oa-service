@@ -9,7 +9,7 @@ import org.flowengine.app.web.domain.bo.SystemBlacklistWhitelistConfigBo;
 import org.flowengine.app.web.domain.vo.SystemBlacklistWhitelistConfigVo;
 import org.flowengine.app.web.service.ISystemBlacklistWhitelistConfigService;
 import org.flowengine.common.result.PageResult;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -53,7 +53,7 @@ public class SystemBlacklistWhitelistConfigController {
         if (!isAdminOperator()) {
             return R.fail("无权限更新全局配置");
         }
-        return blacklistWhitelistConfigService.update(bo) ? R.ok() : R.fail("更新失败");
+        return blacklistWhitelistConfigService.update(bo) ? R.ok("success") : R.fail("更新失败");
     }
 
     @SaCheckLogin
@@ -63,7 +63,7 @@ public class SystemBlacklistWhitelistConfigController {
         if (!isAdminOperator()) {
             return R.fail("无权限删除全局配置");
         }
-        return blacklistWhitelistConfigService.delete(id) ? R.ok() : R.fail("删除失败");
+        return blacklistWhitelistConfigService.delete(id) ? R.ok("success") : R.fail("删除失败");
     }
 
     @SaCheckLogin
@@ -111,7 +111,7 @@ public class SystemBlacklistWhitelistConfigController {
         if (!isAdminOperator()) {
             return R.fail("无权限保存全局默认配置");
         }
-        return blacklistWhitelistConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+        return blacklistWhitelistConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok("success") : R.fail("保存失败");
     }
 
     @SaCheckLogin

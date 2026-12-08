@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.ImMsgRecallSetting;
 import org.flowengine.admin.infrastructure.business.mapper.ImMsgRecallSettingMapper;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -39,7 +39,7 @@ public class ImMsgRecallSettingController {
             } else {
                 msgRecallSettingMapper.updateById(setting);
             }
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 保存可撤回配置失败: {}", e.getMessage());
             return R.fail("保存可撤回配置失败: " + e.getMessage());
@@ -53,7 +53,7 @@ public class ImMsgRecallSettingController {
             @Parameter(description = "可撤回配置ID") @RequestParam Long msgRecallId) {
         try {
             msgRecallSettingMapper.deleteById(msgRecallId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[IMSettings] 删除可撤回配置失败: {}", e.getMessage());
             return R.fail("删除可撤回配置失败: " + e.getMessage());

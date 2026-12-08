@@ -9,7 +9,7 @@ import org.flowengine.admin.application.home.dto.CategoryDTO;
 import org.flowengine.admin.application.home.dto.DataCenterSummaryDTO;
 import org.flowengine.admin.application.home.dto.TrendChartDTO;
 import org.flowengine.admin.application.home.service.HomeDashboardAppService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

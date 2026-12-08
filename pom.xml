@@ -819,6 +819,11 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-monitor-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-home-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -1384,6 +1389,7 @@
         <module>flowengine-monitor-domain</module>
         <module>flowengine-monitor-infrastructure</module>
         <module>flowengine-application-monitor</module>
+        <module>flowengine-monitor-api</module>
         <module>flowengine-indicator-domain</module>
         <module>flowengine-indicator-infrastructure</module>
         <module>flowengine-indicator-application</module>

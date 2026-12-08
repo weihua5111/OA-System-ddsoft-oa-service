@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.application.im.dto.GroupQuickAppCommand;
 import org.flowengine.application.im.dto.GroupQuickAppDTO;
 import org.flowengine.application.im.service.ImGroupQuickAppService;

@@ -12,7 +12,7 @@ import org.flowengine.workflow.application.workflow.service.*;
 import org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.*;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +64,7 @@ public class ProcessInstanceController {
             @Parameter(description = "流程定义Key") @PathVariable String procKey) {
         log.info("获取流程发起表单: procKey={}", procKey);
         String formConfig = processInstanceApplicationService.getStartForm(procKey);
-        return new R<>(R.SUCCESS_CODE, "success", formConfig);
+        return new R<>(R.SUCCESS, "success", formConfig);
     }
 
     @GetMapping("/definition/{procKey}")
@@ -83,7 +83,7 @@ public class ProcessInstanceController {
             @RequestBody Map<String, Object> formData) {
         log.info("保存表单数据: instId={}", instId);
         processInstanceApplicationService.saveFormData(instId, formData);
-        return R.ok();
+        return R.ok("success");
     }
 
     // 类级别 @RequestMapping 原本是双前缀
@@ -168,7 +168,7 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         log.info("更新工作名称: instId={}, workName={}", instId, workName);
         processInstanceApplicationService.updateWorkName(instId, workName);
-        return R.ok();
+        return R.ok("success");
     }
 
     // ========== A4-A7: 统计功能（委托给统计服务）==========
@@ -209,7 +209,7 @@ public class ProcessInstanceController {
         processInstanceApplicationService.deleteProcessInst(dto.getInstId(), dto.getReason(), dto.getOperatorId());
         // 删除操作补记监控操作日志，操作人取认证上下文（与其余运维端点同口径）
         recordMonitorLog(dto.getInstId(), null, currentLoginIdOrNull(), "DELETE", "监控删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     // ========== A9: 恢复流程实例 ==========
@@ -223,7 +223,7 @@ public class ProcessInstanceController {
         processInstanceApplicationService.restoreProcessInst(dto.getInstId(), dto.getOperatorId());
         // 恢复操作补记监控操作日志，操作人取认证上下文
         recordMonitorLog(dto.getInstId(), null, currentLoginIdOrNull(), "RESTORE", "监控恢复已删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     // ========== A10: 逻辑删除实例 ==========
@@ -237,7 +237,7 @@ public class ProcessInstanceController {
         processInstanceApplicationService.deleteLogic(instId);
         // 逻辑删除操作补记监控操作日志，操作人取认证上下文
         recordMonitorLog(instId, null, currentLoginIdOrNull(), "DELETE", "监控逻辑删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     // ========== A11: 停止/终止流程 ==========
@@ -252,7 +252,7 @@ public class ProcessInstanceController {
         // 终止操作补记监控操作日志，操作人取认证上下文
         recordMonitorLog(dto.getInstId(), dto.getStepId(), currentLoginIdOrNull(), "STOP",
                 dto.getReason() == null || dto.getReason().isBlank() ? "监控终止流程" : dto.getReason(), "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     // ========== A12: 我的相关实例 ==========
@@ -357,7 +357,7 @@ public class ProcessInstanceController {
         log.info("挂起流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.suspend(instId, userId);
         recordMonitorLog(instId, null, userId, "SUSPEND", "监控挂起流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PutMapping("/{instId}/activate")
@@ -369,7 +369,7 @@ public class ProcessInstanceController {
         log.info("激活流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.activate(instId, userId);
         recordMonitorLog(instId, null, userId, "ACTIVATE", "监控激活流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{instId}")
@@ -381,7 +381,7 @@ public class ProcessInstanceController {
         log.info("删除流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
         recordMonitorLog(instId, null, userId, "DELETE", "监控删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{instId}/cancel")
@@ -394,7 +394,7 @@ public class ProcessInstanceController {
         log.info("取消流程请求: instId={}, reason={}, userId={}", instId, reason, userId);
         processInstanceApplicationService.cancel(instId, reason, userId);
         recordMonitorLog(instId, null, userId, "CANCEL", reason == null ? "监控取消流程" : reason, "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{instId}/terminate")
@@ -408,7 +408,7 @@ public class ProcessInstanceController {
         log.info("终止流程请求: instId={}, stepId={}, reason={}, userId={}", instId, stepId, reason, userId);
         processInstanceApplicationService.terminate(instId, stepId);
         recordMonitorLog(instId, stepId, userId, "TERMINATE", reason == null ? "终止流程" : reason, "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{instId}/restore-legacy")
@@ -420,7 +420,7 @@ public class ProcessInstanceController {
         processInstanceApplicationService.restore(instId);
         // null）
         recordMonitorLog(instId, null, null, "RESTORE_LEGACY", "恢复流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{instId}/restore")
@@ -432,7 +432,7 @@ public class ProcessInstanceController {
         log.info("恢复流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.restore(instId);
         recordMonitorLog(instId, null, userId, "RESTORE", "监控恢复已删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/{instId}/delete")
@@ -444,7 +444,7 @@ public class ProcessInstanceController {
         log.info("删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
         recordMonitorLog(instId, null, userId, "DELETE", "监控删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{instId}/thorough-delete")
@@ -458,7 +458,7 @@ public class ProcessInstanceController {
         // 原来调的是 deleteProcessInst（只置 delete_status=1），列表仍能查到，用户看到「没效果」。
         processInstanceApplicationService.thoroughDeleteProcessInst(instId, userId);
         recordMonitorLog(instId, null, userId, "THOROUGH_DELETE", "监控彻底删除流程", "SUCCESS");
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{instId}/timeline")
@@ -486,7 +486,7 @@ public class ProcessInstanceController {
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId,
             @Parameter(description = "实例ID") @RequestParam(required = false) String instId) {
         String title = processInstanceApplicationService.getTitle(stepId, procId, instId);
-        return new R<>(R.SUCCESS_CODE, "success", title);
+        return new R<>(R.SUCCESS, "success", title);
     }
 
     @GetMapping("/{instId}/related")
@@ -555,14 +555,14 @@ public class ProcessInstanceController {
         assertInstanceManageAdmin();
         log.info("更新紧急程度: instId={}, urgency={}", instId, urgency);
         processInstanceApplicationService.updateUrgency(instId, urgency);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{instId}/urgency")
     @Operation(summary = "获取紧急程度", description = "获取流程实例的紧急程度")
     public R<String> getUrgency(@PathVariable String instId) {
         String urgency = processInstanceApplicationService.getUrgency(instId);
-        return new R<>(R.SUCCESS_CODE, "success", urgency);
+        return new R<>(R.SUCCESS, "success", urgency);
     }
 
     // ==================== B4: 流程订阅 ====================
@@ -583,7 +583,7 @@ public class ProcessInstanceController {
         String userId = currentLoginIdOrNull();
         log.info("取消订阅流程: instId={}, userId={}", instId, userId);
         subscriptionService.unsubscribe(instId, userId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{instId}/subscribe")
@@ -600,7 +600,7 @@ public class ProcessInstanceController {
     public R<Void> favorite(@PathVariable String instId) {
         log.info("收藏流程: instId={}", instId);
         processInstanceApplicationService.favorite(instId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{instId}/favorite")
@@ -608,7 +608,7 @@ public class ProcessInstanceController {
     public R<Void> cancelFavorite(@PathVariable String instId) {
         log.info("取消收藏: instId={}", instId);
         processInstanceApplicationService.cancelFavorite(instId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/{instId}/favorite")

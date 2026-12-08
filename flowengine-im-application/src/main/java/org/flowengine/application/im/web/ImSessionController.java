@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -87,7 +87,7 @@ public class ImSessionController {
         try {
             // 透传会话类型 —— removeSession 双参版本按 type 清理对应会话（friend/group）
             sessionService.removeSession(toUserId, type);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Session] 删除会话失败: {}", e.getMessage());
             return R.fail("删除会话失败");
@@ -106,7 +106,7 @@ public class ImSessionController {
             @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
             sessionService.setNotDisturb(toUserId, type, "1".equals(notDisturb));
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Session] 设置免打扰失败: {}", e.getMessage());
             return R.fail("设置免打扰失败");
@@ -124,7 +124,7 @@ public class ImSessionController {
             @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
             sessionService.topSession(toUserId, type);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Session] 置顶会话失败: {}", e.getMessage());
             return R.fail("置顶会话失败");
@@ -142,7 +142,7 @@ public class ImSessionController {
             @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
             sessionService.untopSession(toUserId, type);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Session] 取消置顶失败: {}", e.getMessage());
             return R.fail("取消置顶失败");
@@ -177,7 +177,7 @@ public class ImSessionController {
             @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
             sessionService.clearUnread(toUserId, type);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Session] 清空未读失败: {}", e.getMessage());
             return R.fail("清空未读失败");
@@ -202,7 +202,7 @@ public class ImSessionController {
             // 防御：未读数不允许 <= 0，否则失去"标为未读"语义
             int safeBadge = (badge == null || badge <= 0) ? 1 : badge;
             sessionService.markUnread(toUserId, type, safeBadge);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[Session] 标记未读失败: {}", e.getMessage());
             return R.fail("标记未读失败");

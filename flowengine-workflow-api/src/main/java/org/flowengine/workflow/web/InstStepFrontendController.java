@@ -17,7 +17,7 @@ import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.application.workflow.vo.RelatedDataVO;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -113,7 +113,7 @@ public class InstStepFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
         log.info("删除附件(delAttach): attachmentId={}, userId={}", attachmentId, userId);
         attachmentService.deleteAttachment(attachmentId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @DeleteMapping("/{fileId}")
@@ -123,7 +123,7 @@ public class InstStepFrontendController {
             @Parameter(description = "文件ID") @PathVariable String fileId) {
         log.info("删除附件: fileId={}", fileId);
         attachmentService.deleteAttachment(fileId);
-        return R.ok();
+        return R.ok("success");
     }
 
     @PostMapping("/delAttachByPath")
@@ -137,7 +137,7 @@ public class InstStepFrontendController {
         if (!success) {
             return R.fail("附件不存在或删除失败");
         }
-        return R.ok();
+        return R.ok("success");
     }
 
     @GetMapping("/opinions")
@@ -174,7 +174,7 @@ public class InstStepFrontendController {
 
         try {
             opinionApplicationService.updateOpinionScore(opinionId, score, userId);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("添加意见评分失败: opinionId={}, error={}", opinionId, e.getMessage(), e);
             return R.fail("评分失败: " + e.getMessage());
@@ -193,7 +193,7 @@ public class InstStepFrontendController {
         try {
             me = CurrentUser.id(me);
             instRelatedDataService.saveInstRelatedData(instId, stepId, me, "", dataList);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("保存相关数据失败: instId={}, error={}", instId, e.getMessage(), e);
             return R.fail("保存失败: " + e.getMessage());
@@ -243,7 +243,7 @@ public class InstStepFrontendController {
 
         try {
             instRelatedDataService.deleteInstRelatedDataById(id);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("删除相关数据失败: id={}, error={}", id, e.getMessage(), e);
             return R.fail("删除失败: " + e.getMessage());

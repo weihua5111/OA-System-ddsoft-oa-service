@@ -9,7 +9,7 @@ import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
 import org.flowengine.workflow.application.workflow.service.FlowLedgerDataService;
 import org.flowengine.workflow.application.workflow.service.FlowLedgerExportService;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletResponse;

@@ -15,7 +15,7 @@ import org.flowengine.workflow.application.workflow.service.ProcessMonitorApplic
 import org.flowengine.workflow.application.workflow.service.WorkflowCcService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.workflow.web.support.CurrentUser;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.config.WorkflowUserCacheService;
 import org.springframework.web.bind.annotation.*;
 
@@ -92,7 +92,7 @@ public class InstStepController {
                     dto.extraData()
             );
             log.info("[addInstOperateLog] 已写入: instId={}, operateType={}", dto.instId(), dto.operateType());
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[addInstOperateLog] 添加操作日志异常: instId={}, err={}", dto.instId(), e.getMessage(), e);
             return R.fail("添加操作日志失败: " + e.getMessage());
@@ -163,7 +163,7 @@ public class InstStepController {
                     null, null, null, null
             );
             log.info("[logButtonClick] 已写入: instId={}, buttonType={}", dto.instId(), dto.buttonType());
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[logButtonClick] 按钮点击日志异常: instId={}, err={}", dto.instId(), e.getMessage(), e);
             return R.fail("记录按钮点击日志失败: " + e.getMessage());
@@ -259,7 +259,7 @@ public class InstStepController {
                     instId, stepId,
                     org.flowengine.workflow.application.workflow.service.SubmitPostProcessService.APPEND_FUN_ASSIGN_BUTTON,
                     button, CurrentUser.id());
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             log.error("[triggerStepAppendFun] 失败: instId={}, stepId={}, button={}, err={}",
                     instId, stepId, button, e.getMessage(), e);
@@ -490,7 +490,7 @@ public class InstStepController {
         log.info("更新抄送阅读时间: instId={}, userId={}", instId, userId);
         int count = workflowCcService.updateReadTimeByInstAndUser(instId, userId);
         if (count >= 0) {
-            return R.ok();
+            return R.ok("success");
         } else {
             return R.fail("更新失败");
         }
@@ -542,7 +542,7 @@ public class InstStepController {
         me = CurrentUser.id(me);
         boolean success = processMonitorApplicationService.deleteInstTimingSubmit(instId, me);
         if (success) {
-            return R.ok();
+            return R.ok("success");
         } else {
             return R.fail("删除失败");
         }

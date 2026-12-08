@@ -11,7 +11,7 @@ import org.flowengine.workflow.application.workflow.dto.ExternalStartDTO;
 import org.flowengine.workflow.application.workflow.service.ExternalUseService;
 import org.flowengine.workflow.application.workflow.vo.ExternalConfigVO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ExternalConfigPO;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.validation.annotation.Validated;
@@ -149,7 +149,7 @@ public class ExternalUseController {
         assertExternalConfigAdmin();
         log.info("保存外部系统配置: system={}", config.getExternalSystem());
         externalUseService.saveConfig(config);
-        return new R<>(R.SUCCESS_CODE, "保存成功", null);
+        return new R<>(R.SUCCESS, "保存成功", null);
     }
 
     @DeleteMapping("/config/{configId}")
@@ -159,7 +159,7 @@ public class ExternalUseController {
         assertExternalConfigAdmin();
         log.info("删除外部系统配置: configId={}", configId);
         externalUseService.deleteConfig(configId);
-        return new R<>(R.SUCCESS_CODE, "删除成功", null);
+        return new R<>(R.SUCCESS, "删除成功", null);
     }
 
     @GetMapping("/query")
@@ -197,7 +197,7 @@ public class ExternalUseController {
         String resolvedId = configId != null && !configId.isBlank() ? configId : id;
         try {
             externalUseService.updateExternalEnabled(resolvedId, true);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             return R.fail(e.getMessage());
         }
@@ -211,7 +211,7 @@ public class ExternalUseController {
         String resolvedId = configId != null && !configId.isBlank() ? configId : id;
         try {
             externalUseService.updateExternalEnabled(resolvedId, false);
-            return R.ok();
+            return R.ok("success");
         } catch (Exception e) {
             return R.fail(e.getMessage());
         }

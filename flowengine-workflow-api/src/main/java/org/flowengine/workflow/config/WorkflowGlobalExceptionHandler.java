@@ -1,7 +1,7 @@
 package org.flowengine.workflow.config;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.common.exception.IdempotentException;
 import org.springframework.http.HttpStatus;
@@ -129,7 +129,7 @@ public class WorkflowGlobalExceptionHandler {
         // IllegalStateException 用于"持久化校验失败"的业务语义：事务已回滚，数据未真存。
         // 返回 200 + code=500 + 原始消息，让前端能精准提示，避免被吞成"系统繁忙"。
         log.warn("[Workflow] 状态异常(业务): URI={}, message={}", request.getRequestURI(), e.getMessage());
-        return R.fail(R.FAIL_CODE, e.getMessage() != null ? e.getMessage() : "操作失败");
+        return R.fail(R.FAIL, e.getMessage() != null ? e.getMessage() : "操作失败");
     }
 
     /**

@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,6 +77,33 @@ public class PmRiskApplicationService {
         w.eq(StringUtils.isNotBlank(level), PmRisk::getLevel, level);
         w.orderByDesc(PmRisk::getCreateTime);
         return riskRepository.selectPage(new Page<>(pn, ps), w);
+    }
+
+    /**
+     * 20261206-chenweihua：总览「高分风险」跨项目只读聚合。
+     * 按分数倒序有界扫描后逐项目过滤可见性，避免逐项目分页请求，也避免非成员读到私有/保密项目风险。
+     */
+    public List<PmRisk> topRed(int limit) {
+        int size = Math.max(1, Math.min(limit, 20));
+        int scan = Math.min(size * 5, 100);
+        LambdaQueryWrapper<PmRisk> w = new LambdaQueryWrapper<>();
+        w.select(PmRisk::getId, PmRisk::getProjectId, PmRisk::getRiskCode, PmRisk::getDescription,
+                PmRisk::getLevel, PmRisk::getScore, PmRisk::getStatus, PmRisk::getOwnerName,
+                PmRisk::getCreateTime);
+        w.eq(PmRisk::getLevel, "red").eq(PmRisk::getStatus, "open")
+                .orderByDesc(PmRisk::getScore).orderByDesc(PmRisk::getCreateTime)
+                .last("LIMIT " + scan);
+        List<PmRisk> out = new ArrayList<>();
+        for (PmRisk risk : riskRepository.selectList(w)) {
+            if (!permission.canReadContent(risk.getProjectId())) {
+                continue;
+            }
+            out.add(risk);
+            if (out.size() == size) {
+                break;
+            }
+        }
+        return out;
     }
 
     public PmRisk get(Long id) {

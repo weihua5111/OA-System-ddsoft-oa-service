@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImPushBackPressureService.BackPressureStats;
 import org.flowengine.infrastructure.im.config.ImPushMetricsService.PushMetricsSnapshot;
 import org.flowengine.infrastructure.im.config.ImWebSocketMetrics.ImMetricsSnapshot;
