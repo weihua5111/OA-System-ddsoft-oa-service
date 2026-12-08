@@ -51,8 +51,8 @@ class CrossDomainInfrastructureRulesTests {
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
             // 2026-12-05 全量 clean install 后实测回填;仅登记 >0 的键。
             // 2026-12-08 第九批 avue 领域接口化后对 form infrastructure 的边归零,移除该键。
-            Map.entry("flowengine-admin-api", 26),
-            Map.entry("flowengine-im-application", 15)
+            // 2026-12-08 第十批流程通知桥改走共享用户域端口,im-application 对 workflow infra 的边归零,移除该键。
+            Map.entry("flowengine-admin-api", 26)
     );
 
     private static final List<String> DOMAINS = List.of(

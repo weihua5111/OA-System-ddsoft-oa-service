@@ -1,13 +1,12 @@
 package org.flowengine.application.im.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.domain.model.user.aggregate.User;
+import org.flowengine.domain.repository.user.UserRepository;
 import org.flowengine.notice.application.service.SysNoticeChannelService;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -31,7 +30,7 @@ import java.time.LocalDateTime;
  *       走 {@link ImMessageApplicationService#sendServerFriendMessage}（服务端指定发送人，不依赖登录上下文）。</li>
  * </ol>
  *
- * <p>模块位置：im-application 同时依赖 notice-application 与 workflow-infrastructure（无循环依赖），
+ * <p>模块位置：im-application 依赖 notice-application 与共享用户域端口（无循环依赖），
  * 故桥放这里；workflow 模块通过 ApplicationContext 反射调用本类（全 String 签名），不产生硬依赖。</p>
  *
  * <p>事务与失败隔离：本方法 REQUIRES_NEW 独立事务，IM 发送方法 likewise 独立事务，
@@ -51,7 +50,7 @@ public class ImWorkflowNoticeBridgeService {
     /** fe_oa_notice_module 模块编码：01=流程消息（与通知页 FlowTodoTab/CarbonCopyTab 的 moduleCode 一致） */
     private static final String MODULE_CODE_FLOW = "01";
 
-    private final SysUserMapper sysUserMapper;
+    private final UserRepository userRepository;
     private final ImMessageApplicationService imMessageApplicationService;
     private final SysNoticeRepository sysNoticeRepository;
     private final SysNoticeChannelService sysNoticeChannelService;
@@ -114,7 +113,7 @@ public class ImWorkflowNoticeBridgeService {
      * <p>并发安全：synchronized + volatile 双检锁保证单实例内只创建一次；
      * 创建动作放在 REQUIRES_NEW 的独立事务里并在锁内提交——
      * 若复用调用方事务，锁释放时事务尚未提交，并发线程查不到行会重复建号。
-     * 账号 password 留 NULL（SysUserPO 无 password 字段），无法登录，仅用作发送人。</p>
+     * 账号 password 留 NULL，无法登录，仅用作发送人。</p>
      */
     private String ensureAssistantUserId() {
         String cached = assistantUserIdCache;
@@ -128,28 +127,21 @@ public class ImWorkflowNoticeBridgeService {
             TransactionTemplate tx = new TransactionTemplate(transactionManager);
             tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
             String id = tx.execute(status -> {
-                SysUserPO po = selectAssistant();
-                if (po == null) {
-                    po = new SysUserPO();
-                    po.setUserName(ASSISTANT_USER_NAME);
-                    po.setNickName(ASSISTANT_NICK_NAME);
-                    po.setDelFlag("0");
-                    // userId 由 MyBatis-Plus ASSIGN_ID 雪花生成
-                    sysUserMapper.insert(po);
-                    log.info("[流程通知桥] 已创建助手系统账号: userId={}", po.getUserId());
-                }
-                return String.valueOf(po.getUserId());
+                User user = userRepository.findByUserName(ASSISTANT_USER_NAME)
+                        .filter(found -> !Boolean.TRUE.equals(found.getDeleted()))
+                        .orElseGet(() -> {
+                            User created = new User();
+                            created.setUserName(ASSISTANT_USER_NAME);
+                            created.setNickName(ASSISTANT_NICK_NAME);
+                            created.setDeleted(false);
+                            User saved = userRepository.save(created);
+                            log.info("[流程通知桥] 已创建助手系统账号: userId={}", saved.getId());
+                            return saved;
+                        });
+                return String.valueOf(user.getId());
             });
             assistantUserIdCache = id;
             return id;
         }
-    }
-
-    /** 按登录名查助手账号（del_flag='0'），不存在返回 null。 */
-    private SysUserPO selectAssistant() {
-        return sysUserMapper.selectOne(new LambdaQueryWrapper<SysUserPO>()
-                .eq(SysUserPO::getUserName, ASSISTANT_USER_NAME)
-                .eq(SysUserPO::getDelFlag, "0")
-                .last("limit 1"));
     }
 }

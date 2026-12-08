@@ -63,10 +63,10 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- 文件存储（OSS/本地） -->
+        <!-- 流程通知桥只取 workflow 用户查询端口，不依赖其基础设施实现 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-workflow-infrastructure</artifactId>
+            <artifactId>flowengine-workflow-domain</artifactId>
         </dependency>
 
         <!-- 统一响应格式 -->
