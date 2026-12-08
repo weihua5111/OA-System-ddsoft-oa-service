@@ -85,7 +85,7 @@ class ModuleBoundaryRulesTests {
             // AD-007：基线冻结后并行开发线合入 5 个 im 功能 commit，新增 6 条反向边；
             // 归位专项已按指示回退，暂按实测登记，服务层端口重构后收紧。
             Map.entry("im", 270),
-            Map.entry("oaproject", 3097),
+            Map.entry("oaproject", 3076),
             Map.entry("workflow", 4415));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */

@@ -7,7 +7,9 @@
 
 每条登记项通过 growth_check_module 指定扫描模块（多个模块用英文逗号分隔，
 用于覆盖 application 包物理分布在多个 Maven 模块的情况，如 *-application 与 *-api）；
-为 null 时跳过并显式披露（当前 AD-003 的 converter 包范围无法用该静态口径复现）。
+可选 growth_check_package 把统计收窄到模块内的某个子包（相对 src/main/java 的路径前缀），
+用于一条规则只覆盖部分包的情况（如 AD-003 只管 converter 包）。
+两者都为 null 时跳过并显式披露。
 
 Usage:
   python3 scripts/arch/check_arch_violation_growth.py
@@ -33,12 +35,19 @@ IMPORT_RE = re.compile(r"^import\s+.*\.infrastructure\.")
 APPLICATION_PACKAGE_RE = re.compile(r"^package\s+[\w.]*\.application(\.[\w.]+)?\s*;", re.M)
 
 
-def count_imports(module_src: Path) -> int:
-    """Count application-package -> infrastructure imports in one module's main sources."""
+def count_imports(module_src: Path, package: str | None = None) -> int:
+    """Count application-package -> infrastructure imports in one module's main sources.
+
+    package narrows the scan to a subpath under src/main/java, so a rule scoped to one
+    package (converter) does not inherit unrelated imports from the rest of the module.
+    """
     if not module_src.exists():
         raise FileNotFoundError(f"module source directory missing: {module_src}")
+    scan_root = module_src / package if package else module_src
+    if not scan_root.exists():
+        raise FileNotFoundError(f"package directory missing: {scan_root}")
     total = 0
-    for path in module_src.rglob("*.java"):
+    for path in scan_root.rglob("*.java"):
         if "target" in path.parts:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
@@ -65,6 +74,7 @@ def evaluate(entries: list[dict], root: Path) -> tuple[list[str], list[str], lis
         # 一个域的 application 包可能物理分布在多个 Maven 模块（如 *-application 与 *-api），
         # 只扫前者会漏掉放在 api 模块里的 application 包类（ArchUnit 按 package 扫描能发现）。
         modules = [m.strip() for m in module.split(',') if m.strip()]
+        package = entry.get("growth_check_package")
         current = 0
         absent = []
         for m in modules:
@@ -72,7 +82,10 @@ def evaluate(entries: list[dict], root: Path) -> tuple[list[str], list[str], lis
             if not src.exists():
                 absent.append(src.relative_to(root).as_posix())
                 continue
-            current += count_imports(src)
+            if package and not (src / package).exists():
+                absent.append((src / package).relative_to(root).as_posix())
+                continue
+            current += count_imports(src, package)
         if absent:
             missing.append(f"{entry['id']}: {', '.join(absent)} not found")
             continue
@@ -103,19 +116,34 @@ def self_test() -> int:
         (web / "DemoController.java").write_text(
             "package org.demo.web;\nimport org.demo.infrastructure.Foo;\n", encoding="utf-8"
         )
+        # 子包过滤：converter 子包里只有 1 行 import，模块其余部分有 2 行
+        conv = src / "org" / "demo" / "application" / "converter"
+        conv.mkdir(parents=True)
+        (conv / "DemoConverter.java").write_text(
+            "package org.demo.application.converter;\n"
+            "import org.demo.infrastructure.Foo;\n",
+            encoding="utf-8",
+        )
         entries = [
-            {"id": "T-1", "growth_check_module": "flowengine-demo-application", "remeasured_imports": 1},
+            {"id": "T-1", "growth_check_module": "flowengine-demo-application", "remeasured_imports": 3},
             {"id": "T-2", "growth_check_module": "flowengine-demo-application", "remeasured_imports": 2},
-            {"id": "T-3", "growth_check_module": "flowengine-demo-application", "remeasured_imports": 3},
+            {"id": "T-3", "growth_check_module": "flowengine-demo-application", "remeasured_imports": 4},
             {"id": "T-4", "growth_check_module": None, "growth_check_note": "not reproducible"},
             {"id": "T-5", "growth_check_module": "flowengine-absent-application", "remeasured_imports": 1},
+            {"id": "T-6", "growth_check_module": "flowengine-demo-application",
+             "growth_check_package": "org/demo/application/converter", "remeasured_imports": 1},
+            {"id": "T-7", "growth_check_module": "flowengine-demo-application",
+             "growth_check_package": "org/demo/absent", "remeasured_imports": 0},
         ]
         over, improved, skipped, missing = evaluate(entries, root)
-        assert len(over) == 1 and over[0].startswith("T-1"), over
-        assert improved == ["T-3 flowengine-demo-application current=2 baseline=3 (-1)"], improved
+        assert len(over) == 1 and over[0].startswith("T-2"), over
+        assert improved == ["T-3 flowengine-demo-application current=3 baseline=4 (-1)"], improved
         assert len(skipped) == 1 and skipped[0].startswith("T-4"), skipped
-        assert len(missing) == 1 and missing[0].startswith("T-5"), missing
-        assert count_imports(src) == 2, "self-test failed: import counting is wrong"
+        assert len(missing) == 2 and any(line.startswith("T-5") for line in missing) \
+            and any(line.startswith("T-7") for line in missing), missing
+        assert not any(line.startswith("T-6") for line in over + improved), "T-6 should be flat"
+        assert count_imports(src) == 3, "self-test failed: import counting is wrong"
+        assert count_imports(src, "org/demo/application/converter") == 1, "subpackage filter failed"
     print("self-test OK")
     return 0
 

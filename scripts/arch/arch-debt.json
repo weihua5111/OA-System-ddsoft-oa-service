@@ -54,11 +54,12 @@
       "method": "workflow_batch5_converter_should_not_depend_on_infrastructure",
       "domain": "workflow",
       "registered_violations": 523,
-      "remeasured_imports": 0,
-      "remeasured_on": "2026-12-03",
-      "growth_check_module": null,
-      "growth_check_note": "converter 包范围与架构规则不一致，静态 import 计数不可复现",
-      "trend": "converter-package-scope-not-reproducible",
+      "remeasured_imports": 3,
+      "remeasured_on": "2026-12-08",
+      "growth_check_module": "flowengine-workflow-application",
+      "growth_check_package": "org/flowengine/workflow/application/workflow/converter",
+      "growth_check_note": "R4 规则只覆盖 converter 子包，523 条边多为方法签名里的 PO 类型引用（字节码口径）；G7 只数该子包的 infrastructure import 行数=3，作为挡增量的领先指标，与 523 不可换算",
+      "trend": "different-metric",
       "registered": "2026-10-14",
       "due": "2027-03-31",
       "extensions": [
@@ -66,7 +67,7 @@
           "on": "2026-12-05",
           "from": "2026-12-31",
           "to": "2027-03-31",
-          "reason": "解除条件本身依赖第 6/7 批先完成（converter 换领域模型签名在后），而第 6 批尚含两个大爆炸类已拆到第 7 批；G7 对本条口径不可复现（growth_check_module=null），无法用静态指标证明进展，只能靠 M1 棘轮约束。"
+          "reason": "解除条件本身依赖第 6/7 批先完成（converter 换领域模型签名在后），而第 6 批尚含两个大爆炸类已拆到第 7 批；2026-12-08 已给本条补上可复现口径（growth_check_module + growth_check_package 锁定 converter 子包，import 基线 3），G7 从 SKIPPED 转为受监控，与 M1 棘轮共同约束只减不增。"
         }
       ],
       "owner": "workflow owner",

@@ -10,8 +10,9 @@ Rules:
     with a reason in git history).
 
 Usage:
-  python3 scripts/arch/check_arch_debt.py          # CI gate
-  python3 scripts/arch/check_arch_debt.py --report # print markdown table
+  python3 scripts/arch/check_arch_debt.py            # CI gate
+  python3 scripts/arch/check_arch_debt.py --report   # print markdown table
+  python3 scripts/arch/check_arch_debt.py --progress # print live progress vs baseline
   python3 scripts/arch/check_arch_debt.py --self-test
 """
 
@@ -32,6 +33,62 @@ METHOD_RE = re.compile(r"\bvoid\s+(\w+)\s*\(")
 
 def load_ledger() -> list[dict]:
     return json.loads(LEDGER.read_text(encoding="utf-8"))["entries"]
+
+
+def progress(entries: list[dict], today: date) -> str:
+    """Render live import count vs frozen baseline for every scoped debt entry.
+
+    Gives the long-lived workflow debts a visible, reproducible progress signal:
+    the frozen baseline is the gate, the live count shows whether it is trending down.
+    M1 edge counts are intentionally absent here — they require an ArchUnit run;
+    use the ModuleBoundaryRulesTests [M1] line for that.
+    """
+    from check_arch_violation_growth import count_imports
+
+    lines = [
+        "# 架构债务进度（实时复测）",
+        "",
+        "> import 数由 G7 同口径实时统计；基线冻结于 arch-debt.json，下降不自动放行（需同步收紧基线）。",
+        "> M1 字节码边数需跑 `mvn -pl flowengine-archtest test -Dtest=ModuleBoundaryRulesTests` 查看 [M1] 行。",
+        "",
+        f"{'ID':<8}{'域':<12}{'基线':>6}{'当前':>6}{'变化':>8}{'到期日':>12}{'剩余天':>8}  状态",
+    ]
+    for e in entries:
+        if e.get("trend") == "cleared":
+            continue
+        module = e.get("growth_check_module")
+        baseline = e.get("remeasured_imports")
+        if not module or not isinstance(baseline, int):
+            lines.append(f"{e['id']:<8}{e.get('domain', ''):<12}{'—':>6}{'—':>6}{'—':>8}"
+                         f"{e.get('due', ''):>12}{'—':>8}  口径缺失（G7 SKIPPED）")
+            continue
+        package = e.get("growth_check_package")
+        total = 0
+        missing = False
+        for m in (x.strip() for x in module.split(",") if x.strip()):
+            src = ROOT / m / "src" / "main" / "java"
+            if not src.exists() or (package and not (src / package).exists()):
+                missing = True
+                break
+            total += count_imports(src, package)
+        if missing:
+            lines.append(f"{e['id']:<8}{e.get('domain', ''):<12}{baseline:>6}{'?':>6}{'?':>8}"
+                         f"{e.get('due', ''):>12}{'—':>8}  扫描路径缺失")
+            continue
+        delta = total - baseline
+        remain = (date.fromisoformat(e["due"]) - today).days
+        if delta > 0:
+            status = "增长（门禁会失败）"
+        elif delta < 0:
+            status = "下降（可按实测收紧基线）"
+        else:
+            status = "持平"
+        if remain < 0:
+            status += " · 已逾期"
+        change = f"{delta:+d}"
+        lines.append(f"{e['id']:<8}{e.get('domain', ''):<12}{baseline:>6}{total:>6}{change:>8}"
+                     f"{e.get('due', ''):>12}{remain:>8}  {status}")
+    return "\n".join(lines)
 
 
 def find_disabled_methods() -> set[str]:
@@ -94,13 +151,14 @@ def report(entries: list[dict]) -> str:
         "",
         "**挂账不是免责。** 到期必须给出两种结果之一：规则恢复启用，或经显式审批延期（更新 due 并写明理由）。",
         "",
-        "**复测口径**：登记违规是登记时架构测试统计的依赖边数（字节码级）；源码复测(import) 是 2026-12-03",
+        "**复测口径**：登记违规是登记时架构测试统计的依赖边数（字节码级）；源码复测(import) 是 2026-12-08",
         "用 grep 统计的源码 import 行数。两者口径不同，不可直接相减；但 AD-005 / AD-006 的登记值与",
-        "复测值使用同一口径（均为 import 行数）。",
+        "复测值使用同一口径（均为 import 行数）。AD-003 的 523 条边多为 converter 方法签名里的 PO 类型引用，",
+        "其复测值 3 是该子包的 import 行数，仅作为挡增量的领先指标，与 523 不可换算。",
         "",
         "**增量门禁**：G7 以 `remeasured_imports` 冻结源码 import 基线，新增即失败、下降只报告；",
-        "统计口径不可复现的规则必须在登记册中显式标注 `growth_check_module: null`，不得静默跳过。",
-        "已解除条目同样保留 0 基线，防止规则恢复后反向依赖反弹。",
+        "规则只覆盖部分包时用 `growth_check_package` 把统计收窄到子包；确实不可复现的规则必须显式标注",
+        "`growth_check_module: null`，不得静默跳过。已解除条目同样保留 0 基线，防止规则恢复后反弹。",
         "",
     ]
     active = [e for e in entries if e.get("trend") != "cleared"]
@@ -164,7 +222,10 @@ def report(entries: list[dict]) -> str:
         "第五批 form 归位到标准四层后 M1 实测 329 边（与归位前基线持平，归位暴露的直连 Mapper 已改走仓储端口），"
         "monitor 三模块接入后 M1 实测 0 边（domain 单向依赖，无反向）。"
         "2026-12-07 全量 `clean install` 复测后 oaproject 由 3134 降至 3097（第四批清理其 PO 后自然收敛），"
-        "基线同步收紧，其余域持平。",
+        "基线同步收紧，其余域持平。"
+        "2026-12-08 第七批把 oaproject 两个错放常量类 `OaTaskConstants` / `OaTaskStatus` "
+        "从 infrastructure 物理迁入 domain（package 不变），M1 由 3097 降至 3076；"
+        "其余 3076 边主体为 37 个 service 直连 82 个 PO + 72 个 Mapper，属大规模端口重构，待专项处理。",
         "",
         "**与本登记册口径冲突处（以 M1 实测为准）**：",
         "",
@@ -186,7 +247,9 @@ def report(entries: list[dict]) -> str:
         "解除条件为 im 服务层端口重构后按实测收紧。",
         "",
         "复现命令：`mvn -B -ntp -pl flowengine-archtest test -Dtest=ModuleBoundaryRulesTests`"
-        "（测试会打印当前登记域的实时边数）。",
+        "（测试会打印当前登记域的实时边数）；"
+        "`python3 scripts/arch/check_arch_debt.py --progress` 打印每条挂账的 import 基线/当前值/到期剩余天数，"
+        "供定期复测存量是否下降。",
         "",
         "## 治理原则",
         "",
@@ -218,6 +281,9 @@ def report(entries: list[dict]) -> str:
         "- 2026-12-08：第六批 community 归零。异常/常量/校验工具/锁 key 物理迁入 domain（package 不变）；"
         "缓存与分布式锁服务抽 domain 端口，Redis/Caffeine 实现留在 infra，应用层改注入端口。"
         "M1 实测 251 → 0，基线移除 community 条目，AD-006 在模块维度解除。",
+        "- 2026-12-08：第七批 oaproject 两个错放常量类（OaTaskConstants / OaTaskStatus）"
+        "从 infrastructure 迁入 domain（package 不变），M1 实测 3097 → 3076，基线同步收紧。"
+        "workflow 按指示只做只读审计、未改源码，改动清单见 docs/architecture/20261208-workflow-改动清单-待确认.md。",
     ])
     return "\n".join(lines)
 
@@ -243,6 +309,9 @@ def main() -> int:
     entries = load_ledger()
     if "--report" in sys.argv:
         print(report(entries))
+        return 0
+    if "--progress" in sys.argv:
+        print(progress(entries, date.today()))
         return 0
     disabled = find_disabled_methods()
     unregistered, stale, overdue = check(entries, disabled, date.today())
