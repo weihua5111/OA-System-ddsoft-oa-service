@@ -3,8 +3,8 @@ package org.flowengine.form.application.formdata;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -131,7 +131,7 @@ public class FormDataRepository {
         //   两处各写一份白名单是典型的「改了一处忘了另一处」隐患：
         //   业务字段判定一旦漂移，同一个字段在流程链路能存、在独立链路存不进去，
         //   而且没有任何报错——只是字段静默丢失。
-        List<FrmFieldMetaPO> fieldMetas = tableManager.getFieldMetas(tableName);
+        List<FieldMeta> fieldMetas = tableManager.getFieldMetas(tableName);
         Map<String, Object> safeData = filterToAllowedColumns(bizData, fieldMetas);
 
         // 自动填充
@@ -178,7 +178,7 @@ public class FormDataRepository {
             return false;
         }
 
-        List<FrmFieldMetaPO> fieldMetas = tableManager.getFieldMetas(tableName);
+        List<FieldMeta> fieldMetas = tableManager.getFieldMetas(tableName);
         Map<String, Object> safeData = filterToAllowedColumns(bizData, fieldMetas);
 
         // biz_key 走 putIfAbsent：调用方显式传入的 bizKey 优先（续写既有数据时必须显式传）
@@ -218,7 +218,7 @@ public class FormDataRepository {
      *                          无法用常量替代，必须由调用方给。
      */
     private boolean doUpsert(String tableName, String formKey, int version,
-                             Map<String, Object> safeData, List<FrmFieldMetaPO> fieldMetas,
+                             Map<String, Object> safeData, List<FieldMeta> fieldMetas,
                              List<String> conflictColumns, String conflictPredicate, String debugLabel) {
         // 物理表 id 是 BIGINT NOT NULL 且没有默认值（F9.2 已去掉 BIGSERIAL），
         // 而下面拼 SQL 的列清单只来自业务字段白名单，天然不含 id。
@@ -233,7 +233,7 @@ public class FormDataRepository {
 
         // 构造 UPSERT SQL
         Map<String, String> typeCastMap = new HashMap<>();
-        for (FrmFieldMetaPO f : fieldMetas) {
+        for (FieldMeta f : fieldMetas) {
             typeCastMap.put(f.getDbColumn(), f.getDbType());
         }
 
@@ -314,9 +314,9 @@ public class FormDataRepository {
      * 而系统列即使是 null 也是有意为之（如 inst_id 可空），必须写进去。</p>
      */
     private Map<String, Object> filterToAllowedColumns(Map<String, Object> bizData,
-                                                        List<FrmFieldMetaPO> fieldMetas) {
+                                                        List<FieldMeta> fieldMetas) {
         Set<String> fCols = fieldMetas.stream()
-            .map(FrmFieldMetaPO::getDbColumn)
+            .map(FieldMeta::getDbColumn)
             .collect(Collectors.toSet());
 
         Set<String> systemCols = SYSTEM_COLUMNS;
@@ -526,9 +526,9 @@ public class FormDataRepository {
             // 仅做通用 TIMESTAMP 转字符串，JSONB 保持字符串（前端兼容）
             dbTypeMap = Collections.emptyMap();
         } else {
-            List<FrmFieldMetaPO> metas = tableManager.getFieldMetas(tableName);
+            List<FieldMeta> metas = tableManager.getFieldMetas(tableName);
             dbTypeMap = metas.stream()
-                .collect(Collectors.toMap(FrmFieldMetaPO::getDbColumn, FrmFieldMetaPO::getDbType, (a, b) -> a));
+                .collect(Collectors.toMap(FieldMeta::getDbColumn, FieldMeta::getDbType, (a, b) -> a));
         }
 
         Map<String, Object> out = new LinkedHashMap<>();
@@ -616,9 +616,9 @@ public class FormDataRepository {
      *   - JSONB 序列化失败保留 toString
      *   - NUMBER 类型异常 fallback 到原值 toString
      */
-    private Object safeConvert(String colName, Object value, List<FrmFieldMetaPO> fieldMetas) {
+    private Object safeConvert(String colName, Object value, List<FieldMeta> fieldMetas) {
         if (value == null) return null;
-        FrmFieldMetaPO meta = fieldMetas.stream()
+        FieldMeta meta = fieldMetas.stream()
             .filter(f -> f.getDbColumn().equals(colName))
             .findFirst().orElse(null);
         if (meta == null) return value;  // 系统列，原样
@@ -723,9 +723,9 @@ public class FormDataRepository {
     /**
      * JDBC 参数转换（jdbcTemplate 需要正确的类型）
      */
-    private Object convertForJdbc(String colName, Object value, List<FrmFieldMetaPO> fieldMetas) {
+    private Object convertForJdbc(String colName, Object value, List<FieldMeta> fieldMetas) {
         if (value == null) return null;
-        FrmFieldMetaPO meta = fieldMetas.stream()
+        FieldMeta meta = fieldMetas.stream()
             .filter(f -> f.getDbColumn().equals(colName))
             .findFirst().orElse(null);
         if (meta == null) {

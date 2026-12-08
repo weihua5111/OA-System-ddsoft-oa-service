@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.flowengine.form.domain.model.formdata.MigrationLog;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("fe_frm_migration_log")
-public class FrmMigrationLogPO {
+public class FrmMigrationLogPO implements MigrationLog {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;

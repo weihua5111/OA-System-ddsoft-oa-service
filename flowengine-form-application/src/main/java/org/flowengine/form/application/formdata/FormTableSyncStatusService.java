@@ -3,8 +3,8 @@ package org.flowengine.form.application.formdata;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.form.application.formdata.dto.TableSyncStatusVO;
-import org.flowengine.form.infrastructure.mapper.FrmTableSyncStatusMapper;
-import org.flowengine.form.infrastructure.persistence.po.FrmTableSyncStatusPO;
+import org.flowengine.form.domain.repository.formdata.TableSyncStatusStorePort;
+import org.flowengine.form.domain.model.formdata.TableSyncStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -35,7 +35,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class FormTableSyncStatusService {
 
-    private final FrmTableSyncStatusMapper syncStatusMapper;
+    private final TableSyncStatusStorePort syncStatusStore;
     private final JdbcTemplate jdbcTemplate;
 
     /**
@@ -60,12 +60,12 @@ public class FormTableSyncStatusService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void markPending(String formKey, Integer formVersion) {
         try {
-            FrmTableSyncStatusPO po = new FrmTableSyncStatusPO();
+            TableSyncStatus po = syncStatusStore.create();
             po.setFormKey(formKey);
             po.setFormVersion(formVersion);
             po.setStatus(PhysicalTableStatus.PENDING.name());
             po.setRetryCount(0);
-            syncStatusMapper.upsert(po);
+            syncStatusStore.upsert(po);
         } catch (Exception e) {
             // 状态写入失败不能影响保存流程 —— 它是观测设施，不是业务主链路
             log.warn("[FormSyncStatus] 写 PENDING 失败 formKey={} version={}: {}",
@@ -94,7 +94,7 @@ public class FormTableSyncStatusService {
                             Integer totalFields, Integer addedFields, Integer retiredFields,
                             Integer totalColumns) {
         try {
-            syncStatusMapper.markSuccess(formKey, formVersion, tableName,
+            syncStatusStore.markSuccess(formKey, formVersion, tableName,
                     totalFields, addedFields, retiredFields, totalColumns,
                     countRecords(tableName));
         } catch (Exception e) {
@@ -137,7 +137,7 @@ public class FormTableSyncStatusService {
             //（版本内只 ADD COLUMN 不 DROP，所以这里恒为 0，保留字段仅为口径完整）
             int retiredFields = Math.max(0, baseline - schemaFieldsCount);
 
-            syncStatusMapper.markSuccess(formKey, formVersion, tableName,
+            syncStatusStore.markSuccess(formKey, formVersion, tableName,
                     schemaFieldsCount,
                     addedFields,
                     retiredFields,
@@ -224,7 +224,7 @@ public class FormTableSyncStatusService {
         if (formKey == null || formKey.isBlank() || formVersion == null) {
             return null;
         }
-        return toVO(syncStatusMapper.selectByKeyAndVersion(formKey, formVersion));
+        return toVO(syncStatusStore.selectByKeyAndVersion(formKey, formVersion));
     }
 
     /**
@@ -239,8 +239,8 @@ public class FormTableSyncStatusService {
         if (formKeys == null || formKeys.isEmpty() || formVersion == null) {
             return result;
         }
-        List<FrmTableSyncStatusPO> list = syncStatusMapper.selectBatch(formKeys, formVersion);
-        for (FrmTableSyncStatusPO po : list) {
+        List<TableSyncStatus> list = syncStatusStore.selectBatch(formKeys, formVersion);
+        for (TableSyncStatus po : list) {
             result.put(po.getFormKey(), toVO(po));
         }
         return result;
@@ -256,18 +256,18 @@ public class FormTableSyncStatusService {
     private void safeUpdateStatus(String formKey, Integer formVersion,
                                   PhysicalTableStatus status, String tableName, String errorMessage) {
         try {
-            int rows = syncStatusMapper.updateStatus(formKey, formVersion,
+            int rows = syncStatusStore.updateStatus(formKey, formVersion,
                     status.name(), tableName, errorMessage);
             if (rows == 0) {
                 // 记录不存在（极端情况：PENDING 写入也失败了）→ 补一次 upsert
                 log.debug("[FormSyncStatus] 状态记录不存在，改走 upsert: {} v{}", formKey, formVersion);
-                FrmTableSyncStatusPO po = new FrmTableSyncStatusPO();
+                TableSyncStatus po = syncStatusStore.create();
                 po.setFormKey(formKey);
                 po.setFormVersion(formVersion);
                 po.setStatus(status.name());
                 po.setTableName(tableName);
                 po.setErrorMessage(errorMessage);
-                syncStatusMapper.upsert(po);
+                syncStatusStore.upsert(po);
             }
         } catch (Exception e) {
             log.warn("[FormSyncStatus] 写 {} 失败 formKey={} version={}: {}",
@@ -315,7 +315,7 @@ public class FormTableSyncStatusService {
     /**
      * PO → VO
      */
-    private TableSyncStatusVO toVO(FrmTableSyncStatusPO po) {
+    private TableSyncStatusVO toVO(TableSyncStatus po) {
         if (po == null) {
             return null;
         }

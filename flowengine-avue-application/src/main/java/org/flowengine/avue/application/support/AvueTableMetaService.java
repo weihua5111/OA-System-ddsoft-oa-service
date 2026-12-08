@@ -4,7 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.form.application.formdata.FormTableManagerService;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +55,7 @@ public class AvueTableMetaService {
         if (tableName == null) {
             return null;
         }
-        List<FrmFieldMetaPO> fields = tableManager.getFieldMetas(tableName);
+        List<FieldMeta> fields = tableManager.getFieldMetas(tableName);
         return new TableMeta(tableName, formKey, version, fields);
     }
 
@@ -85,20 +85,20 @@ public class AvueTableMetaService {
         private final String tableName;
         private final String formKey;
         private final int formVersion;
-        private final List<FrmFieldMetaPO> fields;
+        private final List<FieldMeta> fields;
         /** 物理列名 → 字段元数据 */
-        private final Map<String, FrmFieldMetaPO> byColumn;
+        private final Map<String, FieldMeta> byColumn;
         /** 表单字段名 → 字段元数据 */
-        private final Map<String, FrmFieldMetaPO> byField;
+        private final Map<String, FieldMeta> byField;
 
-        public TableMeta(String tableName, String formKey, int formVersion, List<FrmFieldMetaPO> fields) {
+        public TableMeta(String tableName, String formKey, int formVersion, List<FieldMeta> fields) {
             this.tableName = tableName;
             this.formKey = formKey;
             this.formVersion = formVersion;
             this.fields = fields == null ? List.of() : fields;
             this.byColumn = new LinkedHashMap<>();
             this.byField = new LinkedHashMap<>();
-            for (FrmFieldMetaPO meta : this.fields) {
+            for (FieldMeta meta : this.fields) {
                 if (meta.getDbColumn() != null) {
                     this.byColumn.put(meta.getDbColumn(), meta);
                 }
@@ -120,18 +120,18 @@ public class AvueTableMetaService {
             return formVersion;
         }
 
-        public List<FrmFieldMetaPO> getFields() {
+        public List<FieldMeta> getFields() {
             return fields;
         }
 
         /**
          * 按物理列名取字段元数据，未登记返回 null（即不允许出现在 SQL 中）
          */
-        public FrmFieldMetaPO getByColumn(String column) {
+        public FieldMeta getByColumn(String column) {
             return column == null ? null : byColumn.get(column);
         }
 
-        public FrmFieldMetaPO getByField(String fieldName) {
+        public FieldMeta getByField(String fieldName) {
             return fieldName == null ? null : byField.get(fieldName);
         }
     }

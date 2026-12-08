@@ -3,7 +3,8 @@ package org.flowengine.form.application.formdata;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
+import org.flowengine.form.domain.repository.formdata.PhysicalTableStorePort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +31,7 @@ public class FormDataFieldLineageService {
 
     private final JdbcTemplate jdbcTemplate;
     private final FormTableManagerService tableManager;
+    private final PhysicalTableStorePort physicalTableStore;
 
     /** 血缘查询最多回溯的版本数（防止超长表单把响应拖爆） */
     private static final int MAX_VERSIONS = 20;
@@ -49,7 +51,7 @@ public class FormDataFieldLineageService {
         String safeKey = FormTableManagerService.sanitizeFormKeyStatic(formKey);
 
         // 该表单的全部物理表版本（血缘要看全版本，不是只看当前版本）
-        List<FrmPhysicalTablePO> tables;
+        List<PhysicalTable> tables;
         try {
             tables = jdbcTemplate.query(
                 // 20261129 P0-4：元数据表虽然走 MP 时有租户拦截，但这里是 JdbcTemplate 直连，
@@ -57,7 +59,7 @@ public class FormDataFieldLineageService {
                 "SELECT id, form_key, table_name, form_version FROM fe_frm_physical_table"
                     + " WHERE form_key = ? AND tenant_id = ? ORDER BY form_version ASC LIMIT " + MAX_VERSIONS,
                 (rs, i) -> {
-                    FrmPhysicalTablePO po = new FrmPhysicalTablePO();
+                    PhysicalTable po = physicalTableStore.create();
                     po.setId(rs.getLong("id"));
                     po.setFormKey(rs.getString("form_key"));
                     po.setTableName(rs.getString("table_name"));
@@ -69,7 +71,7 @@ public class FormDataFieldLineageService {
             return out;
         }
 
-        for (FrmPhysicalTablePO po : tables) {
+        for (PhysicalTable po : tables) {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("version", po.getFormVersion());
             item.put("tableName", po.getTableName());

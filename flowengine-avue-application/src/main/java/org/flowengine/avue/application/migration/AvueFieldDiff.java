@@ -1,7 +1,7 @@
 package org.flowengine.avue.application.migration;
 
 import org.flowengine.form.application.formdata.FormSchema;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -38,7 +38,7 @@ public final class AvueFieldDiff {
      * @param oldMeta  物理表现存列的元数据快照（回滚与归档名都从这里取）
      * @param newField 目标字段（drop 为 null）
      */
-    public record Change(String kind, FrmFieldMetaPO oldMeta, FormSchema.FieldSchema newField) {
+    public record Change(String kind, FieldMeta oldMeta, FormSchema.FieldSchema newField) {
     }
 
     /**
@@ -47,12 +47,12 @@ public final class AvueFieldDiff {
      * @param existing fe_frm_field_meta 已登记列（含归档列也可以传，内部会跳过）
      * @param target   目标 schema 字段（FormSchemaParser 解析设计态所得）
      */
-    public static List<Change> plan(List<FrmFieldMetaPO> existing, List<FormSchema.FieldSchema> target) {
+    public static List<Change> plan(List<FieldMeta> existing, List<FormSchema.FieldSchema> target) {
         if (existing == null || existing.isEmpty() || target == null) {
             return List.of();
         }
         Set<String> existingNames = new HashSet<>();
-        for (FrmFieldMetaPO meta : existing) {
+        for (FieldMeta meta : existing) {
             if (!AvueMigrationSql.isArchived(meta.getDbColumn()) && meta.getFieldName() != null) {
                 existingNames.add(meta.getFieldName());
             }
@@ -67,7 +67,7 @@ public final class AvueFieldDiff {
         List<Change> changes = new ArrayList<>();
         // 被改名匹配消费掉的目标字段，不再视为"待新增"
         Set<String> consumed = new HashSet<>();
-        for (FrmFieldMetaPO meta : existing) {
+        for (FieldMeta meta : existing) {
             if (AvueMigrationSql.isArchived(meta.getDbColumn()) || meta.getFieldName() == null) {
                 continue;
             }
@@ -94,7 +94,7 @@ public final class AvueFieldDiff {
      * 改名候选：标题相同 + 类型签名相同；空标题直接排除——
      * form-create 分组节点常没有 title，参与匹配会批量误归档
      */
-    private static FormSchema.FieldSchema findRenameMatch(FrmFieldMetaPO meta,
+    private static FormSchema.FieldSchema findRenameMatch(FieldMeta meta,
                                                           List<FormSchema.FieldSchema> target,
                                                           Set<String> existingNames, Set<String> consumed) {
         String title = meta.getDbComment();

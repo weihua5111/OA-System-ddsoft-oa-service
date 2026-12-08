@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.flowengine.form.domain.model.formdata.FieldRenameMap;
 
 import java.time.LocalDateTime;
 
@@ -20,7 +21,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("fe_frm_field_rename_map")
-public class FrmFieldRenameMapPO {
+public class FrmFieldRenameMapPO implements FieldRenameMap {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;

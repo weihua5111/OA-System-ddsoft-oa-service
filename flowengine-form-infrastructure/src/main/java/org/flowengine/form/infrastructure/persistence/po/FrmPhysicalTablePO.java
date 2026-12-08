@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 
 import java.time.LocalDateTime;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName(value = "fe_frm_physical_table", autoResultMap = true)
-public class FrmPhysicalTablePO {
+public class FrmPhysicalTablePO implements PhysicalTable {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;

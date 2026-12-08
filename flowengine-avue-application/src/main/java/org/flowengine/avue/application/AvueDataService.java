@@ -18,7 +18,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.application.formdata.FormTableManagerService;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -388,7 +388,7 @@ public class AvueDataService {
 
     private List<String> buildSelectColumns(AvueTableMetaService.TableMeta meta) {
         List<String> columns = new ArrayList<>();
-        for (FrmFieldMetaPO field : meta.getFields()) {
+        for (FieldMeta field : meta.getFields()) {
             if (field.getDbColumn() != null) {
                 columns.add(field.getDbColumn());
             }
@@ -432,7 +432,7 @@ public class AvueDataService {
             if (value instanceof String str && str.isBlank()) {
                 continue;
             }
-            FrmFieldMetaPO field = meta.getByField(key);
+            FieldMeta field = meta.getByField(key);
             if (field == null) {
                 field = meta.getByColumn(key);
             }
@@ -457,7 +457,7 @@ public class AvueDataService {
     private String buildOrderBy(AvueTableMetaService.TableMeta meta, String sortField, String sortOrder) {
         String column = null;
         if (StringUtils.isNotBlank(sortField)) {
-            FrmFieldMetaPO field = meta.getByField(sortField);
+            FieldMeta field = meta.getByField(sortField);
             if (field == null) {
                 field = meta.getByColumn(sortField);
             }
@@ -487,7 +487,7 @@ public class AvueDataService {
         for (Map.Entry<String, Object> entry : row.entrySet()) {
             String column = entry.getKey();
             Object value = entry.getValue();
-            FrmFieldMetaPO field = meta.getByColumn(column);
+            FieldMeta field = meta.getByColumn(column);
             String key = field != null ? field.getFieldName() : column;
             // 雪花主键超 JS 安全整数范围，统一转字符串
             if ("id".equals(column) && value != null) {
@@ -502,7 +502,7 @@ public class AvueDataService {
     /**
      * 读侧转换：jsonb 列还原为对象，时间列转字符串，避免前端收到不可序列化的值
      */
-    private Object convertRead(Object value, FrmFieldMetaPO field) {
+    private Object convertRead(Object value, FieldMeta field) {
         if (value == null) {
             return null;
         }
@@ -537,7 +537,7 @@ public class AvueDataService {
             if (key == null || key.startsWith("_")) {
                 continue;
             }
-            FrmFieldMetaPO field = meta.getByField(key);
+            FieldMeta field = meta.getByField(key);
             if (field == null) {
                 field = meta.getByColumn(key);
             }
@@ -557,7 +557,7 @@ public class AvueDataService {
     /**
      * 写侧转换：对齐 DDL 引擎的既有约定——布尔落 SMALLINT 为 1/0，对象落 JSONB 为 JSON 文本
      */
-    private Object convertWrite(Object value, FrmFieldMetaPO field) {
+    private Object convertWrite(Object value, FieldMeta field) {
         String dbType = field.getDbType() == null ? "" : field.getDbType().toUpperCase(Locale.ROOT);
         if ("SMALLINT".equals(dbType) && value instanceof Boolean bool) {
             return bool ? (short) 1 : (short) 0;
@@ -575,7 +575,7 @@ public class AvueDataService {
     /**
      * 按列类型给占位符加显式转换，避免 PG 拒绝 String → jsonb/timestamp 的隐式转换
      */
-    private String castPlaceholder(FrmFieldMetaPO field) {
+    private String castPlaceholder(FieldMeta field) {
         if (field == null || field.getDbType() == null) {
             return "?";
         }
@@ -678,7 +678,7 @@ public class AvueDataService {
         List<String[]> aggColumns = new ArrayList<>();
         int seq = 0;
         for (SummaryColumn sc : runtime.summaries()) {
-            FrmFieldMetaPO field = target.meta.getByField(sc.prop());
+            FieldMeta field = target.meta.getByField(sc.prop());
             if (field == null || field.getDbColumn() == null) {
                 continue; // 纯公式列 / 非物理列：走内存聚合
             }

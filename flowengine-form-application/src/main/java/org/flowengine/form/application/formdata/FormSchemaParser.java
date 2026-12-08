@@ -2,7 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -125,7 +125,7 @@ public class FormSchemaParser {
      * 从 formKey + version 解析（已在元数据表里的）
      * 注：元数据表的 schema_json 是已存的字段列表快照
      */
-    public FormSchema loadFromMetadata(FrmPhysicalTablePO po) {
+    public FormSchema loadFromMetadata(PhysicalTable po) {
         FormSchema schema = new FormSchema();
         schema.setFormKey(po.getFormKey());
         schema.setFormVersion(po.getFormVersion());

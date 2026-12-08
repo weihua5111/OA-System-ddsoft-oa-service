@@ -93,7 +93,7 @@ class AvueDataServiceFormulaWriteTest {
         return m;
     }
 
-    private AvueTableMetaService.TableMeta metaWith(List<FrmFieldMetaPO> fields) {
+    private AvueTableMetaService.TableMeta metaWith(List<org.flowengine.form.domain.model.formdata.FieldMeta> fields) {
         return new AvueTableMetaService.TableMeta("fe_frm_fd_1_v1", "fd_1", 1, fields);
     }
 

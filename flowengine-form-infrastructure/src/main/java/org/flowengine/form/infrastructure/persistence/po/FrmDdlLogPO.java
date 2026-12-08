@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.flowengine.form.domain.model.formdata.DdlLog;
 
 import java.time.LocalDateTime;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("fe_frm_ddl_log")
-public class FrmDdlLogPO {
+public class FrmDdlLogPO implements DdlLog {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;

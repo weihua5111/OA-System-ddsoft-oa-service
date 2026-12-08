@@ -2,10 +2,10 @@ package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.form.domain.model.formdata.FieldLifecycle;
-import org.flowengine.form.infrastructure.mapper.FrmFieldMetaMapper;
-import org.flowengine.form.infrastructure.mapper.FrmPhysicalTableMapper;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.repository.formdata.FieldMetaStorePort;
+import org.flowengine.form.domain.repository.formdata.PhysicalTableStorePort;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -314,8 +314,8 @@ public class FormTableManagerService {
     // ===================== 注入 =====================
 
     private final JdbcTemplate jdbcTemplate;
-    private final FrmPhysicalTableMapper physicalTableMapper;
-    private final FrmFieldMetaMapper fieldMetaMapper;
+    private final PhysicalTableStorePort physicalTableStore;
+    private final FieldMetaStorePort fieldMetaStore;
     private final ObjectMapper objectMapper;
 
     /** 所有动态表 DDL 的唯一出口（收口 + 审计） */
@@ -328,7 +328,7 @@ public class FormTableManagerService {
     private final Map<String, Map<Integer, String>> tableNameCache = new ConcurrentHashMap<>();
 
     /** 字段元数据缓存：tableName → 字段列表 */
-    private final Map<String, List<FrmFieldMetaPO>> fieldMetaCache = new ConcurrentHashMap<>();
+    private final Map<String, List<FieldMeta>> fieldMetaCache = new ConcurrentHashMap<>();
 
     /**
      * 表存在性缓存：tableName → Boolean（5 分钟过期）
@@ -341,15 +341,15 @@ public class FormTableManagerService {
     @Autowired
     public FormTableManagerService(
         JdbcTemplate jdbcTemplate,
-        FrmPhysicalTableMapper physicalTableMapper,
-        FrmFieldMetaMapper fieldMetaMapper,
+        PhysicalTableStorePort physicalTableStore,
+        FieldMetaStorePort fieldMetaStore,
         ObjectMapper objectMapper,
         JdbcTemplateDdlExecutor ddlExecutor,
         javax.sql.DataSource dataSource
     ) {
         this.jdbcTemplate = jdbcTemplate;
-        this.physicalTableMapper = physicalTableMapper;
-        this.fieldMetaMapper = fieldMetaMapper;
+        this.physicalTableStore = physicalTableStore;
+        this.fieldMetaStore = fieldMetaStore;
         this.objectMapper = objectMapper;
         this.ddlExecutor = ddlExecutor;
         this.dataSource = dataSource;
@@ -410,7 +410,7 @@ public class FormTableManagerService {
                 // 折中：短暂等待后重查表是否已被并发线程建好，建好了就复用。
                 log.warn("[FormTableManager] 获取 formKey 锁超时 formKey={}，检查是否已被并发线程创建", formKey);
                 if (checkTableExists(tableName)) {
-                    FrmPhysicalTablePO concurrent = physicalTableMapper.selectByFormKeyVersion(formKey, version);
+                    PhysicalTable concurrent = physicalTableStore.selectByFormKeyVersion(formKey, version);
                     if (concurrent != null) {
                         tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>())
                             .put(version, tableName);
@@ -441,8 +441,8 @@ public class FormTableManagerService {
     private String doEnsurePhysicalTable(FormSchema schema, String formKey, int version,
                                          String tableName, String triggerSource) {
         // 1. 看元数据（不带事务，Mapper 自带事务）
-        FrmPhysicalTablePO existing = physicalTableMapper.selectOne(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+        PhysicalTable existing = physicalTableStore.selectOne(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
                 .eq("form_key", formKey)
                 .eq("form_version", version)
         );
@@ -463,7 +463,7 @@ public class FormTableManagerService {
         if (existing == null && tableExists) {
             log.warn("[FormTableManager] 元数据缺失但物理表已存在，补写元数据 formKey={}, version={}, table={}",
                 formKey, version, tableName);
-            FrmPhysicalTablePO po = self().persistMetadata(schema, formKey, version, tableName);
+            PhysicalTable po = self().persistMetadata(schema, formKey, version, tableName);
             if (po == null) {
                 throw new IllegalStateException("补写元数据失败 formKey=" + formKey + " version=" + version);
             }
@@ -482,7 +482,7 @@ public class FormTableManagerService {
 
         // 4. 写元数据（事务内，失败可回滚）
         //    关键：self-injection 拿代理对象，否则 @Transactional 失效
-        FrmPhysicalTablePO po = self().persistMetadata(schema, formKey, version, tableName);
+        PhysicalTable po = self().persistMetadata(schema, formKey, version, tableName);
         if (po == null) {
             // 元数据写入彻底失败——必须报错，否则后续 getTableName/form data 都会失败
             String errMsg = String.format(
@@ -661,11 +661,11 @@ public class FormTableManagerService {
      * 写物理表元数据（事务内）
      */
     @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
-    public FrmPhysicalTablePO persistMetadata(FormSchema schema, String formKey, int version, String tableName) {
+    public PhysicalTable persistMetadata(FormSchema schema, String formKey, int version, String tableName) {
         try {
             // 用 PG INSERT ... ON CONFLICT 兜底并发（竞态 T1/T2 同时 select 都没看到 → 同时 insert）
             // ON CONFLICT (form_key, form_version) DO NOTHING 保证幂等
-            FrmPhysicalTablePO po = new FrmPhysicalTablePO();
+            PhysicalTable po = physicalTableStore.create();
             po.setFormKey(formKey);
             po.setFormVersion(version);
             po.setTableName(tableName);
@@ -678,7 +678,7 @@ public class FormTableManagerService {
             po.setCreatedBy("system");
             po.setCreatedTime(LocalDateTime.now());
             po.setUpdatedTime(LocalDateTime.now());
-            int affected = physicalTableMapper.insertWithJsonb(po);
+            int affected = physicalTableStore.insertWithJsonb(po);
             // affected = 1：插入成功；affected = 0：ON CONFLICT (form_key, form_version) DO NOTHING 命中
             // 直接走手写 XML（带 ::jsonb cast），不再依赖 MP 自动 SQL，
             //             同时 ON CONFLICT 兜底并发场景，避免 DuplicateKeyException
@@ -686,7 +686,7 @@ public class FormTableManagerService {
                 return po;
             }
             // 兜底：ON CONFLICT DO NOTHING 命中，重新查询
-            FrmPhysicalTablePO existed = physicalTableMapper.selectByFormKeyVersion(formKey, version);
+            PhysicalTable existed = physicalTableStore.selectByFormKeyVersion(formKey, version);
             if (existed == null) {
                 throw new IllegalStateException("ON CONFLICT 命中但查不到记录，formKey=" + formKey + " version=" + version);
             }
@@ -695,7 +695,7 @@ public class FormTableManagerService {
             // UNIQUE 约束冲突（并发场景）→ 重新查询
             log.warn("[FormTableManager] 物理表元数据 UNIQUE 冲突（并发场景），重新查询 formKey={}, version={}",
                 formKey, version);
-            FrmPhysicalTablePO existed = physicalTableMapper.selectByFormKeyVersion(formKey, version);
+            PhysicalTable existed = physicalTableStore.selectByFormKeyVersion(formKey, version);
             if (existed == null) {
                 throw new IllegalStateException("UNIQUE 冲突但查不到记录，formKey=" + formKey + " version=" + version);
             }
@@ -720,12 +720,12 @@ public class FormTableManagerService {
         if (fields == null || fields.isEmpty()) return;
         try {
             // 1. 一次 SELECT 拿所有已存在的 db_column
-            List<FrmFieldMetaPO> existing = fieldMetaMapper.selectList(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmFieldMetaPO>()
+            List<FieldMeta> existing = fieldMetaStore.selectList(
+                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
                     .eq("table_id", tableId)
             );
             Set<String> existingCols = existing.stream()
-                .map(FrmFieldMetaPO::getDbColumn)
+                .map(FieldMeta::getDbColumn)
                 .collect(Collectors.toSet());
 
             // 2. 计算下一个 ordinal（在已有最大值上加）
@@ -744,7 +744,7 @@ public class FormTableManagerService {
                     continue;
                 }
                 nextOrdinal++;
-                FrmFieldMetaPO fm = new FrmFieldMetaPO();
+                FieldMeta fm = fieldMetaStore.create();
                 fm.setTableId(tableId);
                 fm.setFieldName(f.getFieldName());
                 fm.setDbColumn(dbCol);
@@ -760,7 +760,7 @@ public class FormTableManagerService {
                 fm.setLifecycle(FieldLifecycle.ACTIVE.name());
                 fm.setCreatedTime(LocalDateTime.now());
                 try {
-                    fieldMetaMapper.insert(fm);
+                    fieldMetaStore.insert(fm);
                     inserted++;
                 } catch (org.springframework.dao.DuplicateKeyException dupEx) {
                     // 并发场景：另一线程已插入同 (table_id, db_column)
@@ -788,8 +788,8 @@ public class FormTableManagerService {
             String t = versionMap.get(version);
             if (t != null) return t;
         }
-        FrmPhysicalTablePO po = physicalTableMapper.selectOne(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+        PhysicalTable po = physicalTableStore.selectOne(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
                 .eq("form_key", formKey)
                 .eq("form_version", version)
         );
@@ -801,16 +801,16 @@ public class FormTableManagerService {
     /**
      * 取字段元数据（用于前端展示）
      */
-    public List<FrmFieldMetaPO> getFieldMetas(String tableName) {
-        List<FrmFieldMetaPO> cached = fieldMetaCache.get(tableName);
+    public List<FieldMeta> getFieldMetas(String tableName) {
+        List<FieldMeta> cached = fieldMetaCache.get(tableName);
         if (cached != null) return cached;
-        FrmPhysicalTablePO po = physicalTableMapper.selectOne(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+        PhysicalTable po = physicalTableStore.selectOne(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
                 .eq("table_name", tableName)
         );
         if (po == null) return Collections.emptyList();
-        List<FrmFieldMetaPO> fields = fieldMetaMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmFieldMetaPO>()
+        List<FieldMeta> fields = fieldMetaStore.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
                 .eq("table_id", po.getId())
                 .orderByAsc("ordinal")
         );
@@ -824,8 +824,8 @@ public class FormTableManagerService {
     public void refreshCache() {
         log.info("[FormTableManager] 刷新缓存...");
         invalidateTableExistsCacheAll();
-        List<FrmPhysicalTablePO> all = physicalTableMapper.selectList(null);
-        for (FrmPhysicalTablePO po : all) {
+        List<PhysicalTable> all = physicalTableStore.selectList(null);
+        for (PhysicalTable po : all) {
             tableNameCache.computeIfAbsent(po.getFormKey(), k -> new ConcurrentHashMap<>())
                 .put(po.getFormVersion(), po.getTableName());
             fieldMetaCache.remove(po.getTableName());
@@ -836,9 +836,9 @@ public class FormTableManagerService {
     /**
      * 列出所有物理表（用于管理员界面）
      */
-    public List<FrmPhysicalTablePO> listAllPhysicalTables() {
-        return physicalTableMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+    public List<PhysicalTable> listAllPhysicalTables() {
+        return physicalTableStore.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
                 .orderByDesc("created_time")
         );
     }
@@ -1244,14 +1244,14 @@ public class FormTableManagerService {
     /**
      * 增量加列（diff schema）
      */
-    void syncAddColumnsIfNeeded(FrmPhysicalTablePO existing, FormSchema schema) {
+    void syncAddColumnsIfNeeded(PhysicalTable existing, FormSchema schema) {
         if (schema.getFields() == null || schema.getFields().isEmpty()) return;
-        List<FrmFieldMetaPO> existingFields = fieldMetaMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmFieldMetaPO>()
+        List<FieldMeta> existingFields = fieldMetaStore.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
                 .eq("table_id", existing.getId())
         );
         Set<String> existingCols = existingFields.stream()
-            .map(FrmFieldMetaPO::getDbColumn)
+            .map(FieldMeta::getDbColumn)
             .collect(Collectors.toSet());
         for (FormSchema.FieldSchema f : schema.getFields()) {
             String dbCol = COLUMN_PREFIX + sanitizeFieldName(f.getFieldName());
@@ -1260,7 +1260,7 @@ public class FormTableManagerService {
             executeDdl("ADD_COLUMN", existing.getFormKey(), existing.getFormVersion(),
                 existing.getTableName(), addSql, null);
 
-            FrmFieldMetaPO fm = new FrmFieldMetaPO();
+            FieldMeta fm = fieldMetaStore.create();
             fm.setTableId(existing.getId());
             fm.setFieldName(f.getFieldName());
             fm.setDbColumn(dbCol);
@@ -1275,7 +1275,7 @@ public class FormTableManagerService {
             // ADD COLUMN 的新字段一律 ACTIVE
             fm.setLifecycle(FieldLifecycle.ACTIVE.name());
             fm.setCreatedTime(LocalDateTime.now());
-            fieldMetaMapper.insert(fm);
+            fieldMetaStore.insert(fm);
         }
         // 清除字段缓存
         fieldMetaCache.remove(existing.getTableName());
@@ -1333,12 +1333,12 @@ public class FormTableManagerService {
      * 自动同步若把它改回 ACTIVE，会让运维「停用某字段」的操作被下次保存悄悄撤销。
      * 所以只处理 RETIRED ⇄ ACTIVE 这一条边。</p>
      */
-    void syncFieldLifecycles(FrmPhysicalTablePO existing, FormSchema newSchema) {
+    void syncFieldLifecycles(PhysicalTable existing, FormSchema newSchema) {
         if (existing == null || newSchema == null || newSchema.getFields() == null) {
             return;
         }
-        List<FrmFieldMetaPO> metas = fieldMetaMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmFieldMetaPO>()
+        List<FieldMeta> metas = fieldMetaStore.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
                 .eq("table_id", existing.getId())
         );
         if (metas == null || metas.isEmpty()) {
@@ -1352,7 +1352,7 @@ public class FormTableManagerService {
 
         int retiredCount = 0;
         int revivedCount = 0;
-        for (FrmFieldMetaPO meta : metas) {
+        for (FieldMeta meta : metas) {
             if (meta.getFieldName() == null) {
                 continue;
             }
@@ -1725,8 +1725,8 @@ public class FormTableManagerService {
             throw new IllegalArgumentException("formKey 不能为空");
         }
         String safeKey = sanitizeFormKey(formKey);
-        List<FrmPhysicalTablePO> all = physicalTableMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+        List<PhysicalTable> all = physicalTableStore.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
                 .eq("form_key", safeKey)
                 .orderByDesc("form_version")
         );
@@ -1736,7 +1736,7 @@ public class FormTableManagerService {
         // 按版本倒序，跳过最近 keepRecentN 个
         int toArchive = all.size() - Math.max(keepRecentN, 0);
         for (int i = toArchive; i < all.size(); i++) {
-            FrmPhysicalTablePO po = all.get(i);
+            PhysicalTable po = all.get(i);
             if (po.getTableName() != null && archiveTable(po.getTableName())) {
                 archived.add(po.getTableName());
             }

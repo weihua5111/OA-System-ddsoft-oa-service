@@ -8,7 +8,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
 import org.flowengine.workflow.application.step.BpmnStepNameResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -172,9 +172,9 @@ public class AvueMetaService {
         return fromFormDesign(formKey, formVersion, source);
     }
 
-    private List<AvueFieldVO> fromFieldMetas(List<FrmFieldMetaPO> metas, String source) {
+    private List<AvueFieldVO> fromFieldMetas(List<FieldMeta> metas, String source) {
         List<AvueFieldVO> list = new ArrayList<>(metas.size());
-        for (FrmFieldMetaPO meta : metas) {
+        for (FieldMeta meta : metas) {
             list.add(new AvueFieldVO()
                     .setProp(meta.getFieldName())
                     .setLabel(meta.getDbComment() == null || meta.getDbComment().isBlank()

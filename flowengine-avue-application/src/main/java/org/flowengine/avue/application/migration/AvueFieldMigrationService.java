@@ -11,7 +11,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -145,7 +145,7 @@ public class AvueFieldMigrationService {
      */
     private AvueFieldMigration buildRecord(String formKey, AvueTableMetaService.TableMeta meta,
                                            Long tableId, Change change, String actor) {
-        FrmFieldMetaPO old = change.oldMeta();
+        FieldMeta old = change.oldMeta();
         FormSchema.FieldSchema field = change.newField();
         String table = meta.getTableName();
         long id = IdWorker.getId();
@@ -195,7 +195,7 @@ public class AvueFieldMigrationService {
         return record.setForwardSql(joinSql(forward)).setRollbackSql(joinSql(rollback));
     }
 
-    private static AvueMigrationSql.MetaSnapshot snapshotOf(FrmFieldMetaPO meta) {
+    private static AvueMigrationSql.MetaSnapshot snapshotOf(FieldMeta meta) {
         return new AvueMigrationSql.MetaSnapshot()
                 .setFieldName(meta.getFieldName())
                 .setDbColumn(meta.getDbColumn())

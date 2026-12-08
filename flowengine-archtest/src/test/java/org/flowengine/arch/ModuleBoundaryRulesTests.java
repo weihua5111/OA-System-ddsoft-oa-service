@@ -74,14 +74,14 @@ class ModuleBoundaryRulesTests {
      * 这正是白名单缺失的那层约束。
      *
      * <p>数值由本测试在全量 {@code clean install} 后实测(见 {@link #edge_count_ratchet_holds()})；
-     * 2026-12-07 复测后按只减不增原则收紧 oaproject 基线。
+     * 2026-12-07 复测后按只减不增原则收紧 oaproject 基线；2026-12-08 第八批 form 端口化后收紧至 269，
+     * 同日第九批 formdata 领域接口化后 form 归零。
      * 必须是新构建的字节码:同一份代码,旧 jar 下 im 测得 263、重建后 264,
      * 拿陈旧构件当基线会让门禁从第一天起就与 CI 对不上。
      *
      * <p>基线只能改小;要改大需附债务编号并说明理由。
      */
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
-            Map.entry("form", 329),
             // AD-007：基线冻结后并行开发线合入 5 个 im 功能 commit，新增 6 条反向边；
             // 归位专项已按指示回退，暂按实测登记，服务层端口重构后收紧。
             Map.entry("im", 270),

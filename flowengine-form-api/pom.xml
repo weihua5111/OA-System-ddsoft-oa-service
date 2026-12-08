@@ -30,12 +30,6 @@
             <artifactId>flowengine-form-application</artifactId>
         </dependency>
 
-        <!-- 接口层少量 DTO 引用持久化对象，显式声明避免依赖传递断裂 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-form-infrastructure</artifactId>
-        </dependency>
-
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>

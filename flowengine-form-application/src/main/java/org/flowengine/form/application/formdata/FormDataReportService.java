@@ -2,12 +2,8 @@ package org.flowengine.form.application.formdata;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.form.infrastructure.mapper.FrmDdlLogMapper;
-import org.flowengine.form.infrastructure.mapper.FrmMigrationLogMapper;
-import org.flowengine.form.infrastructure.mapper.FrmPhysicalTableMapper;
-import org.flowengine.form.infrastructure.persistence.po.FrmDdlLogPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmMigrationLogPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
+import org.flowengine.form.domain.repository.formdata.PhysicalTableStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,9 +36,7 @@ public class FormDataReportService {
 
     private final JdbcTemplate jdbcTemplate;
     private final FormTableManagerService tableManager;
-    private final FrmPhysicalTableMapper physicalTableMapper;
-    private final FrmDdlLogMapper ddlLogMapper;
-    private final FrmMigrationLogMapper migrationLogMapper;
+    private final PhysicalTableStorePort physicalTableStore;
 
     /**
      * 总览报表（按表计数）
@@ -64,7 +58,7 @@ public class FormDataReportService {
     public Map<String, Object> overview() {
         Map<String, Object> result = new LinkedHashMap<>();
 
-        List<FrmPhysicalTablePO> tables = physicalTableMapper.selectList(null);
+        List<PhysicalTable> tables = physicalTableStore.selectList(null);
         long totalRecordsAll = 0L;
         long totalRecordsActive = 0L;
         int activated = 0;
@@ -275,9 +269,9 @@ public class FormDataReportService {
      */
     public void refreshAllRecordCounts() {
         log.info("[FormDataReport] 开始刷新 record_count 缓存...");
-        List<FrmPhysicalTablePO> tables = physicalTableMapper.selectList(null);
+        List<PhysicalTable> tables = physicalTableStore.selectList(null);
         int updated = 0;
-        for (FrmPhysicalTablePO po : tables) {
+        for (PhysicalTable po : tables) {
             String tname = po.getTableName();
             if (!tableManager.checkTableExistsCached(tname)) continue;
             try {
@@ -289,7 +283,7 @@ public class FormDataReportService {
                 // 只在差 ≥ 1 时更新（减少写抖动）
                 if (po.getRecordCount() == null || Math.abs(po.getRecordCount() - allCount) >= 1) {
                     po.setRecordCount(allCount);
-                    physicalTableMapper.updateById(po);
+                    physicalTableStore.updateById(po);
                     updated++;
                 }
             } catch (Exception e) {

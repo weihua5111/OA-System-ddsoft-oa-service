@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("fe_frm_field_meta")
-public class FrmFieldMetaPO {
+public class FrmFieldMetaPO implements FieldMeta {
 
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;

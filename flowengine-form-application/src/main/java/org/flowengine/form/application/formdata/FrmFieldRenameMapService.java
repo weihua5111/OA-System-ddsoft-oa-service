@@ -1,14 +1,14 @@
 package org.flowengine.form.application.formdata;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.form.infrastructure.mapper.FrmFieldMetaMapper;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO;
+import org.flowengine.form.domain.repository.formdata.FieldMetaStorePort;
+import org.flowengine.form.domain.model.formdata.FieldMeta;
+import org.flowengine.form.domain.model.formdata.FieldRenameMap;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.form.infrastructure.mapper.FrmFieldRenameMapMapper;
+import org.flowengine.form.domain.repository.formdata.FieldRenameMapStorePort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,8 +43,8 @@ public class FrmFieldRenameMapService {
     public static final String LIFECYCLE_ACTIVE = "ACTIVE";
     public static final String LIFECYCLE_RETIRED = "RETIRED";
 
-    private final FrmFieldRenameMapMapper renameMapMapper;
-    private final FrmFieldMetaMapper fieldMetaMapper;
+    private final FieldRenameMapStorePort renameMapStore;
+    private final FieldMetaStorePort fieldMetaStore;
     private final JdbcTemplate jdbcTemplate;
 
     // =================================================================
@@ -61,14 +61,14 @@ public class FrmFieldRenameMapService {
             return Collections.emptyMap();
         }
         try {
-            List<FrmFieldRenameMapPO> list = renameMapMapper.selectList(
-                new LambdaQueryWrapper<FrmFieldRenameMapPO>()
-                    .eq(FrmFieldRenameMapPO::getFormKey, formKey));
+            List<FieldRenameMap> list = renameMapStore.selectList(
+                new QueryWrapper<FieldRenameMap>()
+                    .eq("form_key", formKey));
             if (list == null || list.isEmpty()) {
                 return Collections.emptyMap();
             }
             Map<String, String> mappings = new HashMap<>();
-            for (FrmFieldRenameMapPO po : list) {
+            for (FieldRenameMap po : list) {
                 if (po.getNewField() == null || po.getOldField() == null) {
                     continue;
                 }
@@ -94,7 +94,7 @@ public class FrmFieldRenameMapService {
      * @param fieldMetaList 当前物理表的字段元数据
      * @return 该字段对应的列名；有映射用旧列，无映射用自己这一列
      */
-    public String resolveDbColumn(List<FrmFieldMetaPO> fieldMetaList,
+    public String resolveDbColumn(List<FieldMeta> fieldMetaList,
                                   Map<String, String> renameMappings,
                                   String fieldName) {
         if (fieldName == null) {
@@ -109,7 +109,7 @@ public class FrmFieldRenameMapService {
         }
         return fieldMetaList.stream()
             .filter(f -> targetField.equals(f.getFieldName()))
-            .map(FrmFieldMetaPO::getDbColumn)
+            .map(FieldMeta::getDbColumn)
             .findFirst()
             .orElse("f_" + targetField);
     }
@@ -135,7 +135,7 @@ public class FrmFieldRenameMapService {
      * @return 保存后的映射记录
      */
     @Transactional
-    public FrmFieldRenameMapPO saveMapping(String formKey, String newField, String oldField,
+    public FieldRenameMap saveMapping(String formKey, String newField, String oldField,
                                            Integer oldVersion, String operator) {
         // ---- 基础校验 ----
         if (formKey == null || formKey.isBlank()) {
@@ -153,7 +153,7 @@ public class FrmFieldRenameMapService {
         }
 
         // ---- 校验 newField 当前为 ACTIVE ----
-        List<FrmFieldMetaPO> newMetas = queryFieldMetas(formKey, newField);
+        List<FieldMeta> newMetas = queryFieldMetas(formKey, newField);
         if (newMetas.isEmpty()) {
             throw new ServiceException("新字段不存在: " + newField);
         }
@@ -164,7 +164,7 @@ public class FrmFieldRenameMapService {
         }
 
         // ---- 校验 oldField 当前为 RETIRED ----
-        List<FrmFieldMetaPO> oldMetas = queryFieldMetas(formKey, oldField);
+        List<FieldMeta> oldMetas = queryFieldMetas(formKey, oldField);
         if (oldMetas.isEmpty()) {
             throw new ServiceException("历史字段不存在: " + oldField);
         }
@@ -175,16 +175,16 @@ public class FrmFieldRenameMapService {
         }
 
         // ---- 同一 newField 只能有一条映射 ----
-        FrmFieldRenameMapPO existing = renameMapMapper.selectOne(
-            new LambdaQueryWrapper<FrmFieldRenameMapPO>()
-                .eq(FrmFieldRenameMapPO::getFormKey, formKey)
-                .eq(FrmFieldRenameMapPO::getNewField, newField));
+        FieldRenameMap existing = renameMapStore.selectOne(
+            new QueryWrapper<FieldRenameMap>()
+                .eq("form_key", formKey)
+                .eq("new_field", newField));
         if (existing != null) {
             throw new ServiceException("该字段已有关联映射，请先删除再重新关联: " + newField);
         }
 
         // ---- 落库 ----
-        FrmFieldRenameMapPO po = new FrmFieldRenameMapPO();
+        FieldRenameMap po = renameMapStore.create();
         po.setFormKey(formKey);
         po.setNewField(newField);
         po.setOldField(oldField);
@@ -192,7 +192,7 @@ public class FrmFieldRenameMapService {
         // 冗余快照历史列名：优先取退役记录自己的 dbColumn
         po.setOldDbColumn(oldMetas.stream()
             .filter(m -> LIFECYCLE_RETIRED.equalsIgnoreCase(nullToEmpty(m.getLifecycle())))
-            .map(FrmFieldMetaPO::getDbColumn)
+            .map(FieldMeta::getDbColumn)
             .findFirst()
             .orElseGet(() -> oldMetas.get(0).getDbColumn()));
         po.setCreatedBy(operator);
@@ -203,7 +203,7 @@ public class FrmFieldRenameMapService {
         // TenantLineInnerInterceptor 注入真实租户条件。原先这里显式写死 '000000'，
         // 于是「写得进、读不到」：非默认租户插入的行，读取时按真实租户过滤直接消失。
         po.setTenantId(TenantHelper.getTenantIdOrDefault());
-        renameMapMapper.insert(po);
+        renameMapStore.insert(po);
 
         log.info("[FrmFieldRenameMap] 保存关联 formKey={}, newField={} → oldField={}, oldVersion={}",
             formKey, newField, oldField, po.getOldVersion());
@@ -223,10 +223,10 @@ public class FrmFieldRenameMapService {
         if (formKey == null || formKey.isBlank() || newField == null || newField.isBlank()) {
             throw new ServiceException("formKey 与 newField 不能为空");
         }
-        int rows = renameMapMapper.delete(
-            new LambdaQueryWrapper<FrmFieldRenameMapPO>()
-                .eq(FrmFieldRenameMapPO::getFormKey, formKey)
-                .eq(FrmFieldRenameMapPO::getNewField, newField));
+        int rows = renameMapStore.delete(
+            new QueryWrapper<FieldRenameMap>()
+                .eq("form_key", formKey)
+                .eq("new_field", newField));
         if (rows > 0) {
             log.info("[FrmFieldRenameMap] 删除关联 formKey={}, newField={}", formKey, newField);
         }
@@ -234,12 +234,12 @@ public class FrmFieldRenameMapService {
     }
 
     /** 查某表单下某 field 名的全部元数据记录（跨版本可能有多条） */
-    private List<FrmFieldMetaPO> queryFieldMetas(String formKey, String fieldName) {
+    private List<FieldMeta> queryFieldMetas(String formKey, String fieldName) {
         try {
-            return fieldMetaMapper.selectList(
-                new LambdaQueryWrapper<FrmFieldMetaPO>()
-                    .eq(FrmFieldMetaPO::getFieldName, fieldName)
-                    .inSql(FrmFieldMetaPO::getTableId,
+            return fieldMetaStore.selectList(
+                new QueryWrapper<FieldMeta>()
+                    .eq("field_name", fieldName)
+                    .inSql("table_id",
                         "SELECT id FROM fe_frm_physical_table WHERE form_key = '" + escapeSql(formKey) + "'"));
         } catch (Exception e) {
             log.error("[FrmFieldRenameMap] 查字段元数据失败 formKey={}, field={}", formKey, fieldName, e);
@@ -253,12 +253,12 @@ public class FrmFieldRenameMapService {
      * <p>优先用调用方传入的值；没传时从退役记录的 table_id 反查。
      * 传错版本会导致血缘查询指向错误的表，所以这里宁可查一次库也不擅自用默认 1。</p>
      */
-    private Integer resolveOldVersion(List<FrmFieldMetaPO> oldMetas, Integer oldVersion) {
+    private Integer resolveOldVersion(List<FieldMeta> oldMetas, Integer oldVersion) {
         if (oldVersion != null && oldVersion > 0) {
             return oldVersion;
         }
         return oldMetas.stream()
-            .map(FrmFieldMetaPO::getTableId)
+            .map(FieldMeta::getTableId)
             .filter(java.util.Objects::nonNull)
             .findFirst()
             .map(tableId -> queryVersionByTableId(tableId))

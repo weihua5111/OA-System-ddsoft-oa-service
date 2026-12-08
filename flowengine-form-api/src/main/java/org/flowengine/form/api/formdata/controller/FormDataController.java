@@ -2,7 +2,7 @@ package org.flowengine.form.api.formdata.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.SecurityContext;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
@@ -14,8 +14,8 @@ import org.flowengine.form.api.formdata.dto.PhysicalTableReportVO;
 import org.flowengine.form.api.formdata.dto.SaveFormDataRequest;
 import org.flowengine.form.api.formdata.dto.StandaloneSaveRequest;
 import org.flowengine.form.application.formdata.*;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
-import org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
+import org.flowengine.form.domain.model.formdata.FieldRenameMap;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -231,7 +231,7 @@ public class FormDataController {
     @GetMapping("/table/list")
     @SaCheckPermission("workflow:formTable:list")
     public R<List<PhysicalTableInfoVO>> listTables() {
-        List<FrmPhysicalTablePO> pos = tableManager.listAllPhysicalTables();
+        List<PhysicalTable> pos = tableManager.listAllPhysicalTables();
         List<PhysicalTableInfoVO> vos = pos.stream().map(po -> {
             PhysicalTableInfoVO vo = new PhysicalTableInfoVO();
             BeanUtils.copyProperties(po, vo);
@@ -362,7 +362,7 @@ public class FormDataController {
         if (req.getOldField() == null || req.getOldField().isBlank()) {
             return R.fail("oldField 不能为空");
         }
-        FrmFieldRenameMapPO po = renameMapService.saveMapping(
+        FieldRenameMap po = renameMapService.saveMapping(
             req.getFormKey(), req.getNewField(), req.getOldField(),
             req.getOldVersion(), SecurityContext.getCurrentUsername());
         Map<String, Object> data = new HashMap<>();

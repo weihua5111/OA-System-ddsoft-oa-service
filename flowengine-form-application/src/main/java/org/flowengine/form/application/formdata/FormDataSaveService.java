@@ -2,7 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -235,7 +235,7 @@ public class FormDataSaveService {
         if (formKey != null && formKey.isBlank()) formKey = null;
         if (formVersion == null && formKey != null) {
             // 优先用物理表元数据的版本（最准确）
-            FrmPhysicalTablePO tp = migrationService.findActivePhysicalTable(formKey);
+            PhysicalTable tp = migrationService.findActivePhysicalTable(formKey);
             if (tp != null) {
                 formVersion = tp.getFormVersion();
                 log.debug("[FormDataSave] formVersion 由 formKey {} 推导为 {}", formKey, formVersion);
@@ -721,7 +721,7 @@ public class FormDataSaveService {
     String ensureTableForForm(String formKey, Integer formVersion) {
         String safeKey = FormTableManagerService.sanitizeFormKeyStatic(formKey);
         // 用 static 工具避免调用非 static 方法
-        FrmPhysicalTablePO po = migrationService.findActivePhysicalTable(safeKey);
+        PhysicalTable po = migrationService.findActivePhysicalTable(safeKey);
         if (po != null && po.getFormVersion().equals(formVersion)) {
             // 版本匹配，触发增量加列（即使已存在也要检查 schema）
             FormSchema schema = resolveSchema(formKey, formVersion);
@@ -951,7 +951,7 @@ public class FormDataSaveService {
             log.warn("[FormDataSave] loadFormData 拒绝: stepId 为空 formKey={}, instId={}", formKey, instId);
             return Collections.emptyMap();
         }
-        FrmPhysicalTablePO po = migrationService.findActivePhysicalTable(formKey);
+        PhysicalTable po = migrationService.findActivePhysicalTable(formKey);
         if (po == null) {
             log.warn("[FormDataSave] 物理表不存在 formKey={}", formKey);
             return Collections.emptyMap();

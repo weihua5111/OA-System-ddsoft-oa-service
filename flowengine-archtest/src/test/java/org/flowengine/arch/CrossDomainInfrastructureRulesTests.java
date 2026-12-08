@@ -49,9 +49,9 @@ class CrossDomainInfrastructureRulesTests {
      * 未列出的源模块视为基线 0。改大必须附债务编号并在 arch-debt.md 的 M2 一节说明。
      */
     private static final Map<String, Integer> BASELINE_EDGES = Map.ofEntries(
-            // 2026-12-05 全量 clean install 后实测回填;仅登记 >0 的键
+            // 2026-12-05 全量 clean install 后实测回填;仅登记 >0 的键。
+            // 2026-12-08 第九批 avue 领域接口化后对 form infrastructure 的边归零,移除该键。
             Map.entry("flowengine-admin-api", 26),
-            Map.entry("flowengine-avue-application", 91),
             Map.entry("flowengine-im-application", 15)
     );
 

@@ -1,9 +1,9 @@
 package org.flowengine.form.application.formdata;
 
-import org.flowengine.form.infrastructure.persistence.po.FrmMigrationLogPO;
-import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.domain.model.formdata.MigrationLog;
+import org.flowengine.form.domain.model.formdata.PhysicalTable;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.form.infrastructure.mapper.FrmMigrationLogMapper;
+import org.flowengine.form.domain.repository.formdata.MigrationLogStorePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,7 +75,7 @@ public class FormDataMigrationService {
     private final FormTableManagerService tableManager;
     private final FormSchemaParser schemaParser;
     private final FormDataRepository dataRepository;
-    private final FrmMigrationLogMapper migrationLogMapper;
+    private final MigrationLogStorePort migrationLogStore;
     /**
      * self-injection 用于跨方法调 @Transactional（同类内调用不经过 Spring AOP 代理）
      * 通过 ApplicationContext 拿到自己的代理对象
@@ -101,13 +101,13 @@ public class FormDataMigrationService {
                                     FormTableManagerService tableManager,
                                     FormSchemaParser schemaParser,
                                     FormDataRepository dataRepository,
-                                    FrmMigrationLogMapper migrationLogMapper,
+                                    MigrationLogStorePort migrationLogStore,
                                     org.springframework.context.ApplicationContext applicationContext) {
         this.jdbcTemplate = jdbcTemplate;
         this.tableManager = tableManager;
         this.schemaParser = schemaParser;
         this.dataRepository = dataRepository;
-        this.migrationLogMapper = migrationLogMapper;
+        this.migrationLogStore = migrationLogStore;
         // self 注入（拿代理对象，使 @Transactional 生效）
         try {
             this.self = applicationContext.getBean(FormDataMigrationService.class);
@@ -249,7 +249,7 @@ public class FormDataMigrationService {
                         continue;
                     }
 
-                    FrmPhysicalTablePO po = findActivePhysicalTable(formKey);
+                    PhysicalTable po = findActivePhysicalTable(formKey);
                     if (po == null) {
                         log.warn("[FormDataMigration] 找不到物理表 formKey={}", formKey);
                         continue;
@@ -476,7 +476,7 @@ public class FormDataMigrationService {
                 log.warn("[FormDataMigration] 找不到 stepId, 跳过迁移 instId={}, source={}", instId, source);
                 return false;
             }
-            FrmPhysicalTablePO po = findActivePhysicalTable(formKey);
+            PhysicalTable po = findActivePhysicalTable(formKey);
             if (po == null) return false;
 
             Map<String, Object> bizData = new LinkedHashMap<>();
@@ -548,12 +548,12 @@ public class FormDataMigrationService {
      * 备注：activated 字段由 ensurePhysicalTable 在创建时写入，
      * 同 formKey 多版本时取 activated=1 的；都不为 1 时退回最新版本。
      */
-    FrmPhysicalTablePO findActivePhysicalTable(String formKey) {
+    PhysicalTable findActivePhysicalTable(String formKey) {
         try {
             // 20261201-chenweihua：两级回退共用同一批元数据，原实现查两次全量表
-            List<FrmPhysicalTablePO> tables = tableManager.listAllPhysicalTables();
+            List<PhysicalTable> tables = tableManager.listAllPhysicalTables();
             // 先查 activated=1
-            FrmPhysicalTablePO active = tables.stream()
+            PhysicalTable active = tables.stream()
                 .filter(p -> formKey.equals(p.getFormKey()))
                 .filter(p -> p.getActivated() != null && p.getActivated() == 1)
                 .findFirst().orElse(null);
@@ -630,11 +630,11 @@ public class FormDataMigrationService {
         }
     }
 
-    void writeLog(FrmPhysicalTablePO po, String instId, String source, boolean success,
+    void writeLog(PhysicalTable po, String instId, String source, boolean success,
                   int migratedVars, int skippedVars, String error) {
         try {
             // po 可能 null（兜底）
-            FrmMigrationLogPO logPo = new FrmMigrationLogPO();
+            MigrationLog logPo = migrationLogStore.create();
             if (po != null) {
                 logPo.setFormKey(po.getFormKey());
                 logPo.setFormVersion(po.getFormVersion());
@@ -649,7 +649,7 @@ public class FormDataMigrationService {
             logPo.setSkippedVars(skippedVars);
             logPo.setErrorMessage(error);
             logPo.setExecutedAt(LocalDateTime.now());
-            migrationLogMapper.insert(logPo);
+            migrationLogStore.insert(logPo);
         } catch (Exception e) {
             log.warn("[FormDataMigration] 写迁移日志失败: {}", e.getMessage());
         }
