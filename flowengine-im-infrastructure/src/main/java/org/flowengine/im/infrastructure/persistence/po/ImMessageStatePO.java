@@ -1,5 +1,7 @@
 package org.flowengine.im.infrastructure.persistence.po;
 
+
+import org.flowengine.im.domain.model.row.ImMessageState;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +19,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ImMessageStatePO {
+public class ImMessageStatePO implements ImMessageState {
 
     /**
      * 主键ID

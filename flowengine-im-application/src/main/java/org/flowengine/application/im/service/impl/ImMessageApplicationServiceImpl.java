@@ -31,10 +31,10 @@ import org.flowengine.im.domain.repository.ImChatSessionRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.domain.repository.ImUserBlacklistRepository;
-import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
-import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
+import org.flowengine.im.domain.repository.ImMessageCachePort;
+import org.flowengine.im.domain.repository.ImMessageSearchHistoryStorePort;
+import org.flowengine.im.domain.model.row.ImMessageSearchHistory;
+import org.flowengine.im.domain.model.row.ImMessageMention;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
@@ -88,7 +88,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private static final int MAX_READ_INFO_BATCH = 200;
 
     private final ImMessageRepository messageRepository;
-    private final ImMessageCacheService messageCacheService;
+    private final ImMessageCachePort messageCacheService;
     private final ImMessageMonitorService monitorService;
     private final ImSecurityUtil securityUtil;
     /** 会话写入器（原生发送与 appfa 跨端桥接共用同一份 im_session 维护逻辑） */
@@ -131,7 +131,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     /** 统一撤回（时效 + 推送） */
     private final ImMessageWithdrawService withdrawService;
     /** P1-5：搜索历史 */
-    private final ImMessageSearchHistoryMapper searchHistoryMapper;
+    private final ImMessageSearchHistoryStorePort searchHistoryMapper;
     /** @提及（权限校验、明细落库、未读清零） */
     private final ImMessageMentionService mentionService;
     /**
@@ -161,7 +161,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     @Autowired
     public ImMessageApplicationServiceImpl(
             ImMessageRepository messageRepository,
-            ImMessageCacheService messageCacheService,
+            ImMessageCachePort messageCacheService,
             ImMessageMonitorService monitorService,
             ImSecurityUtil securityUtil,
             ImChatSessionWriter chatSessionWriter,
@@ -178,7 +178,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService,
             ImConversationReadCursorService conversationReadCursorService,
             ImMessageWithdrawService withdrawService,
-            ImMessageSearchHistoryMapper searchHistoryMapper,
+            ImMessageSearchHistoryStorePort searchHistoryMapper,
             ImMessageMentionService mentionService,
             ImChatSessionRepository chatSessionRepository,
             ImGroupFileService groupFileService,
@@ -1551,11 +1551,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             return List.of();
         }
         int size = Math.min(Math.max(limit, 1), 50);
-        List<ImMessageSearchHistoryPO> rows = searchHistoryMapper.selectByUserId(String.valueOf(userId), size);
+        List<ImMessageSearchHistory> rows = searchHistoryMapper.selectByUserId(String.valueOf(userId), size);
         if (rows == null || rows.isEmpty()) {
             return List.of();
         }
-        return rows.stream().map(ImMessageSearchHistoryPO::getKeyword).filter(k -> k != null && !k.isBlank()).toList();
+        return rows.stream().map(ImMessageSearchHistory::getKeyword).filter(k -> k != null && !k.isBlank()).toList();
     }
 
     @Override
@@ -1596,18 +1596,18 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (total <= 0) {
             return emptyMentionPage(safePage, safeSize, onlyUnread);
         }
-        List<ImMessageMentionPO> rows =
+        List<ImMessageMention> rows =
                 mentionService.queryMentions(userIdStr, onlyUnread, (safePage - 1) * safeSize, safeSize);
         if (rows.isEmpty()) {
             return emptyMentionPage(safePage, safeSize, onlyUnread);
         }
-        List<String> msgIds = rows.stream().map(ImMessageMentionPO::getMessageId).distinct().toList();
+        List<String> msgIds = rows.stream().map(ImMessageMention::getMessageId).distinct().toList();
         Map<String, ImMessage> messageById = new HashMap<>();
         for (ImMessage message : messageRepository.findByIds(msgIds)) {
             messageById.putIfAbsent(message.getId(), message);
         }
         List<MessageMentionPageDTO.MentionItemDTO> items = new ArrayList<>(rows.size());
-        for (ImMessageMentionPO row : rows) {
+        for (ImMessageMention row : rows) {
             ImMessage message = messageById.get(row.getMessageId());
             // 消息已删除或不可见：跳过条目但不虚报总数之外的数据，分页偏移仍稳定
             if (message == null) {
@@ -1662,14 +1662,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         try {
             String kw = keyword.length() > 200 ? keyword.substring(0, 200) : keyword;
             LocalDateTime now = LocalDateTime.now();
-            ImMessageSearchHistoryPO po = ImMessageSearchHistoryPO.builder()
-                    .id(UUID.randomUUID().toString().replace("-", ""))
-                    .userId(userId)
-                    .keyword(kw)
-                    .searchCount(1)
-                    .lastSearchTime(now)
-                    .createTime(now)
-                    .build();
+            ImMessageSearchHistory po = searchHistoryMapper.createHistory(UUID.randomUUID().toString().replace("-", ""), userId, kw, 1, now, now);
             searchHistoryMapper.upsert(po);
         } catch (Exception e) {
             log.warn("[Message] 记录搜索历史失败: {}", e.getMessage());

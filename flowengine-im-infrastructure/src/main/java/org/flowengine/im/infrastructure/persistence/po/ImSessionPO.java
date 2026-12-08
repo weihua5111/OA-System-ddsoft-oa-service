@@ -1,5 +1,7 @@
 package org.flowengine.im.infrastructure.persistence.po;
 
+
+import org.flowengine.im.domain.model.row.ImSession;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,7 +16,7 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode
 @TableName("im_session")
-public class ImSessionPO implements Serializable {
+public class ImSessionPO implements Serializable, ImSession {
 
     private static final long serialVersionUID = 1L;
 

@@ -1,7 +1,7 @@
 package org.flowengine.application.im.service;
 
 import org.flowengine.im.domain.model.aggregate.ImMessage;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
+import org.flowengine.im.domain.model.row.ImMessageMention;
 
 import java.util.List;
 
@@ -52,7 +52,7 @@ public interface ImMessageMentionService {
      * 这里只返回明细行、不返回 MessageDTO：DTO 组装归消息应用服务（{@code toMessageDTO}
      * 已处理媒体地址、撤回、引用等口径），若在此处再拼一份 DTO 就是第二套渲染口径。
      */
-    List<ImMessageMentionPO> queryMentions(String userId, boolean onlyUnread, int offset, int limit);
+    List<ImMessageMention> queryMentions(String userId, boolean onlyUnread, int offset, int limit);
 
     long countMentions(String userId, boolean onlyUnread);
 

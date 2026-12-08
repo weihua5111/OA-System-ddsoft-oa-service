@@ -12,8 +12,8 @@ import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImAckParticipantGuard;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageStatePO;
-import org.flowengine.im.infrastructure.repository.ImMessageStateRepositoryImpl;
+import org.flowengine.im.domain.model.row.ImMessageState;
+import org.flowengine.im.domain.repository.ImMessageStateStorePort;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -42,7 +42,7 @@ import static org.flowengine.application.im.service.ImMessageStateService.Messag
 @RequiredArgsConstructor
 public class ImMessageStateServiceImpl implements ImMessageStateService {
 
-    private final ImMessageStateRepositoryImpl messageStateRepository;
+    private final ImMessageStateStorePort messageStateRepository;
     private final ImMessageRepository messageRepository;
     private final ImGroupMemberRepository groupMemberRepository;
     private final StringRedisTemplate stringRedisTemplate;
@@ -89,18 +89,9 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         }
 
         try {
-            ImMessageStatePO po = ImMessageStatePO.builder()
-                    .id(UUID.randomUUID().toString())
-                    .msgId(msgId)
-                    .state(state.name())
-                    .stateTime(LocalDateTime.now())
-                    .deviceId(deviceId)
-                    .userId(userId)
-                    .instanceId(instanceId != null ? instanceId : INSTANCE_ID)
-                    .createTime(LocalDateTime.now())
-                    .build();
+            ImMessageState po = messageStateRepository.createState(UUID.randomUUID().toString(), msgId, state.name(), LocalDateTime.now(), deviceId, userId, instanceId != null ? instanceId : INSTANCE_ID, null, LocalDateTime.now());
 
-            ImMessageStatePO savedPO = messageStateRepository.save(po);
+            ImMessageState savedPO = messageStateRepository.save(po);
             
             // 推送状态变更通知（传递消息类型用于判断群聊）
             pushStateChangeNotification(msgId, state, userId, messageRepository);
@@ -138,7 +129,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         }
 
         try {
-            Optional<ImMessageStatePO> poOpt = messageStateRepository.findLatestByMsgId(msgId);
+            Optional<ImMessageState> poOpt = messageStateRepository.findLatestByMsgId(msgId);
             return poOpt.map(MessageStateConverter::toDTO);
         } catch (Exception e) {
             log.error("[MessageState] 查询最新状态失败: msgId={}, error={}", msgId, e.getMessage(), e);
@@ -153,7 +144,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         }
 
         try {
-            List<ImMessageStatePO> pos = messageStateRepository.findByMsgId(msgId);
+            List<ImMessageState> pos = messageStateRepository.findByMsgId(msgId);
             return MessageStateConverter.toDTOList(pos);
         } catch (Exception e) {
             log.error("[MessageState] 查询状态历史失败: msgId={}, error={}", msgId, e.getMessage(), e);
@@ -168,7 +159,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         }
 
         try {
-            List<ImMessageStatePO> pos = messageStateRepository.findByMsgIdAndState(msgId, state.name());
+            List<ImMessageState> pos = messageStateRepository.findByMsgIdAndState(msgId, state.name());
             return MessageStateConverter.toDTOList(pos);
         } catch (Exception e) {
             log.error("[MessageState] 查询指定状态失败: msgId={}, state={}, error={}", 
@@ -220,7 +211,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         }
 
         try {
-            List<ImMessageStatePO> pos = MessageStateConverter.toPOList(messageStates);
+            List<ImMessageState> pos = MessageStateConverter.toPOList(messageStates, messageStateRepository::create);
             int count = messageStateRepository.saveAll(pos);
             log.info("[MessageState] 批量记录消息状态成功: count={}", count);
             return count;

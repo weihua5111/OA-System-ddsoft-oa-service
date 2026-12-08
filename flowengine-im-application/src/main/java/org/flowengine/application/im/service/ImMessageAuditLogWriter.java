@@ -3,7 +3,7 @@ package org.flowengine.application.im.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.entity.ImMessageAuditLog;
-import org.flowengine.im.infrastructure.mapper.ImMessageAuditLogMapper;
+import org.flowengine.im.domain.repository.ImMessageAuditLogStorePort;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ImMessageAuditLogWriter {
 
-    private final ImMessageAuditLogMapper auditLogMapper;
+    private final ImMessageAuditLogStorePort auditLogMapper;
 
     /**
      * 异步落库审计日志。

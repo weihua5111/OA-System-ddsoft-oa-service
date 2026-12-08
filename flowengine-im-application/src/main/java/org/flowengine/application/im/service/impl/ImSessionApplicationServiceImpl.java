@@ -9,7 +9,7 @@ import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImChatSession;
 import org.flowengine.im.domain.model.value.ChatType;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
-import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
+import org.flowengine.im.domain.repository.ImMessageCachePort;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -31,7 +31,7 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
     private final ImGroupApplicationService groupApplicationService;
     private final JdbcTemplate jdbcTemplate;
     /** 会话列表资料缓存（用户昵称/头像、群名/群头像，5 分钟 TTL） */
-    private final ImMessageCacheService messageCacheService;
+    private final ImMessageCachePort messageCacheService;
 
     @Override
     public List<ChatSessionDTO> findListLayimUser() {

@@ -1,11 +1,10 @@
 package org.flowengine.application.im.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImReadRecordService;
-import org.flowengine.im.infrastructure.mapper.ImMessageReadReceiptMapper;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageReadReceiptPO;
+import org.flowengine.im.domain.repository.ImMessageReadReceiptStorePort;
+import org.flowengine.im.domain.model.row.ImMessageReadReceipt;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -70,7 +69,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
      * <p>Redis 里的回执会随实例重启/缓存淘汰消失，「谁读了我发的消息」查不到就等于没有。
      * 这里是权威副本，Redis 退化为缓存。</p>
      */
-    private final ImMessageReadReceiptMapper receiptMapper;
+    private final ImMessageReadReceiptStorePort receiptMapper;
 
     @Override
     public void recordRead(String msgId, String userId, String userName, String avatar) {
@@ -391,11 +390,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
             return;
         }
         try {
-            ImMessageReadReceiptPO existing = receiptMapper.selectOne(
-                    new LambdaQueryWrapper<ImMessageReadReceiptPO>()
-                            .eq(ImMessageReadReceiptPO::getMsgId, msgId)
-                            .eq(ImMessageReadReceiptPO::getUserId, readerId)
-                            .last("LIMIT 1"));
+            ImMessageReadReceipt existing = receiptMapper.findByMsgIdAndUserId(msgId, readerId);
             if (existing != null) {
                 existing.setUserName(userName == null ? "" : userName);
                 existing.setUserAvatar(avatar == null ? "" : avatar);
@@ -403,7 +398,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
                 receiptMapper.updateById(existing);
                 return;
             }
-            ImMessageReadReceiptPO created = new ImMessageReadReceiptPO();
+            ImMessageReadReceipt created = receiptMapper.create();
             created.setMsgId(msgId);
             created.setUserId(readerId);
             created.setUserName(userName == null ? "" : userName);
@@ -431,7 +426,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
         if (msgIds == null || msgIds.isEmpty()) {
             return byMsgId;
         }
-        List<ImMessageReadReceiptPO> rows;
+        List<ImMessageReadReceipt> rows;
         try {
             rows = receiptMapper.selectByMsgIds(msgIds);
         } catch (Exception e) {
@@ -442,7 +437,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
         if (rows == null || rows.isEmpty()) {
             return byMsgId;
         }
-        for (ImMessageReadReceiptPO row : rows) {
+        for (ImMessageReadReceipt row : rows) {
             if (row == null || row.getMsgId() == null) {
                 continue;
             }
@@ -459,7 +454,7 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     /**
      * 库里的一行回执 → 前端 ReadRecord 结构，字段与 Redis 版完全一致。
      */
-    private Map<String, Object> toReaderMap(ImMessageReadReceiptPO row) {
+    private Map<String, Object> toReaderMap(ImMessageReadReceipt row) {
         Map<String, Object> reader = new LinkedHashMap<>();
         // id 用「msgId:userId」合成，保证跨消息拍平后 key 仍然唯一
         reader.put("id", row.getMsgId() + ":" + row.getUserId());

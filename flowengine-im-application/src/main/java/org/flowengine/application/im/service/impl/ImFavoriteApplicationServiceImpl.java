@@ -9,8 +9,8 @@ import org.flowengine.application.im.service.ImFavoriteApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.im.infrastructure.mapper.ImMessageFavoriteMapper;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageFavoritePO;
+import org.flowengine.im.domain.repository.ImMessageFavoriteStorePort;
+import org.flowengine.im.domain.model.row.ImMessageFavorite;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +38,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
      */
     private static final long MAX_PAGE_OFFSET = 100_000L;
 
-    private final ImMessageFavoriteMapper favoriteMapper;
+    private final ImMessageFavoriteStorePort favoriteMapper;
     private final ImMessageRepository messageRepository;
     private final GroupRepository groupRepository;
     private final ImSecurityUtil securityUtil;
@@ -78,21 +78,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
                     ? nz(message.getToUsername(), peerOrGroup)
                     : nz(message.getFromUsername(), peerOrGroup));
 
-        ImMessageFavoritePO po = ImMessageFavoritePO.builder()
-                .id(UUID.randomUUID().toString().replace("-", ""))
-                .userId(userIdStr)
-                .msgId(message.getMsgId())
-                .sessionId(message.getSessionId() != null ? message.getSessionId() : peerOrGroup)
-                .sessionType(sessionType)
-                .sessionName(sessionName)
-                .content(message.isWithdrawn() ? "[撤回消息]" : message.getContent())
-                .contentType(contentTypeStr(message))
-                .senderId(message.getFromUserId())
-                .senderName(message.getFromUsername())
-                .senderAvatar(message.getFromUserAvatar())
-                .favoriteTime(now)
-                .createTime(now)
-                .build();
+        ImMessageFavorite po = favoriteMapper.createFavorite(UUID.randomUUID().toString().replace("-", ""), userIdStr, message.getMsgId(), message.getSessionId() != null ? message.getSessionId() : peerOrGroup, sessionType, sessionName, message.isWithdrawn() ? "[撤回消息]" : message.getContent(), contentTypeStr(message), message.getFromUserId(), message.getFromUsername(), message.getFromUserAvatar(), now, now);
         favoriteMapper.insert(po);
         log.info("[Favorite] 添加收藏成功: msgId={}, userId={}", msgId, userId);
         return true;
@@ -135,9 +121,9 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
         // 顺带加了深分页上限：offset 再大也是全表扫完再丢弃，深翻页没有性能意义，
         // 不设限等于允许构造参数把数据库拖垮。
         long offset = Math.min((long) (p - 1) * size, MAX_PAGE_OFFSET);
-        List<ImMessageFavoritePO> rows = favoriteMapper.selectByUserId(String.valueOf(userId), size, offset);
+        List<ImMessageFavorite> rows = favoriteMapper.selectByUserId(String.valueOf(userId), size, offset);
         List<MessageFavoriteDTO> list = new ArrayList<>(rows.size());
-        for (ImMessageFavoritePO row : rows) {
+        for (ImMessageFavorite row : rows) {
             list.add(toDto(row));
         }
         // 这里是手写 LIMIT/OFFSET 查询，不是 MP 的 selectPage，
@@ -158,7 +144,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
         return favoriteMapper.countByUserIdAndMsgId(String.valueOf(userId), msgId.trim()) > 0;
     }
 
-    private MessageFavoriteDTO toDto(ImMessageFavoritePO po) {
+    private MessageFavoriteDTO toDto(ImMessageFavorite po) {
         MessageFavoriteDTO dto = new MessageFavoriteDTO();
         dto.setId(po.getId());
         dto.setUserId(po.getUserId());

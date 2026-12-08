@@ -1,5 +1,7 @@
 package org.flowengine.im.infrastructure.persistence.po;
 
+
+import org.flowengine.im.domain.model.row.ImMessageMention;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +19,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ImMessageMentionPO {
+public class ImMessageMentionPO implements ImMessageMention {
     private String id;
     private String messageId;
     /** 群聊 = groupId，与 im_message.session_id 口径一致 */

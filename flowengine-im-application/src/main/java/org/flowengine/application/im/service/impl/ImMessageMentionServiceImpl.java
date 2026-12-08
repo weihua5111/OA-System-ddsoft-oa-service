@@ -4,10 +4,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageMentionService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
-import org.flowengine.im.infrastructure.mapper.ImMessageMentionMapper;
-import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
-import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
+import org.flowengine.im.domain.repository.ImMessageMentionStorePort;
+import org.flowengine.im.domain.repository.ImSessionStorePort;
+import org.flowengine.im.domain.model.row.ImMessageMention;
+import org.flowengine.im.domain.model.row.ImSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -30,14 +30,14 @@ public class ImMessageMentionServiceImpl implements ImMessageMentionService {
     private static final String MENTION_TYPE_USER = "USER";
     private static final String MENTION_TYPE_ALL = "ALL";
 
-    private final ImMessageMentionMapper mentionMapper;
-    private final ImSessionMapper sessionMapper;
+    private final ImMessageMentionStorePort mentionMapper;
+    private final ImSessionStorePort sessionMapper;
     private final ImGroupApplicationService groupApplicationService;
 
     @Autowired
     public ImMessageMentionServiceImpl(
-            ImMessageMentionMapper mentionMapper,
-            ImSessionMapper sessionMapper,
+            ImMessageMentionStorePort mentionMapper,
+            ImSessionStorePort sessionMapper,
             @Lazy ImGroupApplicationService groupApplicationService) {
         this.mentionMapper = mentionMapper;
         this.sessionMapper = sessionMapper;
@@ -113,25 +113,13 @@ public class ImMessageMentionServiceImpl implements ImMessageMentionService {
 
         LocalDateTime now = LocalDateTime.now();
         String mentionType = atAll ? MENTION_TYPE_ALL : MENTION_TYPE_USER;
-        List<ImMessageMentionPO> rows = new ArrayList<>(targets.size());
+        List<ImMessageMention> rows = new ArrayList<>(targets.size());
         for (String target : targets) {
             Long userId = parseLongOrNull(target);
             if (userId == null) {
                 continue;
             }
-            rows.add(ImMessageMentionPO.builder()
-                    .id(UUID.randomUUID().toString().replace("-", ""))
-                    .messageId(message.getId())
-                    .sessionId(message.getSessionId())
-                    .groupId(groupId)
-                    .chatType("group")
-                    .userId(userId)
-                    .fromUserId(fromUserId)
-                    .fromUserName(fromUserName)
-                    .mentionType(mentionType)
-                    .isRead("0")
-                    .createTime(now)
-                    .build());
+            rows.add(mentionMapper.createMention(UUID.randomUUID().toString().replace("-", ""), message.getId(), message.getSessionId(), groupId, "group", userId, fromUserId, fromUserName, mentionType, "0", now));
         }
         if (rows.isEmpty()) {
             return;
@@ -148,7 +136,7 @@ public class ImMessageMentionServiceImpl implements ImMessageMentionService {
             return;
         }
         int marked = mentionMapper.markReadBySession(uid, mentionSessionId);
-        ImSessionPO session = findOwnerSession(uid, targetId, chatType);
+        ImSession session = findOwnerSession(uid, targetId, chatType);
         if (session != null && session.getId() != null) {
             sessionMapper.resetMentionUnread(session.getId());
         }
@@ -159,7 +147,7 @@ public class ImMessageMentionServiceImpl implements ImMessageMentionService {
     }
 
     @Override
-    public List<ImMessageMentionPO> queryMentions(String userId, boolean onlyUnread, int offset, int limit) {
+    public List<ImMessageMention> queryMentions(String userId, boolean onlyUnread, int offset, int limit) {
         Long uid = parseLongOrNull(userId);
         if (uid == null) {
             return List.of();
@@ -182,9 +170,9 @@ public class ImMessageMentionServiceImpl implements ImMessageMentionService {
             return 0;
         }
         // 先记下「哪些人的哪个会话因此少了一条未读提及」，删完再重算，红点才不会只加不减
-        List<ImMessageMentionPO> unreadTargets = mentionMapper.selectUnreadTargetsOfMessage(messageId);
+        List<ImMessageMention> unreadTargets = mentionMapper.selectUnreadTargetsOfMessage(messageId);
         int removed = mentionMapper.softDeleteByMessage(messageId);
-        for (ImMessageMentionPO target : unreadTargets) {
+        for (ImMessageMention target : unreadTargets) {
             refreshMentionUnread(target);
         }
         if (removed > 0) {
@@ -195,18 +183,18 @@ public class ImMessageMentionServiceImpl implements ImMessageMentionService {
     }
 
     /** 提及只存在于群聊（私聊在 resolveForSend 就被忽略），所以会话行固定按 owner + groupId 定位 */
-    private void refreshMentionUnread(ImMessageMentionPO target) {
+    private void refreshMentionUnread(ImMessageMention target) {
         if (target.getUserId() == null || target.getSessionId() == null || target.getGroupId() == null) {
             return;
         }
         int left = mentionMapper.countUnreadBySession(target.getUserId(), target.getSessionId());
-        ImSessionPO session = findOwnerSession(target.getUserId(), target.getGroupId(), "group");
+        ImSession session = findOwnerSession(target.getUserId(), target.getGroupId(), "group");
         if (session != null && session.getId() != null) {
             sessionMapper.setMentionUnread(session.getId(), left);
         }
     }
 
-    private ImSessionPO findOwnerSession(Long ownerId, String targetId, String chatType) {
+    private ImSession findOwnerSession(Long ownerId, String targetId, String chatType) {
         String ownerIdStr = String.valueOf(ownerId);
         return "group".equals(chatType)
                 ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, targetId)

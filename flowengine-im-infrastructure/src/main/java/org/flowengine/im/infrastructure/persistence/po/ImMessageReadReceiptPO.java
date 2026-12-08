@@ -1,5 +1,7 @@
 package org.flowengine.im.infrastructure.persistence.po;
 
+
+import org.flowengine.im.domain.model.row.ImMessageReadReceipt;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -27,7 +29,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @TableName("im_message_read_receipt")
-public class ImMessageReadReceiptPO {
+public class ImMessageReadReceiptPO implements ImMessageReadReceipt {
 
     /**
      * 主键（数据库序列自增，与 ec_* 系列保持一致）

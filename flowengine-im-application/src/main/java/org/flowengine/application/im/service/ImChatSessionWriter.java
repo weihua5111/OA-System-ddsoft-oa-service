@@ -2,8 +2,8 @@ package org.flowengine.application.im.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
-import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
-import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
+import org.flowengine.im.domain.repository.ImSessionStorePort;
+import org.flowengine.im.domain.model.row.ImSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
@@ -30,13 +30,13 @@ import java.util.concurrent.Executor;
 @Service
 public class ImChatSessionWriter {
 
-    private final ImSessionMapper sessionMapper;
+    private final ImSessionStorePort sessionMapper;
     private final ImGroupApplicationService groupApplicationService;
     private final Executor imPushExecutor;
 
     @Autowired
     public ImChatSessionWriter(
-            ImSessionMapper sessionMapper,
+            ImSessionStorePort sessionMapper,
             @Lazy ImGroupApplicationService groupApplicationService,
             @Qualifier("imPushExecutor") Executor imPushExecutor) {
         this.sessionMapper = sessionMapper;
@@ -102,10 +102,10 @@ public class ImChatSessionWriter {
             java.util.Set<String> mentionTargets = resolveMentionTargets(targets, message);
 
             // 一次查出已有群会话
-            List<ImSessionPO> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
-            Map<String, ImSessionPO> byOwner = new LinkedHashMap<>();
+            List<ImSession> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
+            Map<String, ImSession> byOwner = new LinkedHashMap<>();
             if (existing != null) {
-                for (ImSessionPO s : existing) {
+                for (ImSession s : existing) {
                     if (s.getOwnerId() != null) {
                         byOwner.put(String.valueOf(s.getOwnerId()), s);
                     }
@@ -116,7 +116,7 @@ public class ImChatSessionWriter {
             List<String> existingMentionIds = new ArrayList<>();
             List<String> missingOwners = new ArrayList<>();
             for (String memberId : targets) {
-                ImSessionPO s = byOwner.get(memberId);
+                ImSession s = byOwner.get(memberId);
                 if (s != null && s.getId() != null) {
                     existingIds.add(s.getId());
                     if (mentionTargets.contains(memberId)) {
@@ -185,7 +185,7 @@ public class ImChatSessionWriter {
     private void upsertSessionSide(String ownerIdStr, Long ownerId, String peerOrGroupId,
                                    String chatType, ImMessage message, boolean incrementUnread,
                                    boolean incrementMention) {
-        ImSessionPO existingSession = "group".equals(chatType)
+        ImSession existingSession = "group".equals(chatType)
                 ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, peerOrGroupId)
                 : sessionMapper.selectByOwnerAndTarget(ownerIdStr, peerOrGroupId);
 
@@ -207,7 +207,7 @@ public class ImChatSessionWriter {
             return;
         }
 
-        ImSessionPO newSession = new ImSessionPO();
+        ImSession newSession = sessionMapper.create();
         newSession.setId(UUID.randomUUID().toString().replace("-", ""));
         if (ownerId != null) {
             newSession.setOwnerId(ownerId);

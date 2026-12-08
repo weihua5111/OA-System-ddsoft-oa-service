@@ -3,7 +3,7 @@ package org.flowengine.application.im.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.entity.ImSensitiveWord;
-import org.flowengine.im.infrastructure.mapper.ImSensitiveWordMapper;
+import org.flowengine.im.domain.repository.ImSensitiveWordStorePort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ImSensitiveWordManagementService {
 
-    private final ImSensitiveWordMapper sensitiveWordMapper;
+    private final ImSensitiveWordStorePort sensitiveWordMapper;
     private final ImSensitiveWordService sensitiveWordService;
 
     /**
@@ -25,7 +25,7 @@ public class ImSensitiveWordManagementService {
      */
     public void loadSensitiveWordsFromDatabase() {
         try {
-            List<ImSensitiveWord> words = sensitiveWordMapper.selectList(null);
+            List<ImSensitiveWord> words = sensitiveWordMapper.findAll();
             java.util.Map<String, List<String>> wordMap = new java.util.HashMap<>();
 
             for (ImSensitiveWord word : words) {
@@ -79,7 +79,7 @@ public class ImSensitiveWordManagementService {
      * 启用/禁用敏感词
      */
     public void updateSensitiveWordStatus(Long id, Integer status) {
-        ImSensitiveWord sensitiveWord = sensitiveWordMapper.selectById(id);
+        ImSensitiveWord sensitiveWord = sensitiveWordMapper.findById(id);
         if (sensitiveWord != null) {
             sensitiveWord.setStatus(status);
             sensitiveWordMapper.updateById(sensitiveWord);
@@ -93,6 +93,6 @@ public class ImSensitiveWordManagementService {
      * 获取所有敏感词
      */
     public List<ImSensitiveWord> getAllSensitiveWords() {
-        return sensitiveWordMapper.selectList(null);
+        return sensitiveWordMapper.findAll();
     }
 }

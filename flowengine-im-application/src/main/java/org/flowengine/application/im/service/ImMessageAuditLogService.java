@@ -1,10 +1,9 @@
 package org.flowengine.application.im.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.entity.ImMessageAuditLog;
-import org.flowengine.im.infrastructure.mapper.ImMessageAuditLogMapper;
+import org.flowengine.im.domain.repository.ImMessageAuditLogStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -30,7 +29,7 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class ImMessageAuditLogService {
 
-    private final ImMessageAuditLogMapper auditLogMapper;
+    private final ImMessageAuditLogStorePort auditLogMapper;
     private final ImMessageAuditLogWriter auditLogWriter;
 
     /**
@@ -170,28 +169,7 @@ public class ImMessageAuditLogService {
     public java.util.List<ImMessageAuditLog> queryAuditLogs(String fromUserId, String toUserId,
                                                             String operation, LocalDateTime startTime,
                                                             LocalDateTime endTime, int limit) {
-        LambdaQueryWrapper<ImMessageAuditLog> wrapper = new LambdaQueryWrapper<>();
-
-        if (fromUserId != null && !fromUserId.isBlank()) {
-            wrapper.eq(ImMessageAuditLog::getFromUserId, fromUserId);
-        }
-        if (toUserId != null && !toUserId.isBlank()) {
-            wrapper.eq(ImMessageAuditLog::getToUserId, toUserId);
-        }
-        if (operation != null && !operation.isBlank()) {
-            wrapper.eq(ImMessageAuditLog::getOperation, operation);
-        }
-        if (startTime != null) {
-            wrapper.ge(ImMessageAuditLog::getOperationTime, startTime);
-        }
-        if (endTime != null) {
-            wrapper.le(ImMessageAuditLog::getOperationTime, endTime);
-        }
-
-        wrapper.orderByDesc(ImMessageAuditLog::getOperationTime);
-        wrapper.last("LIMIT " + Math.min(limit, 1000));
-
-        return auditLogMapper.selectList(wrapper);
+        return auditLogMapper.query(fromUserId, toUserId, operation, startTime, endTime, limit);
     }
 
     /**

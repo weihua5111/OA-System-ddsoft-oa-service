@@ -1,5 +1,7 @@
 package org.flowengine.im.infrastructure.persistence.po;
 
+
+import org.flowengine.im.domain.model.row.ImMessageSearchHistory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +16,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ImMessageSearchHistoryPO {
+public class ImMessageSearchHistoryPO implements ImMessageSearchHistory {
     private String id;
     private String userId;
     private String keyword;

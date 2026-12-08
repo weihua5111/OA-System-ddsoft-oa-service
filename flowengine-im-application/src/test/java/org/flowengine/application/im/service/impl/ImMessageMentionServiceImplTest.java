@@ -2,10 +2,10 @@ package org.flowengine.application.im.service.impl;
 
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
-import org.flowengine.im.infrastructure.mapper.ImMessageMentionMapper;
-import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageMentionPO;
-import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
+import org.flowengine.im.domain.repository.ImMessageMentionStorePort;
+import org.flowengine.im.domain.repository.ImSessionStorePort;
+import org.flowengine.im.domain.model.row.ImMessageMention;
+import org.flowengine.im.domain.model.row.ImSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -51,9 +52,9 @@ class ImMessageMentionServiceImplTest {
     private static final String OUTSIDER = "9999";
 
     @Mock
-    private ImMessageMentionMapper mentionMapper;
+    private ImMessageMentionStorePort mentionMapper;
     @Mock
-    private ImSessionMapper sessionMapper;
+    private ImSessionStorePort sessionMapper;
     @Mock
     private ImGroupApplicationService groupApplicationService;
 
@@ -61,6 +62,17 @@ class ImMessageMentionServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        when(mentionMapper.createMention(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenAnswer(inv -> {
+                    ImMessageMention row = mock(ImMessageMention.class);
+                    when(row.getMessageId()).thenReturn(inv.getArgument(1));
+                    when(row.getSessionId()).thenReturn(inv.getArgument(2));
+                    when(row.getGroupId()).thenReturn(inv.getArgument(3));
+                    when(row.getUserId()).thenReturn(inv.getArgument(5));
+                    when(row.getMentionType()).thenReturn(inv.getArgument(8));
+                    when(row.getIsRead()).thenReturn(inv.getArgument(9));
+                    return row;
+                });
         mentionService = new ImMessageMentionServiceImpl(mentionMapper, sessionMapper, groupApplicationService);
     }
 
@@ -74,14 +86,14 @@ class ImMessageMentionServiceImplTest {
         return message;
     }
 
-    private ImMessageMentionPO unreadRow(long userId, String sessionId, String groupId) {
-        return ImMessageMentionPO.builder()
-                .messageId(MSG_ID)
-                .sessionId(sessionId)
-                .groupId(groupId)
-                .userId(userId)
-                .isRead("0")
-                .build();
+    private ImMessageMention unreadRow(long userId, String sessionId, String groupId) {
+        ImMessageMention row = mock(ImMessageMention.class);
+        when(row.getMessageId()).thenReturn(MSG_ID);
+        when(row.getSessionId()).thenReturn(sessionId);
+        when(row.getGroupId()).thenReturn(groupId);
+        when(row.getUserId()).thenReturn(userId);
+        when(row.getIsRead()).thenReturn("0");
+        return row;
     }
 
     // ========== D6：私聊忽略 @ 字段 ==========
@@ -171,9 +183,9 @@ class ImMessageMentionServiceImplTest {
         message.setAtAll(true);
         mentionService.persistMentions(message, "group", "张三");
 
-        ArgumentCaptor<List<ImMessageMentionPO>> captor = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<ImMessageMention>> captor = ArgumentCaptor.forClass(List.class);
         verify(mentionMapper).batchInsert(captor.capture());
-        List<ImMessageMentionPO> rows = captor.getValue();
+        List<ImMessageMention> rows = captor.getValue();
         assertEquals(2, rows.size());
         assertTrue(rows.stream().noneMatch(row -> String.valueOf(row.getUserId()).equals(OWNER)));
         assertTrue(rows.stream().allMatch(row -> "ALL".equals(row.getMentionType())));
@@ -196,8 +208,8 @@ class ImMessageMentionServiceImplTest {
 
     @Test
     void clearMentionsMarksRowsReadAndResetsGroupSessionBadge() {
-        ImSessionPO session = new ImSessionPO();
-        session.setId("row-1");
+        ImSession session = mock(ImSession.class);
+        when(session.getId()).thenReturn("row-1");
         when(sessionMapper.selectByOwnerAndTargetGroup(OWNER, GROUP_ID)).thenReturn(session);
         when(mentionMapper.markReadBySession(1001L, GROUP_ID)).thenReturn(3);
 
@@ -219,16 +231,16 @@ class ImMessageMentionServiceImplTest {
 
     @Test
     void removeMessageMentionsRecalculatesBadgeFromRemainingUnreadRows() {
-        ImMessageMentionPO targetB = unreadRow(1002L, GROUP_ID, GROUP_ID);
-        ImMessageMentionPO targetC = unreadRow(1003L, GROUP_ID, GROUP_ID);
+        ImMessageMention targetB = unreadRow(1002L, GROUP_ID, GROUP_ID);
+        ImMessageMention targetC = unreadRow(1003L, GROUP_ID, GROUP_ID);
         when(mentionMapper.selectUnreadTargetsOfMessage(MSG_ID)).thenReturn(List.of(targetB, targetC));
         when(mentionMapper.softDeleteByMessage(MSG_ID)).thenReturn(2);
         when(mentionMapper.countUnreadBySession(1002L, GROUP_ID)).thenReturn(0);
         when(mentionMapper.countUnreadBySession(1003L, GROUP_ID)).thenReturn(4);
-        ImSessionPO sessionB = new ImSessionPO();
-        sessionB.setId("row-b");
-        ImSessionPO sessionC = new ImSessionPO();
-        sessionC.setId("row-c");
+        ImSession sessionB = mock(ImSession.class);
+        when(sessionB.getId()).thenReturn("row-b");
+        ImSession sessionC = mock(ImSession.class);
+        when(sessionC.getId()).thenReturn("row-c");
         when(sessionMapper.selectByOwnerAndTargetGroup("1002", GROUP_ID)).thenReturn(sessionB);
         when(sessionMapper.selectByOwnerAndTargetGroup("1003", GROUP_ID)).thenReturn(sessionC);
 
@@ -247,8 +259,9 @@ class ImMessageMentionServiceImplTest {
 
     @Test
     void removeMessageMentionsIgnoresTargetWithoutSessionRow() {
+        ImMessageMention targetWithoutSession = unreadRow(1002L, null, GROUP_ID);
         when(mentionMapper.selectUnreadTargetsOfMessage(MSG_ID))
-                .thenReturn(List.of(unreadRow(1002L, null, GROUP_ID)));
+                .thenReturn(List.of(targetWithoutSession));
         when(mentionMapper.softDeleteByMessage(MSG_ID)).thenReturn(1);
 
         int removed = mentionService.removeMessageMentions(MSG_ID);

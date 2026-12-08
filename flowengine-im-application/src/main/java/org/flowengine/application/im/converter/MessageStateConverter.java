@@ -1,23 +1,18 @@
 package org.flowengine.application.im.converter;
 
 import org.flowengine.application.im.dto.MessageStateDTO;
-import org.flowengine.im.infrastructure.persistence.po.ImMessageStatePO;
+import org.flowengine.im.domain.model.row.ImMessageState;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.function.Supplier;
 
 /**
- * P0-1: 消息状态DTO转换器
- * <p>
- * 负责在PO和DTO之间进行转换，解决DDD分层架构依赖问题
- *
+ * 消息状态 DTO 与行结构互转；行实例由仓储端口工厂提供，避免应用层直接依赖 PO。
  */
 public class MessageStateConverter {
 
-    /**
-     * 将PO转换为DTO
-     */
-    public static MessageStateDTO toDTO(ImMessageStatePO po) {
+    /** 将行结构转换为 DTO */
+    public static MessageStateDTO toDTO(ImMessageState po) {
         if (po == null) return null;
 
         return MessageStateDTO.builder()
@@ -33,42 +28,36 @@ public class MessageStateConverter {
                 .build();
     }
 
-    /**
-     * 将DTO转换为PO
-     */
-    public static ImMessageStatePO toPO(MessageStateDTO dto) {
+    /** 将 DTO 转换为行结构 */
+    public static ImMessageState toPO(MessageStateDTO dto, Supplier<ImMessageState> factory) {
         if (dto == null) return null;
 
-        return ImMessageStatePO.builder()
-                .id(dto.getId())
-                .msgId(dto.getMsgId())
-                .state(dto.getState())
-                .stateTime(dto.getStateTime())
-                .deviceId(dto.getDeviceId())
-                .userId(dto.getUserId())
-                .instanceId(dto.getInstanceId())
-                .extraData(dto.getExtraData())
-                .createTime(dto.getCreateTime())
-                .build();
+        ImMessageState po = factory.get();
+        po.setId(dto.getId());
+        po.setMsgId(dto.getMsgId());
+        po.setState(dto.getState());
+        po.setStateTime(dto.getStateTime());
+        po.setDeviceId(dto.getDeviceId());
+        po.setUserId(dto.getUserId());
+        po.setInstanceId(dto.getInstanceId());
+        po.setExtraData(dto.getExtraData());
+        po.setCreateTime(dto.getCreateTime());
+        return po;
     }
 
-    /**
-     * 将PO列表转换为DTO列表
-     */
-    public static List<MessageStateDTO> toDTOList(List<ImMessageStatePO> pos) {
+    /** 将行结构列表转换为 DTO 列表 */
+    public static List<MessageStateDTO> toDTOList(List<ImMessageState> pos) {
         if (pos == null || pos.isEmpty()) {
             return List.of();
         }
-        return pos.stream().map(MessageStateConverter::toDTO).collect(Collectors.toList());
+        return pos.stream().map(MessageStateConverter::toDTO).toList();
     }
 
-    /**
-     * 将DTO列表转换为PO列表
-     */
-    public static List<ImMessageStatePO> toPOList(List<MessageStateDTO> dtos) {
+    /** 将 DTO 列表转换为行结构列表 */
+    public static List<ImMessageState> toPOList(List<MessageStateDTO> dtos, Supplier<ImMessageState> factory) {
         if (dtos == null || dtos.isEmpty()) {
             return List.of();
         }
-        return dtos.stream().map(MessageStateConverter::toPO).collect(Collectors.toList());
+        return dtos.stream().map(dto -> toPO(dto, factory)).toList();
     }
 }
