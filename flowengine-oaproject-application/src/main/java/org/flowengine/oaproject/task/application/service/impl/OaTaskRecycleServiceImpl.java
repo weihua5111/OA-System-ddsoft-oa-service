@@ -2,6 +2,7 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecycleVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
@@ -50,7 +51,7 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
     @Transactional(rollbackFor = Exception.class)
     public void restore(Long id) {
         if (taskPort.restoreById(id) <= 0) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("回收站不存在该任务或任务已在回收站之外: id=" + id);
+            throw new ServiceException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
         // 连带恢复整棵软删子树（：原只恢复一层，孙任务成孤儿）
         taskPort.restoreSubtree(id);
@@ -63,7 +64,7 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteForever(Long id) {
         if (taskPort.deleteForeverById(id) <= 0) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("回收站不存在该任务或任务已在回收站之外: id=" + id);
+            throw new ServiceException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
         // 连带清理整棵软删子树
         taskPort.deleteForeverSubtree(id);

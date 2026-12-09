@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+    <!-- TraceIdConverter 早已实现并由 ModuleLoggingInterceptor 在请求入口写入 MDC，
+         但此前未注册转换词、pattern 也没引用它，导致 traceId 写了却看不到，
+         跨域调用链在日志里无法串联。无链路上下文时该转换器输出 "-"。 -->
+    <conversionRule conversionWord="traceId"
+                    converterClass="org.flowengine.common.monitor.logging.TraceIdConverter"/>
+
     <property name="log.path" value="./logs"/>
     <property name="console.log.pattern"
-              value="%cyan(%d{yyyy-MM-dd HH:mm:ss}) %green([%thread]) %highlight(%-5level) %boldMagenta(%logger{36}%n) - %msg%n"/>
-    <property name="log.pattern" value="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"/>
+              value="%cyan(%d{yyyy-MM-dd HH:mm:ss}) %green([%thread]) [%traceId] %highlight(%-5level) %boldMagenta(%logger{36}%n) - %msg%n"/>
+    <property name="log.pattern" value="%d{yyyy-MM-dd HH:mm:ss} [%thread] [%traceId] %-5level %logger{36} - %msg%n"/>
 
     <!-- 控制台输出（仅输出ERROR） -->
     <appender name="console" class="ch.qos.logback.core.ConsoleAppender">

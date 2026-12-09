@@ -1,0 +1,38 @@
+# 异常处理器门禁基线（scripts/arch/check_exception_advice.py）
+#
+# 纪律与 M1/M2/M3 一致：只减不增，降了必须同步改小，新增一条即红。
+# 测量命令：py -3 scripts/arch/check_exception_advice.py
+#
+# 2026-12-09 建立。当天整改前后实测对照：
+#   advice_total        22 -> 19（删 OaprojectApi / Carousel / Form 三个死 advice）
+#   dead_advice          3 ->  0（转为硬失败，不再进基线）
+#   unordered_unscoped   2 ->  1
+#   generic_fallback    13 -> 11
+#
+# 死 advice 为什么清零而不冻结：basePackages 指向无 Controller 的包，整份 advice
+# 从不生效，却让人误以为该域有专属错误口径。且 Carousel/Form 两份的
+# ServiceException 分支写的是 e.getCode() != 0，而 ServiceException(String) 把 code
+# 留为 null，Integer 拆箱会 NPE —— 修好 basePackages 反而会让业务异常
+# 在异常处理器里二次崩溃。两者处理的 8 个异常类型与 GlobalExceptionHandler
+# 完全相同，零独有能力，删除无任何行为变化。
+# 包根倒置（org.flowengine.web.carousel vs org.flowengine.carousel.web）是
+# 它为什么写错的原因，归 T6.5 包根门禁处理。
+
+# 刻意保留的休眠项（豁免理由必须同时落在代码注释里，否则护不住代码）：
+#   WorkflowExceptionHandler —— 无 @Order，因此确定性地被三个 @Order(100) 的
+#   workflow advice 与公共 GlobalExceptionHandler 压住，专用分支不可达。
+#   这是仓库主人的明确决定（见该类与 WorkflowApplicationExceptionHandler 的注释）：
+#   它按 errorCode 返回真·非 2xx HTTP 状态（412/404/409/410/403/400），
+#   一旦优先命中，workflow 全部接口在这些错误码上会从 HTTP 200 集体变 4xx，
+#   前端 axios 拦截器按请求失败处理，属大面积行为变更。
+#   ADR-0007 Trade-offs 也已明确「放弃 HTTP 状态码直接映射，统一 200 + 业务错误码」。
+#   所以既不删（会丢掉这份独有能力）也不激活（需前端协同），按存量冻结。
+#   解除条件：前端确认能处理 4xx 后补 @Order 激活，或产品决定放弃该映射后删除。
+unordered_unscoped=1
+
+# 自带 RuntimeException/Exception 兜底的 advice 数量。
+# 目标值是 1（只留 GlobalExceptionHandler，ADR-0007 §3「统一处理所有异常」），
+# 但逐个摘除会改变对应域的响应消息与状态码，需要按域做响应 JSON 差分，
+# 属清单 T4.3 的范围。本批只冻结当前值挡增量。
+# 注意 Community / SaToken 已从本计数中摘掉（同日收窄为只处理专属异常）。
+generic_fallback=11

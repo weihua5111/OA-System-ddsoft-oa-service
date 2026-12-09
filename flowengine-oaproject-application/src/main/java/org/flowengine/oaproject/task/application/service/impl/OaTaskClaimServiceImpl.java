@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskClaimCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskClaimVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecommendVO;
@@ -54,7 +54,7 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
     @Transactional(rollbackFor = Exception.class)
     public Long openPool(OaTaskClaimCreateDTO dto, Long userId) {
         if (dto.createTaskId() == null) {
-            throw new MybatisPlusException("任务不能为空");
+            throw new ServiceException("任务不能为空");
         }
         CollabTaskClaim po = claimPort.create();
         po.setTaskId(dto.createTaskId());
@@ -87,7 +87,7 @@ public class OaTaskClaimServiceImpl implements OaTaskClaimService {
     public void claim(Long id, Long userId, String userName) {
         CollabTaskClaim po = claimPort.selectById(id);
         if (po == null || po.getStatus() == null || po.getStatus() != STATUS_OPEN) {
-            throw new MybatisPlusException("该任务已被认领或池条目不存在: id=" + id);
+            throw new ServiceException("该任务已被认领或池条目不存在: id=" + id);
         }
         po.setClaimerId(userId);
         po.setClaimerName(userName);

@@ -3,6 +3,7 @@ package org.flowengine.oaproject.task.application.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskAcceptanceCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskAcceptanceVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
@@ -66,7 +67,7 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     public OaTaskAcceptanceVO detail(Long id) {
         CollabTaskAcceptance po = getOrNull(id);
         if (po == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("验收单不存在: id=" + id);
+            throw new ServiceException("验收单不存在: id=" + id);
         }
         return toVO(po, taskService.getTaskDetail(po.getTaskId()).status());
     }
@@ -101,10 +102,10 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     public void approve(Long id, Integer score, String comment, Long userId, String userName) {
         CollabTaskAcceptance po = getOrNull(id);
         if (po == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("验收单不存在: id=" + id);
+            throw new ServiceException("验收单不存在: id=" + id);
         }
         if (!Objects.equals(po.getResult(), RESULT_PENDING)) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("该验收单已处理，不能重复操作");
+            throw new ServiceException("该验收单已处理，不能重复操作");
         }
         po.setApproverId(userId);
         po.setApproverName(userName);
@@ -133,13 +134,13 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     public void reject(Long id, String reason, Long userId, String userName) {
         CollabTaskAcceptance po = getOrNull(id);
         if (po == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("验收单不存在: id=" + id);
+            throw new ServiceException("验收单不存在: id=" + id);
         }
         if (!Objects.equals(po.getResult(), RESULT_PENDING)) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("该验收单已处理，不能重复操作");
+            throw new ServiceException("该验收单已处理，不能重复操作");
         }
         if (!StringUtils.hasText(reason)) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("驳回必须填写原因");
+            throw new ServiceException("驳回必须填写原因");
         }
         po.setResult(RESULT_REJECT);
         po.setComment(reason);
@@ -155,14 +156,14 @@ public class OaTaskAcceptanceServiceImpl implements OaTaskAcceptanceService {
     private OaTaskVO requireInAuditStatus(Long taskId, Long userId) {
         OaTaskVO task = taskService.getTaskDetail(taskId);
         if (task == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("任务不存在: id=" + taskId);
+            throw new ServiceException("任务不存在: id=" + taskId);
         }
         // 负责人可直接提交验收（产品决策，同状态直改绕过规则）；
         // 非负责人仍须待提交/待验收，防止未开始任务被发起验收
         if (!Objects.equals(task.ownerId(), userId)
                 && !Objects.equals(task.status(), OaTaskStatus.SUBMITTED)
                 && !Objects.equals(task.status(), OaTaskStatus.ACCEPTING)) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException(
+            throw new ServiceException(
                     "当前状态不允许发起验收，请先提交任务");
         }
         return task;

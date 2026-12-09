@@ -78,6 +78,13 @@
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
         </dependency>
+        <!-- 指标出口属可观测性模块的职责，与 micrometer-core / actuator 同处一地。
+             此前只挂在 flowengine-im-api 上，等于「关掉 im 就没有抓取端点」，
+             且 ApiMetricsAspect 采集的指标没有出口。版本由 spring-boot BOM 管理。 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.github.resilience4j</groupId>
             <artifactId>resilience4j-circuitbreaker</artifactId>

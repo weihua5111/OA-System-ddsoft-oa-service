@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskSegmentDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskSegmentVO;
 import org.flowengine.oaproject.task.application.service.OaTaskSegmentService;
@@ -81,7 +81,7 @@ public class OaTaskSegmentServiceImpl implements OaTaskSegmentService {
     private CollabTaskSegment getExisting(Long id) {
         CollabTaskSegment po = segmentPort.selectById(id);
         if (po == null || java.util.Objects.equals(po.getDelFlag(), 1)) {
-            throw new MybatisPlusException("任务拆分不存在: id=" + id);
+            throw new ServiceException("任务拆分不存在: id=" + id);
         }
         return po;
     }

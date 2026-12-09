@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskFileVersionCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskFileVersionVO;
@@ -36,7 +36,7 @@ public class OaTaskFileVersionServiceImpl implements OaTaskFileVersionService {
     @Transactional(rollbackFor = Exception.class)
     public Long add(OaTaskFileVersionCreateDTO dto, Long userId) {
         if (dto.createTaskId() == null) {
-            throw new MybatisPlusException("任务不能为空");
+            throw new ServiceException("任务不能为空");
         }
         // 计算同任务同附件范围的下一版本号
         List<CollabTaskFileVersion> existing = versionPort.selectList(

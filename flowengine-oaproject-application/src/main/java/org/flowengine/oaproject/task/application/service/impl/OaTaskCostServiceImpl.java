@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.CostAmountVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCostCreateDTO;
@@ -41,7 +41,7 @@ public class OaTaskCostServiceImpl implements OaTaskCostService {
     @Transactional(rollbackFor = Exception.class)
     public Long add(OaTaskCostCreateDTO dto, Long userId) {
         if (dto.createTaskId() == null) {
-            throw new MybatisPlusException("任务不能为空");
+            throw new ServiceException("任务不能为空");
         }
         CollabTaskCost po = costPort.create();
         po.setTaskId(dto.createTaskId());

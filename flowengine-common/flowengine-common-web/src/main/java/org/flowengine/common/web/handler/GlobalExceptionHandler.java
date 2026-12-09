@@ -20,6 +20,7 @@ import org.flowengine.common.core.exception.BusinessException;
 import org.flowengine.common.core.exception.user.CaptchaException;
 import org.flowengine.common.core.exception.user.CaptchaExpireException;
 import org.flowengine.common.core.exception.user.UserException;
+import org.springframework.core.annotation.Order;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.expression.ExpressionException;
@@ -63,6 +64,9 @@ import java.io.IOException;
  */
 @Slf4j
 @RestControllerAdvice
+// 300：全局兜底：必须低于所有域专属 advice（100/200），但高于「无序=最低优先级」，
+// 否则与同样无序的 advice 平级、由 bean 注册顺序决定谁命中，响应口径不确定。
+@Order(300)
 public class GlobalExceptionHandler {
 
     /**

@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskReportDefDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskReportDefVO;
 import org.flowengine.oaproject.task.application.service.OaTaskReportDefService;
@@ -185,7 +185,7 @@ public class OaTaskReportDefServiceImpl implements OaTaskReportDefService {
     private CollabTaskReportDef getExisting(Long id) {
         CollabTaskReportDef po = reportDefPort.selectById(id);
         if (po == null) {
-            throw new MybatisPlusException("报表定义不存在: id=" + id);
+            throw new ServiceException("报表定义不存在: id=" + id);
         }
         return po;
     }

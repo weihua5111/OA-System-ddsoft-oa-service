@@ -3,7 +3,7 @@ package org.flowengine.oaproject.task.application.service.impl;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskRiskVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
@@ -241,7 +241,7 @@ public class OaTaskRiskServiceImpl implements OaTaskRiskService {
     private CollabTaskRisk getExisting(Long id) {
         CollabTaskRisk po = riskPort.selectById(id);
         if (po == null || Objects.equals(po.getDelFlag(), 1)) {
-            throw new MybatisPlusException("风险事件不存在: id=" + id);
+            throw new ServiceException("风险事件不存在: id=" + id);
         }
         return po;
     }

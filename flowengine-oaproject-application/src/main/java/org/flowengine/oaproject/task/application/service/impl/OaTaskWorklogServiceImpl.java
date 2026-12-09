@@ -1,6 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskWorklogCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskWorklogVO;
@@ -112,10 +113,10 @@ public class OaTaskWorklogServiceImpl implements OaTaskWorklogService {
     private CollabTaskWorklog getPending(Long id) {
         CollabTaskWorklog po = worklogPort.selectById(id);
         if (po == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("工时记录不存在: id=" + id);
+            throw new ServiceException("工时记录不存在: id=" + id);
         }
         if (!Objects.equals(po.getStatus(), STATUS_PENDING)) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("该工时记录已审批，不能重复操作");
+            throw new ServiceException("该工时记录已审批，不能重复操作");
         }
         return po;
     }

@@ -1322,6 +1322,11 @@ management:
     web:
       exposure:
         # 生产环境通过环境变量控制：ACTUATOR_ENDPOINTS=health
+        # 需要 Prometheus 抓取时设 ACTUATOR_ENDPOINTS=health,prometheus（可再加 metrics）。
+        # registry 依赖已由 flowengine-common-monitor 提供，端点存在与否只取决于本清单；
+        # 默认保持 health-only 是为了不放宽 SEC-M4 的加固口径。
+        # /actuator/** 全部经 SecurityConfig 的 SaServletFilter 做 BasicAuth，
+        # 凭据见下方 ACTUATOR_BASIC_USERNAME / ACTUATOR_BASIC_PASSWORD，生产必须覆盖为强口令。
         include: ${ACTUATOR_ENDPOINTS:health}
   endpoint:
     health:

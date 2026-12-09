@@ -3,6 +3,7 @@ package org.flowengine.filemanager.config;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -31,6 +32,8 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestControllerAdvice(basePackages = "org.flowengine.filemanager.web")
+// 100：域专属 advice 统一 100 档。
+@Order(100)
 public class FilemanagerGlobalExceptionHandler {
 
     /**

@@ -3,6 +3,7 @@ package org.flowengine.oaproject.task.application.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskAuditCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskAuditVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskVO;
@@ -56,7 +57,7 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
     public Long submit(OaTaskAuditCreateDTO dto, Long userId, String userName) {
         OaTaskVO task = taskService.getTaskDetail(dto.taskId());
         if (task == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("任务不存在: id=" + dto.taskId());
+            throw new ServiceException("任务不存在: id=" + dto.taskId());
         }
 
         List<String> deliverables = dto.deliverableList() == null ? List.of() : dto.deliverableList();
@@ -95,7 +96,7 @@ public class OaTaskAuditServiceImpl implements OaTaskAuditService {
     public OaTaskAuditVO detail(Long id) {
         CollabTaskAudit po = auditPort.selectById(id);
         if (po == null) {
-            throw new com.baomidou.mybatisplus.core.exceptions.MybatisPlusException("审计记录不存在: id=" + id);
+            throw new ServiceException("审计记录不存在: id=" + id);
         }
         return toVO(po);
     }

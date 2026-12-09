@@ -158,11 +158,6 @@
             <artifactId>micrometer-core</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-prometheus</artifactId>
-        </dependency>
-
         <!-- 新增：FastJSON2（JSON序列化） -->
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>

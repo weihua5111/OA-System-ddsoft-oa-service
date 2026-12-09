@@ -1,6 +1,5 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
@@ -57,7 +56,7 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     @Transactional(rollbackFor = Exception.class)
     public String create(OaTaskShareCreateDTO dto, Long userId) {
         if (dto.createTaskId() == null) {
-            throw new MybatisPlusException("被分享任务不能为空");
+            throw new ServiceException("被分享任务不能为空");
         }
         CollabTaskShare po = sharePort.create();
         po.setTaskId(dto.createTaskId());
@@ -161,7 +160,7 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     private CollabTaskShare getExisting(Long id) {
         CollabTaskShare po = sharePort.selectById(id);
         if (po == null) {
-            throw new MybatisPlusException("分享不存在: id=" + id);
+            throw new ServiceException("分享不存在: id=" + id);
         }
         return po;
     }

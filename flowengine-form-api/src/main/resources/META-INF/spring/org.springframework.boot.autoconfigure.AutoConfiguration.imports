@@ -2,4 +2,3 @@ org.flowengine.infrastructure.form.config.FormAutoConfiguration
 org.flowengine.form.config.FormVirtualThreadConfig
 org.flowengine.form.config.FormCaffeineConfig
 org.flowengine.form.config.FormRateLimiterConfig
-org.flowengine.form.config.FormGlobalExceptionHandler

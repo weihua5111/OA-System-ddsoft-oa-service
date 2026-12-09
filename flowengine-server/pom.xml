@@ -76,6 +76,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-log</artifactId>
         </dependency>
+        <!-- logback-plus.xml 的 conversionRule 直接按全限定名加载 TraceIdConverter，
+             此前只靠 home-api / workflow-application 传递引入，属隐式依赖：
+             上游一旦调整传递范围，日志链路会在运行期静默失效。这里显式声明。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-monitor</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-security</artifactId>

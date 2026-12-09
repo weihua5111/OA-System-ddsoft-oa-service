@@ -1,9 +1,9 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskBaselineCompareVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskBaselineCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskBaselineItemVO;
@@ -176,7 +176,7 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
     private CollabTaskBaseline getExisting(Long id) {
         CollabTaskBaseline po = baselinePort.selectById(id);
         if (po == null) {
-            throw new MybatisPlusException("基线不存在: id=" + id);
+            throw new ServiceException("基线不存在: id=" + id);
         }
         return po;
     }
@@ -185,7 +185,7 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
         try {
             return objectMapper.writeValueAsString(items);
         } catch (Exception e) {
-            throw new MybatisPlusException("基线快照序列化失败", e);
+            throw new RuntimeException("基线快照序列化失败", e);
         }
     }
 
@@ -203,7 +203,7 @@ public class OaTaskBaselineServiceImpl implements OaTaskBaselineService {
             }
             return map;
         } catch (Exception e) {
-            throw new MybatisPlusException("基线快照解析失败", e);
+            throw new RuntimeException("基线快照解析失败", e);
         }
     }
 

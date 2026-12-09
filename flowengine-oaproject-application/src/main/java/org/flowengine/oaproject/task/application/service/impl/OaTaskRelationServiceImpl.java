@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskRelationCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRelationVO;
@@ -42,7 +42,7 @@ public class OaTaskRelationServiceImpl implements OaTaskRelationService {
     @Transactional(rollbackFor = Exception.class)
     public Long add(OaTaskRelationCreateDTO dto, Long userId) {
         if (dto.createTaskId() == null || dto.relationType() == null || dto.relationType().isBlank()) {
-            throw new MybatisPlusException("任务与关联类型不能为空");
+            throw new ServiceException("任务与关联类型不能为空");
         }
         CollabTaskRelation po = relationPort.create();
         po.setTaskId(dto.createTaskId());

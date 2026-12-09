@@ -1,8 +1,8 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.dto.OaTaskNotifyCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecurrenceDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecurrenceVO;
@@ -264,7 +264,7 @@ public class OaTaskRecurrenceServiceImpl implements OaTaskRecurrenceService {
     private CollabTaskRecurrence getExisting(Long id) {
         CollabTaskRecurrence po = recurrencePort.selectById(id);
         if (po == null) {
-            throw new MybatisPlusException("周期任务不存在: id=" + id);
+            throw new ServiceException("周期任务不存在: id=" + id);
         }
         return po;
     }
