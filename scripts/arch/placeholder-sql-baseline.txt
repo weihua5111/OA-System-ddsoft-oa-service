@@ -1,0 +1,22 @@
+# 占位 SQL / MySQL 方言门禁基线（scripts/arch/check_no_placeholder_sql.py）
+#
+# 纪律：只减不增，降了必须同步改小，新增一条即红。
+# 测量：py -3 scripts/arch/check_no_placeholder_sql.py --measure
+#
+# 2026-12-09 建立。当天实测 mysql_dialect 由 1 降到 0：
+#   FeRsvFormDefMapper.maxVersion 的 @Select 用了 MySQL 的 IFNULL，
+#   连 dev 库（PG 18.6）实测报 function ifnull(integer, integer) does not exist，
+#   且该方法是接线活路径（FeRsvFormDefRepository.maxVersion -> RepositoryImpl -> Mapper），
+#   已改 COALESCE 并实测返回 0 正常。这是评审时漏掉的一处真实运行期故障
+#   （当时只 grep 了 mapper XML，没扫 Java 注解里的 SQL）。
+#
+# 剩余 2 条是同一文件的同一处问题，属清单 T1.3，需产品裁决后才能清零：
+#   /admin/formDataReport 整条报表线查的是 form_data_% 表，而 dev 库实测
+#   form_data 前缀表数 = 0（fe_frm 23 张、form_design 4 张、fe_sf_tbl 2 张），
+#   调用方 FormDataReportApplicationServiceImpl:542 拿到空表集后打一行 info
+#   日志即静默返回空结果；明细语句引用的 BEGINTIME / BEGINUSER 列全库不存在。
+#   所以这 6 处 WHERE FALSE 不是「忘了实现」，而是整条线的数据落点已不存在。
+#   清零路径二选一：① 按 fe_frm_* 真实落点重建报表查询；② 下线该端点与 Mapper。
+#   两者都会改变对外接口行为，需前端协同，故按存量冻结而不是擅自删端点。
+flowengine-form-api/src/main/resources/mapper/form/FormDataReportMapper.xml:false_predicate:6
+flowengine-form-api/src/main/resources/mapper/form/FormDataReportMapper.xml:null_projection

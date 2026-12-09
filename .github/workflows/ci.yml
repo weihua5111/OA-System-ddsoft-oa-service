@@ -105,6 +105,10 @@ jobs:
       - name: Dynamic table tenant guard
         # JdbcTemplate 访问 fe_frm_* 动态表豁免了 MP 租户拦截器，新增文件必须登记复核。
         run: python3 scripts/arch/check_dynamic_table_tenant.py
+      - name: Placeholder SQL guard
+        # 恒假谓词 / 恒空投影会让接口返回「成功的空数据」，属静默假成功；
+        # MySQL 专有函数在本仓 PostgreSQL 上直接报错。按文件冻结存量，新增即失败。
+        run: python3 scripts/arch/check_no_placeholder_sql.py
       - name: Exception advice guard
         # 死 advice（basePackages 匹配不到任何 Controller）直接失败；
         # 全局无 @Order 与自带 RuntimeException/Exception 兜底按基线棘轮只减不增。
@@ -139,6 +143,7 @@ jobs:
           python3 scripts/arch/check_test_quality.py --self-test
           python3 scripts/arch/check_dynamic_table_tenant.py --self-test
           python3 scripts/arch/check_exception_advice.py --self-test
+          python3 scripts/arch/check_no_placeholder_sql.py --self-test
           python3 scripts/arch/check_flyway_integrity.py --self-test
           python3 scripts/arch/check_migration_drift.py --self-test
           python3 scripts/security/check_prod_secret_defaults.py --self-test

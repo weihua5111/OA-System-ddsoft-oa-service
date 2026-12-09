@@ -1,4 +1,3 @@
 org.flowengine.oaproject.config.OaprojectAutoConfiguration
 org.flowengine.oaproject.config.OaprojectApiVirtualThreadConfig
-org.flowengine.oaproject.config.OaprojectApiCaffeineConfig
 org.flowengine.oaproject.config.OaprojectApiRateLimiterConfig

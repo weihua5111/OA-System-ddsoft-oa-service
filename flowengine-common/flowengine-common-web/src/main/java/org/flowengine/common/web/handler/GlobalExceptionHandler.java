@@ -117,9 +117,19 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ServiceException.class)
     public R<Void> handleServiceException(ServiceException e, HttpServletRequest request) {
-        // N2-12：移除调试残留的 System.out.println / printStackTrace，统一走 slf4j 日志
-        log.error(e.getMessage(), e);
+        // ServiceException 是主规范 §1.3 指定的入参校验/业务规则违反异常，属预期内失败。
+        // 记 WARN 而非 ERROR+堆栈：ADR-0007 §5 要求业务异常记 message 与上下文参数。
+        // 原先 log.error(msg, e) 会让每次表单填错、每次正常权限拦截都产生一条服务端故障级
+        // 日志与整页堆栈，把真正的未知异常淹掉，告警侧也无法区分「用户输错」与「系统坏了」。
+        // detailMessage 是既有的内部调试字段，非空时一并输出，避免丢掉定位信息。
         Integer code = e.getCode();
+        if (StringUtils.isNotBlank(e.getDetailMessage())) {
+            log.warn("请求地址'{}',业务异常: code={}, message={}, detail={}",
+                    request.getRequestURI(), code, e.getMessage(), e.getDetailMessage());
+        } else {
+            log.warn("请求地址'{}',业务异常: code={}, message={}",
+                    request.getRequestURI(), code, e.getMessage());
+        }
         return ObjectUtil.isNotNull(code) ? R.fail(code, e.getMessage()) : R.fail(e.getMessage());
     }
 
@@ -228,7 +238,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public R<Void> handleBaseException(BusinessException e, HttpServletRequest request) {
-        log.error(e.getMessage());
+        // 同 ServiceException：业务异常记 WARN + 上下文，不记 ERROR（ADR-0007 §5）。
+        log.warn("请求地址'{}',业务异常: message={}", request.getRequestURI(), e.getMessage());
         return R.fail(e.getMessage());
     }
 

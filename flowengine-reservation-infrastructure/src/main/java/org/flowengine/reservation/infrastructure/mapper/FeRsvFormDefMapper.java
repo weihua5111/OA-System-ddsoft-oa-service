@@ -21,7 +21,11 @@ public interface FeRsvFormDefMapper extends BaseMapper<FeRsvFormDefPO> {
      * @param formType  表单类型
      * @return 最大版本号，无记录返回 0
      */
-    @Select("SELECT IFNULL(MAX(version), 0) FROM fe_rsv_form_def "
+    // COALESCE 而非 MySQL 的 IFNULL：本仓数据库是 PostgreSQL，实测
+    // IFNULL(MAX(version),0) 报 function ifnull(integer, integer) does not exist，
+    // 而这条查询是接线的活路径（FeRsvFormDefRepository.maxVersion -> 本方法），
+    // 一旦调用即失败。COALESCE 是 SQL 标准函数，两侧行为一致（无记录返回 0）。
+    @Select("SELECT COALESCE(MAX(version), 0) FROM fe_rsv_form_def "
             + "WHERE service_id = #{serviceId} AND form_type = #{formType}")
     int maxVersion(@Param("serviceId") Long serviceId, @Param("formType") String formType);
 }
