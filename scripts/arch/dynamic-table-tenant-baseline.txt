@@ -1,1 +1,18 @@
+# 判据 ① （原有）：通过 JdbcTemplate 触碰动态数据表
 flowengine-filemanager-application/src/main/java/org/flowengine/filemanager/application/filemanager/service/office/quire/OaQuireSchemaPublisher.java:fe_frm_oaq_
+
+# 运行期建表/改表站点（新增判据 ②，2026-12-09）。
+# 每条都已逐个读码确认租户列处理方式，不是「先塞进基线让它绿」。
+# 判据为什么原来看不见这 6 个文件：既不出现 fe_frm_ 字面量，也不直接写
+# jdbcTemplate.execute（走各自封装），两个条件都躲过 —— 属结构性盲区。
+#
+# 已确认注入租户列的建表链路（口径完全一致 VARCHAR(20) NOT NULL DEFAULT '000000'）：
+flowengine-form-application/src/main/java/org/flowengine/form/application/formdata/FormTableManagerService.java:<runtime-create-table>
+flowengine-form-application/src/main/java/org/flowengine/form/application/formdata/FormSubTableManagerService.java:<runtime-create-table>
+flowengine-super-form-application/src/main/java/org/flowengine/superform/application/table/SuperFormTableSchemaService.java:<runtime-create-table>
+flowengine-database/src/main/java/org/flowengine/database/service/impl/TableObjectServiceImpl.java:<runtime-create-table>
+# 只补列不建表：本类给既有表 ADD COLUMN tenant_id，列定义即权威口径
+flowengine-common/flowengine-common-tenant/src/main/java/org/flowengine/common/tenant/bootstrap/TenantColumnBootstrap.java:<runtime-create-table>
+# 加外键约束，不建表；写入路径在 :348 / :636 用 putIfAbsent + TenantHelper.getTenantIdOrDefault()
+# 带真实租户号，不是硬编码
+flowengine-form-application/src/main/java/org/flowengine/form/application/formdata/FormDataSaveService.java:<runtime-create-table>

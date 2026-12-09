@@ -3,6 +3,7 @@ package org.flowengine.database.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.database.config.DynamicDataSourceRegistry;
 import org.flowengine.database.domain.dto.ColumnDefineDTO;
 import org.flowengine.database.domain.dto.ForeignKeyDTO;
@@ -65,6 +66,36 @@ public class TableObjectServiceImpl implements ITableObjectService {
             "SELECT count(*) FROM information_schema.columns "
                     + "WHERE table_schema = ? AND table_name = ? AND column_name = ?";
 
+    /**
+     * 租户列名。列类型与缺省租户号的口径与表单建表链路
+     * （FormSubTableManagerService:135）和 TenantColumnBootstrap.COLUMN_DEF 一致。
+     */
+    private static final String TENANT_COLUMN = "tenant_id";
+
+    /**
+     * 缺省租户号的内置兜底值，仅在读不到配置时使用。
+     * 与 tenant.default-tenant-id 的默认值、TenantHelper 的兜底值同源。
+     */
+    private static final String FALLBACK_TENANT_ID = "000000";
+
+    /**
+     * 从配置读缺省租户号，与 {@code TenantHelper} 走同一个属性键，避免再造一份常量副本。
+     *
+     * <p>必须兜住异常与空值：建表时把 null 拼进 {@code DEFAULT } 会直接语法错误，
+     * 拼成空串会让新表的默认租户与拦截器查询值不一致，表现为「数据写进去查不出来」。
+     */
+    private String resolveDefaultTenantId() {
+        try {
+            String v = SpringUtils.getProperty("tenant.default-tenant-id", FALLBACK_TENANT_ID);
+            return (v == null || v.isBlank()) ? FALLBACK_TENANT_ID : v;
+        } catch (Exception e) {
+            // 无 Spring 上下文（单测、启动早期）时 Hutool 实现可能抛错或返回 null
+            log.warn("[建表] 读取 tenant.default-tenant-id 失败，使用内置兜底 {}: {}",
+                    FALLBACK_TENANT_ID, e.getMessage());
+            return FALLBACK_TENANT_ID;
+        }
+    }
+
     // ==================== 公共契约 ====================
 
     @Override
@@ -121,6 +152,25 @@ public class TableObjectServiceImpl implements ITableObjectService {
                 sql.append(" PRIMARY KEY");
             }
         }
+
+        // 租户列必须由建表链路强制注入，不能指望调用方记得加。
+        // 为什么：PlusTenantLineHandler 对未列入 excludes 的表一律拼 tenant_id 条件，
+        // 表里没有这一列时查询会在运行期报「column tenant_id does not exist」；
+        // 而把表加进 excludes 绕过检查，等于让这张表对所有租户可见 —— 是越权而不是隔离。
+        // 口径与表单设计器建表链路完全一致（FormTableManagerService 建表带
+        // tenant_id VARCHAR(20) NOT NULL DEFAULT '000000'），两条路径必须同构，
+        // 否则同一库里动态表的租户语义会分叉。
+        for (ColumnDefineDTO col : columns) {
+            if (TENANT_COLUMN.equalsIgnoreCase(col.getColumnName())) {
+                // 拒绝而不是跳过：用户自定义的类型/默认值一旦与拦截器预期不符，
+                // 故障要等到跨租户查询时才暴露，排查成本远高于建表时就报错。
+                throw new ServiceException("列名 " + TENANT_COLUMN + " 为租户保留列，"
+                        + "由建表链路自动注入，请勿在列定义中自行声明");
+            }
+        }
+        sql.append(",\n  ").append(IdentifierValidator.quote(TENANT_COLUMN))
+                .append(" VARCHAR(20) NOT NULL DEFAULT '").append(resolveDefaultTenantId()).append("'");
+
         sql.append("\n)");
 
         execute(connectionId, sql.toString(), operator, "CREATE TABLE " + tableName);
