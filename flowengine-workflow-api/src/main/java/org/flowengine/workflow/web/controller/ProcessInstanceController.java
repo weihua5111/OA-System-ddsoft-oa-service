@@ -51,7 +51,7 @@ public class ProcessInstanceController {
         String effectiveUserId = currentLoginIdOrNull();
         if (effectiveUserId == null || effectiveUserId.isBlank()) {
             log.warn("启动流程被拒绝：认证上下文中未获取到登录用户");
-            throw new org.flowengine.common.exception.BusinessException("无法识别发起人，请重新登录后再发起流程");
+            throw new org.flowengine.common.core.exception.BusinessException("无法识别发起人，请重新登录后再发起流程");
         }
         log.info("启动流程请求: procKey={}, userId={}", dto.getProcKey(), effectiveUserId);
         ProcessInstanceVO result = processInstanceApplicationService.start(dto, effectiveUserId);

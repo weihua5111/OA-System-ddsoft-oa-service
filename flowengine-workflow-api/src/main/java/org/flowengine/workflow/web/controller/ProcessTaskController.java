@@ -67,7 +67,7 @@ public class ProcessTaskController {
         String userId = getCurrentUserId();
         if (userId == null || userId.isBlank()) {
             log.warn("签收任务被拒绝：认证上下文中未获取到登录用户, taskId={}", taskId);
-            throw new org.flowengine.common.exception.BusinessException("无法识别当前用户，请重新登录后再签收任务");
+            throw new org.flowengine.common.core.exception.BusinessException("无法识别当前用户，请重新登录后再签收任务");
         }
         log.info("签收任务请求: taskId={}, userId={}", taskId, userId);
         processTaskApplicationService.claim(taskId, userId);
