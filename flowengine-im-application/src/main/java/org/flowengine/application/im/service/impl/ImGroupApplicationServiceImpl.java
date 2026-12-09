@@ -15,10 +15,10 @@ import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImGroupInviteRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
-import org.flowengine.infrastructure.im.config.ImGroupMemberCacheService;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
-import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.im.domain.repository.ImClusterPushPort;
+import org.flowengine.im.domain.repository.ImGroupMemberCachePort;
+import org.flowengine.im.domain.repository.ImSecurityPort;
+import org.flowengine.im.domain.repository.ImSsePort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,14 +46,14 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     private final GroupRepository groupRepository;
     private final ImGroupMemberRepository memberRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
     private final ImGroupNotificationService notificationService;
     /** 群管理操作审计（异步写库，异常不影响主流程） */
     private final ImMessageAuditLogService auditLogService;
-    private final ImGroupMemberCacheService groupMemberCacheService;
+    private final ImGroupMemberCachePort groupMemberCacheService;
     /** G2-42 新增：本地 SSE 群成员缓存同步 + 集群广播（收敛多实例 SSE 群广播白名单） */
-    private final ImSseService sseService;
-    private final ImClusterPushBridge clusterPushBridge;
+    private final ImSsePort sseService;
+    private final ImClusterPushPort clusterPushBridge;
     /** 成员展示名取自 sys_user，不再落 "用户+ID" 占位名（口径同会话列表）。 */
     private final JdbcTemplate jdbcTemplate;
     /** 群邀请链接（二维码入群）仓储，20261206-chenweihua */
@@ -705,7 +705,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
      * G2-42 新增：群成员变更后，查询最新全量成员，同步本机 SSE 缓存并广播集群。
      * <p>
      * 目标：退群/被移除成员立即从 SSE 群广播白名单摘除（防越权收包），
-     * 新加入成员立即纳入；多实例经 ImClusterPushBridge 广播收敛。
+     * 新加入成员立即纳入；多实例经 ImClusterPushPort 广播收敛。
      */
     private void syncSseGroupMembers(String groupId) {
         if (groupId == null || groupId.isBlank()) return;

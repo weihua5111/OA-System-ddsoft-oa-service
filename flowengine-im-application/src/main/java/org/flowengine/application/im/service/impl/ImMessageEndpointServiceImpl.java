@@ -9,7 +9,7 @@ import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.flowengine.infrastructure.im.service.ImStreamProducerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
@@ -34,7 +34,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
 
     private final ImMessageDeliveryService deliveryService;
     private final ImOfflineMessageService offlineMessageService;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
     /**
      * 【修复】注入 Stream 生产者，用于补发离线消息时从 Redis Stream 读取并清除消息。
      * <p>
@@ -48,7 +48,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
     public ImMessageEndpointServiceImpl(
             ImMessageDeliveryService deliveryService,
             ImOfflineMessageService offlineMessageService,
-            ImRealtimePushService realtimePushService,
+            ImRealtimePushPort realtimePushService,
             @Nullable ImStreamProducerService streamProducerService) {
         this.deliveryService = deliveryService;
         this.offlineMessageService = offlineMessageService;

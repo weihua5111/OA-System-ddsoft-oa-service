@@ -12,7 +12,7 @@ import org.flowengine.im.dto.SyncRecordDTO;
 import org.flowengine.im.dto.SyncDeviceDTO;
 import org.flowengine.im.dto.SyncRequestDTO;
 import org.flowengine.im.dto.DeviceRegisterDTO;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +32,7 @@ import java.util.List;
 public class ImSyncController {
 
     private final ImSyncApplicationService syncService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * Sync data (receive sync request from client)

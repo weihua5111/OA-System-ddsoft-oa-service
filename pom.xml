@@ -375,6 +375,26 @@
                 <version>${mybatis-plus.version}</version>
             </dependency>
 
+            <!--
+                20261209：领域层的仓储端口只用 Wrapper / IPage 等 mybatis-plus-core 类型，
+                此前全仓无任何模块显式声明 core，一直靠 flowengine-common-core 传递引入
+                （隐式依赖：上游一旦调整传递范围，domain 会直接编译失败）。
+                这里统一纳管版本，由需要的模块显式声明；只声明 core，不引 starter，
+                避免给其他模块带来额外的传递变化。
+            -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-core</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- 20261209：与 core 同批纳管，供显式使用 Page / IPage 的模块声明。 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-extension</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
             <!-- MyBatis Plus Join (联表查询增强) -->
             <dependency>
                 <groupId>com.github.yulichang</groupId>

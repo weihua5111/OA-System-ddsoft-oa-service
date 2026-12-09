@@ -9,10 +9,10 @@ import org.flowengine.application.im.dto.MonitoringCheckDTO;
 import org.flowengine.application.im.dto.MonitoringOperationDTO;
 import org.flowengine.application.im.dto.MonitoringSessionDTO;
 import org.flowengine.application.im.dto.MonitoringSessionListDTO;
-import org.flowengine.infrastructure.im.cache.ImMultiLevelCacheService;
-import org.flowengine.infrastructure.im.config.ImIdempotencyService;
+import org.flowengine.im.domain.repository.ImMultiLevelCachePort;
 import org.flowengine.infrastructure.im.config.ImRedisConfig;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImIdempotencyPort;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.infrastructure.im.service.ImMonitoringOperationDomainService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -50,9 +50,9 @@ public class ImMonitoringSessionService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final SetOperations<String, Object> setOps;
-    private final ImMultiLevelCacheService cacheService;
-    private final ImSecurityUtil securityUtil;
-    private final ImIdempotencyService idempotencyService;
+    private final ImMultiLevelCachePort cacheService;
+    private final ImSecurityPort securityUtil;
+    private final ImIdempotencyPort idempotencyService;
     /**
      * 监控关系此前只写 Redis Set，im_monitoring_operation 表从未被写入，
      * Redis 一过期（下面固定 30 天）或被清掉，用户监控关系就整体消失且无法恢复。
@@ -67,9 +67,9 @@ public class ImMonitoringSessionService {
 
     public ImMonitoringSessionService(
             @Qualifier("imRedisTemplate") RedisTemplate<String, Object> redisTemplate,
-            ImMultiLevelCacheService cacheService,
-            ImSecurityUtil securityUtil,
-            ImIdempotencyService idempotencyService,
+            ImMultiLevelCachePort cacheService,
+            ImSecurityPort securityUtil,
+            ImIdempotencyPort idempotencyService,
             ImMonitoringOperationDomainService monitoringOperationDomainService,
             MeterRegistry meterRegistry) {
         this.redisTemplate = redisTemplate;

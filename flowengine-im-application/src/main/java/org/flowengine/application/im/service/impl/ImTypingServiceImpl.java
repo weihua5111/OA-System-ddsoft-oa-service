@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImTypingService;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 public class ImTypingServiceImpl implements ImTypingService {
 
     private final StringRedisTemplate stringRedisTemplate;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
     private final ImGroupMemberRepository groupMemberRepository;
 
     private static final String TYPING_KEY_PREFIX = "im:typing:";

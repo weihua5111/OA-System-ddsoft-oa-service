@@ -7,6 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerPortalOrderCancelCmd;
 import org.flowengine.partner.application.cmd.PartnerPortalOrderCmd;
+import org.flowengine.partner.application.cmd.PartnerPortalOrderShipCmd;
 import org.flowengine.partner.application.service.FePartnerPortalOrderService;
 import org.flowengine.partner.domain.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
@@ -24,6 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>：Controller 只接收 → 转发 → 组装返回。list 直接返回 TableDataInfo（顶层 rows），
  * partnerId 非空时按门户伙伴身份裁剪。create 回新 id（R.ok("操作成功", id)）；动作回成功文案（R.okMsg）。
+ * confirm/ship 是平台侧动作（补齐 submitted→confirmed→shipped 状态链），
+ * 与门户自助共用 partner:portal:edit —— 门户鉴权目前粗粒度（partnerId 前端传参、无会话归属校验），
+ * 权限隔离待门户独立登录落地后再收紧。
  * 权限段 partner:portal:list/add/edit（门户域统一段，菜单迁移随收尾批补）。
  * id 路径按 String 接收经 PartnerIds 转 Long。</p>
  */
@@ -67,5 +71,17 @@ public class FePartnerPortalOrderController {
     @PostMapping("/{id}/confirm-receive")
     public R<Void> confirmReceive(@PathVariable String id) {
         return R.okMsg(orderService.confirmReceive(PartnerIds.parse(id)));
+    }
+
+    @SaCheckPermission("partner:portal:edit")
+    @PostMapping("/{id}/confirm")
+    public R<Void> confirm(@PathVariable String id) {
+        return R.okMsg(orderService.confirm(PartnerIds.parse(id)));
+    }
+
+    @SaCheckPermission("partner:portal:edit")
+    @PostMapping("/{id}/ship")
+    public R<Void> ship(@PathVariable String id, @RequestBody PartnerPortalOrderShipCmd cmd) {
+        return R.okMsg(orderService.ship(PartnerIds.parse(id), cmd == null ? null : cmd.getTrackingNo()));
     }
 }

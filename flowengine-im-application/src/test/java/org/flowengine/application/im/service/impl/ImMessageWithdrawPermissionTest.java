@@ -5,7 +5,7 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -53,7 +53,7 @@ class ImMessageWithdrawPermissionTest {
     @Mock
     private StringRedisTemplate stringRedisTemplate;
     @Mock
-    private ImRealtimePushService realtimePushService;
+    private ImRealtimePushPort realtimePushService;
     @Mock
     private ObjectProvider<ImAppfaPushPort> appfaPushPortProvider;
 

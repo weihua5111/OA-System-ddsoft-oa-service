@@ -5,8 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.config.ImMqttProperties;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
-import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.im.domain.repository.ImSsePort;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.integration.annotation.ServiceActivator;
@@ -58,8 +57,7 @@ public class ImMqttService {
     
     // 注入WebSocket和SSE服务用于消息转发
     private final ImWebSocketSessionRegistry wsRegistry;
-    private final ImSseService sseService;
-    private final ImRealtimePushService realtimePushService;
+    private final ImSsePort sseService;
 
     // ========== 消息发布 ==========
 

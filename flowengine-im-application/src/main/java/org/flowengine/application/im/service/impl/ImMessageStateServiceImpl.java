@@ -11,7 +11,7 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImAckParticipantGuard;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.flowengine.im.domain.model.row.ImMessageState;
 import org.flowengine.im.domain.repository.ImMessageStateStorePort;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -46,7 +46,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
     private final ImMessageRepository messageRepository;
     private final ImGroupMemberRepository groupMemberRepository;
     private final StringRedisTemplate stringRedisTemplate;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
 
     /**
      * 获取当前实例ID（用于多实例部署场景）

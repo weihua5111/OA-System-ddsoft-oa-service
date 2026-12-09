@@ -5,7 +5,6 @@ import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverte
 import org.flowengine.workflow.application.workflow.dto.FavoriteProcessDTO;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
@@ -32,7 +31,6 @@ public class WorkflowFavoriteApplicationService {
 
     private final InstFavoriteMapper instFavoriteMapper;
     private final InstInfoMapper instInfoMapper;
-    private final FlowableEngineService flowableEngineService;
 
     /**
      * 收藏流程实例

@@ -8,7 +8,7 @@ import org.flowengine.application.im.dto.MessageReadReceiptDTO;
 import org.flowengine.application.im.service.ImMessageReadReceiptService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +32,7 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
     private final ImMessageRepository messageRepository;
     private final ObjectMapper objectMapper;
     private final StringRedisTemplate stringRedisTemplate;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
 
     /**
      * 已读标记的Redis key前缀

@@ -8,7 +8,6 @@ import org.flowengine.im.domain.model.aggregate.ImCustomListUser;
 import org.flowengine.im.domain.repository.ImCustomListRepository;
 import org.flowengine.im.domain.repository.ImCustomListUserRepository;
 import org.flowengine.im.dto.*;
-import org.flowengine.infrastructure.im.mapper.ImCustomListUserMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -22,7 +22,7 @@ import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 // 开发时间：2026-09-07
 // 作者：chenweihua
 // 安全加固：添加文件上传安全验证，修复SEC-H3漏洞
@@ -63,7 +63,7 @@ public class ImMessageController {
     private final ImMessageApplicationService messageService;
     private final ImMessageWithdrawService withdrawService;
     private final ImSessionApplicationService sessionService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
     private final ImOfflineMessageService offlineMessageService;
 
     /**

@@ -89,7 +89,32 @@ class ModuleBoundaryRulesTests {
             // 按只减不增移除登记项，转为「基线 0」严格守护：新增一条反向边即红。
             // workflow 基线按实测收紧：4415 → 4403。增量来自并行工作线重建构件后
             // 门禁读到新字节码，原值是旧 jar 快照；业务代码未动，只按只减不增同步数字。
-            Map.entry("workflow", 4403));
+            Map.entry("workflow", 4403),
+            // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
+            // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
+            // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
+            // 「M1 看不见」变成「M1 计数」。实测 0 → 791，按棘轮纪律登记存量，
+            // 成因与解除条件见 arch-debt.md 的 M1 章节；后续端口化批次只能把它改小。
+            // 2026-12-09 R6-1：ImSecurityUtil 抽出 ImSecurityPort 领域端口，
+            // im-application 35 个文件由注入基础设施实现改为注入端口，实测 791 → 627
+            // （-164，纯类型替换，行为不变）。
+            // 2026-12-09 R6-2：ImSseService / ImWebSocketSessionRegistry / ImMultiLevelCacheService /
+            // ImTransportService / ImClusterPushBridge 五个 Bean 各抽出领域端口
+            // （只含应用层实际调用、签名不含框架类型的方法子集），13 个 application 文件改注入端口，
+            // 另删除 ImHotspotCacheService 中从未被调用的 multiLevelCacheService 字段，
+            // 实测 627 → 555（-72）。
+            // 2026-12-09 R6-4：ImRealtimePushService 抽出 ImRealtimePushPort（4 个方法），
+            // 内嵌 record GroupPushResult 原样搬到 domain（ImGroupPushResult），
+            // 10 个 application 文件改注入端口、2 个测试改 mock 端口，
+            // 另删除 ImMqttService 中从未被调用的 realtimePushService 字段，实测 555 → 508（-47）。
+            // 2026-12-09 R6-5：新增 ImGroupMemberCachePort / ImIdempotencyPort / ImDeviceKickPort /
+            // ImDynamicConfigMonitorPort / ImMessageMonitorPort 五个端口，8 个 application 文件改注入端口
+            // （含 ImMessageApplicationServiceImpl 原本用全限定名内联引用的两个类型），1 个测试改 mock 端口；
+            // 另清理三处死引用（ImAutoReplyApplicationService / ImAutoWelcomeService 的 ImCacheService 字段、
+            // FlowDataListenerService 的 ImMultiTerminalService 字段与构造器参数、
+            // ImCustomListApplicationServiceImpl 未使用的 ImCustomListUserMapper import）。
+            // 实测 508 → 446（-62）。
+            Map.entry("im", 446));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(

@@ -9,7 +9,7 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.model.entity.ImMessageReport;
 import org.flowengine.im.domain.repository.ImMessageReportRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -34,7 +34,7 @@ public class ImMessageReportServiceImpl implements ImMessageReportService {
 
     private final ImMessageReportRepository reportRepository;
     private final ImMessageRepository messageRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @Override
     public void submit(String msgId, String reason, String description) {

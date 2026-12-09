@@ -6,7 +6,7 @@ import org.flowengine.application.im.service.ImBlacklistService;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.im.domain.repository.ImUserBlacklistRepository;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class ImBlacklistServiceImpl implements ImBlacklistService {
 
     private final ImUserBlacklistRepository blacklistRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @Override
     public void add(String targetUserId) {

@@ -14,7 +14,6 @@ import org.flowengine.workflow.domain.repository.AttachmentRepository;
 import org.flowengine.workflow.domain.repository.InstCcRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
 import org.flowengine.workflow.application.workflow.vo.AttachmentPermissionVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +45,6 @@ public class AttachmentService {
     // 参与人判定统一由 ProcessInstanceAccessGuard 提供，
     // 本类不再自行实现（原先有三份各自为政的 equals 比较，口径互不一致）。
     private final ProcessInstanceAccessGuard accessGuard;
-    private final IOssUploadService ossUploadService;
     private final AttachmentApplicationService attachmentApplicationService;
     private final ProcessOperateLogService processOperateLogService;
 

@@ -34,7 +34,8 @@ import java.time.LocalDateTime;
  *
  * <p>submit/cancel/confirm-receive 逐字搬 demo：仅草稿可提交（数量与单价 &gt; 0）；
  * 已收货/已取消不可取消、已发货走退货流程、取消原因必填；仅已发货可确认收货。
- * confirmed/shipped 由平台渠道/履约侧落，门户自助不做。动作冲突 update==0 → 乐观锁文案。
+ * confirmed/shipped 由平台侧的 confirm/ship 落（不在门户自助动作里）。
+ * 动作冲突 update==0 → 乐观锁文案。
  */
 @Slf4j
 @Service("partnerPortalOrderService")
@@ -158,6 +159,45 @@ public class FePartnerPortalOrderServiceImpl implements FePartnerPortalOrderServ
             throw new ServiceException(CONFLICT_MSG);
         }
         return "订单 " + o.getOrderNo() + " 已确认收货";
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String confirm(Long id) {
+        FePartnerPortalOrder o = requireOrder(id);
+        if (!PartnerPortalOrderStatusEnum.SUBMITTED.getCode().equals(o.getStatus())) {
+            throw new ServiceException("只有待确认的订单可以确认");
+        }
+        LocalDate now = PortalTradeCalc.today();
+        o.setStatus(PartnerPortalOrderStatusEnum.CONFIRMED.getCode());
+        o.setConfirmedAt(PortalTradeCalc.formatDate(now));
+        stampUpdate(o);
+        if (orderRepository.update(o) == 0) {
+            throw new ServiceException(CONFLICT_MSG);
+        }
+        return "订单 " + o.getOrderNo() + " 已确认，等待发货";
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String ship(Long id, String trackingNo) {
+        FePartnerPortalOrder o = requireOrder(id);
+        if (!PartnerPortalOrderStatusEnum.CONFIRMED.getCode().equals(o.getStatus())) {
+            throw new ServiceException("只有已确认的订单可以发货");
+        }
+        String no = trimToNull(trackingNo);
+        if (no == null) {
+            throw new ServiceException("请填写物流单号");
+        }
+        LocalDate now = PortalTradeCalc.today();
+        o.setStatus(PartnerPortalOrderStatusEnum.SHIPPED.getCode());
+        o.setShippedAt(PortalTradeCalc.formatDate(now));
+        o.setTrackingNo(no);
+        stampUpdate(o);
+        if (orderRepository.update(o) == 0) {
+            throw new ServiceException(CONFLICT_MSG);
+        }
+        return "订单 " + o.getOrderNo() + " 已发货";
     }
 
     // ==================== 内部工具 ====================

@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.application.im.service.ImCalendarService;
 import org.flowengine.im.domain.model.entity.ImCalendar;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +31,7 @@ import java.util.List;
 public class ImCalendarController {
 
     private final ImCalendarService calendarService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @SaCheckLogin
     @GetMapping("/list")

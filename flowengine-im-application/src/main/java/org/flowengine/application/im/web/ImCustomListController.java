@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.im.dto.*;
 import org.flowengine.application.im.service.ImCustomListApplicationService;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +29,7 @@ import java.util.List;
 public class ImCustomListController {
 
     private final ImCustomListApplicationService customListService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * Get my custom lists

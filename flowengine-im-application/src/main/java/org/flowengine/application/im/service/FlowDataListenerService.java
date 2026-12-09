@@ -2,9 +2,8 @@ package org.flowengine.application.im.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.flowengine.infrastructure.im.config.ImSseService;
-import org.flowengine.infrastructure.im.config.ImMultiTerminalService;
-import org.flowengine.infrastructure.im.config.ImTransportService;
+import org.flowengine.im.domain.repository.ImSsePort;
+import org.flowengine.im.domain.repository.ImTransportPort;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -20,16 +19,13 @@ public class FlowDataListenerService {
 
     private static final Logger log = LoggerFactory.getLogger(FlowDataListenerService.class);
 
-    private final ImSseService sseService;
-    private final ImMultiTerminalService multiTerminalService;
-    private final ImTransportService transportService;
+    private final ImSsePort sseService;
+    private final ImTransportPort transportService;
 
     public FlowDataListenerService(
-            ImSseService sseService,
-            ImMultiTerminalService multiTerminalService,
-            ImTransportService transportService) {
+            ImSsePort sseService,
+            ImTransportPort transportService) {
         this.sseService = sseService;
-        this.multiTerminalService = multiTerminalService;
         this.transportService = transportService;
     }
 

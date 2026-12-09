@@ -11,7 +11,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.application.im.service.ImTopLeftCornerApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.model.value.FrontZone;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,7 +35,7 @@ import java.util.Map;
 public class ImAppController {
 
     private final ImTopLeftCornerApplicationService cornerService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 获取IM应用列表（左上角组件按区域分组）

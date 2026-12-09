@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import org.flowengine.application.im.dto.HotspotCacheDTO;
-import org.flowengine.infrastructure.im.cache.ImMultiLevelCacheService;
 import org.flowengine.infrastructure.im.config.ImCaffeineCacheConfig;
 import org.flowengine.infrastructure.im.config.ImRedisConfig;
 import org.flowengine.infrastructure.im.mapper.ImHotspotCacheMapper;
@@ -41,7 +40,6 @@ public class ImHotspotCacheService {
     private static final int HOTSPOT_EXPIRE_MINUTES = 30;
 
     private final ImHotspotCacheMapper hotspotMapper;
-    private final ImMultiLevelCacheService multiLevelCacheService;
     private final RedisTemplate<String, Object> redisTemplate;
     private final Cache<String, Object> hotspotCache;
     private final ObjectMapper objectMapper;
@@ -50,11 +48,9 @@ public class ImHotspotCacheService {
 
     public ImHotspotCacheService(
             ImHotspotCacheMapper hotspotMapper,
-            ImMultiLevelCacheService multiLevelCacheService,
             @Qualifier("imRedisTemplate") RedisTemplate<String, Object> redisTemplate,
             @Qualifier("imHotspotCache") Cache<String, Object> hotspotCache) {
         this.hotspotMapper = hotspotMapper;
-        this.multiLevelCacheService = multiLevelCacheService;
         this.redisTemplate = redisTemplate;
         this.hotspotCache = hotspotCache;
         this.objectMapper = new ObjectMapper();

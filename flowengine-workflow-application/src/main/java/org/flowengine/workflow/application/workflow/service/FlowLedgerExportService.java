@@ -5,8 +5,6 @@ import cn.hutool.poi.excel.ExcelWriter;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.ExcelFormulaGuard;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
@@ -27,7 +25,6 @@ public class FlowLedgerExportService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowLedgerExportService.class);
 
-    private final FlowLedgerConfigMapper configMapper;
     private final FlowLedgerDataService ledgerDataService;
 
     /**

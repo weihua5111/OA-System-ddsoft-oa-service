@@ -13,7 +13,7 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -55,7 +55,7 @@ public class ImGroupFileService {
     private final ImMessageRepository messageRepository;
     private final FeFileOperationService fileOperationService;
     private final FeFileQueryService fileQueryService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 归档一条群聊消息的附件到群文件夹。

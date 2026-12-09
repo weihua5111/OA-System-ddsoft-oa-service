@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.im.domain.model.value.ReplyMatchMode;
 import org.flowengine.im.domain.repository.ImAutoReplyRepository;
-import org.flowengine.infrastructure.im.cache.ImCacheService;
 import org.flowengine.infrastructure.im.mapper.ImAutoReplySettingMapper;
 import org.flowengine.infrastructure.im.po.ImAutoReplySettingPO;
 import org.springframework.stereotype.Service;
@@ -29,7 +28,6 @@ public class ImAutoReplyApplicationService {
 
     private final ImAutoReplyRepository replyRepository;
     private final ImAutoReplySettingMapper replySettingMapper;
-    private final ImCacheService cacheService;
 
     /** 本地缓存（避免频繁查库）：keyword -> replyContent */
     private final Map<String, List<ReplyRule>> localCache = new ConcurrentHashMap<>();

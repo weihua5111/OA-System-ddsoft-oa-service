@@ -8,7 +8,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.application.im.dto.GroupQuickAppCommand;
 import org.flowengine.application.im.dto.GroupQuickAppDTO;
 import org.flowengine.application.im.service.ImGroupQuickAppService;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,7 +29,7 @@ import java.util.List;
 public class ImGroupQuickAppController {
 
     private final ImGroupQuickAppService quickAppService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 取当前登录用户 ID；取不到直接抛 {@link NotLoginException}（映射 401），

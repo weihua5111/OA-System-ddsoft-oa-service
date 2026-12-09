@@ -5,10 +5,8 @@ import org.flowengine.workflow.application.workflow.dto.TimingSubmitDTO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowStatusEnum;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitPO;
 import org.flowable.task.api.Task;
@@ -76,7 +74,6 @@ public class TimingSubmitApplicationService {
     // ==================== 依赖注入 ====================
 
     private final TimingSubmitMapper timingSubmitMapper;
-    private final InstStepMapper instStepMapper;
     private final FlowableEngineService flowableEngineService;
     private final SendMsgApplicationService sendMsgApplicationService;
     private final OpinionMapper opinionMapper;

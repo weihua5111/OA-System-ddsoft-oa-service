@@ -2,8 +2,8 @@ package org.flowengine.application.im.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.infrastructure.im.config.ImSseService;
-import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
+import org.flowengine.im.domain.repository.ImSsePort;
+import org.flowengine.im.domain.repository.ImWebSocketSessionPort;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -23,8 +23,8 @@ public class ImChannelTester {
 
     private final ImSmartChannelSelector smartChannelSelector;
     private final ImWebTransportService webTransportService;
-    private final ImWebSocketSessionRegistry wsRegistry;
-    private final ImSseService sseService;
+    private final ImWebSocketSessionPort wsRegistry;
+    private final ImSsePort sseService;
 
     @Value("${flowengine.im.mqtt-enabled:false}")
     private boolean mqttEnabled;

@@ -264,6 +264,17 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-admin-api</artifactId>
         </dependency>
+
+        <!--
+            20261209 M3 接口层门禁（ApiModuleBoundaryRulesTests）所需的 4 个 *-api 构件。
+            这 4 个此前从未在 archtest 的 classpath 上：漏声明会让 M3 的归属谓词命中 0 类、
+            反向边数算成 0 而静默放行（假绿），因此必须先补依赖再启用规则。
+            补依赖不改变 M1/M2 的判定口径（已复测确认）。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-im-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-avue-api</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-monitor-api</artifactId><version>${project.version}</version></dependency>
 </dependencies>
 
     <build>

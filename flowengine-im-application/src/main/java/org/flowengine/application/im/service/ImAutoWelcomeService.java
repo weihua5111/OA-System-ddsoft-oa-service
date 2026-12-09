@@ -3,7 +3,6 @@ package org.flowengine.application.im.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.infrastructure.im.cache.ImCacheService;
 import org.flowengine.infrastructure.im.mapper.ImAutoWelcomeMapper;
 import org.flowengine.infrastructure.im.po.ImAutoWelcomePO;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,6 @@ public class ImAutoWelcomeService {
     private static final Logger log = LoggerFactory.getLogger(ImAutoWelcomeService.class);
 
     private final ImAutoWelcomeMapper welcomeMapper;
-    private final ImCacheService cacheService;
 
     /**
      * 获取首次欢迎语

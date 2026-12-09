@@ -27,6 +27,15 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
+        <!--
+            20261209：40 个仓储端口、44 处 import 直接用到 com.baomidou 的 Wrapper / IPage，
+            此前一直靠 flowengine-common-core 传递引入（隐式依赖）。改为显式声明，
+            版本由根 pom 的 dependencyManagement 统一纳管；只声明 core，不引 starter。
+        -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-core</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

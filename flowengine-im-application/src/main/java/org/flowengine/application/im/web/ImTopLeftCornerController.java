@@ -16,7 +16,7 @@ import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.model.value.CornerPosition;
 import org.flowengine.im.domain.model.value.FrontZone;
 import org.flowengine.im.domain.model.value.UrlType;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -37,7 +37,7 @@ import java.util.List;
 public class ImTopLeftCornerController {
 
     private final ImTopLeftCornerApplicationService cornerService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 取当前登录用户 ID，取代原先的 {@code X-User-Id} 请求头。

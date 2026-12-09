@@ -14,10 +14,10 @@ import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.application.im.service.ImTypingService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
-import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.im.domain.repository.ImSecurityPort;
+import org.flowengine.im.domain.repository.ImSsePort;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.flowengine.infrastructure.im.event.UserOnlineStatusEvent;
 import org.springframework.context.event.EventListener;
@@ -48,7 +48,7 @@ import java.util.Set;
  * 4. 连接管理：记录每个用户的WebSocket连接
  * <p>
  * 连接表从本类的私有静态 Map 迁到 {@link ImWebSocketSessionRegistry}，
- * 推送统一走 {@link ImRealtimePushService}。原因是原来只有本类能推 WebSocket，
+ * 推送统一走 {@link ImRealtimePushPort}。原因是原来只有本类能推 WebSocket，
  * 业务层（发消息、标记已读）推不了，导致 HTTP 路径产生的消息到不了 WebSocket 通道。
  * <p>
  * URL: ws://host/ws-im-native/websocket/{userId}
@@ -63,11 +63,11 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     private final ImSessionApplicationService sessionService;
     private final ImMessageEndpointService messageEndpointService;
     private final ImGroupApplicationService groupService;
-    private final ImSseService sseService;
-    private final ImRealtimePushService realtimePushService;
+    private final ImSsePort sseService;
+    private final ImRealtimePushPort realtimePushService;
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImReadRecordService readRecordService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
     
     // 注入消息可靠性服务
@@ -420,7 +420,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             Long timestampVal = result.getTimestamp();
             long ts = timestampVal != null ? timestampVal : System.currentTimeMillis();
 
-            // sendMessage 事务后已通过 ImRealtimePushService 三通道推送，此处不再重复推送，避免双份消息
+            // sendMessage 事务后已通过 ImRealtimePushPort 三通道推送，此处不再重复推送，避免双份消息
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", ImPushTypeConstants.ACK,

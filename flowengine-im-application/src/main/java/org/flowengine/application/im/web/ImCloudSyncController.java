@@ -11,7 +11,7 @@ import org.flowengine.im.application.dto.CloudSyncRequestDTO;
 import org.flowengine.im.application.dto.CloudSyncResponseDTO;
 import org.flowengine.im.application.dto.UserPublicKeyDTO;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.infrastructure.im.po.ImSyncRecordPO;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -38,7 +38,7 @@ import java.util.List;
 public class ImCloudSyncController {
 
     private final ImCloudSyncService cloudSyncService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 执行云同步

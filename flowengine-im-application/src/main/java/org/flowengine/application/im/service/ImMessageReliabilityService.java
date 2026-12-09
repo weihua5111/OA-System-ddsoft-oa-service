@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImSseService;
-import org.flowengine.infrastructure.im.config.ImTransportService;
+import org.flowengine.im.domain.repository.ImSsePort;
+import org.flowengine.im.domain.repository.ImTransportPort;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -128,8 +128,8 @@ public class ImMessageReliabilityService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ImSmartChannelSelector channelSelector;
     private final ImWebSocketSessionRegistry wsRegistry;
-    private final ImSseService sseService;
-    private final ImTransportService transportService;
+    private final ImSsePort sseService;
+    private final ImTransportPort transportService;
     private final ImOfflineQueueService offlineQueueService;
     
     // MQTT服务为可选依赖，避免启动失败
@@ -145,8 +145,8 @@ public class ImMessageReliabilityService {
             RedisTemplate<String, Object> redisTemplate,
             ImSmartChannelSelector channelSelector,
             ImWebSocketSessionRegistry wsRegistry,
-            ImSseService sseService,
-            ImTransportService transportService,
+            ImSsePort sseService,
+            ImTransportPort transportService,
             ImBrowserSupportDetector browserDetector,
             ImOfflineQueueService offlineQueueService) {
         this.redisTemplate = redisTemplate;
@@ -430,7 +430,7 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 通过Long-Polling / Polling 队列投递（写入 ImTransportService 待拉队列）
+     * 通过Long-Polling / Polling 队列投递（写入 ImTransportPort 待拉队列）
      */
     private boolean sendViaLongPolling(ReliableMessage message) {
         return enqueuePolling(message);

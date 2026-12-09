@@ -16,7 +16,6 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.ExternalConfigMapp
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.*;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -58,7 +57,6 @@ public class ExternalUseService {
     private final ExternalConfigMapper externalConfigMapper;
     private final InstInfoMapper instInfoMapper;
     private final FlowableEngineService flowableEngineService;
-    private final StepSignUserMapper stepSignUserMapper;
     // 复用统一的"启动步骤初始化"逻辑，避免与 ProcessInstanceApplicationService.start 双轨实现
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
     // L3 副作用（通知 / 抄送 / WebSocket 推送）异步化 —— 外部启动成功后发事件

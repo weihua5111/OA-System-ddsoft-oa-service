@@ -6,7 +6,7 @@ import org.flowengine.application.im.dto.SysMessageDTO;
 import org.flowengine.im.domain.model.aggregate.ImSysMessage;
 import org.flowengine.im.domain.repository.ImSysMessageRepository;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class ImSysMessageApplicationService {
 
     private final ImSysMessageRepository sysMessageRepository;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
 
     @Transactional
     public SysMessageDTO sendSysMessage(String userId, String toUserId, String title,

@@ -11,7 +11,7 @@ import org.flowengine.application.im.service.ImMessageReadReceiptService;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -32,7 +32,7 @@ public class ImMessageOperationController {
     private final ImMessageWithdrawService withdrawService;
     private final ImMessageReadReceiptService readReceiptService;
     private final ImMessageStateService messageStateService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @PostMapping("/ack")
     public R<Void> messageAck(@Valid @RequestBody MessageAckDTO ackDTO) {

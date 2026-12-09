@@ -258,6 +258,61 @@ class FePartnerPortalOrderServiceImplTest {
         assertEquals(3L, service.page(1, 10, null).getTotal(), "partnerId 空不裁剪");
     }
 
+    // ==================== ⑥ 平台侧确认与发货 ====================
+
+    @Test
+    void 平台确认_守卫序与成功() {
+        try (MockedStatic<LoginHelper> login = loginAs()) {
+            assertEquals("订单 id 不能为空",
+                    assertThrows(ServiceException.class, () -> service.confirm(null)).getMessage());
+            assertEquals("订单不存在",
+                    assertThrows(ServiceException.class, () -> service.confirm(999999L)).getMessage());
+            Long draft = seedOrder(1L, "draft", 5, new BigDecimal("100"));
+            assertEquals("只有待确认的订单可以确认",
+                    assertThrows(ServiceException.class, () -> service.confirm(draft)).getMessage());
+
+            Long id = seedOrder(1L, "submitted", 5, new BigDecimal("100"));
+            String orderNo = orderRepo.selectById(id).getOrderNo();
+            assertEquals("订单 " + orderNo + " 已确认，等待发货", service.confirm(id));
+            FePartnerPortalOrder o = orderRepo.selectById(id);
+            assertEquals("confirmed", o.getStatus());
+            assertEquals(PortalTradeCalc.formatDate(LocalDate.now()), o.getConfirmedAt());
+        }
+    }
+
+    @Test
+    void 平台发货_守卫序与成功() {
+        try (MockedStatic<LoginHelper> login = loginAs()) {
+            assertEquals("订单 id 不能为空",
+                    assertThrows(ServiceException.class, () -> service.ship(null, "SF-1")).getMessage());
+            assertEquals("订单不存在",
+                    assertThrows(ServiceException.class, () -> service.ship(999999L, "SF-1")).getMessage());
+            Long submitted = seedOrder(1L, "submitted", 5, new BigDecimal("100"));
+            assertEquals("只有已确认的订单可以发货",
+                    assertThrows(ServiceException.class, () -> service.ship(submitted, "SF-1")).getMessage());
+
+            Long id = seedOrder(1L, "confirmed", 5, new BigDecimal("100"));
+            assertEquals("请填写物流单号",
+                    assertThrows(ServiceException.class, () -> service.ship(id, "  ")).getMessage());
+            String orderNo = orderRepo.selectById(id).getOrderNo();
+            assertEquals("订单 " + orderNo + " 已发货", service.ship(id, "  SF-123  "));
+            FePartnerPortalOrder o = orderRepo.selectById(id);
+            assertEquals("shipped", o.getStatus());
+            assertEquals(PortalTradeCalc.formatDate(LocalDate.now()), o.getShippedAt());
+            assertEquals("SF-123", o.getTrackingNo());
+        }
+    }
+
+    @Test
+    void 平台发货_乐观锁冲突文案() {
+        try (MockedStatic<LoginHelper> login = loginAs()) {
+            Long id = seedOrder(1L, "confirmed", 5, new BigDecimal("100"));
+            orderRepo.failNextUpdate = true;
+            assertEquals(CONFLICT_MSG,
+                    assertThrows(ServiceException.class, () -> service.ship(id, "SF-1")).getMessage());
+        }
+    }
+
     // ==================== 测试辅助 ====================
 
     private static MockedStatic<LoginHelper> loginAs() {

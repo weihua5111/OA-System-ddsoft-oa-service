@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,7 +43,7 @@ public class ImSessionController {
 
     private final ImSessionApplicationService sessionService;
     private final ImMessageApplicationService messageService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 获取会话列表（高性能版）

@@ -5,22 +5,7 @@
     "flowengine-form-api/src/main/resources/mapper/AppClassifyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyMapper",
     "flowengine-form-api/src/main/resources/mapper/AppClassifyPermissionMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyPermissionMapper",
     "flowengine-form-api/src/main/resources/mapper/AppQuicklyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppQuicklyMapper",
-    "flowengine-im-api/src/main/resources/mapper/im/ImMsgContentMapper.xml::namespace::org.flowengine.infrastructure.im.mapper.ImMsgContentMapper",
     "flowengine-im-infrastructure/src/main/resources/mapper/ImSensitiveWordMapper.xml::namespace::org.flowengine.im.domain.repository.ImSensitiveWordRepository",
-    "flowengine-infrastructure/src/main/resources/mapper/tenant/TenantMapper.xml::namespace::org.flowengine.infrastructure.persistence.mapper.TenantMapper",
-    "logs/t12-tree/flowengine-admin/flowengine-admin-api/src/main/resources/mapper/SysDesktopConfigMapper.xml::namespace::org.flowengine.admin.infrastructure.mapper.SysDesktopConfigMapper",
-    "logs/t12-tree/flowengine-form-api/src/main/resources/mapper/AppClassifyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyMapper",
-    "logs/t12-tree/flowengine-form-api/src/main/resources/mapper/AppClassifyPermissionMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyPermissionMapper",
-    "logs/t12-tree/flowengine-form-api/src/main/resources/mapper/AppQuicklyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppQuicklyMapper",
-    "logs/t12-tree/flowengine-im-api/src/main/resources/mapper/im/ImMsgContentMapper.xml::namespace::org.flowengine.infrastructure.im.mapper.ImMsgContentMapper",
-    "logs/t12-tree/flowengine-im-infrastructure/src/main/resources/mapper/ImSensitiveWordMapper.xml::namespace::org.flowengine.im.domain.repository.ImSensitiveWordRepository",
-    "logs/t12-tree/flowengine-infrastructure/src/main/resources/mapper/tenant/TenantMapper.xml::namespace::org.flowengine.infrastructure.persistence.mapper.TenantMapper",
-    "logs/t12-tree/logst12-tree/flowengine-admin/flowengine-admin-api/src/main/resources/mapper/SysDesktopConfigMapper.xml::namespace::org.flowengine.admin.infrastructure.mapper.SysDesktopConfigMapper",
-    "logs/t12-tree/logst12-tree/flowengine-form-api/src/main/resources/mapper/AppClassifyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyMapper",
-    "logs/t12-tree/logst12-tree/flowengine-form-api/src/main/resources/mapper/AppClassifyPermissionMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppClassifyPermissionMapper",
-    "logs/t12-tree/logst12-tree/flowengine-form-api/src/main/resources/mapper/AppQuicklyMapper.xml::namespace::org.flowengine.infrastructure.form.mapper.AppQuicklyMapper",
-    "logs/t12-tree/logst12-tree/flowengine-im-api/src/main/resources/mapper/im/ImMsgContentMapper.xml::namespace::org.flowengine.infrastructure.im.mapper.ImMsgContentMapper",
-    "logs/t12-tree/logst12-tree/flowengine-im-infrastructure/src/main/resources/mapper/ImSensitiveWordMapper.xml::namespace::org.flowengine.im.domain.repository.ImSensitiveWordRepository",
-    "logs/t12-tree/logst12-tree/flowengine-infrastructure/src/main/resources/mapper/tenant/TenantMapper.xml::namespace::org.flowengine.infrastructure.persistence.mapper.TenantMapper"
+    "flowengine-infrastructure/src/main/resources/mapper/tenant/TenantMapper.xml::namespace::org.flowengine.infrastructure.persistence.mapper.TenantMapper"
   ]
 }

@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageQueueService;
 import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +42,7 @@ import java.util.Map;
 public class ImQueueController {
 
     private final ImMessageQueueService messageQueueService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 发送消息到队列（异步）

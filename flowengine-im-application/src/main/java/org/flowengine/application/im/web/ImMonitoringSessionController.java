@@ -12,7 +12,7 @@ import org.flowengine.application.im.dto.MonitoringSessionDTO;
 import org.flowengine.application.im.dto.MonitoringSessionListDTO;
 import org.flowengine.application.im.service.ImMonitoringSessionService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,7 +38,7 @@ import java.util.List;
 public class ImMonitoringSessionController {
 
     private final ImMonitoringSessionService monitoringService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 获取监控会话列表

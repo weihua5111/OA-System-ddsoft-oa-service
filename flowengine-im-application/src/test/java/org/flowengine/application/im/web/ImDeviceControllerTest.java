@@ -1,9 +1,9 @@
 package org.flowengine.application.im.web;
 
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImDeviceKickService;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImDeviceKickPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class ImDeviceControllerTest {
     @Mock
     private ImDevicePresenceService devicePresenceService;
     @Mock
-    private ImDeviceKickService deviceKickService;
+    private ImDeviceKickPort deviceKickService;
     @Mock
     private ImSecurityUtil securityUtil;
 

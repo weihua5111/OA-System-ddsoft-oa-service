@@ -13,11 +13,11 @@ import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImSmartChannelSelector;
 import org.flowengine.application.im.service.ImWebTransportService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImClusterPushPort;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.infrastructure.im.config.ImSseService;
-import org.flowengine.infrastructure.im.config.ImTransportService;
-import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
+import org.flowengine.im.domain.repository.ImTransportPort;
+import org.flowengine.im.domain.repository.ImWebSocketSessionPort;
 import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -49,11 +49,11 @@ public class ImTransportController {
     private final ImChannelTester channelTester;
     private final ImBrowserSupportDetector browserDetector;
     private final ImMessageReliabilityService reliabilityService;
-    private final ImWebSocketSessionRegistry wsRegistry;
+    private final ImWebSocketSessionPort wsRegistry;
     private final ImSseService sseService;
-    private final ImClusterPushBridge clusterPushBridge;
-    private final ImTransportService transportService;
-    private final ImSecurityUtil securityUtil;
+    private final ImClusterPushPort clusterPushBridge;
+    private final ImTransportPort transportService;
+    private final ImSecurityPort securityUtil;
     /** 握手票据服务：SSE 建连只能靠 ?ticket= 鉴权（EventSource 发不出自定义请求头） */
     private final ConnectionTicketService connectionTicketService;
 

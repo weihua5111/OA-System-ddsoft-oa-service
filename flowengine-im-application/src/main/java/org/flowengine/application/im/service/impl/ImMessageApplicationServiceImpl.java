@@ -36,9 +36,11 @@ import org.flowengine.im.domain.repository.ImMessageSearchHistoryStorePort;
 import org.flowengine.im.domain.model.row.ImMessageSearchHistory;
 import org.flowengine.im.domain.model.row.ImMessageMention;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
-import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImSecurityPort;
+import org.flowengine.im.domain.repository.ImMessageMonitorPort;
+import org.flowengine.im.domain.repository.ImGroupMemberCachePort;
+import org.flowengine.im.domain.repository.ImIdempotencyPort;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 // IM 助手会话已读 → 镜像读掉 OA 流程通知（通知中心角标同口径）
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,8 +91,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     private final ImMessageRepository messageRepository;
     private final ImMessageCachePort messageCacheService;
-    private final ImMessageMonitorService monitorService;
-    private final ImSecurityUtil securityUtil;
+    private final ImMessageMonitorPort monitorService;
+    private final ImSecurityPort securityUtil;
     /** 会话写入器（原生发送与 appfa 跨端桥接共用同一份 im_session 维护逻辑） */
     private final ImChatSessionWriter chatSessionWriter;
     private final ImMessageEndpointService messageEndpointService;
@@ -101,7 +103,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      * 之前本类只能走 {@link ImPushService} 的 SSE 通道，前端一旦跑在 WebSocket 策略上，
      * HTTP 路径产生的消息与回执就全都收不到。
      */
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
     /** 已读记录（谁在什么时候读了哪条消息） */
     private final ImReadRecordService readRecordService;
     private final ImGroupApplicationService groupApplicationService;
@@ -123,9 +125,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     /** 消息审计日志服务 */
     private final ImMessageAuditLogService auditLogService;
     /** P1-8新增：群成员缓存服务 */
-    private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
+    private final ImGroupMemberCachePort groupMemberCacheService;
     /** P1-10新增：幂等性服务 */
-    private final org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService;
+    private final ImIdempotencyPort idempotencyService;
     /** Sprint C新增：会话读游标服务 */
     private final ImConversationReadCursorService conversationReadCursorService;
     /** 统一撤回（时效 + 推送） */
@@ -162,20 +164,20 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     public ImMessageApplicationServiceImpl(
             ImMessageRepository messageRepository,
             ImMessageCachePort messageCacheService,
-            ImMessageMonitorService monitorService,
-            ImSecurityUtil securityUtil,
+            ImMessageMonitorPort monitorService,
+            ImSecurityPort securityUtil,
             ImChatSessionWriter chatSessionWriter,
             ImMessageEndpointService messageEndpointService,
             ImMessageStateService messageStateService,
             ImPushService pushService,
-            ImRealtimePushService realtimePushService,
+            ImRealtimePushPort realtimePushService,
             ImReadRecordService readRecordService,
             @Lazy ImGroupApplicationService groupApplicationService,
             ObjectProvider<ImAppfaPushPort> appfaPushPortProvider,
             ImSensitiveWordService sensitiveWordService,
             ImMessageAuditLogService auditLogService,
-            org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
-            org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService,
+            ImGroupMemberCachePort groupMemberCacheService,
+            ImIdempotencyPort idempotencyService,
             ImConversationReadCursorService conversationReadCursorService,
             ImMessageWithdrawService withdrawService,
             ImMessageSearchHistoryStorePort searchHistoryMapper,

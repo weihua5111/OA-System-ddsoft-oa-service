@@ -5,8 +5,8 @@ import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImDynamicConfigMonitor;
 import org.flowengine.infrastructure.im.config.ImDynamicConfigService;
+import org.flowengine.im.domain.repository.ImDynamicConfigMonitorPort;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,7 +34,7 @@ import java.util.Map;
 public class ImDynamicConfigController {
 
     private final ImDynamicConfigService dynamicConfigService;
-    private final ImDynamicConfigMonitor dynamicConfigMonitor;
+    private final ImDynamicConfigMonitorPort dynamicConfigMonitor;
 
     /**
      * 获取当前配置状态

@@ -4,9 +4,9 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImDeviceKickService;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImDeviceKickPort;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,8 +27,8 @@ import java.util.Map;
 public class ImDeviceController {
 
     private final ImDevicePresenceService devicePresenceService;
-    private final ImDeviceKickService deviceKickService;
-    private final ImSecurityUtil securityUtil;
+    private final ImDeviceKickPort deviceKickService;
+    private final ImSecurityPort securityUtil;
 
     @SaCheckLogin
     @GetMapping("/list")

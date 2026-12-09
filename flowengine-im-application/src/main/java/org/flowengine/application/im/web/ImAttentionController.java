@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImAttentionApplicationService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,7 +36,7 @@ import java.util.List;
 public class ImAttentionController {
 
     private final ImAttentionApplicationService attentionService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 添加关注
@@ -112,7 +112,7 @@ public class ImAttentionController {
      *
      * <p>：原实现用 {@code Class.forName} 反射调 {@code LoginHelper.getUserId()}，
      * 任何异常都被 catch 后返回 null，上层再用「200 + 空列表」兜底，等于把「未登录」伪装成「没有关注任何人」，
-     * 前端无法区分登录过期。这里改用已注入的 {@code ImSecurityUtil}，取不到直接抛 401。</p>
+     * 前端无法区分登录过期。这里改用已注入的 {@code ImSecurityPort}，取不到直接抛 401。</p>
      *
      * <p>本项目 Sa-Token 的 {@code NotLoginException} 没有单参构造，必须带 loginType + type，
      * 由全局 handler 映射成 401。</p>

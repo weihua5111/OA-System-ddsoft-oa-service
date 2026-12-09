@@ -4,7 +4,6 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 
 /**
  * 选择器VO (class)

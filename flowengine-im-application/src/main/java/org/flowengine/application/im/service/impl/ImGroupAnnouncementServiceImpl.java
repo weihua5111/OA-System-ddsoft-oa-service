@@ -12,7 +12,7 @@ import org.flowengine.im.domain.repository.ImGroupAnnouncementRepository;
 import org.flowengine.im.domain.repository.ImGroupAnnouncementReadRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +36,7 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
     private final ImGroupAnnouncementRepository announcementRepository;
     private final ImGroupAnnouncementReadRepository readRepository;
     private final ImGroupMemberRepository memberRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
     private final ImGroupNotificationService notificationService;
 
     @Override

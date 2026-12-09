@@ -10,7 +10,7 @@ import org.flowengine.im.domain.model.entity.ImMailbox;
 import org.flowengine.im.domain.repository.ImMailComposeRepository;
 import org.flowengine.im.domain.repository.ImMailRepository;
 import org.flowengine.im.domain.repository.ImMailboxRepository;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
@@ -48,7 +48,7 @@ public class ImMailServiceImpl implements ImMailService {
     private final ImMailRepository mailRepository;
     private final ImMailboxRepository mailboxRepository;
     private final ImMailComposeRepository composeRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
     private final SysUserRepository sysUserRepository;
 
     @Override

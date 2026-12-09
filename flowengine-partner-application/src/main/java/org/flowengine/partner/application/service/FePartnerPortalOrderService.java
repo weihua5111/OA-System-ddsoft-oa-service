@@ -25,4 +25,10 @@ public interface FePartnerPortalOrderService {
 
     /** 确认收货（仅已发货），返回成功文案 */
     String confirmReceive(Long id);
+
+    /** 平台确认订单（仅待确认），返回成功文案 */
+    String confirm(Long id);
+
+    /** 平台发货（仅已确认，物流单号必填），返回成功文案 */
+    String ship(Long id, String trackingNo);
 }

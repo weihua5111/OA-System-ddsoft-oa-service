@@ -23,6 +23,17 @@
             <artifactId>flowengine-im-domain</artifactId>
         </dependency>
 
+        <!--
+            20261209 im 归位：基础设施实现类迁入本模块后，其中 10 个类引用 im-api 的
+            DTO 与领域接口（监控 DTO、ImCustomListRepository 等），依赖方向必须反转成
+            im-infrastructure → im-api；im-api 侧已移除对本作的依赖，循环由此打破。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-im-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- ========== Common 模块 ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>

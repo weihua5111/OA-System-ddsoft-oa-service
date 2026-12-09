@@ -6,7 +6,8 @@ import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImPushService;
 import org.flowengine.application.im.service.ImRealtimePayloadBuilder;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.model.value.ImGroupPushResult;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.flowengine.infrastructure.im.service.ImStreamProducerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -21,7 +22,7 @@ import java.util.Map;
 /**
  * IM消息推送服务实现
  * <p>
- * {@code pushWithFallback} 统一走 {@link ImRealtimePushService}
+ * {@code pushWithFallback} 统一走 {@link ImRealtimePushPort}
  * （WebSocket + SSE + Polling），修复「HTTP 发信、WS 在线收不到」；失败再写离线队列。
  * <p>
  * 离线仅写 {@link ImOfflineQueueService}（Redis List）。
@@ -34,7 +35,7 @@ public class ImPushServiceImpl implements ImPushService {
     @Nullable
     private final ImStreamProducerService streamProducerService;
     private final ImOfflineQueueService offlineQueueService;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
     private final ImGroupApplicationService groupApplicationService;
 
     private static final long OFFLINE_TTL_SECONDS = 7L * 24 * 60 * 60;
@@ -43,7 +44,7 @@ public class ImPushServiceImpl implements ImPushService {
     public ImPushServiceImpl(
             @Nullable ImStreamProducerService streamProducerService,
             ImOfflineQueueService offlineQueueService,
-            ImRealtimePushService realtimePushService,
+            ImRealtimePushPort realtimePushService,
             @Lazy ImGroupApplicationService groupApplicationService) {
         this.streamProducerService = streamProducerService;
         this.offlineQueueService = offlineQueueService;
@@ -134,14 +135,14 @@ public class ImPushServiceImpl implements ImPushService {
             log.warn("[Push] 群成员为空，无法实时投递: groupId={}, msgId={}",
                     groupId, message.getMsgId());
         } else {
-            ImRealtimePushService.GroupPushResult result;
+            ImGroupPushResult result;
             try {
                 result = realtimePushService.pushToGroupDetailed(memberIds, payload, exclude);
             } catch (Exception e) {
                 // P2-16: 线程池拒绝时触发离线兜底
                 log.warn("[Push] 群消息实时投递异常，全部触发离线兜底: groupId={}, msgId={}, err={}", 
                     groupId, message.getMsgId(), e.getMessage());
-                result = new ImRealtimePushService.GroupPushResult(0, memberIds);
+                result = new ImGroupPushResult(0, memberIds);
             }
             int offlineWritten = 0;
             for (String offlineId : result.offlineUserIds()) {

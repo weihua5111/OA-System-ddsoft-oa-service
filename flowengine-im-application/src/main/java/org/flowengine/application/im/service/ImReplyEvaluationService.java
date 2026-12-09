@@ -1,7 +1,7 @@
 package org.flowengine.application.im.service;
 
 import org.flowengine.application.im.dto.MessageRatingRequestDTO;
-import org.flowengine.infrastructure.im.cache.ImMultiLevelCacheService;
+import org.flowengine.im.domain.repository.ImMultiLevelCachePort;
 import org.flowengine.infrastructure.im.config.ImCaffeineCacheConfig;
 import org.flowengine.infrastructure.im.mapper.ImReplyContentMapper;
 import org.flowengine.infrastructure.im.mapper.ImReplyRatingMapper;
@@ -34,12 +34,12 @@ public class ImReplyEvaluationService {
 
     private final ImReplyRatingMapper ratingMapper;
     private final ImReplyContentMapper contentMapper;
-    private final ImMultiLevelCacheService cacheService;
+    private final ImMultiLevelCachePort cacheService;
 
     public ImReplyEvaluationService(
             ImReplyRatingMapper ratingMapper,
             ImReplyContentMapper contentMapper,
-            ImMultiLevelCacheService cacheService) {
+            ImMultiLevelCachePort cacheService) {
         this.ratingMapper = ratingMapper;
         this.contentMapper = contentMapper;
         this.cacheService = cacheService;

@@ -2,7 +2,7 @@ package org.flowengine.application.im.service.impl;
 
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -34,7 +34,7 @@ class ImTypingServiceImplTest {
     @Mock
     private SetOperations<String, String> setOperations;
     @Mock
-    private ImRealtimePushService realtimePushService;
+    private ImRealtimePushPort realtimePushService;
     @Mock
     private ImGroupMemberRepository groupMemberRepository;
 

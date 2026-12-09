@@ -14,7 +14,7 @@ import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImGroupFileService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,7 +48,7 @@ public class ImGroupController {
     private final ImGroupApplicationService groupService;
     private final ImSessionApplicationService sessionService;
     private final ImGroupFileService groupFileService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     /**
      * 创建群聊

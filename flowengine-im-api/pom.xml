@@ -126,10 +126,30 @@
             <artifactId>flowengine-domain</artifactId>
         </dependency>
 
-        <!-- FlowEngine IM Infrastructure（基础设施层 Mapper） -->
+        <!--
+            20261209 im 归位：基础设施实现类（org.flowengine.infrastructure.im.* 与
+            org.flowengine.im.infrastructure.*）已全部迁往 flowengine-im-infrastructure，
+            本模块不再依赖它——原依赖方向是 api → infrastructure，与 im-infrastructure
+            内部引用本模块 DTO 形成循环，归位后必须反转：im-infrastructure → im-api。
+        -->
+        <!--
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-im-infrastructure</artifactId>
+        </dependency>
+        -->
+
+        <!--
+            20261209：ImAutoWelcomeRepository 直接用到 IPage / Page，
+            此前靠 im-infrastructure 传递引入，依赖反转后必须显式声明。
+        -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-extension</artifactId>
         </dependency>
 
         <!-- 新增：Micrometer 指标监控 -->

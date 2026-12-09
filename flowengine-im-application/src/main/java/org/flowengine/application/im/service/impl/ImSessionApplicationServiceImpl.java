@@ -10,7 +10,7 @@ import org.flowengine.im.domain.model.aggregate.ImChatSession;
 import org.flowengine.im.domain.model.value.ChatType;
 import org.flowengine.im.domain.repository.ImChatSessionRepository;
 import org.flowengine.im.domain.repository.ImMessageCachePort;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class ImSessionApplicationServiceImpl implements ImSessionApplicationService {
 
     private final ImChatSessionRepository chatSessionRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
     private final ImGroupApplicationService groupApplicationService;
     private final JdbcTemplate jdbcTemplate;
     /** 会话列表资料缓存（用户昵称/头像、群名/群头像，5 分钟 TTL） */

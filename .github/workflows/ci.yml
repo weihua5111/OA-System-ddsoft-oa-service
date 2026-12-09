@@ -77,6 +77,25 @@ jobs:
         # 新增迁移必须符合 V{yyyyMMdd}_{NN}__{描述}.sql。
         # 存量 23 个历史命名冻结在 scripts/arch/flyway-naming-baseline.txt，只允许变短。
         run: python3 scripts/arch/check_flyway_integrity.py
+      - name: Flyway migration drift guard (read-only)
+        # 连库只读比对磁盘迁移与 flyway_schema_history，拦四类漂移：
+        # 手工执行未登记（DRIFT_SKIPPED）/ 已应用文件被改（CHECKSUM）/
+        # 迁移失败过（FAILED）/ 磁盘版本号冲突（DUP_ON_DISK）。
+        # 上一条 integrity guard 是纯静态的，发现不了这四类。
+        # CI 默认没有 PostgreSQL 服务：脚本以 exit 2 表示「环境不可用」（psql 缺失或连不上库），
+        # 本步据此跳过；只有 exit 1（发现漂移）与 exit 3（迁移目录不存在）才阻断构建。
+        # 若给 job 挂上 postgres service 并提供 PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD，
+        # 同一份脚本会真实执行（脚本只跑 SELECT，不写库）。
+        run: |
+          set +e
+          python3 scripts/arch/check_migration_drift.py
+          code=$?
+          set -e
+          if [ "$code" -eq 2 ]; then
+            echo "::notice::psql 或 PostgreSQL 不可用，跳过迁移漂移校验（只读门禁）"
+            exit 0
+          fi
+          exit "$code"
       - name: Architecture debt ledger guard
         # 6 条 @Disabled 架构规则必须登记且未到期；到期或新增未登记规则直接失败。
         run: python3 scripts/arch/check_arch_debt.py
@@ -116,6 +135,7 @@ jobs:
           python3 scripts/arch/check_test_quality.py --self-test
           python3 scripts/arch/check_dynamic_table_tenant.py --self-test
           python3 scripts/arch/check_flyway_integrity.py --self-test
+          python3 scripts/arch/check_migration_drift.py --self-test
           python3 scripts/security/check_prod_secret_defaults.py --self-test
           python3 scripts/security/check_anonymous_endpoints.py --self-test
           python3 scripts/quality/collect_metrics.py --self-test

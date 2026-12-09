@@ -2,7 +2,7 @@ package org.flowengine.application.im.service;
 
 import org.flowengine.application.im.dto.GroupQuickAppCommand;
 import org.flowengine.application.im.dto.GroupQuickAppDTO;
-import org.flowengine.infrastructure.im.cache.ImMultiLevelCacheService;
+import org.flowengine.im.domain.repository.ImMultiLevelCachePort;
 import org.flowengine.infrastructure.im.config.ImCaffeineCacheConfig;
 import org.flowengine.infrastructure.im.config.ImRedisConfig;
 import org.flowengine.infrastructure.im.mapper.ImGroupQuickAppMapper;
@@ -30,12 +30,12 @@ public class ImGroupQuickAppService {
     private static final Logger log = LoggerFactory.getLogger(ImGroupQuickAppService.class);
 
     private final ImGroupQuickAppMapper quickAppMapper;
-    private final ImMultiLevelCacheService cacheService;
+    private final ImMultiLevelCachePort cacheService;
     private final Executor cacheRefreshExecutor;
 
     public ImGroupQuickAppService(
             ImGroupQuickAppMapper quickAppMapper,
-            ImMultiLevelCacheService cacheService,
+            ImMultiLevelCachePort cacheService,
             @Qualifier("imCacheRefreshVirtualThreadPool") Executor cacheRefreshExecutor) {
         this.quickAppMapper = quickAppMapper;
         this.cacheService = cacheService;

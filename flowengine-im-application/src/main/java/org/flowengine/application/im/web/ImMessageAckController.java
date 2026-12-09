@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImAckParticipantGuard;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ import java.util.Map;
 public class ImMessageAckController {
 
     private final ImMessageReliabilityService reliabilityService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @SaCheckLogin
     @PostMapping

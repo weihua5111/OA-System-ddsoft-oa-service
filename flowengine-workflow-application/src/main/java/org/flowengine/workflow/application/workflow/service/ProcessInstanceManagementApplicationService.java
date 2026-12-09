@@ -9,8 +9,6 @@ import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.IProcessInstanceManagementDomainService;
-import org.flowengine.workflow.infrastructure.service.WorkflowStatisticsInfraService;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.DraftMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.DraftPO;
@@ -39,7 +37,6 @@ public class ProcessInstanceManagementApplicationService {
     private final DraftMapper draftMapper;
     private final IProcessInstanceManagementDomainService managementDomainService;
     private final ProcessInstanceRepository processInstanceRepository;
-    private final FlowableEngineService flowableEngineService;
     // 20261130-chenweihua：软删除统一走生命周期服务，避免这份兼容实现再写错 delete_status 或漏挂引擎
     private final ProcessInstanceLifecycleService processInstanceLifecycleService;
 

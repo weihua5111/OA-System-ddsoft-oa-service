@@ -10,7 +10,7 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -36,7 +36,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
     private final ImMessageRepository messageRepository;
     private final ImGroupMemberRepository groupMemberRepository;
     private final StringRedisTemplate stringRedisTemplate;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
     /**
      * 移动端（appfa）实时推送出口。
      * 用 ObjectProvider 延迟获取：appfa 兼容层未部署时无实现，撤回主链路照常工作（与发消息一致）。

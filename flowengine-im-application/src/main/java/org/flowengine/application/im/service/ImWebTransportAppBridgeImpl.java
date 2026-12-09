@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
-import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.im.domain.repository.ImClusterPushPort;
+import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.infrastructure.im.config.ImWebTransportAppBridge;
 import org.springframework.stereotype.Service;
@@ -24,10 +24,10 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
 
     private final ImMessageApplicationService messageService;
     private final ImReadRecordService readRecordService;
-    private final ImRealtimePushService realtimePushService;
+    private final ImRealtimePushPort realtimePushService;
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageReliabilityService reliabilityService;
-    private final ImClusterPushBridge clusterPushBridge;
+    private final ImClusterPushPort clusterPushBridge;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** userId → 最近一次鉴权成功的 token，供上行绑定登录上下文 */

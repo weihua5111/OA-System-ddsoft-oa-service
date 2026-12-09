@@ -11,7 +11,7 @@ import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.domain.repository.ImMessageFavoriteStorePort;
 import org.flowengine.im.domain.model.row.ImMessageFavorite;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,7 +41,7 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
     private final ImMessageFavoriteStorePort favoriteMapper;
     private final ImMessageRepository messageRepository;
     private final GroupRepository groupRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @Override
     @Transactional

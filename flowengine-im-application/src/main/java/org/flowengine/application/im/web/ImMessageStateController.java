@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageAckDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ImMessageStateController {
 
     private final ImMessageStateService messageStateService;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @SaCheckLogin
     @PostMapping("/ack")

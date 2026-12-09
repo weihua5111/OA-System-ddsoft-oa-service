@@ -9,7 +9,7 @@ import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
-import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,7 +37,7 @@ public class ImVoiceMessageServiceImpl implements ImVoiceMessageService {
 
     private final ImMessageRepository messageRepository;
     private final GroupRepository groupRepository;
-    private final ImSecurityUtil securityUtil;
+    private final ImSecurityPort securityUtil;
 
     @Override
     public JSONObject uploadVoice(MultipartFile file) {
