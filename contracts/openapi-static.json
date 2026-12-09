@@ -1942,51 +1942,6 @@
         },
         "type": "object"
       },
-      "BacklogItemVO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/BacklogItemVO.java",
-        "properties": {
-          "createdAt": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "dueTime": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "priority": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "BacklogStatisticsVO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/BacklogStatisticsVO.java",
-        "properties": {
-          "completed": {
-            "type": "integer"
-          },
-          "pending": {
-            "type": "integer"
-          },
-          "processing": {
-            "type": "integer"
-          },
-          "total": {
-            "type": "integer"
-          }
-        },
-        "type": "object"
-      },
       "BacklogStatsDTO": {
         "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/home/dto/BacklogStatsDTO.java",
         "properties": {
@@ -3690,37 +3645,6 @@
           },
           "uniqueKey": {
             "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "CommentDTO": {
-        "description": "静态提取自 flowengine-workflow-application/src/main/java/org/flowengine/workflow/application/task/dto/CommentDTO.java",
-        "properties": {
-          "id": {
-            "description": "评论ID",
-            "type": "string"
-          },
-          "message": {
-            "description": "评论消息/内容",
-            "type": "string"
-          },
-          "time": {
-            "description": "评论时间",
-            "format": "date-time",
-            "type": "string"
-          },
-          "type": {
-            "description": "评论类型: comment-普通评论, attachment-附件",
-            "type": "string"
-          },
-          "userId": {
-            "description": "用户ID",
-            "type": "string"
-          },
-          "userName": {
-            "description": "用户名称",
-            "type": "string"
           }
         },
         "type": "object"
@@ -5555,57 +5479,6 @@
             "type": "string"
           },
           "visible": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "DashboardDataDTO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/DashboardDataDTO.java",
-        "properties": {
-          "content": {
-            "type": "string"
-          },
-          "department": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "noticeCount": {
-            "type": "integer"
-          },
-          "onlineCount": {
-            "type": "integer"
-          },
-          "position": {
-            "type": "string"
-          },
-          "projectNews": {
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "taskCount": {
-            "type": "integer"
-          },
-          "time": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "userAvatar": {
-            "type": "string"
-          },
-          "userCount": {
-            "type": "integer"
-          },
-          "userName": {
             "type": "string"
           }
         },
@@ -14649,6 +14522,83 @@
         },
         "type": "object"
       },
+      "FePartnerPortalAfterSales": {
+        "description": "静态提取自 flowengine-partner-domain/src/main/java/org/flowengine/partner/domain/entity/FePartnerPortalAfterSales.java",
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "asNo": {
+            "type": "string"
+          },
+          "createBy": {
+            "type": "string"
+          },
+          "createTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "delFlag": {
+            "type": "string"
+          },
+          "handledAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "orderId": {
+            "type": "integer"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "integer"
+          },
+          "product": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updateBy": {
+            "type": "string"
+          },
+          "updateTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "FePartnerPortalCourse": {
         "description": "静态提取自 flowengine-partner-domain/src/main/java/org/flowengine/partner/domain/entity/FePartnerPortalCourse.java",
         "properties": {
@@ -22322,33 +22272,6 @@
         },
         "type": "object"
       },
-      "GanttConfigDTO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/GanttConfigDTO.java",
-        "properties": {
-          "projectId": {
-            "type": "string"
-          },
-          "rangeEnd": {
-            "type": "string"
-          },
-          "rangeStart": {
-            "type": "string"
-          },
-          "showFinishDate": {
-            "type": "boolean"
-          },
-          "showManager": {
-            "type": "boolean"
-          },
-          "showProgress": {
-            "type": "boolean"
-          },
-          "viewMode": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "GrabPoolItemVO": {
         "description": "静态提取自 flowengine-reservation-domain/src/main/java/org/flowengine/reservation/api/vo/GrabPoolItemVO.java",
         "properties": {
@@ -22668,27 +22591,6 @@
           "unreadCount": {
             "description": "未读消息数量",
             "type": "integer"
-          }
-        },
-        "type": "object"
-      },
-      "HomeInitDTO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/HomeInitDTO.java",
-        "properties": {
-          "apps": {
-            "type": "object"
-          },
-          "config": {
-            "type": "object"
-          },
-          "flowNum": {
-            "type": "object"
-          },
-          "panel": {
-            "$ref": "#/components/schemas/HomePanelDTO"
-          },
-          "unreadCount": {
-            "$ref": "#/components/schemas/UnreadCountDTO"
           }
         },
         "type": "object"
@@ -26251,7 +26153,7 @@
         "type": "object"
       },
       "ImSyncRecordPO": {
-        "description": "静态提取自 flowengine-im-infrastructure/src/main/java/org/flowengine/im/infrastructure/persistence/po/ImSyncRecordPO.java",
+        "description": "静态提取自 flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/po/ImSyncRecordPO.java",
         "properties": {
           "createTime": {
             "format": "date-time",
@@ -28780,24 +28682,6 @@
             "type": "string"
           },
           "userIds": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "KanbanBoardDTO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/KanbanBoardDTO.java",
-        "properties": {
-          "columns": {
-            "items": {
-              "$ref": "#/components/schemas/KanbanColumnDTO"
-            },
-            "type": "array"
-          },
-          "projectId": {
-            "type": "string"
-          },
-          "projectName": {
             "type": "string"
           }
         },
@@ -37527,164 +37411,6 @@
         },
         "type": "object"
       },
-      "PriceAuditEntity": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/domain/model/market/entity/PriceAuditEntity.java",
-        "properties": {
-          "auditOpinion": {
-            "type": "string"
-          },
-          "auditStatus": {
-            "type": "string"
-          },
-          "auditTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "auditor": {
-            "type": "string"
-          },
-          "createBy": {
-            "type": "string"
-          },
-          "createTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "delFlag": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "priceId": {
-            "type": "string"
-          },
-          "remark": {
-            "type": "string"
-          },
-          "updateBy": {
-            "type": "string"
-          },
-          "updateTime": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "PriceEntity": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/domain/model/market/entity/PriceEntity.java",
-        "properties": {
-          "buyNow": {
-            "type": "boolean"
-          },
-          "copywriting": {
-            "type": "string"
-          },
-          "coverImage": {
-            "type": "string"
-          },
-          "createBy": {
-            "type": "string"
-          },
-          "createDate": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "delFlag": {
-            "type": "string"
-          },
-          "independentImage": {
-            "type": "boolean"
-          },
-          "name": {
-            "type": "string"
-          },
-          "params": {
-            "type": "string"
-          },
-          "paymentNotificationEmail": {
-            "type": "string"
-          },
-          "previewImages": {
-            "type": "string"
-          },
-          "priceId": {
-            "type": "string"
-          },
-          "productId": {
-            "type": "string"
-          },
-          "productName": {
-            "type": "string"
-          },
-          "refundDays": {
-            "type": "integer"
-          },
-          "selectedProductId": {
-            "type": "string"
-          },
-          "selectedVersionId": {
-            "type": "string"
-          },
-          "selectedVersionName": {
-            "type": "string"
-          },
-          "selectedVersionPrice": {
-            "type": "number"
-          },
-          "shoppingCart": {
-            "type": "boolean"
-          },
-          "specifications": {
-            "type": "string"
-          },
-          "specificationsContent": {
-            "type": "string"
-          },
-          "state": {
-            "type": "integer"
-          },
-          "tenantId": {
-            "type": "integer"
-          },
-          "updateBy": {
-            "type": "string"
-          },
-          "updateTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "userCoefficient": {
-            "type": "string"
-          },
-          "versionId": {
-            "type": "string"
-          },
-          "versionName": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "PriceStatisticsVO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/vo/PriceStatisticsVO.java",
-        "properties": {
-          "offline": {
-            "description": "下线数量",
-            "type": "integer"
-          },
-          "online": {
-            "description": "上线数量",
-            "type": "integer"
-          },
-          "total": {
-            "description": "价格总数",
-            "type": "integer"
-          }
-        },
-        "type": "object"
-      },
       "ProcDefVO": {
         "description": "静态提取自 flowengine-workflow-application/src/main/java/org/flowengine/workflow/application/workflow/vo/ProcDefVO.java",
         "properties": {
@@ -38953,21 +38679,34 @@
         "type": "object"
       },
       "QuickAppDTO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/QuickAppDTO.java",
+        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/home/dto/QuickAppDTO.java",
         "properties": {
+          "appCode": {
+            "description": "应用编码",
+            "type": "string"
+          },
+          "appName": {
+            "description": "应用名称",
+            "type": "string"
+          },
           "icon": {
+            "description": "应用图标",
             "type": "string"
           },
           "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "order": {
+            "description": "应用ID",
             "type": "integer"
           },
-          "url": {
+          "orderNum": {
+            "description": "排序号",
+            "type": "integer"
+          },
+          "routePath": {
+            "description": "路由地址",
+            "type": "string"
+          },
+          "status": {
+            "description": "是否启用: 0-禁用, 1-启用",
             "type": "string"
           }
         },
@@ -39021,42 +38760,6 @@
           "userId": {
             "description": "用户ID",
             "type": "integer"
-          }
-        },
-        "type": "object"
-      },
-      "RankingItemDTO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/RankingItemDTO.java",
-        "properties": {
-          "change": {
-            "type": "integer"
-          },
-          "deptName": {
-            "type": "string"
-          },
-          "overdueTaskCount": {
-            "type": "integer"
-          },
-          "projectCompletedCount": {
-            "type": "integer"
-          },
-          "rank": {
-            "type": "integer"
-          },
-          "score": {
-            "type": "number"
-          },
-          "taskCompletedCount": {
-            "type": "integer"
-          },
-          "userId": {
-            "type": "integer"
-          },
-          "userName": {
-            "type": "string"
-          },
-          "userPhoto": {
-            "type": "string"
           }
         },
         "type": "object"
@@ -47443,115 +47146,6 @@
         },
         "type": "object"
       },
-      "Task": {
-        "description": "静态提取自 flowengine-oaproject-domain/src/main/java/org/flowengine/oaproject/task/domain/ct/model/Task.java",
-        "properties": {
-          "actualEnd": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "actualHours": {
-            "type": "number"
-          },
-          "actualStart": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "blockReason": {
-            "type": "string"
-          },
-          "completeTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "creatorId": {
-            "type": "integer"
-          },
-          "customFields": {
-            "type": "string"
-          },
-          "deleteBy": {
-            "type": "integer"
-          },
-          "deleteTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "deptId": {
-            "type": "integer"
-          },
-          "description": {
-            "type": "string"
-          },
-          "dueDate": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "estHours": {
-            "type": "number"
-          },
-          "level": {
-            "type": "integer"
-          },
-          "ownerId": {
-            "type": "integer"
-          },
-          "parentId": {
-            "type": "integer"
-          },
-          "planEnd": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "planStart": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "priority": {
-            "type": "integer"
-          },
-          "progress": {
-            "type": "integer"
-          },
-          "progressMode": {
-            "type": "object"
-          },
-          "projectId": {
-            "type": "integer"
-          },
-          "riskLevel": {
-            "type": "integer"
-          },
-          "rootId": {
-            "type": "integer"
-          },
-          "setId": {
-            "type": "integer"
-          },
-          "sortOrder": {
-            "type": "integer"
-          },
-          "statusCode": {
-            "type": "string"
-          },
-          "taskNo": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "typeCode": {
-            "type": "string"
-          },
-          "weight": {
-            "type": "integer"
-          }
-        },
-        "type": "object"
-      },
       "TaskDTO": {
         "description": "静态提取自 flowengine-workflow-application/src/main/java/org/flowengine/workflow/application/task/dto/TaskDTO.java",
         "properties": {
@@ -47607,37 +47201,6 @@
           },
           "taskDefinitionKey": {
             "description": "任务定义Key",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "TaskDependency": {
-        "description": "静态提取自 flowengine-oaproject-domain/src/main/java/org/flowengine/oaproject/task/domain/ct/model/TaskDependency.java",
-        "properties": {
-          "createBy": {
-            "type": "integer"
-          },
-          "createTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "depType": {
-            "type": "string"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "lagDays": {
-            "type": "integer"
-          },
-          "targetTaskId": {
-            "type": "integer"
-          },
-          "taskId": {
-            "type": "integer"
-          },
-          "tenantId": {
             "type": "string"
           }
         },
@@ -47777,33 +47340,6 @@
         },
         "type": "object"
       },
-      "TaskItemVO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/TaskItemVO.java",
-        "properties": {
-          "assigneeAvatar": {
-            "type": "string"
-          },
-          "assigneeName": {
-            "type": "string"
-          },
-          "dueTime": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "priority": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "taskName": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "TaskLinkApplicationService": {
         "description": "静态提取自 flowengine-okr-application/src/main/java/org/flowengine/okr/application/service/TaskLinkApplicationService.java",
         "properties": {
@@ -47827,24 +47363,6 @@
           },
           "taskLinkRepository": {
             "type": "object"
-          }
-        },
-        "type": "object"
-      },
-      "TaskStatisticsVO": {
-        "description": "静态提取自 flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/application/oa/project/dto/TaskStatisticsVO.java",
-        "properties": {
-          "completed": {
-            "type": "integer"
-          },
-          "ongoing": {
-            "type": "integer"
-          },
-          "overtime": {
-            "type": "integer"
-          },
-          "total": {
-            "type": "integer"
           }
         },
         "type": "object"
@@ -61817,58 +61335,6 @@
         "x-source": "flowengine-avue-api/src/main/java/org/flowengine/avue/api/AvueFieldMigrationController.java:63"
       }
     },
-    "/backlog/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BacklogItemVO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取前端待办列表",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "getBacklogList",
-        "x-permissions": [],
-        "x-response-schema-ref": "BacklogItemVO",
-        "x-response-type": "R<List<BacklogItemVO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:56"
-      }
-    },
-    "/backlog/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BacklogStatisticsVO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取前端待办统计",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "getBacklogStatistics",
-        "x-permissions": [],
-        "x-response-schema-ref": "BacklogStatisticsVO",
-        "x-response-type": "R<BacklogStatisticsVO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:64"
-      }
-    },
     "/bus/application/delete": {
       "delete": {
         "responses": {
@@ -71607,32 +71073,6 @@
         ],
         "x-response-type": "R<Void>",
         "x-source": "flowengine-crm-api/src/main/java/org/flowengine/crm/api/controller/WorkReportController.java:81"
-      }
-    },
-    "/dashboard/data": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DashboardDataDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取仪表盘数据",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "getDashboardData",
-        "x-permissions": [],
-        "x-response-schema-ref": "DashboardDataDTO",
-        "x-response-type": "R<DashboardDataDTO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:31"
       }
     },
     "/data-query/manage/delete": {
@@ -99637,7 +99077,7 @@
         "x-java-method": "getAllStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-api/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:113"
+        "x-source": "flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:113"
       }
     },
     "/fe/im/push/stats/backpressure": {
@@ -99662,7 +99102,7 @@
         "x-java-method": "getBackPressureStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-api/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:93"
+        "x-source": "flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:93"
       }
     },
     "/fe/im/push/stats/health": {
@@ -99687,7 +99127,7 @@
         "x-java-method": "health",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-api/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:171"
+        "x-source": "flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:171"
       }
     },
     "/fe/im/push/stats/push": {
@@ -99712,7 +99152,7 @@
         "x-java-method": "getPushStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-api/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:68"
+        "x-source": "flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:68"
       }
     },
     "/fe/im/push/stats/sse": {
@@ -99737,7 +99177,7 @@
         "x-java-method": "getSseStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-api/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:57"
+        "x-source": "flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:57"
       }
     },
     "/fe/im/push/stats/websocket": {
@@ -99762,7 +99202,7 @@
         "x-java-method": "getWebSocketStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-api/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:46"
+        "x-source": "flowengine-im-infrastructure/src/main/java/org/flowengine/infrastructure/im/config/ImPushStatsController.java:46"
       }
     },
     "/fe/im/queue/batchPush": {
@@ -102799,280 +102239,6 @@
         "x-permissions": [],
         "x-response-type": "R<Void>",
         "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/info/InfoSystemConfigController.java:52"
-      }
-    },
-    "/fe/market/product/price/batch": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "批量删除价格",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "deletePriceBatch",
-        "x-permissions": [],
-        "x-response-type": "R<Integer>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:121"
-      }
-    },
-    "/fe/market/product/price/batch/status": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "批量更新价格状态",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "updatePriceStatusBatch",
-        "x-permissions": [],
-        "x-response-type": "R<Integer>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:144"
-      }
-    },
-    "/fe/market/product/price/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PriceEntity"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取价格列表",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "getPriceList",
-        "x-permissions": [],
-        "x-response-schema-ref": "PriceEntity",
-        "x-response-type": "R<IPage<PriceEntity>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:42"
-      }
-    },
-    "/fe/market/product/price/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PriceStatisticsVO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取价格统计",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "getStatistics",
-        "x-permissions": [],
-        "x-response-schema-ref": "PriceStatisticsVO",
-        "x-response-type": "R<PriceStatisticsVO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:81"
-      }
-    },
-    "/fe/market/product/price/{priceId}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "删除价格",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "deletePrice",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:110"
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PriceEntity"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取价格详情",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "getPriceDetail",
-        "x-permissions": [],
-        "x-response-schema-ref": "PriceEntity",
-        "x-response-type": "R<PriceEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:67"
-      }
-    },
-    "/fe/market/product/price/{priceId}/audit": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PriceAuditEntity"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取价格审核记录",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "getAuditRecords",
-        "x-permissions": [],
-        "x-response-schema-ref": "PriceAuditEntity",
-        "x-response-type": "R<List<PriceAuditEntity>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:167"
-      },
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "提交价格审核",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "submitForAudit",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:178"
-      },
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "审核价格",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "auditPrice",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:190"
-      }
-    },
-    "/fe/market/product/price/{priceId}/copy": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PriceEntity"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "复制价格",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "copyPrice",
-        "x-permissions": [],
-        "x-response-schema-ref": "PriceEntity",
-        "x-response-type": "R<PriceEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:156"
-      }
-    },
-    "/fe/market/product/price/{priceId}/status": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "更新价格状态",
-        "tags": [
-          "PriceController"
-        ],
-        "x-java-method": "updatePriceStatus",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/PriceController.java:132"
       }
     },
     "/fe/meal/config": {
@@ -106173,107 +105339,6 @@
         "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaCalendarController.java:90"
       }
     },
-    "/fe/oa/comment/add": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "添加评论",
-        "tags": [
-          "OaCommentController"
-        ],
-        "x-java-method": "add",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaCommentController.java:40"
-      }
-    },
-    "/fe/oa/comment/like": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "点赞评论",
-        "tags": [
-          "OaCommentController"
-        ],
-        "x-java-method": "like",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaCommentController.java:48"
-      }
-    },
-    "/fe/oa/comment/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CommentDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取评论列表",
-        "tags": [
-          "OaCommentController"
-        ],
-        "x-java-method": "getList",
-        "x-permissions": [],
-        "x-response-schema-ref": "CommentDTO",
-        "x-response-type": "R<List<CommentDTO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaCommentController.java:31"
-      }
-    },
-    "/fe/oa/comment/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "删除评论",
-        "tags": [
-          "OaCommentController"
-        ],
-        "x-java-method": "delete",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaCommentController.java:57"
-      }
-    },
     "/fe/oa/datacenter/category": {
       "get": {
         "responses": {
@@ -106350,433 +105415,6 @@
         "x-response-schema-ref": "TrendChartDTO",
         "x-response-type": "R<TrendChartDTO>",
         "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/DataCenterController.java:45"
-      }
-    },
-    "/fe/oa/gantt/config": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GanttConfigDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取甘特图配置",
-        "tags": [
-          "OaGanttController"
-        ],
-        "x-java-method": "getConfig",
-        "x-permissions": [],
-        "x-response-schema-ref": "GanttConfigDTO",
-        "x-response-type": "R<GanttConfigDTO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaGanttController.java:40"
-      }
-    },
-    "/fe/oa/gantt/data": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取甘特图数据",
-        "tags": [
-          "OaGanttController"
-        ],
-        "x-java-method": "getData",
-        "x-permissions": [],
-        "x-response-type": "R<List<GanttTaskDTO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaGanttController.java:31"
-      }
-    },
-    "/fe/oa/gantt/task/dates": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "更新甘特图任务日期",
-        "tags": [
-          "OaGanttController"
-        ],
-        "x-java-method": "updateTaskDates",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaGanttController.java:49"
-      }
-    },
-    "/fe/oa/gantt/task/progress": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "更新甘特图任务进度",
-        "tags": [
-          "OaGanttController"
-        ],
-        "x-java-method": "updateTaskProgress",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaGanttController.java:57"
-      }
-    },
-    "/fe/oa/home/config": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取首页应用配置",
-        "tags": [
-          "OaHomeController"
-        ],
-        "x-java-method": "getAppConfig",
-        "x-permissions": [],
-        "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaHomeController.java:66"
-      }
-    },
-    "/fe/oa/home/init": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HomeInitDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "首页初始化",
-        "tags": [
-          "OaHomeController"
-        ],
-        "x-java-method": "init",
-        "x-permissions": [],
-        "x-response-schema-ref": "HomeInitDTO",
-        "x-response-type": "R<HomeInitDTO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaHomeController.java:32"
-      }
-    },
-    "/fe/oa/home/panel": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HomePanelDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取用户首页面板",
-        "tags": [
-          "OaHomeController"
-        ],
-        "x-java-method": "getUserPanel",
-        "x-permissions": [],
-        "x-response-schema-ref": "HomePanelDTO",
-        "x-response-type": "R<HomePanelDTO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaHomeController.java:41"
-      },
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "保存用户面板配置",
-        "tags": [
-          "OaHomeController"
-        ],
-        "x-java-method": "savePanel",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaHomeController.java:58"
-      }
-    },
-    "/fe/oa/home/panelById": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HomePanelDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取指定面板",
-        "tags": [
-          "OaHomeController"
-        ],
-        "x-java-method": "getPanelById",
-        "x-permissions": [],
-        "x-response-schema-ref": "HomePanelDTO",
-        "x-response-type": "R<HomePanelDTO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaHomeController.java:49"
-      }
-    },
-    "/fe/oa/kanban/board": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/KanbanBoardDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取看板数据",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "getBoard",
-        "x-permissions": [],
-        "x-response-schema-ref": "KanbanBoardDTO",
-        "x-response-type": "R<KanbanBoardDTO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:31"
-      }
-    },
-    "/fe/oa/kanban/column": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "创建看板列",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "createColumn",
-        "x-permissions": [],
-        "x-response-type": "R<String>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:58"
-      }
-    },
-    "/fe/oa/kanban/column/sort": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "更新看板列排序",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "updateColumnSort",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:85"
-      }
-    },
-    "/fe/oa/kanban/column/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "删除看板列",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "deleteColumn",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:76"
-      },
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "更新看板列",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "updateColumn",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:66"
-      }
-    },
-    "/fe/oa/kanban/columns": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取看板列配置",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "getColumns",
-        "x-permissions": [],
-        "x-response-type": "R<List<KanbanColumnDTO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:40"
-      }
-    },
-    "/fe/oa/kanban/move": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "移动任务到指定列",
-        "tags": [
-          "OaKanbanController"
-        ],
-        "x-java-method": "moveTask",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaKanbanController.java:48"
-      }
-    },
-    "/fe/oa/ranking/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RankingItemDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取排行榜",
-        "tags": [
-          "OaRankingController"
-        ],
-        "x-java-method": "getList",
-        "x-permissions": [],
-        "x-response-schema-ref": "RankingItemDTO",
-        "x-response-type": "R<List<RankingItemDTO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/OaRankingController.java:31"
       }
     },
     "/fe/oa/recruit/interview/interviewer/{interviewerId}": {
@@ -124705,7 +123343,7 @@
           "monitor:connection-pool:cleanup"
         ],
         "x-response-type": "String",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorConnectionPoolController.java:41"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorConnectionPoolController.java:46"
       }
     },
     "/monitor/connection-pool/cleanup/{poolName}": {
@@ -124736,7 +123374,7 @@
           "monitor:connection-pool:cleanup"
         ],
         "x-response-type": "String",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorConnectionPoolController.java:48"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorConnectionPoolController.java:53"
       }
     },
     "/monitor/connection-pool/stats": {
@@ -124768,7 +123406,7 @@
         ],
         "x-response-schema-ref": "ConnectionPoolStatsVO",
         "x-response-type": "R<List<ConnectionPoolStatsVO>>",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorConnectionPoolController.java:27"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorConnectionPoolController.java:32"
       }
     },
     "/monitor/connection-pool/stats/{poolName}": {
@@ -124800,7 +123438,7 @@
         ],
         "x-response-schema-ref": "ConnectionPoolStatsVO",
         "x-response-type": "R<ConnectionPoolStatsVO>",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorConnectionPoolController.java:34"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorConnectionPoolController.java:39"
       }
     },
     "/monitor/logininfor/clean": {
@@ -126208,7 +124846,7 @@
           "monitor:websocket:cleanup"
         ],
         "x-response-type": "String",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorWebSocketController.java:32"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketController.java:38"
       }
     },
     "/monitor/websocket/cleanup/idle": {
@@ -126239,7 +124877,7 @@
           "monitor:websocket:cleanup"
         ],
         "x-response-type": "R<Integer>",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorWebSocketController.java:46"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketController.java:52"
       }
     },
     "/monitor/websocket/cleanup/user/{userId}": {
@@ -126270,7 +124908,7 @@
           "monitor:websocket:cleanup"
         ],
         "x-response-type": "String",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorWebSocketController.java:39"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketController.java:45"
       }
     },
     "/monitor/websocket/config/export": {
@@ -126487,7 +125125,7 @@
           "monitor:websocket:list"
         ],
         "x-response-type": "R<Long>",
-        "x-source": "flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/controller/MonitorWebSocketLogController.java:65"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketLogController.java:67"
       }
     },
     "/monitor/websocket/log/history/{userId}": {
@@ -126519,7 +125157,7 @@
         ],
         "x-response-schema-ref": "MonitorWebSocketLog",
         "x-response-type": "R<List<MonitorWebSocketLog>>",
-        "x-source": "flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/controller/MonitorWebSocketLogController.java:54"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketLogController.java:56"
       }
     },
     "/monitor/websocket/log/list": {
@@ -126551,7 +125189,7 @@
         ],
         "x-response-schema-ref": "TableDataInfo",
         "x-response-type": "TableDataInfo<MonitorWebSocketLog>",
-        "x-source": "flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/controller/MonitorWebSocketLogController.java:39"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketLogController.java:41"
       }
     },
     "/monitor/websocket/log/stats": {
@@ -126583,7 +125221,7 @@
         ],
         "x-response-schema-ref": "WebSocketLogStatsVO",
         "x-response-type": "R<WebSocketLogStatsVO>",
-        "x-source": "flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/controller/MonitorWebSocketLogController.java:30"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketLogController.java:32"
       }
     },
     "/monitor/websocket/stats": {
@@ -126615,7 +125253,7 @@
         ],
         "x-response-schema-ref": "WebSocketStatsVO",
         "x-response-type": "R<WebSocketStatsVO>",
-        "x-source": "flowengine-application-monitor/src/main/java/org/flowengine/application/monitor/web/MonitorWebSocketController.java:25"
+        "x-source": "flowengine-monitor-api/src/main/java/org/flowengine/monitor/api/web/MonitorWebSocketController.java:31"
       }
     },
     "/newtab/app-badge/batch": {
@@ -128668,663 +127306,6 @@
         "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/NotificationController.java:59"
       }
     },
-    "/oa/ct/task/assign/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "assign",
-        "x-permissions": [
-          "ct:task:assign"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:107"
-      }
-    },
-    "/oa/ct/task/block/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "block",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:142"
-      }
-    },
-    "/oa/ct/task/children/{id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Task"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "children",
-        "x-permissions": [
-          "ct:task:query"
-        ],
-        "x-response-schema-ref": "Task",
-        "x-response-type": "R<List<Task>>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:73"
-      }
-    },
-    "/oa/ct/task/copy/{id}": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "copy",
-        "x-permissions": [
-          "ct:task:add"
-        ],
-        "x-response-type": "R<String>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:100"
-      }
-    },
-    "/oa/ct/task/create": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "create",
-        "x-permissions": [
-          "ct:task:add"
-        ],
-        "x-response-type": "R<String>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:80"
-      }
-    },
-    "/oa/ct/task/delete/{ids}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "delete",
-        "x-permissions": [
-          "ct:task:remove"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:93"
-      }
-    },
-    "/oa/ct/task/dependency": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "addDependency",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<String>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:188"
-      }
-    },
-    "/oa/ct/task/dependency/predecessors/{taskId}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskDependency"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "predecessors",
-        "x-permissions": [
-          "ct:task:query"
-        ],
-        "x-response-schema-ref": "TaskDependency",
-        "x-response-type": "R<List<TaskDependency>>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:212"
-      }
-    },
-    "/oa/ct/task/dependency/successors/{taskId}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskDependency"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "successors",
-        "x-permissions": [
-          "ct:task:query"
-        ],
-        "x-response-schema-ref": "TaskDependency",
-        "x-response-type": "R<List<TaskDependency>>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:219"
-      }
-    },
-    "/oa/ct/task/dependency/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "removeDependency",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:201"
-      }
-    },
-    "/oa/ct/task/detail/no/{taskNo}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Task"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "detailByNo",
-        "x-permissions": [
-          "ct:task:query"
-        ],
-        "x-response-schema-ref": "Task",
-        "x-response-type": "R<Task>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:67"
-      }
-    },
-    "/oa/ct/task/detail/{id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Task"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "detail",
-        "x-permissions": [
-          "ct:task:query"
-        ],
-        "x-response-schema-ref": "Task",
-        "x-response-type": "R<Task>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:60"
-      }
-    },
-    "/oa/ct/task/layer": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Task"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "layer",
-        "x-permissions": [
-          "ct:task:list"
-        ],
-        "x-response-schema-ref": "Task",
-        "x-response-type": "R<List<Task>>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:179"
-      }
-    },
-    "/oa/ct/task/move/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "move",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:164"
-      }
-    },
-    "/oa/ct/task/page": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "page",
-        "x-permissions": [
-          "ct:task:list"
-        ],
-        "x-response-type": "R<TaskRepository.PageResult>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:48"
-      }
-    },
-    "/oa/ct/task/progress/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "progress",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:131"
-      }
-    },
-    "/oa/ct/task/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "statistics",
-        "x-permissions": [
-          "ct:task:list"
-        ],
-        "x-response-type": "R<TaskRepository.TaskStats>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:54"
-      }
-    },
-    "/oa/ct/task/transit/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "transit",
-        "x-permissions": [
-          "ct:task:transit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:120"
-      }
-    },
-    "/oa/ct/task/unblock/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "unblock",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:153"
-      }
-    },
-    "/oa/ct/task/update": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "update",
-        "x-permissions": [
-          "ct:task:edit"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:86"
-      }
-    },
-    "/oa/ct/view/gantt": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "CtTaskController"
-        ],
-        "x-java-method": "gantt",
-        "x-permissions": [
-          "ct:task:list"
-        ],
-        "x-response-type": "R<GanttViewVO>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/ct/CtTaskController.java:227"
-      }
-    },
     "/oa/step/detail": {
       "get": {
         "responses": {
@@ -129528,7 +127509,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:247"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:246"
       }
     },
     "/oa/task/acceptance/approve/{id}": {
@@ -129559,7 +127540,7 @@
           "task:acceptance:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:68"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:67"
       }
     },
     "/oa/task/acceptance/create": {
@@ -129590,7 +127571,7 @@
           "task:acceptance:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:58"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:57"
       }
     },
     "/oa/task/acceptance/detail/{id}": {
@@ -129615,7 +127596,7 @@
         "x-java-method": "detail",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:49"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:48"
       }
     },
     "/oa/task/acceptance/list/{taskId}": {
@@ -129640,7 +127621,7 @@
         "x-java-method": "listByTask",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:39"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:38"
       }
     },
     "/oa/task/acceptance/reject/{id}": {
@@ -129671,7 +127652,7 @@
           "task:acceptance:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:81"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java:80"
       }
     },
     "/oa/task/assign/{id}": {
@@ -129702,7 +127683,7 @@
           "task:task:assign"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:269"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:268"
       }
     },
     "/oa/task/attachment/delete/batch/{taskId}": {
@@ -129733,7 +127714,7 @@
           "task:attachment:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:77"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:74"
       }
     },
     "/oa/task/attachment/delete/{taskId}/{id}": {
@@ -129764,7 +127745,7 @@
           "task:attachment:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:66"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:63"
       }
     },
     "/oa/task/attachment/download/{id}": {
@@ -129789,7 +127770,7 @@
         "x-java-method": "getDownloadUrl",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:88"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:85"
       }
     },
     "/oa/task/attachment/list/{taskId}": {
@@ -129814,7 +127795,7 @@
         "x-java-method": "getAttachmentList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:40"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:37"
       }
     },
     "/oa/task/attachment/upload": {
@@ -129845,7 +127826,7 @@
           "task:attachment:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:50"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAttachmentController.java:47"
       }
     },
     "/oa/task/audit/detail/{id}": {
@@ -129870,7 +127851,7 @@
         "x-java-method": "detail",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAuditController.java:49"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAuditController.java:48"
       }
     },
     "/oa/task/audit/list/{taskId}": {
@@ -129895,7 +127876,7 @@
         "x-java-method": "listByTask",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAuditController.java:39"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAuditController.java:38"
       }
     },
     "/oa/task/audit/submit": {
@@ -129926,7 +127907,7 @@
           "task:audit:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAuditController.java:58"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAuditController.java:57"
       }
     },
     "/oa/task/automation/list": {
@@ -130237,7 +128218,7 @@
           "task:check-item:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:58"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:57"
       }
     },
     "/oa/task/checklist/batch/add/{taskId}": {
@@ -130268,7 +128249,7 @@
           "task:check-item:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:122"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:121"
       }
     },
     "/oa/task/checklist/delete/{id}": {
@@ -130299,7 +128280,7 @@
           "task:check-item:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:98"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:97"
       }
     },
     "/oa/task/checklist/list/{taskId}": {
@@ -130324,7 +128305,7 @@
         "x-java-method": "getCheckList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:38"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:37"
       }
     },
     "/oa/task/checklist/progress/{taskId}": {
@@ -130349,7 +128330,7 @@
         "x-java-method": "getCheckProgress",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:48"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:47"
       }
     },
     "/oa/task/checklist/record/add": {
@@ -130380,7 +128361,7 @@
           "task:check-item:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:135"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:134"
       }
     },
     "/oa/task/checklist/record/list/{checkItemId}": {
@@ -130405,7 +128386,7 @@
         "x-java-method": "listCheckRecords",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:148"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:147"
       }
     },
     "/oa/task/checklist/reorder": {
@@ -130436,7 +128417,7 @@
           "task:check-item:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:109"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:108"
       }
     },
     "/oa/task/checklist/toggle/{id}": {
@@ -130467,7 +128448,7 @@
           "task:check-item:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:85"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:84"
       }
     },
     "/oa/task/checklist/update/{id}": {
@@ -130498,7 +128479,7 @@
           "task:check-item:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:73"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCheckItemController.java:72"
       }
     },
     "/oa/task/child/{id}": {
@@ -130529,7 +128510,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:424"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:423"
       }
     },
     "/oa/task/children/{taskId}": {
@@ -130554,7 +128535,7 @@
         "x-java-method": "getChildren",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:92"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:91"
       }
     },
     "/oa/task/claim/list": {
@@ -130778,7 +128759,7 @@
           "task:comment:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:61"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:60"
       }
     },
     "/oa/task/comment/delete/batch": {
@@ -130809,7 +128790,7 @@
           "task:comment:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:139"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:138"
       }
     },
     "/oa/task/comment/delete/{id}": {
@@ -130840,7 +128821,7 @@
           "task:comment:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:106"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:105"
       }
     },
     "/oa/task/comment/like/{id}": {
@@ -130871,7 +128852,7 @@
           "task:comment:like"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:117"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:116"
       }
     },
     "/oa/task/comment/list/{taskId}": {
@@ -130896,7 +128877,7 @@
         "x-java-method": "getCommentList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:38"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:37"
       }
     },
     "/oa/task/comment/page/{taskId}": {
@@ -130921,7 +128902,7 @@
         "x-java-method": "getCommentPage",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:48"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:47"
       }
     },
     "/oa/task/comment/reply/{parentId}": {
@@ -130952,7 +128933,7 @@
           "task:comment:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:78"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:77"
       }
     },
     "/oa/task/comment/unlike/{id}": {
@@ -130983,7 +128964,7 @@
           "task:comment:like"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:128"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:127"
       }
     },
     "/oa/task/comment/update/{id}": {
@@ -131014,7 +128995,7 @@
           "task:comment:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:95"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskCommentController.java:94"
       }
     },
     "/oa/task/config/field/list": {
@@ -131039,7 +129020,7 @@
         "x-java-method": "listFields",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:47"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:50"
       }
     },
     "/oa/task/config/field/save": {
@@ -131070,7 +129051,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:52"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:55"
       }
     },
     "/oa/task/config/field/{id}": {
@@ -131101,7 +129082,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:58"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:61"
       }
     },
     "/oa/task/config/form/list": {
@@ -131132,7 +129113,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:151"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:157"
       }
     },
     "/oa/task/config/form/public/{token}": {
@@ -131157,7 +129138,7 @@
         "x-java-method": "publicForm",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:171"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:177"
       }
     },
     "/oa/task/config/form/save": {
@@ -131188,7 +129169,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:157"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:163"
       }
     },
     "/oa/task/config/form/submit/{token}": {
@@ -131213,7 +129194,7 @@
         "x-java-method": "submitForm",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:181"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:187"
       }
     },
     "/oa/task/config/form/{id}": {
@@ -131244,7 +129225,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:163"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:169"
       }
     },
     "/oa/task/config/set/list": {
@@ -131269,7 +129250,7 @@
         "x-java-method": "listSets",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:115"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:121"
       }
     },
     "/oa/task/config/set/save": {
@@ -131300,7 +129281,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:120"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:126"
       }
     },
     "/oa/task/config/set/{id}": {
@@ -131331,7 +129312,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:126"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:132"
       }
     },
     "/oa/task/config/status/list": {
@@ -131356,7 +129337,7 @@
         "x-java-method": "listStatus",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:66"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:69"
       }
     },
     "/oa/task/config/status/next": {
@@ -131381,7 +129362,7 @@
         "x-java-method": "nextStatuses",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:71"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:74"
       }
     },
     "/oa/task/config/status/save": {
@@ -131412,7 +129393,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:76"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:79"
       }
     },
     "/oa/task/config/tag/list": {
@@ -131437,7 +129418,7 @@
         "x-java-method": "listTags",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:84"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:90"
       }
     },
     "/oa/task/config/tag/save": {
@@ -131468,7 +129449,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:89"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:95"
       }
     },
     "/oa/task/config/tag/task/{taskId}": {
@@ -131493,7 +129474,7 @@
         "x-java-method": "taskTags",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:109"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:115"
       },
       "post": {
         "responses": {
@@ -131522,7 +129503,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:102"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:108"
       }
     },
     "/oa/task/config/tag/{id}": {
@@ -131553,7 +129534,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:95"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:101"
       }
     },
     "/oa/task/config/view/list": {
@@ -131578,7 +129559,7 @@
         "x-java-method": "listViews",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:134"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:140"
       }
     },
     "/oa/task/config/view/save": {
@@ -131603,7 +129584,7 @@
         "x-java-method": "saveView",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:139"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:145"
       }
     },
     "/oa/task/config/view/{id}": {
@@ -131628,7 +129609,7 @@
         "x-java-method": "deleteView",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:144"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskConfigController.java:150"
       }
     },
     "/oa/task/copy/{id}": {
@@ -131659,7 +129640,7 @@
           "task:task:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:400"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:399"
       }
     },
     "/oa/task/cost/create": {
@@ -131802,7 +129783,7 @@
           "task:task:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:101"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:100"
       }
     },
     "/oa/task/delete/batch": {
@@ -131833,7 +129814,7 @@
           "task:task:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:142"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:141"
       }
     },
     "/oa/task/delete/{id}": {
@@ -131864,7 +129845,7 @@
           "task:task:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:131"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:130"
       }
     },
     "/oa/task/detail/no/{taskNo}": {
@@ -131889,7 +129870,7 @@
         "x-java-method": "getTaskByTaskNo",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:77"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:76"
       }
     },
     "/oa/task/detail/{id}": {
@@ -131914,7 +129895,7 @@
         "x-java-method": "getTaskDetail",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:64"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:63"
       }
     },
     "/oa/task/excel/export": {
@@ -132026,7 +130007,7 @@
         "x-java-method": "getFavorites",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:552"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:551"
       }
     },
     "/oa/task/file-version/create": {
@@ -132169,7 +130150,7 @@
           "task:task:finish"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:181"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:180"
       }
     },
     "/oa/task/log/export": {
@@ -132425,7 +130406,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:412"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:411"
       }
     },
     "/oa/task/notify/list": {
@@ -132624,7 +130605,7 @@
         "x-java-method": "getTaskPage",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:52"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:51"
       }
     },
     "/oa/task/parent/{id}": {
@@ -132655,7 +130636,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:435"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:434"
       }
     },
     "/oa/task/pause/{id}": {
@@ -132686,7 +130667,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:214"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:213"
       }
     },
     "/oa/task/perm/field/{field}": {
@@ -132761,7 +130742,7 @@
         "x-java-method": "getPredecessorList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:508"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:507"
       }
     },
     "/oa/task/predecessor/{id}": {
@@ -132792,7 +130773,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:497"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:496"
       },
       "post": {
         "responses": {
@@ -132821,7 +130802,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:484"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:483"
       }
     },
     "/oa/task/progress/{id}": {
@@ -132852,7 +130833,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:170"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:169"
       }
     },
     "/oa/task/read/list/{taskId}": {
@@ -132877,7 +130858,7 @@
         "x-java-method": "getReadReceipts",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:391"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:390"
       }
     },
     "/oa/task/read/{id}": {
@@ -132908,7 +130889,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:380"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:379"
       }
     },
     "/oa/task/recurrence/create": {
@@ -133175,7 +131156,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:258"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:257"
       }
     },
     "/oa/task/relation/create": {
@@ -133411,7 +131392,7 @@
           "task:report:review"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:190"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:189"
       }
     },
     "/oa/task/report/convert/{reportId}/checklist": {
@@ -133442,7 +131423,7 @@
           "task:report:convert"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:163"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:162"
       }
     },
     "/oa/task/report/create": {
@@ -133473,7 +131454,7 @@
           "task:report:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:90"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:89"
       }
     },
     "/oa/task/report/delete/{id}": {
@@ -133504,7 +131485,7 @@
           "task:report:remove"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:117"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:116"
       }
     },
     "/oa/task/report/detail/{id}": {
@@ -133529,7 +131510,7 @@
         "x-java-method": "getReportDetail",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:80"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:79"
       }
     },
     "/oa/task/report/like/{id}": {
@@ -133560,7 +131541,7 @@
           "task:report:like"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:128"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:127"
       }
     },
     "/oa/task/report/list": {
@@ -133585,7 +131566,7 @@
         "x-java-method": "getReportListByParams",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:50"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:49"
       }
     },
     "/oa/task/report/list/{taskId}": {
@@ -133610,7 +131591,7 @@
         "x-java-method": "getReportList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:39"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:38"
       }
     },
     "/oa/task/report/my": {
@@ -133635,7 +131616,7 @@
         "x-java-method": "getMyReports",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:139"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:138"
       }
     },
     "/oa/task/report/page/{taskId}": {
@@ -133660,7 +131641,7 @@
         "x-java-method": "getReportPage",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:67"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:66"
       }
     },
     "/oa/task/report/review/{id}": {
@@ -133691,7 +131672,7 @@
           "task:report:review"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:149"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:148"
       }
     },
     "/oa/task/report/stats/{taskId}": {
@@ -133716,7 +131697,7 @@
         "x-java-method": "getMemberReportStats",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:203"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:202"
       }
     },
     "/oa/task/report/team-summary": {
@@ -133741,7 +131722,7 @@
         "x-java-method": "teamSummary",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:176"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:175"
       }
     },
     "/oa/task/report/update/{id}": {
@@ -133772,7 +131753,7 @@
           "task:report:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:106"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskReportController.java:105"
       }
     },
     "/oa/task/resume/{id}": {
@@ -133803,7 +131784,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:225"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:224"
       }
     },
     "/oa/task/risk/list": {
@@ -134269,7 +132250,7 @@
         "x-java-method": "getStatistics",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:344"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:343"
       }
     },
     "/oa/task/statistics/load": {
@@ -134294,7 +132275,7 @@
         "x-java-method": "getLoad",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:368"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:367"
       }
     },
     "/oa/task/statistics/my": {
@@ -134319,7 +132300,7 @@
         "x-java-method": "getMyStatistics",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:356"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:355"
       }
     },
     "/oa/task/status/batch": {
@@ -134350,7 +132331,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:203"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:202"
       }
     },
     "/oa/task/status/{id}": {
@@ -134381,7 +132362,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:158"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:157"
       }
     },
     "/oa/task/submit/{id}": {
@@ -134412,7 +132393,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:236"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:235"
       }
     },
     "/oa/task/successor/list/{taskId}": {
@@ -134437,7 +132418,7 @@
         "x-java-method": "getSuccessorList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:540"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:539"
       }
     },
     "/oa/task/successor/{id}": {
@@ -134468,7 +132449,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:529"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:528"
       },
       "post": {
         "responses": {
@@ -134497,7 +132478,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:518"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:517"
       }
     },
     "/oa/task/teamworker/list/{taskId}": {
@@ -134522,7 +132503,7 @@
         "x-java-method": "getTeamWorkerList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:472"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:471"
       }
     },
     "/oa/task/teamworker/{id}": {
@@ -134553,7 +132534,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:461"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:460"
       },
       "post": {
         "responses": {
@@ -134582,7 +132563,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:450"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:449"
       }
     },
     "/oa/task/template/instantiate/{id}": {
@@ -134731,7 +132712,7 @@
           "task:task:finish"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:192"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:191"
       }
     },
     "/oa/task/update": {
@@ -134762,7 +132743,7 @@
           "task:task:edit"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:116"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:115"
       }
     },
     "/oa/task/view/calendar": {
@@ -134787,7 +132768,7 @@
         "x-java-method": "getCalendar",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:329"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:328"
       }
     },
     "/oa/task/view/gantt": {
@@ -134812,7 +132793,7 @@
         "x-java-method": "getGanttView",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:305"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:304"
       }
     },
     "/oa/task/view/kanban": {
@@ -134837,7 +132818,7 @@
         "x-java-method": "getKanbanView",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:293"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:292"
       }
     },
     "/oa/task/view/list": {
@@ -134862,7 +132843,7 @@
         "x-java-method": "getTaskListView",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:283"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:282"
       }
     },
     "/oa/task/view/tree": {
@@ -134887,7 +132868,7 @@
         "x-java-method": "getTreeView",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:317"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:316"
       }
     },
     "/oa/task/wecom/send": {
@@ -134974,7 +132955,7 @@
           "task:worklog:approve"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:69"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:68"
       }
     },
     "/oa/task/worklog/create": {
@@ -135005,7 +132986,7 @@
           "task:worklog:add"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:59"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:58"
       }
     },
     "/oa/task/worklog/list/{taskId}": {
@@ -135030,7 +133011,7 @@
         "x-java-method": "listByTask",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:39"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:38"
       }
     },
     "/oa/task/worklog/mine": {
@@ -135055,7 +133036,7 @@
         "x-java-method": "mine",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:49"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:48"
       }
     },
     "/oa/task/worklog/reject/{id}": {
@@ -135086,7 +133067,7 @@
           "task:worklog:reject"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:80"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskWorklogController.java:79"
       }
     },
     "/oa/task/{id}/favorite": {
@@ -135117,7 +133098,7 @@
           "task:task:favorite"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:575"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:574"
       },
       "post": {
         "responses": {
@@ -135146,7 +133127,7 @@
           "task:task:favorite"
         ],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:564"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:563"
       }
     },
     "/oa/task/{id}/favorite/check": {
@@ -135171,7 +133152,7 @@
         "x-java-method": "checkFavorite",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:586"
+        "x-source": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java:585"
       }
     },
     "/okr/blocker/list/{keyResultId}": {
@@ -144772,6 +142753,100 @@
         "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPerformanceController.java:49"
       }
     },
+    "/partner/portal/afterSales/list": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfo"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SaToken": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FePartnerPortalAfterSalesController"
+        ],
+        "x-java-method": "list",
+        "x-permissions": [
+          "partner:portal:list"
+        ],
+        "x-response-schema-ref": "TableDataInfo",
+        "x-response-type": "TableDataInfo<FePartnerPortalAfterSales>",
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalAfterSalesController.java:42"
+      }
+    },
+    "/partner/portal/afterSales/{id}/cancel": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SaToken": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FePartnerPortalAfterSalesController"
+        ],
+        "x-java-method": "cancel",
+        "x-permissions": [
+          "partner:portal:edit"
+        ],
+        "x-response-type": "R<Void>",
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalAfterSalesController.java:57"
+      }
+    },
+    "/partner/portal/afterSales/{id}/handle": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SaToken": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FePartnerPortalAfterSalesController"
+        ],
+        "x-java-method": "handle",
+        "x-permissions": [
+          "partner:portal:edit"
+        ],
+        "x-response-type": "R<Void>",
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalAfterSalesController.java:63"
+      }
+    },
     "/partner/portal/course/list": {
       "get": {
         "responses": {
@@ -144959,7 +143034,7 @@
         ],
         "x-response-schema-ref": "TableDataInfo",
         "x-response-type": "TableDataInfo<FePartnerPortalOrder>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:39"
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:43"
       }
     },
     "/partner/portal/order/{id}/cancel": {
@@ -144990,7 +143065,38 @@
           "partner:portal:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:60"
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:64"
+      }
+    },
+    "/partner/portal/order/{id}/confirm": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SaToken": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FePartnerPortalOrderController"
+        ],
+        "x-java-method": "confirm",
+        "x-permissions": [
+          "partner:portal:edit"
+        ],
+        "x-response-type": "R<Void>",
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:77"
       }
     },
     "/partner/portal/order/{id}/confirm-receive": {
@@ -145021,7 +143127,38 @@
           "partner:portal:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:67"
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:71"
+      }
+    },
+    "/partner/portal/order/{id}/ship": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SaToken": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FePartnerPortalOrderController"
+        ],
+        "x-java-method": "ship",
+        "x-permissions": [
+          "partner:portal:edit"
+        ],
+        "x-response-type": "R<Void>",
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:83"
       }
     },
     "/partner/portal/order/{id}/submit": {
@@ -145052,7 +143189,7 @@
           "partner:portal:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:54"
+        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerPortalOrderController.java:58"
       }
     },
     "/partner/portal/qual/list": {
@@ -159537,82 +157674,6 @@
         "x-permissions": [],
         "x-response-type": "R<Void>",
         "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/ProcessFrontendController.java:256"
-      }
-    },
-    "/quick-app/add": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "添加快捷应用",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "addQuickApp",
-        "x-permissions": [],
-        "x-response-type": "R<String>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:80"
-      }
-    },
-    "/quick-app/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QuickAppDTO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取快捷应用列表",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "getQuickAppList",
-        "x-permissions": [],
-        "x-response-schema-ref": "QuickAppDTO",
-        "x-response-type": "R<List<QuickAppDTO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:72"
-      }
-    },
-    "/quick-app/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "移除快捷应用",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "removeQuickApp",
-        "x-permissions": [],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:88"
       }
     },
     "/reservation/access/checkout": {
@@ -178659,58 +176720,6 @@
         "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/TaskCcController.java:48"
       }
     },
-    "/task/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskItemVO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取前端任务列表",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "getTaskList",
-        "x-permissions": [],
-        "x-response-schema-ref": "TaskItemVO",
-        "x-response-type": "R<List<TaskItemVO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:40"
-      }
-    },
-    "/task/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskStatisticsVO"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "获取前端任务统计",
-        "tags": [
-          "HomeDashboardController"
-        ],
-        "x-java-method": "getTaskStatistics",
-        "x-permissions": [],
-        "x-response-schema-ref": "TaskStatisticsVO",
-        "x-response-type": "R<TaskStatisticsVO>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/HomeDashboardController.java:48"
-      }
-    },
     "/teable/base": {
       "get": {
         "responses": {
@@ -197710,9 +195719,9 @@
     }
   },
   "x-stats": {
-    "controller_endpoints_found": 5178,
-    "documented_operations": 5177,
-    "dto_schemas_generated": 859,
+    "controller_endpoints_found": 5122,
+    "documented_operations": 5121,
+    "dto_schemas_generated": 845,
     "duplicate_path_method_keys": 0,
     "skipped_non_standard_methods": 1
   }
