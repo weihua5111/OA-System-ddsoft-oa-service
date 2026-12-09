@@ -87,7 +87,9 @@ class ModuleBoundaryRulesTests {
             // 实测 270 → 0，登记项移除，转为「基线 0」严格守护。
             // oaproject 已于 2026-12-08 第十三批（A2 端口化第 3~6 批）实测归零，
             // 按只减不增移除登记项，转为「基线 0」严格守护：新增一条反向边即红。
-            Map.entry("workflow", 4415));
+            // workflow 基线按实测收紧：4415 → 4403。增量来自并行工作线重建构件后
+            // 门禁读到新字节码，原值是旧 jar 快照；业务代码未动，只按只减不增同步数字。
+            Map.entry("workflow", 4403));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
