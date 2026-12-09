@@ -31,8 +31,11 @@
 unordered_unscoped=1
 
 # 自带 RuntimeException/Exception 兜底的 advice 数量。
-# 目标值是 1（只留 GlobalExceptionHandler，ADR-0007 §3「统一处理所有异常」），
-# 但逐个摘除会改变对应域的响应消息与状态码，需要按域做响应 JSON 差分，
-# 属清单 T4.3 的范围。本批只冻结当前值挡增量。
-# 注意 Community / SaToken 已从本计数中摘掉（同日收窄为只处理专属异常）。
-generic_fallback=11
+# 2026-12-09 已达成目标值 1：10 个域 advice 的 19 个 RuntimeException/Exception 兜底全部摘除，
+# 只留 GlobalExceptionHandler 一处（ADR-0007 §3）。
+# 为什么必须摘而不是只调顺序：Spring 的 ExceptionHandlerExceptionResolver 按 advice 顺序
+# 命中即停、不看异常类型特异性。域 advice 带通用兜底且优先级高于公共 handler 时，
+# 会把 NotLoginException 抢先吞成 500「系统繁忙」——实测 /fe/oa/calendar/events 与
+# /oa/task/page 因此从 401 变 500，前端无法据此触发续期。摘除后认证异常确定性地
+# 落到公共 handler 的 401/403 专属分支。
+generic_fallback=1

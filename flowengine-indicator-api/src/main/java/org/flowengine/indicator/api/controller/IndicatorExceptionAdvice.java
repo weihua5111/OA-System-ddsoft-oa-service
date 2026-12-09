@@ -116,10 +116,4 @@ public class IndicatorExceptionAdvice {
         return ResponseEntity.status(400).body(R.fail(400, "请求参数缺失：参数[" + e.getParameterName() + "]"));
     }
 
-    /** 兜底：未预期异常一律 500，明细只进日志不外泄 */
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<R<Void>> handleRuntimeException(RuntimeException e) {
-        log.error("[指标监测] 系统异常", e);
-        return ResponseEntity.status(500).body(R.fail(500, "系统异常，请稍后重试"));
-    }
 }

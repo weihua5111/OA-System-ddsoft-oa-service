@@ -132,23 +132,4 @@ public class WorkflowGlobalExceptionHandler {
         return R.fail(R.FAIL, e.getMessage() != null ? e.getMessage() : "操作失败");
     }
 
-    /**
-     * 通用运行时异常。
-     */
-    @ExceptionHandler(RuntimeException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
-        log.error("[Workflow] 运行时异常: URI={}", request.getRequestURI(), e);
-        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统繁忙，请稍后重试");
-    }
-
-    /**
-     * 通用异常（兜底）
-     */
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<Void> handleException(Exception e, HttpServletRequest request) {
-        log.error("[Workflow] 系统异常: URI={}", request.getRequestURI(), e);
-        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统异常，请稍后重试");
-    }
 }

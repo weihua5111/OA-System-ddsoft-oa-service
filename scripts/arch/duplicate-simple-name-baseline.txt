@@ -24,7 +24,6 @@ FormDesignApplicationService
 FormDesignController
 FormDesignRepositoryImpl
 FreeFlowController
-HomeDashboardController
 ImAssistantController
 MetaController
 NoticeRepositoryImpl
@@ -37,4 +36,3 @@ SysMenuController
 SysNoticeController
 SystemConfigController
 TaskApplicationService
-TaskRepositoryImpl

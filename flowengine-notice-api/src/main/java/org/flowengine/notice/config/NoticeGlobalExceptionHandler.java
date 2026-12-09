@@ -106,23 +106,4 @@ public class NoticeGlobalExceptionHandler {
         return R.fail(HttpStatus.METHOD_NOT_ALLOWED.value(), "请求方法不支持: " + e.getMethod());
     }
 
-    /**
-     * 通用运行时异常
-     */
-    @ExceptionHandler(RuntimeException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
-        log.error("[Notice] 运行时异常: URI={}", request.getRequestURI(), e);
-        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统繁忙，请稍后重试");
-    }
-
-    /**
-     * 通用异常（兜底）
-     */
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<Void> handleException(Exception e, HttpServletRequest request) {
-        log.error("[Notice] 系统异常: URI={}", request.getRequestURI(), e);
-        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统异常，请稍后重试");
-    }
 }

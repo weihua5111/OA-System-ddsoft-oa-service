@@ -173,31 +173,4 @@ public class ApplicationGlobalExceptionHandler {
         return R.fail(HttpStatus.UNAUTHORIZED.value(), "未登录或登录已失效，请重新登录");
     }
 
-    /**
-     * 通用运行时异常
-     */
-    @ExceptionHandler(RuntimeException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
-        if (ClientDisconnectUtils.isClientDisconnect(e)) {
-            log.debug("[Application] 客户端已断开: URI={}, msg={}", request.getRequestURI(), e.getMessage());
-            return null;
-        }
-        log.error("[Application] 运行时异常: URI={}", request.getRequestURI(), e);
-        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统繁忙，请稍后重试");
-    }
-
-    /**
-     * 通用异常（兜底）
-     */
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<Void> handleException(Exception e, HttpServletRequest request) {
-        if (ClientDisconnectUtils.isClientDisconnect(e)) {
-            log.debug("[Application] 客户端已断开: URI={}, msg={}", request.getRequestURI(), e.getMessage());
-            return null;
-        }
-        log.error("[Application] 系统异常: URI={}", request.getRequestURI(), e);
-        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统异常，请稍后重试");
-    }
 }
