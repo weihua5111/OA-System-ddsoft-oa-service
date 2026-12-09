@@ -20,6 +20,8 @@ import org.flowengine.form.application.formdata.FormTableSyncStatusService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionSynchronization;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -308,7 +310,13 @@ public class FormDesignApplicationService {
             tableSyncStatusService.markPending(myFormKey, ver);
         }
 
-        HOOK_EXECUTOR.submit(() -> {
+        // 建表钩子必须在主事务提交之后再投递。
+        // 为什么不能在事务体内直接 submit：异步任务跑在另一个线程、另一个事务里，
+        // 主事务一旦回滚，表单内容并未落库，钩子却已把物理表建好、并把状态推到
+        // markSuccessWithMeasuredStats —— 库里显示「建表成功」而表单定义不存在。
+        // 主事务提交成功、钩子失败的情形已有兜底：markFailed 落库，前端轮询能看到原因，
+        // 不会被静默吞掉。保留线程池是为了不阻塞保存响应，这里延后的只是投递时机。
+        Runnable hook = () -> {
             try {
                 if (formSchemaParser == null || formTableManagerService == null) {
                     log.debug("[Hook] formdata 模块未加载，跳过 ensurePhysicalTable: formId={}", fId);
@@ -369,9 +377,23 @@ public class FormDesignApplicationService {
                     tableSyncStatusService.markFailed(myFormKey, ver, null, e.getMessage());
                 }
             }
-        });
-    }
+        };
 
+        // 有事务同步上下文时等提交后再投递；没有（被非事务方法调用）则立即投递，保持既有行为。
+        // 无上下文时不能调 registerSynchronization，Spring 会抛 IllegalStateException。
+        // 有事务同步上下文时等提交后再投递；没有（被非事务方法调用）则立即投递，保持既有行为。
+        // 无上下文时不能调 registerSynchronization，Spring 会抛 IllegalStateException。
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    HOOK_EXECUTOR.submit(hook);
+                }
+            });
+        } else {
+            HOOK_EXECUTOR.submit(hook);
+        }
+    }
     /**
      * 获取表单内容
      */
