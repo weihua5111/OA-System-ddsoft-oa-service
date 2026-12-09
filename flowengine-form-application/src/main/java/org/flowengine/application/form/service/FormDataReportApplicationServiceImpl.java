@@ -533,9 +533,12 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                     return result;
                 }
                 
-                // L-07）：字段名已过白名单，
-                // 包反引号作为标识符二次防护，避免与 MySQL 保留字冲突或被误解析为片段
-                selectFields.append("`").append(fieldName).append("`");
+                // 标识符二次防护：字段名已过白名单校验，这里包引号避免与保留字冲突或被误解析成片段。
+                // 用双引号而非 MySQL 反引号：实测 PostgreSQL 18.6 上反引号是
+                // syntax error at or near "`"，双引号才是 PG 的标识符引用。
+                // 注意 PG 双引号标识符大小写敏感，动态表列名由建表链路统一小写，
+                // 上方 replace("\"","") 已剔除入参自带的引号，不会拼出非法标识符。
+                selectFields.append("\"").append(fieldName).append("\"");
             }
 
             // 查询该表单对应的所有数据表
