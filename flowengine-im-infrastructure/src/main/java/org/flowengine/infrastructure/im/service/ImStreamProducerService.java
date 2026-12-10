@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 // 与 ImRedisStreamConfig 保持一致：仅当启用 Redis Stream 时才注册，避免 imStreamTemplate Bean 缺失导致启动失败
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 XREADGROUP/XADD 等 Stream 命令，必须保持 stream-enabled=false。
-//   等 Redis 升级到 5.0+ 后再打开，开关位置：ruoyi-admin/src/main/resources/application.yml → flowengine.im.stream-enabled
+//   等 Redis 升级到 5.0+ 后再打开，开关位置：flowengine-server/src/main/resources/application.yml → flowengine.im.stream-enabled
 @Slf4j
 @ConditionalOnProperty(prefix = "flowengine.im", name = "stream-enabled", havingValue = "true", matchIfMissing = false)
 @Service

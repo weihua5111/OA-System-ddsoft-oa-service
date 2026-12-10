@@ -487,3 +487,76 @@ server:
 - 定期清理超时连接
 - 弱网场景启用 MQTT
 - 生产环境使用 HTTPS/WSS
+
+---
+
+## 附录：四个默认关闭的传输开关——现状、保留理由、开启条件
+
+本节记录 2026-12-10 架构整改（工作清单 T3.7）的处置结论：**四个开关一个都不删**，
+只把「为什么关着、什么条件下能开、开了会装配哪些 Bean」写清楚，避免后来者把死开关当活路径。
+
+主送达路径只有一条：`org.flowengine.application.im.service.ImPushService`
+→ `ImRealtimePushService`（WS / SSE / Long-Polling / Polling + 集群 Pub/Sub 扇出）
++ `ImOfflineQueueService`（Redis List 离线队列）。下面四条都是**旁路**。
+
+| 开关（`flowengine.im.*`） | 默认 | 关闭原因（实测） | 开启前置条件 | 开启后装配的类数 |
+|---|---|---|---|---|
+| `stream-enabled` | `false` | 生产 **Redis 服务端 3.2.10**，不支持 `XADD`/`XREADGROUP`/`XTRIM`/`XLEN` | Redis 升级到 **5.0+** | 12 |
+| `mqtt-enabled` | `false` | 未部署 EMQX Broker | 部署 EMQX 并放通 1883/8083 | `ImMqttConfig` / `ImMqttService` / `ImChannelTester` / `ImTransportController` |
+| `legacy-stomp-enabled` | `false` | 三端客户端零 STOMP 代码 | 无（除非重新引入 STOMP 客户端） | 4 |
+| `legacy-pubsub-push-enabled` | `false` | 与主路径脱节，且依赖 Redis Stream | 无（类已 `@Deprecated(forRemoval = true)`） | 1 |
+
+### 客户端实测（2026-12-10）
+
+三个客户端仓库全量扫描 `\bmqtt\b|\bstomp\b`（排除 `node_modules`/`dist`/构建产物）：
+
+- `ddsoft-oa-web/src`：**0 命中**
+- `ddsoft-oa-electron/src`：**0 命中**
+- `ddsoft-oa-appfa`：**MQTT 有真实客户端实现** `src/utils/transport/MQTTTransport.js`，
+  配置段在 `src/config/transport.js:106-130`；注释明确写了
+  「`mqtt.enabled=false` 时由 TransportManager 判定不可用，自动降级 SSE（原生主通道）」。
+  **STOMP：0 命中。**
+
+结论：MQTT 是**唯一还有客户端对端的旁路**，所以它保留有实际意义（弱网/移动端场景可开）；
+STOMP 与 legacy Pub/Sub 三端皆无对端，保留仅为避免一次性删除引入回归风险，
+按工作清单决议**不删**，靠本节文档消除认知负担。
+
+### `stream-enabled=true` 会装配的 12 个类
+
+`ImMessageQueueService`、`ImQueueController`、`ImPerformanceMonitorService`、
+`ImStreamCleanupScheduler`、`ImStreamCleanupService`、`ImRedisStreamConfig`、
+`ImMessageConsumer`、`ImMessageQueueMonitorService`、`ImMessageRetryService`、
+`ImMessageRetryHandlerImpl`、`ImStreamConsumerService`、`ImStreamProducerService`。
+
+在 Redis < 5.0 上打开这个开关会**持续抛命令不支持异常**（见 `ImRedisStreamConfig` 类注释），
+不是静默降级。升级 Redis 前不要动它。
+
+即使打开，`pushWithFallback` 也只是**并行写一份 Stream**，送达判定仍由主路径负责——
+Stream 不是送达通道，别把它当可靠性来源。
+
+### `legacy-stomp-enabled=true` 会装配的 4 个类
+
+`ImAsyncMessageService`、`ImBroadcastService`、`ImEmojiService`、`ImReadReceiptCacheService`
+（均在 `flowengine-im-infrastructure/.../infrastructure/im/config/`）。
+
+### 开关位置
+
+全部在 **`flowengine-server/src/main/resources/application.yml`** 的 `flowengine.im` 段。
+历史上部分类注释写的是 `ruoyi-admin/src/main/resources/application.yml`——该模块在本仓**不存在**，
+2026-12-10 已把 10 处注释路径统一更正为真实落点。
+
+### 取证命令
+
+```bash
+# 四个开关的默认值
+grep -n "mqtt-enabled\|stream-enabled\|legacy-stomp\|legacy-pubsub" \
+  flowengine-server/src/main/resources/application.yml
+
+# 各开关装配的类
+grep -rl 'name = "stream-enabled"'            --include=*.java flowengine-im-* | grep -v /target/
+grep -rl 'name = "legacy-stomp-enabled"'      --include=*.java flowengine-im-* | grep -v /target/
+grep -rl 'name = "legacy-pubsub-push-enabled"' --include=*.java flowengine-im-* | grep -v /target/
+
+# Redis 服务端版本（决定 stream-enabled 能否开）
+redis-cli INFO server | grep redis_version
+```

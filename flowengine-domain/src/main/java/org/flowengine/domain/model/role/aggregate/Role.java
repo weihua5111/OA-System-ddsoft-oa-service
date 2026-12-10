@@ -160,12 +160,26 @@ public class Role extends AggregateRoot<Role> {
     }
 
     /**
-     * 验证数据权限范围
-     * 检查角色是否对指定部门有访问权限
+     * 验证数据权限范围（**已废弃，零调用方，不要用它做权限判定**）。
+     *
+     * <p>真实的数据权限实现是 {@code org.flowengine.common.mybatis.enums.DataScopeType}
+     * 配合 {@code @DataPermission} 注解与 {@code PlusDataPermissionHandler}：
+     * 六个范围值各自带 SpEL SQL 模板（如 DEPT 是 {@code dept_id = 当前用户部门}、
+     * DEPT_AND_CHILD_OR_SELF 是 {@code dept_id IN (部门树) OR create_by = 当前用户}），
+     * 由 AOP 在 Mapper 调用时拼进 WHERE。
+     *
+     * <p>本方法是它的一份**不完整死重复**：只处理 ALL/CUSTOM/SELF/DEPT_AND_CHILDREN 四个值，
+     * DEPT 与 DEPT_OR_SELF 落到末尾 return false；且聚合根只有 deptIds 集合，
+     * 拿不到当前用户部门也拿不到部门树，本就无法正确判定这两个范围。
+     * 实测全仓零调用方，库内 sys_role.data_scope 也只用到 1/4/5 三个值。
+     *
+     * <p>保留而非删除是主人的决定：标注废弃并指向真实现，避免下一个人误把它当权威
+     * （审计时就曾误判它是活的安全缺口）。新代码一律走 @DataPermission。
      *
      * @param targetDeptId 目标部门ID
-     * @return 是否有权访问
+     * @return 是否有权访问（判定不完整，勿用于生产权限决策）
      */
+    @Deprecated
     public boolean validateDataScope(Long targetDeptId) {
         if (targetDeptId == null) {
             return false;

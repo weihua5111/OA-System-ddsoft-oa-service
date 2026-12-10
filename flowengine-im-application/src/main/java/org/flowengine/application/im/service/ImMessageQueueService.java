@@ -24,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
  */
 // 【2026-08-07】当前 Redis 服务端版本 3.2.10 不支持 Stream 命令，必须保持 stream-enabled=false。
 //   关闭后调用方（ImMessageDispatchServiceImpl、NotificationApplicationService 反射调用）需要容忍 bean 缺失。
-//   等 Redis 升级到 5.0+ 后再打开，开关位置：ruoyi-admin/src/main/resources/application.yml → flowengine.im.stream-enabled
+//   等 Redis 升级到 5.0+ 后再打开，开关位置：flowengine-server/src/main/resources/application.yml → flowengine.im.stream-enabled
 @ConditionalOnProperty(prefix = "flowengine.im", name = "stream-enabled", havingValue = "true", matchIfMissing = false)
 @Service
 public class ImMessageQueueService {
