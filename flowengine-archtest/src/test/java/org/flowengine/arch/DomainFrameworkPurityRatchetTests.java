@@ -109,7 +109,7 @@ class DomainFrameworkPurityRatchetTests {
             Map.entry("exam", 15),
             Map.entry("im", 10),
             Map.entry("avue", 9),
-            Map.entry("community", 9),
+            Map.entry("community", 8),
             Map.entry("super-form", 9),
             Map.entry("note", 8),
             Map.entry("configuration", 5),
