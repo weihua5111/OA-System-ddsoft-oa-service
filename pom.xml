@@ -219,9 +219,14 @@
         <!--
             开发时间：2026-11-17
             作者：chenweihua
-            说明：架构护栏（重复类门禁）。默认不启用，避免存量 65 个同 FQN 类直接卡死构建。
+            说明：架构护栏（classpath 重复类门禁）。**刻意保持 opt-in，不改为默认开启。**
                 用法：mvn validate -Parch-guard
-                治理进度：存量清理完成后删除 -Parch-guard 的 opt-in，改为默认开启。
+                为什么不默认开启：实跑失败原因是第三方重叠而非本仓自身重复类——
+                tomcat-embed-core 与 jakarta.servlet-api 都含 jakarta.servlet 包下的类，
+                这是 Spring Boot 的正常现象，消除它需改依赖排除，属有真实风险的变更。
+                本仓自身的同 FQN 重复由 scripts/arch/check_duplicate_fqns.py 覆盖
+                （扫源码，实测 0 重复，已接 CI），与本规则口径不同：
+                本规则扫 classpath jar（含第三方），前者报 0 不代表本规则能过。
                 规则含义：banDuplicateClasses 统计 classpath 中同 FQN 的类，
                 只要出现第二次就失败（ignoreWhenIdentical=false 表示“内容完全一致也算重复”）。
         -->
