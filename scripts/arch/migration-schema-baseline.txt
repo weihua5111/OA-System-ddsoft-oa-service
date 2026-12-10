@@ -1,0 +1,55 @@
+# 迁移 schema 覆盖基线（T6.1）。只减不增，新增即红，下降同步收紧。
+# 这些表被 @TableName 映射但任何文本迁移都不创建，且**库内也不存在**。
+# 与「库里有表但缺文本 schema」不同：后者已由 V20261210_01..06 补齐（400 -> 51）。
+# 凭空按 PO 猜结构建表属臆造，故登记待确认：是废弃映射，还是待建表。
+community_collected_works
+community_collected_works_collect
+community_collected_works_item
+community_collected_works_like
+community_group
+community_group_apply
+community_group_article
+community_group_description
+community_group_follow
+community_group_label
+community_group_label_rel
+community_group_member
+community_microblog
+community_microblog_comment
+community_microblog_forward
+community_microblog_like
+community_questionnaire
+community_questionnaire_answer
+community_questionnaire_question
+fe_admin_panel_management
+fe_admin_timing_msg
+fe_community_message
+fe_community_notice_record
+fe_interview
+fe_oa_calendar_share
+fe_oa_platform
+fe_oa_platform_detail
+fe_oa_service
+fe_oa_service_category
+fe_oa_service_detail
+fe_oa_service_review
+fe_oa_service_usage
+fe_office_edit_record
+fe_share_step_config
+form_table_design_user
+oa_external_config
+oa_service_consult
+qs_ebook
+qs_ebook_chapter
+qs_ebook_favorite
+qs_ebook_shelf
+qs_questionnaire
+qs_questionnaire_answer
+qs_questionnaire_option
+qs_questionnaire_question
+qs_testpaper_template
+sys_oauth_client
+sys_portal_shortcut
+sys_style_config
+testpaper_warehouse
+testpaper_warehouse_question

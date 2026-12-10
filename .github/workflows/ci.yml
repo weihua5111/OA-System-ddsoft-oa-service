@@ -105,6 +105,14 @@ jobs:
       - name: Dynamic table tenant guard
         # JdbcTemplate 访问 fe_frm_* 动态表豁免了 MP 租户拦截器，新增文件必须登记复核。
         run: python3 scripts/arch/check_dynamic_table_tenant.py
+      - name: Migration schema coverage guard
+        # 纯静态：代码映射的表必须有文本 CREATE TABLE 迁移，否则 schema 不可 diff/重建。
+        # 与连库的 check_table_schema_coverage 分工不同，本门禁 CI 无 PG 也能跑。
+        run: python3 scripts/arch/check_migration_schema_coverage.py
+      - name: Package roots guard
+        # 主规范 §2.1「沿用所属模块既有包根，不新造第四套」。包根倒置会让
+        # @RestControllerAdvice 的 basePackages 匹配 0 个 Controller 而静默失效。
+        run: python3 scripts/arch/check_package_roots.py
       - name: Placeholder SQL guard
         # 恒假谓词 / 恒空投影会让接口返回「成功的空数据」，属静默假成功；
         # MySQL 专有函数在本仓 PostgreSQL 上直接报错。按文件冻结存量，新增即失败。
@@ -144,6 +152,8 @@ jobs:
           python3 scripts/arch/check_dynamic_table_tenant.py --self-test
           python3 scripts/arch/check_exception_advice.py --self-test
           python3 scripts/arch/check_no_placeholder_sql.py --self-test
+          python3 scripts/arch/check_package_roots.py --self-test
+          python3 scripts/arch/check_migration_schema_coverage.py --self-test
           python3 scripts/arch/check_flyway_integrity.py --self-test
           python3 scripts/arch/check_migration_drift.py --self-test
           python3 scripts/security/check_prod_secret_defaults.py --self-test

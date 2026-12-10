@@ -1,0 +1,365 @@
+{
+ "_comment": "包根白名单（T6.5）。只减不增；新增根即红，既有根下新增子包不算违规。存量多根模块是待归位技术债，不是许可。",
+ "root_segments": 3,
+ "modules": {
+  "flowengine-answer-api": [
+   "org.flowengine.answer"
+  ],
+  "flowengine-answer-application": [
+   "org.flowengine.answer"
+  ],
+  "flowengine-answer-domain": [
+   "org.flowengine.answer"
+  ],
+  "flowengine-answer-infrastructure": [
+   "org.flowengine.answer"
+  ],
+  "flowengine-app-admin": [
+   "org.flowengine.app"
+  ],
+  "flowengine-application": [
+   "org.flowengine.application"
+  ],
+  "flowengine-application-monitor": [
+   "org.flowengine.application"
+  ],
+  "flowengine-avue-api": [
+   "org.flowengine.avue"
+  ],
+  "flowengine-avue-application": [
+   "org.flowengine.avue"
+  ],
+  "flowengine-avue-domain": [
+   "org.flowengine.avue"
+  ],
+  "flowengine-avue-infrastructure": [
+   "org.flowengine.avue",
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-carousel-api": [
+   "org.flowengine.carousel",
+   "org.flowengine.web"
+  ],
+  "flowengine-carousel-application": [
+   "org.flowengine.application",
+   "org.flowengine.carousel"
+  ],
+  "flowengine-carousel-domain": [
+   "org.flowengine.carousel",
+   "org.flowengine.domain"
+  ],
+  "flowengine-carousel-infrastructure": [
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-community-api": [
+   "org.flowengine.community"
+  ],
+  "flowengine-community-application": [
+   "org.flowengine.community"
+  ],
+  "flowengine-community-domain": [
+   "org.flowengine.community"
+  ],
+  "flowengine-community-infrastructure": [
+   "org.flowengine.community"
+  ],
+  "flowengine-configuration-api": [
+   "org.flowengine.configuration"
+  ],
+  "flowengine-configuration-application": [
+   "org.flowengine.configuration"
+  ],
+  "flowengine-configuration-domain": [
+   "org.flowengine.configuration"
+  ],
+  "flowengine-configuration-infrastructure": [
+   "org.flowengine.configuration"
+  ],
+  "flowengine-cqrs": [
+   "org.flowengine.application"
+  ],
+  "flowengine-crm-api": [
+   "org.flowengine.crm"
+  ],
+  "flowengine-crm-application": [
+   "org.flowengine.crm"
+  ],
+  "flowengine-crm-domain": [
+   "org.flowengine.crm"
+  ],
+  "flowengine-crm-infrastructure": [
+   "org.flowengine.crm"
+  ],
+  "flowengine-database": [
+   "org.flowengine.database"
+  ],
+  "flowengine-dataquery-api": [
+   "org.flowengine.dataquery"
+  ],
+  "flowengine-dataquery-application": [
+   "org.flowengine.dataquery"
+  ],
+  "flowengine-dataquery-domain": [
+   "org.flowengine.dataquery"
+  ],
+  "flowengine-dataquery-infrastructure": [
+   "org.flowengine.dataquery"
+  ],
+  "flowengine-domain": [
+   "org.flowengine.application",
+   "org.flowengine.domain"
+  ],
+  "flowengine-exam-api": [
+   "org.flowengine.exam"
+  ],
+  "flowengine-exam-application": [
+   "org.flowengine.exam"
+  ],
+  "flowengine-exam-domain": [
+   "org.flowengine.exam"
+  ],
+  "flowengine-exam-infrastructure": [
+   "org.flowengine.exam",
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-filemanager-api": [
+   "org.flowengine.filemanager"
+  ],
+  "flowengine-filemanager-application": [
+   "org.flowengine.filemanager"
+  ],
+  "flowengine-filemanager-domain": [
+   "org.flowengine.filemanager"
+  ],
+  "flowengine-filemanager-infrastructure": [
+   "org.flowengine.filemanager"
+  ],
+  "flowengine-form-api": [
+   "org.flowengine.form",
+   "org.flowengine.web"
+  ],
+  "flowengine-form-application": [
+   "org.flowengine.application",
+   "org.flowengine.form"
+  ],
+  "flowengine-form-domain": [
+   "org.flowengine.application",
+   "org.flowengine.domain",
+   "org.flowengine.form"
+  ],
+  "flowengine-form-infrastructure": [
+   "org.flowengine.form",
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-home-api": [
+   "org.flowengine.home"
+  ],
+  "flowengine-home-application": [
+   "org.flowengine.home"
+  ],
+  "flowengine-home-domain": [
+   "org.flowengine.home"
+  ],
+  "flowengine-home-infrastructure": [
+   "org.flowengine.home"
+  ],
+  "flowengine-hr-api": [
+   "org.flowengine.hr"
+  ],
+  "flowengine-hr-application": [
+   "org.flowengine.hr"
+  ],
+  "flowengine-hr-domain": [
+   "org.flowengine.hr"
+  ],
+  "flowengine-hr-infrastructure": [
+   "org.flowengine.hr",
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-im-api": [
+   "org.flowengine.im"
+  ],
+  "flowengine-im-application": [
+   "org.flowengine.application"
+  ],
+  "flowengine-im-domain": [
+   "org.flowengine.im",
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-im-infrastructure": [
+   "org.flowengine.im",
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-indicator-api": [
+   "org.flowengine.indicator"
+  ],
+  "flowengine-indicator-application": [
+   "org.flowengine.indicator"
+  ],
+  "flowengine-indicator-domain": [
+   "org.flowengine.indicator"
+  ],
+  "flowengine-indicator-infrastructure": [
+   "org.flowengine.indicator"
+  ],
+  "flowengine-infrastructure": [
+   "org.flowengine.infrastructure"
+  ],
+  "flowengine-monitor-api": [
+   "org.flowengine.monitor"
+  ],
+  "flowengine-monitor-domain": [
+   "org.flowengine.monitor"
+  ],
+  "flowengine-monitor-infrastructure": [
+   "org.flowengine.monitor"
+  ],
+  "flowengine-note-api": [
+   "org.flowengine.note"
+  ],
+  "flowengine-note-application": [
+   "org.flowengine.note"
+  ],
+  "flowengine-note-domain": [
+   "org.flowengine.note"
+  ],
+  "flowengine-note-infrastructure": [
+   "org.flowengine.note"
+  ],
+  "flowengine-notice-api": [
+   "org.flowengine.notice",
+   "org.flowengine.web"
+  ],
+  "flowengine-notice-application": [
+   "org.flowengine.notice"
+  ],
+  "flowengine-notice-domain": [
+   "org.flowengine.notice"
+  ],
+  "flowengine-notice-infrastructure": [
+   "org.flowengine.infrastructure",
+   "org.flowengine.notice"
+  ],
+  "flowengine-oaproject-api": [
+   "org.flowengine.oaproject"
+  ],
+  "flowengine-oaproject-application": [
+   "org.flowengine.oaproject"
+  ],
+  "flowengine-oaproject-domain": [
+   "org.flowengine.oaproject"
+  ],
+  "flowengine-oaproject-infrastructure": [
+   "org.flowengine.oaproject"
+  ],
+  "flowengine-okr-api": [
+   "org.flowengine.okr"
+  ],
+  "flowengine-okr-application": [
+   "org.flowengine.okr"
+  ],
+  "flowengine-okr-domain": [
+   "org.flowengine.okr"
+  ],
+  "flowengine-okr-infrastructure": [
+   "org.flowengine.okr"
+  ],
+  "flowengine-partner-api": [
+   "org.flowengine.partner"
+  ],
+  "flowengine-partner-application": [
+   "org.flowengine.partner"
+  ],
+  "flowengine-partner-domain": [
+   "org.flowengine.partner"
+  ],
+  "flowengine-partner-infrastructure": [
+   "org.flowengine.partner"
+  ],
+  "flowengine-pm-api": [
+   "org.flowengine.pm"
+  ],
+  "flowengine-pm-application": [
+   "org.flowengine.pm"
+  ],
+  "flowengine-pm-domain": [
+   "org.flowengine.pm"
+  ],
+  "flowengine-pm-infrastructure": [
+   "org.flowengine.infrastructure",
+   "org.flowengine.pm"
+  ],
+  "flowengine-reservation-api": [
+   "org.flowengine.reservation"
+  ],
+  "flowengine-reservation-application": [
+   "org.flowengine.reservation"
+  ],
+  "flowengine-reservation-domain": [
+   "org.flowengine.reservation"
+  ],
+  "flowengine-reservation-infrastructure": [
+   "org.flowengine.reservation"
+  ],
+  "flowengine-server": [
+   "org.flowengine",
+   "org.flowengine.admin",
+   "org.flowengine.config",
+   "org.flowengine.devtools",
+   "org.flowengine.web"
+  ],
+  "flowengine-studio-api": [
+   "org.flowengine.studio"
+  ],
+  "flowengine-studio-application": [
+   "org.flowengine.studio"
+  ],
+  "flowengine-studio-domain": [
+   "org.flowengine.studio"
+  ],
+  "flowengine-studio-infrastructure": [
+   "org.flowengine.infrastructure",
+   "org.flowengine.studio"
+  ],
+  "flowengine-super-form-api": [
+   "org.flowengine.superform"
+  ],
+  "flowengine-super-form-application": [
+   "org.flowengine.superform"
+  ],
+  "flowengine-super-form-domain": [
+   "org.flowengine.superform"
+  ],
+  "flowengine-super-form-infrastructure": [
+   "org.flowengine.infrastructure",
+   "org.flowengine.superform"
+  ],
+  "flowengine-teable": [
+   "org.flowengine.teable"
+  ],
+  "flowengine-workai-api": [
+   "org.flowengine.workai"
+  ],
+  "flowengine-workai-application": [
+   "org.flowengine.workai"
+  ],
+  "flowengine-workai-domain": [
+   "org.flowengine.workai"
+  ],
+  "flowengine-workai-infrastructure": [
+   "org.flowengine.workai"
+  ],
+  "flowengine-workflow-api": [
+   "org.flowengine.workflow"
+  ],
+  "flowengine-workflow-application": [
+   "org.flowengine.workflow"
+  ],
+  "flowengine-workflow-domain": [
+   "org.flowengine.workflow"
+  ],
+  "flowengine-workflow-infrastructure": [
+   "org.flowengine.workflow"
+  ]
+ }
+}
