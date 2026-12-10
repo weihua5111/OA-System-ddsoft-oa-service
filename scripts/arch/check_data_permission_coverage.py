@@ -93,6 +93,13 @@ def scan() -> list[dict]:
     return sorted(findings, key=lambda f: f["mapper"])
 
 
+PROOF_BASELINE = ROOT / "scripts/arch/data-permission-proof-baseline.txt"
+
+# 存量：已写了解析器但没有测试证明过滤生效的域（2026-12-11 实测）。
+# 每补上一个范围测试文件就从这里删掉；新增域必须先带测试。
+KNOWN_UNPROVEN = {"partner", "reservation"}
+
+
 def load_baseline() -> set[str]:
     if not BASELINE.exists():
         return set()
@@ -102,6 +109,44 @@ def load_baseline() -> set[str]:
         if line and not line.startswith("#"):
             out.add(line)
     return out
+
+
+DOMAINS_WITH_RESOLVER = {
+    "okr": "OkrDataScopeResolver",
+    "crm": "CrmDataScopeResolver",
+    "partner": "PartnerDataScopeResolver",
+    "reservation": "ReservationDataScopeResolver",
+}
+
+
+def resolver_without_proof() -> list[str]:
+    """声明了范围解析器、却没有任何测试证明查询真的被收敛的域。
+
+    为什么这才是能静态检查的底线：本仓是 DDD 分层，应用层注入 Repository 端口而不是 Mapper，
+    所以在应用层 grep Mapper 名恒为 0，「有没有引用范围入口」这种静态判据是空的而不是干净的。
+    真正要防的失败模式是「resolver 写好了，但查询链路忘了用它」——
+    这只会让数据静默变多，接口照常 200，不看数据库根本发现不了。
+    okr 与 crm 各有 9 个范围测试文件作为证据，partner 与 reservation 是 0 个。
+    """
+    bad = []
+    for domain, resolver in DOMAINS_WITH_RESOLVER.items():
+        has_resolver = any(
+            p.name == resolver + ".java"
+            for p in (ROOT / f"flowengine-{domain}-application").rglob("*.java")
+            if "target" not in p.parts
+        )
+        if not has_resolver:
+            continue
+        # 必须是真的测试文件：okr 的测试目录下有个 Scopes.java 是构造登录态的辅助类，
+        # 只按名字含不含 Scope 判会让「有个工具类」冒充「有测试」。
+        proven = any(
+            p.name.endswith("Test.java") and "scope" in p.name.lower()
+            for p in (ROOT / f"flowengine-{domain}-application" / "src" / "test").rglob("*.java")
+            if "target" not in p.parts
+        )
+        if not proven:
+            bad.append(domain)
+    return sorted(bad)
 
 
 def self_test() -> int:
@@ -148,6 +193,7 @@ def main() -> int:
 
     findings = scan()
     keys = [f["mapper"] for f in findings]
+    unproven = resolver_without_proof()
 
     if args.write_baseline:
         header = (
@@ -175,10 +221,16 @@ def main() -> int:
     new = [k for k in keys if k not in baseline]
     fixed = [b for b in baseline if b not in set(keys)]
 
-    print(f"gaps={len(keys)} baseline={len(baseline)} new={len(new)} fixed={len(fixed)}")
+    new_unproven = [d for d in unproven if d not in KNOWN_UNPROVEN]
+    fixed_unproven = [d for d in KNOWN_UNPROVEN if d not in set(unproven)]
+
+    print(f"gaps={len(keys)} baseline={len(baseline)} new={len(new)} fixed={len(fixed)} "
+          f"resolvers_without_proof={len(unproven)}")
     if args.measure:
         for f in findings:
             print(f"  {f['mapper']}  <- {','.join(f['cols'])}")
+        for d in unproven:
+            print(f"  [无范围测试的域] {d}")
         return 0
 
     for k in new:
@@ -187,9 +239,17 @@ def main() -> int:
         print("[提示] 以下已接线，请从基线删除（收紧后复跑）：", file=sys.stderr)
         for k in fixed[:15]:
             print(f"  {k}", file=sys.stderr)
-    if new:
-        print("ERROR: 业务域新增了带部门归属列却没接数据权限的 Mapper。"
-              "请补 @DataPermission，或说明该表为何不需要部门隔离。", file=sys.stderr)
+    for d in new_unproven:
+        print(f"[新域无证明] {d} 写了 DataScopeResolver 却没有任何 *scope* 测试文件", file=sys.stderr)
+    if fixed_unproven:
+        print("[提示] 以下域已补范围测试，请从 KNOWN_UNPROVEN 删除：", file=sys.stderr)
+        for d in fixed_unproven:
+            print(f"  {d}", file=sys.stderr)
+    if new or new_unproven:
+        print("ERROR: 业务域新增了带部门归属列却没接数据权限的 Mapper，"
+              "或新增了解析器却没证明过滤生效。"
+              "请补 @DataPermission / 复用本域解析器并加范围测试，或说明该表为何不需要部门隔离。",
+              file=sys.stderr)
         return 1
     print("OK：数据权限接线缺口未增长")
     return 0
