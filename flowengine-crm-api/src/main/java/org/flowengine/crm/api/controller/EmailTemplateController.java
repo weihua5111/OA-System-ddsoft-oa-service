@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.CrmEmailTemplateVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.EmailTemplateCmd;
 import org.flowengine.crm.application.service.EmailTemplateApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.EmailTemplateQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

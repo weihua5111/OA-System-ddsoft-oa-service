@@ -12,7 +12,7 @@ import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalanceLog;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceLogRepository;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

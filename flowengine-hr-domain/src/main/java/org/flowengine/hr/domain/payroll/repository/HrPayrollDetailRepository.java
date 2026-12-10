@@ -1,6 +1,6 @@
 package org.flowengine.hr.domain.payroll.repository;
 
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrPayrollDetail;
 
 import java.util.List;

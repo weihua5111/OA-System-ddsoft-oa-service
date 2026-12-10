@@ -3,7 +3,7 @@ package org.flowengine.crm.application.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmPaymentPlan;
 import org.flowengine.crm.domain.enums.PaymentPlanStatusEnum;
 import org.flowengine.crm.domain.query.PaymentPlanQuery;

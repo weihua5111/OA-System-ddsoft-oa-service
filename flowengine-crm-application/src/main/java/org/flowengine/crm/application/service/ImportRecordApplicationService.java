@@ -8,7 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.ImportRecordCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmImportRecord;
 import org.flowengine.crm.domain.enums.RecordProcessStatusEnum;
 import org.flowengine.crm.domain.query.ImportRecordQuery;

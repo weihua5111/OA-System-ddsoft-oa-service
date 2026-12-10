@@ -4,7 +4,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.hr.application.core.cmd.HrChangeLogCmd;
 import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.talent.service.impl.OfferEffectServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrOnboarding;
 import org.flowengine.hr.domain.core.entity.HrTalent;
 import org.flowengine.hr.domain.core.entity.HrTalentFollow;

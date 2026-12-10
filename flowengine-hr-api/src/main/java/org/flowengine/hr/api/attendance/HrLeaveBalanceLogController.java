@@ -7,7 +7,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.attendance.query.HrLeaveBalanceLogQuery;
 import org.flowengine.hr.application.attendance.service.HrLeaveBalanceLogApplicationService;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalanceLog;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

@@ -8,7 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerIdentityRegisterCmd;
 import org.flowengine.partner.application.cmd.PartnerIdentityRegisterDecideCmd;
 import org.flowengine.partner.application.service.FePartnerIdentityRegisterService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerIdentityRegister;
 import org.springframework.web.bind.annotation.GetMapping;

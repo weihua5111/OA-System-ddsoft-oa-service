@@ -1,6 +1,6 @@
 package org.flowengine.partner.procurement.application.service;
 
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.cmd.TenderBidSubmitCmd;
 import org.flowengine.partner.procurement.application.cmd.TenderBidWithdrawCmd;
 import org.flowengine.partner.procurement.domain.entity.FeTenderBid;

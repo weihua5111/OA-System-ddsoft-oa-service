@@ -6,7 +6,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.partner.application.service.FePartnerIntegrationService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerIntegrationCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerIntegration;
 import org.flowengine.partner.domain.query.FePartnerIntegrationQuery;
 import org.flowengine.partner.domain.repository.FePartnerIntegrationRepository;

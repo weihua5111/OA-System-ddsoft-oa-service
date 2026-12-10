@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.cmd.HrEmployeeProfileCmd;
 import org.flowengine.hr.application.core.query.HrEmployeeQuery;
 import org.flowengine.hr.application.core.service.EmployeeProjectionService;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.cmd.HrEducationCmd;
 import org.flowengine.hr.application.core.query.HrEducationQuery;
 import org.flowengine.hr.application.core.service.HrEducationApplicationService;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrEducation;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

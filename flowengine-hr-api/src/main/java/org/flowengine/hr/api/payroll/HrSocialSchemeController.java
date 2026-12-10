@@ -10,7 +10,7 @@ import org.flowengine.hr.application.payroll.query.HrSocialSchemeQuery;
 import org.flowengine.hr.application.payroll.service.HrSocialSchemeApplicationService;
 import org.flowengine.hr.application.payroll.vo.HrSocialSchemeVo;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSocialScheme;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

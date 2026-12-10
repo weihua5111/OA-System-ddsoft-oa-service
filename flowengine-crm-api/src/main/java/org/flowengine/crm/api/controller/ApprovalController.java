@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.ApprovalActionCmd;
 import org.flowengine.crm.application.cmd.ApprovalCmd;
 import org.flowengine.crm.application.service.ApprovalApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
 import org.flowengine.crm.domain.query.ApprovalQuery;
 import org.springframework.web.bind.annotation.GetMapping;

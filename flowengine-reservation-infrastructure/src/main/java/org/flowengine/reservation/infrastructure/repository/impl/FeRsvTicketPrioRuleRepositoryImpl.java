@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvTicketPrioRule;
 import org.flowengine.reservation.domain.repository.FeRsvTicketPrioRuleRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvTicketPrioRuleMapper;

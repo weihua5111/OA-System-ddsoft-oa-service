@@ -8,7 +8,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.ScheduleCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSchedule;
 import org.flowengine.crm.domain.enums.ScheduleStatusEnum;
 import org.flowengine.crm.domain.query.ScheduleQuery;

@@ -1,7 +1,7 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrBlocker;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;

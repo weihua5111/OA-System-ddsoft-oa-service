@@ -13,7 +13,7 @@ import org.flowengine.partner.application.cmd.PartnerQuotaReleaseCmd;
 import org.flowengine.partner.application.dto.PartnerQuotaIssueVO;
 import org.flowengine.partner.application.dto.PartnerQuotaMetricsVO;
 import org.flowengine.partner.application.service.FePartnerQuotaService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerQuota;
 import org.flowengine.partner.domain.entity.FePartnerQuotaUsage;

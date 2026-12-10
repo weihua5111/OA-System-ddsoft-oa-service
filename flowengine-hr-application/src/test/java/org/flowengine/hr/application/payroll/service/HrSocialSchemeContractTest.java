@@ -5,7 +5,7 @@ import org.flowengine.common.json.config.JacksonConfig;
 import org.flowengine.hr.application.payroll.cmd.HrSocialSchemeCmd;
 import org.flowengine.hr.application.payroll.service.impl.HrSocialSchemeApplicationServiceImpl;
 import org.flowengine.hr.application.payroll.vo.HrSocialSchemeVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSocialScheme;
 import org.flowengine.hr.domain.payroll.repository.HrSocialEnrollmentRepository;
 import org.flowengine.hr.domain.payroll.repository.HrSocialSchemeRepository;

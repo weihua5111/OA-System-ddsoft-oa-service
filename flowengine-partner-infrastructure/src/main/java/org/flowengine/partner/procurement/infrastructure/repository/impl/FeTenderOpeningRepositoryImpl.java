@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.infrastructure.repository.support.PartnerSortSupport;
 import org.flowengine.partner.procurement.domain.entity.FeTenderOpening;
 import org.flowengine.partner.procurement.domain.query.FeTenderOpeningQuery;

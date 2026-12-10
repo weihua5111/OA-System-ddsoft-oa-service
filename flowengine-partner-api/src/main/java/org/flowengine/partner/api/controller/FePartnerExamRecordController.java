@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerExamRecordCmd;
 import org.flowengine.partner.application.service.FePartnerExamRecordService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerExamRecord;
 import org.flowengine.partner.domain.query.FePartnerExamRecordQuery;
 import org.springframework.web.bind.annotation.GetMapping;

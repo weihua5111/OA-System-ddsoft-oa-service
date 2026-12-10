@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerDealRegistrationCmd;
 import org.flowengine.partner.application.service.impl.FePartnerDealRegistrationServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerDealRegistration;
 import org.flowengine.partner.domain.query.FePartnerDealRegistrationQuery;
 import org.flowengine.partner.domain.repository.FePartnerDealRegistrationRepository;

@@ -4,7 +4,7 @@ import org.flowengine.partner.application.cmd.PartnerScorecardCmd;
 import org.flowengine.partner.application.cmd.PartnerScorecardPublishCmd;
 import org.flowengine.partner.application.cmd.PartnerScorecardReviewCmd;
 import org.flowengine.partner.application.cmd.PartnerScorecardScoringCmd;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerScorecard;
 
 /**

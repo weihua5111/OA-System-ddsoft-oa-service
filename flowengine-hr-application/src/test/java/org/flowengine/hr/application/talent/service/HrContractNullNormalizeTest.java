@@ -2,7 +2,7 @@ package org.flowengine.hr.application.talent.service;
 
 import org.flowengine.hr.application.talent.service.impl.HrPerfPlanApplicationServiceImpl;
 import org.flowengine.hr.application.talent.service.impl.HrTrainingPlanApplicationServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfPlan;
 import org.flowengine.hr.domain.talent.entity.HrTrainingPlan;
 import org.flowengine.hr.domain.talent.repository.HrCourseRepository;

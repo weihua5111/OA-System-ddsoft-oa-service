@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.CompetitorCmd;
 import org.flowengine.crm.application.service.CompetitorApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCompetitor;
 import org.flowengine.crm.domain.query.CompetitorQuery;
 import org.springframework.web.bind.annotation.GetMapping;

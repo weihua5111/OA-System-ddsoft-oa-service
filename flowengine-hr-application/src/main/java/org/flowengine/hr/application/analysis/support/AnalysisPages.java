@@ -1,6 +1,6 @@
 package org.flowengine.hr.application.analysis.support;
 
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.ArrayList;
 import java.util.List;

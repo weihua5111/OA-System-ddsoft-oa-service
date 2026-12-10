@@ -3,7 +3,7 @@ package org.flowengine.hr.application.payroll.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.hr.application.payroll.query.HrSalaryProfileVersionQuery;
 import org.flowengine.hr.application.payroll.service.impl.HrSalaryProfileVersionApplicationServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryProfileVersion;
 import org.flowengine.hr.domain.payroll.repository.HrSalaryProfileVersionRepository;
 import org.junit.jupiter.api.Tag;

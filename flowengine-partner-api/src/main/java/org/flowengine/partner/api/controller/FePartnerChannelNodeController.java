@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerChannelNodeCmd;
 import org.flowengine.partner.application.service.FePartnerChannelNodeService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerChannelNode;
 import org.flowengine.partner.domain.query.FePartnerChannelNodeQuery;

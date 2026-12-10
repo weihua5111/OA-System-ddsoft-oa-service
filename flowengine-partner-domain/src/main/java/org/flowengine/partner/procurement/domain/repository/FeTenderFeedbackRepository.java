@@ -1,6 +1,6 @@
 package org.flowengine.partner.procurement.domain.repository;
 
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.domain.entity.FeTenderFeedback;
 import org.flowengine.partner.procurement.domain.query.FeTenderFeedbackQuery;
 

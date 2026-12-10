@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.CrmTemplateCategoryVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.TemplateCategoryCmd;
 import org.flowengine.crm.application.service.TemplateCategoryApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.TemplateCategoryQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

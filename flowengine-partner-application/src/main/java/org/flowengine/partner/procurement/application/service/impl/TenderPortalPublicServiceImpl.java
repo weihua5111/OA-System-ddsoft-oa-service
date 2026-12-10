@@ -3,7 +3,7 @@ package org.flowengine.partner.procurement.application.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.service.TenderPortalPublicService;
 import org.flowengine.partner.procurement.application.support.ProcurementJsonText;
 import org.flowengine.partner.procurement.application.support.ProcurementPageSupport;

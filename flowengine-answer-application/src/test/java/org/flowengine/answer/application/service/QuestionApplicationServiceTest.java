@@ -8,7 +8,7 @@ import org.flowengine.answer.application.dto.QuestionQuery;
 import org.flowengine.answer.application.dto.QuestionUpdateCmd;
 import org.flowengine.answer.application.dto.QuestionVO;
 import org.flowengine.answer.application.support.AnswerAssembler;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.entity.QaCategory;
 import org.flowengine.answer.domain.entity.QaCollect;

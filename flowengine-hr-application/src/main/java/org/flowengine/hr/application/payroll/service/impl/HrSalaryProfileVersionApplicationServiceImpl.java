@@ -6,7 +6,7 @@ import org.flowengine.hr.application.core.support.HrDates;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.payroll.query.HrSalaryProfileVersionQuery;
 import org.flowengine.hr.application.payroll.service.HrSalaryProfileVersionApplicationService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryProfileVersion;
 import org.flowengine.hr.domain.payroll.repository.HrSalaryProfileVersionRepository;
 import org.springframework.stereotype.Service;

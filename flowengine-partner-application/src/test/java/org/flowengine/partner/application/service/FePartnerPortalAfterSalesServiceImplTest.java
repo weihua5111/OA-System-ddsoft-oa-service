@@ -20,7 +20,7 @@ import org.flowengine.partner.application.cmd.PartnerPortalAfterSalesCmd;
 import org.flowengine.partner.application.cmd.PartnerPortalAfterSalesHandleCmd;
 import org.flowengine.partner.application.service.impl.FePartnerPortalAfterSalesServiceImpl;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerPortalAfterSales;
 import org.flowengine.partner.domain.entity.FePartnerPortalOrder;

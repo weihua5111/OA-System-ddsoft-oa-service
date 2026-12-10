@@ -9,7 +9,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerInvitationCmd;
 import org.flowengine.partner.application.service.FePartnerInvitationService;
 import org.flowengine.partner.application.support.PartnerAudit;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerInvitation;
 import org.flowengine.partner.domain.enums.PartnerInvitationStatusEnum;
 import org.flowengine.partner.domain.enums.PartnerRoleTypeEnum;

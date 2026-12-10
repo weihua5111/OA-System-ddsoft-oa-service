@@ -9,7 +9,7 @@ import org.flowengine.hr.domain.attendance.entity.HrLeaveType;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceLogRepository;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceRepository;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveTypeRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

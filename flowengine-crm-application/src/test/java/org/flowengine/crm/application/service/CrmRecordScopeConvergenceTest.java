@@ -1,7 +1,7 @@
 package org.flowengine.crm.application.service;
 
 import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.CallRecordQuery;
 import org.flowengine.crm.domain.query.CustomerCareQuery;
 import org.flowengine.crm.domain.query.EmailTaskQuery;

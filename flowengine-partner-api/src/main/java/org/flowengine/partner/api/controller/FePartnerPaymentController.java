@@ -9,7 +9,7 @@ import org.flowengine.partner.application.cmd.PartnerPaymentCmd;
 import org.flowengine.partner.application.cmd.PartnerPaymentReviewCmd;
 import org.flowengine.partner.application.dto.PartnerPaymentBriefDTO;
 import org.flowengine.partner.application.service.FePartnerSettlementService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.query.FePartnerPaymentPlanQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -3,7 +3,7 @@ package org.flowengine.partner.application.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.service.impl.FePartnerIntegrationServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerIntegration;
 import org.flowengine.partner.domain.query.FePartnerIntegrationQuery;
 import org.flowengine.partner.domain.repository.FePartnerIntegrationRepository;

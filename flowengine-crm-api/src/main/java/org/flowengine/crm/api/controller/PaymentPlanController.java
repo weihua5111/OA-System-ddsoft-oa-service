@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.PaymentPlanCmd;
 import org.flowengine.crm.application.service.PaymentPlanApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmPaymentPlan;
 import org.flowengine.crm.domain.query.PaymentPlanQuery;
 import org.springframework.web.bind.annotation.GetMapping;

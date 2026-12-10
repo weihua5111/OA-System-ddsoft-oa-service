@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.flowengine.partner.application.service.impl.FePartnerKnowledgeServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerKnowledge;
 import org.flowengine.partner.domain.entity.FePartnerServiceTicket;
 import org.flowengine.partner.domain.repository.FePartnerKnowledgeRepository;

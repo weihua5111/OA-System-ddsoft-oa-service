@@ -7,7 +7,7 @@ import org.flowengine.partner.application.cmd.PartnerAuthorizationCmd;
 import org.flowengine.partner.application.cmd.PartnerChannelOrderCmd;
 import org.flowengine.partner.application.cmd.PartnerChannelOrderSettleCmd;
 import org.flowengine.partner.application.dto.PartnerAuthHealthDTO;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerAuthRenewal;
 import org.flowengine.partner.domain.entity.FePartnerAuthorization;
 import org.flowengine.partner.domain.query.FePartnerAuthorizationQuery;

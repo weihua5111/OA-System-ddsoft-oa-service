@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAuthorization;
 import org.flowengine.partner.domain.entity.FePartnerCommission;

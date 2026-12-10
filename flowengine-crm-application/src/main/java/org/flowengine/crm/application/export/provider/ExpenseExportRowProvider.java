@@ -2,7 +2,7 @@ package org.flowengine.crm.application.export.provider;
 
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.ExpenseQuery;
 import org.flowengine.crm.domain.repository.FeCrmExpenseRepository;
 import org.springframework.stereotype.Component;

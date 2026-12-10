@@ -2,7 +2,7 @@ package org.flowengine.partner.application.service;
 
 import org.flowengine.partner.application.cmd.PartnerAdmissionCmd;
 import org.flowengine.partner.application.cmd.PartnerAdmissionReviewCmd;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
 import org.flowengine.partner.domain.query.FePartnerAdmissionQuery;
 

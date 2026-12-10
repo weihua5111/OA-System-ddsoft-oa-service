@@ -18,7 +18,7 @@ import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTask;
 import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
 import org.flowengine.crm.domain.enums.CrmFlowActionEnum;

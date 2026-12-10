@@ -10,7 +10,7 @@ import org.flowengine.partner.application.service.FePartnerAnalyticsService;
 import org.flowengine.partner.application.support.PartnerAnalyticsCalc;
 import org.flowengine.partner.application.support.PartnerFinanceCalc;
 import org.flowengine.partner.application.support.ScorecardCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerContribution;
 import org.flowengine.partner.domain.entity.FePartnerEngagementMetric;

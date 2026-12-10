@@ -33,7 +33,7 @@ import org.flowengine.partner.application.cmd.PartnerSuccessorCmd;
 import org.flowengine.partner.application.dto.PartnerExitCheckItem;
 import org.flowengine.partner.application.service.impl.FePartnerExitServiceImpl;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerChangeLog;
 import org.flowengine.partner.domain.entity.FePartnerExitCase;

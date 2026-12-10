@@ -2,7 +2,7 @@ package org.flowengine.hr.application.core.service;
 
 import org.flowengine.hr.application.core.cmd.HrJobLevelCmd;
 import org.flowengine.hr.application.core.query.HrJobLevelQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrJobLevel;
 
 import java.util.List;

@@ -11,7 +11,7 @@ import org.flowengine.hr.application.talent.cmd.HrPerfTaskCmd;
 import org.flowengine.hr.application.talent.query.HrPerfTaskQuery;
 import org.flowengine.hr.application.talent.service.HrPerfTaskApplicationService;
 import org.flowengine.hr.application.talent.support.TalentRules;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.flowengine.hr.domain.talent.entity.HrPerfIndicator;

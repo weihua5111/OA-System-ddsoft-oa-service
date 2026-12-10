@@ -10,7 +10,7 @@ import org.flowengine.crm.application.cmd.OpportunityCmd;
 import org.flowengine.crm.application.cmd.OpportunityConvertCmd;
 import org.flowengine.crm.application.cmd.OpportunityTransferCmd;
 import org.flowengine.crm.application.service.OpportunityApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmOpportunity;
 import org.flowengine.crm.domain.query.OpportunityQuery;
 import org.springframework.web.bind.annotation.GetMapping;

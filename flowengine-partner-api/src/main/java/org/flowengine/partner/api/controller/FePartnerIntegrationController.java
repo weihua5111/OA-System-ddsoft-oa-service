@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.service.FePartnerIntegrationService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerIntegration;
 import org.flowengine.partner.domain.query.FePartnerIntegrationQuery;

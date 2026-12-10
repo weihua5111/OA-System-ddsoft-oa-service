@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.CustomerCareCmd;
 import org.flowengine.crm.application.cmd.CustomerCareHandleCmd;
 import org.flowengine.crm.application.service.CustomerCareApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCustomerCare;
 import org.flowengine.crm.domain.query.CustomerCareQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.service.FeTenderAuditService;
 import org.flowengine.partner.procurement.domain.entity.FeTenderAudit;
 import org.flowengine.partner.procurement.domain.query.FeTenderAuditQuery;

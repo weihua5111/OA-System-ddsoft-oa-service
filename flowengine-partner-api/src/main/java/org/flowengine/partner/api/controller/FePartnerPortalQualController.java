@@ -8,7 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerPortalQualCmd;
 import org.flowengine.partner.application.cmd.PartnerPortalQualResubmitCmd;
 import org.flowengine.partner.application.service.FePartnerPortalQualService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerPortalQual;
 import org.springframework.web.bind.annotation.GetMapping;

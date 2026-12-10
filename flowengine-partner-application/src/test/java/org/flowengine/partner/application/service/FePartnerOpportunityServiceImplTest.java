@@ -10,7 +10,7 @@ import org.flowengine.partner.application.cmd.PartnerOpportunityCmd;
 import org.flowengine.partner.application.cmd.PartnerSolutionCmd;
 import org.flowengine.partner.application.cmd.PartnerSolutionReviewCmd;
 import org.flowengine.partner.application.service.impl.FePartnerOpportunityServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerEcoCert;
 import org.flowengine.partner.domain.entity.FePartnerJointSolution;

@@ -2,7 +2,7 @@ package org.flowengine.hr.application.payroll.service;
 
 import org.flowengine.hr.application.payroll.cmd.HrSalaryStructureCmd;
 import org.flowengine.hr.application.payroll.query.HrSalaryStructureQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryStructure;
 
 import java.util.List;

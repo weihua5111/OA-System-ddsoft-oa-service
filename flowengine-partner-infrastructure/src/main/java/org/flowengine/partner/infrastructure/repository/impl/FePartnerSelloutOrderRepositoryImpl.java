@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerSelloutOrder;
 import org.flowengine.partner.domain.query.FePartnerSelloutOrderQuery;
 import org.flowengine.partner.domain.repository.FePartnerSelloutOrderRepository;

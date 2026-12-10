@@ -1,7 +1,7 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrReview;
 import org.flowengine.okr.domain.repository.FeOkrReviewRepository;
 import org.junit.jupiter.api.BeforeEach;

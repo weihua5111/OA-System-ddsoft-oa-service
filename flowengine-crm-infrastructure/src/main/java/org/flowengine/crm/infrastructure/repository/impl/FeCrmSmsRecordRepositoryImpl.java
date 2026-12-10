@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsRecord;
 import org.flowengine.crm.domain.query.SmsRecordQuery;
 import org.flowengine.crm.domain.repository.FeCrmSmsRecordRepository;

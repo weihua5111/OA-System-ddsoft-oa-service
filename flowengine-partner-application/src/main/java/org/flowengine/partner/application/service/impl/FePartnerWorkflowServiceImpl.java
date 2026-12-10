@@ -9,7 +9,7 @@ import org.flowengine.partner.application.service.FePartnerWorkflowService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerWorkflowSla;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerApprovalTask;
 import org.flowengine.partner.domain.entity.FePartnerApprovalTrail;
 import org.flowengine.partner.domain.enums.PartnerApprovalStatusEnum;

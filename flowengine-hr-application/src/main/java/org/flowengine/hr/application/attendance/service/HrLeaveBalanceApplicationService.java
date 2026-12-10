@@ -3,7 +3,7 @@ package org.flowengine.hr.application.attendance.service;
 import org.flowengine.hr.application.attendance.cmd.HrLeaveBalanceCmd;
 import org.flowengine.hr.application.attendance.query.HrLeaveBalanceQuery;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalance;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 

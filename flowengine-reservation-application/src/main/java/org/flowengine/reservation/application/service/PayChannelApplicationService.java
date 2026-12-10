@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.api.vo.PayChannelVO;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
 import org.flowengine.reservation.domain.repository.FeRsvPayChannelRepository;
 import org.springframework.stereotype.Service;

@@ -2,7 +2,7 @@ package org.flowengine.partner.application.service;
 
 import org.flowengine.partner.application.cmd.PartnerSensitiveChangeCmd;
 import org.flowengine.partner.application.cmd.PartnerSensitiveReviewCmd;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerSensitiveChange;
 import org.flowengine.partner.domain.query.FePartnerSensitiveChangeQuery;
 

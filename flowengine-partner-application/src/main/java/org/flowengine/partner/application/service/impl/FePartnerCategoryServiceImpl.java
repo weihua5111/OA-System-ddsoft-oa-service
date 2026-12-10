@@ -7,7 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.partner.application.cmd.PartnerCategoryCmd;
 import org.flowengine.partner.application.service.FePartnerCategoryService;
 import org.flowengine.partner.application.support.PartnerAudit;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerCategory;
 import org.flowengine.partner.domain.enums.PartnerCategoryTypeEnum;
 import org.flowengine.partner.domain.query.FePartnerCategoryQuery;

@@ -10,7 +10,7 @@ import org.flowengine.partner.application.cmd.PartnerAccrualSettleCmd;
 import org.flowengine.partner.application.cmd.PartnerIncentiveAccrualCmd;
 import org.flowengine.partner.application.service.FePartnerIncentiveAccrualService;
 import org.flowengine.partner.application.service.FePartnerIncentiveService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerIncentiveAccrual;
 import org.flowengine.partner.domain.query.FePartnerIncentiveAccrualQuery;

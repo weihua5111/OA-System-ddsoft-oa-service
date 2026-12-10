@@ -7,7 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CompetitorCmd;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCompetitor;
 import org.flowengine.crm.domain.query.CompetitorQuery;
 import org.flowengine.crm.domain.repository.FeCrmCompetitorRepository;

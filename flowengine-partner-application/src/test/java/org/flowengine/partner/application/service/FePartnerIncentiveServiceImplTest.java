@@ -8,7 +8,7 @@ import org.flowengine.partner.application.cmd.PartnerAccrualSimulateCmd;
 import org.flowengine.partner.application.dto.PartnerAccrualPreviewVO;
 import org.flowengine.partner.application.dto.PartnerIncentiveCostVO;
 import org.flowengine.partner.application.service.impl.FePartnerIncentiveServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerIncentiveAccrual;
 import org.flowengine.partner.domain.entity.FePartnerIncentivePolicy;
 import org.flowengine.partner.domain.entity.FePartnerIncentiveTxn;

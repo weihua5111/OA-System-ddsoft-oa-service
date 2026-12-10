@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.application.support.OkrTestRelationRepos;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;

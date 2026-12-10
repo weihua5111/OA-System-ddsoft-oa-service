@@ -5,7 +5,7 @@ import org.flowengine.partner.application.dto.PartnerConcentrationGroupDTO;
 import org.flowengine.partner.application.dto.PartnerConcentrationItemDTO;
 import org.flowengine.partner.application.dto.PartnerPeerBenchmarkDTO;
 import org.flowengine.partner.application.service.impl.FePartnerAnalyticsServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerContribution;
 import org.flowengine.partner.domain.repository.FePartnerContributionRepository;

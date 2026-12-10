@@ -5,7 +5,7 @@ import org.flowengine.okr.application.support.OkrTestChangeRecorder;
 import org.flowengine.okr.application.support.OkrTestPlanRepos;
 import org.flowengine.okr.application.support.OkrTestRelationRepos;
 import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;

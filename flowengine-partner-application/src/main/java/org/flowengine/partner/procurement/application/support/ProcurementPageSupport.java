@@ -1,6 +1,6 @@
 package org.flowengine.partner.procurement.application.support;
 
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.ArrayList;
 import java.util.List;

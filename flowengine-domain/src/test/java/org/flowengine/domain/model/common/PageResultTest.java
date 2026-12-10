@@ -1,4 +1,4 @@
-package org.flowengine.hr.domain.common;
+package org.flowengine.domain.model.common;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * T7 分页外壳纯规则测试。
+ * T7 分页外壳纯规则测试（随六域 PageResult 合并迁至共享内核，覆盖唯一权威）。
  * 钉住：rows 允许为空但绝不为 null（空态白屏防线）；empty 工厂 total=0；of 透传分页参数。
  */
 @Tag("dev")

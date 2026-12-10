@@ -5,7 +5,7 @@ import org.flowengine.answer.api.vo.PageResultVO;
 import org.flowengine.answer.application.dto.CommentPublishCmd;
 import org.flowengine.answer.application.dto.CommentVO;
 import org.flowengine.answer.application.service.CommentApplicationService;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.DeleteMapping;

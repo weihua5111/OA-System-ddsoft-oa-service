@@ -8,7 +8,7 @@ import org.flowengine.hr.application.core.service.HrRegularizationApplicationSer
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrDates;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRegularization;
 import org.flowengine.hr.domain.core.repository.HrRegularizationRepository;
 import org.springframework.stereotype.Service;

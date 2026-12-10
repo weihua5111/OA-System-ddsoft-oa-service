@@ -18,7 +18,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerExamRecordCmd;
 import org.flowengine.partner.application.service.impl.FePartnerExamRecordServiceImpl;
 import org.flowengine.partner.application.support.PortalLearningCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerExamRecord;
 import org.flowengine.partner.domain.entity.FePartnerPortalCourse;

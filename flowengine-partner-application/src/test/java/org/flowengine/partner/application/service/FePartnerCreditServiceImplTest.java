@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerCreditCmd;
 import org.flowengine.partner.application.service.impl.FePartnerCreditServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerChannelOrder;
 import org.flowengine.partner.domain.entity.FePartnerCredit;
 import org.flowengine.partner.domain.query.FePartnerCreditQuery;

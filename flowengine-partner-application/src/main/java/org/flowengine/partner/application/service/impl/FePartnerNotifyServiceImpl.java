@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.partner.application.cmd.PartnerMessageReadAllCmd;
 import org.flowengine.partner.application.cmd.PartnerMessageReadCmd;
 import org.flowengine.partner.application.service.FePartnerNotifyService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerMessage;
 import org.flowengine.partner.domain.query.FePartnerMessageQuery;
 import org.flowengine.partner.domain.repository.FePartnerMessageRepository;

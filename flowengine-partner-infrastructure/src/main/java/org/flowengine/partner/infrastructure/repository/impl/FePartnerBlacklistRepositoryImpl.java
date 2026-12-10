@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerBlacklist;
 import org.flowengine.partner.domain.enums.PartnerBlacklistStatusEnum;
 import org.flowengine.partner.domain.query.FePartnerBlacklistQuery;

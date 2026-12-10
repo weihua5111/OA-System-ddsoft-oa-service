@@ -12,7 +12,7 @@ import org.flowengine.crm.application.cmd.TaskCommentCmd;
 import org.flowengine.crm.application.cmd.TaskFinishCmd;
 import org.flowengine.crm.application.service.TaskApplicationService;
 import org.flowengine.crm.application.service.TaskCommentApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmTask;
 import org.flowengine.crm.domain.entity.FeCrmTaskComment;
 import org.flowengine.crm.domain.query.TaskQuery;

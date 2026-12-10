@@ -13,7 +13,7 @@ import org.flowengine.hr.application.payroll.vo.PayrollBankExportVo;
 import org.flowengine.hr.application.payroll.vo.PayrollRunResultVo;
 import org.flowengine.hr.domain.attendance.entity.HrAttendanceMonthly;
 import org.flowengine.hr.domain.attendance.repository.HrAttendanceMonthlyRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.projection.HrDeptView;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;

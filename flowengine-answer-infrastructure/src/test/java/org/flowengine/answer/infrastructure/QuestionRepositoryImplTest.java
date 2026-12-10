@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaQuestion;
 import org.flowengine.answer.infrastructure.mapper.QaQuestionMapper;
 import org.flowengine.answer.infrastructure.persistence.QaQuestionPO;

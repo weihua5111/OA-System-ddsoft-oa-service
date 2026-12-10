@@ -349,8 +349,8 @@ class CycleApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrCycle> selectPage(int pageNum, int pageSize, String status, String keyword) {
-            return org.flowengine.okr.domain.common.PageResult.of(List.copyOf(store), store.size(), pageNum, pageSize);
+        public org.flowengine.domain.model.common.PageResult<FeOkrCycle> selectPage(int pageNum, int pageSize, String status, String keyword) {
+            return org.flowengine.domain.model.common.PageResult.of(List.copyOf(store), store.size(), pageNum, pageSize);
         }
 
         @Override

@@ -10,7 +10,7 @@ import org.flowengine.partner.application.service.FePartnerPriceProtectionServic
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerDataScopeResolver;
 import org.flowengine.partner.application.support.PartnerDocScopeGuard;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerPriceProtection;
 import org.flowengine.partner.domain.enums.PartnerPayoutTypeEnum;
 import org.flowengine.partner.domain.enums.PartnerProtectionStatusEnum;

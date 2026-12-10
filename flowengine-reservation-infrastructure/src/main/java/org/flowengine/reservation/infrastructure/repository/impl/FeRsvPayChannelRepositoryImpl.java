@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
 import org.flowengine.reservation.domain.repository.FeRsvPayChannelRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvPayChannelMapper;

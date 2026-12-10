@@ -2,7 +2,7 @@ package org.flowengine.hr.application.attendance.service;
 
 import org.flowengine.hr.application.attendance.query.HrAttendanceDailyQuery;
 import org.flowengine.hr.domain.attendance.entity.HrAttendanceDaily;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 /**
  * 考勤日汇总应用服务接口（资源 attendanceDaily，只读 page/detail）。

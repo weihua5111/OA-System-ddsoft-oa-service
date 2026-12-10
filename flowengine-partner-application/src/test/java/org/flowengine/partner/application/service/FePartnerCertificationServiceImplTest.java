@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerCertificationCmd;
 import org.flowengine.partner.application.service.impl.FePartnerCertificationServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerCertification;
 import org.flowengine.partner.domain.query.FePartnerCertificationQuery;
 import org.flowengine.partner.domain.repository.FePartnerCertificationRepository;

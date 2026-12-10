@@ -6,7 +6,7 @@ import org.flowengine.partner.application.cmd.PartnerDealAcceptCmd;
 import org.flowengine.partner.application.cmd.PartnerDealAttributionCmd;
 import org.flowengine.partner.application.cmd.PartnerOffPortalDealCmd;
 import org.flowengine.partner.application.service.impl.FePartnerOffPortalDealServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerOffPortalDeal;
 import org.flowengine.partner.domain.query.FePartnerOffPortalDealQuery;
 import org.flowengine.partner.domain.repository.FePartnerOffPortalDealRepository;

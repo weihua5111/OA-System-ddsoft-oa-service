@@ -240,11 +240,11 @@ final class Scopes {
             }
 
             @Override
-            public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
+            public org.flowengine.domain.model.common.PageResult<FeOkrObjective> selectPage(
                     int pageNum, int pageSize, Long cycleId, Long ownerId, Long deptId,
                     String status, String keyword,
                     Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
-                return org.flowengine.okr.domain.common.PageResult.empty(pageNum, pageSize);
+                return org.flowengine.domain.model.common.PageResult.empty(pageNum, pageSize);
             }
 
             @Override

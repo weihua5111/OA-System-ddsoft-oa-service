@@ -3,7 +3,7 @@ package org.flowengine.crm.application.export.provider;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
 import org.flowengine.crm.application.support.CrmScopeGuard;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.query.CustomerOwnershipQuery;
 import org.flowengine.crm.domain.repository.FeCrmCustomerOwnershipRepository;

@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.repository.AnswerRepository;
 import org.flowengine.answer.infrastructure.mapper.QaAnswerMapper;

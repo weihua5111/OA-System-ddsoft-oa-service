@@ -8,7 +8,7 @@ import org.flowengine.partner.application.cmd.PartnerRecoveryCmd;
 import org.flowengine.partner.application.cmd.PartnerRecoveryHandleCmd;
 import org.flowengine.partner.application.cmd.PartnerSuccessorCmd;
 import org.flowengine.partner.application.dto.PartnerExitCheckItem;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerExitCase;
 import org.flowengine.partner.domain.entity.FePartnerRecoveryItem;
 import org.flowengine.partner.domain.entity.FePartnerSuccessorPlan;

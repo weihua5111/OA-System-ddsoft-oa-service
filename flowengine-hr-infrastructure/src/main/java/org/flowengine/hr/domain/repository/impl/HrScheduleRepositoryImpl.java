@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.hr.domain.attendance.entity.HrSchedule;
 import org.flowengine.hr.domain.attendance.repository.HrScheduleRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.infrastructure.hr.mapper.HrScheduleMapper;
 import org.springframework.stereotype.Repository;
 

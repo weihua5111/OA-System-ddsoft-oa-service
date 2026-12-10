@@ -11,7 +11,7 @@ import org.flowengine.partner.application.cmd.PartnerQcCmd;
 import org.flowengine.partner.application.dto.PartnerDeliveryBriefDTO;
 import org.flowengine.partner.application.dto.PartnerPurchaseOrderBriefDTO;
 import org.flowengine.partner.application.dto.PartnerQualityCheckBriefDTO;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerAsn;
 import org.flowengine.partner.domain.entity.FePartnerDeliveryMilestone;
 import org.flowengine.partner.domain.entity.FePartnerOrderChange;

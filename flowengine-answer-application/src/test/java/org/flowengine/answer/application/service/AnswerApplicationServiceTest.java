@@ -5,7 +5,7 @@ import org.flowengine.answer.application.dto.AnswerPublishCmd;
 import org.flowengine.answer.application.dto.AnswerVO;
 import org.flowengine.answer.application.dto.AttachmentVO;
 import org.flowengine.answer.application.support.NoticeSender;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.entity.QaLike;
 import org.flowengine.answer.domain.entity.QaQuestion;

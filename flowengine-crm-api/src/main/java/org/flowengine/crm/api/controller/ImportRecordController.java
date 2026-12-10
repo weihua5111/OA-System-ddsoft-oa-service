@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.ImportRecordCmd;
 import org.flowengine.crm.application.service.ImportRecordApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmImportRecord;
 import org.flowengine.crm.domain.query.ImportRecordQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
 
 import java.util.List;

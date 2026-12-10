@@ -9,7 +9,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.SmsRecordCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsRecord;
 import org.flowengine.crm.domain.enums.SmsRecordStatusEnum;
 import org.flowengine.crm.domain.query.SmsRecordQuery;

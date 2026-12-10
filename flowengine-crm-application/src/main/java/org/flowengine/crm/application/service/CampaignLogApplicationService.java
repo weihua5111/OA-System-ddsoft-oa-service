@@ -8,7 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.CampaignLogCmd;
 import org.flowengine.crm.application.support.CrmScopeGuard;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaignLog;
 import org.flowengine.crm.domain.query.CampaignLogQuery;
 import org.flowengine.crm.domain.repository.FeCrmCampaignLogRepository;

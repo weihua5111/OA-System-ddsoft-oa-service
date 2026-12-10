@@ -10,7 +10,7 @@ import org.flowengine.hr.application.talent.query.HrJobPostingQuery;
 import org.flowengine.hr.application.talent.service.HrJobPostingApplicationService;
 import org.flowengine.hr.application.talent.vo.HrJobPostingVo;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

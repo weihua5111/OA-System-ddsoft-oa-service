@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.CallRecordCmd;
 import org.flowengine.crm.application.service.CallRecordApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCallRecord;
 import org.flowengine.crm.domain.query.CallRecordQuery;
 import org.springframework.web.bind.annotation.GetMapping;

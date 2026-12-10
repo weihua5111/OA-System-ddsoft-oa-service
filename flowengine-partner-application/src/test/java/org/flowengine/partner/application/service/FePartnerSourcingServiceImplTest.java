@@ -10,7 +10,7 @@ import org.flowengine.partner.application.cmd.PartnerRfqInviteCmd;
 import org.flowengine.partner.application.cmd.PartnerRfqQuoteCmd;
 import org.flowengine.partner.application.dto.PartnerRfqBriefDTO;
 import org.flowengine.partner.application.service.impl.FePartnerSourcingServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAward;
 import org.flowengine.partner.domain.entity.FePartnerRfq;

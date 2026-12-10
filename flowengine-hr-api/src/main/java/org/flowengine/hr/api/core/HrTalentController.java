@@ -11,7 +11,7 @@ import org.flowengine.hr.application.core.query.HrTalentQuery;
 import org.flowengine.hr.application.core.service.HrTalentApplicationService;
 import org.flowengine.hr.application.core.vo.HrTalentVo;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

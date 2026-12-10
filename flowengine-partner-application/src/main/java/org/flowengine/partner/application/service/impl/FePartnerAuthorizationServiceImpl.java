@@ -17,7 +17,7 @@ import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerJsonText;
 import org.flowengine.partner.application.support.PartnerScopeGuard;
 import org.flowengine.partner.application.support.PartnerSubResourceScope;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAuthRenewal;
 import org.flowengine.partner.domain.entity.FePartnerAuthorization;

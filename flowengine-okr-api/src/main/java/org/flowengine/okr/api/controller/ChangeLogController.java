@@ -9,7 +9,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.okr.api.vo.PageResultVO;
 import org.flowengine.okr.application.cmd.ChangeLogCmd;
 import org.flowengine.okr.application.service.ChangeLogApplicationService;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.springframework.web.bind.annotation.GetMapping;

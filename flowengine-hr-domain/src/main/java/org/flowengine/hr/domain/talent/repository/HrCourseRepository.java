@@ -1,6 +1,6 @@
 package org.flowengine.hr.domain.talent.repository;
 
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrCourse;
 
 import java.util.List;

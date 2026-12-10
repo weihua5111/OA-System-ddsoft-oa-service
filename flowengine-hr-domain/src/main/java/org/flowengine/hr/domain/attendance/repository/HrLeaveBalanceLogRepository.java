@@ -1,7 +1,7 @@
 package org.flowengine.hr.domain.attendance.repository;
 
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalanceLog;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 /**
  * 假期余额账本仓储端口。

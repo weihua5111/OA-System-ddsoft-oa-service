@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerSellOrderCmd;
 import org.flowengine.partner.application.service.FePartnerSellOrderService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerSellOrder;
 import org.flowengine.partner.domain.query.FePartnerSellOrderQuery;

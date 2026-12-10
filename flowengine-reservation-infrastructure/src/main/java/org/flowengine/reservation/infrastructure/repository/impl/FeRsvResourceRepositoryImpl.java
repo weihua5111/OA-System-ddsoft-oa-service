@@ -3,7 +3,7 @@ package org.flowengine.reservation.infrastructure.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvResource;
 import org.flowengine.reservation.domain.repository.FeRsvResourceRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvResourceMapper;

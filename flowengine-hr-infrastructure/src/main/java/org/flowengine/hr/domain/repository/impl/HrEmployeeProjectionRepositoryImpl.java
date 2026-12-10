@@ -2,7 +2,7 @@ package org.flowengine.hr.domain.repository.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrDeptView;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.projection.HrPostView;

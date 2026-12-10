@@ -14,7 +14,7 @@ import org.flowengine.partner.application.dto.PartnerMatchResultDTO;
 import org.flowengine.partner.application.dto.PartnerPaymentBriefDTO;
 import org.flowengine.partner.application.dto.PartnerPaymentPlanViewDTO;
 import org.flowengine.partner.application.dto.PartnerSettlementMetricsDTO;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerInvoice;
 import org.flowengine.partner.domain.entity.FePartnerPaymentPlan;
 import org.flowengine.partner.domain.entity.FePartnerSettlementPo;

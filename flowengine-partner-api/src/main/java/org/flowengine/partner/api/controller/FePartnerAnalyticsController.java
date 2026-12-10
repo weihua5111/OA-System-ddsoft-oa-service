@@ -9,7 +9,7 @@ import org.flowengine.partner.application.dto.PartnerAnalyticsDTO;
 import org.flowengine.partner.application.dto.PartnerConcentrationGroupDTO;
 import org.flowengine.partner.application.dto.PartnerPeerBenchmarkDTO;
 import org.flowengine.partner.application.service.FePartnerAnalyticsService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

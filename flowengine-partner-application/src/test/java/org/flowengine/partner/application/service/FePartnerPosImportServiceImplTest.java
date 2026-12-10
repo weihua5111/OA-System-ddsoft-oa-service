@@ -6,7 +6,7 @@ import org.flowengine.partner.application.cmd.PartnerPosImportCmd;
 import org.flowengine.partner.application.cmd.PartnerPosImportParseCmd;
 import org.flowengine.partner.application.dto.PartnerPosImportResultVO;
 import org.flowengine.partner.application.service.impl.FePartnerPosImportServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerPosImport;
 import org.flowengine.partner.domain.query.FePartnerPosImportQuery;
 import org.flowengine.partner.domain.repository.FePartnerPosImportRepository;

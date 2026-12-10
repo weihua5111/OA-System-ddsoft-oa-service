@@ -11,7 +11,7 @@ import org.flowengine.answer.application.dto.QuestionUpdateCmd;
 import org.flowengine.answer.application.dto.QuestionVO;
 import org.flowengine.answer.application.service.AnswerApplicationService;
 import org.flowengine.answer.application.service.QuestionApplicationService;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;

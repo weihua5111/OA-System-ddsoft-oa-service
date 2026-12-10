@@ -14,7 +14,7 @@ import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
 import org.flowengine.crm.domain.entity.FeCrmExpense;
 import org.flowengine.crm.domain.entity.FeCrmReimbursement;

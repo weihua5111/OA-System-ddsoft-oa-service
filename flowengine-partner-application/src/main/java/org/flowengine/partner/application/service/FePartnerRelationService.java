@@ -1,7 +1,7 @@
 package org.flowengine.partner.application.service;
 
 import org.flowengine.partner.application.cmd.PartnerRelationCmd;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerRelation;
 import org.flowengine.partner.domain.query.FePartnerRelationQuery;
 

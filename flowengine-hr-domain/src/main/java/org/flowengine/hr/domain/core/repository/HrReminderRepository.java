@@ -1,6 +1,6 @@
 package org.flowengine.hr.domain.core.repository;
 
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrReminder;
 
 import java.util.List;

@@ -11,7 +11,7 @@ import org.flowengine.crm.application.cmd.CampaignStatusCmd;
 import org.flowengine.crm.application.cmd.CampaignSummaryCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaign;
 import org.flowengine.crm.domain.enums.CampaignStatusEnum;
 import org.flowengine.crm.domain.query.CampaignQuery;

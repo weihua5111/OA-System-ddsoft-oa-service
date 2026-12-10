@@ -1,6 +1,6 @@
 package org.flowengine.answer.domain.repository;
 
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
 
 import java.util.List;

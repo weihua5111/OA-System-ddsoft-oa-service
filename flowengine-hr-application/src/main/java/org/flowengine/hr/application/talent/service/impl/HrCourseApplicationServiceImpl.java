@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.talent.cmd.HrCourseCmd;
 import org.flowengine.hr.application.talent.query.HrCourseQuery;
 import org.flowengine.hr.application.talent.service.HrCourseApplicationService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrCourse;
 import org.flowengine.hr.domain.talent.entity.HrTrainingEnrollment;
 import org.flowengine.hr.domain.talent.entity.HrTrainingPlan;

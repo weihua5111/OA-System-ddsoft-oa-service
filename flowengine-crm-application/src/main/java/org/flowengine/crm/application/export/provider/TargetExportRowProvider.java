@@ -1,7 +1,7 @@
 package org.flowengine.crm.application.export.provider;
 
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.TargetQuery;
 import org.flowengine.crm.domain.repository.FeCrmTargetRepository;
 import org.springframework.stereotype.Component;

@@ -2,7 +2,7 @@ package org.flowengine.hr.application.payroll.service;
 
 import org.flowengine.hr.application.payroll.cmd.HrSocialEnrollmentCmd;
 import org.flowengine.hr.application.payroll.query.HrSocialEnrollmentQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSocialEnrollment;
 
 import java.util.List;

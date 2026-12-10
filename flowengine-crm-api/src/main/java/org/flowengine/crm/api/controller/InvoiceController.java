@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.InvoiceCmd;
 import org.flowengine.crm.application.service.InvoiceApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmInvoice;
 import org.flowengine.crm.domain.query.InvoiceQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.cmd.TenderNoticePublishCmd;
 import org.flowengine.partner.procurement.application.service.impl.FeTenderNoticeServiceImpl;
 import org.flowengine.partner.procurement.application.support.ProcurementAuditSupport;

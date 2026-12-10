@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.CrmSmsTemplateVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.SmsTemplateCmd;
 import org.flowengine.crm.application.service.SmsTemplateApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.SmsTemplateQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

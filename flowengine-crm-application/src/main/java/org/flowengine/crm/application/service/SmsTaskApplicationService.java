@@ -9,7 +9,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.MassSendAuditCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.cmd.SmsTaskCmd;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsTask;
 import org.flowengine.crm.domain.enums.MassSendStatusEnum;
 import org.flowengine.crm.domain.query.SmsTaskQuery;

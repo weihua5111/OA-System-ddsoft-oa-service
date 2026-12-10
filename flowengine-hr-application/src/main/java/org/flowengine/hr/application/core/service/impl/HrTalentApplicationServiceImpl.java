@@ -10,7 +10,7 @@ import org.flowengine.hr.application.core.service.HrTalentApplicationService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.core.vo.HrTalentVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTalent;
 import org.flowengine.hr.domain.core.entity.HrTalentFollow;
 import org.flowengine.hr.domain.core.repository.HrTalentFollowRepository;

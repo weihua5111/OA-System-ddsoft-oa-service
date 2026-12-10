@@ -1,6 +1,6 @@
 package org.flowengine.crm.domain.repository;
 
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmProduct;
 import org.flowengine.crm.domain.entity.FeCrmProductCategory;
 import org.flowengine.crm.domain.query.ProductQuery;

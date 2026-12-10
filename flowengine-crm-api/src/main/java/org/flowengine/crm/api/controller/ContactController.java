@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.ContactCmd;
 import org.flowengine.crm.application.service.ContactApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.query.ContactQuery;

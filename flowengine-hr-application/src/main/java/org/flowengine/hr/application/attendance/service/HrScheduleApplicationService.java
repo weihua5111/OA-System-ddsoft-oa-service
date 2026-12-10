@@ -3,7 +3,7 @@ package org.flowengine.hr.application.attendance.service;
 import org.flowengine.hr.application.attendance.cmd.HrScheduleCmd;
 import org.flowengine.hr.application.attendance.query.HrScheduleQuery;
 import org.flowengine.hr.domain.attendance.entity.HrSchedule;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 

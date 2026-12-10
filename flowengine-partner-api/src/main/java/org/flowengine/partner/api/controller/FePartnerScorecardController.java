@@ -10,7 +10,7 @@ import org.flowengine.partner.application.cmd.PartnerScorecardPublishCmd;
 import org.flowengine.partner.application.cmd.PartnerScorecardReviewCmd;
 import org.flowengine.partner.application.cmd.PartnerScorecardScoringCmd;
 import org.flowengine.partner.application.service.FePartnerScorecardService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerScorecard;
 import org.springframework.web.bind.annotation.GetMapping;

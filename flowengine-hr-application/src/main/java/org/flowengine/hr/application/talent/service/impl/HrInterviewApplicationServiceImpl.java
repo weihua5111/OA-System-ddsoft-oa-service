@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.talent.cmd.HrInterviewCmd;
 import org.flowengine.hr.application.talent.query.HrInterviewQuery;
 import org.flowengine.hr.application.talent.service.HrInterviewApplicationService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.flowengine.hr.domain.talent.entity.HrInterview;
 import org.flowengine.hr.domain.talent.repository.HrCandidateRepository;

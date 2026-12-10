@@ -8,7 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerMessageReadAllCmd;
 import org.flowengine.partner.application.cmd.PartnerMessageReadCmd;
 import org.flowengine.partner.application.service.FePartnerNotifyService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerMessage;
 import org.flowengine.partner.domain.query.FePartnerMessageQuery;
 import org.springframework.web.bind.annotation.GetMapping;

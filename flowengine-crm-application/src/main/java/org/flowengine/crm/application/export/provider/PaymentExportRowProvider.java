@@ -2,7 +2,7 @@ package org.flowengine.crm.application.export.provider;
 
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmPayment;
 import org.flowengine.crm.domain.query.PaymentQuery;
 import org.flowengine.crm.domain.repository.FeCrmPaymentRepository;

@@ -486,11 +486,11 @@ class ObjectiveApplicationServiceTest {
         @Override public List<FeOkrObjective> selectByParentId(Long parentId) {
             return store.stream().filter(o -> parentId.equals(o.getParentId())).toList();
         }
-        @Override public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
+        @Override public org.flowengine.domain.model.common.PageResult<FeOkrObjective> selectPage(
                 int p, int s, Long c, Long ow, Long d, String st, String kw,
                 Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
             // 本类只测写路径，分页不看过滤条件（与原实现一致），两个范围参数不参与计算
-            return org.flowengine.okr.domain.common.PageResult.of(List.copyOf(store), store.size(), p, s);
+            return org.flowengine.domain.model.common.PageResult.of(List.copyOf(store), store.size(), p, s);
         }
         @Override public Long insert(FeOkrObjective o) {
             o.setId(seq++);
@@ -536,9 +536,9 @@ class ObjectiveApplicationServiceTest {
         @Override public List<FeOkrKeyResult> selectByCycleId(Long cycleId) {
             return store.stream().filter(k -> cycleId.equals(k.getCycleId())).toList();
         }
-        @Override public org.flowengine.okr.domain.common.PageResult<FeOkrKeyResult> selectPage(
+        @Override public org.flowengine.domain.model.common.PageResult<FeOkrKeyResult> selectPage(
                 int p, int s, Long c, Long o, Long ow, String st, String kw) {
-            return org.flowengine.okr.domain.common.PageResult.of(List.copyOf(store), store.size(), p, s);
+            return org.flowengine.domain.model.common.PageResult.of(List.copyOf(store), store.size(), p, s);
         }
         @Override public Long insert(FeOkrKeyResult k) {
             k.setId(seq++);
@@ -569,9 +569,9 @@ class ObjectiveApplicationServiceTest {
             return store.stream().filter(c -> c.getId().equals(id)).findFirst().orElse(null);
         }
         @Override public org.flowengine.okr.domain.entity.FeOkrCycle selectCurrent() { return null; }
-        @Override public org.flowengine.okr.domain.common.PageResult<org.flowengine.okr.domain.entity.FeOkrCycle> selectPage(
+        @Override public org.flowengine.domain.model.common.PageResult<org.flowengine.okr.domain.entity.FeOkrCycle> selectPage(
                 int p, int s, String st, String kw) {
-            return org.flowengine.okr.domain.common.PageResult.empty(p, s);
+            return org.flowengine.domain.model.common.PageResult.empty(p, s);
         }
         @Override public List<org.flowengine.okr.domain.entity.FeOkrCycle> selectAll() { return List.copyOf(store); }
         @Override public Long insert(org.flowengine.okr.domain.entity.FeOkrCycle c) { store.add(c); return c.getId(); }

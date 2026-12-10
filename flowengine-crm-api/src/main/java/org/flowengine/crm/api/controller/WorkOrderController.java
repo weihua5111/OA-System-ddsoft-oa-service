@@ -11,7 +11,7 @@ import org.flowengine.crm.application.cmd.WorkOrderFinishCmd;
 import org.flowengine.crm.application.cmd.WorkOrderReturnCmd;
 import org.flowengine.crm.application.cmd.WorkOrderTransferCmd;
 import org.flowengine.crm.application.service.WorkOrderApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmWorkOrder;
 import org.flowengine.crm.domain.query.WorkOrderQuery;
 import org.springframework.web.bind.annotation.GetMapping;

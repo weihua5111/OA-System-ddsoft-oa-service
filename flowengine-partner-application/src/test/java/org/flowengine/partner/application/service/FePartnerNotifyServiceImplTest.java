@@ -3,7 +3,7 @@ package org.flowengine.partner.application.service;
 import org.flowengine.partner.application.cmd.PartnerMessageReadAllCmd;
 import org.flowengine.partner.application.cmd.PartnerMessageReadCmd;
 import org.flowengine.partner.application.service.impl.FePartnerNotifyServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerMessage;
 import org.flowengine.partner.domain.query.FePartnerMessageQuery;
 import org.flowengine.partner.domain.repository.FePartnerMessageRepository;

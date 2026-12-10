@@ -2,7 +2,7 @@ package org.flowengine.hr.application.core.service;
 
 import org.flowengine.hr.application.core.cmd.HrCertificateCmd;
 import org.flowengine.hr.application.core.query.HrCertificateQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrCertificate;
 
 import java.util.List;

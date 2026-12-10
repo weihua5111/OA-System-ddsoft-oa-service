@@ -24,7 +24,7 @@ import org.flowengine.reservation.application.support.OrderTransitionSupport;
 import org.flowengine.reservation.application.support.OrderVoAssembler;
 import org.flowengine.reservation.application.support.ProviderNameSupport;
 import org.flowengine.reservation.application.support.ReservationDataScopeResolver;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.entity.FeRsvOrderChange;
 import org.flowengine.reservation.domain.entity.FeRsvOrderConfirm;

@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.FollowupCmd;
 import org.flowengine.crm.application.service.FollowupApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmFollowup;
 import org.flowengine.crm.domain.query.FollowupQuery;
 import org.springframework.web.bind.annotation.GetMapping;

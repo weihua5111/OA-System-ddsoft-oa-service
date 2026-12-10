@@ -12,7 +12,7 @@ import org.flowengine.crm.application.cmd.CrmTopCmd;
 import org.flowengine.crm.application.cmd.OrderCmd;
 import org.flowengine.crm.application.cmd.OrderTransferCmd;
 import org.flowengine.crm.application.service.OrderApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.query.OrderQuery;
 import org.springframework.web.bind.annotation.GetMapping;

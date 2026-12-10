@@ -8,7 +8,7 @@ import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrMasks;
 import org.flowengine.hr.application.talent.service.OfferEffectService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrOnboarding;
 import org.flowengine.hr.domain.core.entity.HrTalent;
 import org.flowengine.hr.domain.core.entity.HrTalentFollow;

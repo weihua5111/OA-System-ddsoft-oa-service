@@ -5,7 +5,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerPriceProtectionCmd;
 import org.flowengine.partner.application.cmd.PartnerProtectionSettleCmd;
 import org.flowengine.partner.application.service.impl.FePartnerPriceProtectionServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerPriceProtection;
 import org.flowengine.partner.domain.query.FePartnerPriceProtectionQuery;
 import org.flowengine.partner.domain.repository.FePartnerPriceProtectionRepository;

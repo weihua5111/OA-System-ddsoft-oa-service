@@ -10,7 +10,7 @@ import org.flowengine.hr.application.talent.cmd.HrPerfIndicatorCmd;
 import org.flowengine.hr.application.talent.cmd.HrPerfPlanCmd;
 import org.flowengine.hr.application.talent.query.HrPerfIndicatorQuery;
 import org.flowengine.hr.application.talent.service.HrPerfIndicatorApplicationService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfIndicator;
 import org.flowengine.hr.domain.talent.entity.HrPerfPlan;
 import org.flowengine.hr.domain.talent.repository.HrPerfIndicatorRepository;

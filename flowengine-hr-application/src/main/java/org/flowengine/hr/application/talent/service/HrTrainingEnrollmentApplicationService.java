@@ -2,7 +2,7 @@ package org.flowengine.hr.application.talent.service;
 
 import org.flowengine.hr.application.talent.cmd.HrTrainingEnrollmentCmd;
 import org.flowengine.hr.application.talent.query.HrTrainingEnrollmentQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrTrainingEnrollment;
 
 import java.util.List;

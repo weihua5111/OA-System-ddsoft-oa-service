@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.query.FePartnerQuery;
 import org.flowengine.partner.domain.repository.FePartnerIdentityRegisterRepository;
 import org.flowengine.partner.domain.repository.FePartnerRepository;

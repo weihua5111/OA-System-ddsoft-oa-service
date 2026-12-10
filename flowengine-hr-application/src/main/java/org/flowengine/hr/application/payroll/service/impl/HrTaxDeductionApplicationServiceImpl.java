@@ -8,7 +8,7 @@ import org.flowengine.hr.application.payroll.cmd.HrTaxDeductionCmd;
 import org.flowengine.hr.application.payroll.query.HrTaxDeductionQuery;
 import org.flowengine.hr.application.payroll.service.HrTaxDeductionApplicationService;
 import org.flowengine.hr.application.payroll.support.PayrollRules;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.flowengine.hr.domain.payroll.entity.HrTaxDeduction;

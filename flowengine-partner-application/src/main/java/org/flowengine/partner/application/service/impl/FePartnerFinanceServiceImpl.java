@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.partner.application.service.FePartnerFinanceService;
 import org.flowengine.partner.application.support.PartnerFinanceCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerFinance;
 import org.flowengine.partner.domain.repository.FePartnerFinanceRepository;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
 package org.flowengine.partner.procurement.application.service;
 
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.cmd.TenderLotAwardCmd;
 import org.flowengine.partner.procurement.application.cmd.TenderLotOpenCmd;
 import org.flowengine.partner.procurement.application.view.LotSummary;

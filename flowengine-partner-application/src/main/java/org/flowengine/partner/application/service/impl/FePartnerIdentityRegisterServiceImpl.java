@@ -10,7 +10,7 @@ import org.flowengine.partner.application.service.FePartnerIdentityRegisterServi
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerJsonText;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerIdentityRegister;
 import org.flowengine.partner.domain.enums.PartnerRegisterStatusEnum;
 import org.flowengine.partner.domain.repository.FePartnerIdentityRegisterRepository;

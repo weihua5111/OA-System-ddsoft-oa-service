@@ -1,7 +1,7 @@
 package org.flowengine.okr.application.support;
 
 import org.flowengine.okr.application.service.ChangeLogApplicationService;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrChangeLog;
 import org.flowengine.okr.domain.repository.FeOkrChangeLogRepository;
 

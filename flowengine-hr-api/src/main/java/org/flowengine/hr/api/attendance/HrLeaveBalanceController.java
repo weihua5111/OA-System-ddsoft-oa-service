@@ -10,7 +10,7 @@ import org.flowengine.hr.application.attendance.query.HrLeaveBalanceQuery;
 import org.flowengine.hr.application.attendance.service.HrLeaveBalanceApplicationService;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalance;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;

@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.cmd.HrCertificateCmd;
 import org.flowengine.hr.application.core.query.HrCertificateQuery;
 import org.flowengine.hr.application.core.service.HrCertificateApplicationService;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrCertificate;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

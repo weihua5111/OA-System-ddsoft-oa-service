@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerMdfApplyCmd;
 import org.flowengine.partner.application.service.impl.FePartnerMdfApplyServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerMdfApply;
 import org.flowengine.partner.domain.query.FePartnerMdfApplyQuery;
 import org.flowengine.partner.domain.repository.FePartnerMdfApplyRepository;

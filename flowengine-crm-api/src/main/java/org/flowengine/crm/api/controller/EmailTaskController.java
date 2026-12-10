@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.EmailTaskCmd;
 import org.flowengine.crm.application.cmd.MassSendAuditCmd;
 import org.flowengine.crm.application.service.EmailTaskApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmEmailTask;
 import org.flowengine.crm.domain.query.EmailTaskQuery;
 import org.springframework.web.bind.annotation.GetMapping;

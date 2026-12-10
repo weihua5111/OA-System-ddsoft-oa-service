@@ -1,7 +1,7 @@
 package org.flowengine.reservation.application.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
 import org.flowengine.reservation.domain.repository.FeRsvMaintPlanRepository;
 import org.junit.jupiter.api.BeforeEach;

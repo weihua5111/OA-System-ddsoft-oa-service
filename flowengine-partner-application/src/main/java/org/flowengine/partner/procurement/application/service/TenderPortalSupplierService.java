@@ -1,6 +1,6 @@
 package org.flowengine.partner.procurement.application.service;
 
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.view.OpenLotView;
 import org.flowengine.partner.procurement.application.view.PendingTodo;
 import org.flowengine.partner.procurement.application.view.SupplierBidView;

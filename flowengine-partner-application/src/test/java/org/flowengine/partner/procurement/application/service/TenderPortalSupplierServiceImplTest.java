@@ -11,7 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.service.impl.TenderPortalSupplierServiceImpl;
 import org.flowengine.partner.procurement.application.support.ProcurementTodoSupport;
 import org.flowengine.partner.procurement.application.view.OpenLotView;

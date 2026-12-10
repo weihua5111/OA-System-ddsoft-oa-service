@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.SmsRecordCmd;
 import org.flowengine.crm.application.service.SmsRecordApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsRecord;
 import org.flowengine.crm.domain.query.SmsRecordQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,7 +1,7 @@
 package org.flowengine.hr.domain.attendance.repository;
 
 import org.flowengine.hr.domain.attendance.entity.HrPunchRecord;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.time.LocalDateTime;
 import java.util.List;

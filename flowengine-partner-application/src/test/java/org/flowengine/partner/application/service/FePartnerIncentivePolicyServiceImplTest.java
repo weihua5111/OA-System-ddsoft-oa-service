@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerIncentivePolicyCmd;
 import org.flowengine.partner.application.service.impl.FePartnerIncentivePolicyServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerIncentivePolicy;
 import org.flowengine.partner.domain.query.FePartnerIncentivePolicyQuery;
 import org.flowengine.partner.domain.repository.FePartnerIncentivePolicyRepository;

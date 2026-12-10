@@ -9,7 +9,7 @@ import org.flowengine.partner.application.service.FePartnerMdfApplyService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerDataScopeResolver;
 import org.flowengine.partner.application.support.PartnerDocScopeGuard;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerMdfApply;
 import org.flowengine.partner.domain.enums.PartnerMdfStatusEnum;
 import org.flowengine.partner.domain.query.FePartnerMdfApplyQuery;

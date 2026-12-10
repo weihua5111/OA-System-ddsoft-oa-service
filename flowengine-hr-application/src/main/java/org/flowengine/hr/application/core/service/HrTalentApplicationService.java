@@ -4,7 +4,7 @@ import org.flowengine.hr.application.core.cmd.HrTalentCmd;
 import org.flowengine.hr.application.core.cmd.HrTalentFollowCmd;
 import org.flowengine.hr.application.core.query.HrTalentQuery;
 import org.flowengine.hr.application.core.vo.HrTalentVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 

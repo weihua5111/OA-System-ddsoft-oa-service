@@ -15,7 +15,7 @@ import org.flowengine.crm.application.cmd.WorkOrderFinishCmd;
 import org.flowengine.crm.application.cmd.WorkOrderReturnCmd;
 import org.flowengine.crm.application.cmd.WorkOrderTransferCmd;
 import org.flowengine.crm.api.vo.CrmDocDetailVO;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmWorkOrder;
 import org.flowengine.crm.domain.enums.CrmDocDomainEnum;
 import org.flowengine.crm.domain.enums.CrmFlowActionEnum;

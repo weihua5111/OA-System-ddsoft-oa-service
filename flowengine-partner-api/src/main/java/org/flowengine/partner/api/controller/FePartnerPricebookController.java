@@ -11,7 +11,7 @@ import org.flowengine.partner.application.cmd.PartnerPriceChangeReviewCmd;
 import org.flowengine.partner.application.cmd.PartnerPriceItemCmd;
 import org.flowengine.partner.application.dto.PartnerPriceConsistencyDTO;
 import org.flowengine.partner.application.service.FePartnerPricebookService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerPriceChange;
 import org.flowengine.partner.domain.entity.FePartnerPriceItem;

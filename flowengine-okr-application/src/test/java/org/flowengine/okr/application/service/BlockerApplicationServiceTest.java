@@ -466,9 +466,9 @@ class BlockerApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrBlocker> selectPage(
+        public org.flowengine.domain.model.common.PageResult<FeOkrBlocker> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long keyResultId, String status, String severity) {
-            return org.flowengine.okr.domain.common.PageResult.of(rows, rows.size(), pageNum, pageSize);
+            return org.flowengine.domain.model.common.PageResult.of(rows, rows.size(), pageNum, pageSize);
         }
 
         @Override
@@ -528,10 +528,10 @@ class BlockerApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrKeyResult> selectPage(
+        public org.flowengine.domain.model.common.PageResult<FeOkrKeyResult> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long objectiveId,
                 Long ownerId, String status, String keyword) {
-            return org.flowengine.okr.domain.common.PageResult.of(
+            return org.flowengine.domain.model.common.PageResult.of(
                     new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
         }
 
@@ -581,9 +581,9 @@ class BlockerApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrCycle> selectPage(
+        public org.flowengine.domain.model.common.PageResult<FeOkrCycle> selectPage(
                 int pageNum, int pageSize, String status, String keyword) {
-            return org.flowengine.okr.domain.common.PageResult.of(
+            return org.flowengine.domain.model.common.PageResult.of(
                     new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
         }
 

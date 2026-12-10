@@ -2,7 +2,7 @@ package org.flowengine.hr.application.payroll.service;
 
 import org.flowengine.hr.application.payroll.query.HrPayrollRunQuery;
 import org.flowengine.hr.application.payroll.vo.HrPayrollRunVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 /**
  * 薪酬核算单应用服务接口（资源 payrollRun，只读）。

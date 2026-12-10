@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.hr.application.talent.query.HrCandidateQuery;
 import org.flowengine.hr.application.talent.service.impl.HrCandidateApplicationServiceImpl;
 import org.flowengine.hr.application.talent.vo.HrCandidateVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.repository.HrBlacklistRepository;
 import org.flowengine.hr.domain.talent.entity.HrCandidate;
 import org.flowengine.hr.domain.talent.repository.HrCandidateRepository;

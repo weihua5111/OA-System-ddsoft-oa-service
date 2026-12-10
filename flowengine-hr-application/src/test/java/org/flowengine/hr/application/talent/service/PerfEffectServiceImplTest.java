@@ -6,7 +6,7 @@ import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.application.talent.cmd.HrPerfCalibrateCmd;
 import org.flowengine.hr.application.talent.service.impl.PerfEffectServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrChangeLog;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.entity.HrSalaryHistory;

@@ -8,7 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerTrainingPlanCancelCmd;
 import org.flowengine.partner.application.cmd.PartnerTrainingPlanCmd;
 import org.flowengine.partner.application.service.FePartnerTrainingPlanService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerTrainingPlan;
 import org.flowengine.partner.domain.query.FePartnerTrainingPlanQuery;

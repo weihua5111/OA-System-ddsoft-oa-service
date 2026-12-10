@@ -3,7 +3,7 @@ package org.flowengine.crm.application.export.provider;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.crm.application.export.AbstractCrmExportRowProvider;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.EmailTaskQuery;
 import org.flowengine.crm.domain.repository.FeCrmEmailTaskRepository;
 import org.springframework.stereotype.Component;

@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.query.HrEmployeeQuery;
 import org.flowengine.hr.application.core.service.EmployeeProjectionService;
 import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.flowengine.system.domain.bo.SysUserBo;

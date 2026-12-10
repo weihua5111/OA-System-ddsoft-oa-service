@@ -7,7 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.partner.application.cmd.PartnerRebatePolicyCmd;
 import org.flowengine.partner.application.service.FePartnerRebatePolicyService;
 import org.flowengine.partner.application.support.PartnerAudit;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerRebatePolicy;
 import org.flowengine.partner.domain.enums.PartnerRebatePolicyStatusEnum;
 import org.flowengine.partner.domain.query.FePartnerRebatePolicyQuery;

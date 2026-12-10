@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.WorkReportCmd;
 import org.flowengine.crm.application.service.WorkReportApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmWorkReport;
 import org.flowengine.crm.domain.query.WorkReportQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.query.HrChangeLogQuery;
 import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrChangeLog;
 import org.flowengine.hr.domain.core.repository.HrChangeLogRepository;
 import org.springframework.stereotype.Service;

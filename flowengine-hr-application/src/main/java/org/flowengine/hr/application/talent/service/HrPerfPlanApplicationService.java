@@ -2,7 +2,7 @@ package org.flowengine.hr.application.talent.service;
 
 import org.flowengine.hr.application.talent.cmd.HrPerfPlanCmd;
 import org.flowengine.hr.application.talent.query.HrPerfPlanQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfPlan;
 
 import java.util.List;

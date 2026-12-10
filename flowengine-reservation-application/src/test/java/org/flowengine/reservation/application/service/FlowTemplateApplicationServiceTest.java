@@ -1,6 +1,6 @@
 package org.flowengine.reservation.application.service;
 
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFlowStep;
 import org.flowengine.reservation.domain.entity.FeRsvFlowTemplate;
 import org.flowengine.reservation.domain.repository.FeRsvFlowStepRepository;

@@ -8,7 +8,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.ContactCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;

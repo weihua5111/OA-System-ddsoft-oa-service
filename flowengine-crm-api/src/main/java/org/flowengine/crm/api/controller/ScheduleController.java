@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.ScheduleCmd;
 import org.flowengine.crm.application.service.ScheduleApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSchedule;
 import org.flowengine.crm.domain.query.ScheduleQuery;
 import org.springframework.web.bind.annotation.GetMapping;

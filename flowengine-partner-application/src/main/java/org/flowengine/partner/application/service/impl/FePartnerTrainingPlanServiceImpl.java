@@ -9,7 +9,7 @@ import org.flowengine.partner.application.service.FePartnerTrainingPlanService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PortalLearningCalc;
 import org.flowengine.partner.application.support.TrainingCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerPortalCourse;
 import org.flowengine.partner.domain.entity.FePartnerPortalEnrollment;
 import org.flowengine.partner.domain.entity.FePartnerTrainingPlan;

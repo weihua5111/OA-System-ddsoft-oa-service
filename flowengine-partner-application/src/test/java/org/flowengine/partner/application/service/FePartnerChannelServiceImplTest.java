@@ -7,7 +7,7 @@ import org.flowengine.partner.application.cmd.PartnerSelloutCmd;
 import org.flowengine.partner.application.cmd.PartnerStoreCloseCmd;
 import org.flowengine.partner.application.cmd.PartnerStoreExpandCmd;
 import org.flowengine.partner.application.service.impl.FePartnerChannelServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerPosMonthly;
 import org.flowengine.partner.domain.entity.FePartnerPriceItem;

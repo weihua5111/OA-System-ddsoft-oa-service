@@ -8,7 +8,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerAdmissionCmd;
 import org.flowengine.partner.application.cmd.PartnerAdmissionReviewCmd;
 import org.flowengine.partner.application.service.FePartnerAdmissionService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
 import org.flowengine.partner.domain.query.FePartnerAdmissionQuery;

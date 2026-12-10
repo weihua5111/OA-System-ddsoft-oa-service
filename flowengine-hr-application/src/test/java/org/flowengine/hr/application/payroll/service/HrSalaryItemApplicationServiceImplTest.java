@@ -3,7 +3,7 @@ package org.flowengine.hr.application.payroll.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.hr.application.payroll.cmd.HrSalaryItemCmd;
 import org.flowengine.hr.application.payroll.service.impl.HrSalaryItemApplicationServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryItem;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryProfile;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryProfileVersion;

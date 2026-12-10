@@ -10,7 +10,7 @@ import org.flowengine.partner.application.dto.PartnerSampleMetricsDTO;
 import org.flowengine.partner.application.dto.PartnerSampleRankDTO;
 import org.flowengine.partner.application.dto.PartnerSampleStatsDTO;
 import org.flowengine.partner.application.service.impl.FePartnerSampleCheckServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerSampleCheck;
 import org.flowengine.partner.domain.query.FePartnerQuery;

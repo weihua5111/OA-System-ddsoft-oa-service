@@ -11,7 +11,7 @@ import org.flowengine.crm.application.cmd.CampaignStatusCmd;
 import org.flowengine.crm.application.cmd.CampaignSummaryCmd;
 import org.flowengine.crm.application.service.CampaignApplicationService;
 import org.flowengine.crm.application.service.CampaignLogApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmCampaign;
 import org.flowengine.crm.domain.entity.FeCrmCampaignLog;
 import org.flowengine.crm.domain.query.CampaignLogQuery;

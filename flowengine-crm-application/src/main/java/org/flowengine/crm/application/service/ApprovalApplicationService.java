@@ -15,7 +15,7 @@ import org.flowengine.crm.application.support.CrmApprovalActorGuard;
 import org.flowengine.crm.domain.apply.CrmApplyFields;
 import org.flowengine.crm.domain.apply.CrmApplyFormValidator;
 import org.flowengine.crm.domain.apply.CrmApplyValidationResult;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmApproval;
 import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.enums.ApprovalActionEnum;

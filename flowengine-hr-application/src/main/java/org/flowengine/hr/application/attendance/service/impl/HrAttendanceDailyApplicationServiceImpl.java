@@ -8,7 +8,7 @@ import org.flowengine.hr.application.core.support.HrDates;
 import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.domain.attendance.entity.HrAttendanceDaily;
 import org.flowengine.hr.domain.attendance.repository.HrAttendanceDailyRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.stereotype.Service;
 
 /**

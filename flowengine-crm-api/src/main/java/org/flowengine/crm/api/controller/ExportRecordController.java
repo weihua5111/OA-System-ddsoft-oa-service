@@ -11,7 +11,7 @@ import org.flowengine.crm.application.cmd.ExportRecordCmd;
 import org.flowengine.crm.application.export.CrmExportFile;
 import org.flowengine.crm.application.service.CrmExportApplicationService;
 import org.flowengine.crm.application.service.ExportRecordApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmExportRecord;
 import org.flowengine.crm.domain.query.ExportRecordQuery;
 import org.springframework.web.bind.annotation.GetMapping;

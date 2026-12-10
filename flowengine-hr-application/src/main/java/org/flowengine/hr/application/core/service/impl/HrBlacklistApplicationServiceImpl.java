@@ -8,7 +8,7 @@ import org.flowengine.hr.application.core.query.HrBlacklistQuery;
 import org.flowengine.hr.application.core.service.HrBlacklistApplicationService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrBlacklist;
 import org.flowengine.hr.domain.core.repository.HrBlacklistRepository;
 import org.springframework.stereotype.Service;

@@ -330,10 +330,10 @@ class TaskLinkApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrKeyResult> selectPage(
+        public org.flowengine.domain.model.common.PageResult<FeOkrKeyResult> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long objectiveId,
                 Long ownerId, String status, String keyword) {
-            return org.flowengine.okr.domain.common.PageResult.of(
+            return org.flowengine.domain.model.common.PageResult.of(
                     new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
         }
 

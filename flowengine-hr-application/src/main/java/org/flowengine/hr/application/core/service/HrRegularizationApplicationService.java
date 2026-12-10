@@ -2,7 +2,7 @@ package org.flowengine.hr.application.core.service;
 
 import org.flowengine.hr.application.core.cmd.HrRegularizationCmd;
 import org.flowengine.hr.application.core.query.HrRegularizationQuery;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRegularization;
 
 import java.util.List;

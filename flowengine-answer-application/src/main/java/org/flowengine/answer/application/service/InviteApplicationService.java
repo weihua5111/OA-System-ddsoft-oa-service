@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.answer.application.dto.InviteVO;
 import org.flowengine.answer.application.support.AnswerAssembler;
 import org.flowengine.answer.application.support.NoticeSender;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaInvite;
 import org.flowengine.answer.domain.entity.QaQuestion;
 import org.flowengine.answer.domain.enums.QuestionStatus;

@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerReconciliationCmd;
 import org.flowengine.partner.application.service.impl.FePartnerReconciliationServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerReconciliation;
 import org.flowengine.partner.domain.query.FePartnerReconciliationQuery;
 import org.flowengine.partner.domain.repository.FePartnerReconciliationRepository;

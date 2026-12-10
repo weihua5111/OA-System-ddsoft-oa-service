@@ -3,7 +3,7 @@ package org.flowengine.okr.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrReview;
 import org.flowengine.okr.domain.repository.FeOkrReviewRepository;
 import org.springframework.stereotype.Service;

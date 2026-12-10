@@ -12,7 +12,7 @@ import org.flowengine.partner.application.cmd.PartnerAuditVerifyCmd;
 import org.flowengine.partner.application.service.FePartnerAuditService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerAuditFinding;
 import org.flowengine.partner.domain.entity.FePartnerAuditPlan;
 import org.flowengine.partner.domain.entity.FePartnerMonitorAlert;

@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.CrmBlessingHolidayVO;
 import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.BlessingHolidayCmd;
 import org.flowengine.crm.application.service.BlessingHolidayApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.BlessingHolidayQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

@@ -8,7 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.api.vo.ExternalOrderVO;
 import org.flowengine.reservation.application.cmd.ExternalApplyCmd;
 import org.flowengine.reservation.application.cmd.OrderSubmitCmd;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvExternalApplicant;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.repository.FeRsvExternalApplicantRepository;

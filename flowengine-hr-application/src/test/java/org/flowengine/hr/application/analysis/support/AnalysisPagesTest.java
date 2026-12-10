@@ -1,6 +1,6 @@
 package org.flowengine.hr.application.analysis.support;
 
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

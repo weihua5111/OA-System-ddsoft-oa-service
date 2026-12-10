@@ -7,7 +7,7 @@ import org.flowengine.hr.application.core.query.HrHeadcountQuery;
 import org.flowengine.hr.application.core.service.HrHeadcountApplicationService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrHeadcount;
 import org.flowengine.hr.domain.core.repository.HrHeadcountRepository;
 import org.springframework.stereotype.Service;

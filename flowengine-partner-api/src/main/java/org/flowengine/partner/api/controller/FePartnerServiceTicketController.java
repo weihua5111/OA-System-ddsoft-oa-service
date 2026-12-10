@@ -12,7 +12,7 @@ import org.flowengine.partner.application.cmd.PartnerServiceTicketReopenCmd;
 import org.flowengine.partner.application.cmd.PartnerServiceTicketResolveCmd;
 import org.flowengine.partner.application.cmd.PartnerServiceTicketRespondCmd;
 import org.flowengine.partner.application.service.FePartnerServiceTicketService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerServiceTicket;
 import org.springframework.web.bind.annotation.GetMapping;

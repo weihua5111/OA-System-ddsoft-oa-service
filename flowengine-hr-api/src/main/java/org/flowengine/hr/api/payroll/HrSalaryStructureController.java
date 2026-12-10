@@ -9,7 +9,7 @@ import org.flowengine.hr.application.payroll.cmd.HrSalaryStructureCmd;
 import org.flowengine.hr.application.payroll.query.HrSalaryStructureQuery;
 import org.flowengine.hr.application.payroll.service.HrSalaryStructureApplicationService;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryStructure;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

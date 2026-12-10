@@ -9,7 +9,7 @@ import org.flowengine.partner.application.service.FePartnerCreditService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerDataScopeResolver;
 import org.flowengine.partner.application.support.PartnerDocScopeGuard;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerCredit;
 import org.flowengine.partner.domain.enums.PartnerCreditStatusEnum;
 import org.flowengine.partner.domain.query.FePartnerCreditQuery;

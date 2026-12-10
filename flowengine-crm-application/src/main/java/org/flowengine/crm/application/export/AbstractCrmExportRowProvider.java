@@ -1,6 +1,6 @@
 package org.flowengine.crm.application.export;
 
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.Collections;
 import java.util.List;

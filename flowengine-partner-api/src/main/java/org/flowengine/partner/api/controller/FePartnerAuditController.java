@@ -14,7 +14,7 @@ import org.flowengine.partner.application.cmd.PartnerAuditPlanCmd;
 import org.flowengine.partner.application.cmd.PartnerAuditRectifyCmd;
 import org.flowengine.partner.application.cmd.PartnerAuditVerifyCmd;
 import org.flowengine.partner.application.service.FePartnerAuditService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerAuditFinding;
 import org.flowengine.partner.domain.entity.FePartnerAuditPlan;

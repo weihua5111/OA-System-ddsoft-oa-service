@@ -19,7 +19,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerPortalInquiryCmd;
 import org.flowengine.partner.application.service.impl.FePartnerPortalInquiryServiceImpl;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerPortalInquiry;
 import org.flowengine.partner.domain.entity.FePartnerPortalOrder;

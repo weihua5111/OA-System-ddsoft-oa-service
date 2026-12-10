@@ -1,7 +1,7 @@
 package org.flowengine.crm.application.export.provider;
 
 import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.query.CampaignQuery;
 import org.flowengine.crm.domain.repository.FeCrmCampaignRepository;
 import org.junit.jupiter.api.Tag;

@@ -7,7 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.partner.application.cmd.PartnerEngagementMetricCmd;
 import org.flowengine.partner.application.service.FePartnerEngagementMetricService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerEngagementMetric;
 import org.flowengine.partner.domain.query.FePartnerEngagementMetricQuery;

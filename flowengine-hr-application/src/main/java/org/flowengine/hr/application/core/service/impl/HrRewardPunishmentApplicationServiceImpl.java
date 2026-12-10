@@ -9,7 +9,7 @@ import org.flowengine.hr.application.core.service.HrRewardPunishmentApplicationS
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrDates;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.repository.HrRewardPunishmentRepository;
 import org.springframework.stereotype.Service;

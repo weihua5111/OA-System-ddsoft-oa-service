@@ -3,7 +3,7 @@ package org.flowengine.hr.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrHeadcountLog;
 import org.flowengine.hr.domain.core.repository.HrHeadcountLogRepository;
 import org.flowengine.infrastructure.hr.mapper.HrHeadcountLogMapper;

@@ -7,7 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.partner.application.cmd.PartnerTagCmd;
 import org.flowengine.partner.application.service.FePartnerTagService;
 import org.flowengine.partner.application.support.PartnerAudit;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerTag;
 import org.flowengine.partner.domain.query.FePartnerTagQuery;
 import org.flowengine.partner.domain.repository.FePartnerTagRepository;

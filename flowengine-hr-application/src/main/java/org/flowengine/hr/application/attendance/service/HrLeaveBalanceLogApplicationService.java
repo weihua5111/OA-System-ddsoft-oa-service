@@ -3,7 +3,7 @@ package org.flowengine.hr.application.attendance.service;
 import org.flowengine.hr.application.attendance.cmd.HrLeaveBalanceLogCmd;
 import org.flowengine.hr.application.attendance.query.HrLeaveBalanceLogQuery;
 import org.flowengine.hr.domain.attendance.entity.HrLeaveBalanceLog;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 /**
  * 假期余额账本应用服务接口（hr_leave_balance_log 只增不改不删，仅 create+page，照 B0 只增三表口径）。

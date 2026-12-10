@@ -1,7 +1,7 @@
 package org.flowengine.partner.application.service;
 
 import org.flowengine.partner.application.service.impl.FePartnerFinanceServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerFinance;
 import org.flowengine.partner.domain.repository.FePartnerFinanceRepository;
 import org.junit.jupiter.api.Tag;

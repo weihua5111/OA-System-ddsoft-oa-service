@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.ExpenseCmd;
 import org.flowengine.crm.application.cmd.ExpenseReimburseCmd;
 import org.flowengine.crm.application.service.ExpenseApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmExpense;
 import org.flowengine.crm.domain.query.ExpenseQuery;
 import org.springframework.web.bind.annotation.GetMapping;

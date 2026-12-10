@@ -14,7 +14,7 @@ import org.flowengine.partner.application.cmd.PartnerOrderCmd;
 import org.flowengine.partner.application.cmd.PartnerOrderConfirmCmd;
 import org.flowengine.partner.application.cmd.PartnerQcCmd;
 import org.flowengine.partner.application.service.FePartnerFulfillmentService;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.common.PartnerIds;
 import org.flowengine.partner.domain.entity.FePartnerAsn;
 import org.flowengine.partner.domain.entity.FePartnerDeliveryMilestone;

@@ -3,7 +3,7 @@ package org.flowengine.hr.application.talent.service;
 import org.flowengine.hr.application.talent.cmd.HrJobPostingCmd;
 import org.flowengine.hr.application.talent.query.HrJobPostingQuery;
 import org.flowengine.hr.application.talent.vo.HrJobPostingVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 

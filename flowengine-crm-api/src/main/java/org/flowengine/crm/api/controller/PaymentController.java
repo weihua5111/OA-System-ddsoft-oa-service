@@ -10,7 +10,7 @@ import org.flowengine.crm.application.cmd.CrmTopCmd;
 import org.flowengine.crm.application.cmd.FinanceApproveCmd;
 import org.flowengine.crm.application.cmd.PaymentCmd;
 import org.flowengine.crm.application.service.PaymentApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmPayment;
 import org.flowengine.crm.domain.query.PaymentQuery;
 import org.springframework.web.bind.annotation.GetMapping;

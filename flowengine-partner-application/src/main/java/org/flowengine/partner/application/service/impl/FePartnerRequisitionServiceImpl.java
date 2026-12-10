@@ -10,7 +10,7 @@ import org.flowengine.partner.application.service.FePartnerRequisitionService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerDataScopeResolver;
 import org.flowengine.partner.application.support.PartnerDocScopeGuard;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerRequisition;
 import org.flowengine.partner.domain.enums.PartnerRequisitionStatusEnum;
 import org.flowengine.partner.domain.query.FePartnerRequisitionQuery;

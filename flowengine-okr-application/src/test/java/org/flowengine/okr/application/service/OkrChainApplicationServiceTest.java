@@ -254,11 +254,11 @@ class OkrChainApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
+        public org.flowengine.domain.model.common.PageResult<FeOkrObjective> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long ownerId,
                 Long deptId, String status, String keyword,
                 Long scopeUserId, java.util.Collection<Long> collaboratorObjectiveIds) {
-            return org.flowengine.okr.domain.common.PageResult.of(
+            return org.flowengine.domain.model.common.PageResult.of(
                     new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
         }
 
@@ -325,10 +325,10 @@ class OkrChainApplicationServiceTest {
         }
 
         @Override
-        public org.flowengine.okr.domain.common.PageResult<FeOkrKeyResult> selectPage(
+        public org.flowengine.domain.model.common.PageResult<FeOkrKeyResult> selectPage(
                 int pageNum, int pageSize, Long cycleId, Long objectiveId,
                 Long ownerId, String status, String keyword) {
-            return org.flowengine.okr.domain.common.PageResult.of(
+            return org.flowengine.domain.model.common.PageResult.of(
                     new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
         }
 

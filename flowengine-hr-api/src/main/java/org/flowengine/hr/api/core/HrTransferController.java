@@ -13,7 +13,7 @@ import org.flowengine.hr.application.core.service.HrTransferApplicationService;
 import org.flowengine.hr.application.core.service.TransferEffectService;
 import org.flowengine.hr.application.core.vo.HrTransferVo;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTransfer;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

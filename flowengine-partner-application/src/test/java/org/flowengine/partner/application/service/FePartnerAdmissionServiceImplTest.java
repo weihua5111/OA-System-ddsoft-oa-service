@@ -5,7 +5,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.partner.application.cmd.PartnerAdmissionCmd;
 import org.flowengine.partner.application.cmd.PartnerAdmissionReviewCmd;
 import org.flowengine.partner.application.service.impl.FePartnerAdmissionServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
 import org.flowengine.partner.domain.entity.FePartnerChangeLog;

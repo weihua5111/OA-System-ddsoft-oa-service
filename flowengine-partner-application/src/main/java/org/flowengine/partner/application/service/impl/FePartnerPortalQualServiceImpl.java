@@ -8,7 +8,7 @@ import org.flowengine.partner.application.cmd.PartnerPortalQualResubmitCmd;
 import org.flowengine.partner.application.service.FePartnerPortalQualService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PortalTradeCalc;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerPortalQual;
 import org.flowengine.partner.domain.enums.PartnerQualStatusEnum;

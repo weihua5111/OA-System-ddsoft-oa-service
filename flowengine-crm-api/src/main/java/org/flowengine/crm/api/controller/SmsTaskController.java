@@ -8,7 +8,7 @@ import org.flowengine.crm.api.vo.PageResultVO;
 import org.flowengine.crm.application.cmd.MassSendAuditCmd;
 import org.flowengine.crm.application.cmd.SmsTaskCmd;
 import org.flowengine.crm.application.service.SmsTaskApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsTask;
 import org.flowengine.crm.domain.query.SmsTaskQuery;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -4,7 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.hr.application.payroll.query.HrPayrollRunQuery;
 import org.flowengine.hr.application.payroll.service.impl.HrPayrollRunApplicationServiceImpl;
 import org.flowengine.hr.application.payroll.vo.HrPayrollRunVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrPayrollRun;
 import org.flowengine.hr.domain.payroll.repository.HrPayrollRunRepository;
 import org.junit.jupiter.api.Tag;

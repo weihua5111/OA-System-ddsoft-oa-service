@@ -6,7 +6,7 @@ import org.flowengine.hr.application.core.support.HrJsonTestSupport;
 import org.flowengine.hr.application.payroll.service.impl.HrSalaryItemApplicationServiceImpl;
 import org.flowengine.hr.application.payroll.service.impl.HrSalaryStructureApplicationServiceImpl;
 import org.flowengine.hr.application.payroll.service.impl.HrSocialSchemeApplicationServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryItem;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryProfile;
 import org.flowengine.hr.domain.payroll.entity.HrSalaryProfileVersion;

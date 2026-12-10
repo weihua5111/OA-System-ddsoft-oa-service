@@ -5,7 +5,7 @@ import org.flowengine.common.json.config.JacksonConfig;
 import org.flowengine.hr.application.core.cmd.HrTalentCmd;
 import org.flowengine.hr.application.core.service.impl.HrTalentApplicationServiceImpl;
 import org.flowengine.hr.application.core.vo.HrTalentVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTalent;
 import org.flowengine.hr.domain.core.entity.HrTalentFollow;
 import org.flowengine.hr.domain.core.repository.HrTalentFollowRepository;

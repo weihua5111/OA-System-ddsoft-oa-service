@@ -3,7 +3,7 @@ package org.flowengine.answer.application.service;
 import org.flowengine.answer.application.dto.CategoryCmd;
 import org.flowengine.answer.application.dto.QuestionQuery;
 import org.flowengine.answer.application.dto.QuestionVO;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaCategory;
 import org.flowengine.answer.domain.entity.QaTag;
 import org.flowengine.answer.domain.repository.CategoryRepository;

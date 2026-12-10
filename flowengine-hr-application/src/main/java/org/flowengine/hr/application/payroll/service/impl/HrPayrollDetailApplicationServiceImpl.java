@@ -6,7 +6,7 @@ import org.flowengine.hr.application.core.support.HrPages;
 import org.flowengine.hr.application.payroll.query.HrPayrollDetailQuery;
 import org.flowengine.hr.application.payroll.service.HrPayrollDetailApplicationService;
 import org.flowengine.hr.application.payroll.vo.HrPayrollDetailVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrPayrollDetail;
 import org.flowengine.hr.domain.payroll.repository.HrPayrollDetailRepository;
 import org.springframework.stereotype.Service;

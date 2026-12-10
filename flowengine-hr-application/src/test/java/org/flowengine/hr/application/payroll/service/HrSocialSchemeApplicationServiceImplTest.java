@@ -3,7 +3,7 @@ package org.flowengine.hr.application.payroll.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.hr.application.payroll.cmd.HrSocialSchemeCmd;
 import org.flowengine.hr.application.payroll.service.impl.HrSocialSchemeApplicationServiceImpl;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrSocialEnrollment;
 import org.flowengine.hr.domain.payroll.entity.HrSocialScheme;
 import org.flowengine.hr.domain.payroll.repository.HrSocialEnrollmentRepository;

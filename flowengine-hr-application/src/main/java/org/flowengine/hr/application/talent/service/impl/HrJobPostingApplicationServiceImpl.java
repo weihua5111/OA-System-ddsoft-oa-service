@@ -10,7 +10,7 @@ import org.flowengine.hr.application.talent.cmd.HrJobPostingCmd;
 import org.flowengine.hr.application.talent.query.HrJobPostingQuery;
 import org.flowengine.hr.application.talent.service.HrJobPostingApplicationService;
 import org.flowengine.hr.application.talent.vo.HrJobPostingVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrInterview;
 import org.flowengine.hr.domain.talent.entity.HrJobPosting;
 import org.flowengine.hr.domain.talent.entity.HrOffer;

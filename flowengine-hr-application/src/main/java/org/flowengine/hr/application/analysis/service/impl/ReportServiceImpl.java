@@ -13,7 +13,7 @@ import org.flowengine.hr.application.core.service.HrChangeLogService;
 import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.domain.attendance.entity.HrAttendanceMonthly;
 import org.flowengine.hr.domain.attendance.repository.HrAttendanceMonthlyRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrJobLevel;
 import org.flowengine.hr.domain.core.entity.HrTransfer;
 import org.flowengine.hr.domain.core.projection.HrDeptView;

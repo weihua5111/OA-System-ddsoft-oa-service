@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.hr.application.core.query.HrSalaryHistoryQuery;
 import org.flowengine.hr.application.core.service.HrSalaryHistoryApplicationService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrSalaryHistory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

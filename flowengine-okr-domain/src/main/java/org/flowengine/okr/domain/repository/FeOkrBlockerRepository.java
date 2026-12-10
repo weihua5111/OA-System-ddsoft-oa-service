@@ -1,6 +1,6 @@
 package org.flowengine.okr.domain.repository;
 
-import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrBlocker;
 
 import java.util.Collection;

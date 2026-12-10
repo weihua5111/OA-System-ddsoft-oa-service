@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.partner.application.support.PartnerAudit;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.procurement.application.cmd.TenderRegistrationApplyCmd;
 import org.flowengine.partner.procurement.application.cmd.TenderRegistrationQualifyCmd;
 import org.flowengine.partner.procurement.application.service.FeTenderRegistrationService;

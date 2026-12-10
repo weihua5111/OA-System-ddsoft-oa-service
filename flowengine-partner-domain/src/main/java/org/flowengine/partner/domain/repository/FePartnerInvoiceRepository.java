@@ -1,6 +1,6 @@
 package org.flowengine.partner.domain.repository;
 
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerInvoice;
 
 import java.util.Collection;

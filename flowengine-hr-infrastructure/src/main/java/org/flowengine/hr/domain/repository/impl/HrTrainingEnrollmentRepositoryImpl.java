@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrTrainingEnrollment;
 import org.flowengine.hr.domain.talent.repository.HrTrainingEnrollmentRepository;
 import org.flowengine.infrastructure.hr.mapper.HrTrainingEnrollmentMapper;

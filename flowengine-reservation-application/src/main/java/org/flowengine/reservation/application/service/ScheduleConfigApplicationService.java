@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.api.vo.PageResultVO;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvDispatchRule;
 import org.flowengine.reservation.domain.entity.FeRsvResourceLeave;
 import org.flowengine.reservation.domain.entity.FeRsvService;

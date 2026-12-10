@@ -3,7 +3,7 @@ package org.flowengine.answer.application.service;
 import org.flowengine.answer.application.dto.CommentPublishCmd;
 import org.flowengine.answer.application.dto.CommentVO;
 import org.flowengine.answer.application.support.NoticeSender;
-import org.flowengine.answer.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.answer.domain.entity.QaAnswer;
 import org.flowengine.answer.domain.entity.QaComment;
 import org.flowengine.answer.domain.entity.QaQuestion;

@@ -1,7 +1,7 @@
 package org.flowengine.reservation.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPart;
 import org.flowengine.reservation.domain.repository.FeRsvPartRepository;
 import org.junit.jupiter.api.BeforeEach;

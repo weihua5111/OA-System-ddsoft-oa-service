@@ -9,7 +9,7 @@ import org.flowengine.partner.application.service.FePartnerContactService;
 import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerScopeGuard;
 import org.flowengine.partner.application.support.PartnerSubResourceScope;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerContact;
 import org.flowengine.partner.domain.enums.PartnerDecisionRoleEnum;

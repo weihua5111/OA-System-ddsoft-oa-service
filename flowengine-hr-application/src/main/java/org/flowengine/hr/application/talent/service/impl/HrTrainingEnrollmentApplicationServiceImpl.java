@@ -13,7 +13,7 @@ import org.flowengine.hr.application.core.support.HrPermissionGate;
 import org.flowengine.hr.application.talent.cmd.HrTrainingEnrollmentCmd;
 import org.flowengine.hr.application.talent.query.HrTrainingEnrollmentQuery;
 import org.flowengine.hr.application.talent.service.HrTrainingEnrollmentApplicationService;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.flowengine.hr.domain.talent.entity.HrCourse;

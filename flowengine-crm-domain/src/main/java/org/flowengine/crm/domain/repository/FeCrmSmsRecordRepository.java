@@ -1,6 +1,6 @@
 package org.flowengine.crm.domain.repository;
 
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmSmsRecord;
 import org.flowengine.crm.domain.query.SmsRecordQuery;
 

@@ -7,7 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.partner.application.cmd.PartnerIncentivePolicyCmd;
 import org.flowengine.partner.application.service.FePartnerIncentivePolicyService;
 import org.flowengine.partner.application.support.PartnerAudit;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartnerIncentivePolicy;
 import org.flowengine.partner.domain.enums.PartnerIncentiveBaseEnum;
 import org.flowengine.partner.domain.enums.PartnerIncentiveCalcEnum;

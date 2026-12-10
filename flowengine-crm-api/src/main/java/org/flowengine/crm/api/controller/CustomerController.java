@@ -13,7 +13,7 @@ import org.flowengine.crm.application.cmd.CustomerMergeCmd;
 import org.flowengine.crm.application.cmd.CustomerToPublicCmd;
 import org.flowengine.crm.application.cmd.CustomerTransferCmd;
 import org.flowengine.crm.application.service.CustomerApplicationService;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmBizChangeLog;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmCustomerOwnership;

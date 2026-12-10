@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.attendance.entity.HrAttendanceMonthly;
 import org.flowengine.hr.domain.attendance.repository.HrAttendanceMonthlyRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.infrastructure.hr.mapper.HrAttendanceMonthlyMapper;
 import org.springframework.stereotype.Repository;
 

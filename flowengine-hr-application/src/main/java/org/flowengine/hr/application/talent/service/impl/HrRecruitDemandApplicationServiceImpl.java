@@ -9,7 +9,7 @@ import org.flowengine.hr.application.talent.cmd.HrRecruitDemandCmd;
 import org.flowengine.hr.application.talent.query.HrRecruitDemandQuery;
 import org.flowengine.hr.application.talent.service.HrRecruitDemandApplicationService;
 import org.flowengine.hr.application.talent.vo.HrRecruitDemandVo;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrRecruitDemand;
 import org.flowengine.hr.domain.talent.repository.HrJobPostingRepository;
 import org.flowengine.hr.domain.talent.repository.HrRecruitDemandRepository;

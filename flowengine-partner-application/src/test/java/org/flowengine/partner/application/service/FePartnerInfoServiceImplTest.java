@@ -12,7 +12,7 @@ import org.flowengine.partner.application.dto.PartnerDuplicateCheckVO;
 import org.flowengine.partner.application.dto.PartnerHealthRowDTO;
 import org.flowengine.partner.application.dto.PartnerStatsVO;
 import org.flowengine.partner.application.service.impl.FePartnerInfoServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
 import org.flowengine.partner.domain.entity.FePartnerChangeLog;

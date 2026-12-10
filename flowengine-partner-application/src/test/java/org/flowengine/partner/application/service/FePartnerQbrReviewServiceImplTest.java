@@ -6,7 +6,7 @@ import org.flowengine.partner.application.cmd.PartnerQbrItemCmd;
 import org.flowengine.partner.application.cmd.PartnerQbrPublishCmd;
 import org.flowengine.partner.application.cmd.PartnerQbrReviewCmd;
 import org.flowengine.partner.application.service.impl.FePartnerQbrReviewServiceImpl;
-import org.flowengine.partner.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerQbrReview;
 import org.flowengine.partner.domain.entity.PartnerQbrItem;

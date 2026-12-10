@@ -8,7 +8,7 @@ import org.flowengine.hr.application.core.query.HrFamilyQuery;
 import org.flowengine.hr.application.core.service.HrFamilyApplicationService;
 import org.flowengine.hr.application.core.support.HrAudit;
 import org.flowengine.hr.application.core.support.HrPages;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrFamily;
 import org.flowengine.hr.domain.core.repository.HrFamilyRepository;
 import org.springframework.stereotype.Service;

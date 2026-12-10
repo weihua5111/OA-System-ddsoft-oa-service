@@ -13,7 +13,7 @@ import org.flowengine.hr.application.core.service.HrRegularizationApplicationSer
 import org.flowengine.hr.application.core.service.RegularizationEffectService;
 import org.flowengine.hr.application.core.vo.HrRegularizationVo;
 import org.flowengine.hr.domain.common.HrIds;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRegularization;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

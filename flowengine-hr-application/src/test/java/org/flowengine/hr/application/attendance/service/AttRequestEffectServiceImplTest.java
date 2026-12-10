@@ -18,7 +18,7 @@ import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceLogRepositor
 import org.flowengine.hr.domain.attendance.repository.HrLeaveBalanceRepository;
 import org.flowengine.hr.domain.attendance.repository.HrLeaveTypeRepository;
 import org.flowengine.hr.domain.attendance.repository.HrPunchRecordRepository;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
 import org.flowengine.hr.domain.core.repository.HrEmployeeProjectionRepository;
 import org.junit.jupiter.api.BeforeAll;

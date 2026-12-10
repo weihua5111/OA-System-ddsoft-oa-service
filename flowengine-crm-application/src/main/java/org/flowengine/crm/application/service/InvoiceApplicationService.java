@@ -8,7 +8,7 @@ import org.flowengine.crm.application.cmd.InvoiceCmd;
 import org.flowengine.crm.application.support.CrmFinanceSupport;
 import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.crm.application.support.FinanceUserSupport;
-import org.flowengine.crm.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmInvoice;
 import org.flowengine.crm.domain.entity.FeCrmOrder;
 import org.flowengine.crm.domain.enums.InvoiceStatusEnum;

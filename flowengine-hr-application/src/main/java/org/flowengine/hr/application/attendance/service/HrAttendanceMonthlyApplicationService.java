@@ -2,7 +2,7 @@ package org.flowengine.hr.application.attendance.service;
 
 import org.flowengine.hr.application.attendance.query.HrAttendanceMonthlyQuery;
 import org.flowengine.hr.domain.attendance.entity.HrAttendanceMonthly;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 
 /**
  * 考勤月报应用服务接口（资源 attendanceMonthly，只读 page/detail）。

@@ -15,7 +15,7 @@ import org.flowengine.hr.application.talent.cmd.HrPerfCalibrateCmd;
 import org.flowengine.hr.application.talent.cmd.HrPerfPlanCmd;
 import org.flowengine.hr.application.talent.service.PerfEffectService;
 import org.flowengine.hr.application.talent.support.TalentRules;
-import org.flowengine.hr.domain.common.PageResult;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrRewardPunishment;
 import org.flowengine.hr.domain.core.entity.HrSalaryHistory;
 import org.flowengine.hr.domain.core.projection.HrEmployeeView;
