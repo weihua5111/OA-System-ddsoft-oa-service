@@ -682,11 +682,13 @@ public class ProcessMonitorController {
                 log.warn("20261126-记录转交操作日志失败: instId={}, err={}", instId, logEx.getMessage());
             }
             return R.ok("success");
-        } catch (WorkflowBusinessException e) {
-            return R.fail(e.getMessage());
         } catch (Exception e) {
-            log.error("监控转交失败: instId={}, stepId={}", instId, stepId, e);
-            return R.fail("转交失败");
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                return R.fail(e.getMessage());
+            } else {
+                log.error("监控转交失败: instId={}, stepId={}", instId, stepId, e);
+                return R.fail("转交失败");
+            }
         }
     }
 

@@ -2,7 +2,7 @@ package org.flowengine.workflow.application.workflow.service.stepsetting;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.application.workflow.dto.StepSettingBatchGetResponse;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.vo.StepSettingVO;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;

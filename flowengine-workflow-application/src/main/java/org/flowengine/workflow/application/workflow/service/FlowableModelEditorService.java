@@ -160,14 +160,16 @@ public class FlowableModelEditorService {
 
             log.info("模型已保存到本地存储: {}", modelId);
 
-        } catch (WorkflowBusinessException e) {
-            // 失败统一抛业务异常，不再返回 status=error 的成功信封，
-            // 避免调用方按 HTTP 200 判定保存成功。
-            throw e;
         } catch (Exception e) {
-            log.error("保存模型编辑器JSON失败: {}", e.getMessage(), e);
-            // 保留 cause：原始异常（如授权拒绝、唯一键冲突）排查时要看得到堆栈，不能只留一句 message。
-            throw new WorkflowBusinessException("保存模型失败: " + e.getMessage(), e);
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                // 失败统一抛业务异常，不再返回 status=error 的成功信封，
+                // 避免调用方按 HTTP 200 判定保存成功。
+                throw wbe;
+            } else {
+                log.error("保存模型编辑器JSON失败: {}", e.getMessage(), e);
+                // 保留 cause：原始异常（如授权拒绝、唯一键冲突）排查时要看得到堆栈，不能只留一句 message。
+                throw new WorkflowBusinessException("保存模型失败: " + e.getMessage(), e);
+            }
         }
     }
 
@@ -207,13 +209,15 @@ public class FlowableModelEditorService {
             resultNode.put("message", "模型已保存到本地存储");
             return resultNode;
 
-        } catch (WorkflowBusinessException e) {
-            // 失败统一抛业务异常，不再返回 status=error 的
-            // 成功信封，避免调用方按 HTTP 200 判定保存成功。
-            throw e;
         } catch (Exception e) {
-            log.error("保存模型编辑器JSON失败: {}", e.getMessage(), e);
-            throw new WorkflowBusinessException("保存模型失败: " + e.getMessage(), e);
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                // 失败统一抛业务异常，不再返回 status=error 的
+                // 成功信封，避免调用方按 HTTP 200 判定保存成功。
+                throw wbe;
+            } else {
+                log.error("保存模型编辑器JSON失败: {}", e.getMessage(), e);
+                throw new WorkflowBusinessException("保存模型失败: " + e.getMessage(), e);
+            }
         }
     }
 
@@ -265,12 +269,14 @@ public class FlowableModelEditorService {
             resultNode.put("message", "模型发布成功");
             return resultNode;
 
-        } catch (WorkflowBusinessException e) {
-            // 发布失败不再包装成成功响应。
-            throw e;
         } catch (Exception e) {
-            log.error("发布模型失败: {}", e.getMessage(), e);
-            throw new WorkflowBusinessException("发布模型失败: " + e.getMessage(), e);
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                // 发布失败不再包装成成功响应。
+                throw wbe;
+            } else {
+                log.error("发布模型失败: {}", e.getMessage(), e);
+                throw new WorkflowBusinessException("发布模型失败: " + e.getMessage(), e);
+            }
         }
     }
 

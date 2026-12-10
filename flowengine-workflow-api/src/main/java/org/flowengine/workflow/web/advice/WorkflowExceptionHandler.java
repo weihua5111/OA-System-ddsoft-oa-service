@@ -1,6 +1,6 @@
 package org.flowengine.workflow.web.advice;
 
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.common.core.domain.R;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,8 +43,8 @@ import java.util.Map;
  * <p><b>本类刻意不加 {@code @Order}，因此当前不可达 —— 不要「顺手修好」，也不要删。</b>
  * {@code ExceptionHandlerExceptionResolver} 按 advice 顺序命中即停、不看异常类型特异性，
  * 无 {@code @Order} 一律按最低优先级处理，于是 workflow 的
- * {@code WorkflowGlobalExceptionHandler} / {@code WorkflowApplicationExceptionHandler} /
- * {@code WorkflowDomainExceptionHandler}（均 {@code @Order(100)}）会先命中。
+ * {@code WorkflowGlobalExceptionHandler} / {@code WorkflowBusinessExceptionHandler}（
+ * 原 {@code WorkflowApplicationExceptionHandler} 与 {@code WorkflowDomainExceptionHandler} 已合并进它，均 {@code @Order(100)}）会先命中。
  * 本类的 errorCode→HTTP 状态映射（412 / 404 / 409 / 410 / 403 / 400）是这份独有能力
  * 目前唯一的实现处：激活它会让 workflow 全部接口在这些错误码上从 HTTP 200 集体变 4xx，
  * 前端 axios 拦截器按请求失败处理，属大面积行为变更；删掉则丢掉将来激活的选项。

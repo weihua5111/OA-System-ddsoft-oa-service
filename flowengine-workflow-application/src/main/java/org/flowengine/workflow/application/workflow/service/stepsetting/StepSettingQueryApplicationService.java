@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.StepSettingBatchGetResponse;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.application.workflow.vo.StepSettingVO;
 import org.flowengine.workflow.domain.model.definition.StepSetting;

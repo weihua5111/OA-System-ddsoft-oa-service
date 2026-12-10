@@ -795,10 +795,12 @@ public class ExternalUseLegacyController {
             orderedData.put("success", data.getOrDefault("success", true));
             orderedData.put("message", data.getOrDefault("message", "流程启动成功"));
             return legacyOk(orderedData);
-        } catch (WorkflowBusinessException ex) {
-            return legacyFail("010010", "流程发起失败");
         } catch (Exception ex) {
-            return legacyFail("010000", "服务器抛出异常");
+            if (ex instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                return legacyFail("010010", "流程发起失败");
+            } else {
+                return legacyFail("010000", "服务器抛出异常");
+            }
         }
     }
 
@@ -836,10 +838,12 @@ public class ExternalUseLegacyController {
             data.put("instId", "");
             data.put("token", "guest-token");
             return legacyOk(data);
-        } catch (WorkflowBusinessException ex) {
-            return legacyFail("010005", "流程不存在");
         } catch (Exception ex) {
-            return legacyFail("010026", "步骤设置不正确");
+            if (ex instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                return legacyFail("010005", "流程不存在");
+            } else {
+                return legacyFail("010026", "步骤设置不正确");
+            }
         }
     }
 

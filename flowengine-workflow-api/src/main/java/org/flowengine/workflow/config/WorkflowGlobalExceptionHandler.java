@@ -36,7 +36,7 @@ public class WorkflowGlobalExceptionHandler {
     // 原先此处有 @ExceptionHandler(WorkflowBusinessException.class)
     // （domain 层那个），但与本类和公共 GlobalExceptionHandler 都无 @Order，
     // 命中谁取决于 bean 注册顺序，实际上这段代码从未生效。
-    // 现已迁到带 @Order(100) 的 WorkflowDomainExceptionHandler 独占处理，
+    // 现已迁到带 @Order(100) 的 WorkflowBusinessExceptionHandler 独占处理，
     // 本类不再重复声明同一类型，避免「两个 advice 抢一个异常」的困惑。
 
     /**

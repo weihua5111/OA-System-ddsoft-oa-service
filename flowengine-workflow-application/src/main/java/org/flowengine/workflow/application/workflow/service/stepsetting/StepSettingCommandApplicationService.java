@@ -6,7 +6,7 @@ import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest.StepPayload;
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveResponse;
 import org.flowengine.workflow.application.workflow.event.StepSettingChangedEvent;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;

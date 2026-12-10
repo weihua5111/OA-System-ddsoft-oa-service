@@ -13,7 +13,7 @@ import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 // 所以「流程实例不存在」在改动前是 HTTP 200 + body.code=400，与同接口的 403 不是一种响应形状：
 // 前端与网关要按两套规则分支，且 body 里的 code 不同仍是一条可枚举的信号。
 // 统一改用 application 层的 instanceNotFound() 后是标准 404，响应形状与告警语义都正确。
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

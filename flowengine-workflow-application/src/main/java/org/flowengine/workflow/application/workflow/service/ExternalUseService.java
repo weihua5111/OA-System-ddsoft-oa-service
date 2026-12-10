@@ -280,16 +280,18 @@ public class ExternalUseService {
                 if (assigneeUsers.isEmpty()) {
                     assigneeUsers.add(loginName);
                 }
-            } catch (WorkflowBusinessException e) {
-                // P1-09：启动失败语义原样上抛触发回滚。
-                throw e;
             } catch (Exception e) {
-                // 步骤初始化失败不影响流程已启动的事实
-                if (assigneeUsers.isEmpty()) {
-                    assigneeUsers.add(loginName);
+                if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                    // P1-09：启动失败语义原样上抛触发回滚。
+                    throw wbe;
+                } else {
+                    // 步骤初始化失败不影响流程已启动的事实
+                    if (assigneeUsers.isEmpty()) {
+                        assigneeUsers.add(loginName);
+                    }
+                    log.warn("[启动-外部] 生成第一个步骤待办失败: instId={}, err={}",
+                            instInfo.getInstId(), e.getMessage(), e);
                 }
-                log.warn("[启动-外部] 生成第一个步骤待办失败: instId={}, err={}",
-                        instInfo.getInstId(), e.getMessage(), e);
             }
         } else {
             // Flowable 启动失败场景，assigneeUsers 填 starter 用于通知兜底

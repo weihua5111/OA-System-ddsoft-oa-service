@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingCacheService;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.flowengine.workflow.domain.model.definition.StepSetting;

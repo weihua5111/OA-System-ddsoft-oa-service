@@ -128,7 +128,7 @@ public class ProcessInstanceAccessGuard {
         String currentUserId = currentLoginIdOrNull();
         if (currentUserId == null) {
             log.warn("流程详情访问被拒绝（无登录会话）: instId={}", instId);
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceAccessDenied(instId);
         }
         if (SecurityUtils.isAdmin()) {
@@ -142,14 +142,14 @@ public class ProcessInstanceAccessGuard {
     /** instId 为空属调用方错误，不能按「无权」处理，否则会盖掉真正的参数问题。 */
     private void checkInstanceIdPresent(String instId) {
         if (instId == null || instId.isBlank()) {
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceNotFound("(empty)");
         }
     }
 
     private void deny(String instId, String currentUserId) {
         log.warn("流程详情访问被拒绝（非实例参与人）: instId={}, userId={}", instId, currentUserId);
-        throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+        throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                 .instanceAccessDenied(instId);
     }
 
@@ -267,17 +267,17 @@ public class ProcessInstanceAccessGuard {
         // 20261130-chenweihua：软删除与挂起冻结都必须挡在业务写入之前，
         // 否则列表隐藏了实例，接口调用方仍可直接写意见/附件/表单数据
         if (instInfo.getDeleteStatus() != null && instInfo.getDeleteStatus() == 1) {
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceDeleted(instId);
         }
         if (instInfo.getHoldUpStatus() != null && instInfo.getHoldUpStatus() == 1) {
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceFrozen(instId);
         }
         Integer status = instInfo.getStatus();
         if (ProcessInstanceStatusEnum.isTerminal(status)) {
             log.warn("实例已结束，业务写入被拒绝: instId={}, status={}", instId, status);
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceAlreadyEnded(instId, status);
         }
     }

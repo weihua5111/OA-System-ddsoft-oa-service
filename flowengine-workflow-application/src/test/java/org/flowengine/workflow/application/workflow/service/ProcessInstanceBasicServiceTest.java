@@ -6,7 +6,7 @@ import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 // instanceNotFound()，否则 errorCode=null 会落到 mapStatus 的 500 兜底分支
 // （详见 ProcessInstanceBasicService 里改 import 那段的说明）。此处同步换成 application 层，
 // 并把 INSTANCE_NOT_FOUND 的 404 语义一并断言住，防止将来又退回无码异常。
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

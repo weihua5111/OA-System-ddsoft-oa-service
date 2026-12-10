@@ -81,11 +81,13 @@ public class FlowLedgerDataService {
                 columns
             );
 
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.error("查询台账数据失败: {}", e.getMessage(), e);
-            throw new WorkflowBusinessException("查询台账数据失败: " + e.getMessage());
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.error("查询台账数据失败: {}", e.getMessage(), e);
+                throw new WorkflowBusinessException("查询台账数据失败: " + e.getMessage());
+            }
         }
     }
 

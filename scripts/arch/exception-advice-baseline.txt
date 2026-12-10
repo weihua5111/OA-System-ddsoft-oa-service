@@ -5,6 +5,12 @@
 #
 # 2026-12-09 建立。当天整改前后实测对照：
 #   advice_total        22 -> 19（删 OaprojectApi / Carousel / Form 三个死 advice）
+#   2026-12-10 再 19 -> 18：WorkflowApplicationExceptionHandler 与
+#   WorkflowDomainExceptionHandler 合并为 WorkflowBusinessExceptionHandler。
+#   合并前两者同 @Order(100)、同 basePackages、且各自 @ExceptionHandler 同一个类型；
+#   WorkflowBusinessException 两类合一后若保留两份，Spring「命中即停」会让其中一份静默失效，
+#   响应 code 在 400 与 500 之间随 bean 注册顺序漂移。合并进一个处理器后用
+#   isContractFailure() 分流，两侧日志文案与响应体逐字保持原样。
 #   dead_advice          3 ->  0（转为硬失败，不再进基线）
 #   unordered_unscoped   2 ->  1
 #   generic_fallback    13 -> 11

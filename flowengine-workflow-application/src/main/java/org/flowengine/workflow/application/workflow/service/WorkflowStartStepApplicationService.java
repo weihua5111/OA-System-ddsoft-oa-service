@@ -8,7 +8,7 @@ import org.flowable.task.api.Task;
 import org.flowengine.workflow.application.workflow.dto.StartStepInitContext;
 import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;

@@ -5,7 +5,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftCallbackDTO;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

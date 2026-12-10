@@ -11,7 +11,7 @@ import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.task.api.Task;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
@@ -301,11 +301,13 @@ public class SubmitPostProcessService {
         InitNextStepResult initResult;
         try {
             initResult = self.initNextStepSignUser(instId, userId, variables);
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.error("[提交后处理] 初始化下一步骤失败: instId={}, err={}", instId, e.getMessage(), e);
-            throw WorkflowBusinessException.internal("提交后处理失败：初始化下一步待办异常 — " + e.getMessage());
+            if (e instanceof WorkflowBusinessException wbe && wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.error("[提交后处理] 初始化下一步骤失败: instId={}, err={}", instId, e.getMessage(), e);
+                throw WorkflowBusinessException.internal("提交后处理失败：初始化下一步待办异常 — " + e.getMessage());
+            }
         }
 
         // ===== 步骤 1.2：无下一步 → 判定流程结束（P0-2 兜底）=====
@@ -676,6 +678,10 @@ public class SubmitPostProcessService {
                 resolveNextStepUsersFromSetting(instId, instInfo, nextStepId, userId, starterId,
                         sponsorUsers, participantUsers);
             } catch (WorkflowBusinessException e) {
+                // 类型合并后本 catch 也会命中领域校验失败，那一类原先不被这里截走，原样上抛。
+                if (!e.isContractFailure()) {
+                    throw e;
+                }
                 // 步骤无预设配置时，统一报「办理人不能空」，
                 // 与「提交未选人」的拦截文案一致；其他错误（如实例版本缺失）原样抛出。
                 if ("STEP_HAS_NO_APPROVER".equals(e.getErrorCode())) {
@@ -1040,10 +1046,12 @@ public class SubmitPostProcessService {
             //    提交意见时触发，并做「该步骤该用户第一条意见」判定；提交任务链路不再触发。
             //    stepRead 由阅读接口触发，stepTimeOut 由定时扫描触发。
             log.info("[步骤附加操作] 完成: instId={}", instId);
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.warn("[步骤附加操作] 异常（不影响主流程）: instId={}, err={}", instId, e.getMessage());
+            if (e instanceof WorkflowBusinessException wbe && wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.warn("[步骤附加操作] 异常（不影响主流程）: instId={}, err={}", instId, e.getMessage());
+            }
         }
     }
 
@@ -1191,11 +1199,13 @@ public class SubmitPostProcessService {
                     executeAppendFunEvent(event, funJson, instInfo, stepId, stepName,
                             instId, userId, appendFunType);
                     executedCount++;
-                } catch (WorkflowBusinessException e) {
-                    throw e;
                 } catch (Exception e) {
-                    log.warn("[步骤附加操作] 执行事件失败: type={}, event={}, err={}",
-                            appendFunType, event, e.getMessage());
+                    if (e instanceof WorkflowBusinessException wbe && wbe.isContractFailure()) {
+                        throw wbe;
+                    } else {
+                        log.warn("[步骤附加操作] 执行事件失败: type={}, event={}, err={}",
+                                appendFunType, event, e.getMessage());
+                    }
                 }
             }
             return executedCount > 0;

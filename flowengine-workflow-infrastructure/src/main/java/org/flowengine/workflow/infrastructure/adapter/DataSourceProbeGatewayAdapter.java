@@ -65,6 +65,12 @@ public class DataSourceProbeGatewayAdapter implements DataSourceProbeGateway {
                 return result(true, System.currentTimeMillis() - startTime, databaseVersion, null);
             }
         } catch (WorkflowBusinessException e) {
+            // 契约失败原先不被本 catch 命中，落到末尾的 catch (Exception) 兜底，
+            // 类型合并后必须显式回到那个口径，否则提示文案会从「数据源测试异常」变成裸 message。
+            if (e.isContractFailure()) {
+                return result(false, System.currentTimeMillis() - startTime, null,
+                        "数据源测试异常: " + e.getMessage());
+            }
             // 不支持的类型：原实现由调用方在 catch(Exception) 里统一转成失败结果，此处保持一致
             return result(false, System.currentTimeMillis() - startTime, null, e.getMessage());
         } catch (ClassNotFoundException e) {

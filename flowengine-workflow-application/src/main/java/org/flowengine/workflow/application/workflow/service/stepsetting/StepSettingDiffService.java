@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.StepSettingDiffResponse;
 import org.flowengine.workflow.application.workflow.dto.StepSettingDiffResponse.FieldPatch;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;

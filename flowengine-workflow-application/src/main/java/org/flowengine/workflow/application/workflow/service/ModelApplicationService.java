@@ -865,11 +865,13 @@ public class ModelApplicationService {
             } else {
                 refresh.run();
             }
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.error("保存应用配置失败: modelId={}", modelId, e);
-            throw new WorkflowBusinessException("保存应用配置失败");
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.error("保存应用配置失败: modelId={}", modelId, e);
+                throw new WorkflowBusinessException("保存应用配置失败");
+            }
         }
     }
 

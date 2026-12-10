@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import cn.dev33.satoken.stp.StpUtil;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;

@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;

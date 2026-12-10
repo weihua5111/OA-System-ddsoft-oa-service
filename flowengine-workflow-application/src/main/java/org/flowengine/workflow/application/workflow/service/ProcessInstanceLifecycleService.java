@@ -194,12 +194,14 @@ public class ProcessInstanceLifecycleService {
             if (assigneeUsers.isEmpty()) {
                 assigneeUsers.add(userId);
             }
-        } catch (WorkflowBusinessException e) {
-            // P1-09：上面主动抛出的启动失败语义，原样上抛触发回滚，不再降级为"只有发起人有待办"。
-            throw e;
         } catch (Exception e) {
-            log.warn("初始化第一个步骤失败: instId={}, error={}", instance.getId(), e.getMessage(), e);
-            assigneeUsers.add(userId);
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                // P1-09：上面主动抛出的启动失败语义，原样上抛触发回滚，不再降级为"只有发起人有待办"。
+                throw wbe;
+            } else {
+                log.warn("初始化第一个步骤失败: instId={}, error={}", instance.getId(), e.getMessage(), e);
+                assigneeUsers.add(userId);
+            }
         }
 
         // 求值工作名称表达式。必须在首步骤初始化之后：

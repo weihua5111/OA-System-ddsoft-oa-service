@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service.stepsetting;
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest.StepPayload;
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveResponse;
-import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;

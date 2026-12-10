@@ -324,12 +324,14 @@ public class TaskExecutionService {
                         dto.getOpinion(),
                         dto.getApprovalResult(),
                         variables);
-            } catch (WorkflowBusinessException e) {
-                throw e;
             } catch (Exception e) {
-                log.error("[TaskExecutionService] 提交后处理异常: taskId={}, err={}",
-                        taskId, e.getMessage(), e);
-                throw new WorkflowBusinessException("提交后处理失败: " + e.getMessage());
+                if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                    throw wbe;
+                } else {
+                    log.error("[TaskExecutionService] 提交后处理异常: taskId={}, err={}",
+                            taskId, e.getMessage(), e);
+                    throw new WorkflowBusinessException("提交后处理失败: " + e.getMessage());
+                }
             }
 
             // D2 自动化条件结果=通知用户（引擎推进后逐人发送，
@@ -572,11 +574,13 @@ public class TaskExecutionService {
                         operatorId, taskId, t.getAssignee());
                 throw new WorkflowBusinessException("无权操作该任务：当前用户不是办理人");
             }
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.error("[TaskExecutionService] 操作人授权校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
-            throw new WorkflowBusinessException("操作权限校验失败: " + e.getMessage());
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.error("[TaskExecutionService] 操作人授权校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
+                throw new WorkflowBusinessException("操作权限校验失败: " + e.getMessage());
+            }
         }
     }
 
@@ -610,11 +614,11 @@ public class TaskExecutionService {
             // 从 API 直调仍能提交；这里按真实任务反查实例状态，统一挡住
             var inst = instInfoMapper.selectByTaskId(realTaskId);
             if (inst != null && inst.getDeleteStatus() != null && inst.getDeleteStatus() == 1) {
-                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                         .instanceDeleted(inst.getInstId());
             }
             if (inst != null && inst.getHoldUpStatus() != null && inst.getHoldUpStatus() == 1) {
-                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                         .instanceFrozen(inst.getInstId());
             }
             if (operatorId == null || operatorId.isBlank()) {
@@ -625,11 +629,13 @@ public class TaskExecutionService {
                         operatorId, taskId, t.getAssignee());
                 throw new WorkflowBusinessException("无权提交该任务：当前用户不是办理人");
             }
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.error("[TaskExecutionService] 提交前校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
-            throw new WorkflowBusinessException("提交前校验失败: " + e.getMessage());
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.error("[TaskExecutionService] 提交前校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
+                throw new WorkflowBusinessException("提交前校验失败: " + e.getMessage());
+            }
         }
 
         // ============ ：严格校验目标步骤必须实际选择主办人或经办人 ============
@@ -854,11 +860,11 @@ public class TaskExecutionService {
         InstInfoPO targetInst = instInfoMapper.selectByInstId(instId);
         if (targetInst != null) {
             if (targetInst.getDeleteStatus() != null && targetInst.getDeleteStatus() == 1) {
-                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                         .instanceDeleted(instId);
             }
             if (targetInst.getHoldUpStatus() != null && targetInst.getHoldUpStatus() == 1) {
-                throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                         .instanceFrozen(instId);
             }
         }
@@ -1168,11 +1174,11 @@ public class TaskExecutionService {
             return;
         }
         if (inst.getDeleteStatus() != null && inst.getDeleteStatus() == 1) {
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceDeleted(inst.getInstId());
         }
         if (inst.getHoldUpStatus() != null && inst.getHoldUpStatus() == 1) {
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+            throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                     .instanceFrozen(inst.getInstId());
         }
     }

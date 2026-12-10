@@ -83,11 +83,13 @@ public class ProcessAttachmentApplicationService {
                     userId,
                     userId);
             return toMap(saved);
-        } catch (WorkflowBusinessException e) {
-            throw e;
         } catch (Exception e) {
-            log.error("上传附件失败: instanceId={}, fileName={}", instanceId, originalName, e);
-            throw new WorkflowBusinessException("上传附件失败: " + e.getMessage(), e);
+            if (e instanceof WorkflowBusinessException wbe && !wbe.isContractFailure()) {
+                throw wbe;
+            } else {
+                log.error("上传附件失败: instanceId={}, fileName={}", instanceId, originalName, e);
+                throw new WorkflowBusinessException("上传附件失败: " + e.getMessage(), e);
+            }
         }
     }
 
