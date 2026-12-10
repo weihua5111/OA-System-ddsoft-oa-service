@@ -67,8 +67,13 @@ public interface FormDesignMapper extends BaseMapper<FormDesignPO> {
                                      @Param("responsibleDepartment") String responsibleDepartment);
 
     /**
+     * 查某表单某版本已登记的物理数据表。
+     *
+     * <p>数据来自权威登记表 {@code fe_frm_physical_table}，不是按表名前缀猜：
+     * 原先用 {@code LIKE 'form_data_%'} 匹配，而该前缀在库里一张表都没有，报表恒返回空。
      */
-    List<String> selectFormDataTables(@Param("tableNamePattern") String tableNamePattern);
+    List<String> selectFormDataTables(@Param("formKey") String formKey,
+                                      @Param("formVersion") Integer formVersion);
 
     /**
      */

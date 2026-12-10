@@ -247,10 +247,18 @@
          ① DATABASE() 在 PG 不存在，当前库的等价概念是 current_schema()；
          ② information_schema 里的标识符已被折叠成小写，若 tableNamePattern 由
             大写表名拼成则永远匹配不上，调用方需保证传入小写形式。 -->
+    <!-- T1.3b：动态表单数据的权威落点是 fe_frm_physical_table 登记表，
+         表名形如 fe_frm_fd_{formId}_v{version}。原先按 information_schema + LIKE 'form_data_%'
+         匹配，而 form_data_* 这个前缀在库里一张表都没有（实测 0 张），
+         于是报表永远查到 0 张表、永远返回空数据。
+         改成读登记表还有一个好处：只有登记过的表才会被查询，
+         未激活或建到一半的表不会混进来。 -->
     <select id="selectFormDataTables" resultType="java.lang.String">
-        SELECT table_name FROM information_schema.tables
-        WHERE table_schema = current_schema()
-        AND table_name LIKE #{tableNamePattern}
+        SELECT pt.table_name
+        FROM fe_frm_physical_table pt
+        WHERE pt.form_key = #{formKey}
+          AND pt.form_version = #{formVersion}
+        ORDER BY pt.form_version DESC, pt.id ASC
     </select>
 
     <!-- 20260605-陈伟华-查询指定表中的列是否存在
@@ -269,15 +277,15 @@
          所有过滤值一律走 #{} 预编译，黑名单兜底不再需要。 -->
     <select id="selectFormDetailData" resultType="java.util.Map">
         <foreach collection="tables" item="tableName" separator=" UNION ALL ">
-            SELECT ${selectFields} FROM "${tableName}" WHERE 1=1
+            SELECT ${selectFields} FROM "${tableName}" WHERE del_flag = 0
             <if test="userId != null and userId != ''">
-                AND BEGINUSER = #{userId}
+                AND create_by = #{userId}
             </if>
             <if test="deptId != null and deptId != ''">
-                AND BEGINUSER IN (SELECT user_id FROM sys_user WHERE dept_id = #{deptId})
+                AND dept_id = #{deptId}
             </if>
             <if test="startTime != null and startTime != ''">
-                AND BEGINTIME BETWEEN #{startTime} AND #{endTime}
+                AND create_time BETWEEN CAST(#{startTime} AS TIMESTAMP) AND CAST(#{endTime} AS TIMESTAMP)
             </if>
             <choose>
                 <!-- 20261209：MySQL 专有函数改 PostgreSQL（实测 18.6 上 YEAR/QUARTER/MONTH/
@@ -285,12 +293,12 @@
                      ⚠ WEEK 口径差异未消除：MySQL WEEK() 默认周日起算、取值 0-53，
                      PG EXTRACT(WEEK) 是 ISO 8601 周一起算、取值 1-53，跨年周归属也不同。
                      这里先让查询能跑，按 ISO 周返回；若业务要周日起算的旧口径，
-                     需改成 EXTRACT(WEEK FROM BEGINTIME - 1) 之类的偏移，属产品决策（见工作清单 D15）。 -->
-                <when test="period == 'year'">AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM CURRENT_DATE)</when>
-                <when test="period == 'season'">AND EXTRACT(QUARTER FROM BEGINTIME) = EXTRACT(QUARTER FROM NOW()) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
-                <when test="period == 'month'">AND EXTRACT(MONTH FROM BEGINTIME) = EXTRACT(MONTH FROM NOW()) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
-                <when test="period == 'week'">AND EXTRACT(WEEK FROM BEGINTIME) = EXTRACT(WEEK FROM NOW()) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
-                <when test="period == 'day'">AND EXTRACT(DAY FROM BEGINTIME) = EXTRACT(DAY FROM CURRENT_DATE) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
+                     需改成 EXTRACT(WEEK FROM create_time - 1) 之类的偏移，属产品决策（见工作清单 D15）。 -->
+                <when test="period == 'year'">AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM CURRENT_DATE)</when>
+                <when test="period == 'season'">AND EXTRACT(QUARTER FROM create_time) = EXTRACT(QUARTER FROM NOW()) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
+                <when test="period == 'month'">AND EXTRACT(MONTH FROM create_time) = EXTRACT(MONTH FROM NOW()) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
+                <when test="period == 'week'">AND EXTRACT(WEEK FROM create_time) = EXTRACT(WEEK FROM NOW()) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
+                <when test="period == 'day'">AND EXTRACT(DAY FROM create_time) = EXTRACT(DAY FROM CURRENT_DATE) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
             </choose>
         </foreach>
     </select>
@@ -299,15 +307,15 @@
     <select id="selectFormCompositionData" resultType="java.util.Map">
         SELECT a.columnName, a.columnTime FROM (
         <foreach collection="tables" item="tableName" separator=" UNION ALL ">
-            SELECT "${field}" as columnName, BEGINTIME as columnTime FROM "${tableName}" WHERE 1=1
+            SELECT "${field}" as columnName, create_time as columnTime FROM "${tableName}" WHERE del_flag = 0
             <if test="userId != null and userId != ''">
-                AND BEGINUSER = #{userId}
+                AND create_by = #{userId}
             </if>
             <if test="deptId != null and deptId != ''">
-                AND BEGINUSER IN (SELECT user_id FROM sys_user WHERE dept_id = #{deptId})
+                AND dept_id = #{deptId}
             </if>
             <if test="startTime != null and startTime != ''">
-                AND BEGINTIME BETWEEN #{startTime} AND #{endTime}
+                AND create_time BETWEEN CAST(#{startTime} AS TIMESTAMP) AND CAST(#{endTime} AS TIMESTAMP)
             </if>
             <choose>
                 <!-- 20261209：MySQL 专有函数改 PostgreSQL（实测 18.6 上 YEAR/QUARTER/MONTH/
@@ -315,12 +323,12 @@
                      ⚠ WEEK 口径差异未消除：MySQL WEEK() 默认周日起算、取值 0-53，
                      PG EXTRACT(WEEK) 是 ISO 8601 周一起算、取值 1-53，跨年周归属也不同。
                      这里先让查询能跑，按 ISO 周返回；若业务要周日起算的旧口径，
-                     需改成 EXTRACT(WEEK FROM BEGINTIME - 1) 之类的偏移，属产品决策（见工作清单 D15）。 -->
-                <when test="period == 'year'">AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM CURRENT_DATE)</when>
-                <when test="period == 'season'">AND EXTRACT(QUARTER FROM BEGINTIME) = EXTRACT(QUARTER FROM NOW()) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
-                <when test="period == 'month'">AND EXTRACT(MONTH FROM BEGINTIME) = EXTRACT(MONTH FROM NOW()) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
-                <when test="period == 'week'">AND EXTRACT(WEEK FROM BEGINTIME) = EXTRACT(WEEK FROM NOW()) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
-                <when test="period == 'day'">AND EXTRACT(DAY FROM BEGINTIME) = EXTRACT(DAY FROM CURRENT_DATE) AND EXTRACT(YEAR FROM BEGINTIME) = EXTRACT(YEAR FROM NOW())</when>
+                     需改成 EXTRACT(WEEK FROM create_time - 1) 之类的偏移，属产品决策（见工作清单 D15）。 -->
+                <when test="period == 'year'">AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM CURRENT_DATE)</when>
+                <when test="period == 'season'">AND EXTRACT(QUARTER FROM create_time) = EXTRACT(QUARTER FROM NOW()) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
+                <when test="period == 'month'">AND EXTRACT(MONTH FROM create_time) = EXTRACT(MONTH FROM NOW()) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
+                <when test="period == 'week'">AND EXTRACT(WEEK FROM create_time) = EXTRACT(WEEK FROM NOW()) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
+                <when test="period == 'day'">AND EXTRACT(DAY FROM create_time) = EXTRACT(DAY FROM CURRENT_DATE) AND EXTRACT(YEAR FROM create_time) = EXTRACT(YEAR FROM NOW())</when>
             </choose>
             <if test="specifyDataList != null and specifyDataList.size() > 0">
                 AND (

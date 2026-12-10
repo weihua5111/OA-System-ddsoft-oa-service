@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.flowengine.common.core.domain.dto.RoleDTO;
+import org.flowengine.common.core.domain.model.LoginUser;
+import org.flowengine.common.satoken.utils.LoginHelper;
 
 /**
  * 迁移自 jeespring-formdesign 中的报表相关功能
@@ -45,11 +48,14 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     );
 
     /**
-     * 表名白名单模式（仅允许form_data_开头的表名）
-     * 开发时间：2026-09-07
-     * 作者：chenweihua
+     * 表名白名单：动态表单数据表一律以 fe_frm_ 开头（建表方 FormTableManagerService 的命名规则）。
+     *
+     * <p>原值是 {@code ^form_data_}，那是 MySQL 年代的旧命名，库里一张这样的表都没有，
+     * 于是白名单会把所有合法表名判成非法、动态查询直接放弃。
+     * 白名单是「校验服务端自己算出来的表名」，仍然必须保留——
+     * 表名走 ${} 拼进 SQL，没有这道闸就是注入口。
      */
-    private static final Pattern TABLE_NAME_PATTERN = Pattern.compile("^form_data_[a-zA-Z0-9_]{1,50}$");
+    private static final Pattern TABLE_NAME_PATTERN = Pattern.compile("^fe_frm_[a-z0-9_]{1,57}$");
 
     /**
      * 字段名白名单模式（仅允许字母、数字、下划线）
@@ -395,11 +401,59 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 }
             }
             
-            // TODO: 还需要检查部门、角色权限
-            return true; // 默认有权限
+            // 部门维度：form_design.dept_list 存的是授权部门 ID 列表
+            Long deptId = LoginHelper.getDeptId();
+            if (deptId != null && containsToken(form.getDeptList(), String.valueOf(deptId))) {
+                return true;
+            }
+
+            // 角色维度：form_design.role_list 存的是授权角色 ID 列表
+            LoginUser loginUser = currentLoginUser();
+            if (loginUser != null && loginUser.getRoles() != null) {
+                for (RoleDTO role : loginUser.getRoles()) {
+                    if (role != null && role.getRoleId() != null
+                            && containsToken(form.getRoleList(), String.valueOf(role.getRoleId()))) {
+                        return true;
+                    }
+                }
+            }
+
+            // 三类授权名单都没命中就是没权限。
+            // 这里原先写 return true 并留 TODO —— 恒放行等于把「谁能看报表」这个开关
+            // 完全取消，任何登录用户传任意 formId 都能拉到全量业务数据，属越权。
+            // 兜底必须是拒绝；没配名单的表单靠管理员路径与 start_switch 控制。
+            return false;
         } catch (Exception e) {
             log.error("检查数据权限失败: formId={}, userId={}", formId, userId, e);
             return false;
+        }
+    }
+
+    /**
+     * 逗号分隔的授权名单整词匹配。
+     *
+     * <p>不能用 String.contains：role_list 存 "112,3" 时，判断 "12" 是否有权限
+     * 会因为子串命中而误放行。
+     */
+    static boolean containsToken(String csv, String value) {
+        if (csv == null || csv.isBlank() || value == null) {
+            return false;
+        }
+        for (String token : csv.split(",")) {
+            if (token.trim().equals(value.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 取当前登录用户；无上下文（定时任务等）时返回 null，由调用方按未授权处理。 */
+    private LoginUser currentLoginUser() {
+        try {
+            return LoginHelper.getLoginUser();
+        } catch (Exception e) {
+            log.debug("无登录上下文，跳过部门/角色维度判定");
+            return null;
         }
     }
 
@@ -541,12 +595,17 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 selectFields.append("\"").append(fieldName).append("\"");
             }
 
-            // 查询该表单对应的所有数据表
-            String tableNamePattern = "form_data_%_" + formId + "_" + form.getFormVersion();
-            List<String> tables = repository.selectFormDataTables(tableNamePattern);
+            // 查询该表单对应的所有数据表。
+            // 原先拼 LIKE 'form_data_%_{formId}_{version}' 去 information_schema 找表，
+            // 而动态表单数据的真实落点是 fe_frm_fd_{formId}_v{version}（见登记表
+            // fe_frm_physical_table 的 16 条记录），form_data_* 前缀全库 0 张表，
+            // 结果就是报表永远查到 0 张表、永远返回「成功的空数据」。
+            String formKey = "fd_" + formId;
+            List<String> tables = repository.selectFormDataTables(formKey, form.getFormVersion());
 
             if (tables == null || tables.isEmpty()) {
-                log.info("表单明细数据查询: 未找到表单数据表, pattern={}", tableNamePattern);
+                log.info("表单明细数据查询: 未找到已登记的表单数据表, formKey={}, version={}",
+                        formKey, form.getFormVersion());
                 return result;
             }
 
@@ -788,12 +847,13 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return result;
             }
 
-            // 查询该表单对应的所有数据表
-            String tableNamePattern = "form_data_%_" + formId + "_" + design.getFormVersion();
-            List<String> tables = repository.selectFormDataTables(tableNamePattern);
-            
+            // 查询该表单对应的所有数据表，同上改走登记表
+            String composeFormKey = "fd_" + formId;
+            List<String> tables = repository.selectFormDataTables(composeFormKey, design.getFormVersion());
+
             if (tables == null || tables.isEmpty()) {
-                log.info("组成分析: 未找到表单数据表, pattern={}", tableNamePattern);
+                log.info("组成分析: 未找到已登记的表单数据表, formKey={}, version={}",
+                        composeFormKey, design.getFormVersion());
                 return result;
             }
 

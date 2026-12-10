@@ -441,35 +441,9 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
         return rows.stream().map(this::mapRowToFormDesign).toList();
     }
 
-    @Override
-    public List<Map<String, Object>> findFormDetailData(Integer formId, String tableName, String userId, String deptId,
-                                                        String startTime, String endTime) {
-        List<Map<String, Object>> rows = formDataReportMapper.findFormDetailData(
-                formId, tableName, userId, deptId, startTime, endTime);
-        return rows == null ? List.of() : rows;
-    }
 
-    @Override
-    public Map<String, Object> findFormFieldData(Integer formId, String tableName, String fieldName,
-                                                 String userId, String deptId, String startTime, String endTime) {
-        Map<String, Object> row = formDataReportMapper.findFormFieldData(
-                formId, tableName, fieldName, userId, deptId, startTime, endTime);
-        return row == null ? Map.of() : row;
-    }
 
-    @Override
-    public List<Map<String, Object>> findDashboardData(Integer formId, String tableName, String fieldName,
-                                                        String userId, String deptId, String periodType, int limit) {
-        List<Map<String, Object>> rows = formDataReportMapper.findDashboardData(
-                formId, tableName, fieldName, userId, deptId, periodType, limit);
-        return rows == null ? List.of() : rows;
-    }
 
-    @Override
-    public List<Map<String, Object>> findRelevanceData(Integer formId, String userId) {
-        List<Map<String, Object>> rows = formDataReportMapper.findRelevanceData(formId, userId);
-        return rows == null ? List.of() : rows;
-    }
 
     // ==================== 私有：查询条件构造 ====================
 
@@ -843,8 +817,8 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
     // 由仓储层持有 Mapper，应用层只面对端口。
 
     @Override
-    public List<String> selectFormDataTables(String tableNamePattern) {
-        return formDesignMapper.selectFormDataTables(tableNamePattern);
+    public List<String> selectFormDataTables(String formKey, Integer formVersion) {
+        return formDesignMapper.selectFormDataTables(formKey, formVersion);
     }
 
     @Override

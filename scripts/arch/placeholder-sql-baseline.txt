@@ -10,13 +10,14 @@
 #   已改 COALESCE 并实测返回 0 正常。这是评审时漏掉的一处真实运行期故障
 #   （当时只 grep 了 mapper XML，没扫 Java 注解里的 SQL）。
 #
-# 剩余 2 条是同一文件的同一处问题，属清单 T1.3，需产品裁决后才能清零：
-#   /admin/formDataReport 整条报表线查的是 form_data_% 表，而 dev 库实测
-#   form_data 前缀表数 = 0（fe_frm 23 张、form_design 4 张、fe_sf_tbl 2 张），
-#   调用方 FormDataReportApplicationServiceImpl:542 拿到空表集后打一行 info
-#   日志即静默返回空结果；明细语句引用的 BEGINTIME / BEGINUSER 列全库不存在。
-#   所以这 6 处 WHERE FALSE 不是「忘了实现」，而是整条线的数据落点已不存在。
-#   清零路径二选一：① 按 fe_frm_* 真实落点重建报表查询；② 下线该端点与 Mapper。
-#   两者都会改变对外接口行为，需前端协同，故按存量冻结而不是擅自删端点。
-flowengine-form-api/src/main/resources/mapper/form/FormDataReportMapper.xml:false_predicate:6
-flowengine-form-api/src/main/resources/mapper/form/FormDataReportMapper.xml:null_projection
+# 2026-12-10 清零（T1.3b，走上面写的路径 ①）：
+#   表发现改读权威登记表 fe_frm_physical_table（formKey = "fd_" + formId），
+#   不再按 information_schema + LIKE 'form_data_%' 猜表名；
+#   明细与组成分析两条语句的 BEGINTIME / BEGINUSER 改成实际存在的
+#   create_time / create_by，部门过滤直接用动态表自带的 dept_id 而不是绕 sys_user。
+#   六条 WHERE FALSE 查询整条链已删除——实测四条只到 domain 接口就断了、
+#   两条连调用方都没有，真实报表数据一直由 selectFormDetailData 这条动态 SQL 提供。
+#   JDBC 实测（fe_frm_fd_1_v1，7 行数据）：改造前恒 0 行，改造后
+#   create_by='1' 命中 7 行、2026-11 时间窗命中 5 行。
+#
+# 当前无存量。新增任何 WHERE FALSE / CAST(NULL AS ...) 占位即红。

@@ -132,28 +132,9 @@ public interface FormDesignRepository {
      */
     boolean deleteWarningsByFormId(Integer formId);
 
-    /**
-     * 查询表单明细数据
-     */
-    List<Map<String, Object>> findFormDetailData(Integer formId, String tableName, String userId, String deptId,
-                                                  String startTime, String endTime);
 
-    /**
-     * 查询表单字段数据（用于仪表盘）
-     */
-    Map<String, Object> findFormFieldData(Integer formId, String tableName, String fieldName,
-                                           String userId, String deptId, String startTime, String endTime);
 
-    /**
-     * 查询仪表盘序列数据
-     */
-    List<Map<String, Object>> findDashboardData(Integer formId, String tableName, String fieldName,
-                                                 String userId, String deptId, String periodType, int limit);
 
-    /**
-     * 查询关联指标数据
-     */
-    List<Map<String, Object>> findRelevanceData(Integer formId, String userId);
 
     /**
      * 查询关注表单
@@ -209,8 +190,8 @@ public interface FormDesignRepository {
     // 以下方法供报表与权限应用服务使用。加端口是为了让应用层不直接持有 Mapper/PO：
     // 报表类原先在 form-api 里直连 Mapper，归位到 application 模块后会产生反向依赖。
 
-    /** 按表名模式查表单数据表（表名已由调用方白名单校验） */
-    List<String> selectFormDataTables(String tableNamePattern);
+    /** 查某表单某版本已登记的物理数据表（读 fe_frm_physical_table，不按表名前缀猜） */
+    List<String> selectFormDataTables(String formKey, Integer formVersion);
 
     /** 查表中是否存在指定字段（字段名已由调用方白名单校验） */
     List<String> selectTableColumns(String tableName, String columnName);
