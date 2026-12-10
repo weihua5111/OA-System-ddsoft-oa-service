@@ -71,6 +71,12 @@
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
+        <!-- @Idempotent 幂等注解与切面已收敛到 common-idempotent，全仓只此一份实现 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-idempotent</artifactId>
+        </dependency>
+
         <!-- Sa-Token（通过 flowengine-common-satoken 传递引入，Boot4 版本） -->
 
         <!-- Swagger Annotations (显式依赖，避免版本冲突) -->

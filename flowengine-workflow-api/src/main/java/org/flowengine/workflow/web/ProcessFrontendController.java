@@ -13,7 +13,7 @@ import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskVO;
 import org.flowengine.workflow.application.workflow.service.*;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.workflow.common.annotation.Idempotent;
+import org.flowengine.common.idempotent.annotation.Idempotent;
 import org.flowengine.workflow.web.support.CurrentUser;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

@@ -16,6 +16,11 @@
     <name>flowengine-community-infrastructure</name>
     <description></description>
 <dependencies>
+        <!-- 幂等锁原语（SETNX + 释放）全仓只此一份，各域只保留自己的键前缀与失败取向 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-idempotent</artifactId>
+        </dependency>
         <!-- FlowEngine 社区 Domain 层（实现仓储接口） -->
         <dependency>
             <groupId>org.flowengine</groupId>

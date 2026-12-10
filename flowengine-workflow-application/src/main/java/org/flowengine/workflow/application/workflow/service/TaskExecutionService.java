@@ -14,7 +14,7 @@ import java.util.UUID;
 import org.flowable.task.api.Task;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.monitor.trace.TraceContext;
-import org.flowengine.domain.cqrs.idempotent.IdempotentService;
+import org.flowengine.domain.idempotent.CommandIdempotencyService;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.request.task.TaskBackRequest;
@@ -68,7 +68,7 @@ public class TaskExecutionService {
 
     private final FlowMetrics flowMetrics;
     private final FlowableEngineService flowableEngineService;
-    private final IdempotentService idempotentService;
+    private final CommandIdempotencyService idempotentService;
     private final InstInfoMapper instInfoMapper;
     private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
     private final OpinionMapper opinionMapper;

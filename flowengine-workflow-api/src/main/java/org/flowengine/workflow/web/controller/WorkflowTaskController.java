@@ -17,7 +17,7 @@ import org.flowengine.workflow.application.workflow.request.task.TaskRejectReque
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.workflow.common.annotation.Idempotent;
+import org.flowengine.common.idempotent.annotation.Idempotent;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

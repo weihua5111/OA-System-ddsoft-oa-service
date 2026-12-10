@@ -1,7 +1,7 @@
 package org.flowengine.community.config;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.flowengine.common.idempotent.IdempotentSupport;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -9,7 +9,11 @@ import java.time.Duration;
 /**
  * 社区模块幂等性服务
  * <p>
- * 使用Redis实现简单的幂等Token机制，防止重复提交
+ * 使用Redis实现简单的幂等Token机制，防止重复提交。
+ * SETNX / 存在性判定 / 删除已收敛到 common-idempotent 的 IdempotentSupport，
+ * 本类只保留社区自己的 token 前缀与 TTL。原实现走 communityStringRedisTemplate，
+ * 该 bean 用的就是 redissonConnectionFactory，且共享实现显式指定 StringCodec，
+ * 因此键的字节布局不变、存量 token 仍然可用。
  * </p>
  */
 @Service
@@ -18,7 +22,7 @@ public class CommunityIdempotentService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommunityIdempotentService.class);
 
-    private final StringRedisTemplate communityStringRedisTemplate;
+    private final IdempotentSupport idempotentSupport;
 
     private static final String TOKEN_PREFIX = CommunityRedisConfig.CACHE_IDEMPOTENT;
     private static final Duration TOKEN_TTL = Duration.ofMinutes(5);
@@ -31,9 +35,8 @@ public class CommunityIdempotentService {
      */
     // 日志Token截断，修复SEC-H7明文Token泄露
     public boolean validateAndConsumeToken(String token) {
-        String key = TOKEN_PREFIX + token;
-        Boolean result = communityStringRedisTemplate.opsForValue().setIfAbsent(key, "1", TOKEN_TTL);
-        if (Boolean.TRUE.equals(result)) {
+        boolean result = idempotentSupport.tryAcquire(TOKEN_PREFIX + token, TOKEN_TTL, false);
+        if (result) {
             log.debug("[Community] 幂等Token验证通过: {}***", maskToken(token));
             return true;
         }
@@ -45,16 +48,14 @@ public class CommunityIdempotentService {
      * 检查Token是否存在（不消费）
      */
     public boolean existsToken(String token) {
-        String key = TOKEN_PREFIX + token;
-        return Boolean.TRUE.equals(communityStringRedisTemplate.hasKey(key));
+        return idempotentSupport.peek(TOKEN_PREFIX + token) != null;
     }
 
     /**
      * 删除Token（用于测试或撤销）
      */
     public void removeToken(String token) {
-        String key = TOKEN_PREFIX + token;
-        communityStringRedisTemplate.delete(key);
+        idempotentSupport.release(TOKEN_PREFIX + token);
     }
 
     /**
@@ -65,10 +66,9 @@ public class CommunityIdempotentService {
      * @return true-获取成功（首次请求），false-重复请求
      */
     public boolean tryAcquire(String token, int windowSeconds) {
-        String key = TOKEN_PREFIX + token;
-        Duration ttl = Duration.ofSeconds(windowSeconds);
-        Boolean result = communityStringRedisTemplate.opsForValue().setIfAbsent(key, "1", ttl);
-        if (Boolean.TRUE.equals(result)) {
+        boolean result = idempotentSupport.tryAcquire(
+                TOKEN_PREFIX + token, Duration.ofSeconds(windowSeconds), false);
+        if (result) {
             // 安全加固：幂等令牌可直接用于重放请求，日志必须与 validateAndConsumeToken 一样脱敏
             log.debug("[Community] 幂等令牌获取成功: {}***", maskToken(token));
             return true;

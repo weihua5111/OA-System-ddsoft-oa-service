@@ -1,4 +1,4 @@
-package org.flowengine.domain.cqrs.idempotent;
+package org.flowengine.domain.idempotent;
 
 /**
  * 幂等性服务接口
@@ -6,7 +6,7 @@ package org.flowengine.domain.cqrs.idempotent;
  *
  * ：幂等性服务接口
  */
-public interface IdempotentService {
+public interface CommandIdempotencyService {
 
     /**
      * 检查并锁定操作

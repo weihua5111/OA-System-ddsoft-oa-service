@@ -1,4 +1,4 @@
-package org.flowengine.workflow.common.annotation;
+package org.flowengine.common.idempotent.annotation;
 
 import java.lang.annotation.*;
 

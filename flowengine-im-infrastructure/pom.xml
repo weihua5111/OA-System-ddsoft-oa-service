@@ -17,6 +17,11 @@
     <description>FlowEngine IM 即时通讯基础设施层（DDD Infrastructure 层 - IM模块：仓储实现、MyBatis Mapper、数据转换）</description>
 
     <dependencies>
+        <!-- 幂等锁原语（SETNX + 释放）全仓只此一份，各域只保留自己的键前缀与失败取向 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-idempotent</artifactId>
+        </dependency>
         <!-- ========== Domain 层（必须，严格单向依赖） ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>

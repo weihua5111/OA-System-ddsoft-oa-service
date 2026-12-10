@@ -2,7 +2,6 @@ package org.flowengine.infrastructure.im;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.flowengine.infrastructure.im.aspect.ImIdempotentAspect;
 import org.flowengine.infrastructure.im.config.*;
 import org.flowengine.infrastructure.im.repository.ImAutoReplyExpandSettingRepositoryImpl;
 import org.flowengine.infrastructure.im.repository.ImAttentionRepositoryImpl;
@@ -41,7 +40,7 @@ import org.springframework.context.annotation.Import;
     ImAutoReplyExpandSettingRepositoryImpl.class,
     ImSecurityUtil.class,
     ImIdempotencyService.class,
-    ImIdempotentAspect.class,
+    // ImIdempotentAspect 已随 @ImIdempotent 注解一并删除：全仓零使用，切面从不触发
     ImAttentionRepositoryImpl.class,
     ImSysMessageRepositoryImpl.class,
     ImAutoReplyRepositoryImpl.class,

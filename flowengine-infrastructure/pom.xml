@@ -15,6 +15,11 @@
     <!-- 描述：DDD 基础设施层，包含仓储实现、MyBatis Mapper、数据转换 -->
     <description></description>
 <dependencies>
+        <!-- 幂等锁原语（SETNX + 释放）全仓只此一份，各域只保留自己的键前缀与失败取向 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-idempotent</artifactId>
+        </dependency>
         <!-- 依赖：领域层（依赖 Domain 层定义仓储接口） -->
         <dependency>
             <groupId>org.flowengine</groupId>

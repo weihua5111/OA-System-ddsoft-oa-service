@@ -1,4 +1,4 @@
-package org.flowengine.workflow.common.exception;
+package org.flowengine.common.idempotent.exception;
 
 /**
  * 幂等性冲突异常

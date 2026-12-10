@@ -14,7 +14,7 @@ import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskVO;
 import org.flowengine.workflow.application.workflow.dto.ProcessUrgeDTO;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionDTO;
-import org.flowengine.workflow.common.annotation.Idempotent;
+import org.flowengine.common.idempotent.annotation.Idempotent;
 import org.flowengine.workflow.application.workflow.service.InstCcApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;

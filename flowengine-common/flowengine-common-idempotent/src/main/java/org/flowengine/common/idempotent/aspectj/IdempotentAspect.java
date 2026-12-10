@@ -1,4 +1,4 @@
-package org.flowengine.workflow.common.aspect;
+package org.flowengine.common.idempotent.aspectj;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -6,17 +6,15 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.flowengine.workflow.common.annotation.Idempotent;
-import org.flowengine.workflow.common.exception.IdempotentException;
-import org.redisson.api.RBucket;
-import org.redisson.api.RedissonClient;
+import org.flowengine.common.idempotent.IdempotentSupport;
+import org.flowengine.common.idempotent.annotation.Idempotent;
+import org.flowengine.common.idempotent.exception.IdempotentException;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.Expression;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -24,7 +22,7 @@ import java.time.Duration;
 import java.util.Objects;
 
 /**
- * 幂等性切面
+ * 幂等性切面（全仓唯一的注解式幂等入口）
  * <p>
  * 使用 Redisson SETNX 实现分布式幂等保证
  * <p>工作原理：
@@ -38,18 +36,27 @@ import java.util.Objects;
  *
  * <p>Key 格式：idempotent:{methodName}:{bizKey}
  *
+ * <p>真正的 SETNX 与释放动作在 {@link IdempotentSupport} 里，本类只负责
+ * 「算键、判定、决定何时释放」。锁原语只此一份实现，各域按策略参数复用；
+ * 这里选 {@code failOpenOnRedisError=false}：Redis 不可用时让异常上抛而不是放行，
+ * 与本切面迁移前的行为一致——标了幂等的都是提交/办理这类不允许重复的写操作。
+ *
+ * <p>刻意不加 {@code @Component}：本模块的 bean 统一由 {@code IdempotentConfig}
+ * 用 {@code @Bean} 装配。加 {@code @Component} 会被主应用的
+ * {@code scanBasePackages=org.flowengine} 再扫一次，与 {@code @Bean} 叠成两个实例，
+ * 切面就会对同一次调用执行两遍。
+ *
  * @see Idempotent
  * @see IdempotentException
  */
 @Slf4j
 @Aspect
-@Component
 @RequiredArgsConstructor
 public class IdempotentAspect {
 
     private static final String KEY_PREFIX = "idempotent:";
 
-    private final RedissonClient redissonClient;
+    private final IdempotentSupport idempotentSupport;
 
     private final SpelExpressionParser expressionParser = new SpelExpressionParser();
     private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
@@ -69,7 +76,7 @@ public class IdempotentAspect {
 
         log.debug("[幂等性检查] key={}, expireSeconds={}", fullKey, idempotent.expireSeconds());
 
-        if (!tryAcquire(fullKey, idempotent.expireSeconds())) {
+        if (!idempotentSupport.tryAcquire(fullKey, Duration.ofSeconds(idempotent.expireSeconds()), false)) {
             log.warn("[幂等性冲突] 检测到重复请求, key={}, message={}", fullKey, idempotent.message());
             throw new IdempotentException(idempotent.message());
         }
@@ -93,43 +100,18 @@ public class IdempotentAspect {
                 TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                     @Override
                     public void afterCompletion(int status) {
-                        release(fullKey);
+                        idempotentSupport.release(fullKey);
                         log.warn("[幂等性保证] 事务已结束(status={}), 释放幂等键以允许重试, key={}, error={}",
                                 status, fullKey, e.getMessage());
                     }
                 });
             } else {
-                release(fullKey);
+                idempotentSupport.release(fullKey);
                 log.warn("[幂等性保证] 业务执行异常（无活动事务），已释放幂等键以允许重试, key={}, error={}",
                         fullKey, e.getMessage());
             }
             throw e;
         }
-    }
-
-    /**
-     * 释放幂等键（P2-10）
-     * <p>
-     * 删除失败时只告警：键本身带 TTL，最坏情况是退化成原来的"保留到过期"，不会比修复前更差。
-     */
-    private void release(String key) {
-        try {
-            redissonClient.getBucket(key).delete();
-        } catch (Exception e) {
-            log.warn("[幂等性保证] 释放幂等键失败（将按 TTL 自然过期），key={}, error={}", key, e.getMessage());
-        }
-    }
-
-    /**
-     * 尝试获取幂等锁
-     *
-     * @param key          完整键
-     * @param expireSeconds 过期时间
-     * @return true 获取成功，false 锁已存在（重复请求）
-     */
-    private boolean tryAcquire(String key, long expireSeconds) {
-        RBucket<String> bucket = redissonClient.getBucket(key);
-        return bucket.setIfAbsent("1", Duration.ofSeconds(expireSeconds));
     }
 
     /**

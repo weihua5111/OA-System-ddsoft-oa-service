@@ -60,13 +60,8 @@ public class FeFileManagerCacheService {
         return (Boolean) fileManagerRedisTemplate.opsForValue().get(key);
     }
 
-    /**
-     */
-    public boolean tryAcquireIdempotentToken(String token, int expireSeconds) {
-        String key = CACHE_KEY_PREFIX + "idempotent:" + token;
-        Boolean success = fileManagerRedisTemplate.opsForValue().setIfAbsent(key, "1", expireSeconds, TimeUnit.SECONDS);
-        return Boolean.TRUE.equals(success);
-    }
+    // tryAcquireIdempotentToken 已删除：全仓零调用方，且它是幂等锁的第七份自写实现。
+    // 需要幂等请走 common-idempotent 的 IdempotentSupport / @Idempotent，键前缀由调用方给。
 
     /**
      */

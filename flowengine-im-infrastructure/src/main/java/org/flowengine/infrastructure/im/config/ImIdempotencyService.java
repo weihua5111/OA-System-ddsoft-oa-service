@@ -2,8 +2,8 @@ package org.flowengine.infrastructure.im.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.idempotent.IdempotentSupport;
 import org.flowengine.im.domain.repository.ImIdempotencyPort;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -14,6 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * P1-10 / 20260912：统一前缀 {@code im:idempotency:}；支持自定义 TTL。
  * Redis 不可用时 fail-open（依赖 DB UNIQUE 兜底）。
+ * <p>
+ * SETNX 与释放动作已收敛到 common-idempotent 的 IdempotentSupport，本类只保留
+ * im 自己的键前缀、默认 TTL、fail-open 取向，以及 Redis 放行后的单机兜底。
  * <p>
  * 20261001 极简收口：合并原门面 {@code ImIdempotentService}（Aspect / 监控用），
  * 本地 TTL Set 作为 Redis fail-open 后的单机兜底（Aspect 场景偏 fail-closed）。
@@ -27,7 +30,7 @@ public class ImIdempotencyService implements ImIdempotencyPort {
     public static final String IDEMPOTENCY_KEY_PREFIX = "im:idempotency:";
     private static final Duration DEFAULT_TTL = Duration.ofMinutes(5);
 
-    private final RedisTemplate<String, String> redisTemplate;
+    private final IdempotentSupport idempotentSupport;
 
     /** Redis fail-open 后的本地降级：key -> 过期时间戳(ms) */
     private final ConcurrentHashMap<String, Long> localKeys = new ConcurrentHashMap<>();
@@ -50,23 +53,15 @@ public class ImIdempotencyService implements ImIdempotencyPort {
             return true;
         }
         Duration effective = (ttl == null || ttl.isZero() || ttl.isNegative()) ? DEFAULT_TTL : ttl;
-        try {
-            String redisKey = IDEMPOTENCY_KEY_PREFIX + key;
-            Boolean acquired = redisTemplate.opsForValue()
-                    .setIfAbsent(redisKey, "1", effective);
-
-            if (Boolean.FALSE.equals(acquired)) {
-                log.debug("[Idempotency] 重复请求: key={}", key);
-                return false;
-            }
-
+        // failOpen=true 保持收敛前口径：Redis 异常时放行，由 DB UNIQUE 约束兜底。
+        boolean acquired = idempotentSupport.tryAcquire(
+                IDEMPOTENCY_KEY_PREFIX + key, effective, true);
+        if (!acquired) {
+            log.debug("[Idempotency] 重复请求: key={}", key);
+        } else {
             log.debug("[Idempotency] 幂等性检查通过: key={}, ttl={}", key, effective);
-            return true;
-        } catch (Exception e) {
-            log.warn("[Idempotency] Redis幂等性检查失败: key={}, err={}", key, e.getMessage());
-            // Redis失败时降级，允许处理（依赖DB唯一约束兜底）
-            return true;
         }
+        return acquired;
     }
 
     /**
@@ -110,14 +105,8 @@ public class ImIdempotencyService implements ImIdempotencyPort {
         if (clientMsgId == null || clientMsgId.isBlank()) return;
 
         localKeys.remove(clientMsgId);
-        try {
-            String key = IDEMPOTENCY_KEY_PREFIX + clientMsgId;
-            redisTemplate.delete(key);
-            log.debug("[Idempotency] 手动释放幂等性标识: key={}", clientMsgId);
-        } catch (Exception e) {
-            log.warn("[Idempotency] 释放幂等性标识失败: key={}, err={}",
-                    clientMsgId, e.getMessage());
-        }
+        idempotentSupport.release(IDEMPOTENCY_KEY_PREFIX + clientMsgId);
+        log.debug("[Idempotency] 手动释放幂等性标识: key={}", clientMsgId);
     }
 
     /**
@@ -127,28 +116,21 @@ public class ImIdempotencyService implements ImIdempotencyPort {
         if (clientMsgIds == null || clientMsgIds.isEmpty()) return;
 
         clientMsgIds.forEach(localKeys::remove);
-        try {
-            java.util.List<String> keys = clientMsgIds.stream()
-                    .filter(id -> id != null && !id.isBlank())
-                    .map(id -> IDEMPOTENCY_KEY_PREFIX + id)
-                    .toList();
-            if (!keys.isEmpty()) {
-                redisTemplate.delete(keys);
-                log.debug("[Idempotency] 批量释放幂等性标识: count={}", keys.size());
-            }
-        } catch (Exception e) {
-            log.warn("[Idempotency] 批量释放幂等性标识失败: err={}", e.getMessage());
+        java.util.List<String> keys = clientMsgIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .map(id -> IDEMPOTENCY_KEY_PREFIX + id)
+                .toList();
+        if (!keys.isEmpty()) {
+            idempotentSupport.releaseAll(keys);
+            log.debug("[Idempotency] 批量释放幂等性标识: count={}", keys.size());
         }
     }
 
     /** 是否仍持有幂等键（Redis 或本地兜底） */
     public boolean isHeld(String key) {
         if (key == null || key.isBlank()) return false;
-        try {
-            return Boolean.TRUE.equals(redisTemplate.hasKey(IDEMPOTENCY_KEY_PREFIX + key));
-        } catch (Exception e) {
-            return false;
-        }
+        // peek 在键不存在与读失败时都返回 null，等价于原实现的「异常按未持有」处理。
+        return idempotentSupport.peek(IDEMPOTENCY_KEY_PREFIX + key) != null;
     }
 
     /** 是否已处理（Aspect/监控判重用，含本地兜底） */

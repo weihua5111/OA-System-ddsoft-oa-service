@@ -1,4 +1,4 @@
-package org.flowengine.domain.cqrs.idempotent;
+package org.flowengine.domain.idempotent;
 
 import java.time.LocalDateTime;
 
