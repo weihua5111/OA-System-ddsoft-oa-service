@@ -1,0 +1,21 @@
+# 事务边界基线（T6.6）。只减不增，新增即红，下降同步收紧。
+# 存量是待修技术债：正确做法是 afterCommit（模板见 answer 域 NoticeSender）。
+# 已知局限：afterCommit 回调体内的调用仍在本方法体内，静态判据会命中，
+# 登记时需人工确认是否已走 afterCommit；确认后在行尾注明。
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaPlatformDomainServiceImpl.java::createPlatform::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaPlatformDomainServiceImpl.java::deletePlatform::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaPlatformDomainServiceImpl.java::updatePlatform::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaServiceCategoryDomainServiceImpl.java::createCategory::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaServiceCategoryDomainServiceImpl.java::deleteCategory::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaServiceCategoryDomainServiceImpl.java::updateCategory::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaServiceDomainServiceImpl.java::createService::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaServiceDomainServiceImpl.java::deleteService::lock_in_tx
+flowengine-community-infrastructure/src/main/java/org/flowengine/community/domain/service/oa/OaServiceDomainServiceImpl.java::updateService::lock_in_tx
+flowengine-cqrs/src/main/java/org/flowengine/application/cqrs/command/DeptCommandHandler.java::handle::lock_in_tx
+flowengine-cqrs/src/main/java/org/flowengine/application/cqrs/command/RoleCommandHandler.java::handle::lock_in_tx
+flowengine-cqrs/src/main/java/org/flowengine/application/cqrs/command/UserCommandHandler.java::handle::lock_in_tx
+flowengine-im-application/src/main/java/org/flowengine/application/im/service/impl/ImMessageReadReceiptServiceImpl.java::batchMarkAsRead::lock_in_tx
+flowengine-im-application/src/main/java/org/flowengine/application/im/service/impl/ImMessageReadReceiptServiceImpl.java::markAsRead::lock_in_tx
+flowengine-im-application/src/main/java/org/flowengine/application/im/service/impl/ImMessageWithdrawServiceImpl.java::withdrawMessage::lock_in_tx
+flowengine-super-form-application/src/main/java/org/flowengine/superform/application/SuperFormInstanceApplicationService.java::requireTableDef::ddl_in_tx
+flowengine-workflow-application/src/main/java/org/flowengine/workflow/application/workflow/service/TaskExecutionService.java::withdrawProcess::lock_in_tx

@@ -1,9 +1,14 @@
 package org.flowengine.workflow.domain.service;
 
+import org.flowengine.common.core.exception.ErrorCode;
+
 /**
  * 工作流异常码定义 - 与jiusysResultMsgUtil完全对齐
+ *
+ * <p>实现统一错误码契约 {@link ErrorCode}（ADR-0007 §2）。本枚举原本就有
+ * getCode/getMessage，故只是声明实现，码值与方法体一字未改，零行为变更。
  */
-public enum WorkflowErrorCode {
+public enum WorkflowErrorCode implements ErrorCode {
 
     SUCCESS("0", "成功"),
     SYS_ERROR("010000", "服务器抛出异常"),

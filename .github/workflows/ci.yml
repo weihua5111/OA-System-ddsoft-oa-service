@@ -105,6 +105,12 @@ jobs:
       - name: Dynamic table tenant guard
         # JdbcTemplate 访问 fe_frm_* 动态表豁免了 MP 租户拦截器，新增文件必须登记复核。
         run: python3 scripts/arch/check_dynamic_table_tenant.py
+      - name: Error code uniqueness guard
+        # 三套错误码定义形态不同，跨定义重复会让前端分支走错。
+        run: python3 scripts/arch/check_error_codes.py
+      - name: Transaction boundary guard
+        # 事务体内禁 DDL / 分布式锁 / 缓存写，应走 afterCommit（模板 answer 域 NoticeSender）。
+        run: python3 scripts/arch/check_transaction_boundary.py
       - name: Migration schema coverage guard
         # 纯静态：代码映射的表必须有文本 CREATE TABLE 迁移，否则 schema 不可 diff/重建。
         # 与连库的 check_table_schema_coverage 分工不同，本门禁 CI 无 PG 也能跑。
@@ -130,6 +136,10 @@ jobs:
       - name: Static OpenAPI contract guard
         # 运行时 springdoc 已下线；契约产物由源码注解静态导出，此处校验无漂移。
         run: python3 scripts/quality/export_api_contract.py --check
+      - name: API contract compatibility guard
+        # --check 只拦陈旧，本门禁拦破坏性变更（删端点/删方法/删字段/改类型）。
+        run: python3 scripts/quality/check_contract_compat.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"
+
       - name: Core domain JaCoCo gates
         # workflow/crm/hr：总量冻结基线（目标 50%，只降即失败）+ 增量行覆盖 >= 70%。
         run: python3 scripts/quality/check_jacoco_gates.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"
@@ -148,12 +158,15 @@ jobs:
           python3 scripts/arch/analyze_legacy_r_migration.py --self-test
           python3 scripts/arch/migrate_legacy_r.py --self-test
           python3 scripts/quality/export_api_contract.py --self-test
+          python3 scripts/quality/check_contract_compat.py --self-test
           python3 scripts/arch/check_test_quality.py --self-test
           python3 scripts/arch/check_dynamic_table_tenant.py --self-test
           python3 scripts/arch/check_exception_advice.py --self-test
           python3 scripts/arch/check_no_placeholder_sql.py --self-test
           python3 scripts/arch/check_package_roots.py --self-test
           python3 scripts/arch/check_migration_schema_coverage.py --self-test
+          python3 scripts/arch/check_transaction_boundary.py --self-test
+          python3 scripts/arch/check_error_codes.py --self-test
           python3 scripts/arch/check_flyway_integrity.py --self-test
           python3 scripts/arch/check_migration_drift.py --self-test
           python3 scripts/security/check_prod_secret_defaults.py --self-test

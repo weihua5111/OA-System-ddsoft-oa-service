@@ -37,6 +37,23 @@ SIGNATURE_RE = re.compile(
 HTTP_METHODS = {"get", "post", "put", "delete", "patch"}
 
 
+def contract_version() -> str:
+    """契约版本从根 pom 的 <revision> 派生，不再硬编码。
+
+    为什么：原先固定写 1.0.0，契约没有版本演进语义，消费方无从判断兼容性，
+    check_contract_compat.py 的「升 major 才放行破坏性变更」判据也就无从生效。
+    取 revision 而非另立版本号，是为了让契约版本与构件版本同源，避免两处漂移。
+    """
+    pom = ROOT / "pom.xml"
+    try:
+        m = re.search(r"<revision>([^<]+)</revision>", pom.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1).strip()
+    except OSError:
+        pass
+    return "0.0.0"
+
+
 def first_string(value: str) -> str:
     match = STRING_RE.search(value or "")
     return match.group(1) if match else ""
@@ -292,7 +309,7 @@ def build_contract(root: Path) -> dict:
         "openapi": "3.0.3",
         "info": {
             "title": "FlowEngine 静态接口契约骨架",
-            "version": "1.0.0",
+            "version": contract_version(),
             "description": (
                 "构建期从 Controller 注解提取；运行时 springdoc 已按安全要求下线。"
                 "本产物包含路径/方法/鉴权注解/响应信封，以及返回类型直接引用的 DTO/VO 字段级 schema；"

@@ -49104,7 +49104,7 @@
   "info": {
     "description": "构建期从 Controller 注解提取；运行时 springdoc 已按安全要求下线。本产物包含路径/方法/鉴权注解/响应信封，以及返回类型直接引用的 DTO/VO 字段级 schema；静态提取不能替代运行时 OpenAPI 文档。",
     "title": "FlowEngine 静态接口契约骨架",
-    "version": "1.0.0"
+    "version": "6.0.0"
   },
   "openapi": "3.0.3",
   "paths": {
@@ -109694,7 +109694,7 @@
         ],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<AppEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:56"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:62"
       },
       "put": {
         "responses": {
@@ -109724,7 +109724,7 @@
         ],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<AppEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:68"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:75"
       }
     },
     "/fe/sys/app/sys/app/export": {
@@ -109755,7 +109755,7 @@
           "system:app:query"
         ],
         "x-response-type": "void",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:124"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:136"
       }
     },
     "/fe/sys/app/sys/app/list": {
@@ -109785,7 +109785,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<List<AppEntity>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:39"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:43"
       }
     },
     "/fe/sys/app/sys/app/tree": {
@@ -109815,7 +109815,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "AppTreeVO",
         "x-response-type": "R<List<AppTreeVO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:116"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:127"
       }
     },
     "/fe/sys/app/sys/app/{id}": {
@@ -109846,7 +109846,7 @@
           "system:app:remove"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:80"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:88"
       },
       "get": {
         "responses": {
@@ -109874,7 +109874,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<AppEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:47"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:52"
       }
     },
     "/fe/sys/app/sys/app/{id}/disable": {
@@ -109905,7 +109905,7 @@
           "system:app:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:104"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:114"
       }
     },
     "/fe/sys/app/sys/app/{id}/enable": {
@@ -109936,7 +109936,7 @@
           "system:app:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:92"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:101"
       }
     },
     "/fe/sys/menu/addMenuType": {
@@ -166460,7 +166460,7 @@
         "x-java-method": "del",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:41"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:44"
       }
     },
     "/sys/appQuickly/list": {
@@ -166485,7 +166485,7 @@
         "x-java-method": "list",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:27"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:30"
       }
     },
     "/sys/appQuickly/save": {
@@ -166510,7 +166510,7 @@
         "x-java-method": "save",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:34"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:37"
       }
     },
     "/sys/form/app/del": {
