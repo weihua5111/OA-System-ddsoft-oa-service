@@ -4,7 +4,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerChangeLog;
-import org.flowengine.partner.domain.entity.FePartnerContractRel;
 import org.flowengine.partner.domain.entity.FePartnerFollow;
 import org.flowengine.partner.domain.entity.FePartnerQualification;
 import org.flowengine.partner.domain.entity.FePartnerRelation;
@@ -15,8 +14,11 @@ import java.util.List;
 
 /**
  * 伙伴 360 视图（契约 01 卷 §1.2 GET /partner/info/360/{id}）。
- * 每表一次 selectByPartnerId 聚合（常数次查询，禁止 N+1）；
- * contracts / customers 共用 contractRel 资源，靠 contractType 区分（contract / customer）。
+ * 每表一次 selectByPartnerId 聚合（常数次查询，禁止 N+1）。
+ *
+ * <p>原 contracts / customers 两段取自 fe_partner_contract_rel，该表已随
+ * 「合同主数据唯一权威归 admin」的收敛整体删除（表零行、三端零调用），
+ * 因此本视图不再返回这两段。契约 01 卷 §1.2 的响应示例需同步删掉这两个字段。
  *
  * <p>srm / drm / prm 为 P1/P2 域空数组占位（前端 partner360.ts 装配层显示「暂无」），
  * 用 {@code List<Object>} 承接，后续域落地后换强类型不改形状。
@@ -33,12 +35,6 @@ public class Partner360VO implements Serializable {
 
     /** 资质证照 */
     private List<FePartnerQualification> qualifications;
-
-    /** 合同关联（contractRel 中 contractType='contract' 的行） */
-    private List<FePartnerContractRel> contracts;
-
-    /** 客户关联（contractRel 中 contractType='customer' 的行） */
-    private List<FePartnerContractRel> customers;
 
     /** 跟进记录 */
     private List<FePartnerFollow> follows;

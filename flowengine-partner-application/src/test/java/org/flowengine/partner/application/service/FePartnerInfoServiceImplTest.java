@@ -16,7 +16,6 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
 import org.flowengine.partner.domain.entity.FePartnerChangeLog;
-import org.flowengine.partner.domain.entity.FePartnerContractRel;
 import org.flowengine.partner.domain.entity.FePartnerEngagementMetric;
 import org.flowengine.partner.domain.entity.FePartnerFollow;
 import org.flowengine.partner.domain.entity.FePartnerGradeLog;
@@ -29,7 +28,6 @@ import org.flowengine.partner.domain.entity.PartnerRoleItem;
 import org.flowengine.partner.domain.query.FePartnerQuery;
 import org.flowengine.partner.domain.repository.FePartnerAdmissionRepository;
 import org.flowengine.partner.domain.repository.FePartnerChangeLogRepository;
-import org.flowengine.partner.domain.repository.FePartnerContractRelRepository;
 import org.flowengine.partner.domain.repository.FePartnerEngagementMetricRepository;
 import org.flowengine.partner.domain.repository.FePartnerFollowRepository;
 import org.flowengine.partner.domain.repository.FePartnerGradeLogRepository;
@@ -100,7 +98,6 @@ class FePartnerInfoServiceImplTest {
     /** 360/统计/健康度/合并等专用端点要跨表读写：辅助仓储用 Mockito mock，
      *  默认应答 List→空列表、int→0、Long→null，多数用例零 stub 只 verify 副作用。 */
     private final FePartnerQualificationRepository qualificationRepo = mock(FePartnerQualificationRepository.class);
-    private final FePartnerContractRelRepository contractRelRepo = mock(FePartnerContractRelRepository.class);
     private final FePartnerFollowRepository followRepo = mock(FePartnerFollowRepository.class);
     private final FePartnerChangeLogRepository changeLogRepo = mock(FePartnerChangeLogRepository.class);
     private final FePartnerRelationRepository relationRepo = mock(FePartnerRelationRepository.class);
@@ -112,7 +109,7 @@ class FePartnerInfoServiceImplTest {
     private final FePartnerEngagementMetricRepository engagementMetricRepo = mock(FePartnerEngagementMetricRepository.class);
 
     private final FePartnerInfoServiceImpl service = new FePartnerInfoServiceImpl(
-            repo, qualificationRepo, contractRelRepo, followRepo, changeLogRepo, relationRepo,
+            repo, qualificationRepo, followRepo, changeLogRepo, relationRepo,
             admissionRepo, gradeLogRepo, tierRepo, reviewPlanRepo, sensitiveChangeRepo, engagementMetricRepo);
 
     // ==================== create ====================
@@ -485,26 +482,14 @@ class FePartnerInfoServiceImplTest {
     // ==================== 360 视图 ====================
 
     @Test
-    void 视图360_合同客户按类型拆分_占位空数组() {
+    void 视图360_聚合各子资源且占位域为空数组() {
         Long id;
         try (MockedStatic<LoginHelper> login = loginAs(ME, MY_DEPT)) {
             id = service.create(baseCmd());
         }
-        FePartnerContractRel contract = new FePartnerContractRel()
-                .setPartnerId(id).setContractType("contract").setContractNo("HT-1");
-        FePartnerContractRel customer = new FePartnerContractRel()
-                .setPartnerId(id).setContractType("customer").setContractNo("KH-1");
-        FePartnerContractRel otherType = new FePartnerContractRel()
-                .setPartnerId(id).setContractType("other");
-        when(contractRelRepo.selectByPartnerId(id))
-                .thenReturn(Arrays.asList(contract, customer, otherType, null));
         try (MockedStatic<LoginHelper> login = loginAs(ME, MY_DEPT)) {
             Partner360VO vo = service.view360(id);
             assertEquals(id, vo.getPartner().getId());
-            assertEquals(1, vo.getContracts().size(), "contractType=contract 进 contracts");
-            assertEquals("HT-1", vo.getContracts().get(0).getContractNo());
-            assertEquals(1, vo.getCustomers().size(), "contractType=customer 进 customers");
-            assertEquals("KH-1", vo.getCustomers().get(0).getContractNo());
             assertTrue(vo.getSrm().isEmpty(), "SRM 域 P1/P2 空数组占位");
             assertTrue(vo.getDrm().isEmpty());
             assertTrue(vo.getPrm().isEmpty());
@@ -823,7 +808,6 @@ class FePartnerInfoServiceImplTest {
         assertEquals("1", repo.raw(merged).getDelFlag());
         assertNotNull(repo.selectById(master), "主档保留");
         verify(qualificationRepo, times(1)).reassignPartnerId(merged, master);
-        verify(contractRelRepo, times(1)).reassignPartnerId(merged, master);
         verify(followRepo, times(1)).reassignPartnerId(merged, master);
 
         ArgumentCaptor<FePartnerChangeLog> captor = ArgumentCaptor.forClass(FePartnerChangeLog.class);
@@ -856,7 +840,7 @@ class FePartnerInfoServiceImplTest {
             service.merge(cmd);
         }
         assertNotNull(repo.selectById(merged), "keep_separate 不删档");
-        verifyNoInteractions(qualificationRepo, contractRelRepo, followRepo);
+        verifyNoInteractions(qualificationRepo, followRepo);
 
         ArgumentCaptor<FePartnerRelation> relCaptor = ArgumentCaptor.forClass(FePartnerRelation.class);
         verify(relationRepo, times(1)).insert(relCaptor.capture());
@@ -947,7 +931,7 @@ class FePartnerInfoServiceImplTest {
             ServiceException ex = assertThrows(ServiceException.class, () -> service.merge(cmd));
             assertEquals(403, ex.getCode());
             assertNotNull(repo.selectById(merged));
-            verifyNoInteractions(qualificationRepo, contractRelRepo, followRepo, relationRepo, changeLogRepo);
+            verifyNoInteractions(qualificationRepo, followRepo, relationRepo, changeLogRepo);
         }
     }
 

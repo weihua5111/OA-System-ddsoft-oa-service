@@ -5,7 +5,8 @@ import org.flowengine.partner.domain.repository.FePartnerRepository;
 import java.util.List;
 
 /**
- * owner 档子资源（contact / qualification / follow / changelog / contractRel / relation）
+ * owner 档子资源（contact / qualification / follow / changelog / relation）
+ *（contractRel 已随「合同主数据唯一权威归 admin」的收敛整体删除）
  * 的列表数据范围收敛工具。
  *
  * <p>：这些子资源表<b>没有 owner_id / dept_id 列</b>，归属落在父伙伴 fe_partner 上。

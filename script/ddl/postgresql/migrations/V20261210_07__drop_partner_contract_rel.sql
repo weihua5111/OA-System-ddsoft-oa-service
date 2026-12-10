@@ -1,0 +1,32 @@
+-- T4.8b：删除伙伴侧的重复合同数据（fe_partner_contract_rel）
+--
+-- 为什么要删：合同主数据的唯一权威是 admin 的 sys_contract_info（19 张表、
+-- 实测 12 份合同、87 处前端调用）。这张表把合同编号/名称/类型/金额/签约日期/
+-- 状态又抄了一份，且没有指向 sys_contract_info 的外键——两份数据各自演化，
+-- 金额改一处另一处不变，属典型的重复主数据。
+--
+-- 为什么可以直接删而不是先迁数据：
+--   1. 表实测 0 行，没有需要搬运的归属关系；
+--   2. 后端 /partner/contractRel 六个端点，web / appfa / electron 三端调用数均为 0；
+--      门户合同页 views/partner/contract.vue 读的是 ./demo/store 的演示数据
+--      （清单原记「partner/contract 4 处活」，实测全仓只有 2 处命中且都在注释与
+--       demo 键名里，故该判断不成立）；
+--   3. /partner/info/*（含 360 视图与合并）三端调用数同样为 0。
+--
+-- 该表除合同外还兼作「伙伴↔客户」关联（contract_type 区分），用户已确认一并删除。
+-- 若将来要恢复客户关联，应建成只存 partner_id + customer_id 的纯关系表，
+-- 不要再把对方实体的属性抄一份进来——那正是本次要消除的形态。
+--
+-- 原 DDL（取自 V20261115_09__partner_core.sql，需要重建时按此恢复）：
+--   CREATE TABLE IF NOT EXISTS fe_partner_contract_rel (
+--       id bigint NOT NULL, partner_id bigint NOT NULL,
+--       contract_no varchar(64), contract_name varchar(200), contract_type varchar(32),
+--       amount numeric(18,2), sign_date date, expire_date date, status varchar(32),
+--       remark varchar(500), del_flag char(1) NOT NULL DEFAULT '0',
+--       tenant_id varchar(20) NOT NULL DEFAULT '000000',
+--       version integer NOT NULL DEFAULT 0,
+--       create_by varchar(64), create_time timestamp,
+--       update_by varchar(64), update_time timestamp,
+--       CONSTRAINT pk_fe_partner_contract_rel PRIMARY KEY (id));
+
+DROP TABLE IF EXISTS fe_partner_contract_rel;

@@ -24,7 +24,6 @@ import org.flowengine.partner.application.support.PartnerSubResourceScope;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
-import org.flowengine.partner.domain.entity.FePartnerContractRel;
 import org.flowengine.partner.domain.entity.FePartnerEngagementMetric;
 import org.flowengine.partner.domain.entity.FePartnerGradeLog;
 import org.flowengine.partner.domain.entity.FePartnerQualification;
@@ -44,7 +43,6 @@ import org.flowengine.partner.domain.enums.PartnerTransitionReasonEnum;
 import org.flowengine.partner.domain.query.FePartnerQuery;
 import org.flowengine.partner.domain.repository.FePartnerAdmissionRepository;
 import org.flowengine.partner.domain.repository.FePartnerChangeLogRepository;
-import org.flowengine.partner.domain.repository.FePartnerContractRelRepository;
 import org.flowengine.partner.domain.repository.FePartnerEngagementMetricRepository;
 import org.flowengine.partner.domain.repository.FePartnerFollowRepository;
 import org.flowengine.partner.domain.repository.FePartnerGradeLogRepository;
@@ -96,7 +94,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
 
     private final FePartnerRepository partnerRepository;
     private final FePartnerQualificationRepository qualificationRepository;
-    private final FePartnerContractRelRepository contractRelRepository;
     private final FePartnerFollowRepository followRepository;
     private final FePartnerChangeLogRepository changeLogRepository;
     private final FePartnerRelationRepository relationRepository;
@@ -144,10 +141,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
             PartnerStatusEnum.FROZEN.getCode(), List.of(PartnerStatusEnum.QUALIFIED.getCode(), PartnerStatusEnum.EXITED.getCode()),
             PartnerStatusEnum.BLACKLISTED.getCode(), List.of(PartnerStatusEnum.QUALIFIED.getCode()),
             PartnerStatusEnum.EXITED.getCode(), List.of());
-
-    /** contractRel 关联类型：contract 合同 / customer 客户关联（360 视图靠它拆分） */
-    private static final String CONTRACT_TYPE_CONTRACT = "contract";
-    private static final String CONTRACT_TYPE_CUSTOMER = "customer";
 
     /** 档案合并策略：merge 转移+逻辑删 / keep_separate 仅建 relation */
     private static final String MERGE_STRATEGY_MERGE = "merge";
@@ -336,30 +329,15 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
 
     /**
      * 360 视图：每表一次 selectByPartnerId 聚合（常数次查询，禁止 N+1）。
-     * contracts / customers 共用 contractRel 资源，靠 contractType 区分；
-     * srm / drm / prm 为 P1/P2 域空数组占位（前端装配层显示「暂无」）。
+         * srm / drm / prm 为 P1/P2 域空数组占位（前端装配层显示「暂无」）。
      */
     @Override
     public Partner360VO view360(Long id) {
         FePartner partner = requireExists(id);
         PartnerScopeGuard.assertScope(partner);
-        List<FePartnerContractRel> contracts = new ArrayList<>();
-        List<FePartnerContractRel> customers = new ArrayList<>();
-        for (FePartnerContractRel rel : contractRelRepository.selectByPartnerId(id)) {
-            if (rel == null) {
-                continue;
-            }
-            if (CONTRACT_TYPE_CONTRACT.equals(rel.getContractType())) {
-                contracts.add(rel);
-            } else if (CONTRACT_TYPE_CUSTOMER.equals(rel.getContractType())) {
-                customers.add(rel);
-            }
-        }
         Partner360VO vo = new Partner360VO();
         vo.setPartner(partner);
         vo.setQualifications(qualificationRepository.selectByPartnerId(id));
-        vo.setContracts(contracts);
-        vo.setCustomers(customers);
         vo.setFollows(followRepository.selectByPartnerId(id));
         vo.setChangelogs(changeLogRepository.selectByPartnerId(id));
         vo.setRelations(relationRepository.selectByPartnerId(id));
@@ -568,7 +546,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
                 relationRepository.insert(relation);
             } else {
                 qualificationRepository.reassignPartnerId(merged.getId(), master.getId());
-                contractRelRepository.reassignPartnerId(merged.getId(), master.getId());
                 followRepository.reassignPartnerId(merged.getId(), master.getId());
                 partnerRepository.deleteByIds(List.of(merged.getId()));
             }
