@@ -118,6 +118,13 @@ DOMAINS_WITH_RESOLVER = {
     "crm": "CrmDataScopeResolver",
     "partner": "PartnerDataScopeResolver",
     "reservation": "ReservationDataScopeResolver",
+    # 2026-12-11 全仓枚举 *ScopeResolver / *DataScope* 后补进来的两个漏项。
+    # 前四个是照清单点的，这两个是查出来的——说明清单的域清单本身不完整。
+    "form": "FormDataDataScopeResolver",
+    # oaproject 特殊：它不是第五种语义，而是手工复刻了框架 DataScopeType
+    # （直接读 role.getDataScope() 并实现「多角色取最宽」），
+    # 因此更需要测试锁住它与框架的一致性。入口类名不含 Resolver，按端口名找。
+    "oaproject": "OaTaskPermServiceImpl",
 }
 
 
