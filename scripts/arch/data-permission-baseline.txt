@@ -1,0 +1,115 @@
+# 业务域数据权限接线缺口基线（scripts/arch/check_data_permission_coverage.py）
+#
+# 纪律：只减不增。每接好一个域就把它从本文件删掉；
+# 新增一个带 dept_id / owner_id 的 Mapper 而不接数据权限，即红。
+# 重算：py -3 scripts/arch/check_data_permission_coverage.py --write-baseline
+#
+# 判据是源码级的（CI 无库也能跑）：Mapper extends BaseMapper<XxxPO>
+# 且 XxxPO 声明了 deptId / ownerId，而该 Mapper 没有 @DataPermission。
+# 不把 createBy 计入：全仓 842 张表有 create_by，多数是审计列而非
+# 「按人隔离」的业务语义，混进来会让这个数字失去可比性。
+#
+# 接线方式见 flowengine-modules/flowengine-system 的 SysDeptMapper：
+#   @DataPermission({@DataColumn(key = "deptName", value = "dept_id")})
+# 拦截器已注册在 common-mybatis 全局链上，业务域可直接用，不需要额外装配。
+# 每接一个域必须实测：同接口在普通用户与跨部门用户下返回行数确实不同。
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/attendance/mapper/CheckInRecordMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/attendance/mapper/OutsideCheckInRecordMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmApprovalFlowMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmApprovalMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmBizChangeLogMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCallRecordMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCampaignLogMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCampaignMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCompetitorMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmContactMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCustomerCareMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCustomerMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmCustomerOwnershipMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmEmailTaskMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmExpenseMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmExportRecordMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmFollowupMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmImportRecordMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmInvoiceMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmLeadMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmOpportunityMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmOrderMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmPaymentMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmPaymentPlanMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmRefundMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmReimbursementMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmSmsRecordMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmSmsTaskMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/mapper/FeCrmTargetMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/sys/mapper/SysDeptProfileMapper.java
+flowengine-crm-infrastructure/src/main/java/org/flowengine/crm/infrastructure/sys/mapper/SysUserProfileMapper.java
+flowengine-im-infrastructure/src/main/java/org/flowengine/im/infrastructure/mapper/ImSessionMapper.java
+flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/infrastructure/persistence/mapper/FeOaDocSumDayMapper.java
+flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/infrastructure/persistence/mapper/FeOaDocSumMonthMapper.java
+flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/infrastructure/persistence/mapper/FeOaDocSumQuarterMapper.java
+flowengine-monitor-infrastructure/src/main/java/org/flowengine/monitor/infrastructure/persistence/mapper/FeOaDocSumWeekMapper.java
+flowengine-oaproject-infrastructure/src/main/java/org/flowengine/oaproject/task/infrastructure/mapper/CollabTaskMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/integration/mapper/CollabTaskReadMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrBlockerMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrCheckinMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrCycleMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrKeyResultMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrObjectiveMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrPlanMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrReviewMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/FeOkrScoreMapper.java
+flowengine-okr-infrastructure/src/main/java/org/flowengine/okr/infrastructure/mapper/OkrDeptScopeMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/mapper/FePartnerMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerAsnMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerAwardMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerCertificationMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerChannelNodeMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerCommissionMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerCreditMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerDealRegistrationMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerDeliveryMilestoneMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerIncentiveAccrualMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerIncentiveTxnMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerInvoiceMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerJointOpportunityMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerJointSolutionMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerLeadMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerMarketingCampaignMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerMdfApplyMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerOffPortalDealMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerOpportunityMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerOrderChangeMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPaymentPlanMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPerformanceMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPosImportMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPriceAgreementMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPriceProtectionMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPriceViolationMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerPurchaseOrderMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerQualityCheckMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerRebateSettlementMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerReconciliationMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerRequisitionMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerReturnOrderMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerRfqMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerRfqQuoteMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerSalesTargetMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerSampleCheckMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerSellOrderMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerSellOutMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerSettlementPoMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerSettlementReceiptMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerStockReportMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerStockSnapshotMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerStoreMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerTicketMapper.java
+flowengine-partner-infrastructure/src/main/java/org/flowengine/partner/infrastructure/persistence/mapper/FePartnerTrainingMapper.java
+flowengine-reservation-infrastructure/src/main/java/org/flowengine/reservation/infrastructure/mapper/FeRsvAssetMapper.java
+flowengine-reservation-infrastructure/src/main/java/org/flowengine/reservation/infrastructure/mapper/FeRsvResourceMapper.java
+flowengine-reservation-infrastructure/src/main/java/org/flowengine/reservation/infrastructure/mapper/FeRsvStatSnapshotMapper.java
+flowengine-reservation-infrastructure/src/main/java/org/flowengine/reservation/infrastructure/mapper/FeRsvWaitingMapper.java
+flowengine-reservation-infrastructure/src/main/java/org/flowengine/reservation/infrastructure/mapper/RsvDeptScopeMapper.java
+flowengine-workflow-infrastructure/src/main/java/org/flowengine/workflow/infrastructure/sys/mapper/SysDeptMapper.java
+flowengine-workflow-infrastructure/src/main/java/org/flowengine/workflow/infrastructure/sys/mapper/SysUserMapper.java
+flowengine-workflow-infrastructure/src/main/java/org/flowengine/workflow/infrastructure/workflow/mapper/ProcessAuthorityMapper.java

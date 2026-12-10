@@ -111,6 +111,10 @@ jobs:
       - name: Idempotency single implementation guard
         # 曾有七套幂等锁实现，Redis 异常时有人放行有人上抛，语义取决于挑了哪一套。
         run: python3 scripts/arch/check_idempotency_single_impl.py
+      - name: Data permission coverage guard
+        # 业务域带 dept_id/owner_id 的 Mapper 若没接 @DataPermission 就是跨部门可见。
+        # 存量 100 处已冻结为基线，只减不增；接好一个域要从基线删掉对应条目。
+        run: python3 scripts/arch/check_data_permission_coverage.py
       - name: Transaction boundary guard
         # 事务体内禁 DDL / 分布式锁 / 缓存写，应走 afterCommit（模板 answer 域 NoticeSender）。
         run: python3 scripts/arch/check_transaction_boundary.py
@@ -171,6 +175,7 @@ jobs:
           python3 scripts/arch/check_transaction_boundary.py --self-test
           python3 scripts/arch/check_error_codes.py --self-test
           python3 scripts/arch/check_idempotency_single_impl.py --self-test
+          python3 scripts/arch/check_data_permission_coverage.py --self-test
           python3 scripts/arch/check_flyway_integrity.py --self-test
           python3 scripts/arch/check_migration_drift.py --self-test
           python3 scripts/security/check_prod_secret_defaults.py --self-test
