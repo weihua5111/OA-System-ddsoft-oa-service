@@ -1,9 +1,7 @@
 {
   "version": 1,
   "core_prefixes": [
-    "flowengine-workflow-",
-    "flowengine-crm-",
-    "flowengine-hr-"
+    "flowengine-"
   ],
   "total": {
     "policy": "baseline",
@@ -16,15 +14,71 @@
     "note": "diff coverage：本次变更的可执行行覆盖率，低于 70% 直接失败；无可执行变更行时记 N/A 通过。"
   },
   "baseline": {
-    "measured_on": "2026-12-03T04:32:17.904691+00:00",
+    "measured_on": "2026-12-10T02:01:28.400014+00:00",
     "aggregate": {
-      "covered": 35492,
-      "instructions": 338669
+      "covered": 184238,
+      "instructions": 893681
     },
     "modules": {
+      "flowengine-answer-api": {
+        "covered": 98,
+        "instructions": 589
+      },
+      "flowengine-answer-application": {
+        "covered": 4475,
+        "instructions": 4844
+      },
+      "flowengine-answer-domain": {
+        "covered": 162,
+        "instructions": 305
+      },
+      "flowengine-answer-infrastructure": {
+        "covered": 435,
+        "instructions": 3612
+      },
+      "flowengine-avue-application": {
+        "covered": 6147,
+        "instructions": 10181
+      },
+      "flowengine-community-api": {
+        "covered": 195,
+        "instructions": 5157
+      },
+      "flowengine-community-application": {
+        "covered": 1247,
+        "instructions": 21588
+      },
+      "flowengine-community-infrastructure": {
+        "covered": 240,
+        "instructions": 25352
+      },
+      "flowengine-cqrs": {
+        "covered": 3757,
+        "instructions": 7418
+      },
       "flowengine-crm-application": {
-        "covered": 1967,
-        "instructions": 41914
+        "covered": 2076,
+        "instructions": 41708
+      },
+      "flowengine-database": {
+        "covered": 4022,
+        "instructions": 15124
+      },
+      "flowengine-exam-domain": {
+        "covered": 2080,
+        "instructions": 2825
+      },
+      "flowengine-filemanager-application": {
+        "covered": 3040,
+        "instructions": 51145
+      },
+      "flowengine-form-application": {
+        "covered": 11103,
+        "instructions": 27946
+      },
+      "flowengine-form-infrastructure": {
+        "covered": 0,
+        "instructions": 5315
       },
       "flowengine-hr-application": {
         "covered": 24172,
@@ -38,22 +92,111 @@
         "covered": 441,
         "instructions": 14482
       },
+      "flowengine-im-application": {
+        "covered": 1876,
+        "instructions": 44172
+      },
+      "flowengine-im-infrastructure": {
+        "covered": 2213,
+        "instructions": 37540
+      },
+      "flowengine-indicator-application": {
+        "covered": 1147,
+        "instructions": 6898
+      },
+      "flowengine-indicator-domain": {
+        "covered": 1811,
+        "instructions": 2107
+      },
+      "flowengine-oaproject-application": {
+        "covered": 221,
+        "instructions": 23141
+      },
+      "flowengine-okr-api": {
+        "covered": 68,
+        "instructions": 1197
+      },
+      "flowengine-okr-application": {
+        "covered": 12369,
+        "instructions": 14353
+      },
+      "flowengine-okr-domain": {
+        "covered": 894,
+        "instructions": 2483
+      },
+      "flowengine-okr-infrastructure": {
+        "covered": 3083,
+        "instructions": 7045
+      },
+      "flowengine-partner-application": {
+        "covered": 63658,
+        "instructions": 70577
+      },
+      "flowengine-partner-domain": {
+        "covered": 44,
+        "instructions": 13211
+      },
+      "flowengine-partner-infrastructure": {
+        "covered": 423,
+        "instructions": 56772
+      },
+      "flowengine-pm-application": {
+        "covered": 5810,
+        "instructions": 39427
+      },
+      "flowengine-pm-domain": {
+        "covered": 2612,
+        "instructions": 2754
+      },
+      "flowengine-reservation-application": {
+        "covered": 10402,
+        "instructions": 23165
+      },
+      "flowengine-reservation-domain": {
+        "covered": 873,
+        "instructions": 3190
+      },
+      "flowengine-server": {
+        "covered": 643,
+        "instructions": 10807
+      },
+      "flowengine-studio-api": {
+        "covered": 396,
+        "instructions": 4314
+      },
+      "flowengine-studio-application": {
+        "covered": 1652,
+        "instructions": 10265
+      },
+      "flowengine-studio-domain": {
+        "covered": 395,
+        "instructions": 2683
+      },
+      "flowengine-workai-application": {
+        "covered": 256,
+        "instructions": 362
+      },
+      "flowengine-workai-domain": {
+        "covered": 103,
+        "instructions": 354
+      },
       "flowengine-workflow-api": {
-        "covered": 84,
-        "instructions": 37614
+        "covered": 86,
+        "instructions": 37015
       },
       "flowengine-workflow-application": {
-        "covered": 7435,
-        "instructions": 160824
+        "covered": 7912,
+        "instructions": 159143
       },
       "flowengine-workflow-domain": {
-        "covered": 183,
-        "instructions": 9820
+        "covered": 391,
+        "instructions": 10035
       },
       "flowengine-workflow-infrastructure": {
         "covered": 1096,
-        "instructions": 35142
+        "instructions": 34207
       }
     }
-  }
+  },
+  "_core_prefixes_note": "2026-12-10 由 workflow-/crm-/hr- 三个前缀扩为 flowengine-（全部顶层模块）。原因：实测 44 个顶层模块有测试，其中 36 个不在原三前缀内、完全不受覆盖率约束（如 partner-application 475 主代码文件 + 115 测试文件却零约束）。无测试或无报告的模块由 collect() 判为 no-report/empty-module 并跳过，故扩前缀不会把无测试模块算进聚合；将来新增模块自动纳入，无需再改配置。"
 }
