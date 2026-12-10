@@ -14,10 +14,10 @@
     "note": "diff coverage：本次变更的可执行行覆盖率，低于 70% 直接失败；无可执行变更行时记 N/A 通过。"
   },
   "baseline": {
-    "measured_on": "2026-12-10T02:01:28.400014+00:00",
+    "measured_on": "2026-12-10T02:11:50.526907+00:00",
     "aggregate": {
-      "covered": 184238,
-      "instructions": 893681
+      "covered": 184804,
+      "instructions": 903881
     },
     "modules": {
       "flowengine-answer-api": {
@@ -63,6 +63,10 @@
       "flowengine-database": {
         "covered": 4022,
         "instructions": 15124
+      },
+      "flowengine-domain": {
+        "covered": 566,
+        "instructions": 10200
       },
       "flowengine-exam-domain": {
         "covered": 2080,
