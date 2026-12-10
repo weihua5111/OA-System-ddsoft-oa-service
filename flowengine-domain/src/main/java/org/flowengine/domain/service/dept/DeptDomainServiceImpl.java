@@ -5,13 +5,11 @@ import org.slf4j.LoggerFactory;
 import org.flowengine.domain.model.dept.aggregate.Dept;
 import org.flowengine.domain.model.dept.value.DeptCategory;
 import org.flowengine.domain.model.dept.value.DeptStatus;
-import org.springframework.stereotype.Service;
 
 /**
  * 部门领域服务实现
  *
  */
-@Service
 public class DeptDomainServiceImpl implements DeptDomainService {
 
     private static final Logger log = LoggerFactory.getLogger(DeptDomainServiceImpl.class);

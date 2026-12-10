@@ -4,13 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.flowengine.domain.model.role.aggregate.Role;
 import org.flowengine.domain.model.role.value.RoleStatus;
-import org.springframework.stereotype.Service;
 
 /**
  * 角色领域服务实现
  *
  */
-@Service
 public class RoleDomainServiceImpl implements RoleDomainService {
 
     private static final Logger log = LoggerFactory.getLogger(RoleDomainServiceImpl.class);

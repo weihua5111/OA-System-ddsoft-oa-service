@@ -1,7 +1,6 @@
 package org.flowengine.studio.domain.collab;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * 持久化在应用层。
  */
 @Slf4j
-@Component
 public class CollabEditLock {
 
     /**

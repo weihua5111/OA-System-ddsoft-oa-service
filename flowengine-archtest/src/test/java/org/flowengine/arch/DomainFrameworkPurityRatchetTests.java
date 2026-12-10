@@ -85,6 +85,9 @@ class DomainFrameworkPurityRatchetTests {
      * <p>数值由 {@code -Dpurity.measure=true} 在 2026-12-09 全量 {@code clean install} 之后
      * 字节码实测。建立时合计 281 个类；同日删除 form/formmarket 整条死代码（36 文件，
      * 簇外 FQN 引用为 0）后 form 由 21 降到 15，合计 275；同日删除 notice 死链（NoticeRepository/NoticeDomainService 等 7 文件）后 notice 由 5 降到 4，合计 274，基线同步收紧。
+     * 2026-12-10 删除 community 零调用合同/题库栈后 community 9→8；同日 T5.4 去掉 domain 层
+     * 全部 8 处 Spring stereotype（活着的三个改由 infrastructure 侧 @Bean 装配）后
+     * community 8→7、note 8→7、studio 22→21，合计 270，基线同步收紧。
      * 未列出的域基线为 0，即新增一条依赖即红。
      *
      * <p><b>为什么必须用字节码而不是源码 grep</b>：本表初稿照 {@code grep "@TableName"} 填，
@@ -103,15 +106,15 @@ class DomainFrameworkPurityRatchetTests {
     private static final Map<String, Integer> BASELINE_FORBIDDEN_CLASSES = Map.ofEntries(
             Map.entry("pm", 70),
             Map.entry("oaproject", 40),
-            Map.entry("studio", 22),
+            Map.entry("studio", 21),
             Map.entry("form", 15),
             Map.entry("hr", 51),
             Map.entry("exam", 15),
             Map.entry("im", 10),
             Map.entry("avue", 9),
-            Map.entry("community", 8),
+            Map.entry("community", 7),
             Map.entry("super-form", 9),
-            Map.entry("note", 8),
+            Map.entry("note", 7),
             Map.entry("configuration", 5),
             Map.entry("monitor", 5),
             Map.entry("notice", 4),

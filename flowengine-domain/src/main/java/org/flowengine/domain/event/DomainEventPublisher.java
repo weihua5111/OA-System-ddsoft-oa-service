@@ -3,13 +3,11 @@ package org.flowengine.domain.event;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
 
 /**
  * 领域事件发布器
  *
  */
-@Component
 public class DomainEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(DomainEventPublisher.class);

@@ -6,7 +6,6 @@ import org.flowengine.domain.repository.oa.menu.OaMenuRepository;
 import org.flowengine.domain.repository.oa.menu.OaMenuTypeRepository;
 import org.flowengine.domain.model.oa.menu.vo.MenuAccessLogVO;
 import org.flowengine.domain.model.oa.menu.vo.MenuUseVO;
-import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.function.Function;
@@ -17,7 +16,6 @@ import java.util.logging.Logger;
  * OA菜单领域服务
  *
  */
-@Service
 public class OaMenuDomainService {
 
     private static final Logger log = Logger.getLogger(OaMenuDomainService.class.getName());

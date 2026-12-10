@@ -5,13 +5,11 @@ import org.slf4j.LoggerFactory;
 import org.flowengine.domain.model.user.aggregate.User;
 import org.flowengine.domain.model.user.value.UserGender;
 import org.flowengine.domain.model.user.value.UserStatus;
-import org.springframework.stereotype.Service;
 
 /**
  * 用户领域服务
  *
  */
-@Service
 public class UserDomainService {
 
     private static final Logger log = LoggerFactory.getLogger(UserDomainService.class);

@@ -4,7 +4,6 @@ import org.flowengine.community.domain.model.community.aggregate.Article;
 import org.flowengine.community.domain.model.community.aggregate.Comment;
 import org.flowengine.community.domain.repository.community.ArticleRepository;
 import org.flowengine.community.domain.repository.community.CommentRepository;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,7 +16,6 @@ import java.util.Optional;
  * </p>
  *
  */
-@Service
 public class CommunityDomainService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommunityDomainService.class);
@@ -25,7 +23,6 @@ public class CommunityDomainService {
     private final ArticleRepository articleRepository;
     private final CommentRepository commentRepository;
 
-    @org.springframework.beans.factory.annotation.Autowired
     public CommunityDomainService(ArticleRepository articleRepository, CommentRepository commentRepository) {
         this.articleRepository = articleRepository;
         this.commentRepository = commentRepository;
