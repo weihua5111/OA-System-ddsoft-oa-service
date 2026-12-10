@@ -3,12 +3,12 @@
 
 为什么需要它：
   ADR-0007 §2 要求错误码统一格式并可供前端分支消费、监控聚合。
-  实测本仓有三套形态互不相同的错误码定义：
-    · ImErrorCode —— final 常量类，码形如 IM_1001
-    · WaErrorCode —— 裸枚举，**没有 code/message 字段**，只有枚举名
-    · WorkflowErrorCode —— (code,message) 枚举，码形如 010000
+  审计时本仓有三套形态互不相同的错误码定义：
+    · ImErrorCode —— final 常量类，码形如 IM_1001（**2026-12-10 实测全仓零引用，已删**）
+    · WaErrorCode —— 原为裸枚举，现已补 getCode()/getMessage()，码即 name()
+    · WorkflowErrorCode —— (code,message) 枚举，码形如 010000，已 implements ErrorCode
   没有共同契约时，同一个码值可能被两套定义各自占用，前端分支会走错。
-  实测当前 102 个码值 0 重复，本门禁把这个状态锁住，新增重复即红。
+  本门禁把「无跨定义重复」这个状态锁住，新增重复即红。
 
 判据：
   扫描名字以 ErrorCode 结尾的类型，提取其中的码值字面量，
@@ -50,6 +50,17 @@ def collect() -> dict[str, list[str]]:
         rel = p.relative_to(ROOT).as_posix()
         for m in CODE_RE.finditer(s):
             codes[m.group(1)].append(rel)
+        # 盲区补全：有的错误码枚举以「枚举名即码值」对外下发
+        # （WaErrorCode.getCode() 返回 name()，Controller 里 payload.put("code", code.name())），
+        # 没有字符串字面量，只扫字面量会漏掉它。故对枚举额外提取常量名。
+        em = re.search(r"(?:^|\s)enum\s+\w*ErrorCode[^{]*\{", s)
+        if em:
+            # 必须从枚举声明后的花括号起取，不能用 s.index("{")——
+            # Javadoc 里的 {@code}/{@link} 会先命中，导致取到注释文本、漏掉全部常量。
+            body = s[em.end():]
+            body = body.split(";")[0]
+            for m in re.finditer(r"^\s*([A-Z][A-Z0-9_]{2,})\s*(?:\(|,|$)", body, re.M):
+                codes[m.group(1)].append(rel)
     return dict(codes)
 
 

@@ -25,12 +25,13 @@ public class WaChatException extends RuntimeException {
     }
 
     public static WaChatException providerUnconfigured() {
+        // 文案单一来源在 WaErrorCode，避免同一句话两处维护；字符串逐字相同，对外输出不变。
         return new WaChatException(WaErrorCode.AI_PROVIDER_UNCONFIGURED,
-                "尚未配置可用的模型，请联系管理员配置模型地址、密钥与模型名称");
+                WaErrorCode.AI_PROVIDER_UNCONFIGURED.getMessage());
     }
 
     public static WaChatException busy() {
-        return new WaChatException(WaErrorCode.AI_BUSY, "AI 服务繁忙，请稍后重试");
+        return new WaChatException(WaErrorCode.AI_BUSY, WaErrorCode.AI_BUSY.getMessage());
     }
 
     public static WaChatException invalidRequest(String message) {
@@ -38,6 +39,6 @@ public class WaChatException extends RuntimeException {
     }
 
     public static WaChatException aborted() {
-        return new WaChatException(WaErrorCode.AI_ABORTED, "已停止生成");
+        return new WaChatException(WaErrorCode.AI_ABORTED, WaErrorCode.AI_ABORTED.getMessage());
     }
 }
