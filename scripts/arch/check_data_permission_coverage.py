@@ -95,9 +95,11 @@ def scan() -> list[dict]:
 
 PROOF_BASELINE = ROOT / "scripts/arch/data-permission-proof-baseline.txt"
 
-# 存量：已写了解析器但没有测试证明过滤生效的域（2026-12-11 实测）。
-# 每补上一个范围测试文件就从这里删掉；新增域必须先带测试。
-KNOWN_UNPROVEN = {"partner", "reservation"}
+# 存量：已写了解析器但没有测试证明过滤生效的域。
+# partner 与 reservation 均已于 2026-12-11 补齐范围测试
+# （PartnerDataScopeResolverTest 9 例、ReservationDataScopeResolverTest 7 例），本集清空。
+# 规则保留：新增一个带 DataScopeResolver 的域，必须同时带 *Scope*Test.java，否则即红。
+KNOWN_UNPROVEN: set[str] = set()
 
 
 def load_baseline() -> set[str]:
