@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import org.flowengine.crm.domain.support.CrmFlagSupport;
 
@@ -56,9 +55,6 @@ public class OpportunityApplicationService {
 
     /** 商机编号前缀，最终编号 = 前缀 + 雪花 id */
     private static final String OPP_NO_PREFIX = "OPP";
-
-    /** 转移原因在备注里的留痕标记 */
-    private static final String TRANSFER_TRACE_PREFIX = "[转交] ";
 
     /** 分页查商机 */
     public PageResult<FeCrmOpportunity> page(int pageNum, int pageSize, OpportunityQuery query) {
@@ -111,9 +107,9 @@ public class OpportunityApplicationService {
         opportunity.setContactId(cmd.getContactId());
         opportunity.setContactName(cmd.getContactName());
         opportunity.setAmount(cmd.getAmount() == null ? BigDecimal.ZERO : cmd.getAmount());
-        opportunity.setStage(normalizeStage(cmd.getStage(), OpportunityStageEnum.INITIAL.getCode()));
+        opportunity.setStage(FeCrmOpportunity.resolveStage(cmd.getStage(), OpportunityStageEnum.INITIAL.getCode()));
         opportunity.setProbability(cmd.getProbability() == null ? 0 : cmd.getProbability());
-        opportunity.setStatus(normalizeStatus(cmd.getStatus(), OpportunityStatusEnum.OPEN.getCode()));
+        opportunity.setStatus(FeCrmOpportunity.resolveStatus(cmd.getStatus(), OpportunityStatusEnum.OPEN.getCode()));
         opportunity.setProducts(toJsonText(cmd.getProducts(), "[]"));
         opportunity.setExpectedCloseDate(cmd.getExpectedCloseDate());
         opportunity.setActualCloseDate(cmd.getActualCloseDate());
@@ -166,13 +162,13 @@ public class OpportunityApplicationService {
             opportunity.setAmount(cmd.getAmount());
         }
         if (StringUtils.isNotBlank(cmd.getStage())) {
-            opportunity.setStage(normalizeStage(cmd.getStage(), opportunity.getStage()));
+            opportunity.setStage(FeCrmOpportunity.resolveStage(cmd.getStage(), opportunity.getStage()));
         }
         if (cmd.getProbability() != null) {
             opportunity.setProbability(cmd.getProbability());
         }
         if (StringUtils.isNotBlank(cmd.getStatus())) {
-            opportunity.setStatus(normalizeStatus(cmd.getStatus(), opportunity.getStatus()));
+            opportunity.setStatus(FeCrmOpportunity.resolveStatus(cmd.getStatus(), opportunity.getStatus()));
         }
         if (cmd.getProducts() != null) {
             opportunity.setProducts(toJsonText(cmd.getProducts(), opportunity.getProducts()));
@@ -254,16 +250,7 @@ public class OpportunityApplicationService {
         FeCrmOpportunity opportunity = requireExists(id);
         // 安全整改（SEC-29-05）：转移会把他人商机改到任意 ownerId 名下
         assertScope(opportunity);
-        opportunity.setOwnerId(cmd.getOwnerId());
-        if (cmd.getOwnerName() != null) {
-            opportunity.setOwnerName(cmd.getOwnerName());
-        }
-        if (cmd.getDeptId() != null) {
-            opportunity.setDeptId(cmd.getDeptId());
-        }
-        if (StringUtils.isNotBlank(cmd.getReason())) {
-            opportunity.setRemark(appendTransferTrace(opportunity.getRemark(), cmd.getReason()));
-        }
+        opportunity.applyTransfer(cmd.getOwnerId(), cmd.getOwnerName(), cmd.getDeptId(), cmd.getReason());
         opportunity.setUpdateBy(currentUserId());
         opportunityRepository.update(opportunity);
     }
@@ -283,15 +270,9 @@ public class OpportunityApplicationService {
         FeCrmOpportunity opportunity = requireExists(id);
         // 安全整改（SEC-29-05）：转订单会生成营收凭证，不能替他人商机转单
         assertScope(opportunity);
-        OpportunityStatusEnum status = OpportunityStatusEnum.ofCode(opportunity.getStatus());
-        if (status != OpportunityStatusEnum.OPEN) {
-            throw new ServiceException("商机当前状态「" + (status == null ? opportunity.getStatus() : status.getLabel())
-                    + "」不允许转订单");
-        }
+        opportunity.requireConvertibleToOrder();
         Long orderId = orderApplicationService.createFromOpportunity(opportunity, cmd);
-        opportunity.setStatus(OpportunityStatusEnum.WON.getCode());
-        opportunity.setStage(OpportunityStageEnum.WON.getCode());
-        opportunity.setActualCloseDate(LocalDate.now());
+        opportunity.markWon();
         opportunity.setUpdateBy(currentUserId());
         opportunityRepository.update(opportunity);
         return orderId;
@@ -322,30 +303,6 @@ public class OpportunityApplicationService {
         return opportunity;
     }
 
-    /** 销售阶段取值校验 */
-    private String normalizeStage(String value, String fallback) {
-        if (StringUtils.isBlank(value)) {
-            return fallback;
-        }
-        OpportunityStageEnum stage = OpportunityStageEnum.ofCode(value);
-        if (stage == null) {
-            throw new ServiceException("销售阶段取值非法：" + value);
-        }
-        return stage.getCode();
-    }
-
-    /** 商机状态取值校验 */
-    private String normalizeStatus(String value, String fallback) {
-        if (StringUtils.isBlank(value)) {
-            return fallback;
-        }
-        OpportunityStatusEnum status = OpportunityStatusEnum.ofCode(value);
-        if (status == null) {
-            throw new ServiceException("商机状态取值非法：" + value);
-        }
-        return status.getCode();
-    }
-
     /**
      * jsonb 值转库里的 JSON 文本。
      * 前端可能提交数组也可能提交 JSON 文本，
@@ -364,12 +321,6 @@ public class OpportunityApplicationService {
             log.warn("jsonb 内容序列化失败：{}", e.getMessage());
             throw new ServiceException("明细内容格式不正确");
         }
-    }
-
-    /** 转移原因追加到备注末尾 */
-    private String appendTransferTrace(String remark, String reason) {
-        String trace = TRANSFER_TRACE_PREFIX + reason;
-        return StringUtils.isBlank(remark) ? trace : remark + "\n" + trace;
     }
 
     /** 落库前的审计字段 */

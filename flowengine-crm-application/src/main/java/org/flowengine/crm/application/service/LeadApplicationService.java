@@ -17,8 +17,6 @@ import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmLead;
 import org.flowengine.crm.domain.enums.CrmChangeTypeEnum;
 import org.flowengine.crm.domain.enums.CustomerLevelEnum;
-import org.flowengine.crm.domain.enums.CustomerStatusEnum;
-import org.flowengine.crm.domain.enums.CustomerTypeEnum;
 import org.flowengine.crm.domain.enums.LeadStatusEnum;
 import org.flowengine.crm.domain.query.BizChangeLogQuery;
 import org.flowengine.crm.domain.query.LeadQuery;
@@ -27,7 +25,6 @@ import org.flowengine.crm.domain.repository.FeCrmLeadRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -73,17 +70,10 @@ public class LeadApplicationService {
     /** /list 接口的条数上限：下拉选择场景不需要更多 */
     private static final int MAX_LIST_SIZE = 500;
 
-    private static final String FLAG_ON = "1";
     private static final String FLAG_OFF = "0";
-
-    /** 客户编号前缀 */
-    private static final String CUSTOMER_NO_PREFIX = "KH";
 
     /** 线索编号前缀 */
     private static final String LEAD_NO_PREFIX = "XS";
-
-    /** 协作人列表的初始值：空数组而不是 null，前端无需判空 */
-    private static final String EMPTY_TEAM = "[]";
 
     /** 业务变更流水里的业务对象类型（BP-12） */
     private static final String BIZ_TYPE = "lead";
@@ -188,7 +178,7 @@ public class LeadApplicationService {
         // 所以这里判入参 cmd.getOwnerId()，不判后面用当前登录人兜底后的 owner_id。
         // 显式传了 isPublic='1' 的以入参为准 —— 「直接放进公共线索」是合法业务动作，
         // 不能因为调用方顺手填了归属人就被改写成私有线索。
-        entity.setIsPublic(cmd.getOwnerId() == null || Boolean.TRUE.equals(cmd.getIsPublic()) ? FLAG_ON : FLAG_OFF);
+        entity.setIsPublic(FeCrmLead.resolveCreatePublicFlag(cmd.getOwnerId(), cmd.getIsPublic()));
         entity.setNextFollowupTime(cmd.getNextFollowupTime());
         entity.setRemark(cmd.getRemark());
         // 转换痕迹与聚合计数由系统维护：允许客户端写入等于允许伪造「已转客户」
@@ -204,7 +194,7 @@ public class LeadApplicationService {
         if (entity.getOwnerId() == null) {
             throw new ServiceException("线索归属人不能为空");
         }
-        validateEnums(entity);
+        entity.validateEnums();
         Long leadId = leadRepository.insert(entity);
         recordCreate(entity);
         return leadId;
@@ -251,7 +241,7 @@ public class LeadApplicationService {
         exist.setCity(cmd.getCity());
         exist.setNextFollowupTime(cmd.getNextFollowupTime());
         exist.setRemark(cmd.getRemark());
-        validateEnums(exist);
+        exist.validateEnums();
         leadRepository.update(exist);
         bizChangeLogApplicationService.recordFieldChanges(
                 "lead", exist.getId(), exist.getLeadName(), oldValues, leadSnapshot(exist));
@@ -284,41 +274,14 @@ public class LeadApplicationService {
         FeCrmLead lead = requireExists(id);
         // 安全整改（SEC-29-05）：转客户会把他人线索的主体与跟进上下文迁走
         assertScope(lead);
-        if (LeadStatusEnum.CONVERTED.getCode().equals(lead.getStatus())) {
-            throw new ServiceException("该线索已转客户，不能重复转换");
-        }
-        FeCrmCustomer customer = new FeCrmCustomer();
-        customer.setCustomerNo(CUSTOMER_NO_PREFIX + SnowflakeIdUtils.nextIdStr());
-        customer.setCustomerName(StringUtils.isBlank(lead.getCustomerName())
-                ? lead.getLeadName() : lead.getCustomerName());
-        customer.setCustomerType(CustomerTypeEnum.ENTERPRISE.getCode());
-        customer.setSource(lead.getSource());
-        customer.setLevel(lead.getLevel() == null ? CustomerLevelEnum.LEVEL_3.getCode() : lead.getLevel());
-        // 契约未定义转客户后的客户状态，沿用 DDL 默认的「潜在客户」：转化只代表主体成立，不代表已成交
-        customer.setStatus(CustomerStatusEnum.POTENTIAL.getCode());
-        customer.setIndustry(lead.getIndustry());
-        customer.setCity(lead.getCity());
-        customer.setOwnerId(lead.getOwnerId());
-        customer.setOwnerName(lead.getOwnerName());
-        customer.setDeptId(lead.getDeptId());
-        customer.setTeam(EMPTY_TEAM);
-        customer.setIsPublic(FLAG_OFF);
-        customer.setIsKey(FLAG_OFF);
-        customer.setProtectFlag(FLAG_OFF);
-        customer.setFollowupCount(0);
-        customer.setDealCount(0);
-        customer.setTotalAmount(BigDecimal.ZERO);
-        customer.setRemark(lead.getRemark());
-        customer.setDelFlag(FLAG_OFF);
+        lead.requireConvertible();
+        FeCrmCustomer customer = lead.toNewCustomer();
         if (customer.getOwnerId() == null) {
             throw new ServiceException("线索归属人为空，无法转客户");
         }
         Long customerId = customerRepository.insert(customer);
 
-        String oldStatus = lead.getStatus();
-        lead.setStatus(LeadStatusEnum.CONVERTED.getCode());
-        lead.setConvertedCustomerId(customerId);
-        lead.setConvertTime(LocalDateTime.now());
+        String oldStatus = lead.markConverted(customerId);
         leadRepository.update(lead);
         recordConvert(lead, oldStatus, customerId);
         log.info("[CRM·线索] 线索转客户 leadId={}, customerId={}", id, customerId);
@@ -333,17 +296,12 @@ public class LeadApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void claim(Long id) {
         FeCrmLead lead = requireExists(id);
-        if (!FLAG_ON.equals(lead.getIsPublic())) {
-            throw new ServiceException("该线索不是公共线索，无法领取");
-        }
+        lead.requireClaimable();
         Long userId = currentUserId();
         if (userId == null) {
             throw new ServiceException("未获取到当前登录用户，无法领取线索");
         }
-        lead.setOwnerId(userId);
-        lead.setOwnerName(currentUserName());
-        lead.setDeptId(currentDeptId());
-        lead.setIsPublic(FLAG_OFF);
+        lead.applyOwnerChange(userId, currentUserName(), currentDeptId());
         leadRepository.update(lead);
         recordOwnerChange(lead, lead.getOwnerName(), "领取公共线索");
         log.info("[CRM·线索] 线索领取 leadId={}, ownerId={}", id, userId);
@@ -362,10 +320,7 @@ public class LeadApplicationService {
         // 安全整改（SEC-29-05）：转移会把他人线索改到任意 ownerId 名下
         assertScope(lead);
         String oldOwnerName = lead.getOwnerName();
-        lead.setOwnerId(cmd.getOwnerId());
-        lead.setOwnerName(cmd.getOwnerName());
-        lead.setDeptId(cmd.getDeptId());
-        lead.setIsPublic(FLAG_OFF);
+        lead.applyOwnerChange(cmd.getOwnerId(), cmd.getOwnerName(), cmd.getDeptId());
         leadRepository.update(lead);
         recordOwnerChange(lead, oldOwnerName, cmd.getReason());
         log.info("[CRM·线索] 线索转移 leadId={}, to={}, reason={}",
@@ -482,20 +437,6 @@ public class LeadApplicationService {
         }
         if (leadRepository.countByContactEmail(contactEmail, excludeId) > 0) {
             throw new ServiceException("联系人邮箱「" + contactEmail + "」已存在，请换一个");
-        }
-    }
-
-    /** 枚举取值白名单校验：写入前拦掉契约外的 code，避免库里出现前端无法渲染的脏值 */
-    private void validateEnums(FeCrmLead entity) {
-        if (entity.getStatus() != null && LeadStatusEnum.ofCode(entity.getStatus()) == null) {
-            throw new ServiceException("线索状态取值不合法");
-        }
-        if (entity.getLevel() != null && !CustomerLevelEnum.isValid(entity.getLevel())) {
-            throw new ServiceException("线索星级只能是 1~5");
-        }
-        if (entity.getIsPublic() != null
-                && !FLAG_ON.equals(entity.getIsPublic()) && !FLAG_OFF.equals(entity.getIsPublic())) {
-            throw new ServiceException("公共线索标记只能是 0 或 1");
         }
     }
 

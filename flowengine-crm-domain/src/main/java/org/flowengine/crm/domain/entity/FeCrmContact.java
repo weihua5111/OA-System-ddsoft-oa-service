@@ -1,7 +1,9 @@
 package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.crm.domain.support.CrmFlagSerializer;
+import org.flowengine.crm.domain.support.CrmFlagSupport;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
@@ -126,4 +128,27 @@ public class FeCrmContact implements Serializable {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    /**
+     * 枚举取值白名单校验：写入前拦掉契约外的 code。
+     * 联系人当前只有「关键联系人」一个标志位需要校验。
+     */
+    public void validateEnums() {
+        if (isKey != null
+                && !CrmFlagSupport.FLAG_ON.equals(isKey) && !CrmFlagSupport.FLAG_OFF.equals(isKey)) {
+            throw new ServiceException("关键联系人标记只能是 0 或 1");
+        }
+    }
+
+    /**
+     * 冗余客户名以客户主数据为准：客户改名后联系人列表不应留着旧名字。
+     * 客户为 null（尚未归属客户）时保留入参带来的客户名，不做覆盖。
+     *
+     * @param customer 调用方按 customerId 查出的客户主数据，可为 null
+     */
+    public void applyCustomerName(FeCrmCustomer customer) {
+        if (customer != null) {
+            this.customerName = customer.getCustomerName();
+        }
+    }
 }

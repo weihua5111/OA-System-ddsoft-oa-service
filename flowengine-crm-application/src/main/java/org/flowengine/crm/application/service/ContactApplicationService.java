@@ -67,7 +67,6 @@ public class ContactApplicationService {
     /** /list 接口的条数上限：下拉选择场景不需要更多 */
     private static final int MAX_LIST_SIZE = 500;
 
-    private static final String FLAG_ON = "1";
     private static final String FLAG_OFF = "0";
 
     /**
@@ -159,10 +158,8 @@ public class ContactApplicationService {
         entity.setDelFlag(FLAG_OFF);
         // 冗余客户名以客户主数据为准：客户改名后联系人列表不应留着旧名字
         FeCrmCustomer customer = requireCustomerIfPresent(cmd.getCustomerId());
-        if (customer != null) {
-            entity.setCustomerName(customer.getCustomerName());
-        }
-        validateFlags(entity);
+        entity.applyCustomerName(customer);
+        entity.validateEnums();
         Long contactId = contactRepository.insert(entity);
         recordCreate(entity);
         return contactId;
@@ -203,10 +200,8 @@ public class ContactApplicationService {
         exist.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), exist.getIsKey()));
         exist.setRemark(cmd.getRemark());
         FeCrmCustomer customer = requireCustomerIfPresent(cmd.getCustomerId());
-        if (customer != null) {
-            exist.setCustomerName(customer.getCustomerName());
-        }
-        validateFlags(exist);
+        exist.applyCustomerName(customer);
+        exist.validateEnums();
         contactRepository.update(exist);
         bizChangeLogApplicationService.recordFieldChanges(
                 BIZ_TYPE, exist.getId(), exist.getContactName(), oldValues, contactSnapshot(exist));
@@ -314,14 +309,6 @@ public class ContactApplicationService {
         }
         if (contactRepository.countByWechat(wechat, excludeId) > 0) {
             throw new ServiceException("微信号「" + wechat + "」已存在，请换一个");
-        }
-    }
-
-    /** 枚举取值白名单校验：写入前拦掉契约外的 code */
-    private void validateFlags(FeCrmContact entity) {
-        if (entity.getIsKey() != null
-                && !FLAG_ON.equals(entity.getIsKey()) && !FLAG_OFF.equals(entity.getIsKey())) {
-            throw new ServiceException("关键联系人标记只能是 0 或 1");
         }
     }
 

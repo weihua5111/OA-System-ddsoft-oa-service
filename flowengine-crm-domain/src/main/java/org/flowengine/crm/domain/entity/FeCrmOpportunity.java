@@ -1,6 +1,10 @@
 package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.crm.domain.enums.OpportunityStageEnum;
+import org.flowengine.crm.domain.enums.OpportunityStatusEnum;
 import org.flowengine.crm.domain.support.CrmFlagSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
@@ -165,6 +169,85 @@ public class FeCrmOpportunity implements Serializable {
      */
     @JsonSerialize(using = CrmFlagSerializer.class)
     private String isTop;
+
+    /** 转移原因在备注里的留痕标记 */
+    private static final String TRANSFER_TRACE_PREFIX = "[转交] ";
+
+    /**
+     * 销售阶段取值校验：空白取缺省，非法码拒绝（文案带原始值便于前端定位）。
+     * 合法码归一化为枚举 code（当前枚举 code 与入参一致，归一化是恒等，但口径收在一处）。
+     */
+    public static String resolveStage(String value, String fallback) {
+        if (StringUtils.isBlank(value)) {
+            return fallback;
+        }
+        OpportunityStageEnum stage = OpportunityStageEnum.ofCode(value);
+        if (stage == null) {
+            throw new ServiceException("销售阶段取值非法：" + value);
+        }
+        return stage.getCode();
+    }
+
+    /** 商机状态取值校验：空白取缺省，非法码拒绝（文案带原始值）。 */
+    public static String resolveStatus(String value, String fallback) {
+        if (StringUtils.isBlank(value)) {
+            return fallback;
+        }
+        OpportunityStatusEnum status = OpportunityStatusEnum.ofCode(value);
+        if (status == null) {
+            throw new ServiceException("商机状态取值非法：" + value);
+        }
+        return status.getCode();
+    }
+
+    /**
+     * 转订单守卫：只有「进行中」的商机才能转订单。
+     * 赢单 / 输单都已结案，再转一次会造出第二张订单；未知码 / 空状态同样拒绝，
+     * 报错文案里已知码给中文名、未知码给原始值，便于用户看懂。
+     */
+    public void requireConvertibleToOrder() {
+        OpportunityStatusEnum current = OpportunityStatusEnum.ofCode(status);
+        if (current != OpportunityStatusEnum.OPEN) {
+            throw new ServiceException("商机当前状态「" + (current == null ? status : current.getLabel())
+                    + "」不允许转订单");
+        }
+    }
+
+    /**
+     * 置赢单：转订单成功后状态 / 阶段一起置 won，并回填实际成交日期为今天。
+     * 三者一起写 —— 只置状态不置阶段会让漏斗图与赢单率口径分叉。
+     */
+    public void markWon() {
+        this.status = OpportunityStatusEnum.WON.getCode();
+        this.stage = OpportunityStageEnum.WON.getCode();
+        this.actualCloseDate = LocalDate.now();
+    }
+
+    /**
+     * 转移归属：负责人必改，名称 / 部门仅在传了值时覆盖（没传保持原值），
+     * 转移原因非空白时追加到备注末尾留痕。
+     *
+     * <p>fe_crm_opportunity 没有「转交原因」列，也没有转交流水表，
+     * 直接丢掉原因就等于这次转移在事后无法追溯是谁因为什么把单子给了别人。
+     */
+    public void applyTransfer(Long ownerId, String ownerName, Long deptId, String reason) {
+        this.ownerId = ownerId;
+        if (ownerName != null) {
+            this.ownerName = ownerName;
+        }
+        if (deptId != null) {
+            this.deptId = deptId;
+        }
+        if (StringUtils.isNotBlank(reason)) {
+            this.remark = appendTransferTrace(this.remark, reason);
+        }
+    }
+
+    /** 转移原因追加到备注末尾：原备注空白时留痕即备注，否则换行拼接。 */
+    private static String appendTransferTrace(String remark, String reason) {
+        String trace = TRANSFER_TRACE_PREFIX + reason;
+        return StringUtils.isBlank(remark) ? trace : remark + "\n" + trace;
+    }
 
     @JsonSerialize(using = CrmNumberSerializer.class)
     public Integer getNoFollowupDays() {
