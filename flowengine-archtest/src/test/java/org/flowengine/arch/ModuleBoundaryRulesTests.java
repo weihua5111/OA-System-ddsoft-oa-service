@@ -93,7 +93,9 @@ class ModuleBoundaryRulesTests {
             // 应用层不再为纯规则保留部分基础设施引用；按只减不增同步收紧。
             // 2026-12-12 AD-002 第一批 TaskSignService 注入端口化（8945f363f）后实测 4392 → 4303（-89）：
             // FlowableEngineService/StepSignUserMapper/SysUserMapper/InstStepMapper 直连换 domain 端口。
-            Map.entry("workflow", 4303),
+            // 2026-12-12 AD-002 第二批（4cb3c5a2c）执行/转交/委托/回退四服务端口化后实测 4303 → 3960（-343）：
+            // Gateway +13 方法、InstInfo/InstStepQuery/ProcessOperateLog/ForwardRecord/InstBack/InstCc 等端口。
+            Map.entry("workflow", 3960),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
@@ -121,7 +123,9 @@ class ModuleBoundaryRulesTests {
             // 2026-12-12 R6-6 端口化批次（6efa65de6）：ImDevicePresencePort/ImUserStatusPort/
             // ImStreamProducerPort/ImDynamicConfigPort 四端口 + buildSessionId 委托 domain，
             // 实测 446 → 401（-45），按只减不增同步收紧。
-            Map.entry("im", 401));
+            // 2026-12-12 R6-7（fd7dbf92f）：ImAutoReply/ImAutoWelcomeWord/ImUserPublicKey 三端口，
+            // 实测 401 → 336（-65），按只减不增同步收紧。
+            Map.entry("im", 336));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
