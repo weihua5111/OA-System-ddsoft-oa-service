@@ -56,4 +56,19 @@ public class CssSetting implements Serializable {
 
     /** 租户编号 */
     private String tenantCode;
+
+    /** 编辑覆盖：名称与使用范围 JSON 文本（序列化在应用层）并落更新审计 */
+    public void applyEdit(String name, String useMemberListJson, String departmentListJson, String userId) {
+        this.name = name;
+        this.useMemberList = useMemberListJson;
+        this.departmentList = departmentListJson;
+        this.updateBy = userId;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /** 新增时补落创建审计（更新审计已由 applyEdit 落） */
+    public void stampCreateAudit(String userId) {
+        this.createBy = userId;
+        this.createTime = LocalDateTime.now();
+    }
 }

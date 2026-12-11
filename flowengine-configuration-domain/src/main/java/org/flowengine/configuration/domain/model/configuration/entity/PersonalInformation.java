@@ -58,4 +58,26 @@ public class PersonalInformation implements Serializable {
 
     /** 租户编号 */
     private String tenantCode;
+
+    /** 新建个人信息：落归属与创建审计；更新审计保持 null（由落库填充策略处理） */
+    public static PersonalInformation initForCreate(String userId, String homeType, String homeTypeValue,
+                                                    String desktopToolStyle) {
+        PersonalInformation info = new PersonalInformation();
+        info.setUserId(userId);
+        info.setHomeType(homeType);
+        info.setHomeTypeValue(homeTypeValue);
+        info.setDesktopToolStyle(desktopToolStyle);
+        info.setCreateBy(userId);
+        info.setCreateTime(LocalDateTime.now());
+        return info;
+    }
+
+    /** 更新首页设置：只改三个展示字段与更新审计，不动归属与创建审计 */
+    public void applyHomeSetting(String homeType, String homeTypeValue, String desktopToolStyle, String userId) {
+        this.homeType = homeType;
+        this.homeTypeValue = homeTypeValue;
+        this.desktopToolStyle = desktopToolStyle;
+        this.updateBy = userId;
+        this.updateTime = LocalDateTime.now();
+    }
 }

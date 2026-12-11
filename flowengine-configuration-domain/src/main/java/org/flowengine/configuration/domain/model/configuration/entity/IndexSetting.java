@@ -70,4 +70,23 @@ public class IndexSetting implements Serializable {
 
     /** 租户编号 */
     private String tenantCode;
+
+    /** 编辑覆盖：拷贝六个展示字段并落更新审计（新增/更新共用） */
+    public void applyEdit(String layoutType, String typeValue, String content, String thematicType,
+                          String thematicColumn, String thematic, String userId) {
+        this.layoutType = layoutType;
+        this.typeValue = typeValue;
+        this.content = content;
+        this.thematicType = thematicType;
+        this.thematicColumn = thematicColumn;
+        this.thematic = thematic;
+        this.updateBy = userId;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /** 新增时补落创建审计（更新审计已由 applyEdit 落） */
+    public void stampCreateAudit(String userId) {
+        this.createBy = userId;
+        this.createTime = LocalDateTime.now();
+    }
 }

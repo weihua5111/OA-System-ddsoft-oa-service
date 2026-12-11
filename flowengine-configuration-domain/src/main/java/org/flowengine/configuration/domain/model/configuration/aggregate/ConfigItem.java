@@ -198,4 +198,42 @@ public class ConfigItem {
             throw new IllegalArgumentException("配置名称不能超过100个字符");
         }
     }
+
+    /** 删除守卫：系统配置项不允许删除 */
+    public void requireDeletable() {
+        if (isSystem()) {
+            throw new IllegalStateException("系统配置项不允许删除");
+        }
+    }
+
+    /** 重置守卫：系统配置项不允许重置 */
+    public void requireResettable() {
+        if (isSystem()) {
+            throw new IllegalStateException("系统配置项不允许重置");
+        }
+    }
+
+    /** 取值：加密项走解密分支，否则原值 */
+    public String resolveEffectiveValue() {
+        if (isEncrypted()) {
+            return getDecryptedValue();
+        }
+        return getConfigValue();
+    }
+
+    /** 更新配置值与描述：系统配置守卫先行（updateValue），描述 null 不覆盖，最后落操作人 */
+    public void applyUpdate(String configValue, String description, Long updateBy) {
+        updateValue(configValue);
+        if (description != null) {
+            setDescription(description);
+        }
+        setUpdateBy(updateBy);
+    }
+
+    /** 加密标记：仅显式 TRUE 置加密，FALSE/null 保持缺省 0 */
+    public void applyEncryptionFlag(Boolean isEncrypted) {
+        if (Boolean.TRUE.equals(isEncrypted)) {
+            setEncrypted(true);
+        }
+    }
 }

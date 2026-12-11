@@ -49,9 +49,7 @@ public class ConfigurationDomainService {
         ConfigItem config = ConfigItem.create(configKey, configName, configValue,
             configType, groupCode, createBy, tenantId);
         config.setDescription(description);
-        if (Boolean.TRUE.equals(isEncrypted)) {
-            config.setEncrypted(true);
-        }
+        config.applyEncryptionFlag(isEncrypted);
 
         ConfigItem saved = configRepository.saveConfig(config);
         log.info("配置项创建成功: configKey={}, configName={}", configKey, configName);
@@ -76,11 +74,7 @@ public class ConfigurationDomainService {
             // 这里应该加密配置值
         }
 
-        config.updateValue(configValue);
-        if (description != null) {
-            config.setDescription(description);
-        }
-        config.setUpdateBy(updateBy);
+        config.applyUpdate(configValue, description, updateBy);
 
         ConfigItem updated = configRepository.updateConfig(config);
         log.info("配置项更新成功: configKey={}", configKey);
@@ -98,9 +92,7 @@ public class ConfigurationDomainService {
         }
 
         ConfigItem config = configOpt.get();
-        if (config.isSystem()) {
-            throw new IllegalStateException("系统配置项不允许删除");
-        }
+        config.requireDeletable();
 
         configRepository.deleteConfigById(config.getConfigId());
         log.info("配置项删除成功: configKey={}", configKey);
@@ -116,10 +108,7 @@ public class ConfigurationDomainService {
         }
 
         ConfigItem config = configOpt.get();
-        if (config.isEncrypted()) {
-            return config.getDecryptedValue();
-        }
-        return config.getConfigValue();
+        return config.resolveEffectiveValue();
     }
 
     /**
@@ -276,9 +265,7 @@ public class ConfigurationDomainService {
         }
 
         ConfigItem config = configOpt.get();
-        if (config.isSystem()) {
-            throw new IllegalStateException("系统配置项不允许重置");
-        }
+        config.requireResettable();
 
         // 重置到默认值（这里需要定义默认值字段）
         config.setUpdateBy(operatorId);

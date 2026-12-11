@@ -67,4 +67,24 @@ public class AppIcon implements Serializable {
 
     /** 租户编号 */
     private String tenantCode;
+
+    /** 编辑覆盖：拷贝七个展示字段并落更新审计（新增/更新共用） */
+    public void applyEdit(String name, String iconUrl, String backgroundColor, String jumpUrl,
+                          String openMode, Integer sortOrder, Integer status, String userId) {
+        this.name = name;
+        this.iconUrl = iconUrl;
+        this.backgroundColor = backgroundColor;
+        this.jumpUrl = jumpUrl;
+        this.openMode = openMode;
+        this.sortOrder = sortOrder;
+        this.status = status;
+        this.updateBy = userId;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /** 新增时补落创建审计（更新审计已由 applyEdit 落） */
+    public void stampCreateAudit(String userId) {
+        this.createBy = userId;
+        this.createTime = LocalDateTime.now();
+    }
 }

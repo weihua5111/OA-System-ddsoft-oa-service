@@ -9,6 +9,8 @@ import org.flowengine.configuration.application.configuration.dto.*;
 import org.flowengine.configuration.domain.model.configuration.entity.*;
 import org.flowengine.configuration.domain.model.configuration.repository.PersonalConfigKVRepository;
 import org.flowengine.configuration.domain.model.configuration.repository.SystemConfigRepository;
+import org.flowengine.configuration.domain.model.configuration.value.BusinessSelectSettings;
+import org.flowengine.configuration.domain.model.configuration.value.ConfigKvEntries;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -172,17 +174,10 @@ public class SystemConfigApplicationService {
         }
 
         // ==================== B 组字符串配置落 KV（updateInfo 携带时更新，business-setting.vue 等消费） ====================
-        Map<String, Object> bizSelect = new HashMap<>();
-        if (vo.getDefaultSelect() != null) bizSelect.put("defaultSelect", vo.getDefaultSelect());
-        if (vo.getIndexThematicType() != null) bizSelect.put("indexThematicType", vo.getIndexThematicType());
-        if (vo.getIndexColumn() != null) bizSelect.put("indexColumn", vo.getIndexColumn());
-        if (vo.getIndexType() != null) bizSelect.put("indexType", vo.getIndexType());
-        if (vo.getArticleThematicType() != null) bizSelect.put("articleThematicType", vo.getArticleThematicType());
-        if (vo.getArticleColumn() != null) bizSelect.put("articleColumn", vo.getArticleColumn());
-        if (vo.getArticleType() != null) bizSelect.put("articleType", vo.getArticleType());
-        if (vo.getThematicType() != null) bizSelect.put("thematicType", vo.getThematicType());
-        if (vo.getThematicColumn() != null) bizSelect.put("thematicColumn", vo.getThematicColumn());
-        if (vo.getThematic() != null) bizSelect.put("thematic", vo.getThematic());
+        Map<String, Object> bizSelect = BusinessSelectSettings.of(
+                vo.getDefaultSelect(), vo.getIndexThematicType(), vo.getIndexColumn(), vo.getIndexType(),
+                vo.getArticleThematicType(), vo.getArticleColumn(), vo.getArticleType(),
+                vo.getThematicType(), vo.getThematicColumn(), vo.getThematic()).toKvMap();
         if (!bizSelect.isEmpty()) {
             saveKvJson(KV_BUSINESS_SELECT, bizSelect, "人员选择器/信息系统/文章详情/专题详情配置", userId);
         }
@@ -209,19 +204,12 @@ public class SystemConfigApplicationService {
         if (vo.getId() != null) {
             setting.setId(vo.getId());
         }
-        setting.setLayoutType(vo.getLayoutType());
-        setting.setTypeValue(vo.getTypeValue());
-        setting.setContent(vo.getContent());
-        setting.setThematicType(vo.getThematicType());
-        setting.setThematicColumn(vo.getThematicColumn());
-        setting.setThematic(vo.getThematic());
-        setting.setUpdateBy(userId);
-        setting.setUpdateTime(LocalDateTime.now());
+        setting.applyEdit(vo.getLayoutType(), vo.getTypeValue(), vo.getContent(),
+                vo.getThematicType(), vo.getThematicColumn(), vo.getThematic(), userId);
         if (vo.getId() != null) {
             repository.updateIndexSetting(setting);
         } else {
-            setting.setCreateBy(userId);
-            setting.setCreateTime(LocalDateTime.now());
+            setting.stampCreateAudit(userId);
             repository.saveIndexSetting(setting);
         }
         return true;
@@ -254,20 +242,11 @@ public class SystemConfigApplicationService {
         PersonalInformation info;
         if (existingOpt.isPresent()) {
             info = existingOpt.get();
-            info.setHomeType(vo.getHomeType());
-            info.setHomeTypeValue(vo.getHomeTypeValue());
-            info.setDesktopToolStyle(vo.getDesktopToolStyle());
-            info.setUpdateBy(userId);
-            info.setUpdateTime(LocalDateTime.now());
+            info.applyHomeSetting(vo.getHomeType(), vo.getHomeTypeValue(), vo.getDesktopToolStyle(), userId);
             repository.updatePersonalInfo(info);
         } else {
-            info = new PersonalInformation();
-            info.setUserId(userId);
-            info.setHomeType(vo.getHomeType());
-            info.setHomeTypeValue(vo.getHomeTypeValue());
-            info.setDesktopToolStyle(vo.getDesktopToolStyle());
-            info.setCreateBy(userId);
-            info.setCreateTime(LocalDateTime.now());
+            info = PersonalInformation.initForCreate(userId, vo.getHomeType(), vo.getHomeTypeValue(),
+                    vo.getDesktopToolStyle());
             repository.savePersonalInfo(info);
         }
         return true;
@@ -294,20 +273,12 @@ public class SystemConfigApplicationService {
         if (vo.getId() != null) {
             icon.setId(vo.getId());
         }
-        icon.setName(vo.getName());
-        icon.setIconUrl(vo.getIconUrl());
-        icon.setBackgroundColor(vo.getBackgroundColor());
-        icon.setJumpUrl(vo.getJumpUrl());
-        icon.setOpenMode(vo.getOpenMode());
-        icon.setSortOrder(vo.getSortOrder());
-        icon.setStatus(vo.getStatus());
-        icon.setUpdateBy(userId);
-        icon.setUpdateTime(LocalDateTime.now());
+        icon.applyEdit(vo.getName(), vo.getIconUrl(), vo.getBackgroundColor(), vo.getJumpUrl(),
+                vo.getOpenMode(), vo.getSortOrder(), vo.getStatus(), userId);
         if (vo.getId() != null) {
             repository.updateAppIcon(icon);
         } else {
-            icon.setCreateBy(userId);
-            icon.setCreateTime(LocalDateTime.now());
+            icon.stampCreateAudit(userId);
             repository.saveAppIcon(icon);
         }
         return true;
@@ -424,14 +395,9 @@ public class SystemConfigApplicationService {
         if (vo.getId() != null) {
             setting.setId(vo.getId());
         }
-        setting.setName(vo.getName());
-        setting.setUseMemberList(toJson(vo.getUseMemberList()));
-        setting.setDepartmentList(toJson(vo.getDepartmentList()));
-        setting.setUpdateBy(userId);
-        setting.setUpdateTime(LocalDateTime.now());
+        setting.applyEdit(vo.getName(), toJson(vo.getUseMemberList()), toJson(vo.getDepartmentList()), userId);
         if (vo.getId() == null) {
-            setting.setCreateBy(userId);
-            setting.setCreateTime(LocalDateTime.now());
+            setting.stampCreateAudit(userId);
         }
         repository.saveCssSetting(setting);
         return true;
@@ -522,45 +488,46 @@ public class SystemConfigApplicationService {
         // 工资/合同/人事档案
         Map<String, Object> waga = parseKvJson(kvMap.get(KV_WAGA));
         if (waga != null) {
-            vo.setWagaMaintainList(asStringMapList(waga.get("wagaMaintainList")));
-            vo.setWagaMonitorList(asStringMapList(waga.get("wagaMonitorList")));
+            vo.setWagaMaintainList(ConfigKvEntries.resolveStringMapList(waga.get("wagaMaintainList")));
+            vo.setWagaMonitorList(ConfigKvEntries.resolveStringMapList(waga.get("wagaMonitorList")));
         }
         Map<String, Object> contract = parseKvJson(kvMap.get(KV_CONTRACT));
         if (contract != null) {
-            vo.setContractMaintainList(asStringMapList(contract.get("contractMaintainList")));
-            vo.setContractMonitorList(asStringMapList(contract.get("contractMonitorList")));
+            vo.setContractMaintainList(ConfigKvEntries.resolveStringMapList(contract.get("contractMaintainList")));
+            vo.setContractMonitorList(ConfigKvEntries.resolveStringMapList(contract.get("contractMonitorList")));
         }
         Map<String, Object> record = parseKvJson(kvMap.get(KV_RECORD));
         if (record != null) {
-            vo.setRecordMaintainList(asStringMapList(record.get("recordMaintainList")));
-            vo.setRecordtMonitorList(asStringMapList(record.get("recordtMonitorList")));
+            vo.setRecordMaintainList(ConfigKvEntries.resolveStringMapList(record.get("recordMaintainList")));
+            vo.setRecordtMonitorList(ConfigKvEntries.resolveStringMapList(record.get("recordtMonitorList")));
         }
 
         // 成员渠道（前端 type: 3-全部公司用户 / 1-指定公司用户 / 4-全部公司角色 / 2-指定公司角色）
-        List<Map<String, Object>> memberChannl = parseKvList(kvMap.get(KV_MEMBER_CHANNL));
-        vo.setAllCompanyUserList(filterByType(memberChannl, "3"));
-        vo.setAssignCompanyUserList(filterByType(memberChannl, "1"));
-        vo.setAllCompanyRoleList(filterByType(memberChannl, "4"));
-        vo.setAssignCompanyRoleList(filterByType(memberChannl, "2"));
+        ConfigKvEntries memberChannl = ConfigKvEntries.of(parseKvList(kvMap.get(KV_MEMBER_CHANNL)));
+        vo.setAllCompanyUserList(memberChannl.filterByType("3"));
+        vo.setAssignCompanyUserList(memberChannl.filterByType("1"));
+        vo.setAllCompanyRoleList(memberChannl.filterByType("4"));
+        vo.setAssignCompanyRoleList(memberChannl.filterByType("2"));
 
         // 通讯录权限（前端 type: 1-查看 / 2-编辑）
-        List<Map<String, Object>> addressList = parseKvList(kvMap.get(KV_ADDRESS));
-        vo.setAddressBookLookList(filterByType(addressList, "1"));
-        vo.setAddressBookEditList(filterByType(addressList, "2"));
+        ConfigKvEntries addressList = ConfigKvEntries.of(parseKvList(kvMap.get(KV_ADDRESS)));
+        vo.setAddressBookLookList(addressList.filterByType("1"));
+        vo.setAddressBookEditList(addressList.filterByType("2"));
 
         // 人员选择器/信息系统/文章详情/专题详情 下拉配置（updateInfo 保存的字符串字段）
         Map<String, Object> bizSelect = parseKvJson(kvMap.get(KV_BUSINESS_SELECT));
         if (bizSelect != null) {
-            vo.setDefaultSelect(str(bizSelect.get("defaultSelect")));
-            vo.setIndexThematicType(str(bizSelect.get("indexThematicType")));
-            vo.setIndexColumn(str(bizSelect.get("indexColumn")));
-            vo.setIndexType(str(bizSelect.get("indexType")));
-            vo.setArticleThematicType(str(bizSelect.get("articleThematicType")));
-            vo.setArticleColumn(str(bizSelect.get("articleColumn")));
-            vo.setArticleType(str(bizSelect.get("articleType")));
-            vo.setThematicType(str(bizSelect.get("thematicType")));
-            vo.setThematicColumn(str(bizSelect.get("thematicColumn")));
-            vo.setThematic(str(bizSelect.get("thematic")));
+            BusinessSelectSettings settings = BusinessSelectSettings.fromKvMap(bizSelect);
+            vo.setDefaultSelect(settings.getDefaultSelect());
+            vo.setIndexThematicType(settings.getIndexThematicType());
+            vo.setIndexColumn(settings.getIndexColumn());
+            vo.setIndexType(settings.getIndexType());
+            vo.setArticleThematicType(settings.getArticleThematicType());
+            vo.setArticleColumn(settings.getArticleColumn());
+            vo.setArticleType(settings.getArticleType());
+            vo.setThematicType(settings.getThematicType());
+            vo.setThematicColumn(settings.getThematicColumn());
+            vo.setThematic(settings.getThematic());
         }
     }
 
@@ -622,23 +589,9 @@ public class SystemConfigApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean saveMemberChannl(Map<String, Object> body, String userId) {
-        List<Map<String, Object>> list = readKvList(KV_MEMBER_CHANNL);
-        Object id = body.get("id");
-        boolean updated = false;
-        for (int i = 0; i < list.size(); i++) {
-            if (sameId(list.get(i).get("id"), id)) {
-                list.set(i, body);
-                updated = true;
-                break;
-            }
-        }
-        if (!updated) {
-            if (id == null || String.valueOf(id).isBlank()) {
-                body.put("id", IdWorker.getId());
-            }
-            list.add(body);
-        }
-        return saveKvList(KV_MEMBER_CHANNL, list, "成员渠道权限配置", userId);
+        ConfigKvEntries entries = ConfigKvEntries.of(readKvList(KV_MEMBER_CHANNL));
+        entries.applyUpsert(body, IdWorker::getId);
+        return saveKvList(KV_MEMBER_CHANNL, entries.toList(), "成员渠道权限配置", userId);
     }
 
     /**
@@ -649,12 +602,11 @@ public class SystemConfigApplicationService {
         if (id == null) {
             return false;
         }
-        List<Map<String, Object>> list = readKvList(KV_MEMBER_CHANNL);
-        boolean removed = list.removeIf(item -> sameId(item.get("id"), id));
-        if (!removed) {
+        ConfigKvEntries entries = ConfigKvEntries.of(readKvList(KV_MEMBER_CHANNL));
+        if (!entries.removeById(id)) {
             return true; // 目标不存在视为已删除
         }
-        return saveKvList(KV_MEMBER_CHANNL, list, "成员渠道权限配置", userId);
+        return saveKvList(KV_MEMBER_CHANNL, entries.toList(), "成员渠道权限配置", userId);
     }
 
     /**
@@ -662,23 +614,9 @@ public class SystemConfigApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean saveAddress(Map<String, Object> body, String userId) {
-        List<Map<String, Object>> list = readKvList(KV_ADDRESS);
-        Object id = body.get("id");
-        boolean updated = false;
-        for (int i = 0; i < list.size(); i++) {
-            if (sameId(list.get(i).get("id"), id)) {
-                list.set(i, body);
-                updated = true;
-                break;
-            }
-        }
-        if (!updated) {
-            if (id == null || String.valueOf(id).isBlank()) {
-                body.put("id", IdWorker.getId());
-            }
-            list.add(body);
-        }
-        return saveKvList(KV_ADDRESS, list, "通讯录权限配置", userId);
+        ConfigKvEntries entries = ConfigKvEntries.of(readKvList(KV_ADDRESS));
+        entries.applyUpsert(body, IdWorker::getId);
+        return saveKvList(KV_ADDRESS, entries.toList(), "通讯录权限配置", userId);
     }
 
     /**
@@ -689,12 +627,11 @@ public class SystemConfigApplicationService {
         if (id == null) {
             return false;
         }
-        List<Map<String, Object>> list = readKvList(KV_ADDRESS);
-        boolean removed = list.removeIf(item -> sameId(item.get("id"), id));
-        if (!removed) {
+        ConfigKvEntries entries = ConfigKvEntries.of(readKvList(KV_ADDRESS));
+        if (!entries.removeById(id)) {
             return true;
         }
-        return saveKvList(KV_ADDRESS, list, "通讯录权限配置", userId);
+        return saveKvList(KV_ADDRESS, entries.toList(), "通讯录权限配置", userId);
     }
 
     /**
@@ -747,69 +684,21 @@ public class SystemConfigApplicationService {
 
     // ==================== B 组 KV 通用读写 ====================
 
-    /** 按规则对列表按 type 字段过滤 */
-    private List<Map<String, Object>> filterByType(List<Map<String, Object>> list, String type) {
-        List<Map<String, Object>> result = new ArrayList<>();
-        if (list == null) {
-            return result;
-        }
-        for (Map<String, Object> item : list) {
-            Object t = item.get("type");
-            if (t != null && String.valueOf(t).equals(type)) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    private List<Map<String, Object>> asStringMapList(Object value) {
-        List<Map<String, Object>> result = new ArrayList<>();
-        if (value instanceof List<?> raw) {
-            for (Object item : raw) {
-                if (item instanceof Map<?, ?> m) {
-                    Map<String, Object> copy = new HashMap<>();
-                    m.forEach((k, v) -> copy.put(String.valueOf(k), v));
-                    result.add(copy);
-                }
-            }
-        }
-        return result;
-    }
-
-    private String str(Object value) {
-        return value == null ? null : String.valueOf(value);
-    }
-
     private boolean upsertListItem(String key, Map<String, Object> body, String desc, String userId) {
-        List<Map<String, Object>> list = readKvList(key);
-        Object id = body.get("id");
-        boolean updated = false;
-        for (int i = 0; i < list.size(); i++) {
-            if (sameId(list.get(i).get("id"), id)) {
-                list.set(i, body);
-                updated = true;
-                break;
-            }
-        }
-        if (!updated) {
-            if (id == null || String.valueOf(id).isBlank()) {
-                body.put("id", IdWorker.getId());
-            }
-            list.add(body);
-        }
-        return saveKvList(key, list, desc, userId);
+        ConfigKvEntries entries = ConfigKvEntries.of(readKvList(key));
+        entries.applyUpsert(body, IdWorker::getId);
+        return saveKvList(key, entries.toList(), desc, userId);
     }
 
     private boolean removeListItem(String key, Object id, String desc, String userId) {
         if (id == null) {
             return false;
         }
-        List<Map<String, Object>> list = readKvList(key);
-        boolean removed = list.removeIf(item -> sameId(item.get("id"), id));
-        if (!removed) {
+        ConfigKvEntries entries = ConfigKvEntries.of(readKvList(key));
+        if (!entries.removeById(id)) {
             return true;
         }
-        return saveKvList(key, list, desc, userId);
+        return saveKvList(key, entries.toList(), desc, userId);
     }
 
     private Map<String, Object> readKvJson(String key) {
@@ -864,14 +753,6 @@ public class SystemConfigApplicationService {
             log.error("序列化配置列表失败 configKey={}", key, e);
             return false;
         }
-    }
-
-    /** id 比较（兼容前端字符串/数字两种类型） */
-    private boolean sameId(Object a, Object b) {
-        if (a == null || b == null) {
-            return false;
-        }
-        return String.valueOf(a).equals(String.valueOf(b));
     }
 
     /** 存在则更新、不存在则插入；单条原子 upsert（PG 部分唯一索引兜底并发双插），返回真实写库结果，杜绝假成功 */
