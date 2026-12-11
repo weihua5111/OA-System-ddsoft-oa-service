@@ -3,13 +3,20 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.translation.annotation.Translation;
 import org.flowengine.common.translation.constant.TransConstant;
+import org.flowengine.okr.domain.enums.ConfidenceEnum;
+import org.flowengine.okr.domain.enums.RelationSourceTypeEnum;
+import org.flowengine.okr.domain.enums.ReportStatusEnum;
+import org.flowengine.okr.domain.enums.ReportTypeEnum;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 
 /**
  * OKR 报告（fe_okr_report）：目标 / 关键成果的日报、周报、月报、复盘正文。
@@ -92,4 +99,114 @@ public class FeOkrReport implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则 ====================
+
+    /** 归属对象 id 必填。 */
+    public void requireSourceId() {
+        if (sourceId == null) {
+            throw new ServiceException("报告归属对象 id 不能为空");
+        }
+    }
+
+    /** 源类型白名单 + 归一化：库里存小写 code，casing 不统一会让唯一索引把同一条看成两条。 */
+    public static String requireSourceType(String raw) {
+        if (!RelationSourceTypeEnum.contains(raw)) {
+            throw new ServiceException("报告归属类型不支持：" + raw + "，仅支持 objective(目标) / key_result(关键结果)");
+        }
+        return RelationSourceTypeEnum.ofCode(raw).getCode();
+    }
+
+    /** 报告类型白名单 + 归一化。 */
+    public static String requireReportType(String raw) {
+        if (!ReportTypeEnum.contains(raw)) {
+            throw new ServiceException("报告类型不支持：" + raw + "，仅支持 day(日报) / week(周报) / month(月报) / review(复盘)");
+        }
+        return ReportTypeEnum.ofCode(raw).getCode();
+    }
+
+    /** 状态：不传按草稿落，传了必须是受支持的 code。 */
+    public static String normalizeStatus(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return ReportStatusEnum.DRAFT.getCode();
+        }
+        if (!ReportStatusEnum.contains(raw)) {
+            throw new ServiceException("报告状态不支持：" + raw + "，仅支持 draft(草稿) / submitted(已提交)");
+        }
+        return ReportStatusEnum.ofCode(raw).getCode();
+    }
+
+    /** 信心度可空（报告里它只是作者的主观附注，不像打卡那样是必答项）；非空时归一化成小写 code。 */
+    public static String normalizeConfidence(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        for (ConfidenceEnum item : ConfidenceEnum.values()) {
+            if (item.getCode().equalsIgnoreCase(raw)) {
+                return item.getCode();
+            }
+        }
+        throw new ServiceException("非法信心度：" + raw);
+    }
+
+    /**
+     * 周期锚点归一化：把用户随手填的任何一天折算成该粒度的起点，写进 period_start。
+     * 不归一化就不可能靠数据库拦住重复：用户今天写「11 月周报」填 11-10、明天又填 11-13，
+     * 两个日期两条行，唯一索引形同虚设。折算后同周同月天然撞键。
+     * 复盘例外：它的周期由 cycle_id 判定，period_start 只记成文日期，不传就是今天。
+     */
+    public static LocalDate resolvePeriod(String reportType, LocalDate raw) {
+        ReportTypeEnum type = ReportTypeEnum.ofCode(reportType);
+        if (type == ReportTypeEnum.REVIEW) {
+            LocalDate written = raw == null ? LocalDate.now() : raw;
+            assertNotFuture(written, type);
+            return written;
+        }
+        if (raw == null) {
+            throw new ServiceException("报告周期不能为空");
+        }
+        LocalDate anchored = switch (type) {
+            // 周报对齐周一，与 fe_okr_checkin.week_start 同口径，两边能按日期直接对上
+            case WEEK -> raw.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            case MONTH -> raw.withDayOfMonth(1);
+            // 日报本来就是这一天；四档之外的类型不存在，兜底按日处理
+            default -> raw;
+        };
+        assertNotFuture(anchored, type);
+        return anchored;
+    }
+
+    /**
+     * 不许预写未来的报告：日报写到明年，列表会凭空多出一堆没发生的周期，
+     * 而且「今天」这份还得等明年才能补——唯一约束是按周期占坑的，坑被未来占掉就更写不了。
+     */
+    private static void assertNotFuture(LocalDate periodStart, ReportTypeEnum type) {
+        if (periodStart.isAfter(LocalDate.now())) {
+            throw new ServiceException("不能预写未来的" + type.getLabel() + "：" + periodStart);
+        }
+    }
+
+    /** 已提交的报告重复提交视为非法——静默幂等会让前端漏掉「这份早就交过了」这个信息。 */
+    public void requireNotSubmitted() {
+        if (ReportStatusEnum.SUBMITTED.getCode().equals(status)) {
+            throw new ServiceException("该报告已提交，无需重复提交");
+        }
+    }
+
+    /** 提交落状态。修改人由调用方按登录态回填。 */
+    public void markSubmitted() {
+        this.status = ReportStatusEnum.SUBMITTED.getCode();
+    }
+
+    /**
+     * 正文五段整体覆盖：传 null 就是把这段清空，仓储层的 update 显式列了字段、不会跳过 null。
+     * 归属、类型、周期、信心度、状态不在此列——各有专用入口。
+     */
+    public void applyContentFrom(FeOkrReport patch) {
+        this.keepText = patch.getKeepText();
+        this.problemText = patch.getProblemText();
+        this.tryText = patch.getTryText();
+        this.unfinishedText = patch.getUnfinishedText();
+        this.planText = patch.getPlanText();
+    }
 }

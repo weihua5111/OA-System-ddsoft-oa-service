@@ -9,9 +9,7 @@ import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.entity.FeOkrReport;
-import org.flowengine.okr.domain.enums.ConfidenceEnum;
 import org.flowengine.okr.domain.enums.RelationSourceTypeEnum;
-import org.flowengine.okr.domain.enums.ReportStatusEnum;
 import org.flowengine.okr.domain.enums.ReportTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
@@ -19,10 +17,8 @@ import org.flowengine.okr.domain.repository.FeOkrReportRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 /**
@@ -54,7 +50,7 @@ public class ReportApplicationService {
 
     /** 某归属对象（目标 / KR）下的全部报告，按周期倒序。 */
     public List<FeOkrReport> listBySource(String sourceType, Long sourceId) {
-        String type = requireSourceType(sourceType);
+        String type = FeOkrReport.requireSourceType(sourceType);
         if (sourceId == null) {
             throw new ServiceException("报告归属对象 id 不能为空");
         }
@@ -81,17 +77,15 @@ public class ReportApplicationService {
         if (report == null) {
             throw new ServiceException("报告内容不能为空");
         }
-        String sourceType = requireSourceType(report.getSourceType());
+        String sourceType = FeOkrReport.requireSourceType(report.getSourceType());
+        report.requireSourceId();
         Long sourceId = report.getSourceId();
-        if (sourceId == null) {
-            throw new ServiceException("报告归属对象 id 不能为空");
-        }
-        String reportType = requireReportType(report.getReportType());
+        String reportType = FeOkrReport.requireReportType(report.getReportType());
         // 归属（目标 id / 周期 id）从源对象继承，不接受调用方传入：否则一份报告可以自称属于
         // 另一条目标，目标维度的汇总列表就会把不属于它的报告算进去（与打卡继承 KR 归属同口径）
         SourceOwnership ownership = requireReadableSource(sourceType, sourceId);
 
-        LocalDate periodStart = resolvePeriod(reportType, report.getPeriodStart());
+        LocalDate periodStart = FeOkrReport.resolvePeriod(reportType, report.getPeriodStart());
         assertPeriodFree(sourceType, sourceId, reportType, periodStart, ownership.cycleId());
 
         FeOkrReport entity = new FeOkrReport()
@@ -106,8 +100,8 @@ public class ReportApplicationService {
                 .setTryText(report.getTryText())
                 .setUnfinishedText(report.getUnfinishedText())
                 .setPlanText(report.getPlanText())
-                .setConfidence(normalizeConfidence(report.getConfidence()))
-                .setStatus(normalizeStatus(report.getStatus()))
+                .setConfidence(FeOkrReport.normalizeConfidence(report.getConfidence()))
+                .setStatus(FeOkrReport.normalizeStatus(report.getStatus()))
                 // del_flag 手工置 '0'：本模块 PO 没有 @TableField(fill=...)，公共填充只对 BaseEntity 生效
                 .setDelFlag("0")
                 .setCreateBy(LoginHelper.getUserId())
@@ -137,7 +131,7 @@ public class ReportApplicationService {
 
         LocalDate periodStart = report.getPeriodStart() == null
                 ? exist.getPeriodStart()
-                : resolvePeriod(exist.getReportType(), report.getPeriodStart());
+                : FeOkrReport.resolvePeriod(exist.getReportType(), report.getPeriodStart());
         if (!periodStart.equals(exist.getPeriodStart())) {
             // 换周期要重新判重：唯一性是按周期算的，原周期没占用不代表新周期空着
             assertPeriodFree(exist.getSourceType(), exist.getSourceId(), exist.getReportType(),
@@ -145,17 +139,13 @@ public class ReportApplicationService {
         }
         // 先做入参校验再赋值：校验失败时异常要在实体被改动之前抛出，
         // 免得调用方捕获异常后拿到的还是一个被改了一半的对象（仓储层拿的就是这个引用）
-        String confidence = normalizeConfidence(report.getConfidence());
+        String confidence = FeOkrReport.normalizeConfidence(report.getConfidence());
 
-        exist.setPeriodStart(periodStart)
-                // 正文五段整体覆盖：传 null 就是把这段清空，仓储层的 update 显式列了字段、不会跳过 null
-                .setKeepText(report.getKeepText())
-                .setProblemText(report.getProblemText())
-                .setTryText(report.getTryText())
-                .setUnfinishedText(report.getUnfinishedText())
-                .setPlanText(report.getPlanText())
-                .setConfidence(confidence)
-                .setUpdateBy(LoginHelper.getUserId());
+        exist.setPeriodStart(periodStart);
+        // 正文五段整体覆盖：传 null 就是把这段清空，仓储层的 update 显式列了字段、不会跳过 null
+        exist.applyContentFrom(report);
+        exist.setConfidence(confidence);
+        exist.setUpdateBy(LoginHelper.getUserId());
         // 已提交的报告改内容后状态不回退成草稿：提交记录的是「作者确认过」，
         // 悄悄退成草稿会让上级以为这份还没写完
         reportRepository.update(exist);
@@ -168,11 +158,9 @@ public class ReportApplicationService {
     public void submit(Long id) {
         FeOkrReport exist = requireReport(id);
         assertSourceReadable(exist.getSourceType(), exist.getSourceId());
-        if (ReportStatusEnum.SUBMITTED.getCode().equals(exist.getStatus())) {
-            throw new ServiceException("该报告已提交，无需重复提交");
-        }
-        exist.setStatus(ReportStatusEnum.SUBMITTED.getCode())
-                .setUpdateBy(LoginHelper.getUserId());
+        exist.requireNotSubmitted();
+        exist.markSubmitted();
+        exist.setUpdateBy(LoginHelper.getUserId());
         log.info("OKR 报告提交 id={} by user {}", id, exist.getUpdateBy());
         reportRepository.update(exist);
     }
@@ -190,82 +178,6 @@ public class ReportApplicationService {
     }
 
     // ==================== 入参校验 ====================
-
-    /** 源类型白名单 + 归一化：库里存小写 code， casing 不统一会让唯一索引把同一条看成两条。 */
-    private String requireSourceType(String raw) {
-        if (!RelationSourceTypeEnum.contains(raw)) {
-            throw new ServiceException("报告归属类型不支持：" + raw + "，仅支持 objective(目标) / key_result(关键结果)");
-        }
-        return RelationSourceTypeEnum.ofCode(raw).getCode();
-    }
-
-    private String requireReportType(String raw) {
-        if (!ReportTypeEnum.contains(raw)) {
-            throw new ServiceException("报告类型不支持：" + raw + "，仅支持 day(日报) / week(周报) / month(月报) / review(复盘)");
-        }
-        return ReportTypeEnum.ofCode(raw).getCode();
-    }
-
-    /** 状态：不传按草稿落，传了必须是受支持的 code。 */
-    private String normalizeStatus(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return ReportStatusEnum.DRAFT.getCode();
-        }
-        if (!ReportStatusEnum.contains(raw)) {
-            throw new ServiceException("报告状态不支持：" + raw + "，仅支持 draft(草稿) / submitted(已提交)");
-        }
-        return ReportStatusEnum.ofCode(raw).getCode();
-    }
-
-    /** 信心度：可空（报告里它只是作者的主观附注，不像打卡那样是必答项）；非空时归一化成小写 code。 */
-    private String normalizeConfidence(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return null;
-        }
-        for (ConfidenceEnum item : ConfidenceEnum.values()) {
-            if (item.getCode().equalsIgnoreCase(raw)) {
-                return item.getCode();
-            }
-        }
-        throw new ServiceException("非法信心度：" + raw);
-    }
-
-    /**
-     * 周期锚点归一化：把用户随手填的任何一天折算成该粒度的起点，写进 period_start。
-     * <p>不归一化就不可能靠数据库拦住重复：用户今天写「11 月周报」填 11-10、明天又填 11-13，
-     * 两个日期两条行，唯一索引形同虚设。折算后同周同月天然撞键。
-     * <p>复盘例外：它的周期由 cycle_id 判定，period_start 只记成文日期，不传就是今天。
-     */
-    private LocalDate resolvePeriod(String reportType, LocalDate raw) {
-        ReportTypeEnum type = ReportTypeEnum.ofCode(reportType);
-        if (type == ReportTypeEnum.REVIEW) {
-            LocalDate written = raw == null ? LocalDate.now() : raw;
-            assertNotFuture(written, type);
-            return written;
-        }
-        if (raw == null) {
-            throw new ServiceException("报告周期不能为空");
-        }
-        LocalDate anchored = switch (type) {
-            // 周报对齐周一，与 fe_okr_checkin.week_start 同口径，两边能按日期直接对上
-            case WEEK -> raw.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-            case MONTH -> raw.withDayOfMonth(1);
-            // 日报本来就是这一天；四档之外的类型不存在，兜底按日处理
-            default -> raw;
-        };
-        assertNotFuture(anchored, type);
-        return anchored;
-    }
-
-    /**
-     * 不许预写未来的报告：日报写到明年，列表会凭空多出一堆没发生的周期，
-     * 而且「今天」这份还得等明年才能补——唯一约束是按周期占坑的，坑被未来占掉就更写不了。
-     */
-    private void assertNotFuture(LocalDate periodStart, ReportTypeEnum type) {
-        if (periodStart.isAfter(LocalDate.now())) {
-            throw new ServiceException("不能预写未来的" + type.getLabel() + "：" + periodStart);
-        }
-    }
 
     /**
      * 同一归属对象 + 同一类型 + 同一周期只允许一份。
