@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import org.flowable.task.api.Task;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.domain.idempotent.CommandIdempotencyService;
@@ -21,16 +20,20 @@ import org.flowengine.workflow.application.workflow.request.task.TaskBackRequest
 import org.flowengine.workflow.application.workflow.request.task.TaskCompleteRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.domain.repository.StepInstanceRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -59,6 +62,13 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * <p>调用约束：事务边界与对 Controller 的暴露面由 {@link TaskApplicationService} 统一收口，
  * 外部一律通过它进入，不要直接注入本类。绕过门面调用虽然当前也能工作，
  * 但会跳过门面上标注的 {@code @Transactional}，事务边界就与经门面进来不一致了。</p>
+ *
+ * <p>AD-002 第二批（注入端口化）：FlowableEngineService / StepSignUserMapper /
+ * InstInfoMapper / InstStepMapper / ProcessOperateLogMapper 直连已换成 domain 端口
+ * （FlowableEngineGateway / StepSignUserRepository / InstInfoRepository /
+ * StepInstanceRepository + InstStepQueryRepository / ProcessOperateLogRepository）。
+ * 刻意保留的一处直连（原因见字段注释）：OpinionMapper（意见写入，列集不可互换）。
+ * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -67,14 +77,24 @@ public class TaskExecutionService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskExecutionService.class);
 
     private final FlowMetrics flowMetrics;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final CommandIdempotencyService idempotentService;
-    private final InstInfoMapper instInfoMapper;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
+    private final InstInfoRepository instInfoRepository;
+    /** 步骤「当前办理人」列与 deal_time 同步（fe_wf_inst_step 原始参数写） */
+    private final StepInstanceRepository stepInstanceRepository;
+    /** 步骤行存在性检查与缺行补插（InstStep 全字段模型） */
+    private final InstStepQueryRepository instStepQueryRepository;
+    /**
+     * 意见写入暂留直连：reject/withdraw 链路走 BaseMapper.insert（null 列省略、
+     * opinionId 保持 null），handle* 链路走 insertOpinion（显式列集、opinionId 不兜底），
+     * 与 OpinionRepository.save（insertOpinion + opinionId UUID 兜底）列集/兜底口径不同，
+     * 不可互换；fillOpinionOperator(OpinionPO) 签名钉在 TaskSupportService（本批不碰其他服务）。
+     * 待意见链路整体端口化批次收敛。
+     */
     private final OpinionMapper opinionMapper;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     private final WorkflowStatsCounterService statsCounterService;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
     private final SubmitPostProcessService submitPostProcessService;
     private final SubmitSnapshotService submitSnapshotService;
     private final TraceContext traceContext;
@@ -129,7 +149,7 @@ public class TaskExecutionService {
 
             // 获取任务信息（用于更新计数器）
             // 开发时间：2026-09-11 — 操作人优先取登录态，避免客户端伪造 userId
-            StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+            StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
             String loginUserId = taskSupportService.resolveLoginUserId();
             String userId = loginUserId != null ? loginUserId
                     : (dto.getUserId() != null ? dto.getUserId()
@@ -204,15 +224,15 @@ public class TaskExecutionService {
             }
 
             // 1) Flowable 完成任务
-            flowableEngineService.completeTask(taskId, variables);
+            flowableEngineGateway.completeTask(taskId, variables);
 
             // D2 自动化条件定向跳转 —— 引擎按默认连线走到的步骤若与
             // 决策目标不一致，用 changeState 校正到目标步骤。必须在 processAfterSubmit
             // 写下一步待办之前执行，待办才会落到目标步骤。
             if (route != null && route.nextStepId != null && task != null) {
-                String routeProcInstId = flowableEngineService.findProcInstIdByBusinessKey(task.getInstid());
+                String routeProcInstId = flowableEngineGateway.findProcInstIdByBusinessKey(task.getInstid());
                 if (routeProcInstId != null
-                        && !flowableEngineService.redirectToStep(routeProcInstId, route.nextStepId)) {
+                        && !flowableEngineGateway.redirectToStep(routeProcInstId, route.nextStepId)) {
                     log.warn("[完成任务] 自动化条件目标步骤无法定向（流程已走到结束事件）: taskId={}, targetStepId={}",
                             taskId, route.nextStepId);
                 }
@@ -225,7 +245,7 @@ public class TaskExecutionService {
             // 开发时间：2026-09-11 — 待办状态更新失败必须抛出，禁止与引擎状态不一致后静默成功
             if (task != null && userId != null) {
                 try {
-                    int updated = stepSignUserMapper.updateByTaskIdAndUserId(taskId, userId, 1);
+                    int updated = stepSignUserRepository.updateByTaskIdAndUserId(taskId, userId, 1);
                     if (updated > 0) {
                         log.info("[完成任务] 更新待办状态为已办: taskId={}, userId={}", taskId, userId);
                     } else {
@@ -248,7 +268,7 @@ public class TaskExecutionService {
                 collaborationGateService.writeOpinion(task, userId, dto.getOpinion(), dto.getApprovalResult());
                 // D3 步骤推进后关闭同任务其余未办行（或签/强制提交场景），
                 // 防止其他经办人的待办残留。单人步骤无其余行，为空操作。
-                stepSignUserMapper.closePendingByTaskId(taskId, userId);
+                stepSignUserRepository.closePendingByTaskId(taskId, userId);
             }
 
             // ★★★ 把当前步骤的 deal_time 写入 fe_wf_inst_step
@@ -268,7 +288,7 @@ public class TaskExecutionService {
             String currentInstId = task != null ? task.getInstid() : null;
             if (task != null && userId != null && currentInstId != null && task.getStepid() != null) {
                 try {
-                    int updated = instStepMapper.updateDealTime(currentInstId, task.getStepid(), userId);
+                    int updated = stepInstanceRepository.updateDealTime(currentInstId, task.getStepid(), userId);
                     if (updated > 0) {
                         log.info("[完成任务] 更新当前步骤 deal_time 成功: instId={}, stepId={}, userId={}",
                                 currentInstId, task.getStepid(), userId);
@@ -276,14 +296,14 @@ public class TaskExecutionService {
                         // updateDealTime 返回 0 有两种情况：
                         //   1) inst_step 已有 deal_time（已处理过，幂等 OK）
                         //   2) inst_step 完全没有该步骤记录（历史脏数据）
-                        // 用 selectByInstIdAndStepId 区分。
-                        org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO existing =
-                                instStepMapper.selectByInstIdAndStepId(currentInstId, task.getStepid());
+                        // 用 findOneByInstIdAndStepId（底层即原 selectByInstIdAndStepId，null 语义一致）区分。
+                        InstStep existing =
+                                instStepQueryRepository.findOneByInstIdAndStepId(currentInstId, task.getStepid());
                         if (existing == null) {
                             log.warn("[完成任务] inst_step 缺少该步骤，主动插入: instId={}, stepId={}, userId={}",
                                     currentInstId, task.getStepid(), userId);
-                            org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO insPo =
-                                    new org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO();
+                            InstStep insPo =
+                                    new InstStep();
                             insPo.setStepInstanceId(java.util.UUID.randomUUID().toString().replace("-", ""));
                             insPo.setInstId(currentInstId);
                             insPo.setProcId(task.getProcKey());
@@ -294,7 +314,7 @@ public class TaskExecutionService {
                             insPo.setDealTime(java.time.LocalDateTime.now());
                             insPo.setDealUser(userId);
                             insPo.setDelFlag(0);
-                            instStepMapper.insertIfAbsent(insPo);
+                            instStepQueryRepository.insertIfAbsent(insPo);
                         }
                     }
                 } catch (Exception e) {
@@ -360,7 +380,7 @@ public class TaskExecutionService {
             return null;
         } finally {
             long duration = System.currentTimeMillis() - startTime;
-            StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+            StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
             flowMetrics.recordApproveDuration(
                     task != null ? task.getProcKey() : null,
                     task != null ? task.getStepid() : null,
@@ -382,8 +402,8 @@ public class TaskExecutionService {
         if (instId == null || instId.isBlank()) {
             return;
         }
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-        String procInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
+        String procInstId = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
         if (instInfo == null || procInstId == null) {
             return;
         }
@@ -392,21 +412,21 @@ public class TaskExecutionService {
         Integer procVersion = ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId());
         String prevStepId = completedStepId;
         for (int depth = 0; depth < 20; depth++) {
-            List<Task> tasks = flowableEngineService.listActiveTasksByInstanceId(procInstId);
+            List<EngineTask> tasks = flowableEngineGateway.listActiveTasksByInstanceId(procInstId);
             if (tasks == null || tasks.isEmpty()) {
                 return;
             }
-            Task hitTask = null;
+            EngineTask hitTask = null;
             String hitHandler = null;
-            for (Task t : tasks) {
-                String stepId = t.getTaskDefinitionKey();
+            for (EngineTask t : tasks) {
+                String stepId = t.stepId();
                 String skip = loadSkipFlag(modelId, procVersion, stepId);
                 if (skip == null) {
                     continue;
                 }
-                List<StepSignUserPO> rows = stepSignUserMapper.selectSignRowsByInstIdAndStepId(instId, stepId);
+                List<StepSignUser> rows = stepSignUserRepository.listSignRowsByInstIdAndStepId(instId, stepId);
                 Set<String> pending = new HashSet<>();
-                for (StepSignUserPO r : rows) {
+                for (StepSignUser r : rows) {
                     if (Integer.valueOf(0).equals(r.getDealStatus()) && r.getUserId() != null) {
                         pending.add(r.getUserId());
                     }
@@ -425,21 +445,21 @@ public class TaskExecutionService {
             if (hitTask == null) {
                 return;
             }
-            String hitStepId = hitTask.getTaskDefinitionKey();
+            String hitStepId = hitTask.stepId();
             log.info("[步骤跳过] 命中 skip 自动推进: instId={}, stepId={}, handler={}", instId, hitStepId, hitHandler);
             // 代办理人提交：标记已办 → 意见 → deal_time → 引擎推进 → 提交后处理（写再下一步待办）
-            stepSignUserMapper.updateByTaskIdAndUserId(hitTask.getId(), hitHandler, 1);
-            StepSignUserPO opinionCarrier = new StepSignUserPO();
+            stepSignUserRepository.updateByTaskIdAndUserId(hitTask.taskId(), hitHandler, 1);
+            StepSignUser opinionCarrier = new StepSignUser();
             opinionCarrier.setInstid(instId);
             opinionCarrier.setStepid(hitStepId);
             opinionCarrier.setProcKey(instInfo.getProcKey());
             collaborationGateService.writeOpinion(opinionCarrier, hitHandler, "系统自动跳过（命中步骤跳过配置）", 1);
-            instStepMapper.updateDealTime(instId, hitStepId, hitHandler);
+            stepInstanceRepository.updateDealTime(instId, hitStepId, hitHandler);
             Map<String, Object> vars = new HashMap<>();
             vars.put("approvalResult", 1);
             vars.put("autoSkip", Boolean.TRUE);
-            flowableEngineService.completeTask(hitTask.getId(), vars);
-            submitPostProcessService.processAfterSubmit(hitTask.getId(), hitHandler,
+            flowableEngineGateway.completeTask(hitTask.taskId(), vars);
+            submitPostProcessService.processAfterSubmit(hitTask.taskId(), hitHandler,
                     "系统自动跳过（命中步骤跳过配置）", 1, vars);
             final String countedUser = hitHandler;
             runAfterCommit(() -> statsCounterService.onTaskCompleted(countedUser, instInfo.getProcKey()));
@@ -450,12 +470,12 @@ public class TaskExecutionService {
 
     /** skip 条件判定（rows 为当前步骤全部签字行，prevStepId 为刚完成的步骤） */
     private boolean skipMatched(String skip, String handler, String starterId,
-                                List<StepSignUserPO> rows, String instId, String prevStepId) {
+                                List<StepSignUser> rows, String instId, String prevStepId) {
         switch (skip) {
             case "1":
                 return handler.equals(starterId);
             case "2":
-                for (StepSignUserPO r : rows) {
+                for (StepSignUser r : rows) {
                     if (handler.equals(r.getUserId()) && Integer.valueOf(1).equals(r.getDealStatus())) {
                         return true;
                     }
@@ -467,7 +487,7 @@ public class TaskExecutionService {
                     return false;
                 }
                 int wantType = "3".equals(skip) ? 1 : 2;
-                for (StepSignUserPO r : stepSignUserMapper.selectSignRowsByInstIdAndStepId(instId, prevStepId)) {
+                for (StepSignUser r : stepSignUserRepository.listSignRowsByInstIdAndStepId(instId, prevStepId)) {
                     if (handler.equals(r.getUserId()) && Integer.valueOf(wantType).equals(r.getUserType())) {
                         return true;
                     }
@@ -565,13 +585,13 @@ public class TaskExecutionService {
         }
         String realTaskId = taskSupportService.resolveRealTaskId(taskId, operatorId);
         try {
-            org.flowable.task.api.Task t = flowableEngineService.getTaskById(realTaskId);
+            EngineTask t = flowableEngineGateway.findTaskById(realTaskId);
             if (t == null) {
                 throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
             }
-            if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.getAssignee())) {
+            if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.assignee())) {
                 log.warn("[TaskExecutionService] 越权操作拦截: operator={}, taskId={}, assignee={}",
-                        operatorId, taskId, t.getAssignee());
+                        operatorId, taskId, t.assignee());
                 throw new WorkflowBusinessException("无权操作该任务：当前用户不是办理人");
             }
         } catch (Exception e) {
@@ -606,13 +626,13 @@ public class TaskExecutionService {
         // 虚拟 taskId 纠错（由 BPMN fallback 生成的 taskId 无法直接用于 Flowable API）
         String realTaskId = taskSupportService.resolveRealTaskId(taskId, operatorId);
         try {
-            org.flowable.task.api.Task t = flowableEngineService.getTaskById(realTaskId);
+            EngineTask t = flowableEngineGateway.findTaskById(realTaskId);
             if (t == null) {
                 throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
             }
             // 20261130-chenweihua：办理入口此前只校验办理人身份，软删除/挂起的实例
             // 从 API 直调仍能提交；这里按真实任务反查实例状态，统一挡住
-            var inst = instInfoMapper.selectByTaskId(realTaskId);
+            var inst = instInfoRepository.findNotDeletedByTaskId(realTaskId).orElse(null);
             if (inst != null && inst.getDeleteStatus() != null && inst.getDeleteStatus() == 1) {
                 throw org.flowengine.workflow.domain.service.WorkflowBusinessException
                         .instanceDeleted(inst.getInstId());
@@ -624,9 +644,9 @@ public class TaskExecutionService {
             if (operatorId == null || operatorId.isBlank()) {
                 throw new WorkflowBusinessException("无法识别当前操作人，禁止提交");
             }
-            if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.getAssignee())) {
+            if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.assignee())) {
                 log.warn("[TaskExecutionService] 越权提交拦截: operator={}, taskId={}, assignee={}",
-                        operatorId, taskId, t.getAssignee());
+                        operatorId, taskId, t.assignee());
                 throw new WorkflowBusinessException("无权提交该任务：当前用户不是办理人");
             }
         } catch (Exception e) {
@@ -679,7 +699,7 @@ public class TaskExecutionService {
             log.info("驳回任务: taskId={}, opinion={}, userId={}", taskId, opinion, userId);
 
             // 验证任务存在
-            StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+            StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
             if (task == null) {
                 throw new WorkflowBusinessException("任务不存在: " + taskId);
             }
@@ -693,7 +713,7 @@ public class TaskExecutionService {
             String procKey = task.getProcKey();
 
             // 调用引擎层驳回
-            flowableEngineService.rejectToPreviousStep(taskId, opinion);
+            flowableEngineGateway.rejectToPreviousStep(taskId, opinion);
 
             // 记录驳回意见
             OpinionPO opinionRecord = new OpinionPO();
@@ -707,7 +727,7 @@ public class TaskExecutionService {
 
             // 写驳回操作日志到 fe_wf_operate_log（之前一直漏写，导致日志面板看不到驳回记录）
             try {
-                ProcessOperateLogPO logPO = new ProcessOperateLogPO();
+                ProcessOperateLog logPO = new ProcessOperateLog();
                 logPO.setId(IdWorker.getId());
                 logPO.setLogId(UUID.randomUUID().toString().replace("-", ""));
                 logPO.setProcessInstanceId(task.getInstid());
@@ -720,7 +740,7 @@ public class TaskExecutionService {
                 logPO.setApprovalResult("2");
                 logPO.setOperateTime(LocalDateTime.now());
                 logPO.setDelFlag(0);
-                processOperateLogMapper.insertSafe(logPO);
+                processOperateLogRepository.insertSafe(logPO);
             } catch (Exception e) {
                 // 操作日志属审计旁路：写失败不影响驳回本身的业务结果，但必须留痕以便事后追溯
                 log.warn("[rejectTask] 操作日志写入失败: taskId={}, err={}", taskId, e.getMessage());
@@ -753,7 +773,7 @@ public class TaskExecutionService {
         log.info("驳回到指定步骤: taskId={}, targetStepId={}, opinion={}, userId={}",
                 taskId, targetStepId, opinion, userId);
 
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
@@ -768,7 +788,7 @@ public class TaskExecutionService {
         String procKey = task.getProcKey();
 
         // 执行驳回到指定步骤
-        flowableEngineService.rejectTask(taskId, targetStepId, opinion);
+        flowableEngineGateway.rejectTask(taskId, targetStepId, opinion);
 
         // 记录驳回意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -809,7 +829,7 @@ public class TaskExecutionService {
     public List<Map<String, Object>> getRejectableSteps(String taskId) {
         log.info("获取可驳回步骤: taskId={}", taskId);
         try {
-            return flowableEngineService.getRejectableSteps(taskSupportService.resolveRealTaskId(taskId, null));
+            return flowableEngineGateway.getRejectableSteps(taskSupportService.resolveRealTaskId(taskId, null));
         } catch (Exception e) {
             log.error("[getRejectableSteps] 调用底层失败: taskId={}, err={}", taskId, e.getMessage(), e);
             return Collections.emptyList();
@@ -830,7 +850,7 @@ public class TaskExecutionService {
      */
     public Map<String, Object> getPreviousSourceStep(String taskId) {
         log.info("获取上一步（退回上一步）: taskId={}", taskId);
-        return flowableEngineService.getPreviousSourceStep(taskSupportService.resolveRealTaskId(taskId, null));
+        return flowableEngineGateway.getPreviousSourceStep(taskSupportService.resolveRealTaskId(taskId, null));
     }
 
     /**
@@ -857,7 +877,7 @@ public class TaskExecutionService {
     @Transactional(rollbackFor = Exception.class)
     public void withdrawProcess(String instId, String userId, String opinion) {
         // 20261130-chenweihua：软删除/冻结实例的撤回同样不许绕过
-        InstInfoPO targetInst = instInfoMapper.selectByInstId(instId);
+        InstInfo targetInst = instInfoRepository.findByInstId(instId).orElse(null);
         if (targetInst != null) {
             if (targetInst.getDeleteStatus() != null && targetInst.getDeleteStatus() == 1) {
                 throw org.flowengine.workflow.domain.service.WorkflowBusinessException
@@ -887,7 +907,7 @@ public class TaskExecutionService {
 
         try {
             // 获取流程实例信息
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo == null) {
                 throw new WorkflowBusinessException("流程实例不存在: " + instId);
             }
@@ -909,7 +929,7 @@ public class TaskExecutionService {
             // 1) 实际下推人：已办行中步骤不等于当前步骤、办理时间最晚的那位（会签取最后办理的人）
             List<String> instIds = List.of(instId);
             String pusherUserId = null;
-            for (StepSignUserPO pusherRow : stepSignUserMapper.selectLastPusherByInstIds(instIds)) {
+            for (StepSignUser pusherRow : stepSignUserRepository.listLastPusherByInstIds(instIds)) {
                 if (pusherRow != null && instId.equals(pusherRow.getInstid())) {
                     pusherUserId = pusherRow.getUserId();
                     break;
@@ -924,12 +944,12 @@ public class TaskExecutionService {
 
             // 2) 当前步骤（= 收回要退掉的下一步骤）已有人阅读 → 不允许收回。
             //    已读口径沿用 fe_wf_step_sign_user.read_time：详情页打开时会 markRead。
-            if (!stepSignUserMapper.selectReadInstIdsAtCurrentStep(instIds).isEmpty()) {
+            if (!stepSignUserRepository.listReadInstIdsAtCurrentStep(instIds).isEmpty()) {
                 throw new WorkflowBusinessException("当前步骤的办理人已阅读流程，不能收回");
             }
 
             // 调用引擎层的撤回方法
-            flowableEngineService.withdrawProcess(instId, userId, opinion);
+            flowableEngineGateway.withdrawProcess(instId, userId, opinion);
 
             // 记录撤回意见
             OpinionPO opinionRecord = new OpinionPO();
@@ -1010,7 +1030,7 @@ public class TaskExecutionService {
     public void claimTask(String taskId, String userId) {
         assertTaskInstanceOperable(taskId);
         log.info("签收任务: taskId={}, userId={}", taskId, userId);
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在");
         }
@@ -1020,7 +1040,7 @@ public class TaskExecutionService {
         
         String procKey = task.getProcKey();
         
-        flowableEngineService.claimTask(taskId, userId);
+        flowableEngineGateway.claimTask(taskId, userId);
         
         // 更新统计计数器：签收任务，待办+1
         runAfterCommit(() -> statsCounterService.onTaskAssigned(userId, procKey));
@@ -1038,7 +1058,7 @@ public class TaskExecutionService {
             throw new WorkflowBusinessException("任务ID不能为空");
         }
         // 调用 Flowable 引擎的取消签收
-        flowableEngineService.unclaimTask(taskId);
+        flowableEngineGateway.unclaimTask(taskId);
         log.info("[取消签收] 成功: taskId={}", taskId);
     }
 
@@ -1075,7 +1095,7 @@ public class TaskExecutionService {
         org.flowengine.workflow.domain.service.TaskDelegationRules.requireParties(operatorId, targetId);
 
         // 获取任务信息（用于取 instId / stepId / procKey）
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
@@ -1085,9 +1105,9 @@ public class TaskExecutionService {
         // 委托只在「本人有待办」时生效。
         // 与 isAuthorizedTaskHandler 的区别：那里允许 assignee / 临时会签兜底，
         // 委托必须严格以业务表未办行为准（流程已结束、已提交过、不是我办的都拦掉）。
-        List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+        List<StepSignUser> pendingRows = stepSignUserRepository.listPendingByInstIdAndStepId(instId, stepId);
         List<String> pendingUserIds = pendingRows == null ? null
-                : pendingRows.stream().map(StepSignUserPO::getUserId).toList();
+                : pendingRows.stream().map(StepSignUser::getUserId).toList();
         boolean iAmPendingHandler = org.flowengine.workflow.domain.service.TaskDelegationRules
                 .containsPendingHandler(pendingUserIds, operatorId);
         if (!iAmPendingHandler) {
@@ -1097,7 +1117,7 @@ public class TaskExecutionService {
         }
 
         // 流程必须仍在进行中（已完成/已退回/已作废的实例不再有可委托的待办）
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         Integer instStatus = instInfo != null ? instInfo.getStatus() : null;
         org.flowengine.workflow.domain.service.TaskDelegationRules.requireInstanceActive(instStatus);
 
@@ -1106,9 +1126,9 @@ public class TaskExecutionService {
                 .containsPendingHandler(pendingUserIds, targetId);
         if (targetAlreadyPending) {
             // 受托人本就在本步骤待办中：删掉我的未办行即可（避免重复待办 / 唯一索引冲突）
-            stepSignUserMapper.softDeletePendingByUserId(instId, stepId, operatorId);
+            stepSignUserRepository.softDeletePendingByUserId(instId, stepId, operatorId);
         } else {
-            stepSignUserMapper.updatePendingUserId(instId, stepId, operatorId, targetId);
+            stepSignUserRepository.updatePendingUserId(instId, stepId, operatorId, targetId);
         }
 
         // 同步「当前办理人」列。
@@ -1116,16 +1136,16 @@ public class TaskExecutionService {
         // 只改 sign_user 会让列表继续显示原办理人，用户会以为委托没生效。
         try {
             java.util.LinkedHashSet<String> handlerIds = new java.util.LinkedHashSet<>();
-            List<StepSignUserPO> afterRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+            List<StepSignUser> afterRows = stepSignUserRepository.listPendingByInstIdAndStepId(instId, stepId);
             if (afterRows != null) {
-                for (StepSignUserPO row : afterRows) {
+                for (StepSignUser row : afterRows) {
                     String uid = taskSupportService.normalizeUserId(row.getUserId());
                     if (uid != null && !uid.isBlank()) {
                         handlerIds.add(uid);
                     }
                 }
             }
-            instStepMapper.updatePendingCurhandler(instId, stepId, String.join(",", handlerIds));
+            stepInstanceRepository.updatePendingCurhandler(instId, stepId, String.join(",", handlerIds));
         } catch (Exception e) {
             log.warn("[委托] 同步当前办理人失败(待办已换人): instId={}, stepId={}, err={}",
                     instId, stepId, e.getMessage());
@@ -1133,14 +1153,14 @@ public class TaskExecutionService {
 
         // 引擎侧同步：待办与权限以业务表为准，引擎同步失败不影响委托结果
         try {
-            org.flowable.task.api.Task flowableTask = flowableEngineService.getTaskById(taskId);
+            EngineTask flowableTask = flowableEngineGateway.findTaskById(taskId);
             if (flowableTask != null) {
-                String assignee = flowableTask.getAssignee();
-                flowableEngineService.removeCandidateUser(taskId, operatorId);
-                flowableEngineService.addCandidateUser(taskId, targetId);
+                String assignee = flowableTask.assignee();
+                flowableEngineGateway.removeCandidateUser(taskId, operatorId);
+                flowableEngineGateway.addCandidateUser(taskId, targetId);
                 // 我原本是 assignee 时把 assignee 也让给受托人，否则保持原主办不动
                 if (operatorId.equals(taskSupportService.normalizeUserId(assignee))) {
-                    flowableEngineService.transferTask(taskId, targetId);
+                    flowableEngineGateway.transferTask(taskId, targetId);
                 }
             }
         } catch (Exception e) {
@@ -1162,7 +1182,7 @@ public class TaskExecutionService {
         if (taskId == null || taskId.isBlank()) {
             return;
         }
-        InstInfoPO inst = instInfoMapper.selectByTaskId(taskId);
+        InstInfo inst = instInfoRepository.findNotDeletedByTaskId(taskId).orElse(null);
         if (inst == null) {
             return;
         }
@@ -1203,10 +1223,10 @@ public class TaskExecutionService {
         }
 
         // 完成任务
-        flowableEngineService.completeTask(taskId, variables);
+        flowableEngineGateway.completeTask(taskId, variables);
 
         // 记录审批意见
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null && request.getComment() != null) {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
@@ -1233,10 +1253,10 @@ public class TaskExecutionService {
         log.info("转交任务: taskId={}, targetUserId={}, reason={}",
                 taskId, request.getUserId(), request.getReason());
 
-        flowableEngineService.delegateTask(taskId, request.getUserId());
+        flowableEngineGateway.delegateTask(taskId, request.getUserId());
 
         // 记录转交意见
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null) {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
@@ -1266,14 +1286,14 @@ public class TaskExecutionService {
 
         if (request.getTargetStepKey() != null && !request.getTargetStepKey().isEmpty()) {
             // 驳回到指定步骤
-            flowableEngineService.rejectTask(taskId, request.getTargetStepKey(), request.getReason());
+            flowableEngineGateway.rejectTask(taskId, request.getTargetStepKey(), request.getReason());
         } else {
             // 退回上一步
-            flowableEngineService.rejectToPreviousStep(taskId, request.getReason());
+            flowableEngineGateway.rejectToPreviousStep(taskId, request.getReason());
         }
 
         // 记录退回意见
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null) {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
@@ -1301,14 +1321,14 @@ public class TaskExecutionService {
 
         if (request.getTargetStepId() != null && !request.getTargetStepId().isEmpty()) {
             // 驳回到指定步骤
-            flowableEngineService.rejectTask(taskId, request.getTargetStepId(), request.getOpinion());
+            flowableEngineGateway.rejectTask(taskId, request.getTargetStepId(), request.getOpinion());
         } else {
             // 驳回到发起人
-            flowableEngineService.rejectToPreviousStep(taskId, request.getOpinion());
+            flowableEngineGateway.rejectToPreviousStep(taskId, request.getOpinion());
         }
 
         // 记录驳回意见
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null) {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());

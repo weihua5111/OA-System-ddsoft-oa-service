@@ -226,4 +226,199 @@ class FlowableEngineGatewayAdapterTest {
         assertThatThrownBy(() -> adapter.findTaskAssignee(TASK_ID))
                 .isSameAs(boom);
     }
+
+    // ====================  AD-002 第二批新增（执行/转交/委托/回退服务注入端口化） ====================
+
+    @Test
+    @DisplayName("findTaskById：Task 收敛为 EngineTask 三字段投影，不丢信息")
+    void findTaskById_should_converge_task_to_engine_task_projection() {
+        org.flowable.task.api.Task task = org.mockito.Mockito.mock(org.flowable.task.api.Task.class);
+        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        when(task.getId()).thenReturn(TASK_ID);
+        when(task.getTaskDefinitionKey()).thenReturn(STEP_ID);
+        when(task.getAssignee()).thenReturn(TARGET_USER_ID);
+
+        org.flowengine.workflow.domain.model.task.EngineTask projected = adapter.findTaskById(TASK_ID);
+
+        assertThat(projected).isNotNull();
+        assertThat(projected.taskId()).isEqualTo(TASK_ID);
+        assertThat(projected.stepId()).isEqualTo(STEP_ID);
+        assertThat(projected.assignee()).isEqualTo(TARGET_USER_ID);
+        verify(flowableEngineService).getTaskById(TASK_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("findTaskById：任务不存在返回 null（与迁移前 Task==null 判断等价）")
+    void findTaskById_should_return_null_when_task_missing() {
+        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(null);
+
+        assertThat(adapter.findTaskById(TASK_ID)).isNull();
+    }
+
+    @Test
+    @DisplayName("findTaskById：任务存在但无办理人时投影非 null、assignee 为 null，两种情况不混淆")
+    void findTaskById_should_distinguish_missing_task_from_null_assignee() {
+        org.flowable.task.api.Task task = org.mockito.Mockito.mock(org.flowable.task.api.Task.class);
+        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        when(task.getId()).thenReturn(TASK_ID);
+        when(task.getTaskDefinitionKey()).thenReturn(STEP_ID);
+        when(task.getAssignee()).thenReturn(null);
+
+        org.flowengine.workflow.domain.model.task.EngineTask projected = adapter.findTaskById(TASK_ID);
+
+        assertThat(projected).isNotNull();
+        assertThat(projected.assignee()).isNull();
+    }
+
+    @Test
+    @DisplayName("listActiveTasksByInstanceId：逐元素收敛为投影，顺序原样保留")
+    void listActiveTasksByInstanceId_should_converge_each_task_preserving_order() {
+        org.flowable.task.api.Task first = org.mockito.Mockito.mock(org.flowable.task.api.Task.class);
+        org.flowable.task.api.Task second = org.mockito.Mockito.mock(org.flowable.task.api.Task.class);
+        when(first.getId()).thenReturn("task-a");
+        when(first.getTaskDefinitionKey()).thenReturn("step-a");
+        when(first.getAssignee()).thenReturn("1001");
+        when(second.getId()).thenReturn("task-b");
+        when(second.getTaskDefinitionKey()).thenReturn("step-b");
+        when(second.getAssignee()).thenReturn(null);
+        when(flowableEngineService.listActiveTasksByInstanceId(INST_ID))
+                .thenReturn(java.util.List.of(first, second));
+
+        java.util.List<org.flowengine.workflow.domain.model.task.EngineTask> projected =
+                adapter.listActiveTasksByInstanceId(INST_ID);
+
+        assertThat(projected).hasSize(2);
+        assertThat(projected.get(0).taskId()).isEqualTo("task-a");
+        assertThat(projected.get(0).stepId()).isEqualTo("step-a");
+        assertThat(projected.get(0).assignee()).isEqualTo("1001");
+        assertThat(projected.get(1).taskId()).isEqualTo("task-b");
+        assertThat(projected.get(1).assignee()).isNull();
+        verify(flowableEngineService).listActiveTasksByInstanceId(INST_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("listActiveTasksByInstanceId：引擎返回 null 时原样返回 null，不做兜底替换")
+    void listActiveTasksByInstanceId_should_return_null_when_engine_returns_null() {
+        when(flowableEngineService.listActiveTasksByInstanceId(INST_ID)).thenReturn(null);
+
+        assertThat(adapter.listActiveTasksByInstanceId(INST_ID)).isNull();
+    }
+
+    @Test
+    @DisplayName("redirectToStep：两参原样透传，布尔返回值不做加工")
+    void redirectToStep_should_delegate_verbatim() {
+        when(flowableEngineService.redirectToStep(INST_ID, STEP_ID)).thenReturn(true);
+
+        assertThat(adapter.redirectToStep(INST_ID, STEP_ID)).isTrue();
+        verify(flowableEngineService).redirectToStep(INST_ID, STEP_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("rejectToPreviousStep：两参原样透传")
+    void rejectToPreviousStep_should_delegate_verbatim() {
+        adapter.rejectToPreviousStep(TASK_ID, "不同意");
+
+        verify(flowableEngineService).rejectToPreviousStep(TASK_ID, "不同意");
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("rejectTask：三参按引擎签名顺序原样透传，适配器不做任何折算")
+    void rejectTask_should_delegate_verbatim_in_engine_parameter_order() {
+        adapter.rejectTask(TASK_ID, "reason-arg", "step-arg");
+
+        verify(flowableEngineService).rejectTask(TASK_ID, "reason-arg", "step-arg");
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("rejectTask：引擎异常原样上抛，不吞不降级")
+    void rejectTask_should_propagate_engine_exception() {
+        RuntimeException boom = new RuntimeException("task not found");
+        org.mockito.Mockito.doThrow(boom).when(flowableEngineService)
+                .rejectTask(TASK_ID, "reason-arg", "step-arg");
+
+        assertThatThrownBy(() -> adapter.rejectTask(TASK_ID, "reason-arg", "step-arg"))
+                .isSameAs(boom);
+    }
+
+    @Test
+    @DisplayName("getRejectableSteps：单参原样透传，Map 列表返回值不做加工")
+    void getRejectableSteps_should_delegate_verbatim() {
+        java.util.List<java.util.Map<String, Object>> steps =
+                java.util.List.of(java.util.Map.of("stepId", STEP_ID));
+        when(flowableEngineService.getRejectableSteps(TASK_ID)).thenReturn(steps);
+
+        assertThat(adapter.getRejectableSteps(TASK_ID)).isSameAs(steps);
+        verify(flowableEngineService).getRejectableSteps(TASK_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("getPreviousSourceStep：单参原样透传，Map 返回值不做加工")
+    void getPreviousSourceStep_should_delegate_verbatim() {
+        java.util.Map<String, Object> source = java.util.Map.of("stepId", STEP_ID);
+        when(flowableEngineService.getPreviousSourceStep(TASK_ID)).thenReturn(source);
+
+        assertThat(adapter.getPreviousSourceStep(TASK_ID)).isSameAs(source);
+        verify(flowableEngineService).getPreviousSourceStep(TASK_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("withdrawProcess：三参原样透传")
+    void withdrawProcess_should_delegate_verbatim() {
+        adapter.withdrawProcess(INST_ID, TARGET_USER_ID, "撤回意见");
+
+        verify(flowableEngineService).withdrawProcess(INST_ID, TARGET_USER_ID, "撤回意见");
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("claimTask：两参原样透传")
+    void claimTask_should_delegate_verbatim() {
+        adapter.claimTask(TASK_ID, TARGET_USER_ID);
+
+        verify(flowableEngineService).claimTask(TASK_ID, TARGET_USER_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("unclaimTask：单参原样透传")
+    void unclaimTask_should_delegate_verbatim() {
+        adapter.unclaimTask(TASK_ID);
+
+        verify(flowableEngineService).unclaimTask(TASK_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("removeCandidateUser：两参原样透传")
+    void removeCandidateUser_should_delegate_verbatim() {
+        adapter.removeCandidateUser(TASK_ID, TARGET_USER_ID);
+
+        verify(flowableEngineService).removeCandidateUser(TASK_ID, TARGET_USER_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("transferTask：两参原样透传")
+    void transferTask_should_delegate_verbatim() {
+        adapter.transferTask(TASK_ID, TARGET_USER_ID);
+
+        verify(flowableEngineService).transferTask(TASK_ID, TARGET_USER_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("delegateTask：两参原样透传")
+    void delegateTask_should_delegate_verbatim() {
+        adapter.delegateTask(TASK_ID, TARGET_USER_ID);
+
+        verify(flowableEngineService).delegateTask(TASK_ID, TARGET_USER_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
 }

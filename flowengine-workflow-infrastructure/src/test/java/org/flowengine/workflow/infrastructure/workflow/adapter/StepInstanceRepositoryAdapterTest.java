@@ -56,4 +56,28 @@ class StepInstanceRepositoryAdapterTest {
         assertThatThrownBy(() -> adapter.updatePendingCurhandler("inst-001", "step-001", "1001"))
                 .isSameAs(boom);
     }
+
+    @Test
+    @DisplayName("updateDealTime：三参按原顺序透传，影响行数原样返回（AD-002 第二批）")
+    void updateDealTime_should_delegate_verbatim() {
+        when(instStepMapper.updateDealTime("inst-001", "step-001", "1001")).thenReturn(1);
+
+        int affected = adapter.updateDealTime("inst-001", "step-001", "1001");
+
+        assertThat(affected).isEqualTo(1);
+        verify(instStepMapper).updateDealTime("inst-001", "step-001", "1001");
+        verifyNoMoreInteractions(instStepMapper);
+    }
+
+    @Test
+    @DisplayName("updateDealTime：已有 deal_time 返回 0 原样透传；Mapper 异常原样上抛（AD-002 第二批）")
+    void updateDealTime_should_pass_zero_and_propagate_exception() {
+        when(instStepMapper.updateDealTime("inst-001", "step-001", "1001")).thenReturn(0);
+        assertThat(adapter.updateDealTime("inst-001", "step-001", "1001")).isEqualTo(0);
+
+        RuntimeException boom = new RuntimeException("db down");
+        when(instStepMapper.updateDealTime("inst-001", "step-001", "1001")).thenThrow(boom);
+        assertThatThrownBy(() -> adapter.updateDealTime("inst-001", "step-001", "1001"))
+                .isSameAs(boom);
+    }
 }

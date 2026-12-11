@@ -571,4 +571,18 @@ public interface InstInfoRepository {
      * 统计某表单下我发起的抄送中「运行中」实例数。
      */
     long countCcFromUserRunningByFormId(String formId, String userId);
+
+    /**
+     * 按任务 ID 查询未软删的流程实例（任务写操作准入校验用）。
+     *
+     * <p>AD-002 第二批（TaskExecutionService 注入端口化）新增：口径逐字沿用
+     * {@code InstInfoMapper#selectByTaskId}（COLS_BASE 列集 +
+     * {@code WHERE taskid = ? AND (del_flag = 0 OR del_flag IS NULL)}）。
+     * <b>与 {@link #findByTaskid} 不是同一口径</b>：后者走 BaseMapper.selectOne
+     * （无 del_flag 过滤、LIMIT 1、全映射列），两者不可互换。
+     *
+     * @param taskId 任务ID
+     * @return 流程实例；未命中返回 empty
+     */
+    Optional<InstInfo> findNotDeletedByTaskId(String taskId);
 }

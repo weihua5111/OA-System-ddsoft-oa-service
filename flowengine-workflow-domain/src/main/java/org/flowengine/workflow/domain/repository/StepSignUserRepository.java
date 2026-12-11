@@ -60,4 +60,126 @@ public interface StepSignUserRepository {
      * @return 影响行数（0 或 1）
      */
     int insertIgnore(StepSignUser row);
+
+    // ====================  AD-002 第二批新增（执行/转交/委托服务注入端口化） ====================
+    // 背景：TaskExecutionService / TaskForwardService / BatchDelegateTaskApplicationService /
+    // ProcessRejectApplicationService 此前直接注入 StepSignUserMapper，按绞杀者范式
+    // 把它们当前真正调用的读写动作逐个提升为端口方法，SQL 口径逐字沿用 Mapper。
+
+    /**
+     * 更新签字状态（CAS：仅命中 deal_status=0 的未办行）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#updateByTaskIdAndUserId}：
+     * SET deal_status + deal_time=CURRENT_TIMESTAMP，WHERE task_id + user_id + deal_status=0。
+     * 返回 0 表示待办不存在或已是已办（重复提交），由调用方决定如何留痕。
+     *
+     * @param taskId     任务ID
+     * @param userId     办理人ID
+     * @param dealStatus 目标办理状态
+     * @return 影响行数
+     */
+    int updateByTaskIdAndUserId(String taskId, String userId, Integer dealStatus);
+
+    /**
+     * 步骤推进时关闭同任务其余未办行（保留操作人自己的行）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#closePendingByTaskId}：
+     * SET deal_status=1 + deal_time，WHERE task_id + deal_status=0 + user_id &lt;&gt; keepUserId
+     * + del_flag 正常。单人步骤无其余行，为空操作。
+     *
+     * @param taskId     任务ID
+     * @param keepUserId 保留的操作人ID（其行由 updateByTaskIdAndUserId 先行标记）
+     * @return 影响行数
+     */
+    int closePendingByTaskId(String taskId, String keepUserId);
+
+    /**
+     * 按实例+步骤读签字人最小列（user_id / user_type / deal_status / task_id 四列）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectSignRowsByInstIdAndStepId}：
+     * del_flag 正常行，无 ORDER BY。步骤跳过判定仅需这四列，
+     * 返回模型的其余字段恒为 null（未选列），不得「顺手」补列。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 签字行列表；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listSignRowsByInstIdAndStepId(String instId, String stepId);
+
+    /**
+     * 按实例+步骤仅读「未办」待办行（含 proc_version / model_id 版本锁字段）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectPendingByInstIdAndStepId}：
+     * deal_status=0 + del_flag 正常，无 ORDER BY。与 {@link #listByInstIdAndStepId}
+     * （含已办）不是同一口径，故分立方法。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 未办待办行列表；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listPendingByInstIdAndStepId(String instId, String stepId);
+
+    /**
+     * 批量取每个实例「实际下推人」（已办且非当前步骤、deal_time 最晚的一行）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectLastPusherByInstIds}：
+     * 已结束实例（status 3/9/99）不出现在结果里；每个实例最多一行，
+     * 且只有 instId / userId 有值（其余字段恒 null）。
+     *
+     * @param instIds 实例ID列表（调用方保证非空，过长时由调用方分片）
+     * @return 下推人行列表；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listLastPusherByInstIds(List<String> instIds);
+
+    /**
+     * 批量取「当前步骤已有人阅读」的实例ID（去重）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectReadInstIdsAtCurrentStep}：
+     * step_id = inst_info.current_step_id + read_time IS NOT NULL + del_flag 正常。
+     *
+     * @param instIds 实例ID列表（调用方保证非空，过长时由调用方分片）
+     * @return 已读的实例ID列表；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<String> listReadInstIdsAtCurrentStep(List<String> instIds);
+
+    /**
+     * 软删除「我」在该步骤的未办行（受托人本就有待办时的委托分支）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#softDeletePendingByUserId}：
+     * SET del_flag=1，WHERE inst_id + step_id + user_id + deal_status=0 + del_flag 正常。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @param userId 要软删其未办行的用户ID
+     * @return 影响行数
+     */
+    int softDeletePendingByUserId(String instId, String stepId, String userId);
+
+    /**
+     * 软删除实例当前步骤的全部未办待办行（监控转交重建前清理）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#softDeletePendingByInstIdAndStepId}：
+     * SET del_flag=1，WHERE inst_id + step_id + deal_status=0 + del_flag 正常。
+     * 已办历史行不受影响。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 影响行数
+     */
+    int softDeletePendingByInstIdAndStepId(String instId, String stepId);
+
+    /**
+     * 把「我」在该步骤的未办待办行整体改成受托人（user_type/sort_no 不变）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#updatePendingUserId}：
+     * SET user_id=targetUserId，WHERE inst_id + step_id + user_id=sourceUserId
+     * + deal_status=0 + del_flag 正常。前提：调用方已确认受托人在该步骤没有未办行。
+     *
+     * @param instId       流程实例ID
+     * @param stepId       步骤ID
+     * @param sourceUserId 原办理人ID
+     * @param targetUserId 受托人ID
+     * @return 影响行数
+     */
+    int updatePendingUserId(String instId, String stepId, String sourceUserId, String targetUserId);
 }

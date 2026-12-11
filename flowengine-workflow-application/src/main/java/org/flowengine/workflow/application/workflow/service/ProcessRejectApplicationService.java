@@ -6,17 +6,17 @@ import org.flowengine.workflow.application.workflow.dto.RejectRequest;
 import org.flowengine.workflow.application.workflow.dto.RejectResponse;
 import org.flowengine.workflow.application.workflow.vo.BackHistoryVO;
 import org.flowengine.workflow.application.workflow.vo.BackableStepVO;
+import org.flowengine.workflow.domain.model.instance.InstBack;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.InstBackRepository;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService.BackResult;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService.BackValidationResult;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService.BackableStep;
 import org.flowengine.workflow.domain.service.ProcessRejectRules;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstBackPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +32,9 @@ import java.util.stream.Collectors;
 /**
  * Process reject application service - responsible for reject business orchestration
  *
+ * <p>AD-002 第二批（注入端口化）：InstBackMapper / StepSignUserMapper / InstCCMapper
+ * 直连已换成 domain 端口（InstBackRepository / StepSignUserRepository / InstCcRepository）。
+ * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -40,10 +43,10 @@ public class ProcessRejectApplicationService {
     private static final Logger log = LoggerFactory.getLogger(ProcessRejectApplicationService.class);
 
     private final IProcessRejectDomainService processRejectDomainService;
-    private final InstBackMapper instBackMapper;
+    private final InstBackRepository instBackRepository;
     private final ProcessOperateLogService processOperateLogService;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final InstCCMapper instCCMapper;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final InstCcRepository instCcRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public RejectResponse reject(String instId, RejectRequest request) {
@@ -122,25 +125,25 @@ public class ProcessRejectApplicationService {
             Map<String, Object> fromStepUsers = new LinkedHashMap<>();
 
             // 查询被退回步骤的待办人
-            List<StepSignUserPO> fromStepTasks = stepSignUserMapper.selectByInstIdAndStepId(instId, result.fromStepId());
+            List<StepSignUser> fromStepTasks = stepSignUserRepository.listByInstIdAndStepId(instId, result.fromStepId());
             // userType=1 为主办人，其他为经办人
             List<String> fromSponsors = fromStepTasks.stream()
                     .filter(t -> t.getUserType() != null && t.getUserType() == 1)
-                    .map(StepSignUserPO::getUserId)
+                    .map(StepSignUser::getUserId)
                     .collect(Collectors.toList());
             List<String> fromParticipants = fromStepTasks.stream()
                     .filter(t -> t.getUserType() != null && t.getUserType() != 1)
-                    .map(StepSignUserPO::getUserId)
+                    .map(StepSignUser::getUserId)
                     .collect(Collectors.toList());
 
             fromStepUsers.put("sponsorUserIds", fromSponsors);
             fromStepUsers.put("participantUserIds", fromParticipants);
 
             // 查询被退回步骤的抄送人
-            List<InstCCPO> allCC = instCCMapper.selectByInstId(instId);
+            List<InstCc> allCC = instCcRepository.findByInstId(instId);
             // ccUserId 是被抄送人ID（cc_to_user_id）
             List<String> fromCCUserIds = allCC.stream()
-                    .map(InstCCPO::getCcToUserId)
+                    .map(InstCc::getCcToUserId)
                     .collect(Collectors.toList());
 
             fromStepUsers.put("ccUserIds", fromCCUserIds);
@@ -223,7 +226,7 @@ public class ProcessRejectApplicationService {
     }
 
     public List<BackHistoryVO> getBackHistory(String instId) {
-        List<InstBackPO> records = instBackMapper.selectByInstId(instId);
+        List<InstBack> records = instBackRepository.findByInstId(instId);
         return records.stream()
                 .map(this::toBackHistoryVO)
                 .toList();
@@ -243,7 +246,7 @@ public class ProcessRejectApplicationService {
                 .toList();
     }
 
-    private BackHistoryVO toBackHistoryVO(InstBackPO po) {
+    private BackHistoryVO toBackHistoryVO(InstBack po) {
         return new BackHistoryVO(
                 po.getId(),
                 po.getFromStepName(),

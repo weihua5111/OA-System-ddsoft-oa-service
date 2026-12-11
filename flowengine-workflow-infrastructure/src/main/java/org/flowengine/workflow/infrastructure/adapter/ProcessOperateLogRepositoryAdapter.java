@@ -32,6 +32,16 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
         return processOperateLogMapper.insert(toPO(log));
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>AD-002 第二批：原样转交 insertSafe 自定义 SQL（显式列集 + 空串兜底），
+     * 与 {@link #insert}（BaseMapper.insert）列集不同，刻意分立，返回值不做加工。
+     */
+    @Override
+    public int insertSafe(ProcessOperateLog log) {
+        return processOperateLogMapper.insertSafe(toPO(log));
+    }
+
     @Override
     public List<ProcessOperateLog> findFlowLogPage(String instId, String stepId, String operator, String comment,
                                                    String startDate, String endDate, int pageNo, int pageSize) {

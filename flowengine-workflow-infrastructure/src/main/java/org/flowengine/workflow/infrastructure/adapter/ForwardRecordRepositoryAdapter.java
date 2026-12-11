@@ -53,6 +53,72 @@ public class ForwardRecordRepositoryAdapter implements ForwardRecordRepository {
         return convertToDomainList(forwardRecordMapper.selectPendingByToUserId(userId));
     }
 
+    // ====================  AD-002 第二批新增（薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>走 BaseMapper.insert（null 列省略），与迁移前调用点一致；
+     * 刻意不走 insertForwardRecord（显式列集自定义 SQL），两者列集不同不可互换。
+     */
+    @Override
+    public int insert(ForwardRecord record) {
+        return forwardRecordMapper.insert(convertToPO(record));
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public boolean isForwardTarget(String userId, String taskId) {
+        return forwardRecordMapper.isForwardTarget(userId, taskId);
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public boolean hasOriginalPermission(String userId, String taskId) {
+        return forwardRecordMapper.hasOriginalPermission(userId, taskId);
+    }
+
+    /**
+     * 领域模型转 PO（逐字段手写，不用反射 / BeanUtils，避免静默漏字段）
+     */
+    private static ForwardRecordPO convertToPO(ForwardRecord domain) {
+        if (domain == null) {
+            return null;
+        }
+        ForwardRecordPO po = new ForwardRecordPO();
+        po.setId(domain.getId());
+        po.setForwardRecordId(domain.getForwardRecordId());
+        po.setInstId(domain.getInstId());
+        po.setProcKey(domain.getProcKey());
+        po.setStepId(domain.getStepId());
+        po.setStepName(domain.getStepName());
+        po.setTaskId(domain.getTaskId());
+        po.setFromUserId(domain.getFromUserId());
+        po.setFromUserName(domain.getFromUserName());
+        po.setFromDeptName(domain.getFromDeptName());
+        po.setToUserId(domain.getToUserId());
+        po.setToUserName(domain.getToUserName());
+        po.setToDeptName(domain.getToDeptName());
+        po.setForwardUserId(domain.getForwardUserId());
+        po.setForwardUserName(domain.getForwardUserName());
+        po.setForwardTime(domain.getForwardTime());
+        po.setForwardOpinion(domain.getForwardOpinion());
+        po.setForwardStatus(domain.getForwardStatus());
+        po.setHandleTime(domain.getHandleTime());
+        po.setHandleResult(domain.getHandleResult());
+        po.setKeepOriginalPermission(domain.getKeepOriginalPermission());
+        po.setOriginalCanHandle(domain.getOriginalCanHandle());
+        po.setNewTaskId(domain.getNewTaskId());
+        po.setForwardLevel(domain.getForwardLevel());
+        po.setParentForwardId(domain.getParentForwardId());
+        po.setVariablesSnapshot(domain.getVariablesSnapshot());
+        po.setNotifyStatus(domain.getNotifyStatus());
+        po.setRemark(domain.getRemark());
+        po.setDelFlag(domain.getDelFlag());
+        po.setCreateTime(domain.getCreateTime());
+        po.setUpdateTime(domain.getUpdateTime());
+        return po;
+    }
+
     /**
      * PO 转领域模型（逐字段手写，不用反射 / BeanUtils，避免静默漏字段）
      */

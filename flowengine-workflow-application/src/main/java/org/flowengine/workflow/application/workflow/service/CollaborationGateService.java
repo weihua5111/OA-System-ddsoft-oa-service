@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
@@ -52,6 +53,10 @@ import org.springframework.stereotype.Service;
  * 与历史平铺字符串格式。
  *
  * <p>事务：本类方法全部加入调用方（completeTask / getNextSteps）的既有事务，不另开事务。
+ *
+ * <p>AD-002 第二批：checkAndMaybeRecord / writeOpinion 的 task 参数类型由 StepSignUserPO
+ * 换为领域模型 StepSignUser（唯一调用方 TaskExecutionService 已端口化，纯类型替换、逻辑零改动）；
+ * 本类自身的 Mapper 直连不在本批范围，留待后续批次收敛。
  */
 @Slf4j
 @Service
@@ -220,14 +225,14 @@ public class CollaborationGateService {
     /**
      * 会签提交门槛：决定本次提交是"推进流程"还是"仅记录会签意见"。
      *
-     * @param task   当前步骤的 step_sign_user 行（selectByTaskId 结果，可能为 null）
+     * @param task   当前步骤的 step_sign_user 行（findByTaskId 结果，可能为 null）
      * @param userId 操作人（已优先取登录态）
      * @param dto    提交参数（取 opinion / approvalResult 用于记录）
      * @return null=允许推进流程（调用方继续走引擎 complete）；
      *         非 null=仅记录会签意见，返回给前端的提示文案（调用方必须直接 return，不得推进引擎）
      * @throws WorkflowBusinessException 不满足提交条件（顺序未到 / 门槛未达标）
      */
-    public String checkAndMaybeRecord(StepSignUserPO task, String userId, TaskActionDTO dto) {
+    public String checkAndMaybeRecord(StepSignUser task, String userId, TaskActionDTO dto) {
         if (task == null || userId == null || task.getTaskId() == null) {
             return null;
         }
@@ -382,7 +387,7 @@ public class CollaborationGateService {
      * 仅记录会签意见（不推进引擎）：标记自己已办 + 写意见 + 写操作日志 + 顺序通知下一位。
      * 在调用方 completeTask 的事务内执行，失败整体回滚。
      */
-    private void recordOnly(StepSignUserPO task, String userId, TaskActionDTO dto, CollabConfig cfg) {
+    private void recordOnly(StepSignUser task, String userId, TaskActionDTO dto, CollabConfig cfg) {
         String taskId = task.getTaskId();
         // 1. 标记自己已办（兼办两行时一并更新）
         stepSignUserMapper.updateByTaskIdAndUserId(taskId, userId, DEAL_STATUS_DONE);
@@ -438,7 +443,7 @@ public class CollaborationGateService {
      * 持久化审批/会签意见（opinion 为空时不写）。
      * 字段口径对齐 TaskExecutionService 驳回分支的 opinionMapper.insert 写法。
      */
-    public void writeOpinion(StepSignUserPO task, String userId, String opinion, Integer approvalResult) {
+    public void writeOpinion(StepSignUser task, String userId, String opinion, Integer approvalResult) {
         if (task == null || opinion == null || opinion.isBlank()) {
             return;
         }

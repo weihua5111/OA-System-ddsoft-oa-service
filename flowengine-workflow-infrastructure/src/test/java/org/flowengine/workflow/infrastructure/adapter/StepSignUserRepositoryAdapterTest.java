@@ -207,4 +207,155 @@ class StepSignUserRepositoryAdapterTest {
         assertThatThrownBy(() -> adapter.insertIgnore(new StepSignUser()))
                 .isSameAs(boom);
     }
+
+    // ====================  AD-002 第二批新增（执行/转交/委托/回退服务注入端口化） ====================
+
+    @Test
+    @DisplayName("updateByTaskIdAndUserId：三参按原顺序透传，影响行数原样返回（含 CAS 返回 0）")
+    void updateByTaskIdAndUserId_should_delegate_verbatim() {
+        when(stepSignUserMapper.updateByTaskIdAndUserId(TASK_ID, "1001", 1)).thenReturn(1);
+        assertThat(adapter.updateByTaskIdAndUserId(TASK_ID, "1001", 1)).isEqualTo(1);
+
+        when(stepSignUserMapper.updateByTaskIdAndUserId(TASK_ID, "1002", 1)).thenReturn(0);
+        assertThat(adapter.updateByTaskIdAndUserId(TASK_ID, "1002", 1)).isEqualTo(0);
+
+        verify(stepSignUserMapper).updateByTaskIdAndUserId(TASK_ID, "1001", 1);
+        verify(stepSignUserMapper).updateByTaskIdAndUserId(TASK_ID, "1002", 1);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("closePendingByTaskId：两参原样透传，影响行数原样返回")
+    void closePendingByTaskId_should_delegate_verbatim() {
+        when(stepSignUserMapper.closePendingByTaskId(TASK_ID, "1001")).thenReturn(2);
+
+        assertThat(adapter.closePendingByTaskId(TASK_ID, "1001")).isEqualTo(2);
+        verify(stepSignUserMapper).closePendingByTaskId(TASK_ID, "1001");
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listSignRowsByInstIdAndStepId：最小列查询逐字段转换，未选列字段保持 null")
+    void listSignRowsByInstIdAndStepId_should_map_minimal_columns_without_filling() {
+        StepSignUserPO po = new StepSignUserPO();
+        po.setUserId("1001");
+        po.setUserType(2);
+        po.setDealStatus(0);
+        po.setTaskId(TASK_ID);
+        when(stepSignUserMapper.selectSignRowsByInstIdAndStepId(INST_ID, STEP_ID))
+                .thenReturn(List.of(po));
+
+        List<StepSignUser> rows = adapter.listSignRowsByInstIdAndStepId(INST_ID, STEP_ID);
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).getUserId()).isEqualTo("1001");
+        assertThat(rows.get(0).getUserType()).isEqualTo(2);
+        assertThat(rows.get(0).getDealStatus()).isEqualTo(0);
+        assertThat(rows.get(0).getTaskId()).isEqualTo(TASK_ID);
+        // 最小列查询未选 proc_version / model_id / sort_no 等列，转换后自然为 null，不做兜底
+        assertThat(rows.get(0).getProcVersion()).isNull();
+        assertThat(rows.get(0).getModelId()).isNull();
+        assertThat(rows.get(0).getSortNo()).isNull();
+        verify(stepSignUserMapper).selectSignRowsByInstIdAndStepId(INST_ID, STEP_ID);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listPendingByInstIdAndStepId：待办口径查询逐字段转换（含版本锁字段）")
+    void listPendingByInstIdAndStepId_should_map_all_fields() {
+        when(stepSignUserMapper.selectPendingByInstIdAndStepId(INST_ID, STEP_ID))
+                .thenReturn(List.of(fullPO()));
+
+        List<StepSignUser> rows = adapter.listPendingByInstIdAndStepId(INST_ID, STEP_ID);
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).getTaskId()).isEqualTo(TASK_ID);
+        assertThat(rows.get(0).getProcVersion()).isEqualTo(7);
+        assertThat(rows.get(0).getModelId()).isEqualTo("model-001");
+        verify(stepSignUserMapper).selectPendingByInstIdAndStepId(INST_ID, STEP_ID);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listLastPusherByInstIds：批量下推人查询原样转交，结果行只有 instId/userId 有值")
+    void listLastPusherByInstIds_should_delegate_and_map() {
+        StepSignUserPO po = new StepSignUserPO();
+        po.setInstid(INST_ID);
+        po.setUserId("1001");
+        when(stepSignUserMapper.selectLastPusherByInstIds(List.of(INST_ID)))
+                .thenReturn(List.of(po));
+
+        List<StepSignUser> rows = adapter.listLastPusherByInstIds(List.of(INST_ID));
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).getInstid()).isEqualTo(INST_ID);
+        assertThat(rows.get(0).getUserId()).isEqualTo("1001");
+        assertThat(rows.get(0).getStepid()).isNull();
+        verify(stepSignUserMapper).selectLastPusherByInstIds(List.of(INST_ID));
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listReadInstIdsAtCurrentStep：单参原样透传，字符串列表不做加工")
+    void listReadInstIdsAtCurrentStep_should_delegate_verbatim() {
+        when(stepSignUserMapper.selectReadInstIdsAtCurrentStep(List.of(INST_ID)))
+                .thenReturn(List.of(INST_ID));
+
+        assertThat(adapter.listReadInstIdsAtCurrentStep(List.of(INST_ID)))
+                .containsExactly(INST_ID);
+        verify(stepSignUserMapper).selectReadInstIdsAtCurrentStep(List.of(INST_ID));
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("softDeletePendingByUserId：三参按原顺序透传，影响行数原样返回")
+    void softDeletePendingByUserId_should_delegate_verbatim() {
+        when(stepSignUserMapper.softDeletePendingByUserId(INST_ID, STEP_ID, "1001")).thenReturn(2);
+
+        assertThat(adapter.softDeletePendingByUserId(INST_ID, STEP_ID, "1001")).isEqualTo(2);
+        verify(stepSignUserMapper).softDeletePendingByUserId(INST_ID, STEP_ID, "1001");
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("softDeletePendingByInstIdAndStepId：两参原样透传，影响行数原样返回")
+    void softDeletePendingByInstIdAndStepId_should_delegate_verbatim() {
+        when(stepSignUserMapper.softDeletePendingByInstIdAndStepId(INST_ID, STEP_ID)).thenReturn(3);
+
+        assertThat(adapter.softDeletePendingByInstIdAndStepId(INST_ID, STEP_ID)).isEqualTo(3);
+        verify(stepSignUserMapper).softDeletePendingByInstIdAndStepId(INST_ID, STEP_ID);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("updatePendingUserId：四参按原顺序透传，影响行数原样返回")
+    void updatePendingUserId_should_delegate_verbatim() {
+        when(stepSignUserMapper.updatePendingUserId(INST_ID, STEP_ID, "1001", "1002")).thenReturn(2);
+
+        assertThat(adapter.updatePendingUserId(INST_ID, STEP_ID, "1001", "1002")).isEqualTo(2);
+        verify(stepSignUserMapper).updatePendingUserId(INST_ID, STEP_ID, "1001", "1002");
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("第二批列表读：Mapper 返回 null 时原样返回 null，不做兜底替换")
+    void second_batch_list_reads_should_return_null_when_mapper_returns_null() {
+        when(stepSignUserMapper.selectSignRowsByInstIdAndStepId(INST_ID, STEP_ID)).thenReturn(null);
+        when(stepSignUserMapper.selectPendingByInstIdAndStepId(INST_ID, STEP_ID)).thenReturn(null);
+        when(stepSignUserMapper.selectLastPusherByInstIds(List.of(INST_ID))).thenReturn(null);
+
+        assertThat(adapter.listSignRowsByInstIdAndStepId(INST_ID, STEP_ID)).isNull();
+        assertThat(adapter.listPendingByInstIdAndStepId(INST_ID, STEP_ID)).isNull();
+        assertThat(adapter.listLastPusherByInstIds(List.of(INST_ID))).isNull();
+    }
+
+    @Test
+    @DisplayName("第二批写方法：Mapper 异常原样上抛，不吞不降级")
+    void second_batch_writes_should_propagate_exception() {
+        RuntimeException boom = new RuntimeException("db down");
+        when(stepSignUserMapper.updatePendingUserId(INST_ID, STEP_ID, "1001", "1002")).thenThrow(boom);
+
+        assertThatThrownBy(() -> adapter.updatePendingUserId(INST_ID, STEP_ID, "1001", "1002"))
+                .isSameAs(boom);
+    }
 }

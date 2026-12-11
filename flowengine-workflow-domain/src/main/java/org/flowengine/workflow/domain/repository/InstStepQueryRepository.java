@@ -179,4 +179,35 @@ public interface InstStepQueryRepository {
      * @return instId → 最后办理时间；没有已办理步骤的实例不会出现在结果里
      */
     Map<String, LocalDateTime> findLatestDealTimes(List<String> instIds);
+
+    /**
+     * 插入步骤流转记录，遇并发重复直接跳过而不抛异常（ON CONFLICT DO NOTHING）。
+     *
+     * <p>AD-002 第二批（TaskExecutionService 注入端口化）新增：完成任务后
+     * inst_step 缺少该步骤记录时主动补插，口径逐字沿用
+     * {@code InstStepMapper#insertIfAbsent}：显式列集（step_instance_id / inst_id /
+     * proc_id / step_id / step_name / sort_no / receive_time / deal_time / deal_user，
+     * del_flag 恒落 0），ON CONFLICT (step_instance_id) DO NOTHING。
+     * 返回 0 表示该步骤记录已存在（并发重复），属预期结果。
+     *
+     * @param step 待插入的步骤行
+     * @return 影响行数（0 或 1）
+     */
+    int insertIfAbsent(InstStep step);
+
+    /**
+     * 按实例+步骤取单行步骤记录（del_flag 正常 + ORDER BY sort_no，未命中返回 null）。
+     *
+     * <p>AD-002 第二批（TaskExecutionService 注入端口化）新增：口径逐字沿用
+     * {@code InstStepMapper#selectByInstIdAndStepId}，调用方以「返回 null」判断
+     * inst_step 是否缺少该步骤记录（缺行补插的存在性检查）。
+     * <b>与 {@link #findOneByInstIdAndStepIdWithFormData} 不是同一口径</b>：
+     * 后者底层虽是同一条 SQL，但其转换不做 null 防护，未命中会抛 NPE（既有行为，
+     * 本批不改）；需要 null 语义的调用方必须走本方法。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 步骤行；未命中返回 null
+     */
+    InstStep findOneByInstIdAndStepId(String instId, String stepId);
 }

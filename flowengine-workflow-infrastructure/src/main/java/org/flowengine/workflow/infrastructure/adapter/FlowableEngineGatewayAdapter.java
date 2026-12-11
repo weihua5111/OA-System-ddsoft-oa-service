@@ -2,6 +2,7 @@ package org.flowengine.workflow.infrastructure.adapter;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.stereotype.Component;
 
@@ -247,5 +248,107 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
     public String findTaskAssignee(String taskId) {
         org.flowable.task.api.Task task = flowableEngineService.getTaskById(taskId);
         return task != null ? task.getAssignee() : null;
+    }
+
+    // ====================  AD-002 第二批新增（薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>唯一的加工是 {@code Task → EngineTask} 这一层<b>类型收敛</b>：
+     * 调用方消费 getId / getTaskDefinitionKey / getAssignee 三个值，逐字段平移，
+     * 任务不存在返回 null（与迁移前 {@code Task == null} 判断逐字等价）。
+     */
+    @Override
+    public EngineTask findTaskById(String taskId) {
+        return toEngineTask(flowableEngineService.getTaskById(taskId));
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>逐元素 {@code Task → EngineTask} 类型收敛，排序由引擎侧承载；
+     * 引擎返回 null 时原样返回 null（薄委托，不做兜底替换）。
+     */
+    @Override
+    public List<EngineTask> listActiveTasksByInstanceId(String processInstanceId) {
+        List<org.flowable.task.api.Task> tasks = flowableEngineService.listActiveTasksByInstanceId(processInstanceId);
+        if (tasks == null) {
+            return null;
+        }
+        return tasks.stream().map(FlowableEngineGatewayAdapter::toEngineTask)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public boolean redirectToStep(String procInstId, String targetStepId) {
+        return flowableEngineService.redirectToStep(procInstId, targetStepId);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void rejectToPreviousStep(String taskId, String reason) {
+        flowableEngineService.rejectToPreviousStep(taskId, reason);
+    }
+
+    /** {@inheritDoc} 三参原样转交，参数顺序与引擎签名逐字一致，适配器不做任何折算。 */
+    @Override
+    public void rejectTask(String taskId, String reason, String targetStepId) {
+        flowableEngineService.rejectTask(taskId, reason, targetStepId);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public List<Map<String, Object>> getRejectableSteps(String taskId) {
+        return flowableEngineService.getRejectableSteps(taskId);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public Map<String, Object> getPreviousSourceStep(String taskId) {
+        return flowableEngineService.getPreviousSourceStep(taskId);
+    }
+
+    /** {@inheritDoc} 三参原样转交。 */
+    @Override
+    public void withdrawProcess(String instId, String userId, String opinion) {
+        flowableEngineService.withdrawProcess(instId, userId, opinion);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void claimTask(String taskId, String userId) {
+        flowableEngineService.claimTask(taskId, userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public void unclaimTask(String taskId) {
+        flowableEngineService.unclaimTask(taskId);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void removeCandidateUser(String taskId, String userId) {
+        flowableEngineService.removeCandidateUser(taskId, userId);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void transferTask(String taskId, String targetUserId) {
+        flowableEngineService.transferTask(taskId, targetUserId);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void delegateTask(String taskId, String targetUserId) {
+        flowableEngineService.delegateTask(taskId, targetUserId);
+    }
+
+    /** Task → 领域投影（逐字段，任务不存在返回 null）。 */
+    private static EngineTask toEngineTask(org.flowable.task.api.Task task) {
+        if (task == null) {
+            return null;
+        }
+        return new EngineTask(task.getId(), task.getTaskDefinitionKey(), task.getAssignee());
     }
 }

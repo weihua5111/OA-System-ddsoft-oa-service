@@ -205,4 +205,21 @@ public interface ProcessOperateLogRepository {
      * @return 每行 {@code {stepId, stepInstanceId, count}}，按 count 降序
      */
     List<Map<String, Object>> countGroupByStepIdForProcKey(String procKey, String timeFrom, String timeTo);
+
+    /**
+     * 安全插入操作日志（null 容忍版本，显式列集）。
+     *
+     * <p>AD-002 第二批（TaskExecutionService 注入端口化）新增：驳回链路的
+     * 操作日志旁路写入，口径逐字沿用 {@code ProcessOperateLogMapper#insertSafe}：
+     * 显式列集（id / process_instance_id / step_instance_id / task_id / operator /
+     * action / comment / before_status / after_status / ip_address / user_agent /
+     * extra_data / create_by），operator 空串兜底 'unknown'、action 空串兜底 'UNKNOWN'。
+     * <b>与 {@link #insert} 不是同一口径</b>：insert 走 BaseMapper.insert（null 列省略、
+     * 全字段映射），insertSafe 的列集不含 log_id / operate_type / approval_result /
+     * operate_time / del_flag（这些字段即便赋值也不落库），两者不可互换。
+     *
+     * @param log 操作日志
+     * @return 影响行数
+     */
+    int insertSafe(ProcessOperateLog log);
 }

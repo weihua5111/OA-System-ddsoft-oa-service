@@ -74,6 +74,20 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         return Optional.ofNullable(toDomain(po));
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>AD-002 第二批：原样转交 selectByTaskId 自定义 SQL（COLS_BASE 列集 +
+     * del_flag 正常过滤），与 {@link #findByTaskid}（BaseMapper.selectOne，无 del_flag
+     * 过滤）口径不同，刻意分立；null/空白入参不下发 SQL，与既有单查方法一致。
+     */
+    @Override
+    public Optional<InstInfo> findNotDeletedByTaskId(String taskId) {
+        if (taskId == null || taskId.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(toDomain(instInfoMapper.selectByTaskId(taskId)));
+    }
+
     @Override
     public List<InstInfo> findByProcKey(String procKey) {
         if (procKey == null || procKey.isBlank()) {

@@ -55,4 +55,40 @@ public interface ForwardRecordRepository {
      * @return 待处理转发记录列表
      */
     List<ForwardRecord> getPendingForwardTasks(String userId);
+
+    // ====================  AD-002 第二批新增（TaskForwardService 注入端口化） ====================
+
+    /**
+     * 插入转发记录（BaseMapper.insert 语义：null 列省略，由数据库默认值兜底）。
+     *
+     * <p>口径逐字沿用 {@code ForwardRecordMapper#insert}（BaseMapper.insert），
+     * <b>不是</b> {@code insertForwardRecord}（显式列集自定义 SQL）——两者列集不同，
+     * 不可互换；迁移前调用点走的就是 BaseMapper.insert。
+     *
+     * @param record 转发记录
+     * @return 影响行数
+     */
+    int insert(ForwardRecord record);
+
+    /**
+     * 判断用户是否是该任务的转发目标。
+     *
+     * <p>口径逐字沿用 {@code ForwardRecordMapper#isForwardTarget}。
+     *
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @return 是转发目标返回 true
+     */
+    boolean isForwardTarget(String userId, String taskId);
+
+    /**
+     * 判断用户是否是该任务的原办理人（保留权限的转发）。
+     *
+     * <p>口径逐字沿用 {@code ForwardRecordMapper#hasOriginalPermission}。
+     *
+     * @param userId 用户ID
+     * @param taskId 任务ID
+     * @return 原办理人且保留权限返回 true
+     */
+    boolean hasOriginalPermission(String userId, String taskId);
 }

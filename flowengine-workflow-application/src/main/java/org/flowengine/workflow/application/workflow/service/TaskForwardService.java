@@ -6,20 +6,18 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.flowable.task.api.Task;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.ForwardRecord;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.ForwardRecordRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ForwardRecordPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -34,6 +32,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * <p>调用约束：事务边界与对 Controller 的暴露面由 {@link TaskApplicationService} 统一收口，
  * 外部一律通过它进入，不要直接注入本类。绕过门面调用虽然当前也能工作，
  * 但会跳过门面上标注的 {@code @Transactional}，事务边界就与经门面进来不一致了。</p>
+ *
+ * <p>AD-002 第二批（注入端口化）：FlowableEngineService / StepSignUserMapper /
+ * SysUserMapper / ForwardRecordMapper 直连已换成 domain 端口（FlowableEngineGateway /
+ * StepSignUserRepository / SysUserRepository / ForwardRecordRepository，后者与既有读侧注入合并）。
+ * 刻意保留的一处直连（原因见字段注释）：OpinionMapper（意见写入，列集不可互换）。
+ * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -41,13 +45,17 @@ public class TaskForwardService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskForwardService.class);
 
-    private final FlowableEngineService flowableEngineService;
-    private final ForwardRecordMapper forwardRecordMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final ForwardRecordRepository forwardRecordRepository;
+    /**
+     * 意见写入暂留直连：转发链路走 BaseMapper.insert（null 列省略、opinionId 保持 null），
+     * 与 OpinionRepository.save（insertOpinion 显式列集 + UUID 兜底）列集不同，不可互换。
+     * 待意见链路整体端口化批次收敛。
+     */
     private final OpinionMapper opinionMapper;
     private final WorkflowStatsCounterService statsCounterService;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final SysUserMapper sysUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final SysUserRepository sysUserRepository;
     private final TaskSupportService taskSupportService;
 
     /**
@@ -64,7 +72,7 @@ public class TaskForwardService {
                 taskId, targetUserId, opinion, userId);
 
         // 验证任务存在
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
@@ -84,7 +92,7 @@ public class TaskForwardService {
 
         // 执行转发：使用 delegateTask 临时替代（委托给目标用户）
         // 注意：转发与委托的区别是转发会保留原办理人的权限记录
-        flowableEngineService.delegateTask(taskId, targetUserId);
+        flowableEngineGateway.delegateTask(taskId, targetUserId);
 
         // 记录转发意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -122,7 +130,7 @@ public class TaskForwardService {
                 taskId, targetUserId, userId, keepOriginalPermission);
 
         // 验证任务存在
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
@@ -139,9 +147,9 @@ public class TaskForwardService {
 
         // 获取原办理人信息
         String fromUserId = task.getUserId();
-        SysUserPO fromUser = sysUserMapper.selectByUserId(Long.valueOf(fromUserId));
-        SysUserPO toUser = sysUserMapper.selectByUserId(Long.valueOf(targetUserId));
-        SysUserPO operatorUser = sysUserMapper.selectByUserId(Long.valueOf(userId));
+        SysUser fromUser = sysUserRepository.findByUserId(Long.valueOf(fromUserId));
+        SysUser toUser = sysUserRepository.findByUserId(Long.valueOf(targetUserId));
+        SysUser operatorUser = sysUserRepository.findByUserId(Long.valueOf(userId));
 
         if (toUser == null) {
             throw new WorkflowBusinessException("目标用户不存在: " + targetUserId);
@@ -149,7 +157,7 @@ public class TaskForwardService {
 
         // 创建转发记录
         String forwardRecordId = UUID.randomUUID().toString().replace("-", "");
-        ForwardRecordPO forwardRecord = new ForwardRecordPO();
+        ForwardRecord forwardRecord = new ForwardRecord();
         forwardRecord.setForwardRecordId(forwardRecordId);
         forwardRecord.setInstId(task.getInstid());
         forwardRecord.setProcKey(task.getProcKey());
@@ -177,15 +185,15 @@ public class TaskForwardService {
         forwardRecord.setCreateTime(LocalDateTime.now());
         forwardRecord.setUpdateTime(LocalDateTime.now());
 
-        forwardRecordMapper.insert(forwardRecord);
+        forwardRecordRepository.insert(forwardRecord);
 
         // 在Flowable中执行转发：为目标用户创建任务
         // 通过委托方式实现，委托后原任务会被目标用户处理
-        flowableEngineService.delegateTask(taskId, targetUserId);
+        flowableEngineGateway.delegateTask(taskId, targetUserId);
 
         // 如果保留原办理人权限，需要将原办理人添加为候选用户
         if (keepOriginalPermission) {
-            flowableEngineService.addCandidateUser(taskId, fromUserId);
+            flowableEngineGateway.addCandidateUser(taskId, fromUserId);
         }
 
         // 记录意见
@@ -278,15 +286,15 @@ public class TaskForwardService {
      */
     public boolean hasTaskHandlePermission(String taskId, String userId) {
         // 检查是否是转发目标
-        if (forwardRecordMapper.isForwardTarget(userId, taskId)) {
+        if (forwardRecordRepository.isForwardTarget(userId, taskId)) {
             return true;
         }
         // 检查是否是原办理人（保留权限的）
-        if (forwardRecordMapper.hasOriginalPermission(userId, taskId)) {
+        if (forwardRecordRepository.hasOriginalPermission(userId, taskId)) {
             return true;
         }
         // 检查是否是任务的直接办理人
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null && userId.equals(task.getUserId())) {
             return true;
         }
@@ -313,7 +321,7 @@ public class TaskForwardService {
         }
 
         // 转派: 将任务从当前办理人转移给其他人
-        flowableEngineService.transferTask(taskId, targetUserId);
+        flowableEngineGateway.transferTask(taskId, targetUserId);
     }
 
     /**
@@ -335,18 +343,18 @@ public class TaskForwardService {
         LinkedHashSet<String> handlers = org.flowengine.workflow.domain.service.TaskTransferRules
                 .resolveHandlers(instId, stepId, hostUserId, handlerUserIds);
 
-        List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+        List<StepSignUser> pendingRows = stepSignUserRepository.listPendingByInstIdAndStepId(instId, stepId);
         if (pendingRows == null || pendingRows.isEmpty()) {
             throw new WorkflowBusinessException("当前步骤无待办任务，无法转交");
         }
         // 同一步骤的待办行共享 taskId 与流程版本锁字段，取首行即可
-        StepSignUserPO first = pendingRows.get(0);
+        StepSignUser first = pendingRows.get(0);
         String taskId = first.getTaskId();
         Integer procVersion = first.getProcVersion();
         String modelId = first.getModelId();
 
         // 先软删全部旧未办行（唯一索引只约束 del_flag=0，软删后插新行不冲突）
-        stepSignUserMapper.softDeletePendingByInstIdAndStepId(instId, stepId);
+        stepSignUserRepository.softDeletePendingByInstIdAndStepId(instId, stepId);
 
         // 逐人重建待办行：主办 user_type=1/sort_no=0，经办 user_type=2/sort_no 从 1 递增。
         // 字段口径与 SubmitPostProcessService.insertSignUser 保持一致。
@@ -354,7 +362,7 @@ public class TaskForwardService {
         List<String> participantNames = new ArrayList<>();
         for (String uid : handlers) {
             boolean isHost = uid.equals(hostUserId);
-            StepSignUserPO po = new StepSignUserPO();
+            StepSignUser po = new StepSignUser();
             po.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
             po.setInstid(instId);
             po.setStepid(stepId);
@@ -371,7 +379,7 @@ public class TaskForwardService {
             po.setModelId(modelId);
             po.setCreateTime(LocalDateTime.now());
             po.setDelFlag(0);
-            stepSignUserMapper.insertIgnore(po);
+            stepSignUserRepository.insertIgnore(po);
             if (!isHost) {
                 participantNames.add(userNameOf(uid));
             }
@@ -379,14 +387,14 @@ public class TaskForwardService {
 
         // 尽力同步 Flowable 引擎：待办/权限以业务表为准，引擎同步失败只记警告不影响转交结果
         try {
-            Task task = flowableEngineService.getTaskById(taskId);
+            EngineTask task = flowableEngineGateway.findTaskById(taskId);
             if (task != null) {
                 // 先摘掉旧办理人的 candidate 身份，再把主办设为 assignee，最后补新办理人 candidate
-                pendingRows.stream().map(StepSignUserPO::getUserId).distinct()
-                        .forEach(uid -> flowableEngineService.removeCandidateUser(taskId, uid));
-                flowableEngineService.transferTask(taskId, hostUserId);
+                pendingRows.stream().map(StepSignUser::getUserId).distinct()
+                        .forEach(uid -> flowableEngineGateway.removeCandidateUser(taskId, uid));
+                flowableEngineGateway.transferTask(taskId, hostUserId);
                 for (String uid : handlers) {
-                    flowableEngineService.addCandidateUser(taskId, uid);
+                    flowableEngineGateway.addCandidateUser(taskId, uid);
                 }
             }
         } catch (Exception e) {
@@ -405,7 +413,7 @@ public class TaskForwardService {
      */
     private String userNameOf(String userId) {
         try {
-            SysUserPO user = sysUserMapper.selectByUserId(Long.valueOf(userId));
+            SysUser user = sysUserRepository.findByUserId(Long.valueOf(userId));
             if (user != null && user.getUserName() != null && !user.getUserName().isBlank()) {
                 return user.getUserName();
             }

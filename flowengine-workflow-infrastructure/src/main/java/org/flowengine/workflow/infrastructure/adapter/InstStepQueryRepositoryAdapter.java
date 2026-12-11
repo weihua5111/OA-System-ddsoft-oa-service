@@ -237,6 +237,44 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     }
 
     /**
+     * {@inheritDoc}
+     * <p>AD-002 第二批：逐字段转 PO 后原样转交 insertIfAbsent 自定义 SQL
+     * （显式列集 + ON CONFLICT DO NOTHING），返回值不做加工。
+     */
+    @Override
+    public int insertIfAbsent(InstStep step) {
+        InstStepPO po = new InstStepPO();
+        po.setId(step.getId());
+        po.setStepInstanceId(step.getStepInstanceId());
+        po.setInstId(step.getInstId());
+        po.setProcId(step.getProcId());
+        po.setStepId(step.getStepId());
+        po.setStepName(step.getStepName());
+        po.setSortNo(step.getSortNo());
+        po.setFormData(step.getFormData());
+        po.setReceiveTime(step.getReceiveTime());
+        po.setDealTime(step.getDealTime());
+        po.setDealUser(step.getDealUser());
+        po.setCurhandler(step.getCurhandler());
+        po.setDeleteStatus(step.getDeleteStatus());
+        po.setDelFlag(step.getDelFlag());
+        return instStepMapper.insertIfAbsent(po);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>AD-002 第二批：原样转交 selectByInstIdAndStepId 单行查询，
+     * 未命中返回 null（与迁移前调用点拿到的 PO==null 判断逐字等价）。
+     * 刻意不复用 findOneByInstIdAndStepIdWithFormData——其转换无 null 防护，
+     * 未命中会 NPE，与存在性检查所需的 null 语义不符。
+     */
+    @Override
+    public InstStep findOneByInstIdAndStepId(String instId, String stepId) {
+        InstStepPO po = instStepMapper.selectByInstIdAndStepId(instId, stepId);
+        return po != null ? toStep(po) : null;
+    }
+
+    /**
      * PO 转全字段领域模型（手写逐字段，禁反射/BeanUtils）。
      * <p>字段集与 {@link InstStepPO} 逐字一致，含 curhandler / formData / deleteStatus
      * 三个 {@code @TableField(exist = false)} 的内存字段——它们同样在 JSON 契约内。

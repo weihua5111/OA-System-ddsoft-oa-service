@@ -1,5 +1,7 @@
 package org.flowengine.workflow.domain.gateway;
 
+import org.flowengine.workflow.domain.model.task.EngineTask;
+
 import java.util.List;
 import java.util.Map;
 
@@ -380,4 +382,151 @@ public interface FlowableEngineGateway {
      * @return 任务办理人；任务不存在或无办理人返回 null
      */
     String findTaskAssignee(String taskId);
+
+    // ====================  AD-002 第二批新增（执行/转交/委托/回退服务注入端口化） ====================
+    // 背景：TaskExecutionService / TaskForwardService / BatchDelegateTaskApplicationService
+    // 此前直接注入 FlowableEngineService，按绞杀者范式把它们当前真正调用的引擎动作
+    // 逐个提升为端口方法。返回类型一律收敛为 JDK 类型 / 领域投影或 void
+    // （引擎的 Task 等 Flowable 原生类型不外泄）。
+
+    /**
+     * 按任务 ID 查询引擎任务（领域投影）。
+     *
+     * <p><b>为什么是这个签名</b>：调用方原本拿引擎的 {@code org.flowable.task.api.Task}
+     * 做「任务是否存在」判断并读 {@code getAssignee()} / {@code getTaskDefinitionKey()}，
+     * Flowable 类型不能漏进 domain，故收敛为 {@link EngineTask} 三字段投影。
+     * <b>任务不存在返回 null</b>（与迁移前 {@code Task == null} 判断逐字等价）；
+     * 「任务存在但无办理人」时投影的 assignee 为 null，两种情况不可混淆
+     * （因此不复用 {@link #findTaskAssignee}——它把这两种情况都收敛成 null）。
+     * 引擎查询异常原样上抛。
+     *
+     * @param taskId 任务 ID
+     * @return 任务投影；任务不存在返回 null
+     */
+    EngineTask findTaskById(String taskId);
+
+    /**
+     * 查询流程实例当前活动任务列表（按任务创建时间升序，引擎侧既有排序）。
+     *
+     * <p>返回 {@link EngineTask} 投影列表，Flowable 类型不外泄；
+     * 引擎返回 null 时原样返回 null（薄委托，不做兜底替换）。
+     *
+     * @param processInstanceId 引擎侧流程实例 ID
+     * @return 活动任务投影列表
+     */
+    List<EngineTask> listActiveTasksByInstanceId(String processInstanceId);
+
+    /**
+     * 把流程实例定向跳转到目标步骤（自动化条件决策校正用）。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛。
+     *
+     * @param procInstId   引擎侧流程实例 ID
+     * @param targetStepId 目标步骤 ID（任务定义 Key）
+     * @return 是否跳转成功（流程已走到结束事件等场景返回 false，由调用方决定如何留痕）
+     */
+    boolean redirectToStep(String procInstId, String targetStepId);
+
+    /**
+     * 驳回任务到上一步骤。
+     *
+     * <p><b>不吞异常</b>：任务不存在抛 {@code FlowableObjectNotFoundException}，原样上抛。
+     *
+     * @param taskId 任务 ID
+     * @param reason 驳回原因（引擎侧写入 {@code __reject_reason} 变量）
+     */
+    void rejectToPreviousStep(String taskId, String reason);
+
+    /**
+     * 驳回任务（引擎侧按变量驱动回退）。
+     *
+     * <p><b>参数顺序逐字沿用引擎签名</b> {@code (taskId, reason, targetStepId)}。
+     * 注意：既有调用点（TaskExecutionService.rejectTaskToStep / handleBackTask /
+     * handleRejectTask）传参为 {@code (taskId, 目标步骤, 意见)}，与引擎参数名语义疑似错位
+     * ——这是迁移前的既有行为，本批只做类型替换，调用点实参位置逐字保留，不修正。
+     *
+     * @param taskId       任务 ID
+     * @param reason       驳回原因（引擎侧写入 {@code __reject_reason} 变量）
+     * @param targetStepId 目标步骤 ID（非空时写入 {@code __reject_target_step} 变量）
+     */
+    void rejectTask(String taskId, String reason, String targetStepId);
+
+    /**
+     * 获取可驳回的历史步骤列表（解析已完成 userTask 节点，按时间去重）。
+     *
+     * @param taskId 任务 ID
+     * @return 可驳回步骤列表（字段名→值的 Map）；引擎侧口径原样返回
+     */
+    List<Map<String, Object>> getRejectableSteps(String taskId);
+
+    /**
+     * 取「退回上一步」的唯一候选步骤（来源步骤）。
+     *
+     * <p>当前任务是流程第一步（无来源步骤）返回 null；任务不存在时引擎抛
+     * {@code FlowableObjectNotFoundException}，原样上抛（调用方不得吞成「没有上一步」）。
+     *
+     * @param taskId 任务 ID
+     * @return 上一步信息（单条 Map）；无来源步骤返回 null
+     */
+    Map<String, Object> getPreviousSourceStep(String taskId);
+
+    /**
+     * 收回（撤回）流程：把流程从当前步骤退回到上一步骤（引擎动态节点迁移）。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛。收回资格校验由调用方负责。
+     *
+     * @param instId  流程实例 ID（业务侧 instId，引擎侧折算由实现承载）
+     * @param userId  撤回操作人 ID
+     * @param opinion 撤回意见
+     */
+    void withdrawProcess(String instId, String userId, String opinion);
+
+    /**
+     * 签收任务（从候选池领取）。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛。
+     *
+     * @param taskId 任务 ID
+     * @param userId 签收人 ID
+     */
+    void claimTask(String taskId, String userId);
+
+    /**
+     * 取消签收任务（释放回待签收池）。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛。
+     *
+     * @param taskId 任务 ID
+     */
+    void unclaimTask(String taskId);
+
+    /**
+     * 从任务移除候选用户。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛（调用方自行 catch 留痕）。
+     *
+     * @param taskId 任务 ID
+     * @param userId 要移除的候选用户 ID
+     */
+    void removeCandidateUser(String taskId, String userId);
+
+    /**
+     * 转派任务：把任务 assignee 改给目标用户。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛（调用方自行 catch 留痕）。
+     *
+     * @param taskId       任务 ID
+     * @param targetUserId 目标用户 ID
+     */
+    void transferTask(String taskId, String targetUserId);
+
+    /**
+     * 委托任务（Flowable delegateTask，任务置 delegationState=PENDING）。
+     *
+     * <p><b>不吞异常</b>：引擎异常原样上抛。
+     *
+     * @param taskId       任务 ID
+     * @param targetUserId 受托人 ID
+     */
+    void delegateTask(String taskId, String targetUserId);
 }

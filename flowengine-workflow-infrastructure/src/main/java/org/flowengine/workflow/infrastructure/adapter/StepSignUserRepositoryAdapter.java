@@ -46,6 +46,70 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
         return stepSignUserMapper.insertIgnore(convertToPO(row));
     }
 
+    // ====================  AD-002 第二批新增（薄委托） ====================
+
+    /** {@inheritDoc} 三参原样转交，返回值不做加工。 */
+    @Override
+    public int updateByTaskIdAndUserId(String taskId, String userId, Integer dealStatus) {
+        return stepSignUserMapper.updateByTaskIdAndUserId(taskId, userId, dealStatus);
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public int closePendingByTaskId(String taskId, String keepUserId) {
+        return stepSignUserMapper.closePendingByTaskId(taskId, keepUserId);
+    }
+
+    /** {@inheritDoc} 最小列查询原样转交，未选列字段自然为 null，不做兜底。 */
+    @Override
+    public List<StepSignUser> listSignRowsByInstIdAndStepId(String instId, String stepId) {
+        return convertToDomainList(stepSignUserMapper.selectSignRowsByInstIdAndStepId(instId, stepId));
+    }
+
+    /** {@inheritDoc} 待办口径查询原样转交（含 proc_version/model_id 版本锁字段）。 */
+    @Override
+    public List<StepSignUser> listPendingByInstIdAndStepId(String instId, String stepId) {
+        return convertToDomainList(stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId));
+    }
+
+    /** {@inheritDoc} 批量下推人查询原样转交（结果行只有 instId/userId 有值）。 */
+    @Override
+    public List<StepSignUser> listLastPusherByInstIds(List<String> instIds) {
+        return convertToDomainList(stepSignUserMapper.selectLastPusherByInstIds(instIds));
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public List<String> listReadInstIdsAtCurrentStep(List<String> instIds) {
+        return stepSignUserMapper.selectReadInstIdsAtCurrentStep(instIds);
+    }
+
+    /** {@inheritDoc} 三参原样转交，返回值不做加工。 */
+    @Override
+    public int softDeletePendingByUserId(String instId, String stepId, String userId) {
+        return stepSignUserMapper.softDeletePendingByUserId(instId, stepId, userId);
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public int softDeletePendingByInstIdAndStepId(String instId, String stepId) {
+        return stepSignUserMapper.softDeletePendingByInstIdAndStepId(instId, stepId);
+    }
+
+    /** {@inheritDoc} 四参原样转交，返回值不做加工。 */
+    @Override
+    public int updatePendingUserId(String instId, String stepId, String sourceUserId, String targetUserId) {
+        return stepSignUserMapper.updatePendingUserId(instId, stepId, sourceUserId, targetUserId);
+    }
+
+    /** PO 列表 → 领域列表（null 原样返回 null，薄委托不做兜底替换）。 */
+    private List<StepSignUser> convertToDomainList(List<StepSignUserPO> pos) {
+        if (pos == null) {
+            return null;
+        }
+        return pos.stream().map(this::convertToDomain).collect(Collectors.toList());
+    }
+
     private StepSignUser convertToDomain(StepSignUserPO po) {
         if (po == null) {
             return null;

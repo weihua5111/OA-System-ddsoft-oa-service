@@ -2,12 +2,12 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.flowengine.workflow.application.workflow.dto.BatchDelegateResultDTO;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
 import org.flowengine.common.monitor.trace.TraceContext;
@@ -29,6 +29,10 @@ import java.util.concurrent.TimeUnit;
  * 批量代理任务应用服务
  * 提供并行批量转交任务功能，支持高并发场景
  *
+ * <p>AD-002 第二批（注入端口化）：FlowableEngineService / StepSignUserMapper 直连
+ * 已换成 domain 端口（FlowableEngineGateway / StepSignUserRepository）。
+ * 刻意保留的一处直连（原因见字段注释）：OpinionMapper（意见写入，列集不可互换）。
+ * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -46,8 +50,13 @@ public class BatchDelegateTaskApplicationService {
             new ThreadPoolExecutor.CallerRunsPolicy()
     );
 
-    private final FlowableEngineService flowableEngineService;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final StepSignUserRepository stepSignUserRepository;
+    /**
+     * 意见写入暂留直连：转交链路走 BaseMapper.insert（null 列省略、opinionId 保持 null），
+     * 与 OpinionRepository.save（insertOpinion 显式列集 + UUID 兜底）列集不同，不可互换。
+     * 待意见链路整体端口化批次收敛。
+     */
     private final OpinionMapper opinionMapper;
     private final WorkflowStatsCounterService statsCounterService;
     private final FlowMetrics flowMetrics;
@@ -171,12 +180,12 @@ public class BatchDelegateTaskApplicationService {
     public void delegateSingleTask(TaskDelegateRequest request, String operatorId) {
         log.debug("[单任务转交] taskId={}, targetUserId={}", request.getTaskId(), request.getUserId());
 
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(request.getTaskId());
+        StepSignUser task = stepSignUserRepository.findByTaskId(request.getTaskId());
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + request.getTaskId());
         }
 
-        flowableEngineService.delegateTask(request.getTaskId(), request.getUserId());
+        flowableEngineGateway.delegateTask(request.getTaskId(), request.getUserId());
 
         OpinionPO opinion = new OpinionPO();
         opinion.setStepId(task.getStepid());

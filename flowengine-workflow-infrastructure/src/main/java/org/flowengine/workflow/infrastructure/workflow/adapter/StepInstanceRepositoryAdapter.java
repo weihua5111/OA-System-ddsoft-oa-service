@@ -114,6 +114,15 @@ public class StepInstanceRepositoryAdapter implements StepInstanceRepository {
     }
 
     /**
+     * {@inheritDoc}
+     * <p>AD-002 第二批：三参原样转交自定义 SQL，返回值不做加工。
+     */
+    @Override
+    public int updateDealTime(String instId, String stepId, String dealUser) {
+        return instStepMapper.updateDealTime(instId, stepId, dealUser);
+    }
+
+    /**
      * PO 转 领域模型
      */
     private StepInstance convertToDomain(InstStepPO po) {
