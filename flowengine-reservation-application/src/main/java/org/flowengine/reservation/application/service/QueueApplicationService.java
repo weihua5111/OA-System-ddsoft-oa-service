@@ -36,6 +36,7 @@ import org.flowengine.reservation.domain.repository.FeRsvQueueTicketRepository;
 import org.flowengine.reservation.domain.repository.FeRsvWaitingRepository;
 import org.flowengine.reservation.domain.service.BookingRuleValidator;
 import org.flowengine.reservation.domain.service.OrderNoGenerator;
+import org.flowengine.reservation.domain.valueobject.CheckinEvidence;
 import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,7 +97,9 @@ public class QueueApplicationService {
             throw new ServiceException("您已完成签到，无需重复签到");
         }
         String mode = StringUtils.isBlank(cmd.checkinType()) ? profile.getCheckinMode() : cmd.checkinType();
-        validateEvidence(mode, cmd);
+        CheckinEvidence evidence = new CheckinEvidence(mode, cmd.qrToken(), cmd.lat(), cmd.lng(),
+            cmd.location(), cmd.photoOssId());
+        evidence.validate();
 
         // 窗口判定：evaluateCheckinWindow 在窗口未开始时抛错，晚于窗口返回 late。
         // late 仍然记录——用户确实到了，只是晚了；直接判失败会让现场只能人工放行
@@ -106,7 +109,7 @@ public class QueueApplicationService {
             .setOrderId(order.getId())
             .setCheckinType(mode)
             .setCheckinTime(transitionSupport.now())
-            .setLocation(buildLocation(cmd))
+            .setLocation(evidence.locationText())
             .setPhotoOssId(cmd.photoOssId())
             .setOperatorId(currentUserId())
             .setResult(result)
@@ -243,7 +246,7 @@ public class QueueApplicationService {
         FeRsvQueueTicket ticket = requireTicket(cmd.ticketNo());
         String current = ticket.getStatus();
         if (!QueueTicketStatusEnum.WAITING.getCode().equals(current)) {
-            throw new ServiceException("该票当前状态为「" + statusLabel(current) + "」，无法叫号");
+            throw new ServiceException("该票当前状态为「" + ticket.statusLabel() + "」，无法叫号");
         }
         int rows = queueTicketRepository.updateStatus(ticket.getId(), current,
             QueueTicketStatusEnum.CALLING.getCode(), cmd.windowId());
@@ -315,40 +318,6 @@ public class QueueApplicationService {
     }
 
     // ================================================================== 内部
-
-    private void validateEvidence(String mode, CheckinCmd cmd) {
-        switch (StringUtils.isBlank(mode) ? "qrcode" : mode) {
-            case "qrcode", "code" -> {
-                if (StringUtils.isBlank(cmd.qrToken())) {
-                    // 扫码/核销码签到没有令牌就等于没有取证，直接放行会让「签到」变成随便点一下
-                    throw new ServiceException("请出示有效凭证后再签到");
-                }
-            }
-            case "location" -> {
-                if (cmd.lat() == null || cmd.lng() == null) {
-                    throw new ServiceException("定位签到需要提供位置信息");
-                }
-                if (cmd.lat() < -90 || cmd.lat() > 90 || cmd.lng() < -180 || cmd.lng() > 180) {
-                    throw new ServiceException("位置信息不合法，请检查定位权限");
-                }
-            }
-            case "manual" -> {
-                if (cmd.photoOssId() == null && StringUtils.isBlank(cmd.location())) {
-                    throw new ServiceException("人工代签必须上传现场照片或填写说明");
-                }
-            }
-            default -> throw new ServiceException("不支持的签到方式：" + mode);
-        }
-    }
-
-    private String buildLocation(CheckinCmd cmd) {
-        if (cmd.lat() == null || cmd.lng() == null) {
-            return cmd.location();
-        }
-        // 坐标单独存一份结构化文本：围栏判定与轨迹回放都要读它，
-        // 埋在原始 JSON 里会让每次判定都要先解析一次
-        return "{\"lat\":" + cmd.lat() + ",\"lng\":" + cmd.lng() + "}";
-    }
 
     private FeRsvOrder createWalkInDraft(QueueTakeCmd cmd) {
         if (cmd.serviceId() == null) {
@@ -455,21 +424,9 @@ public class QueueApplicationService {
         vo.setWindowId(ticket.getWindowId() == null ? null : String.valueOf(ticket.getWindowId()));
         vo.setCallCount(ticket.getCallCount());
         vo.setStatus(ticket.getStatus());
-        vo.setStatusLabel(statusLabel(ticket.getStatus()));
+        vo.setStatusLabel(ticket.statusLabel());
         vo.setCreateTime(ticket.getCreateTime());
         return vo;
-    }
-
-    private String statusLabel(String status) {
-        if (status == null) {
-            return null;
-        }
-        for (QueueTicketStatusEnum item : QueueTicketStatusEnum.values()) {
-            if (item.getCode().equals(status)) {
-                return item.getLabel();
-            }
-        }
-        return status;
     }
 
     private Long resolveServiceIdBySlot(Long slotId) {

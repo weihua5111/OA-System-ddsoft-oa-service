@@ -341,7 +341,7 @@ public class OrderApplicationService {
         ServiceBookingProfile profile = requireProfile(order.getServiceId());
         bookingRuleValidator.validateCancelable(profile, order, transitionSupport.now());
 
-        String reason = joinReason(cmd.cancelType(), cmd.reason());
+        String reason = FeRsvOrder.joinReason(cmd.cancelType(), cmd.reason());
         // 先落取消原因再流转：理由同 OrderTransitionSupport 的「落库成功后才改内存」——
         // 若先流转成功再写原因时失败，轨迹里会留下一条没有原因的取消，事后无法解释
         order.setCancelType(cmd.cancelType())
@@ -492,7 +492,7 @@ public class OrderApplicationService {
         ServiceBookingProfile profile = requireProfile(order.getServiceId());
         OrderStatusEnum status = transitionSupport.parseStatus(order.getStatus());
         String type = StringUtils.isNotBlank(cmd.confirmType())
-            ? cmd.confirmType() : inferConfirmType(status);
+            ? cmd.confirmType() : FeRsvOrder.inferConfirmType(status);
         if (type == null) {
             throw new ServiceException("当前状态不支持确认操作，请刷新后查看最新进度");
         }
@@ -562,7 +562,7 @@ public class OrderApplicationService {
         // 凭证类型取不到时只是不重签凭证，不影响订单本身能不能被救回来
         ServiceBookingProfile profile = serviceConfigGateway.load(order.getServiceId());
         transitionSupport.reopen(order, reason);
-        if (needsReoccupy(before)) {
+        if (FeRsvOrder.needsReoccupy(before)) {
             reoccupySlots(order, reason);
             if (profile != null) {
                 credentialGateway.reissue(order.getId(), profile.getCredentialType(), "重开后重签凭证");
@@ -570,16 +570,6 @@ public class OrderApplicationService {
         }
         recordChange(order, "reopen", null, null, null, null, reason);
         notifySupport.toApplicant(order, "reopened", "您的预约已被重新开启：" + order.getOrderNo());
-    }
-
-    /**
-     * 判断重开是否需要重新占位。
-     * 只有「取消」与「审批驳回」两条路径调过 {@code releaseSlots}，
-     * 也只有它们需要把名额拿回来。爽约 / 过期 / 过号不改库存（名额仍算在这张单上），
-     * 对它们再占一次会变成重复占用——从超卖修成超占，只是换了个方向出错。
-     */
-    private boolean needsReoccupy(OrderStatusEnum before) {
-        return before == OrderStatusEnum.CANCELLED || before == OrderStatusEnum.REJECTED;
     }
 
     /** 重新占用该单的时段名额；占不到即抛错，由外层事务整体回滚 */
@@ -910,7 +900,7 @@ public class OrderApplicationService {
             .setDelFlag("0")
             .setCreateBy(currentUserId())
             .setCreateTime(now);
-        applySlaIfNeeded(order, profile, now);
+        order.applySlaIfNeeded(profile, now);
         applyFormSnapshot(order);
         return order;
     }
@@ -931,21 +921,6 @@ public class OrderApplicationService {
         } catch (Exception e) {
             log.warn("表单定义快照读取失败 serviceId={} 原因={}", order.getServiceId(), e.getMessage());
         }
-    }
-
-    /**
-     * 按 SLA 双时钟算截止时间。
-     * 本期只在服务配置带 SLA 时按固定分钟数推算，
-     * 不实现「仅工作时间」的日历扣减——那需要节假日与作息表，属于配置域后续增强。
-     * 先落一个可用的截止时间，比留空导致工作台的 sla_warn 永远为空要好。
-     */
-    private void applySlaIfNeeded(FeRsvOrder order, ServiceBookingProfile profile, LocalDateTime now) {
-        if (!profile.isNeedApproval() && !"workorder".equals(order.getBizForm())
-            && !"repair".equals(order.getBizForm())) {
-            return;
-        }
-        order.setSlaFirstResponseDue(now.plusMinutes(profile.getLeadTimeMin() <= 0
-            ? 30 : profile.getLeadTimeMin())).setSlaWarned("0");
     }
 
     private List<FeRsvOrderSlot> buildSlotRows(FeRsvOrder order, OrderSubmitCmd cmd, List<Long> slotIds,
@@ -1255,27 +1230,11 @@ public class OrderApplicationService {
         throw new ServiceException("无权查看该预约单");
     }
 
-    private String inferConfirmType(OrderStatusEnum status) {
-        return switch (status) {
-            case ASSIGNED -> "provider";
-            case PROVIDER_CONFIRMED -> "applicant";
-            case FINISHED -> "result";
-            default -> null;
-        };
-    }
-
     private String resolveApplicantName(OrderSubmitCmd cmd) {
         if (StringUtils.isNotBlank(cmd.applicantName())) {
             return cmd.applicantName();
         }
         return transitionSupport.currentUserName();
-    }
-
-    private String joinReason(String type, String reason) {
-        if (StringUtils.isBlank(type)) {
-            return StringUtils.isBlank(reason) ? "用户取消" : reason;
-        }
-        return StringUtils.isBlank(reason) ? type : type + "：" + reason;
     }
 
     private boolean isApplicant(FeRsvOrder order) {

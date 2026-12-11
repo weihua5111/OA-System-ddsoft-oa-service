@@ -66,4 +66,26 @@ public class FeRsvSlotException implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    /**
+     * 例外的时间范围是否覆盖该时段。
+     * 用<b>相交</b>而非「完全包含」：关闭 10:00-11:00 而时段是 09:30-10:30 时，
+     * 该时段有一半在关闭范围内，必须整档剔除，否则用户会约到一个有一半已停诊的时段。
+     */
+    public boolean covers(FeRsvSlot slot) {
+        if (this.timeFrom == null || this.timeTo == null) {
+            // 没填时间范围的 partial 例外按整日处理，与 close 同义
+            return true;
+        }
+        return slot.getStartTime().isBefore(this.timeTo) && slot.getEndTime().isAfter(this.timeFrom);
+    }
+
+    /**
+     * 例外是否作用于该时段的资源。
+     * 服务级例外（resourceId=null）适用于全部时段；
+     * 资源级例外只作用于自己的那些时段，否则会把别的资源名额也改了。
+     */
+    public boolean matchesResource(FeRsvSlot slot) {
+        return this.resourceId == null || this.resourceId.equals(slot.getResourceId());
+    }
 }

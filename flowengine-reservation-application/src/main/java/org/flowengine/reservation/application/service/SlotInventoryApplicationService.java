@@ -1,6 +1,5 @@
 package org.flowengine.reservation.application.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +13,7 @@ import org.flowengine.reservation.domain.repository.FeRsvServiceRuleRepository;
 import org.flowengine.reservation.domain.repository.FeRsvSlotExceptionRepository;
 import org.flowengine.reservation.domain.repository.FeRsvSlotRepository;
 import org.flowengine.reservation.domain.repository.FeRsvSlotRuleRepository;
+import org.flowengine.reservation.domain.valueobject.SlotTimeRange;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -237,10 +237,10 @@ public class SlotInventoryApplicationService {
         // 而唯一索引会把后写的撞掉并抛唯一冲突，不如在内存里去重来得安静
         Set<String> seen = new LinkedHashSet<>();
         for (FeRsvSlotRule rule : rules) {
-            if (!isEffectiveOn(rule, date)) {
+            if (!rule.isEffectiveOn(date)) {
                 continue;
             }
-            for (TimeRange range : expandRanges(rule)) {
+            for (SlotTimeRange range : rule.expandRanges(objectMapper)) {
                 if (slots.size() >= MAX_SLOTS_PER_DAY) {
                     log.warn("服务 {} 在 {} 展开时段超过上限 {}，剩余规则已跳过，请检查时段规则的时间范围与间隔",
                             serviceId, date, MAX_SLOTS_PER_DAY);
@@ -271,105 +271,6 @@ public class SlotInventoryApplicationService {
     }
 
     /**
-     * 规则是否在这一天生效。
-     */
-    private static boolean isEffectiveOn(FeRsvSlotRule rule, LocalDate date) {
-        if (rule.getDateFrom() != null && date.isBefore(rule.getDateFrom())) {
-            return false;
-        }
-        return rule.getDateTo() == null || !date.isAfter(rule.getDateTo());
-    }
-
-    /**
-     * 把一条规则展开成若干起止区间。
-     *
-     * <p>两条路径：配了固定场次就用sessions（运营手工排的场景，如「上午门诊 09:30 一档」），
-     * 没配就按 time_from 到 time_to 以 interval_min 滚动切分。
-     * 优先 sessions 是因为它表达力更强——滚动切分表达不出不等长的场次。
-     */
-    private List<TimeRange> expandRanges(FeRsvSlotRule rule) {
-        List<TimeRange> fixed = parseFixedSessions(rule.getSessions());
-        if (!fixed.isEmpty()) {
-            return fixed;
-        }
-        LocalTime from = rule.getTimeFrom();
-        LocalTime to = rule.getTimeTo();
-        if (from == null || to == null || !to.isAfter(from)) {
-            // 没有时间范围也没有固定场次，规则本身就没配完整。
-            // 静默跳过而不是生成零时段：跳过后这一天的时段数量异常，运营从数据上能看出来问题
-            log.warn("时段规则 {} 缺少 time_from/time_to 且无固定场次，已跳过", rule.getId());
-            return List.of();
-        }
-        // 间隔缺省取时段长度：多数场景两者相等，与其给个魔法默认值让配置者困惑，
-        // 不如用「不重叠连续铺满」这个最符合直觉的解释
-        int step = rule.getIntervalMin() != null && rule.getIntervalMin() > 0
-                ? rule.getIntervalMin()
-                : (rule.getSlotMinutes() != null && rule.getSlotMinutes() > 0 ? rule.getSlotMinutes() : 30);
-        List<TimeRange> ranges = new ArrayList<>();
-        LocalTime cursor = from;
-        // 循环上限与 expandSlots 的 MAX_SLOTS_PER_DAY 呼应，
-        // 防止 time_to=23:59 配 interval=1 时算出五万档把内存吃光
-        while (cursor.isBefore(to)) {
-            LocalTime end = cursor.plusMinutes(step);
-            // 末档不足整档时按实际结束时间收口，而不是硬撑到 step：
-            // 撑到 step 会让该档越界到 time_to 之后，用户看到「17:30-18:00」却在下班后
-            ranges.add(new TimeRange(cursor, end.isAfter(to) ? to : end));
-            cursor = end;
-            if (ranges.size() >= MAX_SLOTS_PER_DAY) {
-                break;
-            }
-        }
-        return ranges;
-    }
-
-    /**
-     * 解析固定场次 JSON。
-     *
-     * <p>解析失败返回空列表而非抛异常：sessions 是 jsonb，运营可能手改成非法结构，
-     * 一条坏数据不该让整天的时段生成全部失败。
-     * 返回空会让该规则走滚动切分路径，退化但可用。
-     */
-    private List<TimeRange> parseFixedSessions(String sessions) {
-        if (sessions == null || sessions.isBlank()) {
-            return List.of();
-        }
-        try {
-            JsonNode root = objectMapper.readTree(sessions);
-            if (!root.isArray()) {
-                return List.of();
-            }
-            List<TimeRange> ranges = new ArrayList<>();
-            for (JsonNode node : root) {
-                LocalTime start = parseTime(node, "start");
-                LocalTime end = parseTime(node, "end");
-                if (start != null && end != null && end.isAfter(start)) {
-                    ranges.add(new TimeRange(start, end));
-                }
-            }
-            return ranges;
-        } catch (Exception e) {
-            log.warn("固定场次 JSON 解析失败，将退回滚动切分，原始值={}", sessions, e);
-            return List.of();
-        }
-    }
-
-    private static LocalTime parseTime(JsonNode node, String field) {
-        JsonNode value = node.get(field);
-        if (value == null || value.isNull()) {
-            return null;
-        }
-        try {
-            // 同时兼容 "09:30" 与 570（秒）两种写法：运营从别处粘贴过来时两种都见过
-            if (value.isNumber()) {
-                return LocalTime.ofSecondOfDay(value.asInt());
-            }
-            return LocalTime.parse(value.asText());
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /**
      * 应用时段例外到候选时段上。
      *
      * @param candidates 当天展开出的时段
@@ -391,7 +292,7 @@ public class SlotInventoryApplicationService {
                 // 容量调整要区分资源：服务级例外（有resourceId=null）适用于全部，
                 // 资源级例外只改自己的那些时段，否则会把别的医生名额也改了
                 for (FeRsvSlot slot : result) {
-                    if (matchResource(slot, exception.getResourceId())) {
+                    if (exception.matchesResource(slot)) {
                         slot.setCapacity(exception.getCapacity());
                     }
                 }
@@ -407,31 +308,12 @@ public class SlotInventoryApplicationService {
         List<FeRsvSlot> kept = new ArrayList<>();
         for (FeRsvSlot slot : result) {
             boolean inClosedRange = partialClosed.stream().anyMatch(e ->
-                    matchResource(slot, e.getResourceId()) && covers(e, slot));
+                    e.matchesResource(slot) && e.covers(slot));
             if (!inClosedRange) {
                 kept.add(slot);
             }
         }
         return kept;
-    }
-
-    /**
-     * 例外的时间范围是否覆盖该时段。
-     * 用<b>相交</b>而非「完全包含」：关闭 10:00-11:00 而时段是 09:30-10:30 时，
-     * 该时段有一半在关闭范围内，必须整档剔除，否则用户会约到一个有一半已停诊的时段。
-     */
-    private static boolean covers(FeRsvSlotException exception, FeRsvSlot slot) {
-        LocalTime from = exception.getTimeFrom();
-        LocalTime to = exception.getTimeTo();
-        if (from == null || to == null) {
-            // 没填时间范围的 partial 例外按整日处理，与 close 同义
-            return true;
-        }
-        return slot.getStartTime().isBefore(to) && slot.getEndTime().isAfter(from);
-    }
-
-    private static boolean matchResource(FeRsvSlot slot, Long exceptionResourceId) {
-        return exceptionResourceId == null || exceptionResourceId.equals(slot.getResourceId());
     }
 
     /**
@@ -530,11 +412,5 @@ public class SlotInventoryApplicationService {
         private static int nvl(Integer value) {
             return value == null ? 0 : value;
         }
-    }
-
-    /**
-     * 时段起止区间。
-     */
-    private record TimeRange(LocalTime start, LocalTime end) {
     }
 }

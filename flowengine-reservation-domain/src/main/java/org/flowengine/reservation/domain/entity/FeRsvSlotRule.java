@@ -1,14 +1,20 @@
 package org.flowengine.reservation.domain.entity;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
+import org.flowengine.reservation.domain.valueobject.SlotTimeRange;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 时段规则（排班模板）。
@@ -21,12 +27,20 @@ import java.time.LocalTime;
  * 把两者放一张表会让「改一次配置」要更新成千上万行。
  * 分表后改规则只动一行，已生成的时段由差异比对决定是否回收，不受规则变更影响。
  */
+@Slf4j
 @Data
 @Accessors(chain = true)
 public class FeRsvSlotRule implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * 单条规则展开区间的上限。
+     * 防止 time_to=23:59 配 interval=1 时算出五万档把内存吃光；
+     * 与应用层「一天展开总量上限」呼应，取值一致（500）。
+     */
+    public static final int MAX_RANGES_PER_RULE = 500;
 
     private Long id;
 
@@ -100,4 +114,104 @@ public class FeRsvSlotRule implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    /**
+     * 规则是否在这一天生效（dateFrom/dateTo 均为闭区间，为空表示不限）。
+     */
+    public boolean isEffectiveOn(LocalDate date) {
+        if (this.dateFrom != null && date.isBefore(this.dateFrom)) {
+            return false;
+        }
+        return this.dateTo == null || !date.isAfter(this.dateTo);
+    }
+
+    /**
+     * 把一条规则展开成若干起止区间。
+     *
+     * <p>两条路径：配了固定场次就用sessions（运营手工排的场景，如「上午门诊 09:30 一档」），
+     * 没配就按 time_from 到 time_to 以 interval_min 滚动切分。
+     * 优先 sessions 是因为它表达力更强——滚动切分表达不出不等长的场次。
+     *
+     * @param objectMapper JSON 解析器由调用方传入，与应用层共用同一套 Jackson 配置
+     */
+    public List<SlotTimeRange> expandRanges(ObjectMapper objectMapper) {
+        List<SlotTimeRange> fixed = parseFixedSessions(this.sessions, objectMapper);
+        if (!fixed.isEmpty()) {
+            return fixed;
+        }
+        LocalTime from = this.timeFrom;
+        LocalTime to = this.timeTo;
+        if (from == null || to == null || !to.isAfter(from)) {
+            // 没有时间范围也没有固定场次，规则本身就没配完整。
+            // 静默跳过而不是生成零时段：跳过后这一天的时段数量异常，运营从数据上能看出来问题
+            log.warn("时段规则 {} 缺少 time_from/time_to 且无固定场次，已跳过", this.id);
+            return List.of();
+        }
+        // 间隔缺省取时段长度：多数场景两者相等，与其给个魔法默认值让配置者困惑，
+        // 不如用「不重叠连续铺满」这个最符合直觉的解释
+        int step = this.intervalMin != null && this.intervalMin > 0
+                ? this.intervalMin
+                : (this.slotMinutes != null && this.slotMinutes > 0 ? this.slotMinutes : 30);
+        List<SlotTimeRange> ranges = new ArrayList<>();
+        LocalTime cursor = from;
+        // 循环上限防 runaway：time_to=23:59 配 interval=1 时按上限截断
+        while (cursor.isBefore(to)) {
+            LocalTime end = cursor.plusMinutes(step);
+            // 末档不足整档时按实际结束时间收口，而不是硬撑到 step：
+            // 撑到 step 会让该档越界到 time_to 之后，用户看到「17:30-18:00」却在下班后
+            ranges.add(new SlotTimeRange(cursor, end.isAfter(to) ? to : end));
+            cursor = end;
+            if (ranges.size() >= MAX_RANGES_PER_RULE) {
+                break;
+            }
+        }
+        return ranges;
+    }
+
+    /**
+     * 解析固定场次 JSON。
+     *
+     * <p>解析失败返回空列表而非抛异常：sessions 是 jsonb，运营可能手改成非法结构，
+     * 一条坏数据不该让整天的时段生成全部失败。
+     * 返回空会让该规则走滚动切分路径，退化但可用。
+     */
+    private List<SlotTimeRange> parseFixedSessions(String sessions, ObjectMapper objectMapper) {
+        if (sessions == null || sessions.isBlank()) {
+            return List.of();
+        }
+        try {
+            JsonNode root = objectMapper.readTree(sessions);
+            if (!root.isArray()) {
+                return List.of();
+            }
+            List<SlotTimeRange> ranges = new ArrayList<>();
+            for (JsonNode node : root) {
+                LocalTime start = parseTime(node, "start");
+                LocalTime end = parseTime(node, "end");
+                if (start != null && end != null && end.isAfter(start)) {
+                    ranges.add(new SlotTimeRange(start, end));
+                }
+            }
+            return ranges;
+        } catch (Exception e) {
+            log.warn("固定场次 JSON 解析失败，将退回滚动切分，原始值={}", sessions, e);
+            return List.of();
+        }
+    }
+
+    private static LocalTime parseTime(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        if (value == null || value.isNull()) {
+            return null;
+        }
+        try {
+            // 同时兼容 "09:30" 与 570（秒）两种写法：运营从别处粘贴过来时两种都见过
+            if (value.isNumber()) {
+                return LocalTime.ofSecondOfDay(value.asInt());
+            }
+            return LocalTime.parse(value.asText());
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

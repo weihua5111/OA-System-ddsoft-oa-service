@@ -2,6 +2,7 @@ package org.flowengine.reservation.domain.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.reservation.domain.enums.QueueTicketStatusEnum;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -54,4 +55,21 @@ public class FeRsvQueueTicket implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    /**
+     * 状态的展示标签（大屏与叫号提示共用）。
+     * 状态为空返回 null；未知状态码原样返回——宁可显示原始码，
+     * 也不能把不认识的状态显示成空白让现场无从判断。
+     */
+    public String statusLabel() {
+        if (this.status == null) {
+            return null;
+        }
+        for (QueueTicketStatusEnum item : QueueTicketStatusEnum.values()) {
+            if (item.getCode().equals(this.status)) {
+                return item.getLabel();
+            }
+        }
+        return this.status;
+    }
 }

@@ -2,6 +2,9 @@ package org.flowengine.reservation.domain.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.reservation.domain.enums.OrderStatusEnum;
+import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -154,4 +157,61 @@ public class FeRsvOrder implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    /**
+     * 判断重开是否需要重新占位。
+     * 只有「取消」与「审批驳回」两条路径调过释放库存，
+     * 也只有它们需要把名额拿回来。爽约 / 过期 / 过号不改库存（名额仍算在这张单上），
+     * 对它们再占一次会变成重复占用——从超卖修成超占，只是换了个方向出错。
+     *
+     * @param before 重开前的状态（重开已把本单状态改回去，故由调用方传入旧状态）
+     */
+    public static boolean needsReoccupy(OrderStatusEnum before) {
+        return before == OrderStatusEnum.CANCELLED || before == OrderStatusEnum.REJECTED;
+    }
+
+    /**
+     * 按 SLA 双时钟算截止时间。
+     * 只在需审批或工单/报修形态时推算；按固定分钟数（leadTimeMin）外推，
+     * 不实现「仅工作时间」的日历扣减——那需要节假日与作息表，属于配置域后续增强。
+     * 先落一个可用的截止时间，比留空导致工作台的 sla_warn 永远为空要好。
+     *
+     * @param profile 下单瞬间的服务配置快照
+     * @param now     下单时刻（由应用层统一取时钟传入）
+     * @return 本单（链式）
+     */
+    public FeRsvOrder applySlaIfNeeded(ServiceBookingProfile profile, LocalDateTime now) {
+        if (!profile.isNeedApproval() && !"workorder".equals(this.bizForm)
+            && !"repair".equals(this.bizForm)) {
+            return this;
+        }
+        this.slaFirstResponseDue = now.plusMinutes(profile.getLeadTimeMin() <= 0
+            ? 30 : profile.getLeadTimeMin());
+        this.slaWarned = "0";
+        return this;
+    }
+
+    /**
+     * 由当前状态推断确认类型：已派单→受约人确认，受约人已确认→申请人确认，
+     * 服务已结束→结果确认；其余状态不支持确认（返回 null，由调用方决定文案）。
+     */
+    public static String inferConfirmType(OrderStatusEnum status) {
+        return switch (status) {
+            case ASSIGNED -> "provider";
+            case PROVIDER_CONFIRMED -> "applicant";
+            case FINISHED -> "result";
+            default -> null;
+        };
+    }
+
+    /**
+     * 拼接取消原因：类型与理由都有时用「类型：理由」，只有其一时用其一，
+     * 两者都缺时缺省「用户取消」——轨迹里不允许出现没有原因的取消。
+     */
+    public static String joinReason(String type, String reason) {
+        if (StringUtils.isBlank(type)) {
+            return StringUtils.isBlank(reason) ? "用户取消" : reason;
+        }
+        return StringUtils.isBlank(reason) ? type : type + "：" + reason;
+    }
 }
