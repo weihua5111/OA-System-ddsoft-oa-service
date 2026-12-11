@@ -6,7 +6,6 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.entity.FeOkrBlocker;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
-import org.flowengine.okr.domain.enums.BlockerStatusEnum;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
@@ -16,11 +15,8 @@ import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 阻塞项应用服务（方案 §4 M5，7 项：登记、分级、升级、解决、关闭、三选一强制决策、风险看板）。
@@ -45,8 +41,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class BlockerApplicationService {
 
-    /** 合法严重程度。：白名单式校验，不用 enum 是为了让前端能自由扩展文案 */
-    private static final Set<String> SEVERITIES = Set.of("low", "medium", "high", "critical");
 
     private final FeOkrBlockerRepository blockerRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
@@ -65,13 +59,8 @@ public class BlockerApplicationService {
         if (blocker == null) {
             throw new ServiceException("阻塞项信息不能为空");
         }
-        if (blocker.getKeyResultId() == null) {
-            throw new ServiceException("阻塞项必须关联关键结果");
-        }
-        if (!StringUtils.hasText(blocker.getTitle())) {
-            throw new ServiceException("阻塞项标题不能为空");
-        }
-        validateSeverity(blocker.getSeverity());
+        blocker.requireIdentity();
+        blocker.validateSeverity();
 
         FeOkrKeyResult kr = keyResultRepository.selectById(blocker.getKeyResultId());
         if (kr == null) {
@@ -79,21 +68,8 @@ public class BlockerApplicationService {
         }
         // 归档只读：阻塞挂到 KR 上，KR 挂到周期上，写之前一路问到周期状态
         assertCycleWritable(requireCycle(kr.getCycleId()));
-        blocker.setObjectiveId(kr.getObjectiveId());
-        blocker.setCycleId(kr.getCycleId());
-        blocker.setOwnerId(blocker.getOwnerId() == null ? kr.getOwnerId() : blocker.getOwnerId());
-        blocker.setDeptId(blocker.getDeptId() == null ? kr.getDeptId() : blocker.getDeptId());
-        if (!StringUtils.hasText(blocker.getStatus())) {
-            blocker.setStatus(BlockerStatusEnum.OPEN.getCode());
-        }
-        // escalated 初始必为 '0'：靠 null 判断「是否升级过」会让历史查询三态化
-        if (!StringUtils.hasText(blocker.getEscalated())) {
-            blocker.setEscalated("0");
-        }
-        if (!StringUtils.hasText(blocker.getSeverity())) {
-            blocker.setSeverity("medium");
-        }
-        blocker.setDelFlag("0");
+        blocker.inheritFrom(kr);
+        blocker.initForRaise();
         Long id = blockerRepository.insert(blocker);
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_BLOCKER, id, blocker.getCycleId(), blocker, null);
         return id;
@@ -117,17 +93,7 @@ public class BlockerApplicationService {
         }
         FeOkrCycle cycle = requireCycleOfBlocker(blocker);
         assertCycleWritable(cycle);
-        BlockerStatusEnum status = BlockerStatusEnum.ofCode(blocker.getStatus());
-        if (status == BlockerStatusEnum.RESOLVED) {
-            throw new ServiceException("阻塞项已解决，不能升级");
-        }
-        if (status == BlockerStatusEnum.CLOSED) {
-            throw new ServiceException("阻塞项已关闭，不能升级");
-        }
-        Long beforeEscalateTo = blocker.getEscalateTo();
-        blocker.setEscalated("1");
-        blocker.setEscalateTo(escalateTo);
-        blocker.setEscalateTime(LocalDateTime.now());
+        Long beforeEscalateTo = blocker.applyEscalation(escalateTo);
         blockerRepository.update(blocker);
         changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
                 ChangeActionEnum.UPDATE, "escalateTo",
@@ -145,9 +111,7 @@ public class BlockerApplicationService {
         FeOkrBlocker blocker = requireExists(blockerId);
         FeOkrCycle cycle = requireCycleOfBlocker(blocker);
         assertCycleWritable(cycle);
-        Long beforeEscalateTo = blocker.getEscalateTo();
-        blocker.setEscalateTo(null);
-        blocker.setEscalateTime(null);
+        Long beforeEscalateTo = blocker.withdrawEscalation();
         blockerRepository.update(blocker);
         changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
                 ChangeActionEnum.UPDATE, "escalateTo",
@@ -165,15 +129,7 @@ public class BlockerApplicationService {
         FeOkrBlocker blocker = requireExists(blockerId);
         FeOkrCycle cycle = requireCycleOfBlocker(blocker);
         assertCycleWritable(cycle);
-        if (!StringUtils.hasText(resolveDesc)) {
-            throw new ServiceException("解决阻塞项必须填写解决说明");
-        }
-        if (BlockerStatusEnum.CLOSED.getCode().equals(blocker.getStatus())) {
-            throw new ServiceException("阻塞项已关闭，不能再解决");
-        }
-        String beforeStatus = blocker.getStatus();
-        blocker.setStatus(BlockerStatusEnum.RESOLVED.getCode());
-        blocker.setResolveDesc(resolveDesc);
+        String beforeStatus = blocker.resolveWith(resolveDesc);
         blockerRepository.update(blocker);
         changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
                 ChangeActionEnum.STATUS_CHANGE, "status",
@@ -186,11 +142,7 @@ public class BlockerApplicationService {
         FeOkrBlocker blocker = requireExists(blockerId);
         FeOkrCycle cycle = requireCycleOfBlocker(blocker);
         assertCycleWritable(cycle);
-        if (!BlockerStatusEnum.OPEN.getCode().equals(blocker.getStatus())) {
-            throw new ServiceException("只有未解决的阻塞项可以标记为处理中");
-        }
-        String beforeStatus = blocker.getStatus();
-        blocker.setStatus(BlockerStatusEnum.RESOLVING.getCode());
+        String beforeStatus = blocker.markResolving();
         blockerRepository.update(blocker);
         changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
                 ChangeActionEnum.STATUS_CHANGE, "status",
@@ -208,12 +160,7 @@ public class BlockerApplicationService {
         FeOkrBlocker blocker = requireExists(blockerId);
         FeOkrCycle cycle = requireCycleOfBlocker(blocker);
         assertCycleWritable(cycle);
-        if (!StringUtils.hasText(reason)) {
-            throw new ServiceException("关闭阻塞项必须填写原因");
-        }
-        String beforeStatus = blocker.getStatus();
-        blocker.setStatus(BlockerStatusEnum.CLOSED.getCode());
-        blocker.setResolveDesc(reason);
+        String beforeStatus = blocker.closeWith(reason);
         blockerRepository.update(blocker);
         changeRecorder.record(OkrChangeRecorder.TYPE_BLOCKER, blocker.getId(), cycle.getId(),
                 ChangeActionEnum.STATUS_CHANGE, "status",
@@ -311,14 +258,5 @@ public class BlockerApplicationService {
             throw new ServiceException("阻塞项不存在或已删除");
         }
         return blocker;
-    }
-
-    private void validateSeverity(String severity) {
-        if (!StringUtils.hasText(severity)) {
-            return;
-        }
-        if (!SEVERITIES.contains(severity)) {
-            throw new ServiceException("非法严重程度：" + severity);
-        }
     }
 }

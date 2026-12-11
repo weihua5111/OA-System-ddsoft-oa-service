@@ -10,7 +10,6 @@ import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.entity.FeOkrRelation;
 import org.flowengine.okr.domain.enums.RelationSourceTypeEnum;
-import org.flowengine.okr.domain.enums.RelationTargetTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.FeOkrRelationRepository;
@@ -49,7 +48,7 @@ public class RelationApplicationService {
 
     /** 某源对象（目标 / 关键结果）已挂的全部关联（未删除的）。 */
     public List<FeOkrRelation> listBySource(String sourceType, Long sourceId) {
-        String type = requireSourceType(sourceType);
+        String type = FeOkrRelation.requireSourceType(sourceType);
         if (sourceId == null) {
             throw new ServiceException("关联对象 id 不能为空");
         }
@@ -64,17 +63,21 @@ public class RelationApplicationService {
         if (relation == null) {
             throw new ServiceException("关联信息不能为空");
         }
-        String sourceType = requireSourceType(relation.getSourceType());
-        String targetType = requireTargetType(relation.getTargetType());
-        Long sourceId = relation.getSourceId();
-        Long targetId = relation.getTargetId();
-        if (sourceId == null || targetId == null) {
-            throw new ServiceException("关联的源对象与目标对象 id 不能为空");
-        }
-        // 自关联：同类型同 id 就是「自己指向自己」，不拦的话详情页会出现目标挂自己的荒谬条目
-        if (sourceType.equals(targetType) && sourceId.equals(targetId)) {
-            throw new ServiceException("不能与自身建立关联");
-        }
+        String sourceType = FeOkrRelation.requireSourceType(relation.getSourceType());
+        String targetType = FeOkrRelation.requireTargetType(relation.getTargetType());
+        // 先落成归一化后的实体再校验端点：自关联判定必须用归一化类型，
+        // 否则 "Objective" 与 "objective" 会被当成不同类型而漏拦
+        FeOkrRelation entity = new FeOkrRelation()
+                .setSourceType(sourceType)
+                .setSourceId(relation.getSourceId())
+                .setTargetType(targetType)
+                .setTargetId(relation.getTargetId())
+                // del_flag 手工置 '0'：本模块 PO 没有 @TableField(fill=...)，公共填充只对 BaseEntity 生效，
+                // 不写这一句就依赖库默认值，一旦换库/建表漏默认值就会写出 del_flag=null 的行（软删条件永远不命中）
+                .setDelFlag("0");
+        entity.requireEndpoints();
+        Long sourceId = entity.getSourceId();
+        Long targetId = entity.getTargetId();
 
         // 源侧恒为 OKR 对象，必须存在；目标侧只有 objective / key_result 才落到 OKR 表校验，
         // 项目/日程/流程实例/合同/客户在 OKR 域没有读网关（跨域直查违反规范 §5.4），故只认类型不校验存在性
@@ -83,7 +86,7 @@ public class RelationApplicationService {
         // 别人私有目标上挂关联」——关联行本身没有内容，但挂上去这件事改的是别人的目标。
         // 放在存在性校验之后：不存在要说成「不存在」，不能因为顺带取不到权限就说成「无权」。
         assertSourceReadable(sourceType, sourceId);
-        boolean okrTarget = isOkrTarget(targetType);
+        boolean okrTarget = FeOkrRelation.isOkrTarget(targetType);
         Long targetParentId = okrTarget ? requireStructureParent(targetType, targetId) : null;
 
         if (relationRepository.existsByPair(sourceType, sourceId, targetType, targetId)) {
@@ -93,16 +96,8 @@ public class RelationApplicationService {
             assertNoCycle(sourceType, sourceId, sourceParentId, targetType, targetId, targetParentId);
         }
 
-        FeOkrRelation entity = new FeOkrRelation()
-                .setSourceType(sourceType)
-                .setSourceId(sourceId)
-                .setTargetType(targetType)
-                .setTargetId(targetId)
-                // del_flag 手工置 '0'：本模块 PO 没有 @TableField(fill=...)，公共填充只对 BaseEntity 生效，
-                // 不写这一句就依赖库默认值，一旦换库/建表漏默认值就会写出 del_flag=null 的行（软删条件永远不命中）
-                .setDelFlag("0")
-                .setCreateBy(LoginHelper.getUserId())
-                .setCreateTime(LocalDateTime.now());
+        entity.setCreateBy(LoginHelper.getUserId());
+        entity.setCreateTime(LocalDateTime.now());
         Long id = relationRepository.insert(entity);
         log.info("OKR 关联新增 id={} [{}#{} -> {}#{}] by user {}", id,
                 sourceType, sourceId, targetType, targetId, entity.getCreateBy());
@@ -143,32 +138,6 @@ public class RelationApplicationService {
     }
 
     // ==================== 入参校验 ====================
-
-    /**
-     * 源类型白名单校验，并归一化成枚举里的小写 code。
-     * <p>归一化不是可选：唯一索引建在字符串列上，前端传 "Objective" 与 "objective"
-     * 会被索引视为两条不同记录，重复关联就拦不住了。
-     */
-    private String requireSourceType(String raw) {
-        if (!RelationSourceTypeEnum.contains(raw)) {
-            throw new ServiceException("关联源类型不支持：" + raw + "，仅支持 objective(目标) / key_result(关键结果)");
-        }
-        return RelationSourceTypeEnum.ofCode(raw).getCode();
-    }
-
-    /** 目标类型白名单校验 + 归一化，理由同 requireSourceType。 */
-    private String requireTargetType(String raw) {
-        if (!RelationTargetTypeEnum.contains(raw)) {
-            throw new ServiceException("关联目标类型不支持：" + raw
-                    + "，仅支持 task / project / schedule / flow_instance / contract / customer / objective / key_result");
-        }
-        return RelationTargetTypeEnum.ofCode(raw).getCode();
-    }
-
-    private boolean isOkrTarget(String targetType) {
-        return RelationTargetTypeEnum.OBJECTIVE.getCode().equals(targetType)
-                || RelationTargetTypeEnum.KEY_RESULT.getCode().equals(targetType);
-    }
 
     /**
      * 校验 OKR 对象存在，并带回它在对齐树上的直接父 id（目标取 parentId，KR 取 objectiveId）。
