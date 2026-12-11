@@ -181,6 +181,14 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
         return stepSignUserMapper.markRead(instId, stepId, userId);
     }
 
+    // ==================== AD-002 第七批新增（UrgeApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 两参原样转交自定义 SQL（仅未办且未软删行 +1），影响行数不做加工。 */
+    @Override
+    public int incrementUrgeNum(String instId, String userId) {
+        return stepSignUserMapper.incrementUrgeNum(instId, userId);
+    }
+
     private List<StepSignUser> convertToDomainList(List<StepSignUserPO> pos) {
         if (pos == null) {
             return null;

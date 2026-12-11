@@ -2,6 +2,7 @@ package org.flowengine.workflow.infrastructure.workflow.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.flowengine.workflow.domain.model.report.WorkflowReportQuery;
 
 import java.util.List;
 import java.util.Map;

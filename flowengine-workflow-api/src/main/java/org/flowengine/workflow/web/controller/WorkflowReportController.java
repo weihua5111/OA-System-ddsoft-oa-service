@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.application.workflow.service.WorkflowReportApplicationService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowReportQuery;
+import org.flowengine.workflow.domain.model.report.WorkflowReportQuery;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

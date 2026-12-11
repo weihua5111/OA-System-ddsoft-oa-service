@@ -7,13 +7,12 @@ import org.flowengine.workflow.application.workflow.dto.UrgeResult;
 import org.flowengine.workflow.application.workflow.dto.UrgeSingleRequest;
 import org.flowengine.workflow.application.workflow.vo.UrgeRecordVO;
 import org.flowengine.workflow.domain.enums.UrgeResultEnum;
-import org.flowengine.workflow.infrastructure.service.UrgeInfraService;
-import org.flowengine.workflow.infrastructure.service.UrgeInfraService.UrgeRecord;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfUrgeRecordPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.WfUrgeRecord;
+import org.flowengine.workflow.domain.model.urge.UrgeRecord;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WfUrgeRecordRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
@@ -34,36 +33,37 @@ import java.util.Map;
 /**
  * 催办应用服务 - 负责催办业务流程编排
  *
+ * <p>AD-002 第七批：注入收口为 domain 端口（WfUrgeRecordRepository/InstInfoRepository/
+ * StepSignUserRepository），删除从未被读写的 FlowableEngineService 死引用；
+ * Flowable 引擎查询（TaskService/RuntimeService）与 Redis 限流键判定属编排，留在本类。
+ * 方法体逻辑/异常文案/通知口径零改动。
  */
 @Service
 public class UrgeApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UrgeApplicationService.class);
 
-    private final UrgeInfraService urgeInfraService;
-    private final InstInfoMapper instInfoMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final WfUrgeRecordRepository wfUrgeRecordRepository;
+    private final InstInfoRepository instInfoRepository;
     private final RuntimeService runtimeService;
     private final TaskService taskService;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
     private final StringRedisTemplate redisTemplate;
     private final NotificationApplicationService notificationApplicationService;
 
     public UrgeApplicationService(
-            UrgeInfraService urgeInfraService,
-            InstInfoMapper instInfoMapper,
-            FlowableEngineService flowableEngineService,
+            WfUrgeRecordRepository wfUrgeRecordRepository,
+            InstInfoRepository instInfoRepository,
             RuntimeService runtimeService,
             TaskService taskService,
-            StepSignUserMapper stepSignUserMapper,
+            StepSignUserRepository stepSignUserRepository,
             NotificationApplicationService notificationApplicationService,
             @Qualifier("workflowStringRedisTemplate") @Lazy StringRedisTemplate redisTemplate) {
-        this.urgeInfraService = urgeInfraService;
-        this.instInfoMapper = instInfoMapper;
-        this.flowableEngineService = flowableEngineService;
+        this.wfUrgeRecordRepository = wfUrgeRecordRepository;
+        this.instInfoRepository = instInfoRepository;
         this.runtimeService = runtimeService;
         this.taskService = taskService;
-        this.stepSignUserMapper = stepSignUserMapper;
+        this.stepSignUserRepository = stepSignUserRepository;
         this.notificationApplicationService = notificationApplicationService;
         this.redisTemplate = redisTemplate;
     }
@@ -84,7 +84,7 @@ public class UrgeApplicationService {
         log.info("催办全部待办人: instId={}, urgeUserId={}", request.getInstId(), urgeUserId);
 
         // 1. 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(request.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(request.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new ServiceException("流程实例不存在: " + request.getInstId());
         }
@@ -131,7 +131,7 @@ public class UrgeApplicationService {
         }
 
         // 4. 调用领域服务进行催办
-        List<UrgeRecord> records = urgeInfraService.urgeAllUsers(
+        List<UrgeRecord> records = wfUrgeRecordRepository.urgeAllUsers(
                 request.getInstId(),
                 instInfo.getProcId(),
                 instInfo.getProcKey(),
@@ -149,7 +149,7 @@ public class UrgeApplicationService {
         for (UrgeRecord record : records) {
             if (record.result() == UrgeResultEnum.SUCCESS) {
                 sendUrgeNotification(record.targetUserId(), instInfo, urgeUserName);
-                stepSignUserMapper.incrementUrgeNum(request.getInstId(), record.targetUserId());
+                stepSignUserRepository.incrementUrgeNum(request.getInstId(), record.targetUserId());
                 successCount++;
             }
         }
@@ -183,7 +183,7 @@ public class UrgeApplicationService {
                 request.getInstId(), request.getTargetUserId(), urgeUserId);
 
         // 1. 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(request.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(request.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new ServiceException("流程实例不存在: " + request.getInstId());
         }
@@ -212,7 +212,7 @@ public class UrgeApplicationService {
         }
 
         // 4. 调用领域服务进行催办
-        UrgeRecord record = urgeInfraService.urgeSingleUser(
+        UrgeRecord record = wfUrgeRecordRepository.urgeSingleUser(
                 request.getInstId(),
                 instInfo.getProcId(),
                 instInfo.getProcKey(),
@@ -254,13 +254,13 @@ public class UrgeApplicationService {
      * 获取流程实例的催办记录
      */
     public List<UrgeRecordVO> getUrgeRecords(String instId) {
-        List<WfUrgeRecordPO> poList = urgeInfraService.getUrgeRecords(instId);
-        return WorkflowPOConverter.INSTANCE.toUrgeRecordVOList(poList);
+        List<WfUrgeRecord> poList = wfUrgeRecordRepository.findByInstId(instId);
+        return WorkflowPOConverter.INSTANCE.toUrgeRecordVOListFromDomain(poList);
     }
 
     public List<UrgeRecordVO> getRecentUrgeRecords(String instId, int limit) {
-        List<WfUrgeRecordPO> poList = urgeInfraService.getRecentUrgeRecords(instId, limit);
-        return WorkflowPOConverter.INSTANCE.toUrgeRecordVOList(poList);
+        List<WfUrgeRecord> poList = wfUrgeRecordRepository.findRecentByInstId(instId, limit);
+        return WorkflowPOConverter.INSTANCE.toUrgeRecordVOListFromDomain(poList);
     }
 
     /**
@@ -271,7 +271,7 @@ public class UrgeApplicationService {
      * @return 催办状态
      */
     public UrgeStatusResult getUrgeStatus(String instId, String userId) {
-        List<WfUrgeRecordPO> records = urgeInfraService.getUrgeRecords(instId);
+        List<WfUrgeRecord> records = wfUrgeRecordRepository.findByInstId(instId);
 
         LocalDateTime lastUrgeTime = null;
         int totalUrgeCount = 0;
@@ -279,7 +279,7 @@ public class UrgeApplicationService {
         if (records != null && !records.isEmpty()) {
             lastUrgeTime = records.stream()
                     .filter(r -> userId.equals(r.getUrgeUserId()))
-                    .map(WfUrgeRecordPO::getUrgeTime)
+                    .map(WfUrgeRecord::getUrgeTime)
                     .filter(java.util.Objects::nonNull)
                     .max(LocalDateTime::compareTo)
                     .orElse(null);
@@ -314,7 +314,7 @@ public class UrgeApplicationService {
      * @return 催办历史列表
      */
     public List<UrgeHistoryResult> getUrgeHistory(String instId) {
-        List<WfUrgeRecordPO> records = urgeInfraService.getUrgeRecords(instId);
+        List<WfUrgeRecord> records = wfUrgeRecordRepository.findByInstId(instId);
 
         if (records == null || records.isEmpty()) {
             return List.of();
@@ -327,7 +327,7 @@ public class UrgeApplicationService {
                 .values()
                 .stream()
                 .map(group -> {
-                    WfUrgeRecordPO first = group.get(0);
+                    WfUrgeRecord first = group.get(0);
                     return new UrgeHistoryResult(
                             first.getUrgeUserId(),
                             first.getUrgeUserName(),
@@ -335,7 +335,7 @@ public class UrgeApplicationService {
                             first.getTargetUserName(),
                             group.size(),
                             group.stream()
-                                    .map(WfUrgeRecordPO::getUrgeTime)
+                                    .map(WfUrgeRecord::getUrgeTime)
                                     .filter(java.util.Objects::nonNull)
                                     .max(LocalDateTime::compareTo)
                                     .orElse(null)
@@ -390,7 +390,7 @@ public class UrgeApplicationService {
     /**
      * 发送催办通知
      */
-    private void sendUrgeNotification(String targetUserId, InstInfoPO instInfo, String urgeUserName) {
+    private void sendUrgeNotification(String targetUserId, InstInfo instInfo, String urgeUserName) {
         try {
             Map<String, Object> notifyVars = new HashMap<>();
             notifyVars.put("type", "URGE");

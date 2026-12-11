@@ -311,6 +311,46 @@ public interface WorkflowPOConverter {
     UrgeRecordVO toUrgeRecordVO(WfUrgeRecordPO po);
     List<UrgeRecordVO> toUrgeRecordVOList(List<WfUrgeRecordPO> poList);
 
+    /**
+     * 20261212：AD-002 第七批。催办记录 领域模型 → VO，
+     * 字段集与上方 MapStruct 生成的 {@code toUrgeRecordVO(WfUrgeRecordPO)}
+     * 逐字一一对应（12 个 setter；urgeId/message/updateTime 在 PO 映射里被
+     * {@code @Mapping(ignore=true)}，此处同样保持 null；urgeType 走同一个
+     * {@link #stringStatusToInteger}，非数字码（SINGLE/ALL）两侧都收敛为 null；
+     * recordId/stepId/stepName/taskId/urgeRemark/resultCode/resultMsg/notifyId/tenantId
+     * 不在 VO 字段集内，不映射）。null 入参返回 null，与 MapStruct 列表映射口径一致。
+     */
+    default UrgeRecordVO toUrgeRecordVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.WfUrgeRecord domain) {
+        if (domain == null) {
+            return null;
+        }
+        UrgeRecordVO vo = new UrgeRecordVO();
+        vo.setId(domain.getId());
+        vo.setInstId(domain.getInstId());
+        vo.setProcId(domain.getProcId());
+        vo.setProcKey(domain.getProcKey());
+        vo.setUrgeUserId(domain.getUrgeUserId());
+        vo.setUrgeUserName(domain.getUrgeUserName());
+        vo.setTargetUserId(domain.getTargetUserId());
+        vo.setTargetUserName(domain.getTargetUserName());
+        vo.setUrgeType(stringStatusToInteger(domain.getUrgeType()));
+        vo.setUrgeTime(domain.getUrgeTime());
+        vo.setCreateTime(domain.getCreateTime());
+        vo.setDelFlag(domain.getDelFlag());
+        return vo;
+    }
+
+    default List<UrgeRecordVO> toUrgeRecordVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.WfUrgeRecord> domainList) {
+        if (domainList == null) {
+            return null;
+        }
+        return domainList.stream()
+                .map(this::toUrgeRecordVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== UrgencyChangeLog PO/VO ==========
     @Mappings({
         @Mapping(target = "updateTime", ignore = true)

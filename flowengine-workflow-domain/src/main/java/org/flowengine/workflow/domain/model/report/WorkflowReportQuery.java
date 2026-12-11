@@ -1,4 +1,4 @@
-package org.flowengine.workflow.infrastructure.workflow.mapper;
+package org.flowengine.workflow.domain.model.report;
 
 import lombok.Data;
 
@@ -6,10 +6,15 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 审批业务报表查询条件（MyBatis 参数对象）。
+ * 审批业务报表查询条件（报表端口参数对象）。
  *
  * <p>：新增「业务报表」聚合查询时引入。所有报表 SQL 共用同一份
  * 筛选口径，条件集中在本对象里，避免每个 select 各写一套 &lt;if&gt; 导致口径分叉。</p>
+ *
+ * <p>AD-002 第七批（WorkflowReportApplicationService 注入端口化）：自
+ * infrastructure.workflow.mapper 包原样迁入 domain（字段、fingerprint() 逐字不变），
+ * 作为 {@code WorkflowReportRepository} 端口的参数对象直达 MyBatis 参数对象，
+ * 不做第二份拷贝映射，避免字段漂移。Mapper XML 按 {@code q.*} 属性访问，无全限定名引用。</p>
  *
  * <p><b>时间区间语义：左闭右开</b> {@code [start, end)}。前端传「结束日期」时由
  * 应用层把它 +1 天再传给本对象，因此 SQL 里不需要再做日期截断，边界不会重复计数。</p>

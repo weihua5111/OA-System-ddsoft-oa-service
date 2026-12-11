@@ -3,6 +3,7 @@ package org.flowengine.workflow.infrastructure.service;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.domain.enums.UrgeResultEnum;
 import org.flowengine.workflow.domain.enums.UrgeTypeEnum;
+import org.flowengine.workflow.domain.model.urge.UrgeRecord;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfUrgeRecordMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WfUrgeRecordPO;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -171,10 +172,6 @@ public class UrgeInfraService {
         return urgeRecordMapper.selectRecentByInstId(instId, limit);
     }
 
-    public record UrgeRecord(
-            String targetUserId,
-            String targetUserName,
-            UrgeResultEnum result,
-            String message
-    ) {}
+    // AD-002 第七批：内嵌 record UrgeRecord 原样迁至 domain.model.urge.UrgeRecord
+    // （组件与访问器不变），本类方法签名改用 domain 类型，方法体零改动。
 }

@@ -329,4 +329,20 @@ public interface StepSignUserRepository {
      * @return 影响行数（0 或 1）
      */
     int markRead(String instId, String stepId, String userId);
+
+    // ==================== AD-002 第七批新增（UrgeApplicationService 注入端口化） ====================
+
+    /**
+     * 催办成功后递增待办行的催办次数。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#incrementUrgeNum}：
+     * SET urge_num = COALESCE(urge_num, 0) + 1，
+     * WHERE inst_id + user_id + deal_status=0 + del_flag 正常
+     * （只命中未办理且未软删的行，已办/软删历史行不计数）。
+     *
+     * @param instId 流程实例ID
+     * @param userId 被催办人ID
+     * @return 影响行数（Mapper 返回值原样透传）
+     */
+    int incrementUrgeNum(String instId, String userId);
 }

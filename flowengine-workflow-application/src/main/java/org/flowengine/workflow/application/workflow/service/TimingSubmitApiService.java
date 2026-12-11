@@ -2,15 +2,15 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstTimingSubmit;
+import org.flowengine.workflow.domain.model.instance.TimingSubmitMyListRow;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.InstTimingSubmitRepository;
+import org.flowengine.workflow.domain.repository.TimingSubmitMyListRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMyListMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitMyListPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstTimingSubmitPO;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRequest;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitResponse;
 import org.flowengine.workflow.application.workflow.vo.TimingSubmitMyListVO;
@@ -30,6 +30,10 @@ import java.util.Map;
  *
  * <p>提供定时提交的CRUD操作接口。
  *
+ * <p>AD-002 第七批：注入收口为 domain 端口（InstTimingSubmitRepository/InstInfoRepository/
+ * InstStepQueryRepository/FlowableEngineGateway/TimingSubmitMyListRepository），
+ * 方法体逻辑/异常文案/操作日志 11 参原样（含存量参数错位口径，不修）零改动。
+ *
  */
 @Slf4j
 @Service
@@ -43,11 +47,11 @@ public class TimingSubmitApiService {
     private static final int STATUS_EXECUTED = 1;
     private static final int STATUS_CANCELLED = 2;
 
-    private final InstTimingSubmitMapper instTimingSubmitMapper;
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final FlowableEngineService flowableEngineService;
-    private final TimingSubmitMyListMapper timingSubmitMyListMapper;
+    private final InstTimingSubmitRepository instTimingSubmitRepository;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final TimingSubmitMyListRepository timingSubmitMyListRepository;
     private final ProcessOperateLogService processOperateLogService;
 
     /**
@@ -59,7 +63,7 @@ public class TimingSubmitApiService {
                 instanceId, request.userId(), request.timingSubmitTime());
 
         // 1. 校验流程实例
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instanceId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instanceId).orElse(null);
         if (instInfo == null) {
             return TimingSubmitResponse.fail("流程实例不存在: " + instanceId);
         }
@@ -75,13 +79,13 @@ public class TimingSubmitApiService {
         }
 
         // 4. 检查是否已存在待执行的定时提交
-        InstTimingSubmitPO existing = instTimingSubmitMapper.selectByTaskId(request.stepId());
+        InstTimingSubmit existing = instTimingSubmitRepository.findByTaskId(request.stepId());
         if (existing != null && existing.getStatus() == STATUS_PENDING) {
             return TimingSubmitResponse.fail("该任务已存在待执行的定时提交");
         }
 
         // 5. 保存定时提交记录
-        InstTimingSubmitPO submit = new InstTimingSubmitPO();
+        InstTimingSubmit submit = new InstTimingSubmit();
         submit.setInstId(instanceId);
         submit.setProcId(instInfo.getProcId());
         submit.setStepId(request.stepId());
@@ -95,7 +99,7 @@ public class TimingSubmitApiService {
         submit.setCreateTime(LocalDateTime.now());
         submit.setDelFlag(0);
 
-        instTimingSubmitMapper.insert(submit);
+        instTimingSubmitRepository.insert(submit);
 
         log.info("定时提交保存成功: id={}", submit.getId());
 
@@ -142,7 +146,7 @@ public class TimingSubmitApiService {
             log.warn("[定时提交] 操作日志写入失败（不影响取消）: instanceId={}, err={}", instanceId, logErr.getMessage());
         }
 
-        int updated = instTimingSubmitMapper.cancelByInstId(instanceId);
+        int updated = instTimingSubmitRepository.cancelByInstId(instanceId);
         log.info("取消定时提交完成: instanceId={}, updated={}", instanceId, updated);
 
         return TimingSubmitResponse.cancelled();
@@ -155,7 +159,7 @@ public class TimingSubmitApiService {
     public TimingSubmitResponse cancelTimingSubmitByTaskId(String taskId, String userId) {
         log.info("取消定时提交: taskId={}, userId={}", taskId, userId);
 
-        InstTimingSubmitPO existing = instTimingSubmitMapper.selectByTaskId(taskId);
+        InstTimingSubmit existing = instTimingSubmitRepository.findByTaskId(taskId);
         if (existing == null) {
             return TimingSubmitResponse.fail("定时提交记录不存在");
         }
@@ -164,7 +168,7 @@ public class TimingSubmitApiService {
             return TimingSubmitResponse.fail("只能取消待执行的定时提交");
         }
 
-        instTimingSubmitMapper.updateStatus(existing.getId(), STATUS_CANCELLED);
+        instTimingSubmitRepository.updateStatus(existing.getId(), STATUS_CANCELLED);
         log.info("取消定时提交成功: id={}", existing.getId());
 
         return TimingSubmitResponse.cancelled();
@@ -174,13 +178,13 @@ public class TimingSubmitApiService {
      * 获取定时提交状态
      */
     public TimingSubmitStatusVO getTimingSubmitStatus(String instanceId) {
-        List<InstTimingSubmitPO> list = instTimingSubmitMapper.selectByInstId(instanceId);
+        List<InstTimingSubmit> list = instTimingSubmitRepository.findByInstId(instanceId);
         if (list == null || list.isEmpty()) {
             return null;
         }
 
-        InstTimingSubmitPO submit = list.get(0);
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instanceId);
+        InstTimingSubmit submit = list.get(0);
+        InstInfo instInfo = instInfoRepository.findByInstId(instanceId).orElse(null);
 
         String stepName = getStepName(submit.getStepId(), instInfo);
 
@@ -204,12 +208,12 @@ public class TimingSubmitApiService {
      * 获取定时提交状态（按任务ID）
      */
     public TimingSubmitStatusVO getTimingSubmitStatusByTaskId(String taskId) {
-        InstTimingSubmitPO submit = instTimingSubmitMapper.selectByTaskId(taskId);
+        InstTimingSubmit submit = instTimingSubmitRepository.findByTaskId(taskId);
         if (submit == null) {
             return null;
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(submit.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(submit.getInstId()).orElse(null);
         String stepName = getStepName(submit.getStepId(), instInfo);
 
         return new TimingSubmitStatusVO(
@@ -234,17 +238,17 @@ public class TimingSubmitApiService {
     public TimingSubmitPageVO getMyTimingSubmitList(String userId, int pageNum, int pageSize) {
         int offset = (pageNum - 1) * pageSize;
 
-        // Mapper 归属 infrastructure 层，返回 PO；此处转换为应用层 VO
-        List<TimingSubmitMyListPO> poList = timingSubmitMyListMapper.selectMyTimingSubmitList(userId, pageSize, offset);
-        long total = timingSubmitMyListMapper.countMyTimingSubmitList(userId);
+        // 端口返回领域读侧投影；此处转换为应用层 VO
+        List<TimingSubmitMyListRow> poList = timingSubmitMyListRepository.listMyTimingSubmit(userId, pageSize, offset);
+        long total = timingSubmitMyListRepository.countMyTimingSubmit(userId);
 
         List<TimingSubmitMyListVO> list = poList.stream()
                 .map(po -> new TimingSubmitMyListVO(
-                        po.getInstId(),
-                        po.getTitle(),
-                        po.getTimingSubmitTime() != null ? po.getTimingSubmitTime().format(DF) : null,
-                        getStatusText(po.getStatus() != null ? po.getStatus() : STATUS_PENDING),
-                        po.getCreateTime() != null ? po.getCreateTime().format(DF) : null
+                        po.instId(),
+                        po.title(),
+                        po.timingSubmitTime() != null ? po.timingSubmitTime().format(DF) : null,
+                        getStatusText(po.status() != null ? po.status() : STATUS_PENDING),
+                        po.createTime() != null ? po.createTime().format(DF) : null
                 ))
                 .collect(java.util.stream.Collectors.toList());
 
@@ -258,7 +262,7 @@ public class TimingSubmitApiService {
         log.info("执行定时提交: taskId={}, userId={}", taskId, userId);
 
         // 1. 检查任务是否存在
-        var task = flowableEngineService.getTaskById(taskId);
+        var task = flowableEngineGateway.findTaskById(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务已不存在: " + taskId);
         }
@@ -271,18 +275,18 @@ public class TimingSubmitApiService {
         variables.put("timingSubmit", true);
 
         // 3. 执行任务提交
-        flowableEngineService.completeTask(taskId, variables);
+        flowableEngineGateway.completeTask(taskId, variables);
 
         log.info("定时提交执行成功: taskId={}", taskId);
     }
 
     // ==================== 私有方法 ====================
 
-    private String getStepName(String stepId, InstInfoPO instInfo) {
+    private String getStepName(String stepId, InstInfo instInfo) {
         if (stepId == null || instInfo == null) {
             return null;
         }
-        var step = instStepMapper.selectByInstIdAndStepId(instInfo.getInstId(), stepId);
+        var step = instStepQueryRepository.findOneByInstIdAndStepId(instInfo.getInstId(), stepId);
         return step != null ? step.getStepName() : null;
     }
 

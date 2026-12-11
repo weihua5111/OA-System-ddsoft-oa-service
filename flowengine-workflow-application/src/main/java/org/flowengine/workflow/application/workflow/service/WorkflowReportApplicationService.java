@@ -4,12 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowReportMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowReportQuery;
+import org.flowengine.workflow.domain.model.report.WorkflowReportQuery;
+import org.flowengine.workflow.domain.model.user.SysDept;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.SysDeptRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
+import org.flowengine.workflow.domain.repository.WorkflowReportRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -36,7 +36,11 @@ import java.util.function.Supplier;
  * 不改动它们的行为。</p>
  *
  * <p><b>职责边界</b>：本类只做「参数归一化 + 数据权限 + 短缓存 + 响应整形」，
- * 所有口径都落在 {@link WorkflowReportMapper} 的 SQL 里，避免同一指标出现两套算法。</p>
+ * 所有口径都落在 {@link WorkflowReportRepository} 背后 Mapper 的 SQL 里，避免同一指标出现两套算法。</p>
+ *
+ * <p>AD-002 第七批：注入收口为 domain 端口（WorkflowReportRepository/SysUserRepository/
+ * SysDeptRepository），WorkflowReportQuery 原样迁入 domain.model.report；
+ * 方法体逻辑/缓存口径/数据权限计算零改动。</p>
  *
  * <p><b>数据权限</b>：
  * <ul>
@@ -67,9 +71,9 @@ public class WorkflowReportApplicationService {
     private static final DateTimeFormatter SPACE_DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter SPACE_DATE_MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final WorkflowReportMapper reportMapper;
-    private final SysUserMapper sysUserMapper;
-    private final SysDeptMapper sysDeptMapper;
+    private final WorkflowReportRepository reportRepository;
+    private final SysUserRepository sysUserRepository;
+    private final SysDeptRepository sysDeptRepository;
 
     // ==================== 参数准备 ====================
 
@@ -115,7 +119,7 @@ public class WorkflowReportApplicationService {
      */
     public Map<String, Object> summary(WorkflowReportQuery q) {
         return cached("summary", q, () -> {
-            Map<String, Object> row = reportMapper.selectSummary(q);
+            Map<String, Object> row = reportRepository.selectSummary(q);
             if (row == null) {
                 row = Collections.emptyMap();
             }
@@ -130,7 +134,7 @@ public class WorkflowReportApplicationService {
             result.put("avgHours", row.get("avgHours") == null ? 0 : row.get("avgHours"));
             result.put("timeoutRate", percent(timeout, completed));
             // 积压是「此刻」的口径，不受时间区间影响，因此单独查询
-            result.put("backlogCount", reportMapper.selectBacklog(q));
+            result.put("backlogCount", reportRepository.selectBacklog(q));
             return result;
         });
     }
@@ -139,7 +143,7 @@ public class WorkflowReportApplicationService {
      * 发起/办结趋势 + 平均办结时长。
      */
     public List<Map<String, Object>> trend(WorkflowReportQuery q) {
-        return cached("trend", q, () -> reportMapper.selectTrend(q));
+        return cached("trend", q, () -> reportRepository.selectTrend(q));
     }
 
     /**
@@ -148,7 +152,7 @@ public class WorkflowReportApplicationService {
     public List<Map<String, Object>> byCategory(WorkflowReportQuery q) {
         int limit = normalizeLimit(q.getLimit(), 10);
         q.setLimit(limit);
-        return cached("category", q, () -> reportMapper.selectByCategory(q));
+        return cached("category", q, () -> reportRepository.selectByCategory(q));
     }
 
     /**
@@ -157,7 +161,7 @@ public class WorkflowReportApplicationService {
     public List<Map<String, Object>> byDept(WorkflowReportQuery q) {
         int limit = normalizeLimit(q.getLimit(), 10);
         q.setLimit(limit);
-        return cached("dept", q, () -> reportMapper.selectByDept(q));
+        return cached("dept", q, () -> reportRepository.selectByDept(q));
     }
 
     /**
@@ -165,7 +169,7 @@ public class WorkflowReportApplicationService {
      */
     public List<Map<String, Object>> durationDistribution(WorkflowReportQuery q) {
         return cached("duration", q, () -> {
-            Map<String, Object> row = reportMapper.selectDurationDistribution(q);
+            Map<String, Object> row = reportRepository.selectDurationDistribution(q);
             if (row == null) {
                 row = Collections.emptyMap();
             }
@@ -207,10 +211,10 @@ public class WorkflowReportApplicationService {
         q.setSortField("durationHours".equals(sortField) ? "durationHours" : "startTime");
         q.setSortOrder("asc".equalsIgnoreCase(sortOrder) ? "asc" : "desc");
 
-        long total = reportMapper.countInstances(q);
+        long total = reportRepository.countInstances(q);
         List<Map<String, Object>> rows = total == 0
                 ? Collections.emptyList()
-                : reportMapper.selectInstances(q);
+                : reportRepository.selectInstances(q);
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("total", total);
@@ -225,7 +229,7 @@ public class WorkflowReportApplicationService {
      */
     public List<Map<String, Object>> exportRows(WorkflowReportQuery q) {
         q.setLimit(EXPORT_LIMIT);
-        return reportMapper.selectForExport(q);
+        return reportRepository.selectForExport(q);
     }
 
     // ==================== 内部工具 ====================
@@ -275,7 +279,7 @@ public class WorkflowReportApplicationService {
         if ("dept".equalsIgnoreCase(scope)) {
             Long userId = currentUserId();
             if (userId != null) {
-                SysUserPO user = sysUserMapper.selectByUserId(userId);
+                SysUser user = sysUserRepository.findByUserId(userId);
                 if (user != null && user.getDeptId() != null) {
                     q.setDeptIds(resolveDeptSubtree(user.getDeptId()));
                 }
@@ -290,9 +294,9 @@ public class WorkflowReportApplicationService {
      * 比递归 SQL 更简单，也不会因为某个库缺递归 CTE 权限而失败。</p>
      */
     private List<Long> resolveDeptSubtree(Long rootDeptId) {
-        List<SysDeptPO> all = sysDeptMapper.selectAllDepts();
+        List<SysDept> all = sysDeptRepository.findAllDepts();
         Map<Long, List<Long>> children = new LinkedHashMap<>();
-        for (SysDeptPO dept : all) {
+        for (SysDept dept : all) {
             if (dept.getParentId() != null) {
                 children.computeIfAbsent(dept.getParentId(), k -> new ArrayList<>()).add(dept.getDeptId());
             }

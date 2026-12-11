@@ -43,6 +43,58 @@ public class InstTimingSubmitRepositoryAdapter implements InstTimingSubmitReposi
         return toDomainList(instTimingSubmitMapper.selectPendingSubmit());
     }
 
+    // ==================== AD-002 第七批新增（TimingSubmitApiService 注入端口化） ====================
+
+    /** {@inheritDoc} 自定义 SQL 原样转发，未命中返回 null（与迁移前 PO==null 判断逐字等价）。 */
+    @Override
+    public InstTimingSubmit findByTaskId(String taskId) {
+        return toDomain(instTimingSubmitMapper.selectByTaskId(taskId));
+    }
+
+    /**
+     * {@inheritDoc} 全字段转 PO 后原样转交 MP insert；
+     * ASSIGN_ID 生成的主键回写入参领域对象（迁移前调用方 insert 后读 getId() 组装响应）。
+     */
+    @Override
+    public int insert(InstTimingSubmit row) {
+        InstTimingSubmitPO po = toPO(row);
+        int affected = instTimingSubmitMapper.insert(po);
+        row.setId(po.getId());
+        return affected;
+    }
+
+    /** {@inheritDoc} 两参原样转交自定义 SQL，影响行数不做加工。 */
+    @Override
+    public int updateStatus(Long id, Integer status) {
+        return instTimingSubmitMapper.updateStatus(id, status);
+    }
+
+    /**
+     * 领域模型转持久化对象（逐字段，禁反射/BeanUtils；字段集与 toDomain 互为镜像，
+     * 含 updateTime/updateBy，不得漏映射）。
+     */
+    private static InstTimingSubmitPO toPO(InstTimingSubmit row) {
+        InstTimingSubmitPO po = new InstTimingSubmitPO();
+        po.setId(row.getId());
+        po.setInstId(row.getInstId());
+        po.setProcId(row.getProcId());
+        po.setStepId(row.getStepId());
+        po.setStepInstanceId(row.getStepInstanceId());
+        po.setSubmitTime(row.getSubmitTime());
+        po.setTaskId(row.getTaskId());
+        po.setSubmitUser(row.getSubmitUser());
+        po.setStatus(row.getStatus());
+        po.setFormData(row.getFormData());
+        po.setRemark(row.getRemark());
+        po.setTenantId(row.getTenantId());
+        po.setCreateBy(row.getCreateBy());
+        po.setCreateTime(row.getCreateTime());
+        po.setUpdateBy(row.getUpdateBy());
+        po.setUpdateTime(row.getUpdateTime());
+        po.setDelFlag(row.getDelFlag());
+        return po;
+    }
+
     /**
      * PO 列表转领域模型列表。
      */
