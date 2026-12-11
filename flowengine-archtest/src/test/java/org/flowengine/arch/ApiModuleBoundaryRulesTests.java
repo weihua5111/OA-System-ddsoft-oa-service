@@ -70,7 +70,9 @@ class ApiModuleBoundaryRulesTests {
     private static final Map<String, Integer> BASELINE_SAME_DOMAIN = Map.ofEntries(
             Map.entry("community", 10),
             Map.entry("filemanager", 22),
-            Map.entry("form", 8),
+            // 2026-12-12 FormTablePermissionController 瘦身（9ab1b4a62）：6 个方法的数据访问
+            // 下沉应用层 + FormTablePermissionRepository 端口，form-api 移除 infra 依赖，
+            // 实测 8 → 0，按只减不增移除登记项，转为「基线 0」严格守护。
             Map.entry("oaproject", 7),
             Map.entry("workflow", 122));
 
