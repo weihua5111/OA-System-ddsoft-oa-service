@@ -25,12 +25,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,9 +48,6 @@ import java.util.Objects;
 public class PmWorklogApplicationService {
 
     private static final int MAX_PAGE_SIZE = 1000;
-    private static final BigDecimal HOURS_MAX = new BigDecimal("24");
-    private static final BigDecimal DAY_HARD_LIMIT = new BigDecimal("12");
-    private static final BigDecimal DAY_SOFT_LIMIT = new BigDecimal("8");
     /** 计入当日合计的状态：rejected 已释放额度、deleted 由仓储过滤 */
     private static final List<String> DAY_COUNT_STATUSES = List.of("draft", "submitted", "approved");
 
@@ -113,28 +108,13 @@ public class PmWorklogApplicationService {
         }
         permission.requireWritable(cmd.getProjectId());
         permission.require(cmd.getProjectId(), "worklog:add");
-        validateHours(cmd.getHours(), false);
-        if (cmd.getWorkDate().isAfter(LocalDate.now())) {
-            throw new ServiceException("工作日期不能是未来日期");
-        }
+        PmWorklog.validateHours(cmd.getHours(), false);
+        PmWorklog.requireNotFutureDate(cmd.getWorkDate());
         requireTaskInProject(cmd.getTaskId(), cmd.getProjectId());
         Long userId = LoginHelper.getUserId();
         BigDecimal dayTotal = sumDayHours(userId, cmd.getWorkDate(), null).add(cmd.getHours());
-        if (dayTotal.compareTo(DAY_HARD_LIMIT) > 0) {
-            throw new ServiceException("当日工时合计 " + dayTotal.stripTrailingZeros().toPlainString()
-                    + "h，超过 12 小时硬限，无法记录");
-        }
-        PmWorklog entity = new PmWorklog();
-        entity.setProjectId(cmd.getProjectId());
-        entity.setTaskId(cmd.getTaskId());
-        entity.setUserId(userId);
-        entity.setUserName(LoginHelper.getNickName());
-        entity.setWorkDate(cmd.getWorkDate());
-        entity.setHours(cmd.getHours());
-        entity.setWorkType(StringUtils.isBlank(cmd.getWorkType()) ? "dev" : cmd.getWorkType());
-        entity.setRemark(cmd.getRemark());
-        entity.setStatus("draft");
-        entity.setVersion(0);
+        PmWorklog.requireWithinDayHardLimit(dayTotal, "记录");
+        PmWorklog entity = PmWorklog.forCreate(cmd, userId, LoginHelper.getNickName());
         entity.setTenantId(LoginHelper.getTenantId());
         entity.setCreateBy(LoginHelper.getUserIdStr());
         entity.setCreateTime(LocalDateTime.now());
@@ -144,9 +124,9 @@ public class PmWorklogApplicationService {
         activityRecorder.record(cmd.getProjectId(), "worklog", entity.getId(), "create", null);
         Map<String, Object> out = new HashMap<>();
         out.put("id", String.valueOf(entity.getId()));
-        if (dayTotal.compareTo(DAY_SOFT_LIMIT) > 0) {
-            out.put("message", "记录成功，但当日工时合计已达 " + dayTotal.stripTrailingZeros().toPlainString()
-                    + " 小时（超过 8 小时），请注意工作负荷");
+        String softMessage = PmWorklog.daySoftLimitMessage(dayTotal);
+        if (softMessage != null) {
+            out.put("message", softMessage);
         }
         return out;
     }
@@ -161,19 +141,14 @@ public class PmWorklogApplicationService {
         BigDecimal newHours = cmd.getHours() != null ? cmd.getHours() : existing.getHours();
         LocalDate newDate = cmd.getWorkDate() != null ? cmd.getWorkDate() : existing.getWorkDate();
         if (cmd.getHours() != null) {
-            validateHours(cmd.getHours(), redFlush);
+            PmWorklog.validateHours(cmd.getHours(), redFlush);
         }
-        if (newDate.isAfter(LocalDate.now())) {
-            throw new ServiceException("工作日期不能是未来日期");
-        }
+        PmWorklog.requireNotFutureDate(newDate);
         boolean hoursChanged = cmd.getHours() != null && cmd.getHours().compareTo(existing.getHours()) != 0;
         boolean dateChanged = !newDate.equals(existing.getWorkDate());
         if (hoursChanged || dateChanged) {
             BigDecimal dayTotal = sumDayHours(existing.getUserId(), newDate, existing.getId()).add(newHours);
-            if (dayTotal.compareTo(DAY_HARD_LIMIT) > 0) {
-                throw new ServiceException("当日工时合计 " + dayTotal.stripTrailingZeros().toPlainString()
-                        + "h，超过 12 小时硬限，无法保存");
-            }
+            PmWorklog.requireWithinDayHardLimit(dayTotal, "保存");
         }
         PmWorklog patch = new PmWorklog();
         patch.setId(existing.getId());
@@ -210,9 +185,7 @@ public class PmWorklogApplicationService {
             if (!Objects.equals(w.getUserId(), userId)) {
                 throw new ServiceException("只能提交本人的工时记录");
             }
-            if (!"draft".equals(w.getStatus()) && !"rejected".equals(w.getStatus())) {
-                throw new ServiceException("只有草稿或已驳回工时可提交（#" + w.getId() + "）");
-            }
+            w.requireSubmittable();
             permission.requireWritable(w.getProjectId());
             permission.require(w.getProjectId(), "worklog:add");
             byProject.computeIfAbsent(w.getProjectId(), k -> new ArrayList<>()).add(w);
@@ -254,9 +227,7 @@ public class PmWorklogApplicationService {
         List<PmWorklog> logs = requireAllExist(ids);
         Map<Long, Boolean> checkedProjects = new HashMap<>();
         for (PmWorklog w : logs) {
-            if (!"submitted".equals(w.getStatus())) {
-                throw new ServiceException("只有已提交工时可审批（#" + w.getId() + "）");
-            }
+            w.requireApprovable();
             if (checkedProjects.putIfAbsent(w.getProjectId(), Boolean.TRUE) == null) {
                 permission.requireWritable(w.getProjectId());
                 permission.require(w.getProjectId(), "worklog:approve");
@@ -311,26 +282,13 @@ public class PmWorklogApplicationService {
         if (!Objects.equals(original.getUserId(), LoginHelper.getUserId())) {
             permission.require(original.getProjectId(), "worklog:approve");
         }
-        if (!"approved".equals(original.getStatus())) {
-            throw new ServiceException("只有已通过的工时可红冲");
-        }
+        original.requireRedFlushable();
         LambdaQueryWrapper<PmWorklog> dw = new LambdaQueryWrapper<>();
         dw.eq(PmWorklog::getRedFlushOf, id).ne(PmWorklog::getStatus, "rejected");
         if (worklogRepository.selectCount(dw) > 0) {
             throw new ServiceException("该工时已存在红冲单，不可重复红冲");
         }
-        PmWorklog flush = new PmWorklog();
-        flush.setProjectId(original.getProjectId());
-        flush.setTaskId(original.getTaskId());
-        flush.setUserId(original.getUserId());
-        flush.setUserName(original.getUserName());
-        flush.setWorkDate(original.getWorkDate());
-        flush.setHours(original.getHours().negate());
-        flush.setWorkType(original.getWorkType());
-        flush.setRemark("红冲 #" + id);
-        flush.setStatus("draft");
-        flush.setRedFlushOf(id);
-        flush.setVersion(0);
+        PmWorklog flush = original.redFlushCopy();
         flush.setTenantId(LoginHelper.getTenantId());
         flush.setCreateBy(LoginHelper.getUserIdStr());
         flush.setCreateTime(LocalDateTime.now());
@@ -401,40 +359,11 @@ public class PmWorklogApplicationService {
         return out;
     }
 
-    /** approved 归集成本：人费率优先，其次角色费率，再无默认 0；红冲单 hours 为负 → 负数成本回退 AC */
+    /** approved 归集成本：费率择优与成本口径在实体（PmRate.pickRate / PmCostRecord.forWorklog），这里只补登录态字段落库 */
     private void collectCost(PmWorklog w, List<PmRate> rates, Map<String, String> roleByProjectUser) {
-        LocalDate workDate = w.getWorkDate();
-        BigDecimal rate = rates.stream()
-                .filter(r -> Objects.equals(r.getUserId(), w.getUserId()))
-                .filter(r -> r.getEffectiveFrom() == null || !r.getEffectiveFrom().isAfter(workDate))
-                .max(Comparator.comparing(PmRate::getEffectiveFrom,
-                        Comparator.nullsFirst(Comparator.naturalOrder())))
-                .map(PmRate::getRate)
-                .orElse(null);
-        if (rate == null) {
-            String roleCode = roleByProjectUser.get(w.getProjectId() + ":" + w.getUserId());
-            if (roleCode != null) {
-                rate = rates.stream()
-                        .filter(r -> r.getUserId() == null && roleCode.equals(r.getRoleCode()))
-                        .filter(r -> r.getEffectiveFrom() == null || !r.getEffectiveFrom().isAfter(workDate))
-                        .max(Comparator.comparing(PmRate::getEffectiveFrom,
-                                Comparator.nullsFirst(Comparator.naturalOrder())))
-                        .map(PmRate::getRate)
-                        .orElse(null);
-            }
-        }
-        if (rate == null) {
-            rate = BigDecimal.ZERO;
-        }
-        PmCostRecord cost = new PmCostRecord();
-        cost.setProjectId(w.getProjectId());
-        cost.setCostDate(workDate);
-        cost.setSubject("labor");
-        cost.setAmount(w.getHours().multiply(rate).setScale(2, RoundingMode.HALF_UP));
-        cost.setSource("worklog");
-        cost.setSourceId(w.getId());
-        cost.setRemark((w.getRedFlushOf() != null ? "红冲回退 " : "工时归集 ") + w.getUserName()
-                + " " + w.getHours().stripTrailingZeros().toPlainString() + "h × " + rate.toPlainString());
+        BigDecimal rate = PmRate.pickRate(rates, w.getUserId(),
+                roleByProjectUser.get(w.getProjectId() + ":" + w.getUserId()), w.getWorkDate());
+        PmCostRecord cost = PmCostRecord.forWorklog(w, rate);
         cost.setTenantId(LoginHelper.getTenantId());
         cost.setCreateBy(LoginHelper.getUserIdStr());
         cost.setCreateTime(LocalDateTime.now());
@@ -501,9 +430,7 @@ public class PmWorklogApplicationService {
         if (!Objects.equals(w.getUserId(), LoginHelper.getUserId())) {
             throw new ServiceException("只能操作本人的工时记录");
         }
-        if (!"draft".equals(w.getStatus()) && !"rejected".equals(w.getStatus())) {
-            throw new ServiceException("已提交或已通过的工时不可修改/删除");
-        }
+        w.requireEditableStatus();
     }
 
     private PmWorklog requireExisting(Long id) {
@@ -523,21 +450,6 @@ public class PmWorklogApplicationService {
             throw new ServiceException("部分工时记录不存在或已被删除");
         }
         return logs;
-    }
-
-    private void validateHours(BigDecimal hours, boolean redFlush) {
-        if (hours == null) {
-            throw new ServiceException("工时不能为空");
-        }
-        if (hours.abs().compareTo(HOURS_MAX) > 0) {
-            throw new ServiceException("单条工时不能超过 24 小时");
-        }
-        if (redFlush && hours.signum() >= 0) {
-            throw new ServiceException("红冲单工时必须为负数");
-        }
-        if (!redFlush && hours.signum() <= 0) {
-            throw new ServiceException("工时必须大于 0");
-        }
     }
 
     private static BigDecimal nz(BigDecimal v) {

@@ -460,6 +460,49 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
         verify(worklogRepository, never()).insert(any(PmWorklog.class));
     }
 
+    // ---------- submit 状态守卫（行为锁定：纯规则搬实体前先锁当前行为） ----------
+
+    @Test
+    void 提交_非本人拒绝() {
+        PmWorklog w = existing("draft", new BigDecimal("4"));
+        w.setUserId(2L);
+        when(worklogRepository.selectByIds(any())).thenReturn(List.of(w));
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(List.of(LOG_ID)));
+        assertTrue(ex.getMessage().contains("只能提交本人的工时记录"));
+        verify(worklogRepository, never()).updateWithVersion(any(), anyInt());
+    }
+
+    @Test
+    void 提交_已提交状态拒绝并带编号() {
+        when(worklogRepository.selectByIds(any())).thenReturn(List.of(existing("submitted", new BigDecimal("4"))));
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(List.of(LOG_ID)));
+        assertTrue(ex.getMessage().contains("只有草稿或已驳回工时可提交（#" + LOG_ID + "）"));
+    }
+
+    @Test
+    void 提交_草稿与已驳回可提交() {
+        PmWorklog draft = existing("draft", new BigDecimal("4"));
+        PmWorklog rejected = existing("rejected", new BigDecimal("2"));
+        rejected.setId(902L);
+        when(worklogRepository.selectByIds(any())).thenReturn(List.of(draft, rejected));
+        when(worklogRepository.updateWithVersion(any(), anyInt())).thenReturn(1);
+        when(memberRepository.selectList(any())).thenReturn(List.of());
+
+        service.submit(List.of(LOG_ID, 902L));
+
+        ArgumentCaptor<PmWorklog> captor = ArgumentCaptor.forClass(PmWorklog.class);
+        verify(worklogRepository, times(2)).updateWithVersion(captor.capture(), anyInt());
+        assertEquals("submitted", captor.getAllValues().get(0).getStatus());
+        assertEquals("submitted", captor.getAllValues().get(1).getStatus());
+    }
+
+    @Test
+    void 创建_空工时拒绝() {
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.create(cmd(null, YESTERDAY)));
+        assertTrue(ex.getMessage().contains("工时不能为空"));
+    }
+
     // ---------- delete ----------
 
     @Test

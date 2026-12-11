@@ -30,7 +30,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
@@ -324,12 +323,7 @@ public class PmTaskApplicationService {
         permission.requireWritable(projectId);
         permission.require(projectId, "task:create");
         PmProject project = permission.requireProject(projectId);
-        if (StringUtils.isBlank(entity.getTitle())) {
-            throw new ServiceException("任务标题不能为空");
-        }
-        if (entity.getTitle().length() > 300) {
-            throw new ServiceException("任务标题最多 300 字");
-        }
+        PmTask.requireValidTitle(entity.getTitle());
         PmConfigModel config = PmConfigs.parse(project.getConfigJson());
         String itemType = entity.getItemType() == null ? "task" : entity.getItemType();
         if (config.getItemTypes() == null || config.getItemTypes().stream().noneMatch(i -> i.getKey().equals(itemType))) {
@@ -352,7 +346,7 @@ public class PmTaskApplicationService {
         } else {
             path = "/";
         }
-        validateDates(entity.getPlannedStart(), entity.getPlannedEnd());
+        PmTask.requireDateOrder(entity.getPlannedStart(), entity.getPlannedEnd());
 
         // 编号：项目计数器自增（乐观锁兜底并发）
         PmProject patch = new PmProject();
@@ -374,26 +368,14 @@ public class PmTaskApplicationService {
         PmConfigModel.Status initial = workflowValidator.initialStatus(config, itemType);
         entity.setStatus(initial.getKey());
         entity.setStatusCategory(initial.getCategory());
-        entity.setPriority(entity.getPriority() == null ? "P2" : entity.getPriority());
         entity.setRank(nextRank(projectId, entity.getParentId()));
         if (entity.getAssigneeId() != null) {
             entity.setAssigneeName(memberName(projectId, entity.getAssigneeId()));
         }
         entity.setCreatorId(LoginHelper.getUserId());
         entity.setCreatorName(LoginHelper.getNickName());
-        if (entity.getEstimatedHours() == null) {
-            entity.setEstimatedHours(BigDecimal.ZERO);
-        }
-        if (entity.getRemainingHours() == null) {
-            entity.setRemainingHours(entity.getEstimatedHours());
-        }
-        entity.setConsumedHours(BigDecimal.ZERO);
-        entity.setProgress(entity.getProgress() == null ? 0 : entity.getProgress());
-        entity.setDurationDays(durationDays(entity.getPlannedStart(), entity.getPlannedEnd()));
-        entity.setIsMilestone(entity.getIsMilestone() == null ? "0" : entity.getIsMilestone());
-        entity.setConstraintType(entity.getConstraintType() == null ? "asap" : entity.getConstraintType());
-        entity.setChangeFreeze("0");
-        entity.setVersion(0);
+        entity.applyCreateDefaults();
+        entity.setDurationDays(PmTask.durationDays(entity.getPlannedStart(), entity.getPlannedEnd()));
         entity.setTenantId(LoginHelper.getTenantId());
         entity.setCreateBy(LoginHelper.getUserIdStr());
         entity.setCreateTime(LocalDateTime.now());
@@ -476,36 +458,19 @@ public class PmTaskApplicationService {
         return last.isEmpty() ? LexoRank.initial(0) : LexoRank.between(last.get(0).getRank(), null);
     }
 
-    private void validateDates(LocalDate start, LocalDate end) {
-        if (start != null && end != null && end.isBefore(start)) {
-            throw new ServiceException("计划结束日期不能早于开始日期");
-        }
-    }
-
-    private int durationDays(LocalDate start, LocalDate end) {
-        if (start == null || end == null) {
-            return 1;
-        }
-        return (int) Math.max(ChronoUnit.DAYS.between(start, end) + 1, 1);
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public Integer update(PmTask entity) {
         PmTask existing = requireTask(entity.getId());
         permission.requireWritable(existing.getProjectId());
         permission.require(existing.getProjectId(), "task:edit");
         checkSecurityView(existing);
-        if ("closed".equals(existing.getStatusCategory())) {
-            throw new ServiceException("已关闭任务禁编辑，请先 reopen");
-        }
+        existing.requireNotClosed();
         boolean hasChildren = hasChildren(existing.getId());
         if (hasChildren && (entity.getPlannedStart() != null || entity.getPlannedEnd() != null)) {
             throw new ServiceException("摘要任务日期由子任务包络决定，不可直接编辑");
         }
-        if ("1".equals(existing.getChangeFreeze()) && (entity.getPlannedStart() != null || entity.getPlannedEnd() != null)) {
-            throw new ServiceException("任务处于变更冻结中，不可改期");
-        }
-        validateDates(entity.getPlannedStart() != null ? entity.getPlannedStart() : existing.getPlannedStart(),
+        existing.requireNotFrozenForDates(entity.getPlannedStart() != null || entity.getPlannedEnd() != null);
+        PmTask.requireDateOrder(entity.getPlannedStart() != null ? entity.getPlannedStart() : existing.getPlannedStart(),
                 entity.getPlannedEnd() != null ? entity.getPlannedEnd() : existing.getPlannedEnd());
         PmTask patch = new PmTask();
         patch.setId(existing.getId());
@@ -530,7 +495,7 @@ public class PmTaskApplicationService {
             patch.setAssigneeName(memberName(existing.getProjectId(), entity.getAssigneeId()));
         }
         if (entity.getPlannedStart() != null || entity.getPlannedEnd() != null) {
-            patch.setDurationDays(durationDays(
+            patch.setDurationDays(PmTask.durationDays(
                     entity.getPlannedStart() != null ? entity.getPlannedStart() : existing.getPlannedStart(),
                     entity.getPlannedEnd() != null ? entity.getPlannedEnd() : existing.getPlannedEnd()));
         }
@@ -636,7 +601,7 @@ public class PmTaskApplicationService {
         patch.setId(existing.getId());
         if (event.getTitle() != null) patch.setTitle(event.getTitle());
         if (event.getDescription() != null) patch.setDescription(event.getDescription());
-        if (event.getPriority() != null) patch.setPriority(mapCenterPriority(event.getPriority()));
+        if (event.getPriority() != null) patch.setPriority(PmTask.fromCenterPriority(event.getPriority()));
         if (event.getProgress() != null) patch.setProgress(event.getProgress());
         if (event.getOwnerId() != null) {
             patch.setAssigneeId(event.getOwnerId());
@@ -646,14 +611,13 @@ public class PmTaskApplicationService {
         LocalDate end = event.getDeadline() == null ? null : event.getDeadline().toLocalDate();
         if (start != null) patch.setPlannedStart(start);
         if (end != null) patch.setPlannedEnd(end);
-        validateDates(start != null ? start : existing.getPlannedStart(),
+        PmTask.requireDateOrder(start != null ? start : existing.getPlannedStart(),
                 end != null ? end : existing.getPlannedEnd());
         if (event.getFinishTime() != null) patch.setActualEnd(event.getFinishTime());
         if (event.getStatus() != null) {
-            String[] status = mapCenterStatus(event.getStatus());
-            // 跨类别才改 PM 状态：项目工作流状态 key 由项目类型配置驱动（可能是 in_progress 等），
-            // 同类覆盖会让 key 不在配置里，导致 PM 页面的流转校验直接失效
-            if (status != null && !status[1].equals(existing.getStatusCategory())) {
+            // 跨类别才改 PM 状态的判定在实体（centerStatusProjection），同类覆盖会让 key 脱离项目工作流配置
+            String[] status = existing.centerStatusProjection(event.getStatus());
+            if (status != null) {
                 patch.setStatus(status[0]);
                 patch.setStatusCategory(status[1]);
             }
@@ -675,33 +639,6 @@ public class PmTaskApplicationService {
         // 不先 selectById 判断：任务中心已把总表 del_flag 置 1，带未删条件的查询会查不到
         taskRepository.deleteByIds(List.of(sourceId));
         log.info("[TaskSyncBack] 回写删除 PM 任务: sourceId={}", sourceId);
-    }
-
-    /** 总表 9 态 → PM status key + statusCategory */
-    private String[] mapCenterStatus(Integer status) {
-        if (status == null) {
-            return null;
-        }
-        return switch (status) {
-            case 1, 2, 7 -> new String[]{"todo", "todo"};
-            case 3, 4, 5 -> new String[]{"doing", "doing"};
-            case 6 -> new String[]{"done", "done"};
-            case 8, 9 -> new String[]{"closed", "closed"};
-            default -> null;
-        };
-    }
-
-    /** 总表 1低/2中/3高/4紧急 → PM P0-P3 */
-    private String mapCenterPriority(Integer priority) {
-        if (priority == null) {
-            return null;
-        }
-        return switch (priority) {
-            case 1 -> "P3";
-            case 3 -> "P1";
-            case 4 -> "P0";
-            default -> "P2";
-        };
     }
 
     private Map<String, String> parseExtra(String json) {
@@ -854,13 +791,8 @@ public class PmTaskApplicationService {
         permission.requireWritable(t.getProjectId());
         permission.require(t.getProjectId(), "task:edit");
         if (newParentId != null) {
-            if (newParentId.equals(id)) {
-                throw new ServiceException("不能将任务移动到自身下");
-            }
             PmTask parent = requireTask(newParentId);
-            if (parent.getPath() != null && parent.getPath().contains("/" + id + "/")) {
-                throw new ServiceException("不能将任务移动到其子任务下");
-            }
+            t.requireMoveTarget(parent);
             PmTask patch = new PmTask();
             patch.setId(id);
             patch.setParentId(newParentId);
@@ -937,10 +869,7 @@ public class PmTaskApplicationService {
         if (!pred.getProjectId().equals(projectId) || !succ.getProjectId().equals(projectId)) {
             throw new ServiceException("依赖双方必须属于同一项目");
         }
-        String type = depType == null ? "FS" : depType;
-        if (!List.of("FS", "SS", "FF", "SF").contains(type)) {
-            throw new ServiceException("依赖类型只能是 FS/SS/FF/SF");
-        }
+        String type = PmTaskDep.normalizeType(depType);
         LambdaQueryWrapper<PmTaskDep> dw = new LambdaQueryWrapper<>();
         dw.eq(PmTaskDep::getPredId, predId).eq(PmTaskDep::getSuccId, succId);
         if (depRepository.selectCount(dw) > 0) {

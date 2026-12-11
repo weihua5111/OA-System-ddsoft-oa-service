@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -49,4 +50,18 @@ public class PmCostRecord implements Serializable {
 
     /** 逻辑删除（0存在 1删除）：显式过滤，不用 @TableLogic（手动 SqlSessionFactory 下行为不确定） */
     private String delFlag;
+
+    /** 20261212-chenweihua：工时归集口径自工时服务收进实体；红冲单 hours 为负 → 负数成本回退 AC。登录态字段由应用层补齐 */
+    public static PmCostRecord forWorklog(PmWorklog w, BigDecimal rate) {
+        PmCostRecord cost = new PmCostRecord();
+        cost.setProjectId(w.getProjectId());
+        cost.setCostDate(w.getWorkDate());
+        cost.setSubject("labor");
+        cost.setAmount(w.getHours().multiply(rate).setScale(2, RoundingMode.HALF_UP));
+        cost.setSource("worklog");
+        cost.setSourceId(w.getId());
+        cost.setRemark((w.getRedFlushOf() != null ? "红冲回退 " : "工时归集 ") + w.getUserName()
+                + " " + w.getHours().stripTrailingZeros().toPlainString() + "h × " + rate.toPlainString());
+        return cost;
+    }
 }

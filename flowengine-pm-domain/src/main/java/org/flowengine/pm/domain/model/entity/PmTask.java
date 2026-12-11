@@ -12,8 +12,11 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 
 /**
  * 项目任务实体（20261206-chenweihua：存储统一到 collab_task）
@@ -265,4 +268,113 @@ public class PmTask implements Serializable {
     @JsonIgnore
     @TableField("source_status")
     private String collabSourceStatus;
+
+    // 20261212-chenweihua：纯规则自 PmTaskApplicationService 收进实体，文案与校验顺序逐字不变
+
+    public static void requireValidTitle(String title) {
+        if (StringUtils.isBlank(title)) {
+            throw new ServiceException("任务标题不能为空");
+        }
+        if (title.length() > 300) {
+            throw new ServiceException("任务标题最多 300 字");
+        }
+    }
+
+    public static void requireDateOrder(LocalDate start, LocalDate end) {
+        if (start != null && end != null && end.isBefore(start)) {
+            throw new ServiceException("计划结束日期不能早于开始日期");
+        }
+    }
+
+    /** 工期含首尾两天；未填日期按 1 天，倒挂兜底 1（先经 requireDateOrder 拦截） */
+    public static int durationDays(LocalDate start, LocalDate end) {
+        if (start == null || end == null) {
+            return 1;
+        }
+        return (int) Math.max(ChronoUnit.DAYS.between(start, end) + 1, 1);
+    }
+
+    /** 创建缺省；编号/层级/rank/初始状态依赖仓储与项目配置，留应用层 */
+    public void applyCreateDefaults() {
+        if (priority == null) {
+            priority = "P2";
+        }
+        if (estimatedHours == null) {
+            estimatedHours = BigDecimal.ZERO;
+        }
+        if (remainingHours == null) {
+            remainingHours = estimatedHours;
+        }
+        consumedHours = BigDecimal.ZERO;
+        if (progress == null) {
+            progress = 0;
+        }
+        if (isMilestone == null) {
+            isMilestone = "0";
+        }
+        if (constraintType == null) {
+            constraintType = "asap";
+        }
+        changeFreeze = "0";
+        version = 0;
+    }
+
+    public void requireNotClosed() {
+        if ("closed".equals(statusCategory)) {
+            throw new ServiceException("已关闭任务禁编辑，请先 reopen");
+        }
+    }
+
+    /** 冻结只拦改期，不拦其他字段编辑 */
+    public void requireNotFrozenForDates(boolean datesTouched) {
+        if ("1".equals(changeFreeze) && datesTouched) {
+            throw new ServiceException("任务处于变更冻结中，不可改期");
+        }
+    }
+
+    /** 移动守卫：不能移到自身或自己的子树（path 含自身 id 即后代）下 */
+    public void requireMoveTarget(PmTask parent) {
+        if (parent.getId().equals(id)) {
+            throw new ServiceException("不能将任务移动到自身下");
+        }
+        if (parent.getPath() != null && parent.getPath().contains("/" + id + "/")) {
+            throw new ServiceException("不能将任务移动到其子任务下");
+        }
+    }
+
+    /**
+     * 总表九态 → PM status key + statusCategory；跨类别才改 PM 状态：
+     * 项目工作流状态 key 由项目类型配置驱动（可能是 in_progress 等），
+     * 同类覆盖会让 key 不在配置里，导致 PM 页面的流转校验直接失效。
+     * 未知码 / 同类别返回 null 表示不改。
+     */
+    public String[] centerStatusProjection(Integer centerStatus) {
+        if (centerStatus == null) {
+            return null;
+        }
+        String[] mapped = switch (centerStatus) {
+            case 1, 2, 7 -> new String[]{"todo", "todo"};
+            case 3, 4, 5 -> new String[]{"doing", "doing"};
+            case 6 -> new String[]{"done", "done"};
+            case 8, 9 -> new String[]{"closed", "closed"};
+            default -> null;
+        };
+        if (mapped == null || mapped[1].equals(statusCategory)) {
+            return null;
+        }
+        return mapped;
+    }
+
+    /** 总表 1低/2中/3高/4紧急 → PM P0-P3；未知兜底 P2，null 不改 */
+    public static String fromCenterPriority(Integer priority) {
+        if (priority == null) {
+            return null;
+        }
+        return switch (priority) {
+            case 1 -> "P3";
+            case 3 -> "P1";
+            case 4 -> "P0";
+            default -> "P2";
+        };
+    }
 }

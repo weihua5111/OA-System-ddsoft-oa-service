@@ -386,6 +386,74 @@ class PmProjectApplicationServiceTest extends PmApplicationTestSupport {
         verify(activityRecorder, never()).record(any(), anyString(), any(), eq("update"), any());
     }
 
+    // ---------- cancel / archive 状态守卫（行为锁定：纯规则搬实体前先锁当前行为） ----------
+
+    @Test
+    void 取消_草稿可取消() {
+        PmProject p = project("draft");
+        p.setVersion(2);
+        when(permission.requireProject(PROJECT_ID)).thenReturn(p);
+        when(projectRepository.updateWithVersion(any(), eq(2))).thenReturn(1);
+
+        service.cancel(PROJECT_ID);
+
+        ArgumentCaptor<PmProject> captor = ArgumentCaptor.forClass(PmProject.class);
+        verify(projectRepository).updateWithVersion(captor.capture(), eq(2));
+        assertEquals("cancelled", captor.getValue().getStatus());
+    }
+
+    @Test
+    void 取消_进行中拒绝() {
+        when(permission.requireProject(PROJECT_ID)).thenReturn(project("active"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.cancel(PROJECT_ID));
+        assertTrue(ex.getMessage().contains("只有草稿或待评审项目可取消"));
+        verify(projectRepository, never()).updateWithVersion(any(), anyInt());
+    }
+
+    @Test
+    void 归档_进行中可归档并记实际结束() {
+        PmProject p = project("active");
+        p.setVersion(2);
+        when(permission.requireProject(PROJECT_ID)).thenReturn(p);
+        when(projectRepository.updateWithVersion(any(), eq(2))).thenReturn(1);
+
+        service.archive(PROJECT_ID, false);
+
+        ArgumentCaptor<PmProject> captor = ArgumentCaptor.forClass(PmProject.class);
+        verify(projectRepository).updateWithVersion(captor.capture(), eq(2));
+        assertEquals("archived", captor.getValue().getStatus());
+        assertEquals(LocalDate.now(), captor.getValue().getActualEnd());
+    }
+
+    @Test
+    void 归档_草稿拒绝() {
+        when(permission.requireProject(PROJECT_ID)).thenReturn(project("draft"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.archive(PROJECT_ID, false));
+        assertTrue(ex.getMessage().contains("只有进行中项目可归档"));
+    }
+
+    @Test
+    void 取消归档_已归档可还原且不写实际结束() {
+        PmProject p = project("archived");
+        p.setVersion(2);
+        when(permission.requireProject(PROJECT_ID)).thenReturn(p);
+        when(projectRepository.updateWithVersion(any(), eq(2))).thenReturn(1);
+
+        service.archive(PROJECT_ID, true);
+
+        ArgumentCaptor<PmProject> captor = ArgumentCaptor.forClass(PmProject.class);
+        verify(projectRepository).updateWithVersion(captor.capture(), eq(2));
+        assertEquals("active", captor.getValue().getStatus());
+        assertNull(captor.getValue().getActualEnd());
+    }
+
+    @Test
+    void 取消归档_未归档拒绝() {
+        when(permission.requireProject(PROJECT_ID)).thenReturn(project("active"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.archive(PROJECT_ID, true));
+        assertTrue(ex.getMessage().contains("只有已归档项目可取消归档"));
+    }
+
     @Test
     void update_happyReturnsNextVersion() {
         PmProject existing = project("active");

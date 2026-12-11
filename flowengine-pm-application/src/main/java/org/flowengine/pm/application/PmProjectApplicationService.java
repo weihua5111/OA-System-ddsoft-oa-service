@@ -178,8 +178,8 @@ public class PmProjectApplicationService {
         long maxCode = 0;
         long maxKey = 0;
         for (PmProject old : projectRepository.selectByCodePrefixIncludeDeleted(typeCode)) {
-            maxCode = Math.max(maxCode, numericSuffix(old.getProjectCode(), codePrefix));
-            maxKey = Math.max(maxKey, numericSuffix(old.getProjectKey(), typeCode));
+            maxCode = Math.max(maxCode, PmProject.numericSuffix(old.getProjectCode(), codePrefix));
+            maxKey = Math.max(maxKey, PmProject.numericSuffix(old.getProjectKey(), typeCode));
         }
         entity.setProjectCode(codePrefix + String.format("%04d", maxCode + 1));
         entity.setProjectKey(typeCode + (maxKey + 1));
@@ -187,7 +187,6 @@ public class PmProjectApplicationService {
         entity.setTemplateVersion(type.getVersion());
         // 建项拷贝实例化并锁定模板版本：类型升级只影响新项目
         entity.setConfigJson(type.getConfigJson());
-        entity.setStatus("draft");
         if (entity.getManagerId() == null) {
             entity.setManagerId(LoginHelper.getUserId());
             entity.setManagerName(LoginHelper.getNickName());
@@ -196,13 +195,7 @@ public class PmProjectApplicationService {
             entity.setSponsorId(LoginHelper.getUserId());
             entity.setSponsorName(LoginHelper.getNickName());
         }
-        entity.setVisibility(entity.getVisibility() == null ? "private" : entity.getVisibility());
-        entity.setPriority(entity.getPriority() == null ? "P2" : entity.getPriority());
-        entity.setHealth("green");
-        entity.setHealthManual("0");
-        entity.setProgress(0);
-        entity.setTaskSeq(0);
-        entity.setVersion(0);
+        entity.applyCreateDefaults();
         entity.setTenantId(LoginHelper.getTenantId());
         entity.setCreateBy(LoginHelper.getUserIdStr());
         entity.setCreateTime(LocalDateTime.now());
@@ -268,37 +261,8 @@ public class PmProjectApplicationService {
     public void submitReview(Long id) {
         permission.require(id, "project:edit");
         PmProject p = permission.requireProject(id);
-        if (!"draft".equals(p.getStatus()) && !"rejected".equals(p.getStatus())) {
-            throw new ServiceException("只有草稿或已驳回状态可提交评审");
-        }
-        List<String> missing = new ArrayList<>();
-        if (StringUtils.isBlank(p.getName())) {
-            missing.add("项目名称");
-        }
-        if (p.getTypeId() == null) {
-            missing.add("项目类型");
-        }
-        if (p.getSponsorId() == null) {
-            missing.add("发起人");
-        }
-        if (p.getManagerId() == null) {
-            missing.add("拟任负责人");
-        }
-        if (StringUtils.isBlank(p.getObjectives())) {
-            missing.add("目标与成功标准");
-        }
-        if (p.getPlannedStart() == null || p.getPlannedEnd() == null) {
-            missing.add("计划起止日期");
-        }
-        if (p.getBudgetTotal() == null || p.getBudgetTotal().signum() <= 0) {
-            missing.add("概算预算");
-        }
-        if (!missing.isEmpty()) {
-            throw new ServiceException("提交评审前必须填写：" + String.join("、", missing));
-        }
-        if (p.getPlannedEnd().isBefore(p.getPlannedStart())) {
-            throw new ServiceException("计划结束日期不能早于开始日期");
-        }
+        p.requireSubmittable();
+        p.requireReviewReady();
         PmProject patch = new PmProject();
         patch.setId(id);
         patch.setStatus("pending_review");
@@ -318,18 +282,9 @@ public class PmProjectApplicationService {
     public void review(Long id, String result, String note) {
         permission.require(id, "project:review");
         PmProject p = permission.requireProject(id);
-        if (!"pending_review".equals(p.getStatus()) && !"reviewing".equals(p.getStatus())) {
-            throw new ServiceException("当前状态不可评审");
-        }
-        String next = switch (result == null ? "" : result) {
-            case "approved" -> "approved";
-            case "rejected" -> "rejected";
-            case "hold" -> "reviewing";
-            default -> throw new ServiceException("评审结论只能是 approved/rejected/hold");
-        };
-        if ("rejected".equals(next) && StringUtils.isBlank(note)) {
-            throw new ServiceException("驳回必须填写意见");
-        }
+        p.requireReviewable();
+        String next = PmProject.reviewNextStatus(result);
+        PmProject.requireReviewNote(next, note);
         PmProject patch = new PmProject();
         patch.setId(id);
         patch.setStatus(next);
@@ -385,9 +340,7 @@ public class PmProjectApplicationService {
     public void start(Long id) {
         permission.require(id, "project:edit");
         PmProject p = permission.requireProject(id);
-        if (!"approved".equals(p.getStatus())) {
-            throw new ServiceException("只有已立项项目可启动");
-        }
+        p.requireStartable();
         PmProject patch = new PmProject();
         patch.setId(id);
         patch.setStatus("active");
@@ -405,9 +358,7 @@ public class PmProjectApplicationService {
     public void cancel(Long id) {
         permission.require(id, "project:edit");
         PmProject p = permission.requireProject(id);
-        if (!"draft".equals(p.getStatus()) && !"pending_review".equals(p.getStatus())) {
-            throw new ServiceException("只有草稿或待评审项目可取消");
-        }
+        p.requireCancellable();
         PmProject patch = new PmProject();
         patch.setId(id);
         patch.setStatus("cancelled");
@@ -424,11 +375,8 @@ public class PmProjectApplicationService {
     public void archive(Long id, boolean unarchive) {
         permission.require(id, "project:archive");
         PmProject p = permission.requireProject(id);
-        String expect = unarchive ? "archived" : "active";
+        p.requireArchivable(unarchive);
         String next = unarchive ? "active" : "archived";
-        if (!expect.equals(p.getStatus())) {
-            throw new ServiceException(unarchive ? "只有已归档项目可取消归档" : "只有进行中项目可归档");
-        }
         PmProject patch = new PmProject();
         patch.setId(id);
         patch.setStatus(next);
@@ -556,22 +504,6 @@ public class PmProjectApplicationService {
             r.setCreateTime(LocalDateTime.now());
             recycleRepository.insert(r);
             activityRecorder.record(id, "project", id, "delete", null);
-        }
-    }
-
-    /** 编号尾部数字；非数字后缀按 0 处理，避免历史脏数据阻断分配 */
-    private static long numericSuffix(String code, String prefix) {
-        if (code == null || !code.startsWith(prefix)) {
-            return 0;
-        }
-        String tail = code.substring(prefix.length());
-        if (tail.isEmpty() || !tail.chars().allMatch(Character::isDigit)) {
-            return 0;
-        }
-        try {
-            return Long.parseLong(tail);
-        } catch (NumberFormatException e) {
-            return 0;
         }
     }
 
