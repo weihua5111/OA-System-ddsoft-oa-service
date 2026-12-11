@@ -175,6 +175,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-filemanager-api</artifactId>
         </dependency>
+        <!-- 2026-12-12 M3 解除（fm1）：filemanager-api/application 移除 infra 依赖后，
+             运行时装配（Mapper/仓储适配器/mapper XML）由装配模块显式声明承担
+             （op1 7bf7743c9 / form 63f7d4876 同例），dependency:list 解析面不变。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-filemanager-infrastructure</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-notice-api</artifactId>

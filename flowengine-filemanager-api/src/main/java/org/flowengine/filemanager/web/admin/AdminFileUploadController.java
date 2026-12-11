@@ -8,10 +8,10 @@ import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
+import org.flowengine.filemanager.application.filemanager.service.FeFileQueryService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileTempStateService;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -51,7 +51,7 @@ public class AdminFileUploadController {
     private static final String DEFAULT_MODULE = FileStorageUtils.MODULE_FILEMANAGER;
 
     private final FeFileOperationService operationService;
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FeFileQueryService queryService;
     private final FeFileAuthShareService authShareService;
     // 文件存储端口，上传落盘/预览/下载读取统一走存储抽象
     private final FileStorage fileStorage;
@@ -59,12 +59,12 @@ public class AdminFileUploadController {
     private final FeFileTempStateService tempStateService;
 
     public AdminFileUploadController(FeFileOperationService operationService,
-                                     FeFileManagerMapper fileManagerMapper,
+                                     FeFileQueryService queryService,
                                      FeFileAuthShareService authShareService,
                                      FileStorage fileStorage,
                                      FeFileTempStateService tempStateService) {
         this.operationService = operationService;
-        this.fileManagerMapper = fileManagerMapper;
+        this.queryService = queryService;
         this.authShareService = authShareService;
         this.fileStorage = fileStorage;
         this.tempStateService = tempStateService;
@@ -208,7 +208,7 @@ public class AdminFileUploadController {
     public void preview(@RequestParam String path, jakarta.servlet.http.HttpServletResponse response) {
         try {
             String decodedPath = java.net.URLDecoder.decode(path, java.nio.charset.StandardCharsets.UTF_8);
-            FeFileManagerPO fileRecord = fileManagerMapper.selectLatestByFileHref(decodedPath);
+            FileLibrary fileRecord = queryService.findLatestByFileHref(decodedPath);
             if (fileRecord == null || fileRecord.getFilePath() == null) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 return;
@@ -273,10 +273,10 @@ public class AdminFileUploadController {
             String relPath = decodedPath.startsWith("/") || decodedPath.startsWith("\\")
                     ? decodedPath.substring(1) : decodedPath;
 
-            FeFileManagerPO fileRecord = fileManagerMapper.selectLatestByFileHref(decodedPath);
+            FileLibrary fileRecord = queryService.findLatestByFileHref(decodedPath);
             if (fileRecord == null) {
                 // 兼容前端两种口径（带前导 / 与不带）
-                fileRecord = fileManagerMapper.selectLatestByFileHref(relPath);
+                fileRecord = queryService.findLatestByFileHref(relPath);
             }
             if (fileRecord == null || fileRecord.getFilePath() == null) {
                 log.warn("下载请求未匹配到文件记录，已拒绝: userId={}", LoginHelper.getUserIdStr());

@@ -12,10 +12,10 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.filemanager.application.filemanager.service.FeFileQueryService;
 import org.flowengine.filemanager.application.filemanager.service.office.OfficeDocumentFileService;
 import org.flowengine.filemanager.application.filemanager.service.office.OfficeDownloadSigner;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -93,7 +93,7 @@ public class OfficeFileDownloadController {
         }
     }
 
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FeFileQueryService queryService;
 
     /**
      * 文档回源读取服务（验签 + 定位物理文件）。
@@ -108,10 +108,10 @@ public class OfficeFileDownloadController {
     /** 签名器，签发与校验共用同一实现。 */
     private final OfficeDownloadSigner downloadSigner;
 
-    public OfficeFileDownloadController(FeFileManagerMapper fileManagerMapper,
+    public OfficeFileDownloadController(FeFileQueryService queryService,
                                         OfficeDocumentFileService documentFileService,
                                         OfficeDownloadSigner downloadSigner) {
-        this.fileManagerMapper = fileManagerMapper;
+        this.queryService = queryService;
         this.documentFileService = documentFileService;
         this.downloadSigner = downloadSigner;
     }
@@ -293,7 +293,7 @@ public class OfficeFileDownloadController {
         if (!StpUtil.isLogin()) {
             return false;
         }
-        FeFileManagerPO record = fileManagerMapper.selectLatestByFilePath(safePath);
+        FileLibrary record = queryService.findLatestByFilePath(safePath);
         if (record == null) {
             // 文件中心之外的路径（如历史遗留附件）不开放下载，防止任意文件读取
             return false;

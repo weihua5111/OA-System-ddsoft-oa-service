@@ -281,6 +281,28 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public List<FileLibrary> selectByFileHrefs(List<String> fileHrefs) {
+        List<FeFileManagerPO> pos = fileManagerMapper.selectByFileHrefs(fileHrefs);
+        if (pos == null) {
+            return null;
+        }
+        // Collectors.toList 保留 null 元素（调用方依赖 po != null 判空语义），不可换 Stream.toList
+        return pos.stream().map(this::convertToDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<FileLibrary> selectLatestByFileHref(String fileHref) {
+        FeFileManagerPO po = fileManagerMapper.selectLatestByFileHref(fileHref);
+        return Optional.ofNullable(po).map(this::convertToDomain);
+    }
+
+    @Override
+    public Optional<FileLibrary> selectLatestByFilePath(String filePath) {
+        FeFileManagerPO po = fileManagerMapper.selectLatestByFilePath(filePath);
+        return Optional.ofNullable(po).map(this::convertToDomain);
+    }
+
+    @Override
     public Long findIdByPathOrHref(String path) {
         return fileManagerMapper.selectIdByPathOrHref(path);
     }

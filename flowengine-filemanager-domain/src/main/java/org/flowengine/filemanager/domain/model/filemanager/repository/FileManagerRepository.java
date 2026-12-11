@@ -434,6 +434,29 @@ public interface FileManagerRepository {
     Optional<FileLibrary> selectByFileHref(String fileHref);
 
     /**
+     * 批量按访问路径查询（回收站删除按路径定位文件）。
+     * 过滤条件与 selectByFileHref 完全一致；同一 href 有多条时由调用方取其中一条，
+     * 与单条查询的 LIMIT 1 语义相同。
+     * @param fileHrefs 文件访问路径列表
+     * @return 文件库实体列表（顺序与查询结果一致，调用方依赖 null 元素空值语义）
+     */
+    List<FileLibrary> selectByFileHrefs(List<String> fileHrefs);
+
+    /**
+     * 按统一文件访问路径查询最新有效记录（id 倒序取首条），供图片在线预览/下载反查。
+     * @param fileHref 文件访问路径
+     * @return 文件库实体，不存在时返回空
+     */
+    Optional<FileLibrary> selectLatestByFileHref(String fileHref);
+
+    /**
+     * 按物理路径反查文件中心最新记录（id 倒序取首条），用于 Office 下载的归属校验。
+     * @param filePath 文件物理路径
+     * @return 文件库实体，不存在时返回空
+     */
+    Optional<FileLibrary> selectLatestByFilePath(String filePath);
+
+    /**
      * 按物理路径或 href 解析文件ID。
      *
      * @param path 文件路径

@@ -22,10 +22,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-filemanager-domain</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-filemanager-infrastructure</artifactId>
-        </dependency>
+        <!-- 2026-12-12 M3 存量债务解除（fm1）：5 个控制器的 infrastructure 引用清零
+             （3 个直连 FeFileManagerMapper 的查询下沉 FeFileQueryService + FileManagerRepository
+             端口，2 个死 import 删除），api 主源码与测试均零 infrastructure 引用，
+             原 flowengine-filemanager-infrastructure 依赖移除（form 9ab1b4a62 同例）。
+             运行时装配由 flowengine-server 显式声明 filemanager-infrastructure 承担。 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-filemanager-application</artifactId>
@@ -120,6 +121,13 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>3.0.3</version>
+        </dependency>
+        <!-- 控制器行为锁定/契约测试（answer-api 同例）：Mockito 静态 mock LoginHelper/StpUtil，
+             MockHttpServletResponse 锁定预览/下载响应头与状态码。test 作用域不进产物。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

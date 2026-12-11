@@ -5,8 +5,6 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileQueryService;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -23,14 +21,11 @@ public class AdminFileDeleteController {
 
     private final FeFileOperationService operationService;
     private final FeFileQueryService queryService;
-    private final FeFileManagerMapper fileManagerMapper;
 
     public AdminFileDeleteController(FeFileOperationService operationService,
-                                    FeFileQueryService queryService,
-                                    FeFileManagerMapper fileManagerMapper) {
+                                    FeFileQueryService queryService) {
         this.operationService = operationService;
         this.queryService = queryService;
-        this.fileManagerMapper = fileManagerMapper;
     }
 
     /**
@@ -50,26 +45,9 @@ public class AdminFileDeleteController {
             }
 
             // 将路径转换为文件ID并移动到回收站
-            // 一次取回全部路径对应的文件，替代逐个 selectByFileHref（原本 N 次查询）；
-            // 同一路径命中多条时取第一条，与单条查询的 LIMIT 1 一致。
-            // 开发时间：2026-10-05
-            // 作者：chenweihua
-            List<FeFileManagerPO> files = fileManagerMapper.selectByFileHrefs(paths);
-            Map<String, FeFileManagerPO> fileByHref = new HashMap<>();
-            if (files != null) {
-                for (FeFileManagerPO po : files) {
-                    if (po != null && po.getFileHref() != null) {
-                        fileByHref.putIfAbsent(po.getFileHref(), po);
-                    }
-                }
-            }
-            List<Long> fileIds = new ArrayList<>();
-            for (String path : paths) {
-                var file = fileByHref.get(path);
-                if (file != null && !"1".equals(file.getRecycleFlag())) {
-                    fileIds.add(file.getId());
-                }
-            }
+            // （解析口径原样下沉 FeFileQueryService.findDeletableIdsByHrefs：
+            // 一次取回全部路径对应的文件，同一路径命中多条时取第一条，回收站跳过）
+            List<Long> fileIds = queryService.findDeletableIdsByHrefs(paths);
 
             if (fileIds.isEmpty()) {
                 return R.fail("没有找到可删除的文件");

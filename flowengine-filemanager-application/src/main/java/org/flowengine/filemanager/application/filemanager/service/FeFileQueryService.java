@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
@@ -10,6 +11,7 @@ import org.flowengine.filemanager.domain.model.filemanager.value.FileSearchQuery
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,6 +63,56 @@ public class FeFileQueryService {
         this.cacheService = cacheService;
         this.userRecordRepository = userRecordRepository;
         this.shareRepository = shareRepository;
+    }
+
+    /**
+     * 将访问路径列表解析为可删除（非回收站）的文件ID列表。
+     *
+     * <p>2026-12-12 M3 解除：原 AdminFileDeleteController.delToRecycle 内的
+     * 「路径→文件ID」解析块原样下沉本方法（form 9ab1b4a62 口径），
+     * 语义逐字保持：一次取回全部路径对应的文件，替代逐个 selectByFileHref（原本 N 次查询）；
+     * 同一路径命中多条时取第一条，与单条查询的 LIMIT 1 一致；
+     * 结果按入参路径顺序，回收站（recycleFlag=1）跳过，null 记录/null href 忽略。
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     *
+     * @param paths 文件访问路径列表
+     * @return 可删除的文件ID列表（按入参路径顺序）
+     */
+    public List<Long> findDeletableIdsByHrefs(List<String> paths) {
+        List<FileLibrary> files = fileManagerRepository.selectByFileHrefs(paths);
+        Map<String, FileLibrary> fileByHref = new HashMap<>();
+        if (files != null) {
+            for (FileLibrary po : files) {
+                if (po != null && po.getFileHref() != null) {
+                    fileByHref.putIfAbsent(po.getFileHref(), po);
+                }
+            }
+        }
+        List<Long> fileIds = new ArrayList<>();
+        for (String path : paths) {
+            var file = fileByHref.get(path);
+            if (file != null && !"1".equals(file.getRecycleFlag())) {
+                fileIds.add(file.getId());
+            }
+        }
+        return fileIds;
+    }
+
+    /**
+     * 按统一文件访问路径反查最新有效记录（预览/下载用）。
+     * 未命中返回 null，与 Mapper 空值语义一致，调用方判空口径不变。
+     */
+    public FileLibrary findLatestByFileHref(String fileHref) {
+        return fileManagerRepository.selectLatestByFileHref(fileHref).orElse(null);
+    }
+
+    /**
+     * 按物理路径反查文件中心最新记录（Office 下载归属校验用）。
+     * 未命中返回 null，与 Mapper 空值语义一致，调用方判空口径不变。
+     */
+    public FileLibrary findLatestByFilePath(String filePath) {
+        return fileManagerRepository.selectLatestByFilePath(filePath).orElse(null);
     }
 
     /**

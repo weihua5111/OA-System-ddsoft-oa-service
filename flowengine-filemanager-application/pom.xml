@@ -4,7 +4,7 @@
     内容：org.flowengine.filemanager.application.*（应用服务/DTO）
           + org.flowengine.filemanager.config.*（模块配置/AutoConfiguration）
           + META-INF/spring/AutoConfiguration.imports
-    依赖方向：flowengine-filemanager-domain + flowengine-filemanager-infrastructure
+    依赖方向：flowengine-filemanager-domain（2026-12-12 起零 infrastructure 依赖，fm1）
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -27,9 +27,17 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-filemanager-domain</artifactId>
         </dependency>
+        <!-- 2026-12-12 M3 解除（fm1）：application 主源码与测试经全量 grep 核验零
+             infrastructure 引用（含字符串/反射形态），原 compile 依赖移除，
+             避免经传递依赖把 infra 泄漏回 api 的编译 classpath（form 63f7d4876 同口径）。
+             运行时装配由 flowengine-server 显式声明 filemanager-infrastructure 承担。 -->
+
+        <!-- PDFBox（FeFileCoverService/FePdfCoverService 封面渲染）：原经 infra 传递引入，
+             infra 依赖移除后按 form 63f7d4876 同例显式声明，版本与原传递解析一致 -->
         <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-filemanager-infrastructure</artifactId>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.3</version>
         </dependency>
 
         <!-- 20261111-chenweihua：问卷模板（quire）表单模式复用表单域的物理表管理
