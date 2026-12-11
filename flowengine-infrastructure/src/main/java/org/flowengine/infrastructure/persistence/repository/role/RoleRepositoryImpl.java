@@ -126,7 +126,8 @@ public class RoleRepositoryImpl implements RoleRepository {
         role.setDeptCheckStrictly(Boolean.TRUE.equals(sysRole.getDeptCheckStrictly()));
         role.setRemark(sysRole.getRemark());
         role.setStatus(sysRole.getStatus() != null && "0".equals(sysRole.getStatus()) ? RoleStatus.NORMAL : RoleStatus.DISABLED);
-        role.setDataScope(sysRole.getDataScope() != null ? DataScope.fromCode(sysRole.getDataScope()) : null);
+        // fromCode 自身已对空值与未知码返回 null，不必再在外层判空
+        role.setDataScope(DataScope.fromCode(sysRole.getDataScope()));
         role.setMenuIds(new HashSet<>());
         role.setDeptIds(new HashSet<>());
         return role;
