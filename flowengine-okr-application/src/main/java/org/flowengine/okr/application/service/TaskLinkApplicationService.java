@@ -132,12 +132,7 @@ public class TaskLinkApplicationService {
         if (link == null) {
             throw new ServiceException("任务关联信息不能为空");
         }
-        if (link.getKeyResultId() == null) {
-            throw new ServiceException("任务关联必须指定关键结果");
-        }
-        if (link.getTaskId() == null) {
-            throw new ServiceException("任务关联必须指定任务");
-        }
+        link.requireIdentity();
 
         FeOkrKeyResult kr = keyResultRepository.selectById(link.getKeyResultId());
         if (kr == null) {
@@ -163,16 +158,9 @@ public class TaskLinkApplicationService {
         log.info("挂载任务：kr={}, task={}, 标题={}", link.getKeyResultId(), link.getTaskId(),
                 link.getTaskTitleSnapshot());
 
-        // 继承 KR 的归属，不接受调用方传入——否则关联行会挂在别的 O/周期下，统计漏掉
-        link.setObjectiveId(kr.getObjectiveId());
-        link.setCycleId(kr.getCycleId());
-        if (!StringUtils.hasText(link.getLinkType())) {
-            link.setLinkType("support");
-        }
-        if (!StringUtils.hasText(link.getMilestoneFlag())) {
-            link.setMilestoneFlag("0");
-        }
-        link.setDelFlag("0");
+        // 继承 KR 的归属与挂载缺省，规则在实体上（与拆解回挂共用同一套）
+        link.inheritFrom(kr);
+        link.initForLink();
         return taskLinkRepository.insert(link);
     }
 
@@ -362,12 +350,9 @@ public class TaskLinkApplicationService {
         FeOkrTaskLink link = new FeOkrTaskLink()
                 .setKeyResultId(keyResultId)
                 .setTaskId(taskId)
-                .setPlanId(planId)
-                .setObjectiveId(kr.getObjectiveId())
-                .setCycleId(kr.getCycleId())
-                .setLinkType("support")
-                .setMilestoneFlag("0")
-                .setDelFlag("0");
+                .setPlanId(planId);
+        link.inheritFrom(kr);
+        link.initForLink();
         link.setTaskTitleSnapshot(title);
         return taskLinkRepository.insert(link);
     }

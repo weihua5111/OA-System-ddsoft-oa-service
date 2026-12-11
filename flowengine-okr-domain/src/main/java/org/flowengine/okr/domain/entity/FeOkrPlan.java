@@ -3,6 +3,8 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.core.exception.ServiceException;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -80,4 +82,54 @@ public class FeOkrPlan implements Serializable {
     private Long updateBy;
 
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则 ====================
+
+    /** 标题长度上限 */
+    public static final int TITLE_MAX = 200;
+
+    /**
+     * 标题归一化 + 校验：trim 后非空、不超 200 字，返回 trim 后的标题。
+     * 创建与编辑共用，避免两处各写一遍导致口径漂移。
+     */
+    public static String requireValidTitle(String raw) {
+        String title = raw == null ? null : raw.trim();
+        if (title == null || title.isEmpty()) {
+            throw new ServiceException("计划标题不能为空");
+        }
+        if (title.length() > TITLE_MAX) {
+            throw new ServiceException("计划标题长度不能超过 " + TITLE_MAX + " 字");
+        }
+        return title;
+    }
+
+    /** 起止都给了才校验顺序；只给一侧视为不改（与既有更新口径一致）。 */
+    public static void validateDateRange(LocalDate start, LocalDate end) {
+        if (start != null && end != null && start.isAfter(end)) {
+            throw new ServiceException("计划开始时间不能晚于结束时间");
+        }
+    }
+
+    /** 负责人必填（调用方已先按 KR 做过缺省回退）。 */
+    public void requireOwner() {
+        if (ownerId == null) {
+            throw new ServiceException("请选择计划负责人");
+        }
+    }
+
+    /** 归属继承自 KR：整棵 OKR 树与按周期/目标汇总都靠这三列，不接受调用方传入。 */
+    public void inheritFrom(FeOkrKeyResult kr) {
+        this.krId = kr.getId();
+        this.objectiveId = kr.getObjectiveId();
+        this.cycleId = kr.getCycleId();
+        this.deptId = deptId == null ? kr.getDeptId() : deptId;
+    }
+
+    /** 创建缺省：排序 0、未删除。只补空不覆盖显式值。 */
+    public void initForCreate() {
+        if (sortOrder == null) {
+            this.sortOrder = 0;
+        }
+        this.delFlag = "0";
+    }
 }

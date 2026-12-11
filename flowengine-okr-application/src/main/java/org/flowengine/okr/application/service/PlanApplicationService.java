@@ -85,7 +85,6 @@ public class PlanApplicationService {
     public static final String PLAN_STATUS_OVERDUE = "overdue";
 
     private static final String NOT_DELETED = "0";
-    private static final int TITLE_MAX = 200;
 
     /** 目标 / KR / 计划统一按 sort_order 再 id 升序，一处定义避免三层各自漂移 */
     private static final Comparator<FeOkrObjective> BY_SORT_THEN_ID_OBJECTIVE =
@@ -134,35 +133,22 @@ public class PlanApplicationService {
 
     /** 校验 + 落库 + 留痕；create 与 createPlanWithTasks 共用，避免两条路校验口径不一致 */
     private Long savePlan(FeOkrKeyResult kr, OkrPlanCmd cmd) {
-        String title = cmd.getTitle() == null ? null : cmd.getTitle().trim();
-        if (title == null || title.isEmpty()) {
-            throw new ServiceException("计划标题不能为空");
-        }
-        if (title.length() > TITLE_MAX) {
-            throw new ServiceException("计划标题长度不能超过 " + TITLE_MAX + " 字");
-        }
-        if (cmd.getStartDate() != null && cmd.getEndDate() != null
-                && cmd.getStartDate().isAfter(cmd.getEndDate())) {
-            throw new ServiceException("计划开始时间不能晚于结束时间");
-        }
+        String title = FeOkrPlan.requireValidTitle(cmd.getTitle());
+        FeOkrPlan.validateDateRange(cmd.getStartDate(), cmd.getEndDate());
         Long ownerId = cmd.getOwnerId() != null ? cmd.getOwnerId() : kr.getOwnerId();
-        if (ownerId == null) {
-            throw new ServiceException("请选择计划负责人");
-        }
 
         FeOkrPlan plan = new FeOkrPlan()
-                .setKrId(kr.getId())
-                .setObjectiveId(kr.getObjectiveId())
-                .setCycleId(kr.getCycleId())
                 .setTitle(title)
                 .setDescription(trimOrNull(cmd.getDescription()))
                 .setAttachJson(trimOrNull(cmd.getAttachJson()))
                 .setStartDate(cmd.getStartDate())
                 .setEndDate(cmd.getEndDate())
                 .setOwnerId(ownerId)
-                .setDeptId(cmd.getDeptId() != null ? cmd.getDeptId() : kr.getDeptId())
-                .setSortOrder(cmd.getSortOrder() != null ? cmd.getSortOrder() : 0)
-                .setDelFlag(NOT_DELETED);
+                .setDeptId(cmd.getDeptId())
+                .setSortOrder(cmd.getSortOrder());
+        plan.requireOwner();
+        plan.inheritFrom(kr);
+        plan.initForCreate();
         Long id = planRepository.save(plan);
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_PLAN, id, plan.getCycleId(), plan, null);
         return id;
@@ -173,17 +159,8 @@ public class PlanApplicationService {
     public void update(Long id, OkrPlanCmd cmd) {
         FeOkrPlan exist = requirePlan(id);
         requireReadableKeyResult(exist.getKrId());
-        String title = cmd.getTitle() == null ? null : cmd.getTitle().trim();
-        if (title == null || title.isEmpty()) {
-            throw new ServiceException("计划标题不能为空");
-        }
-        if (title.length() > TITLE_MAX) {
-            throw new ServiceException("计划标题长度不能超过 " + TITLE_MAX + " 字");
-        }
-        if (cmd.getStartDate() != null && cmd.getEndDate() != null
-                && cmd.getStartDate().isAfter(cmd.getEndDate())) {
-            throw new ServiceException("计划开始时间不能晚于结束时间");
-        }
+        String title = FeOkrPlan.requireValidTitle(cmd.getTitle());
+        FeOkrPlan.validateDateRange(cmd.getStartDate(), cmd.getEndDate());
 
         // before 必须在改动之前取：update 是「查出 exist → 覆盖字段 → 落库」，改完再取前后就一样了
         Map<String, Object> before = changeRecorder.trace(exist);

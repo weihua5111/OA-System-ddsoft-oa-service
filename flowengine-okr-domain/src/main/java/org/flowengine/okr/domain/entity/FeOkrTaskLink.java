@@ -3,6 +3,9 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -69,4 +72,38 @@ public class FeOkrTaskLink implements Serializable {
      * 与「OKR 对任务只读」的边界冲突。需要时经 OkrTaskGateway 实时取。
      */
     private transient String taskTitleSnapshot;
+
+    // ==================== 领域规则 ====================
+
+    /** 身份完整性：必须指定 KR 与任务。挂载前置。 */
+    public void requireIdentity() {
+        if (keyResultId == null) {
+            throw new ServiceException("任务关联必须指定关键结果");
+        }
+        if (taskId == null) {
+            throw new ServiceException("任务关联必须指定任务");
+        }
+    }
+
+    /**
+     * 归属继承自 KR，不接受调用方传入——否则关联行会挂在别的 O/周期下，统计漏掉。
+     */
+    public void inheritFrom(FeOkrKeyResult kr) {
+        this.objectiveId = kr.getObjectiveId();
+        this.cycleId = kr.getCycleId();
+    }
+
+    /**
+     * 挂载缺省：支撑型、非里程碑、未删除。只补空不覆盖显式值。
+     * 手动挂载与拆解回挂共用此方法，保证两条路建出的关联行形状一致。
+     */
+    public void initForLink() {
+        if (StringUtils.isBlank(linkType)) {
+            this.linkType = "support";
+        }
+        if (StringUtils.isBlank(milestoneFlag)) {
+            this.milestoneFlag = "0";
+        }
+        this.delFlag = "0";
+    }
 }
