@@ -227,4 +227,76 @@ public interface StepSignUserRepository {
      * @return 该实例全部正常签字行；Mapper 返回 null 时原样返回 null（薄委托）
      */
     List<StepSignUser> listByInstId(String instId);
+
+    // ==================== AD-002 第五批新增（TaskQueryService / ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按用户查询待办签字行（待办列表 / 日历视图共用口径）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectByUserId}：
+     * ROW_NUMBER 按 (inst_id, step_id, user_id) 去重取 id 最小行，
+     * 排除已撤回/已结束/已冻结实例，过滤与排序全部由 Mapper 既有 SQL 承载。
+     *
+     * @param userId 用户ID（调用方先经登录态兜底解析）
+     * @return 待办签字行；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listByUserId(String userId);
+
+    /**
+     * 按用户分页查询已办签字行（含「本人发起过的流程」补集）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectDoneByUserId}：
+     * ORDER BY sort_time DESC NULLS LAST, task_id DESC + LIMIT/OFFSET，
+     * 三参原样转交，本端口不追加条件、不改排序。
+     *
+     * @param userId 用户ID
+     * @param offset 偏移量（Mapper 参数名 offset，语义由调用方承载）
+     * @param limit  条数上限
+     * @return 已办签字行；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listDoneByUserId(String userId, Integer offset, Integer limit);
+
+    /**
+     * 按用户统计已办数量。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#countDoneByUserId}（含已结束流程）。
+     *
+     * @param userId 用户ID
+     * @return 已办数量（Mapper 返回值原样透传）
+     */
+    long countDoneByUserId(String userId);
+
+    /**
+     * 按用户分页查询待办签字行（兼容层待办分页）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#selectTodoByUserIdPage}：
+     * 与 selectByUserId 同一去重口径，ORDER BY create_time DESC, id DESC + LIMIT/OFFSET。
+     *
+     * @param userId 用户ID
+     * @param offset 偏移量
+     * @param limit  条数上限
+     * @return 待办签字行；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listTodoByUserIdPage(String userId, int offset, int limit);
+
+    /**
+     * 按用户统计待办数量。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#countTodoByUserId}
+     * （GROUP BY 去重后 COUNT，与 selectByUserId 同口径）。
+     *
+     * @param userId 用户ID
+     * @return 待办数量（Mapper 返回值原样透传）
+     */
+    long countTodoByUserId(String userId);
+
+    /**
+     * 按流程实例 ID 物理删除签字行（彻底删除专用）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#deleteByInstId}，本端口不做加工。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

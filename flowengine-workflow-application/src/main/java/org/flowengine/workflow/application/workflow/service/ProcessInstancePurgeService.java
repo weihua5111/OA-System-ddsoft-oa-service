@@ -3,23 +3,23 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.repository.AttachmentRepository;
+import org.flowengine.workflow.domain.repository.ForwardRecordRepository;
+import org.flowengine.workflow.domain.repository.HistoricTaskRepository;
+import org.flowengine.workflow.domain.repository.InstBackRepository;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstHoldUpRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstRelatedDataRepository;
+import org.flowengine.workflow.domain.repository.InstinfoUeditorStampRepository;
+import org.flowengine.workflow.domain.repository.ProcOpinionRepository;
+import org.flowengine.workflow.domain.repository.StepInstanceRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.TempSignUserRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeNotifyRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeRepository;
+import org.flowengine.workflow.domain.repository.WfUrgeRecordRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.AttachmentMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.HistoricTaskMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstHoldUpMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstinfoUeditorStampMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcOpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfUrgeRecordMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,23 +57,23 @@ public class ProcessInstancePurgeService {
     // 20261130-chenweihua：物理删除单独走引擎网关终止实例，不再复用软删除方法
     private final FlowableEngineGateway flowableEngineGateway;
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final TempSignUserMapper tempSignUserMapper;
-    private final InstCCMapper instCCMapper;
-    private final ProcOpinionMapper procOpinionMapper;
-    private final AttachmentMapper attachmentMapper;
-    private final ForwardRecordMapper forwardRecordMapper;
-    private final HistoricTaskMapper historicTaskMapper;
-    private final WfSubscribeMapper wfSubscribeMapper;
-    private final WfSubscribeNotifyMapper wfSubscribeNotifyMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final StepInstanceRepository stepInstanceRepository;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final TempSignUserRepository tempSignUserRepository;
+    private final InstCcRepository instCcRepository;
+    private final ProcOpinionRepository procOpinionRepository;
+    private final AttachmentRepository attachmentRepository;
+    private final ForwardRecordRepository forwardRecordRepository;
+    private final HistoricTaskRepository historicTaskRepository;
+    private final WfSubscribeRepository wfSubscribeRepository;
+    private final WfSubscribeNotifyRepository wfSubscribeNotifyRepository;
     /** 关联数据：真实表 fe_wf_inst_related_data（按 inst_id 定位） */
-    private final InstRelatedDataMapper instRelatedDataMapper;
-    private final InstinfoUeditorStampMapper instinfoUeditorStampMapper;
-    private final InstHoldUpMapper instHoldUpMapper;
-    private final InstBackMapper instBackMapper;
-    private final WfUrgeRecordMapper wfUrgeRecordMapper;
+    private final InstRelatedDataRepository instRelatedDataRepository;
+    private final InstinfoUeditorStampRepository instinfoUeditorStampRepository;
+    private final InstHoldUpRepository instHoldUpRepository;
+    private final InstBackRepository instBackRepository;
+    private final WfUrgeRecordRepository wfUrgeRecordRepository;
 
     /**
      * 彻底删除一个流程实例（物理删除，不可恢复）。
@@ -99,7 +99,7 @@ public class ProcessInstancePurgeService {
 
         // 20261130-chenweihua：不能复用 deleteProcessInst —— 它现在只「软删除 + 引擎挂起」，
         // 物理删除必须真正终止引擎实例，否则业务表删干净了 Flowable 里还在跑。
-        var inst = instInfoMapper.selectByInstId(instId);
+        var inst = instInfoRepository.findByInstId(instId).orElse(null);
         if (inst == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
@@ -111,28 +111,28 @@ public class ProcessInstancePurgeService {
         }
 
         // 2) 实例级关联表物理清理（顺序：明细表 → 主流程表）
-        instCCMapper.deleteByInstId(instId);                    // fe_wf_inst_cc 抄送
-        procOpinionMapper.deleteByInstId(instId);               // fe_wf_opinion 意见
-        attachmentMapper.deleteByInstId(instId);                // fe_wf_attachment 附件
-        instStepMapper.deleteByInstId(instId);                  // fe_wf_inst_step 步骤实例
-        stepSignUserMapper.deleteByInstId(instId);              // fe_wf_step_sign_user 待办/已办
-        tempSignUserMapper.deleteByInstId(instId);              // fe_wf_temp_sign_user 临时会签
-        forwardRecordMapper.deleteByInstId(instId);             // fe_wf_forward_record 转办记录
-        historicTaskMapper.deleteByInstId(instId);              // fe_wf_historic_task 历史任务
-        wfSubscribeMapper.deleteByInstId(instId);               // fe_wf_subscribe 订阅
-        wfSubscribeNotifyMapper.deleteByInstId(instId);         // fe_wf_subscribe_notify 订阅通知
-        instRelatedDataMapper.deleteByInstId(instId);              // fe_wf_inst_related_data 关联数据
-        instinfoUeditorStampMapper.deleteByInstId(instId);      // fe_wf_instinfo_ueditor_stamp 印章位置
-        instHoldUpMapper.deleteByInstId(instId);                // fe_wf_inst_hold_up 挂起
-        instBackMapper.deleteByInstId(instId);                  // fe_wf_inst_back 退回
-        wfUrgeRecordMapper.deleteByInstId(instId);              // fe_wf_urge_record 催办
+        instCcRepository.deleteByInstId(instId);                    // fe_wf_inst_cc 抄送
+        procOpinionRepository.deleteByInstId(instId);               // fe_wf_opinion 意见
+        attachmentRepository.deleteByInstId(instId);                // fe_wf_attachment 附件
+        stepInstanceRepository.deleteByProcessInstanceId(instId);   // fe_wf_inst_step 步骤实例
+        stepSignUserRepository.deleteByInstId(instId);              // fe_wf_step_sign_user 待办/已办
+        tempSignUserRepository.deleteByInstId(instId);              // fe_wf_temp_sign_user 临时会签
+        forwardRecordRepository.deleteByInstId(instId);             // fe_wf_forward_record 转办记录
+        historicTaskRepository.deleteByInstId(instId);              // fe_wf_historic_task 历史任务
+        wfSubscribeRepository.deleteByInstId(instId);               // fe_wf_subscribe 订阅
+        wfSubscribeNotifyRepository.deleteByInstId(instId);         // fe_wf_subscribe_notify 订阅通知
+        instRelatedDataRepository.deleteByInstId(instId);              // fe_wf_inst_related_data 关联数据
+        instinfoUeditorStampRepository.deleteByInstId(instId);      // fe_wf_instinfo_ueditor_stamp 印章位置
+        instHoldUpRepository.deleteByInstId(instId);                // fe_wf_inst_hold_up 挂起
+        instBackRepository.deleteByInstId(instId);                  // fe_wf_inst_back 退回
+        wfUrgeRecordRepository.deleteByInstId(instId);              // fe_wf_urge_record 催办
         // 这里不再清「印章使用」。
         // 库里真实存在的是 fe_wf_stamp_usage（fe_workflow_stamp_usage 从未建表），它按
         // 「业务类型 + 业务ID」记录印章被哪个单据引用，没有 inst_id，与实例不是一对一，
         // 按实例删会误伤别的业务；实例级盖章数据已由上面的 fe_wf_instinfo_ueditor_stamp 覆盖。
 
         // 3) 主表物理删除
-        int deleted = instInfoMapper.physicalDeleteByInstId(instId);
+        int deleted = instInfoRepository.physicalDeleteByInstId(instId);
 
         log.info("[彻底删除] 完成: instId={}, fe_wf_inst_info 删除行数={}", instId, deleted);
     }

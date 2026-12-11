@@ -669,6 +669,46 @@ public interface WorkflowPOConverter {
     ProcessDefinitionDTO toProcessDefinitionDTO(ProcInfoPO po);
     List<ProcessDefinitionDTO> toProcessDefinitionDTOList(List<ProcInfoPO> poList);
 
+    // ========== ProcessDefinition (ProcInfo) 领域模型/DTO（AD-002 第五批端口化） ==========
+    // ignore 清单与上方 ProcInfoPO 版本逐字一致；domain ProcInfo 与 PO 的
+    // id/name/version/description/status 字段同名同型，MapStruct 生成映射等价
+    // （id Long→String、status Integer→String 均走同一 null 安全转换）。
+    @Mappings({
+        @Mapping(target = "instanceCount", ignore = true),
+        @Mapping(target = "categoryName", ignore = true),
+        @Mapping(target = "key", ignore = true),
+        @Mapping(target = "category", ignore = true),
+        @Mapping(target = "deptId", ignore = true),
+        @Mapping(target = "deptName", ignore = true),
+        @Mapping(target = "deploymentId", ignore = true),
+        @Mapping(target = "suspended", ignore = true),
+        @Mapping(target = "resourceName", ignore = true),
+        @Mapping(target = "diagramResourceName", ignore = true),
+        @Mapping(target = "createTime", ignore = true),
+        @Mapping(target = "isDeleted", ignore = true),
+        @Mapping(target = "collection", ignore = true),
+        @Mapping(target = "source", ignore = true),
+        // ProcInfo（fe_wf_proc_info）没有这三列，
+        // 它们属于 fe_wf_model，由 ProcessDefinitionApplicationService 的 buildDrafts /
+        // buildPublished 从 WorkflowModel 透传，MapStruct 这里无从取值。
+        @Mapping(target = "createBy", ignore = true),
+        @Mapping(target = "creatorName", ignore = true),
+        @Mapping(target = "externalUse", ignore = true)
+    })
+    ProcessDefinitionDTO toProcessDefinitionDTOFromDomain(
+            org.flowengine.workflow.domain.model.definition.ProcInfo domain);
+
+    /** null 入参返回 null、逐元素映射，与 MapStruct 列表映射口径一致。 */
+    default List<ProcessDefinitionDTO> toProcessDefinitionDTOListFromDomain(
+            List<org.flowengine.workflow.domain.model.definition.ProcInfo> domainList) {
+        if (domainList == null) {
+            return null;
+        }
+        return domainList.stream()
+                .map(this::toProcessDefinitionDTOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== WorkflowModel PO/VO ==========
     @Mappings({
         @Mapping(target = "modelId", ignore = true),

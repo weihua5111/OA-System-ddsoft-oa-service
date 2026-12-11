@@ -148,4 +148,42 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
         po.setDelFlag(domain.getDelFlag());
         return po;
     }
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 自定义 SQL 原样转发（WHERE cateid + del_flag=0 ORDER BY id DESC）。 */
+    @Override
+    public List<ProcInfo> findByCateid(Long cateid) {
+        List<ProcInfoPO> poList = procInfoMapper.selectByCateid(cateid);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转发（WHERE proc_id + del_flag=0 LIMIT 1），未命中返回 null。 */
+    @Override
+    public ProcInfo findByProcId(String procId) {
+        return toDomain(procInfoMapper.selectByProcId(procId));
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转发（WHERE key + del_flag=0 ORDER BY version DESC LIMIT 1）。 */
+    @Override
+    public ProcInfo findLatestByKey(String key) {
+        return toDomain(procInfoMapper.selectLatestByKey(key));
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转发（WHERE key ORDER BY version DESC，无 del_flag 过滤）。 */
+    @Override
+    public List<ProcInfo> findByKey(String key) {
+        List<ProcInfoPO> poList = procInfoMapper.selectByKey(key);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
 }

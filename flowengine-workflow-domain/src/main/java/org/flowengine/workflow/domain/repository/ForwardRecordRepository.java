@@ -91,4 +91,16 @@ public interface ForwardRecordRepository {
      * @return 原办理人且保留权限返回 true
      */
     boolean hasOriginalPermission(String userId, String taskId);
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按流程实例 ID 物理删除转办记录行（彻底删除专用）。
+     *
+     * <p>口径逐字沿用 {@code ForwardRecordMapper#deleteByInstId}，本端口不做加工。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

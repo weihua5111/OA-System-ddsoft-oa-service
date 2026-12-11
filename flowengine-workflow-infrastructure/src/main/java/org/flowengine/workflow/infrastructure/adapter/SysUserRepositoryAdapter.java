@@ -106,6 +106,20 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
                 .collect(Collectors.toList());
     }
 
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工（含 null）。 */
+    @Override
+    public List<Long> findPostIdsByUserId(Long userId) {
+        return sysUserMapper.selectPostIdsByUserId(userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交 SysRoleMapper 自定义 SQL，返回值不做加工（含 null）。 */
+    @Override
+    public List<Long> findRoleIdsByUserId(Long userId) {
+        return sysRoleMapper.selectRoleIdsByUserId(userId);
+    }
+
     /**
      * 持久化对象转领域模型
      */

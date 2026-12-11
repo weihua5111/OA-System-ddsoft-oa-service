@@ -222,4 +222,18 @@ public class CategoryRepositoryAdapter implements CategoryRepository {
         po.setRemark(category.getRemark());
         return po;
     }
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} BaseMapper.selectBatchIds 按主键批量查原样转交，逐字段转换。 */
+    @Override
+    public List<Category> findByIds(Collection<Long> ids) {
+        List<CategoryPO> poList = categoryMapper.selectBatchIds(ids);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
 }

@@ -1,23 +1,23 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
-import org.flowengine.workflow.infrastructure.workflow.mapper.AttachmentMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.HistoricTaskMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstHoldUpMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstinfoUeditorStampMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcOpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfUrgeRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.AttachmentRepository;
+import org.flowengine.workflow.domain.repository.ForwardRecordRepository;
+import org.flowengine.workflow.domain.repository.HistoricTaskRepository;
+import org.flowengine.workflow.domain.repository.InstBackRepository;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstHoldUpRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstRelatedDataRepository;
+import org.flowengine.workflow.domain.repository.InstinfoUeditorStampRepository;
+import org.flowengine.workflow.domain.repository.ProcOpinionRepository;
+import org.flowengine.workflow.domain.repository.StepInstanceRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.TempSignUserRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeNotifyRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeRepository;
+import org.flowengine.workflow.domain.repository.WfUrgeRecordRepository;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,6 +47,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
  *
  * <p>这类缺陷靠肉眼读清理清单抓不住：表名写在 SQL 注解里，不执行就不会暴露。
  * 所以用一条结构约束把「不得依赖不存在的表」钉在代码上。
+ *
+ * <p>AD-002 第五批端口化：注入类型由 Mapper 换为 domain 端口，断言口径不变。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -56,37 +59,37 @@ class ProcessInstancePurgeServiceTest {
     @Mock
     private FlowableEngineGateway flowableEngineGateway;
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
     @Mock
-    private InstStepMapper instStepMapper;
+    private StepInstanceRepository stepInstanceRepository;
     @Mock
-    private StepSignUserMapper stepSignUserMapper;
+    private StepSignUserRepository stepSignUserRepository;
     @Mock
-    private TempSignUserMapper tempSignUserMapper;
+    private TempSignUserRepository tempSignUserRepository;
     @Mock
-    private InstCCMapper instCCMapper;
+    private InstCcRepository instCcRepository;
     @Mock
-    private ProcOpinionMapper procOpinionMapper;
+    private ProcOpinionRepository procOpinionRepository;
     @Mock
-    private AttachmentMapper attachmentMapper;
+    private AttachmentRepository attachmentRepository;
     @Mock
-    private ForwardRecordMapper forwardRecordMapper;
+    private ForwardRecordRepository forwardRecordRepository;
     @Mock
-    private HistoricTaskMapper historicTaskMapper;
+    private HistoricTaskRepository historicTaskRepository;
     @Mock
-    private WfSubscribeMapper wfSubscribeMapper;
+    private WfSubscribeRepository wfSubscribeRepository;
     @Mock
-    private WfSubscribeNotifyMapper wfSubscribeNotifyMapper;
+    private WfSubscribeNotifyRepository wfSubscribeNotifyRepository;
     @Mock
-    private InstRelatedDataMapper instRelatedDataMapper;
+    private InstRelatedDataRepository instRelatedDataRepository;
     @Mock
-    private InstinfoUeditorStampMapper instinfoUeditorStampMapper;
+    private InstinfoUeditorStampRepository instinfoUeditorStampRepository;
     @Mock
-    private InstHoldUpMapper instHoldUpMapper;
+    private InstHoldUpRepository instHoldUpRepository;
     @Mock
-    private InstBackMapper instBackMapper;
+    private InstBackRepository instBackRepository;
     @Mock
-    private WfUrgeRecordMapper wfUrgeRecordMapper;
+    private WfUrgeRecordRepository wfUrgeRecordRepository;
 
     @InjectMocks
     private ProcessInstancePurgeService purgeService;
@@ -110,22 +113,22 @@ class ProcessInstancePurgeServiceTest {
     /** 关联数据要走真实表 fe_wf_inst_related_data（按 inst_id 定位） */
     @Test
     void purgeShouldCleanRelatedDataByInstId() {
-        when(instInfoMapper.selectByInstId("inst-1")).thenReturn(new InstInfoPO());
+        when(instInfoRepository.findByInstId("inst-1")).thenReturn(Optional.of(new InstInfo()));
         when(flowableEngineGateway.findProcInstIdByBusinessKey("inst-1")).thenReturn("proc-1");
         when(flowableEngineGateway.isInstanceRunningInEngine("proc-1")).thenReturn(true);
 
         purgeService.purgeInstance("inst-1", "admin");
 
         verify(flowableEngineGateway).stopProcessInstance("proc-1", "thorough-delete");
-        verify(instRelatedDataMapper).deleteByInstId("inst-1");
-        verify(instinfoUeditorStampMapper).deleteByInstId("inst-1");
-        verify(instInfoMapper).physicalDeleteByInstId("inst-1");
+        verify(instRelatedDataRepository).deleteByInstId("inst-1");
+        verify(instinfoUeditorStampRepository).deleteByInstId("inst-1");
+        verify(instInfoRepository).physicalDeleteByInstId("inst-1");
     }
 
     /** 引擎侧删除失败时不再往下删表，避免半截删除落到库里 */
     @Test
     void purgeShouldStopWhenEngineDeleteFails() {
-        when(instInfoMapper.selectByInstId("inst-1")).thenReturn(new InstInfoPO());
+        when(instInfoRepository.findByInstId("inst-1")).thenReturn(Optional.of(new InstInfo()));
         when(flowableEngineGateway.findProcInstIdByBusinessKey("inst-1")).thenReturn("proc-1");
         when(flowableEngineGateway.isInstanceRunningInEngine("proc-1")).thenReturn(true);
         org.mockito.Mockito.doThrow(new RuntimeException("引擎删除失败"))
@@ -133,8 +136,8 @@ class ProcessInstancePurgeServiceTest {
 
         assertThrows(RuntimeException.class, () -> purgeService.purgeInstance("inst-1", "admin"));
 
-        verify(instCCMapper, never()).deleteByInstId("inst-1");
-        verify(instInfoMapper, never()).physicalDeleteByInstId("inst-1");
-        verifyNoInteractions(instRelatedDataMapper, instinfoUeditorStampMapper);
+        verify(instCcRepository, never()).deleteByInstId("inst-1");
+        verify(instInfoRepository, never()).physicalDeleteByInstId("inst-1");
+        verifyNoInteractions(instRelatedDataRepository, instinfoUeditorStampRepository);
     }
 }

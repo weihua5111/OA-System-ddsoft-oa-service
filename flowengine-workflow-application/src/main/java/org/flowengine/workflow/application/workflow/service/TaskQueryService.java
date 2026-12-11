@@ -16,18 +16,19 @@ import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.dto.PagedResult;
 import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStepBrief;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -46,23 +47,23 @@ public class TaskQueryService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskQueryService.class);
 
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
     private final ObjectMapper objectMapper;
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
     private final OpinionApplicationService opinionApplicationService;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     private final StepOperationConfigApplicationServiceImpl stepOperationConfigService;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final SysUserMapper sysUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final SysUserRepository sysUserRepository;
     private final TaskSupportService taskSupportService;
 
     /**
      * 获取我的待办任务
      * <p>
      * userId 为空（前端没传 / 没登录态）时，从 SaToken 安全上下文兜底取当前登录用户，
-     * 避免 {@code stepSignUserMapper.selectByUserId(null)} 在 PostgreSQL 下
+     * 避免 {@code stepSignUserRepository.listByUserId(null)} 在 PostgreSQL 下
      * 走 {@code WHERE user_id = NULL} 永远返回空集，导致「待我审批」Tab 始终显示 0 条。
      * <p>
      * 取不到登录态时再返回空列表（与前端异常兜底一致）。
@@ -70,7 +71,7 @@ public class TaskQueryService {
     public List<TaskVO> getMyTasks(String userId) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
         log.info("获取待办任务: userId={} (resolved={})", userId, resolvedUserId);
-        List<StepSignUserPO> list = stepSignUserMapper.selectByUserId(resolvedUserId);
+        List<StepSignUser> list = stepSignUserRepository.listByUserId(resolvedUserId);
         return enrichTasks(list);
     }
 
@@ -83,7 +84,7 @@ public class TaskQueryService {
     public List<TaskVO> getMyDoneTasks(String userId, Integer page, Integer size) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
         log.info("获取已办任务: userId={} (resolved={})", userId, resolvedUserId);
-        List<StepSignUserPO> list = stepSignUserMapper.selectDoneByUserId(resolvedUserId, page, size);
+        List<StepSignUser> list = stepSignUserRepository.listDoneByUserId(resolvedUserId, page, size);
         return enrichTasks(list);
     }
 
@@ -106,7 +107,7 @@ public class TaskQueryService {
      */
     public List<String> getMyTaskInstIds(String userId) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
-        return distinctInstIds(stepSignUserMapper.selectByUserId(resolvedUserId));
+        return distinctInstIds(stepSignUserRepository.listByUserId(resolvedUserId));
     }
 
     /**
@@ -122,7 +123,7 @@ public class TaskQueryService {
      */
     public List<String> getMyDoneTaskInstIds(String userId, Integer page, Integer size) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
-        return distinctInstIds(stepSignUserMapper.selectDoneByUserId(resolvedUserId, page, size));
+        return distinctInstIds(stepSignUserRepository.listDoneByUserId(resolvedUserId, page, size));
     }
 
     /**
@@ -131,12 +132,12 @@ public class TaskQueryService {
      * <p>用 LinkedHashSet 而不是 {@code stream().distinct()}：同人同实例可能有多个步骤/多条签字行，
      * 先落到集合再去重，既能省掉重复ID后续的 IN 查询量，也保留 SQL 的「最新在前」顺序。
      */
-    private static List<String> distinctInstIds(List<StepSignUserPO> rows) {
+    private static List<String> distinctInstIds(List<StepSignUser> rows) {
         if (rows == null || rows.isEmpty()) {
             return List.of();
         }
         Set<String> instIds = new LinkedHashSet<>(rows.size() * 2);
-        for (StepSignUserPO row : rows) {
+        for (StepSignUser row : rows) {
             // getInstid()：该字段对外只有这个「兼容 oa-jeesite 旧系统」的小写访问器
             // （enrichTasks 里取 instId 用的也是它），写成 getInstId() 编译不过。
             String instId = row == null ? null : row.getInstid();
@@ -154,7 +155,7 @@ public class TaskQueryService {
      */
     public long getMyDoneTasksCount(String userId) {
         String resolvedUserId = taskSupportService.resolveCurrentUserId(userId);
-        return stepSignUserMapper.countDoneByUserId(resolvedUserId);
+        return stepSignUserRepository.countDoneByUserId(resolvedUserId);
     }
 
     /**
@@ -163,8 +164,8 @@ public class TaskQueryService {
     public PagedResult<TaskVO> getTodoTasks(Long userId, int pageNum, int pageSize) {
         String uid = String.valueOf(userId);
         int offset = Math.max(0, (pageNum - 1) * pageSize);
-        var rows = stepSignUserMapper.selectTodoByUserIdPage(uid, offset, pageSize);
-        long total = stepSignUserMapper.countTodoByUserId(uid);
+        var rows = stepSignUserRepository.listTodoByUserIdPage(uid, offset, pageSize);
+        long total = stepSignUserRepository.countTodoByUserId(uid);
         return new PagedResult<>(rows.stream().map(this::convertToVO).toList(), total, pageNum, pageSize);
     }
 
@@ -174,8 +175,8 @@ public class TaskQueryService {
     public PagedResult<TaskVO> getDoneTasks(Long userId, int pageNum, int pageSize) {
         String uid = String.valueOf(userId);
         int offset = Math.max(0, (pageNum - 1) * pageSize);
-        var rows = stepSignUserMapper.selectDoneByUserId(uid, offset, pageSize);
-        long total = stepSignUserMapper.countDoneByUserId(uid);
+        var rows = stepSignUserRepository.listDoneByUserId(uid, offset, pageSize);
+        long total = stepSignUserRepository.countDoneByUserId(uid);
         return new PagedResult<>(rows.stream().map(this::convertToVO).toList(), total, pageNum, pageSize);
     }
 
@@ -190,7 +191,7 @@ public class TaskQueryService {
      * 获取任务详情
      */
     public TaskVO getTaskDetail(String taskId) {
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
@@ -201,7 +202,7 @@ public class TaskQueryService {
      * 获取实例的任务列表
      */
     public List<TaskVO> getTasksByInstance(String instId) {
-        List<StepSignUserPO> list = stepSignUserMapper.selectByInstId(instId);
+        List<StepSignUser> list = stepSignUserRepository.listByInstId(instId);
         return list.stream().map(this::convertToVO).toList();
     }
 
@@ -216,22 +217,22 @@ public class TaskQueryService {
         log.info("获取任务办理详情: taskId={}", taskId);
 
         // 获取任务基本信息
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
         // 获取实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(task.getInstid());
+        InstInfo instInfo = instInfoRepository.findByInstId(task.getInstid()).orElse(null);
 
         // 获取流程变量
-        Map<String, Object> variables = flowableEngineService.getTaskVariables(taskId);
+        Map<String, Object> variables = flowableEngineGateway.getTaskVariables(taskId);
 
         // 获取审批历史
         List<HistoryStepDTO> historyList = getTaskHistory(taskId);
 
         // 获取流程追溯SVG
-        String traceSvg = flowableEngineService.getProcessTraceSvg(task.getInstid());
+        String traceSvg = flowableEngineGateway.getProcessTraceSvg(task.getInstid());
 
         // 构建任务详情DTO
         return new TaskDetailDTO(
@@ -277,7 +278,7 @@ public class TaskQueryService {
      */
     public Map<String, Object> getTaskVariables(String taskId) {
         log.info("获取任务变量: taskId={}", taskId);
-        return flowableEngineService.getTaskVariables(taskId);
+        return flowableEngineGateway.getTaskVariables(taskId);
     }
 
     /**
@@ -290,13 +291,13 @@ public class TaskQueryService {
         log.info("获取任务审批历史: taskId={}", taskId);
 
         // 获取任务信息
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
         // 获取意见列表
-        List<OpinionPO> opinions = opinionMapper.selectByInstId(task.getInstid());
+        List<Opinion> opinions = opinionRepository.findByInstId(task.getInstid());
 
         // 转换为HistoryStepDTO
         return opinions.stream().map(opinion -> new HistoryStepDTO(
@@ -336,14 +337,14 @@ public class TaskQueryService {
      * 兼容层：用户信息
      */
     public TaskUserProfile getUserInfo(Long userId) {
-        SysUserPO u = sysUserMapper.selectByUserId(userId);
+        SysUser u = sysUserRepository.findByUserId(userId);
         if (u == null) {
             throw new WorkflowBusinessException("用户不存在: " + userId);
         }
         return new TaskUserProfile(u.getUserId(), u.getUserName(), u.getNickName(), null);
     }
 
-    private TaskVO convertToVO(StepSignUserPO po) {
+    private TaskVO convertToVO(StepSignUser po) {
         if (po == null) return null;
         TaskVO vo = new TaskVO();
         vo.setTaskId(po.getTaskId());
@@ -367,13 +368,13 @@ public class TaskQueryService {
      *   <li>userName → sys_user.nick_name（当前待办人 userId 对应的姓名，不是发起人）</li>
      * </ul>
      */
-    private List<TaskVO> enrichTasks(List<StepSignUserPO> list) {
+    private List<TaskVO> enrichTasks(List<StepSignUser> list) {
         if (list == null || list.isEmpty()) {
             return List.of();
         }
         List<TaskVO> baseVOs = list.stream().map(this::convertToVO).toList();
         Set<String> instIds = list.stream()
-                .map(StepSignUserPO::getInstid)
+                .map(StepSignUser::getInstid)
                 .filter(s -> s != null && !s.isBlank())
                 .collect(Collectors.toSet());
         if (instIds.isEmpty()) {
@@ -382,16 +383,16 @@ public class TaskQueryService {
 
         // ============== 批量取实例 ==============
         // 一次查回本页全部实例：逐条 selectByInstId 会随任务数线性放大查询次数
-        Map<String, InstInfoPO> instMap = new HashMap<>();
+        Map<String, InstInfo> instMap = new HashMap<>();
         final int instBatchSize = 500;
         List<String> instIdList = new ArrayList<>(instIds);
         for (int from = 0; from < instIdList.size(); from += instBatchSize) {
             int to = Math.min(from + instBatchSize, instIdList.size());
             List<String> part = instIdList.subList(from, to);
             try {
-                List<InstInfoPO> infos = instInfoMapper.selectByInstIds(part);
+                List<InstInfo> infos = instInfoRepository.findByInstIds(part);
                 if (infos != null) {
-                    for (InstInfoPO po : infos) {
+                    for (InstInfo po : infos) {
                         if (po.getInstId() != null) {
                             instMap.putIfAbsent(po.getInstId(), po);
                         }
@@ -405,12 +406,12 @@ public class TaskQueryService {
         // ============== 收集所有 userId（当前待办人 + 发起人）批量查 sys_user ==============
         // 当前待办人 userId —— 来自 step_sign_user.userId，是当前任务的 assignee
         Set<String> userIds = list.stream()
-                .map(StepSignUserPO::getUserId)
+                .map(StepSignUser::getUserId)
                 .filter(s -> s != null && !s.isBlank())
                 .collect(Collectors.toSet());
         // 发起人 userId —— 来自 inst_info.starter
         Set<String> starters = instMap.values().stream()
-                .map(InstInfoPO::getStarter)
+                .map(InstInfo::getStarter)
                 .filter(s -> s != null && !s.isBlank())
                 .collect(Collectors.toSet());
         userIds.addAll(starters);
@@ -421,9 +422,9 @@ public class TaskQueryService {
         // 姓名取值规则（nickName 优先、空则回退 userName）与原循环保持一致。
         Map<String, String> userIdToName = new HashMap<>();
         try {
-            List<SysUserPO> users = sysUserMapper.selectByUserIds(new ArrayList<>(userIds));
+            List<SysUser> users = sysUserRepository.findByUserIds(new ArrayList<>(userIds));
             if (users != null) {
-                for (SysUserPO user : users) {
+                for (SysUser user : users) {
                     if (user == null || user.getUserId() == null) {
                         continue;
                     }
@@ -441,8 +442,8 @@ public class TaskQueryService {
         // ============== 批量查当前办理人（inst_step.curhandler） ==============
         Map<String, String> handlerMap = new HashMap<>();
         try {
-            List<org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO> steps =
-                    instStepMapper.selectCurrentStepsByInstIds(new ArrayList<>(instIds));
+            List<InstStepBrief> steps =
+                    instStepQueryRepository.findCurrentStepsByInstIds(new ArrayList<>(instIds));
             if (steps != null) {
                 for (var step : steps) {
                     if (step.getInstId() != null && step.getCurhandler() != null && !step.getCurhandler().isBlank()) {
@@ -461,7 +462,7 @@ public class TaskQueryService {
         Map<String, Map<String, StepOperationConfigDTO>> buttonConfigsByProcId = new HashMap<>();
         try {
             List<String> procIdList = instMap.values().stream()
-                    .map(InstInfoPO::getProcId)
+                    .map(InstInfo::getProcId)
                     .filter(s -> s != null && !s.isBlank())
                     .distinct()
                     .toList();
@@ -478,7 +479,7 @@ public class TaskQueryService {
                 vo.setUserName(userIdToName.getOrDefault(vo.getUserId(), vo.getUserId()));
             }
             // 流程实例字段对齐
-            InstInfoPO inst = instMap.get(vo.getInstId());
+            InstInfo inst = instMap.get(vo.getInstId());
             if (inst != null) {
                 // instName 解析。
                 // 旧代码 processName != null ? processName : (name != null ? name : processName)
@@ -598,7 +599,7 @@ public class TaskQueryService {
         java.util.List<String> issues = new java.util.ArrayList<>();
 
         // 1. inst_info
-        InstInfoPO info = instInfoMapper.selectByInstId(instId);
+        InstInfo info = instInfoRepository.findByInstId(instId).orElse(null);
         if (info == null) {
             issues.add("fe_wf_inst_info: 记录不存在");
         } else {
@@ -608,14 +609,14 @@ public class TaskQueryService {
         }
 
         // 2. step_sign_user
-        var signUsers = stepSignUserMapper.selectByInstId(instId);
+        var signUsers = stepSignUserRepository.listByInstId(instId);
         report.put("step_sign_user.count", signUsers == null ? 0 : signUsers.size());
         if (signUsers == null || signUsers.isEmpty()) {
             issues.add("fe_wf_step_sign_user: 没有任何待办记录");
         }
 
         // 3. inst_step (核心问题表)
-        var instSteps = instStepMapper.selectByInstId(instId);
+        var instSteps = instStepQueryRepository.findByInstId(instId);
         report.put("inst_step.count", instSteps == null ? 0 : instSteps.size());
         if (instSteps != null) {
             long finished = instSteps.stream().filter(s -> s.getDealTime() != null).count();
@@ -628,13 +629,15 @@ public class TaskQueryService {
         }
 
         // 4. opinion
-        var opinions = opinionMapper.selectByInstId(instId);
+        var opinions = opinionRepository.findByInstId(instId);
         report.put("opinion.count", opinions == null ? 0 : opinions.size());
 
         // 5. operate_log
-        var logs = processOperateLogMapper.selectByProcessInstanceId(instId);
-        report.put("operate_log.count", logs == null ? 0 : logs.size());
-        if (logs == null || logs.isEmpty()) {
+        // countByProcessInstanceId 端口内部转发同一条 selectByProcessInstanceId 自定义 SQL 再取 size，
+        // 条数口径（含 ORDER BY）与迁移前完全一致；(int) 收窄保持报告 Map 的值类型不变。
+        long logCount = processOperateLogRepository.countByProcessInstanceId(instId);
+        report.put("operate_log.count", (int) logCount);
+        if (logCount == 0) {
             issues.add("fe_wf_operate_log: 没有任何操作日志");
         }
 

@@ -7,20 +7,24 @@ import org.flowengine.common.result.PageResult;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ModelCategoryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessAuthorityPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper;
 import org.flowengine.workflow.application.workflow.vo.ProcessDefinitionVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.definition.ProcessAuthority;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.model.subscription.WfFavorite;
+import org.flowengine.workflow.domain.model.user.SysDept;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.ProcessAuthorityRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
+import org.flowengine.workflow.domain.repository.SysDeptRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
+import org.flowengine.workflow.domain.repository.WfFavoriteRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfFavoritePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.engine.RepositoryService;
@@ -50,16 +54,15 @@ import java.util.stream.Collectors;
 
     private final RepositoryService repositoryService;
     private final ProcessEngine processEngine;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final ProcessInstanceRepository processInstanceRepository;
-    private final CategoryMapper categoryMapper;
-    private final ProcInfoMapper procInfoMapper;
-    private final WorkflowModelMapper workflowModelMapper;
-    private final ProcessAuthorityMapper processAuthorityMapper;
-    private final WfFavoriteMapper wfFavoriteMapper;
-    private final org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper sysDeptMapper;
-    private final org.flowengine.workflow.infrastructure.sys.mapper.SysRoleMapper sysRoleMapper;
-    private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
+    private final CategoryRepository categoryRepository;
+    private final ProcInfoRepository procInfoRepository;
+    private final WorkflowModelRepository workflowModelRepository;
+    private final ProcessAuthorityRepository processAuthorityRepository;
+    private final WfFavoriteRepository wfFavoriteRepository;
+    private final SysDeptRepository sysDeptRepository;
+    private final SysUserRepository sysUserRepository;
 
     /**
      * 无发起权限配置时的策略：deny（默认，新产品）/ allow（历史兼容）。
@@ -88,37 +91,37 @@ import java.util.stream.Collectors;
     private static final int MAX_PROC_DEF_SCAN = 2000;
 
     public List<ProcessDefinitionVO> getDefinitionList(Long cateid) {
-        List<ProcInfoPO> list;
+        List<ProcInfo> list;
         if (cateid != null) {
-            list = procInfoMapper.selectByCateid(cateid);
+            list = procInfoRepository.findByCateid(cateid);
         } else {
-            list = procInfoMapper.selectAllActive();
+            list = procInfoRepository.findAllActive();
         }
-        List<ProcessDefinitionDTO> dtoList = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTOList(list);
+        List<ProcessDefinitionDTO> dtoList = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTOListFromDomain(list);
         return convertDtoToVoList(dtoList);
     }
 
     public ProcessDefinitionVO getDefinition(String procId) {
-        ProcInfoPO po = procInfoMapper.selectByProcId(procId);
+        ProcInfo po = procInfoRepository.findByProcId(procId);
         if (po == null) {
             throw new WorkflowBusinessException("流程定义不存在: " + procId);
         }
-        ProcessDefinitionDTO dto = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTO(po);
+        ProcessDefinitionDTO dto = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTOFromDomain(po);
         return convertDtoToVo(dto);
     }
 
     public ProcessDefinitionVO getDefinitionByKey(String key) {
-        ProcInfoPO po = procInfoMapper.selectLatestByKey(key);
+        ProcInfo po = procInfoRepository.findLatestByKey(key);
         if (po == null) {
             throw new WorkflowBusinessException("流程不存在: " + key);
         }
-        ProcessDefinitionDTO dto = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTO(po);
+        ProcessDefinitionDTO dto = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTOFromDomain(po);
         return convertDtoToVo(dto);
     }
 
     public List<ProcessDefinitionVO> getVersions(String key) {
-        List<ProcInfoPO> versions = procInfoMapper.selectByKey(key);
-        List<ProcessDefinitionDTO> dtoList = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTOList(versions);
+        List<ProcInfo> versions = procInfoRepository.findByKey(key);
+        List<ProcessDefinitionDTO> dtoList = WorkflowPOConverter.INSTANCE.toProcessDefinitionDTOListFromDomain(versions);
         return convertDtoToVoList(dtoList);
     }
 
@@ -138,7 +141,7 @@ import java.util.stream.Collectors;
         }
         try {
             // 先通过 modelId 查到 modelKey
-            WorkflowModelPO model = workflowModelMapper.selectById(Long.parseLong(modelId));
+            WorkflowModel model = workflowModelRepository.findById(Long.parseLong(modelId)).orElse(null);
             if (model == null || model.getModelKey() == null) {
                 log.warn("[getVersionsByModelId] 未找到 model, modelId={}", modelId);
                 return Collections.emptyList();
@@ -246,8 +249,8 @@ import java.util.stream.Collectors;
         }
 
         // 收藏处理
-        java.util.List<WfFavoritePO> favList = null;
-        if (wfFavoriteMapper != null) {
+        java.util.List<WfFavorite> favList = null;
+        if (wfFavoriteRepository != null) {
             String userIdForFav = null;
             try {
                 userIdForFav = StpUtil.getLoginIdAsString();
@@ -260,10 +263,10 @@ import java.util.stream.Collectors;
             }
             if (userIdForFav != null && !userIdForFav.isBlank()) {
                 try {
-                    favList = wfFavoriteMapper.selectByUserIdAndStatus(
+                    favList = wfFavoriteRepository.findByUserIdAndStatus(
                             userIdForFav, "ACTIVE");
                     if (favList != null) {
-                        for (WfFavoritePO fav : favList) {
+                        for (WfFavorite fav : favList) {
                             if (!"PROCESS_DEF".equals(fav.getFavoriteType())) {
                                 continue;
                             }
@@ -291,7 +294,7 @@ import java.util.stream.Collectors;
                 }
                 final java.util.Map<String, java.time.LocalDateTime> favTimeMap = new java.util.HashMap<>();
                 if (favList != null) {
-                    for (WfFavoritePO fav : favList) {
+                    for (WfFavorite fav : favList) {
                         if (fav.getProcKey() != null && fav.getFavoriteTime() != null) {
                             favTimeMap.put(fav.getProcKey(), fav.getFavoriteTime());
                         }
@@ -315,8 +318,8 @@ import java.util.stream.Collectors;
             for (ProcessDefinition def : definitions) {
                 if (def.getDeploymentId() != null) deploymentIds.add(def.getDeploymentId());
             }
-            if (!deploymentIds.isEmpty() && flowableEngineService != null) {
-                flowableDeploymentTimeMap.putAll(flowableEngineService.getDeploymentTimeBatch(deploymentIds));
+            if (!deploymentIds.isEmpty() && flowableEngineGateway != null) {
+                flowableDeploymentTimeMap.putAll(flowableEngineGateway.getDeploymentTimeBatch(deploymentIds));
             }
             for (ProcessDefinition def : definitions) {
                 String resolvedId = resolveModelId(def);
@@ -384,10 +387,10 @@ import java.util.stream.Collectors;
         int safeSize = paged ? Math.min(size, 500) : 5000;
         int offset = (safePage - 1) * safeSize;
 
-        long total = workflowModelMapper.countDraftModels(kw, catId, deployedModelKeys);
-        List<WorkflowModelPO> draftModels = total == 0
+        long total = workflowModelRepository.countDraftModels(kw, catId, deployedModelKeys);
+        List<WorkflowModel> draftModels = total == 0
                 ? java.util.Collections.emptyList()
-                : workflowModelMapper.selectDraftModelsPage(kw, catId, deployedModelKeys, offset, safeSize);
+                : workflowModelRepository.findDraftModelsPage(kw, catId, deployedModelKeys, offset, safeSize);
 
         // SQL 已过滤 keyword/category/excludeKeys/latest/del；buildDrafts 传入 empty exclude 避免二次过滤
         List<ProcessDefinitionDTO> all = buildDrafts(draftModels, java.util.Collections.emptySet(), null, null);
@@ -409,7 +412,7 @@ import java.util.stream.Collectors;
      *   - model.status='published' 但 Flowable 没部署：publish_pending（数据不一致警告）
      *   - 其他：draft
      */
-    private List<ProcessDefinitionDTO> buildDrafts(List<WorkflowModelPO> draftModels,
+    private List<ProcessDefinitionDTO> buildDrafts(List<WorkflowModel> draftModels,
                                                    Set<String> deployedModelKeys,
                                                    String keyword, Long categoryId) {
         List<ProcessDefinitionDTO> out = new ArrayList<>();
@@ -418,8 +421,8 @@ import java.util.stream.Collectors;
         }
 
         // === Phase 1: 过滤（不动 DB） ===
-        List<WorkflowModelPO> filtered = new ArrayList<>();
-        for (WorkflowModelPO model : draftModels) {
+        List<WorkflowModel> filtered = new ArrayList<>();
+        for (WorkflowModel model : draftModels) {
             if (Boolean.FALSE.equals(model.getLatestVersion())) continue;
             if (model.getDelFlag() != null && model.getDelFlag() == 2) continue;
             if (model.getDelFlag() != null && model.getDelFlag() == 1) continue; // 软删草稿不展示
@@ -440,16 +443,16 @@ import java.util.stream.Collectors;
         // selectBatchIdsByCategoryId（那是按 fe_wf_category.category_id 业务 UUID 查的）——
         // 两者键不同源，模型里的值永远匹配不上业务 UUID，列表"业务分类"列会一直是空的。
         java.util.Set<Long> categoryIdSet = new java.util.LinkedHashSet<>();
-        for (WorkflowModelPO m : filtered) {
+        for (WorkflowModel m : filtered) {
             if (m.getCategoryId() == null) continue;
             categoryIdSet.add(m.getCategoryId());
         }
-        java.util.Map<Long, CategoryPO> categoryByIdMap = new java.util.HashMap<>();
-        if (!categoryIdSet.isEmpty() && categoryMapper != null) {
+        java.util.Map<Long, Category> categoryByIdMap = new java.util.HashMap<>();
+        if (!categoryIdSet.isEmpty() && categoryRepository != null) {
             try {
-                List<CategoryPO> categoryList = categoryMapper.selectBatchIds(categoryIdSet);
+                List<Category> categoryList = categoryRepository.findByIds(categoryIdSet);
                 if (categoryList != null) {
-                    for (CategoryPO c : categoryList) {
+                    for (Category c : categoryList) {
                         if (c != null && c.getId() != null) {
                             categoryByIdMap.put(c.getId(), c);
                         }
@@ -461,7 +464,7 @@ import java.util.stream.Collectors;
         }
 
         // === Phase 3: 内存组装 DTO ===
-        for (WorkflowModelPO model : filtered) {
+        for (WorkflowModel model : filtered) {
             ProcessDefinitionDTO dto = new ProcessDefinitionDTO();
             dto.setId(String.valueOf(model.getId()));
             dto.setKey(model.getModelKey());
@@ -491,13 +494,13 @@ import java.util.stream.Collectors;
                 dto.setStatus("draft");
             }
             if (model.getCategoryId() != null) {
-                CategoryPO category = categoryByIdMap.get(model.getCategoryId());
+                Category category = categoryByIdMap.get(model.getCategoryId());
                 if (category != null) {
                     dto.setCategoryName(category.getCategoryName());
-                } else if (categoryMapper != null) {
+                } else if (categoryRepository != null) {
                     // 兜底现查一次（处理 categoryIdSet 收集遗漏的场景）
                     try {
-                        CategoryPO one = categoryMapper.selectById(model.getCategoryId());
+                        Category one = categoryRepository.findById(model.getCategoryId()).orElse(null);
                         if (one != null && one.getCategoryName() != null) {
                             dto.setCategoryName(one.getCategoryName());
                         }
@@ -565,8 +568,8 @@ import java.util.stream.Collectors;
 
         // 2.1) 批量查 deployment.category_（必须在 Flowable 数据源查）
         java.util.Map<String, String> deploymentCategoryMap = new java.util.HashMap<>();
-        if (flowableEngineService != null && !deploymentIdSet.isEmpty()) {
-            deploymentCategoryMap = flowableEngineService.getDeploymentCategoryBatch(deploymentIdSet);
+        if (flowableEngineGateway != null && !deploymentIdSet.isEmpty()) {
+            deploymentCategoryMap = flowableEngineGateway.getDeploymentCategoryBatch(deploymentIdSet);
         }
         // 把 deploymentCategory 里有效的 modelKey 也加入候选
         for (String cat : deploymentCategoryMap.values()) {
@@ -583,15 +586,15 @@ import java.util.stream.Collectors;
         //          3) proc_version 大的优先（已部署最新）
         //          4) 同条件下取 id 大的（最晚写入）
         //          配合 mapper 已 ORDER BY latest_version DESC, proc_version DESC, id DESC，应用层只在同 modelKey 第二次出现时做判优。
-        java.util.Map<String, WorkflowModelPO> modelByKeyMap = new java.util.HashMap<>();
+        java.util.Map<String, WorkflowModel> modelByKeyMap = new java.util.HashMap<>();
         if (!modelKeyCandidates.isEmpty()) {
-            List<WorkflowModelPO> found = workflowModelMapper
-                    .selectByModelKeyIncludeDeletedBatch(modelKeyCandidates);
+            List<WorkflowModel> found = workflowModelRepository
+                    .findByModelKeyIncludeDeletedBatch(modelKeyCandidates);
             if (found != null) {
-                for (WorkflowModelPO m : found) {
+                for (WorkflowModel m : found) {
                     if (m == null || m.getModelKey() == null) continue;
                     if (m.getDelFlag() != null && m.getDelFlag() != 0) continue; // 跳过软删
-                    WorkflowModelPO existing = modelByKeyMap.get(m.getModelKey());
+                    WorkflowModel existing = modelByKeyMap.get(m.getModelKey());
                     if (existing == null) {
                         modelByKeyMap.put(m.getModelKey(), m);
                     } else {
@@ -617,18 +620,18 @@ import java.util.stream.Collectors;
         // category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键，
         // 因此按主键批量查；原 selectBatchIdsByCategoryId 走的是业务 UUID 列，键不同源永远匹配不上。
         java.util.Set<Long> categoryIdSet = new java.util.LinkedHashSet<>();
-        for (WorkflowModelPO m : modelByKeyMap.values()) {
+        for (WorkflowModel m : modelByKeyMap.values()) {
             if (m == null || m.getCategoryId() == null) continue;
             categoryIdSet.add(m.getCategoryId());
         }
 
         // 2.4) 批量查分类（fe_wf_category，按主键 id 查）
-        java.util.Map<Long, CategoryPO> categoryByIdMap = new java.util.HashMap<>();
-        if (!categoryIdSet.isEmpty() && categoryMapper != null) {
+        java.util.Map<Long, Category> categoryByIdMap = new java.util.HashMap<>();
+        if (!categoryIdSet.isEmpty() && categoryRepository != null) {
             try {
-                List<CategoryPO> categoryList = categoryMapper.selectBatchIds(categoryIdSet);
+                List<Category> categoryList = categoryRepository.findByIds(categoryIdSet);
                 if (categoryList != null) {
-                    for (CategoryPO c : categoryList) {
+                    for (Category c : categoryList) {
                         if (c != null && c.getId() != null) {
                             categoryByIdMap.put(c.getId(), c);
                         }
@@ -644,7 +647,7 @@ import java.util.stream.Collectors;
             ProcessDefinitionDTO dto = convertToDTO(def);
 
             // 多重兜底反查：deployment.category_ → def.key → def.category
-            WorkflowModelPO sameModel = null;
+            WorkflowModel sameModel = null;
             String deploymentCategory = def.getDeploymentId() == null
                     ? null : deploymentCategoryMap.get(def.getDeploymentId());
             if (deploymentCategory != null && !deploymentCategory.isBlank()) {
@@ -705,17 +708,17 @@ import java.util.stream.Collectors;
                 lookupCatId = sameModel.getCategoryId();
             }
             if (lookupCatId == null && def.getKey() != null) {
-                WorkflowModelPO viaKey = modelByKeyMap.get(def.getKey());
+                WorkflowModel viaKey = modelByKeyMap.get(def.getKey());
                 if (viaKey != null) lookupCatId = viaKey.getCategoryId();
             }
             if (lookupCatId != null) {
-                CategoryPO category = categoryByIdMap.get(lookupCatId);
+                Category category = categoryByIdMap.get(lookupCatId);
                 if (category != null) {
                     dto.setCategoryName(category.getCategoryName());
-                } else if (categoryMapper != null) {
+                } else if (categoryRepository != null) {
                     // 最后一道兜底——直接按主键查一次
                     try {
-                        CategoryPO one = categoryMapper.selectById(lookupCatId);
+                        Category one = categoryRepository.findById(lookupCatId).orElse(null);
                         if (one != null && one.getCategoryName() != null) {
                             dto.setCategoryName(one.getCategoryName());
                         }
@@ -823,17 +826,17 @@ import java.util.stream.Collectors;
     private boolean checkStartAuthority(String modelKey, Long currentUserId, Long currentDeptId) {
         try {
             // 先查 user 类
-            List<ProcessAuthorityPO> userAuths = processAuthorityMapper
-                    .selectUserByFlowIdAndType(modelKey, 1);
+            List<ProcessAuthority> userAuths = processAuthorityRepository
+                    .findUserByFlowIdAndType(modelKey, 1);
             // 然后 dept 类
-            List<ProcessAuthorityPO> deptAuths = processAuthorityMapper
-                    .selectDeptByFlowIdAndType(modelKey, 1);
+            List<ProcessAuthority> deptAuths = processAuthorityRepository
+                    .findDeptByFlowIdAndType(modelKey, 1);
             // 然后 post 类
-            List<ProcessAuthorityPO> postAuths = processAuthorityMapper
-                    .selectPostByFlowIdAndType(modelKey, 1);
+            List<ProcessAuthority> postAuths = processAuthorityRepository
+                    .findPostByFlowIdAndType(modelKey, 1);
             // 然后 role 类
-            List<ProcessAuthorityPO> roleAuths = processAuthorityMapper
-                    .selectRoleByFlowIdAndType(modelKey, 1);
+            List<ProcessAuthority> roleAuths = processAuthorityRepository
+                    .findRoleByFlowIdAndType(modelKey, 1);
 
             int totalAuthCount = (userAuths == null ? 0 : userAuths.size())
                     + (deptAuths == null ? 0 : deptAuths.size())
@@ -855,23 +858,23 @@ import java.util.stream.Collectors;
 
             // user 类匹配
             if (userAuths != null) {
-                for (ProcessAuthorityPO p : userAuths) {
+                for (ProcessAuthority p : userAuths) {
                     if (uid.equals(p.getUserId())) return true;
                 }
             }
             // dept 类匹配
             if (deptAuths != null && currentDeptId != null) {
                 String did = String.valueOf(currentDeptId);
-                for (ProcessAuthorityPO p : deptAuths) {
+                for (ProcessAuthority p : deptAuths) {
                     if (did.equals(p.getDeptId())) return true;
                 }
             }
             // 开发时间：2026-09-11 作者：chenweihua — 补齐 post/role 权限匹配
             if (postAuths != null && !postAuths.isEmpty()) {
-                List<Long> postIds = sysUserMapper.selectPostIdsByUserId(currentUserId);
+                List<Long> postIds = sysUserRepository.findPostIdsByUserId(currentUserId);
                 if (postIds != null && !postIds.isEmpty()) {
                     Set<String> postIdSet = postIds.stream().map(String::valueOf).collect(Collectors.toSet());
-                    for (ProcessAuthorityPO p : postAuths) {
+                    for (ProcessAuthority p : postAuths) {
                         if (p.getPostId() != null && postIdSet.contains(p.getPostId())) {
                             return true;
                         }
@@ -879,10 +882,10 @@ import java.util.stream.Collectors;
                 }
             }
             if (roleAuths != null && !roleAuths.isEmpty()) {
-                List<Long> roleIds = sysRoleMapper.selectRoleIdsByUserId(currentUserId);
+                List<Long> roleIds = sysUserRepository.findRoleIdsByUserId(currentUserId);
                 if (roleIds != null && !roleIds.isEmpty()) {
                     Set<String> roleIdSet = roleIds.stream().map(String::valueOf).collect(Collectors.toSet());
-                    for (ProcessAuthorityPO p : roleAuths) {
+                    for (ProcessAuthority p : roleAuths) {
                         if (p.getRoleId() != null && roleIdSet.contains(p.getRoleId())) {
                             return true;
                         }
@@ -1008,7 +1011,7 @@ import java.util.stream.Collectors;
 
     public List<ModelCategoryDTO> getCategoryList() {
         // 开发时间：2026-09-11 — 使用 selectAll（活跃分类），避免 BaseMapper.selectList(null) 无界全表
-        List<CategoryPO> categories = categoryMapper.selectAll();
+        List<Category> categories = categoryRepository.findAllIncludingNullDelFlag();
         return categories.stream().map(this::convertToCategoryDTO).toList();
     }
 
@@ -1108,7 +1111,7 @@ import java.util.stream.Collectors;
         if (definition.getCategory() != null) {
             try {
                 Long categoryId = Long.parseLong(definition.getCategory());
-                CategoryPO category = categoryMapper.selectById(categoryId);
+                Category category = categoryRepository.findById(categoryId).orElse(null);
                 if (category != null) {
                     dto.setCategoryName(category.getCategoryName());
                 }
@@ -1119,7 +1122,7 @@ import java.util.stream.Collectors;
         return dto;
     }
 
-    private ModelCategoryDTO convertToCategoryDTO(CategoryPO po) {
+    private ModelCategoryDTO convertToCategoryDTO(Category po) {
         if (po == null) {
             return null;
         }
@@ -1146,7 +1149,7 @@ import java.util.stream.Collectors;
      * @param dtos 待填充的流程定义列表
      */
     private void fillCreatorNames(List<ProcessDefinitionDTO> dtos) {
-        if (dtos == null || dtos.isEmpty() || sysUserMapper == null) return;
+        if (dtos == null || dtos.isEmpty() || sysUserRepository == null) return;
         try {
             // 1) 收集并归一化 createBy
             Map<String, String> normalizedToRaw = new LinkedHashMap<>();
@@ -1169,10 +1172,10 @@ import java.util.stream.Collectors;
 
             // 2) 一次批量查 sys_user
             Map<String, String> idToName = new HashMap<>();
-            List<org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> users =
-                    sysUserMapper.selectByUserIds(new java.util.ArrayList<>(normalizedToRaw.keySet()));
+            List<SysUser> users =
+                    sysUserRepository.findByUserIds(new java.util.ArrayList<>(normalizedToRaw.keySet()));
             if (users != null) {
-                for (org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO u : users) {
+                for (SysUser u : users) {
                     if (u == null || u.getUserId() == null) continue;
                     String name = u.getNickName() != null && !u.getNickName().isBlank()
                             ? u.getNickName() : u.getUserName();
@@ -1223,12 +1226,12 @@ import java.util.stream.Collectors;
             if (modelIds.isEmpty()) return;
 
             // 2) 一次性反查 fe_wf_model（用 BaseMapper.selectBatchIds 一次 SQL 拿全）
-            java.util.Map<Long, WorkflowModelPO> modelMap = new java.util.HashMap<>();
+            java.util.Map<Long, WorkflowModel> modelMap = new java.util.HashMap<>();
             if (!modelIds.isEmpty()) {
                 try {
-                    List<WorkflowModelPO> found = workflowModelMapper.selectBatchIds(modelIds);
+                    List<WorkflowModel> found = workflowModelRepository.findByIds(modelIds);
                     if (found != null) {
-                        for (WorkflowModelPO po : found) {
+                        for (WorkflowModel po : found) {
                             if (po != null && po.getId() != null) {
                                 modelMap.put(po.getId(), po);
                             }
@@ -1251,7 +1254,7 @@ import java.util.stream.Collectors;
                 } catch (NumberFormatException e) {
                     continue;
                 }
-                WorkflowModelPO po = modelMap.get(mid);
+                WorkflowModel po = modelMap.get(mid);
                 if (po == null) continue;
                 String deptRaw = po.getDept();
                 if (deptRaw == null || deptRaw.isBlank()) continue;
@@ -1269,12 +1272,12 @@ import java.util.stream.Collectors;
 
             // 4) 一次性反查 sys_dept
             java.util.Map<Long, String> deptNameMap = new java.util.HashMap<>();
-            if (!deptIdSet.isEmpty() && sysDeptMapper != null) {
+            if (!deptIdSet.isEmpty() && sysDeptRepository != null) {
                 try {
-                    java.util.List<org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO> depts =
-                            sysDeptMapper.selectByDeptIds(new java.util.ArrayList<>(deptIdSet));
+                    java.util.List<SysDept> depts =
+                            sysDeptRepository.findByDeptIds(new java.util.ArrayList<>(deptIdSet));
                     if (depts != null) {
-                        for (org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO d : depts) {
+                        for (SysDept d : depts) {
                             if (d != null && d.getDeptId() != null && d.getDeptName() != null) {
                                 deptNameMap.put(d.getDeptId(), d.getDeptName());
                             }
@@ -1329,15 +1332,15 @@ import java.util.stream.Collectors;
     private String resolveModelId(ProcessDefinition def) {
         String deploymentId = def.getDeploymentId();
         if (deploymentId != null && !deploymentId.isBlank()) {
-            String deploymentCategory = flowableEngineService.getDeploymentCategory(deploymentId);
+            String deploymentCategory = flowableEngineGateway.getDeploymentCategory(deploymentId);
             if (deploymentCategory != null && !deploymentCategory.isBlank()
                     && !deploymentCategory.startsWith("http")) {
-                WorkflowModelPO po = workflowModelMapper.selectByModelKey(deploymentCategory);
+                WorkflowModel po = workflowModelRepository.findByModelKey(deploymentCategory).orElse(null);
                 if (po != null) return String.valueOf(po.getId());
             }
         }
         if (def.getKey() != null) {
-            WorkflowModelPO po = workflowModelMapper.selectByModelKey(def.getKey());
+            WorkflowModel po = workflowModelRepository.findByModelKey(def.getKey()).orElse(null);
             if (po != null) return String.valueOf(po.getId());
         }
         return null;

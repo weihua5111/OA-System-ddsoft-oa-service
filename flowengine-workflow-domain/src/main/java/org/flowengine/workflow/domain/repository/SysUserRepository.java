@@ -73,4 +73,29 @@ public interface SysUserRepository {
      * @return 命中的用户列表；未命中返回空列表
      */
     List<SysUser> findByUserNameOrNickName(String userName);
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化） ====================
+
+    /**
+     * 查询用户岗位 ID 列表（发起权限 post 类匹配用）。
+     *
+     * <p>口径逐字沿用 {@code SysUserMapper#selectPostIdsByUserId}，
+     * 返回值原样透传（含 null），过滤由调用方承载。
+     *
+     * @param userId 用户ID
+     * @return 岗位ID列表；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<Long> findPostIdsByUserId(Long userId);
+
+    /**
+     * 查询用户角色 ID 列表（发起权限 role 类匹配用）。
+     *
+     * <p>口径逐字沿用 {@code SysRoleMapper#selectRoleIdsByUserId}
+     * （角色联查与 {@link #findRoleNamesByUserId} 同走 SysRoleMapper），
+     * 返回值原样透传（含 null），过滤由调用方承载。
+     *
+     * @param userId 用户ID
+     * @return 角色ID列表；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<Long> findRoleIdsByUserId(Long userId);
 }

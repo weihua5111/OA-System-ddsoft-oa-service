@@ -6,6 +6,7 @@ import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -365,5 +366,31 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
             return null;
         }
         return new EngineTask(task.getId(), task.getTaskDefinitionKey(), task.getAssignee());
+    }
+
+    // ==================== AD-002 第五批新增（TaskQueryService / ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public Map<String, Object> getTaskVariables(String taskId) {
+        return flowableEngineService.getTaskVariables(taskId);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工（含引擎服务内部兜底口径）。 */
+    @Override
+    public Map<String, String> getDeploymentCategoryBatch(Collection<String> deploymentIds) {
+        return flowableEngineService.getDeploymentCategoryBatch(deploymentIds);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工（含引擎服务内部兜底口径）。 */
+    @Override
+    public Map<String, Long> getDeploymentTimeBatch(Collection<String> deploymentIds) {
+        return flowableEngineService.getDeploymentTimeBatch(deploymentIds);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public String getDeploymentCategory(String deploymentId) {
+        return flowableEngineService.getDeploymentCategory(deploymentId);
     }
 }

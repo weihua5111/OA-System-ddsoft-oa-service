@@ -3,6 +3,7 @@ package org.flowengine.workflow.domain.repository;
 import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -222,4 +223,55 @@ public interface WorkflowModelRepository {
      * @return 首行模型；无命中返回空
      */
     Optional<WorkflowModel> findFirstByModelKey(String modelKey);
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化） ====================
+
+    /**
+     * 统计草稿模型数量（keyword/category/excludeKeys 过滤口径由 Mapper SQL 承载）。
+     *
+     * <p>口径逐字沿用 {@code WorkflowModelMapper#countDraftModels}，三参原样转交。
+     *
+     * @param keyword     关键字（null/空白不过滤）
+     * @param categoryId  分类ID（null 不过滤）
+     * @param excludeKeys 需排除的已部署 modelKey 集合
+     * @return 草稿数量（Mapper 返回值原样透传）
+     */
+    long countDraftModels(String keyword, Long categoryId, Collection<String> excludeKeys);
+
+    /**
+     * 分页查询草稿模型（SQL 侧已完成 keyword/category/excludeKeys/latest/del 过滤）。
+     *
+     * <p>口径逐字沿用 {@code WorkflowModelMapper#selectDraftModelsPage}，五参原样转交。
+     *
+     * @param keyword     关键字
+     * @param categoryId  分类ID
+     * @param excludeKeys 需排除的已部署 modelKey 集合
+     * @param offset      偏移量
+     * @param limit       条数上限
+     * @return 草稿模型列表；Mapper 返回 null 时返回空列表
+     */
+    List<WorkflowModel> findDraftModelsPage(String keyword, Long categoryId, Collection<String> excludeKeys,
+                                            int offset, int limit);
+
+    /**
+     * 按 modelKey 集合批量查询（含软删行，判优由调用方承载）。
+     *
+     * <p>口径逐字沿用 {@code WorkflowModelMapper#selectByModelKeyIncludeDeletedBatch}
+     * （ORDER BY latest_version DESC, proc_version DESC, id DESC），本端口不做加工。
+     *
+     * @param modelKeys modelKey 集合
+     * @return 模型列表（含软删行）；Mapper 返回 null 时返回空列表
+     */
+    List<WorkflowModel> findByModelKeyIncludeDeletedBatch(Collection<String> modelKeys);
+
+    /**
+     * 按主键 ID 批量查询模型（BaseMapper.selectBatchIds 口径）。
+     *
+     * <p>等价转发 {@code WorkflowModelMapper.selectBatchIds}，
+     * 删除可见性由 MyBatis-Plus 逻辑删除全局配置决定，与迁移前直连一致。
+     *
+     * @param ids 主键ID集合
+     * @return 模型列表；Mapper 返回 null 时返回空列表
+     */
+    List<WorkflowModel> findByIds(Collection<Long> ids);
 }

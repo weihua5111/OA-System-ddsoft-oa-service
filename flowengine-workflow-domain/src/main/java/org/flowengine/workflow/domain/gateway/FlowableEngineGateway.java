@@ -2,6 +2,7 @@ package org.flowengine.workflow.domain.gateway;
 
 import org.flowengine.workflow.domain.model.task.EngineTask;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -546,4 +547,50 @@ public interface FlowableEngineGateway {
      * @param targetUserId 受托人 ID
      */
     void delegateTask(String taskId, String targetUserId);
+
+    // ==================== AD-002 第五批新增（TaskQueryService / ProcessDefinitionApplicationService 注入端口化） ====================
+
+    /**
+     * 获取任务流程变量（任务办理详情用）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#getTaskVariables}，
+     * 返回值原样透传，异常不吞。
+     *
+     * @param taskId 任务ID
+     * @return 流程变量 Map（引擎侧口径）
+     */
+    Map<String, Object> getTaskVariables(String taskId);
+
+    /**
+     * 批量查询 deployment 的 category_（发起页 modelKey 反查用）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#getDeploymentCategoryBatch}，
+     * 必须在 Flowable 数据源查询，返回值原样透传（含其内部异常兜底口径）。
+     *
+     * @param deploymentIds 部署ID集合
+     * @return deploymentId → category_ 映射
+     */
+    Map<String, String> getDeploymentCategoryBatch(Collection<String> deploymentIds);
+
+    /**
+     * 批量查询 deployment 的部署时间（recent 排序用）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#getDeploymentTimeBatch}，
+     * 返回值原样透传（含其内部异常兜底口径）。
+     *
+     * @param deploymentIds 部署ID集合
+     * @return deploymentId → 部署时间毫秒值映射
+     */
+    Map<String, Long> getDeploymentTimeBatch(Collection<String> deploymentIds);
+
+    /**
+     * 查询单个 deployment 的 category_（resolveModelId 反查用）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#getDeploymentCategory}，
+     * 返回值原样透传，异常不吞。
+     *
+     * @param deploymentId 部署ID
+     * @return category_（可能为 null）
+     */
+    String getDeploymentCategory(String deploymentId);
 }

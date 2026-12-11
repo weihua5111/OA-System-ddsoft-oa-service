@@ -116,4 +116,12 @@ public class TempSignUserRepositoryAdapter implements TempSignUserRepository {
         row.setUpdateTime(po.getUpdateTime());
         return row;
     }
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public int deleteByInstId(String instId) {
+        return tempSignUserMapper.deleteByInstId(instId);
+    }
 }

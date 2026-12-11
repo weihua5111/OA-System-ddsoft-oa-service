@@ -9,6 +9,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefini
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -369,5 +370,50 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
         po.setWorkNameExpression(model.getWorkNameExpression());
         po.setMaxNumber(model.getMaxNumber());
         return po;
+    }
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 三参原样转交自定义 SQL，返回值不做加工。 */
+    @Override
+    public long countDraftModels(String keyword, Long categoryId, Collection<String> excludeKeys) {
+        return workflowModelMapper.countDraftModels(keyword, categoryId, excludeKeys);
+    }
+
+    /** {@inheritDoc} 五参原样转交自定义 SQL（过滤/排序/分页由 Mapper 承载），逐字段转换。 */
+    @Override
+    public List<WorkflowModel> findDraftModelsPage(String keyword, Long categoryId, Collection<String> excludeKeys,
+                                                   int offset, int limit) {
+        List<WorkflowModelPO> poList = workflowModelMapper.selectDraftModelsPage(keyword, categoryId, excludeKeys, offset, limit);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转发（含软删行，ORDER BY latest_version/proc_version/id DESC）。 */
+    @Override
+    public List<WorkflowModel> findByModelKeyIncludeDeletedBatch(Collection<String> modelKeys) {
+        List<WorkflowModelPO> poList = workflowModelMapper.selectByModelKeyIncludeDeletedBatch(modelKeys);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /** {@inheritDoc} BaseMapper.selectBatchIds 按主键批量查原样转交，逐字段转换。 */
+    @Override
+    public List<WorkflowModel> findByIds(Collection<Long> ids) {
+        List<WorkflowModelPO> poList = workflowModelMapper.selectBatchIds(ids);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
     }
 }

@@ -53,4 +53,17 @@ public interface InstinfoUeditorStampRepository {
      * @return 受影响行数
      */
     int deleteByStampId(Long id);
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按流程实例 ID 物理删除印章位置行（彻底删除专用）。
+     *
+     * <p>口径逐字沿用 {@code InstinfoUeditorStampMapper#deleteByInstId}
+     * （真实表 fe_wf_instinfo_ueditor_stamp），本端口不做加工。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

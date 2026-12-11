@@ -214,4 +214,16 @@ public interface InstCcRepository {
      * <p>与 {@link #countCcFromUserRunning(String)} 的差别：后者含挂起（status=2），本方法精确 status=1。
      */
     long countCcFromUserRunningStatus1(String userId);
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按流程实例 ID 物理删除抄送行（彻底删除专用）。
+     *
+     * <p>口径逐字沿用 {@code InstCCMapper#deleteByInstId}，本端口不做加工。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

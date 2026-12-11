@@ -73,4 +73,16 @@ public interface TempSignUserRepository {
      * @return 该实例该步骤的全部正常临时会签行；Mapper 返回 null 时原样返回 null
      */
     List<TempSignUser> listByInstIdAndStepId(String instId, String stepId);
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按流程实例 ID 物理删除临时会签行（彻底删除专用）。
+     *
+     * <p>口径逐字沿用 {@code TempSignUserMapper#deleteByInstId}，本端口不做加工。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

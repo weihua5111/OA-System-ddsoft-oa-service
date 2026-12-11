@@ -124,6 +124,44 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
         return convertToDomainList(stepSignUserMapper.selectByInstId(instId));
     }
 
+    // ==================== AD-002 第五批新增（TaskQueryService / ProcessInstancePurgeService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 待办口径查询原样转交（ROW_NUMBER 去重取 id 最小行）。 */
+    @Override
+    public List<StepSignUser> listByUserId(String userId) {
+        return convertToDomainList(stepSignUserMapper.selectByUserId(userId));
+    }
+
+    /** {@inheritDoc} 三参原样转交，排序与 LIMIT/OFFSET 由 Mapper SQL 承载。 */
+    @Override
+    public List<StepSignUser> listDoneByUserId(String userId, Integer offset, Integer limit) {
+        return convertToDomainList(stepSignUserMapper.selectDoneByUserId(userId, offset, limit));
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public long countDoneByUserId(String userId) {
+        return stepSignUserMapper.countDoneByUserId(userId);
+    }
+
+    /** {@inheritDoc} 三参原样转交，排序与 LIMIT/OFFSET 由 Mapper SQL 承载。 */
+    @Override
+    public List<StepSignUser> listTodoByUserIdPage(String userId, int offset, int limit) {
+        return convertToDomainList(stepSignUserMapper.selectTodoByUserIdPage(userId, offset, limit));
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public long countTodoByUserId(String userId) {
+        return stepSignUserMapper.countTodoByUserId(userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public int deleteByInstId(String instId) {
+        return stepSignUserMapper.deleteByInstId(instId);
+    }
+
     /** PO 列表 → 领域列表（null 原样返回 null，薄委托不做兜底替换）。 */
     private List<StepSignUser> convertToDomainList(List<StepSignUserPO> pos) {
         if (pos == null) {

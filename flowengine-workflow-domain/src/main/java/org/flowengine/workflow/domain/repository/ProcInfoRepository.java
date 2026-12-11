@@ -78,4 +78,51 @@ public interface ProcInfoRepository {
      * @return 流程定义列表，未命中时返回空列表
      */
     List<ProcInfo> findAllActive();
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化） ====================
+
+    /**
+     * 按分类查询未删除的流程定义（按 id 倒序）。
+     *
+     * <p>口径逐字沿用 {@code ProcInfoMapper#selectByCateid}
+     * （WHERE cateid = ? AND del_flag = 0 ORDER BY id DESC），本端口不做加工。
+     *
+     * @param cateid 分类ID
+     * @return 流程定义列表；Mapper 返回 null 时返回空列表
+     */
+    List<ProcInfo> findByCateid(Long cateid);
+
+    /**
+     * 按 procId 查询单条流程定义。
+     *
+     * <p>口径逐字沿用 {@code ProcInfoMapper#selectByProcId}
+     * （WHERE proc_id = ? AND del_flag = 0 LIMIT 1）。
+     *
+     * @param procId 流程定义ID
+     * @return 流程定义；未命中返回 null（调用方按 null 抛业务异常）
+     */
+    ProcInfo findByProcId(String procId);
+
+    /**
+     * 按 key 查询最新版本流程定义。
+     *
+     * <p>口径逐字沿用 {@code ProcInfoMapper#selectLatestByKey}
+     * （WHERE key = ? AND del_flag = 0 ORDER BY version DESC LIMIT 1）。
+     *
+     * @param key 流程Key
+     * @return 最新版本流程定义；未命中返回 null
+     */
+    ProcInfo findLatestByKey(String key);
+
+    /**
+     * 按 key 查询全部版本流程定义（按 version 倒序，不过滤删除标记）。
+     *
+     * <p>口径逐字沿用 {@code ProcInfoMapper#selectByKey}
+     * （WHERE key = ? ORDER BY version DESC，<b>无 del_flag 过滤</b>，
+     * 与 {@link #findLatestByKey(String)} 刻意不同口径）。
+     *
+     * @param key 流程Key
+     * @return 版本列表；Mapper 返回 null 时返回空列表
+     */
+    List<ProcInfo> findByKey(String key);
 }

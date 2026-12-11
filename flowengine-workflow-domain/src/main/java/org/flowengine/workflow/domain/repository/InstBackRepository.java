@@ -24,4 +24,18 @@ public interface InstBackRepository {
      * @return 退回记录列表；Mapper 返回 null 时原样返回 null（薄委托，不做兜底替换）
      */
     List<InstBack> findByInstId(String instId);
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按流程实例 ID 物理删除退回记录行（彻底删除专用）。
+     *
+     * <p>口径逐字沿用 {@code InstBackMapper#deleteByInstId}
+     * （DELETE FROM fe_wf_inst_back WHERE inst_id = ?），本端口不做加工。
+     * 注意：同 Mapper 的 selectByInstId 无 SQL 绑定属已知存量隐患，本端口刻意不收录。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

@@ -111,4 +111,19 @@ public interface CategoryRepository {
      * @param id 主键ID
      */
     void deleteById(Long id);
+
+    // ==================== AD-002 第五批新增（ProcessDefinitionApplicationService 注入端口化） ====================
+
+    /**
+     * 按主键 ID 批量查询分类（fe_wf_category.id 主键口径）。
+     *
+     * <p>等价转发 {@code CategoryMapper.selectBatchIds}（BaseMapper 按主键批量查）。
+     * 与 {@link #findByCategoryIds(Collection)}（按业务 UUID 列 category_id 查）
+     * <b>键不同源，刻意分立</b>：fe_wf_model.category_id 迁 bigint 后存的是主键，
+     * 必须走本方法，不得互换。
+     *
+     * @param ids 主键ID集合
+     * @return 分类列表；Mapper 返回 null 时返回空列表（与既有批量查询口径一致）
+     */
+    List<Category> findByIds(Collection<Long> ids);
 }

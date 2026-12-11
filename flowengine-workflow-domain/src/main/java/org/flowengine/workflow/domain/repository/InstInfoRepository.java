@@ -604,4 +604,17 @@ public interface InstInfoRepository {
      * @return 当页实例列表（Mapper selectPage().getRecords() 口径）
      */
     List<InstInfo> findSelectorPage(String keyword, String procKey, Integer status, int page, int size);
+
+    // ==================== AD-002 第五批新增（ProcessInstancePurgeService 注入端口化） ====================
+
+    /**
+     * 按实例 ID 物理删除主表行（彻底删除专用，不可恢复）。
+     *
+     * <p>口径逐字沿用 {@code InstInfoMapper#physicalDeleteByInstId}，
+     * 与软删除（delete_status 置位）刻意不同，本端口不做加工。
+     *
+     * @param instId 流程实例ID
+     * @return 删除行数（Mapper 返回值原样透传，仅用于日志）
+     */
+    int physicalDeleteByInstId(String instId);
 }
