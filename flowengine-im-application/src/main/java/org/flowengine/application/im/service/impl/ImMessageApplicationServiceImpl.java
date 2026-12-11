@@ -22,6 +22,7 @@ import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImChatSessionWriter;
 import org.flowengine.application.im.port.ImAppfaPushPort;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
+import org.flowengine.im.domain.model.aggregate.ImChatSession;
 import org.flowengine.im.domain.model.aggregate.ImGroup;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
@@ -52,7 +53,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import com.alibaba.fastjson2.JSONObject;
 
-import java.math.BigInteger;
 import java.time.LocalDateTime;
 
 import java.util.Arrays;
@@ -512,29 +512,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     private String buildChatSessionId(String userId, String toUserId, String type) {
-        if ("group".equals(normalizeChatType(type))) {
-            return toUserId;
-        }
-        if (userId == null || userId.isEmpty() || toUserId == null || toUserId.isEmpty()) {
-            return null;
-        }
-        return compareUserId(userId, toUserId) <= 0 ? userId + "_" + toUserId : toUserId + "_" + userId;
-    }
-
-    /** 兼容数字 ID 与 UUID/字符串 ID 的会话排序，需与仓储层 buildSessionId 保持一致。 */
-    private int compareUserId(String userId, String toUserId) {
-        if (isNumeric(userId) && isNumeric(toUserId)) {
-            return new BigInteger(userId).compareTo(new BigInteger(toUserId));
-        }
-        return userId.compareTo(toUserId);
-    }
-
-    private boolean isNumeric(String value) {
-        return value != null && value.matches("\\d+");
+        return ImChatSession.buildSessionId(userId, toUserId, type);
     }
 
     private String normalizeChatType(String type) {
-        return "group".equals(type) || "groupchat".equals(type) ? "group" : "friend";
+        return ChatType.fromRawType(type).code();
     }
 
     private static String firstNonBlank(String a, String b) {

@@ -1,6 +1,9 @@
 package org.flowengine.im.domain.model.aggregate;
 
+import org.flowengine.im.domain.model.value.ChatType;
+
 import java.io.Serializable;
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 
 /**
@@ -164,6 +167,34 @@ public class ImChatSession implements Serializable {
         s.status = 1;
         s.createTime = LocalDateTime.now();
         return s;
+    }
+
+    /**
+     * 20261212-chenweihua：会话 ID 派生规则，原样承接
+     * ImMessageApplicationServiceImpl.buildChatSessionId：群聊直接用群 ID（不做空值拦截），
+     * 私聊为双方 ID 按 {@link #compareUserId} 排序后下划线拼接；任一方 null/空串返回 null。
+     * 仓储层 ImMessageRepositoryImpl 仍有一份同构实现（历史查询口径），本次不动。
+     */
+    public static String buildSessionId(String userId, String toUserId, String type) {
+        if (ChatType.fromRawType(type).isGroup()) {
+            return toUserId;
+        }
+        if (userId == null || userId.isEmpty() || toUserId == null || toUserId.isEmpty()) {
+            return null;
+        }
+        return compareUserId(userId, toUserId) <= 0 ? userId + "_" + toUserId : toUserId + "_" + userId;
+    }
+
+    /** 兼容数字 ID 与 UUID/字符串 ID 的会话排序，需与仓储层 buildSessionId 保持一致。 */
+    public static int compareUserId(String userId, String toUserId) {
+        if (isNumericUserId(userId) && isNumericUserId(toUserId)) {
+            return new BigInteger(userId).compareTo(new BigInteger(toUserId));
+        }
+        return userId.compareTo(toUserId);
+    }
+
+    private static boolean isNumericUserId(String value) {
+        return value != null && value.matches("\\d+");
     }
 
     public void resetUnread() {

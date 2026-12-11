@@ -30,6 +30,17 @@ public record ChatType(
         };
     }
 
+    /**
+     * 20261212-chenweihua：发送/会话路径的聊天类型归一化，原样承接
+     * ImMessageApplicationServiceImpl.normalizeChatType 的口径：
+     * 大小写敏感的精确匹配，且认 "groupchat" 别名。
+     * 与 {@link #fromCode(String)} 刻意不同——后者大小写不敏感、不认 groupchat，
+     * 服务仓储查询口径；两者合并会改变任一侧的既有行为，故并存不合并。
+     */
+    public static ChatType fromRawType(String type) {
+        return "group".equals(type) || "groupchat".equals(type) ? GROUP : FRIEND;
+    }
+
     public boolean isFriend() {
         return this == FRIEND;
     }
