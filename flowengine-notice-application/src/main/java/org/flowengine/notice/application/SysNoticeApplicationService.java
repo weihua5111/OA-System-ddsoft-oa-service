@@ -260,8 +260,19 @@ public class SysNoticeApplicationService {
     // ==================== 内部方法 ====================
 
     /**
-     * 向目标用户推送通知
-     * 先尝试 WebSocket，再尝试 SSE，均失败则仅依赖数据库查询
+     * 向目标用户推送通知：**WS 与 SSE 两条都发**，不是降级关系。
+     *
+     * <p>原注释写「先尝试 WebSocket，再尝试 SSE，均失败则仅依赖数据库查询」，
+     * 读起来像「WS 成功就不发 SSE」，但代码里两次发送各自独立 try/catch、
+     * 无条件都执行。注释与实现不符，会让后来者以为已经去重过。
+     *
+     * <p>2026-12-11 用户决议：**保留双通道冗余投递**（不依赖判断 WS 是否真送达），
+     * 由前端按通知 id 去重弹窗与列表。前端已在 notice store 的 pushMessage 里
+     * 按 kind==='oa' + id 去重，只有首次收到的那次才弹窗。
+     *
+     * <p>因此这里**不要**改成「WS 成功就 return」：那会让只连 SSE 的客户端
+     * 在 WS 发送「看起来成功」但实际未送达时收不到通知。
+     * 两条都发 + 前端去重，是当前选定的口径。
      */
     private void pushNoticeToUser(FlowEngineSysNotice notice) {
         String toUserId = notice.getToUserId();
