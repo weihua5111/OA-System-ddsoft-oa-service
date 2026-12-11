@@ -2,6 +2,7 @@ package org.flowengine.community.config;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.idempotent.IdempotentSupport;
+import org.flowengine.community.domain.service.CommunityIdempotentPort;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -18,7 +19,7 @@ import java.time.Duration;
  */
 @Service
 @RequiredArgsConstructor
-public class CommunityIdempotentService {
+public class CommunityIdempotentService implements CommunityIdempotentPort {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommunityIdempotentService.class);
 

@@ -38,7 +38,7 @@ import org.flowengine.common.log.annotation.Log;
 import org.flowengine.common.log.enums.BusinessType;
 import org.flowengine.community.application.community.dto.VoteCreateDTO;
 import org.flowengine.community.application.community.service.CommunityService;
-import org.flowengine.community.config.CommunityIdempotentService;
+import org.flowengine.community.domain.service.CommunityIdempotentPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -58,7 +58,7 @@ public class CommunityVoteAdminController {
     @Generated
     private static final Logger log = LoggerFactory.getLogger(CommunityVoteAdminController.class);
     private final CommunityService communityService;
-    private final CommunityIdempotentService idempotentService;
+    private final CommunityIdempotentPort idempotentService;
 
     @GetMapping(value={"/list"})
     @SaCheckPermission(value={"community:vote:list"})
@@ -200,7 +200,7 @@ public class CommunityVoteAdminController {
     }
 
     @Generated
-    public CommunityVoteAdminController(CommunityService communityService, CommunityIdempotentService idempotentService) {
+    public CommunityVoteAdminController(CommunityService communityService, CommunityIdempotentPort idempotentService) {
         this.communityService = communityService;
         this.idempotentService = idempotentService;
     }

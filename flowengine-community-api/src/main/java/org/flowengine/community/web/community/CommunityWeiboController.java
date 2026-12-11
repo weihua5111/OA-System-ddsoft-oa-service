@@ -30,7 +30,7 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.community.dto.WeiboPublishDTO;
 import org.flowengine.community.application.community.service.CommunityService;
-import org.flowengine.community.config.CommunityIdempotentService;
+import org.flowengine.community.domain.service.CommunityIdempotentPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -50,7 +50,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class CommunityWeiboController {
     private static final Logger log = LoggerFactory.getLogger(CommunityWeiboController.class);
     private final CommunityService communityService;
-    private final CommunityIdempotentService idempotentService;
+    private final CommunityIdempotentPort idempotentService;
     private final ThreadPoolTaskExecutor communityTaskExecutor;
 
     @GetMapping(value={"/list"})
@@ -121,7 +121,7 @@ public class CommunityWeiboController {
     }
 
     @Generated
-    public CommunityWeiboController(CommunityService communityService, CommunityIdempotentService idempotentService, ThreadPoolTaskExecutor communityTaskExecutor) {
+    public CommunityWeiboController(CommunityService communityService, CommunityIdempotentPort idempotentService, ThreadPoolTaskExecutor communityTaskExecutor) {
         this.communityService = communityService;
         this.idempotentService = idempotentService;
         this.communityTaskExecutor = communityTaskExecutor;

@@ -28,7 +28,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.community.dto.VoteCreateDTO;
 import org.flowengine.community.application.community.dto.VoteSubmitDTO;
 import org.flowengine.community.application.community.service.CommunityService;
-import org.flowengine.community.config.CommunityIdempotentService;
+import org.flowengine.community.domain.service.CommunityIdempotentPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,7 +47,7 @@ public class CommunityVoteController {
     @Generated
     private static final Logger log = LoggerFactory.getLogger(CommunityVoteController.class);
     private final CommunityService communityService;
-    private final CommunityIdempotentService idempotentService;
+    private final CommunityIdempotentPort idempotentService;
 
     @GetMapping(value={"/list"})
     @RateLimiter(name="communityCommonLimiter")
@@ -201,7 +201,7 @@ public class CommunityVoteController {
     }
 
     @Generated
-    public CommunityVoteController(CommunityService communityService, CommunityIdempotentService idempotentService) {
+    public CommunityVoteController(CommunityService communityService, CommunityIdempotentPort idempotentService) {
         this.communityService = communityService;
         this.idempotentService = idempotentService;
     }

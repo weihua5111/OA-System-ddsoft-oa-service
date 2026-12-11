@@ -28,7 +28,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.community.dto.ActivityCreateDTO;
 import org.flowengine.community.application.community.dto.ActivityRegistrationDTO;
 import org.flowengine.community.application.community.service.CommunityService;
-import org.flowengine.community.config.CommunityIdempotentService;
+import org.flowengine.community.domain.service.CommunityIdempotentPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,7 +46,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class CommunityActivityController {
     private static final Logger log = LoggerFactory.getLogger(CommunityActivityController.class);
     private final CommunityService communityService;
-    private final CommunityIdempotentService idempotentService;
+    private final CommunityIdempotentPort idempotentService;
 
     @GetMapping(value={"/list"})
     @RateLimiter(name="communityCommonLimiter")
@@ -76,7 +76,7 @@ public class CommunityActivityController {
     }
 
     @Generated
-    public CommunityActivityController(CommunityService communityService, CommunityIdempotentService idempotentService) {
+    public CommunityActivityController(CommunityService communityService, CommunityIdempotentPort idempotentService) {
         this.communityService = communityService;
         this.idempotentService = idempotentService;
     }
