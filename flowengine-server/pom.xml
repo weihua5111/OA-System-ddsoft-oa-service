@@ -519,6 +519,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-oaproject-api</artifactId>
         </dependency>
+        <!-- 2026-12-12 M3 oaproject 7→0：oaproject-api 对 oaproject-infrastructure 的依赖
+             降为 test scope（主源码 @RequestBody 已改绑 api DTO），运行时 Mapper/仓储实现
+             Bean 的装配改由本装配模块显式声明承担，与 form 端口化收尾口径一致。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-oaproject-infrastructure</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-community-api</artifactId>

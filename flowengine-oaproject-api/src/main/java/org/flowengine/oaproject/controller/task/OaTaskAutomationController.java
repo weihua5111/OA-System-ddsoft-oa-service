@@ -2,8 +2,8 @@ package org.flowengine.oaproject.controller.task;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.oaproject.controller.task.dto.CollabTaskAutomationDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskAutomationService;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskAutomationPO;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,7 +34,7 @@ public class OaTaskAutomationController extends OaTaskBaseController {
 
     @PostMapping("/save")
     @SaCheckPermission("task:task:edit")
-    public R<?> save(@RequestBody CollabTaskAutomationPO po) {
+    public R<?> save(@RequestBody CollabTaskAutomationDTO po) {
         return R.ok(automationService.save(po, getCurrentUserId()));
     }
 

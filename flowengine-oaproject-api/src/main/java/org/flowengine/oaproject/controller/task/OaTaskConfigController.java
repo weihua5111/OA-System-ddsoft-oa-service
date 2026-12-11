@@ -1,15 +1,15 @@
 package org.flowengine.oaproject.controller.task;
 
 import org.flowengine.common.core.domain.R;
+import org.flowengine.oaproject.controller.task.dto.CollabTagDTO;
+import org.flowengine.oaproject.controller.task.dto.CollabTaskFieldDefDTO;
+import org.flowengine.oaproject.controller.task.dto.CollabTaskFormDTO;
+import org.flowengine.oaproject.controller.task.dto.CollabTaskSetDTO;
+import org.flowengine.oaproject.controller.task.dto.CollabTaskStatusConfigDTO;
+import org.flowengine.oaproject.controller.task.dto.CollabTaskViewDTO;
 import org.flowengine.oaproject.task.application.service.OaTaskConfigService;
 import org.flowengine.oaproject.task.domain.model.CollabTaskForm;
 import org.flowengine.oaproject.task.domain.model.CollabTaskStatusConfig;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTagPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFieldDefPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskFormPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskSetPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskStatusConfigPO;
-import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskViewPO;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -54,7 +54,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
 
     @PostMapping("/field/save")
     @SaCheckPermission("task:task:edit")
-    public R<?> saveField(@RequestBody CollabTaskFieldDefPO po) {
+    public R<?> saveField(@RequestBody CollabTaskFieldDefDTO po) {
         return R.ok(configService.saveField(po, uid()));
     }
 
@@ -78,9 +78,9 @@ public class OaTaskConfigController extends OaTaskBaseController {
 
     @PostMapping("/status/save")
     @SaCheckPermission("task:task:edit")
-    public R<?> saveStatus(@RequestBody List<CollabTaskStatusConfigPO> configs) {
-        // 服务签名已切到领域接口（List<CollabTaskStatusConfig>）；泛型不协变，
-        // 而 @RequestBody 必须是可实例化的 PO，故此处显式拷贝一份。
+    public R<?> saveStatus(@RequestBody List<CollabTaskStatusConfigDTO> configs) {
+        // 服务签名收领域接口（List<CollabTaskStatusConfig>）；泛型不协变，
+        // 故此处显式拷贝一份（DTO 实现领域接口，元素无需转换）。
         List<CollabTaskStatusConfig> items = new ArrayList<>(configs);
         configService.saveStatusConfig(items, uid());
         return R.ok();
@@ -94,7 +94,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
 
     @PostMapping("/tag/save")
     @SaCheckPermission("task:task:edit")
-    public R<?> saveTag(@RequestBody CollabTagPO po) {
+    public R<?> saveTag(@RequestBody CollabTagDTO po) {
         return R.ok(configService.saveTag(po, uid()));
     }
 
@@ -125,7 +125,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
 
     @PostMapping("/set/save")
     @SaCheckPermission("task:task:edit")
-    public R<?> saveSet(@RequestBody CollabTaskSetPO po) {
+    public R<?> saveSet(@RequestBody CollabTaskSetDTO po) {
         return R.ok(configService.saveSet(po, uid()));
     }
 
@@ -143,7 +143,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
     }
 
     @PostMapping("/view/save")
-    public R<?> saveView(@RequestBody CollabTaskViewPO po) {
+    public R<?> saveView(@RequestBody CollabTaskViewDTO po) {
         return R.ok(configService.saveView(po, uid()));
     }
 
@@ -162,7 +162,7 @@ public class OaTaskConfigController extends OaTaskBaseController {
 
     @PostMapping("/form/save")
     @SaCheckPermission("task:task:edit")
-    public R<?> saveForm(@RequestBody CollabTaskFormPO po) {
+    public R<?> saveForm(@RequestBody CollabTaskFormDTO po) {
         return R.ok(configService.saveForm(po, uid()));
     }
 

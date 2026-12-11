@@ -47,5 +47,13 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
+
+        <!-- ========== Test Dependencies（测试依赖） ========== -->
+        <!-- Mockito（适配器领域实例转换契约测试；版本由 spring-boot-dependencies BOM 管理） -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

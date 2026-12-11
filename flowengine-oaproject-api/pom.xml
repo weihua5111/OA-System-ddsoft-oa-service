@@ -48,6 +48,14 @@
             <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
 
+        <!-- Jackson 3（tools.jackson）：仅 PO↔DTO JSON 契约等价测试复刻生产 HTTP 映射语义用；
+             版本由 spring-boot-dependencies BOM 统一管理 -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- 参数校验（@Valid、@NotNull 等） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -141,12 +149,15 @@
             <artifactId>flowengine-oaproject-application</artifactId>
         </dependency>
 
-        <!-- FlowEngine OAProject Infrastructure（Controller 的 @RequestBody 直接用 Collab*PO，
-             2026-12-08 起 application 已不再传递引入本模块，故此处显式声明） -->
+        <!-- FlowEngine OAProject Infrastructure（2026-12-12 M3 解除：主源码 @RequestBody
+             已改绑 api DTO，主源码零 infra 引用，降为 test scope——仅 PO↔DTO JSON 契约
+             等价测试需要对照 PO。运行时 Mapper/仓储 Bean 装配由 flowengine-server 显式声明，
+             与 form 端口化收尾（63f7d4876）口径一致。） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-oaproject-infrastructure</artifactId>
             <version>${project.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- EasyExcel（Excel 导入导出，阿里开源的高性能 Excel 处理库） -->
