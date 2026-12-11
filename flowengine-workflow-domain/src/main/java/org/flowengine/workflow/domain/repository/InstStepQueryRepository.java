@@ -240,4 +240,14 @@ public interface InstStepQueryRepository {
      * @return 步骤行列表；Mapper 返回 null 时返回空列表
      */
     List<InstStep> listByInstId(String instId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按实例 ID 删除全部步骤行（自定义 SQL 原样转发，无守卫，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code instStepMapper.deleteByInstId} 直连。
+     * <b>与 StepInstanceRepository.deleteByProcessInstanceId（带空白守卫）刻意分立</b>：
+     * 本方法不加任何守卫，入参原样下发。
+     */
+    int deleteByInstId(String instId);
 }

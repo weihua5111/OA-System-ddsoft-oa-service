@@ -37,4 +37,12 @@ public interface BootSettingsRepository {
      * @param id 配置ID
      */
     void deleteById(Long id);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按流程定义 ID 删除引导配置（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code bootSettingsMapper.deleteByDefinitionId} 直连。
+     */
+    int deleteByDefinitionId(String definitionId);
 }

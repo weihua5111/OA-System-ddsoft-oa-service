@@ -100,4 +100,11 @@ public class OaVStepRepositoryAdapter implements OaVStepRepository {
         step.setUpdateTime(po.getUpdateTime());
         return step;
     }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，影响行数不做加工。 */
+    @Override
+    public int deleteByModelId(String modelId) {
+        return oaVStepMapper.deleteByModelId(modelId);
+    }
 }

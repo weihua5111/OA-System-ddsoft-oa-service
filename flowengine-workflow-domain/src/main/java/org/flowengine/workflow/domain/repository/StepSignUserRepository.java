@@ -310,6 +310,10 @@ public interface StepSignUserRepository {
      * 仅插入非 null 列。与 {@link #insertIgnore}（ON CONFLICT DO NOTHING）刻意分立：
      * 本方法遇唯一冲突按 MP 语义原样上抛，由调用方逐条 try/catch 兜底（启动链路既有口径）。
      *
+     * <p>第八批补充：ASSIGN_ID 生成的主键回写入参领域对象（{@code row.setId(po.getId())}，
+     * 第七批 InstTimingSubmit 同口径）——ProcessAdvancedService.addTempSignUser insert 后
+     * 读 getId() 组装 signUserId 响应；既有调用方（StartStep）不读 id，语义不受影响。
+     *
      * @param row 待插入行（stepSignUserId 为空时由模型 setter 兜底生成 UUID）
      * @return 影响行数
      */
@@ -345,4 +349,18 @@ public interface StepSignUserRepository {
      * @return 影响行数（Mapper 返回值原样透传）
      */
     int incrementUrgeNum(String instId, String userId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按主键更新（MyBatis-Plus updateById 语义：仅更新非 null 字段，WHERE id = 主键）。
+     * <p>
+     * 第八批：等价替换 TaskNextStepService.getNextSteps「顺手回填真实 taskId」的
+     * {@code stepSignUserMapper.updateById(picked)} 直连——行来自 selectByStepId
+     * （列集不含 urge_num/proc_version/model_id），全字段域往返后这三字段保持 null，
+     * MP 跳过 null 列，实际落库列集与迁移前逐字一致。
+     *
+     * @param row 待更新的签收行（id 必须非空）
+     * @return 受影响行数
+     */
+    int updateById(StepSignUser row);
 }

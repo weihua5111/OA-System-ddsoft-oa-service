@@ -24,6 +24,14 @@ public class StepDefinitionRepositoryAdapter implements StepDefinitionRepository
 
     private final StepDefinitionMapper stepDefinitionMapper;
 
+    /**
+     * 第八批：物理删除 SQL（deletePhysicallyByDefinitionId）绑定在 mapper.step 包的同名
+     * StepDefinitionMapper 上（两接口同落 StepDefinitionPO/fe_wf_step_definition，
+     * 属重复登记存量，不在本批合并）；本适配器按 SysUserRepositoryAdapter 转发
+     * SysRoleMapper 的先例追加第二数据源，仅承载该物理删除动作。
+     */
+    private final org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitionMapper stepStepDefinitionMapper;
+
     @Override
     public List<StepDefinition> findByModelKey(String modelKey) {
         if (modelKey == null || modelKey.isBlank()) {
@@ -191,5 +199,12 @@ public class StepDefinitionRepositoryAdapter implements StepDefinitionRepository
         po.setUpdateTime(domain.getUpdateTime());
         po.setDelFlag(domain.getDelFlag());
         return po;
+    }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 物理删除自定义 SQL 原样转交（与 Wrapper 逻辑删除 deleteByDefinitionId 刻意不同）。 */
+    @Override
+    public int deletePhysicallyByDefinitionId(String definitionId) {
+        return stepStepDefinitionMapper.deletePhysicallyByDefinitionId(definitionId);
     }
 }

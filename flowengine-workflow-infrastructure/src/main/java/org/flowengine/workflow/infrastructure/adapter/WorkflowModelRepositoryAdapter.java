@@ -416,4 +416,38 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
                 .map(this::toDomain)
                 .collect(Collectors.toList());
     }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} selectAllModels 自定义 SQL 原样转交（无 LIMIT），逐字段转换。 */
+    @Override
+    public List<WorkflowModel> findAllModels() {
+        List<WorkflowModelPO> list = workflowModelMapper.selectAllModels();
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，无配置返回 null，不做空串兜底。 */
+    @Override
+    public String findFlowKbSet(String modelId) {
+        return workflowModelMapper.getFlowKbSet(modelId);
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，影响行数不做加工。 */
+    @Override
+    public int updateFlowKbSet(String modelId, String kbSet) {
+        return workflowModelMapper.updateFlowKbSet(modelId, kbSet);
+    }
+
+    /** {@inheritDoc} 五参原样转交 XML SQL，返回值不做加工。 */
+    @Override
+    public int saveWorkNameExpression(String modelId, Integer autoBeginNumber, Integer autoNumberLength,
+                                      String workNameExpression, int maxNumber) {
+        return workflowModelMapper.saveWorkNameExpression(modelId, autoBeginNumber, autoNumberLength,
+                workNameExpression, maxNumber);
+    }
+
+    /** {@inheritDoc} 两参原样转交定向更新 SQL（只落 external_use + update_time）。 */
+    @Override
+    public int updateModelExternalUse(Long modelId, String externalUse) {
+        return workflowModelMapper.updateModelExternalUse(modelId, externalUse);
+    }
 }

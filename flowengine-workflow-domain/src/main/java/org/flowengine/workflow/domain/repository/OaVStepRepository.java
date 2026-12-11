@@ -93,4 +93,12 @@ public interface OaVStepRepository {
      * @return 受影响行数
      */
     int deleteByVStepId(Integer vstepid);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按模型 ID 删除 OA 虚拟步骤（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code oaVStepMapper.deleteByModelId} 直连。
+     */
+    int deleteByModelId(String modelId);
 }

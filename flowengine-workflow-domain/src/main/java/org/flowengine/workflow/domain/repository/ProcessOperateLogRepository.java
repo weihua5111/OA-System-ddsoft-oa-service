@@ -222,4 +222,12 @@ public interface ProcessOperateLogRepository {
      * @return 影响行数
      */
     int insertSafe(ProcessOperateLog log);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按流程 key 删除操作日志（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code processOperateLogMapper.deleteByProcKey} 直连。
+     */
+    int deleteByProcKey(String procKey);
 }

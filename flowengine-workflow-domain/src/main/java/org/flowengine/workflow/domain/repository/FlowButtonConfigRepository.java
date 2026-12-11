@@ -78,4 +78,13 @@ public interface FlowButtonConfigRepository {
      * 根据流程定义ID删除按钮配置
      */
     void deleteByDefinitionId(String definitionId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按流程定义 ID 物理删除按钮配置（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code flowButtonConfigMapper.deletePhysicallyByDefinitionId} 直连。
+     * <b>与 {@link #deleteByDefinitionId}（逻辑删除、补 system 操作人）刻意不同</b>，不可互换。
+     */
+    int deletePhysicallyByDefinitionId(String definitionId);
 }

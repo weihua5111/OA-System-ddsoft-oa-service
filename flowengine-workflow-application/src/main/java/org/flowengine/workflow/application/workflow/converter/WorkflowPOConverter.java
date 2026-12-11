@@ -771,6 +771,38 @@ public interface WorkflowPOConverter {
     WorkflowModelVO toWorkflowModelVO(WorkflowModelPO po);
     List<WorkflowModelVO> toWorkflowModelVOList(List<WorkflowModelPO> poList);
 
+    // ========== WorkflowModel 领域模型/VO（AD-002 第八批端口化） ==========
+    // ignore/显式映射清单与上方 WorkflowModelPO 版本逐字一致；domain WorkflowModel 与 PO
+    // 字段同名同型（52 字段平移），MapStruct 生成映射等价。
+    // id 表达式保持 String.valueOf（null id 两侧同样得到 "null" 字面量，不得"顺手"改 null 安全）。
+    @Mappings({
+        @Mapping(target = "modelId", ignore = true),
+        @Mapping(target = "name", source = "modelName"),
+        @Mapping(target = "category", source = "categoryId"),
+        @Mapping(target = "modelType", ignore = true),
+        @Mapping(target = "modelContent", ignore = true),
+        @Mapping(target = "diagramData", ignore = true),
+        @Mapping(target = "deptName", ignore = true),
+        @Mapping(target = "catename", ignore = true),
+        @Mapping(target = "creatorName", ignore = true),
+        @Mapping(target = "creatime", ignore = true),
+        @Mapping(target = "id", expression = "java(String.valueOf(model.getId()))"),
+        @Mapping(target = "createBy", expression = "java(parseSaTokenUserId(model.getCreateBy()))")
+    })
+    WorkflowModelVO toWorkflowModelVOFromDomain(
+            org.flowengine.workflow.domain.model.definition.WorkflowModel model);
+
+    /** null 入参返回 null、逐元素映射，与 MapStruct 列表映射口径一致。 */
+    default List<WorkflowModelVO> toWorkflowModelVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.definition.WorkflowModel> modelList) {
+        if (modelList == null) {
+            return null;
+        }
+        return modelList.stream()
+                .map(this::toWorkflowModelVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== ExternalConfig PO/VO ==========
     @Mappings({
         @Mapping(target = "id", ignore = true),

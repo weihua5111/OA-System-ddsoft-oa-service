@@ -172,7 +172,12 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
      */
     @Override
     public int insert(StepSignUser row) {
-        return stepSignUserMapper.insert(convertToPO(row));
+        StepSignUserPO po = convertToPO(row);
+        int affected = stepSignUserMapper.insert(po);
+        // 第八批：ASSIGN_ID 生成的主键回写入参领域对象（ProcessAdvancedService.addTempSignUser
+        // insert 后读 getId() 组装 signUserId 响应）；既有调用方（StartStep）不读 id，语义不受影响。
+        row.setId(po.getId());
+        return affected;
     }
 
     /** {@inheritDoc} 三参原样转交自定义 SQL，影响行数不做加工。 */
@@ -252,5 +257,17 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
         po.setProcVersion(row.getProcVersion());
         po.setModelId(row.getModelId());
         return po;
+    }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>全字段转 PO 后原样转交 MP updateById（仅非 null 列落库）。
+     * 行来自 selectByStepId 时 urge_num/proc_version/model_id 未选列恒 null，
+     * 域往返不改变非 null 列集，与迁移前直连 updateById 逐字等价。
+     */
+    @Override
+    public int updateById(StepSignUser row) {
+        return stepSignUserMapper.updateById(convertToPO(row));
     }
 }

@@ -467,7 +467,7 @@ class TimingSubmitApiServiceBehaviorLockTest {
     @Test
     @DisplayName("执行：变量为 null 时兜底空 Map 并写入 opinion/timingSubmit")
     void 执行默认变量() {
-        EngineTask task = new EngineTask(TASK_ID, null, null, null, null);
+        EngineTask task = new EngineTask(TASK_ID, null, null, null, null, null);
         when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
 
         service.executeSubmitByTaskId(TASK_ID, USER_ID, "同意", null);
@@ -481,7 +481,7 @@ class TimingSubmitApiServiceBehaviorLockTest {
     @Test
     @DisplayName("执行：既有变量保留并追加 opinion/timingSubmit")
     void 执行既有变量保留() {
-        EngineTask task = new EngineTask(TASK_ID, null, null, null, null);
+        EngineTask task = new EngineTask(TASK_ID, null, null, null, null, null);
         when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
         Map<String, Object> vars = new HashMap<>();
         vars.put("days", 3);

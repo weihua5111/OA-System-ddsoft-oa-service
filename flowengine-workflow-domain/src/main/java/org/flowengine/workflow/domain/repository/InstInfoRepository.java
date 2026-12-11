@@ -659,4 +659,42 @@ public interface InstInfoRepository {
      * @return 相关实例列表，未命中返回空列表
      */
     List<InstInfo> findRelatedInstList(String starter, String procId, String excludeInstId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 统计某 modelKey 的运行中实例数（自定义 SQL 原样转发，口径由 Mapper 承载）。
+     * <p>第八批：等价替换 ModelApplicationService.deleteModel 的运行实例校验直连。
+     */
+    long countActiveByModelKey(String modelKey);
+
+    /**
+     * 统计某 modelKey 的历史实例数（自定义 SQL 原样转发）。
+     * <p>第八批：等价替换 ModelApplicationService.deleteModel 的历史实例提示直连。
+     */
+    long countHistoricalByModelKey(String modelKey);
+
+    /**
+     * 按 procKey 查全部实例 ID（自定义 SQL 原样转发，供彻底删除级联清理）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code instInfoMapper.selectInstIdsByProcKey} 直连。
+     */
+    List<String> listInstIdsByProcKey(String procKey);
+
+    /**
+     * 按 procKey 物理删除实例主表行（自定义 SQL 原样转发，返回删除行数供日志）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code instInfoMapper.physicalDeleteByProcKey} 直连。
+     */
+    int physicalDeleteByProcKey(String procKey);
+
+    /**
+     * 统计未删除（delete_status=0）且指定状态的实例数。
+     * <p>第八批：Wrapper 逐字下沉迁移前 ModelApplicationService.getKbSet/getCountFlow/
+     * getCountFlowByType 的 {@code eq(deleteStatus,0).eq(status,?)} 直拼，
+     * 与 {@link #countByStatusesAndDeleteStatus}（IN 列表口径）刻意分立。
+     *
+     * @param status 实例状态（1=进行中 2=已完成）
+     * @return 实例数
+     */
+    long countNotDeletedByStatus(Integer status);
 }

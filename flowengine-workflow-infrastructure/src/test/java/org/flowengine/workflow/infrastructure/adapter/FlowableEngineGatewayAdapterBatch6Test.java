@@ -169,7 +169,7 @@ class FlowableEngineGatewayAdapterBatch6Test {
         when(flowableEngineService.getTaskById("t1")).thenReturn(task);
 
         assertThat(adapter.findTaskById("t1"))
-                .isEqualTo(new EngineTask("t1", "s1", "1001", "部门审批", "proc-001"));
+                .isEqualTo(new EngineTask("t1", "s1", "1001", "部门审批", "proc-001", null));
 
         when(flowableEngineService.getTaskById("t2")).thenReturn(null);
         assertThat(adapter.findTaskById("t2")).isNull();
@@ -187,7 +187,7 @@ class FlowableEngineGatewayAdapterBatch6Test {
         when(flowableEngineService.listActiveTasksByInstanceId("proc-001")).thenReturn(List.of(task));
 
         assertThat(adapter.listActiveTasksByInstanceId("proc-001"))
-                .containsExactly(new EngineTask("t1", "s1", null, "步骤1", "proc-001"));
+                .containsExactly(new EngineTask("t1", "s1", null, "步骤1", "proc-001", null));
 
         HistoricTaskInstance ht = mock(HistoricTaskInstance.class);
         when(ht.getId()).thenReturn("t9");
@@ -198,6 +198,6 @@ class FlowableEngineGatewayAdapterBatch6Test {
         when(flowableEngineService.getHistoricTaskById("t9")).thenReturn(ht);
 
         assertThat(adapter.findHistoricTaskById("t9"))
-                .isEqualTo(new EngineTask("t9", "s9", "1002", "历史步骤", "proc-009"));
+                .isEqualTo(new EngineTask("t9", "s9", "1002", "历史步骤", "proc-009", null));
     }
 }

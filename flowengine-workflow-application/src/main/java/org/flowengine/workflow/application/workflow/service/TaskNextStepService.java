@@ -16,13 +16,14 @@ import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.dto.NextStepVO;
 import org.flowengine.workflow.application.workflow.dto.OfficeGroupVO;
 import org.flowengine.workflow.application.workflow.dto.StepUserVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.EngineProcessDefinition;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,11 +42,11 @@ public class TaskNextStepService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskNextStepService.class);
 
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
     private final NextStepUserService nextStepUserService;
     private final ObjectMapper objectMapper;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
     private final TaskSupportService taskSupportService;
     // D3 会签（协同工作）运行时门槛
     private final CollaborationGateService collaborationGateService;
@@ -68,7 +69,7 @@ public class TaskNextStepService {
         log.info("getNextSteps 纠错后: raw={}, real={}", taskId, realTaskId);
 
         // 1. 获取任务信息（用纠错后的真实 taskId）
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(realTaskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(realTaskId);
         String procKey = null;
         String instId = null;
         if (task != null) {
@@ -87,11 +88,11 @@ public class TaskNextStepService {
                     taskId, realTaskId, guessedStepId);
             if (guessedStepId != null) {
                 try {
-                    List<StepSignUserPO> rows = stepSignUserMapper.selectByStepId(guessedStepId);
+                    List<StepSignUser> rows = stepSignUserRepository.listByStepId(guessedStepId);
                     if (rows != null && !rows.isEmpty()) {
                         // 优先选 deal_status=0/pending 还在跑的，否则取最新一条
-                        StepSignUserPO picked = null;
-                        for (StepSignUserPO r : rows) {
+                        StepSignUser picked = null;
+                        for (StepSignUser r : rows) {
                             if (r.getDealStatus() == null || r.getDealStatus() == 0) {
                                 picked = r;
                                 break;
@@ -106,7 +107,7 @@ public class TaskNextStepService {
                         // 顺手把 step_sign_user.task_id 回填为真实 taskId（兼容后续查询）
                         try {
                             picked.setTaskId(realTaskId);
-                            stepSignUserMapper.updateById(picked);
+                            stepSignUserRepository.updateById(picked);
                             log.info("[getNextSteps] 已回填 step_sign_user.task_id: id={} → realTaskId={}", picked.getId(), realTaskId);
                         } catch (Exception ue) {
                             log.warn("[getNextSteps] 回填 step_sign_user.task_id 失败: {}", ue.getMessage());
@@ -121,30 +122,30 @@ public class TaskNextStepService {
                 log.warn("[getNextSteps] step_sign_user 还是找不到，尝试直接从 Flowable 引擎查 task", taskId, realTaskId);
                 // step_sign_user 彻底没记录 → 走 Flowable 直接查 + procInstId → businessKey 反查
                 try {
-                    org.flowable.task.api.Task fbTask = flowableEngineService.getTaskById(realTaskId);
+                    EngineTask fbTask = flowableEngineGateway.findTaskById(realTaskId);
                     if (fbTask != null) {
-                        String fbProcInstId = fbTask.getProcessInstanceId();
-                        // fbTask.getProcessInstanceId() 是 procInstId（数字），
+                        String fbProcInstId = fbTask.processInstanceId();
+                        // fbTask.processInstanceId() 是 procInstId（数字），
                         //   但 fe_wf_inst_info.inst_id 是 businessKey（UUID）。必须用
-                        //   findProcInstIdByBusinessKey 把 procInstId 反查回 businessKey，
+                        //   findInstIdByProcInstId 把 procInstId 反查回 businessKey，
                         //   否则后续查 inst_info 会查不到，ctx.instId 也会带错值。
-                        String bizInstId = flowableEngineService.findInstIdByProcInstId(fbProcInstId);
+                        String bizInstId = flowableEngineGateway.findInstIdByProcInstId(fbProcInstId);
                         instId = bizInstId != null ? bizInstId : fbProcInstId;
                         log.info("[getNextSteps] 从 Flowable 运行时表找到 task: taskId={}, fbProcInstId={}, bizInstId={}",
                                 realTaskId, fbProcInstId, instId);
                     } else {
-                        org.flowable.task.api.history.HistoricTaskInstance histTask =
-                                flowableEngineService.getHistoricTaskById(realTaskId);
+                        EngineTask histTask =
+                                flowableEngineGateway.findHistoricTaskById(realTaskId);
                         if (histTask != null) {
-                            String fbProcInstId = histTask.getProcessInstanceId();
-                            String bizInstId = flowableEngineService.findInstIdByProcInstId(fbProcInstId);
+                            String fbProcInstId = histTask.processInstanceId();
+                            String bizInstId = flowableEngineGateway.findInstIdByProcInstId(fbProcInstId);
                             instId = bizInstId != null ? bizInstId : fbProcInstId;
                             log.info("[getNextSteps] 从 Flowable 历史表找到 task（流程已结束）: taskId={}, fbProcInstId={}, bizInstId={}",
                                     realTaskId, fbProcInstId, instId);
                         }
                     }
                 } catch (Exception e) {
-                    log.warn("[getNextSteps] flowableEngineService.getTaskById 异常: {}", e.getMessage());
+                    log.warn("[getNextSteps] flowableEngineGateway.findTaskById 异常: {}", e.getMessage());
                 }
                 if (instId == null) {
                     log.warn("[getNextSteps] 无法找到任何任务信息: taskId={} (real={})", taskId, realTaskId);
@@ -156,14 +157,14 @@ public class TaskNextStepService {
         // 拿 procKey（task 里可能有，fallback 也可从 Flowable 推）
         if (procKey == null || procKey.isBlank()) {
             try {
-                org.flowable.task.api.Task fbTask = flowableEngineService.getTaskById(realTaskId);
+                EngineTask fbTask = flowableEngineGateway.findTaskById(realTaskId);
                 if (fbTask != null) {
                     // 推 procKey：先按 definitionKey 查部署
-                    String procDefId = fbTask.getProcessDefinitionId();
-                    org.flowable.engine.repository.ProcessDefinition pd =
-                            flowableEngineService.getProcessDefinition(procDefId);
+                    String procDefId = fbTask.processDefinitionId();
+                    EngineProcessDefinition pd =
+                            flowableEngineGateway.findProcessDefinition(procDefId);
                     if (pd != null) {
-                        procKey = pd.getKey();
+                        procKey = pd.key();
                         log.info("[getNextSteps] 从 Flowable 补齐 procKey={}", procKey);
                     }
                 }
@@ -176,7 +177,7 @@ public class TaskNextStepService {
         //    原实现调 getNextStepInfos(taskId, variables)，而该方法的
         //    入参是 processDefinitionId —— 拿 taskId 去查流程定义必然为 null，导致恒返回空列表，
         //    前端据此误判"流程已结束"。改为按任务真正沿 BPMN 出线推导。
-        List<Map<String, Object>> baseStepInfos = flowableEngineService.getNextStepInfosByTaskId(realTaskId, variables);
+        List<Map<String, Object>> baseStepInfos = flowableEngineGateway.getNextStepInfosByTaskId(realTaskId, variables);
         if (baseStepInfos == null || baseStepInfos.isEmpty()) {
             log.info("无下一节点: taskId={}", taskId);
             return Collections.emptyList();
@@ -229,7 +230,7 @@ public class TaskNextStepService {
             .build();
 
         // 6. 获取发起人信息（用于流程发起人类型的用户解析）
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo != null && instInfo.getStarter() != null) {
             ctx = UserResolveContext.builder()
                 .instId(instId)
@@ -434,7 +435,7 @@ public class TaskNextStepService {
             //       原始 taskId 是虚拟格式（Activity_xxx_uuid16）或脏数据时，
             //       直接 selectByTaskId(taskId) 会查不到，所以必须用 resolvedTaskId。
             //       （这是与 getNextSteps L1390 保持一致的关键修复。）
-            StepSignUserPO task = stepSignUserMapper.selectByTaskId(resolvedTaskId);
+            StepSignUser task = stepSignUserRepository.findByTaskId(resolvedTaskId);
             if (task == null) {
                 // resolvedTaskId 都查不到 → 任务确实不存在或已结束。
                 // 不再用原始 taskId 重查，因为 resolveRealTaskId 已经把 taskId
@@ -447,7 +448,7 @@ public class TaskNextStepService {
             // 2. 获取流程所有 UserTask（只含基本信息）
             //    原实现调 getAllUserTasksOfProcess(processInstanceId)，
             //    传入的却是 taskId，查不到任何历史任务 → 自由提交候选恒为空。
-            List<Map<String, Object>> baseUserTasks = flowableEngineService.getAllUserTasksByTaskId(resolvedTaskId);
+            List<Map<String, Object>> baseUserTasks = flowableEngineGateway.getAllUserTasksByTaskId(resolvedTaskId);
             if (baseUserTasks == null || baseUserTasks.isEmpty()) {
                 return Collections.emptyList();
             }
@@ -462,7 +463,7 @@ public class TaskNextStepService {
             }
 
             // 5. 构建用户解析上下文
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(task.getInstid());
+            InstInfo instInfo = instInfoRepository.findByInstId(task.getInstid()).orElse(null);
             UserResolveContext ctx = UserResolveContext.builder()
                 .instId(task.getInstid())
                 .stepId(task.getStepid())
@@ -733,23 +734,6 @@ public class TaskNextStepService {
     }
 
     /**
-     * 将 SysUserPO 转换为 StepUserVO
-     */
-    private StepUserVO convertToStepUserVO(SysUserPO user) {
-        return StepUserVO.builder()
-            .id(user.getUserId() != null ? String.valueOf(user.getUserId()) : null)
-            .name(user.getNickName() != null ? user.getNickName() : user.getUserName())
-            .nickName(user.getNickName())
-            .userName(user.getUserName())
-            .photo(user.getAvatar() != null ? String.valueOf(user.getAvatar()) : null)
-            .deptId(user.getDeptId() != null ? String.valueOf(user.getDeptId()) : null)
-            .deptName(user.getDepartmentName())
-            .positionId(user.getPostId() != null ? String.valueOf(user.getPostId()) : null)
-            .positionName(user.getPostName())
-            .build();
-    }
-
-    /**
      * 预先取回一批步骤在 BPMN 里配置的候选用户
      *
      * <p>遍历步骤时若在循环体内逐个调 {@code getCandidateUsers}，每个 stepId 都会重新
@@ -785,7 +769,7 @@ public class TaskNextStepService {
             return Collections.emptyMap();
         }
         try {
-            Map<String, List<String>> candidates = flowableEngineService.getCandidateUsersBatch(stepIds, procKey);
+            Map<String, List<String>> candidates = flowableEngineGateway.getCandidateUsersBatch(stepIds, procKey);
             return candidates == null ? Collections.emptyMap() : candidates;
         } catch (Exception e) {
             log.warn("[BPMN候选用户] 批量查询失败，降级为无兜底: procKey={}, stepCount={}, err={}",

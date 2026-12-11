@@ -129,4 +129,12 @@ public interface FlowLedgerConfigRepository {
      * @return 受影响行数
      */
     int deleteByConfigId(String configId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按 flowId（=modelKey）删除台账配置（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code flowLedgerConfigMapper.deleteByFlowId} 直连。
+     */
+    int deleteByFlowId(String flowId);
 }

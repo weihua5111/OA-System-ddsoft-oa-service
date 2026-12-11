@@ -153,4 +153,12 @@ public interface ProcessAuthorityRepository {
      * 逻辑删除指定流程的所有部门权限（dept_id 非空）
      */
     int deleteByFlowIdAndDeptNotNull(String flowId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按 flowId（=modelKey）物理删除全部流程权限行（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code processAuthorityMapper.deletePhysicallyByFlowId} 直连。
+     */
+    int deletePhysicallyByFlowId(String flowId);
 }

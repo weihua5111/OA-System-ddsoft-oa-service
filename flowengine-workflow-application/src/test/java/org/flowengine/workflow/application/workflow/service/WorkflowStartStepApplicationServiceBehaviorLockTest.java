@@ -107,7 +107,7 @@ class WorkflowStartStepApplicationServiceBehaviorLockTest {
     }
 
     private static EngineTask task(String stepId, String taskId, String name) {
-        return new EngineTask(taskId, stepId, null, name, null);
+        return new EngineTask(taskId, stepId, null, name, null, null);
     }
 
     private void mockRuntimeTask() {

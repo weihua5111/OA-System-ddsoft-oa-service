@@ -75,6 +75,35 @@ public interface ModelBusinessFieldConverter {
             unmappedTargetPolicy = ReportingPolicy.IGNORE)
     WorkflowModelPO applyUpdateFields(ModelBusinessFields fields, @MappingTarget WorkflowModelPO po);
 
+    // ==================== AD-002 第八批端口化：领域模型目标版本 ====================
+    // 与上方 PO 版本共用同一字段清单（ModelBusinessFields）与同一 null 策略；
+    // domain WorkflowModel 的业务字段与 PO 同名同型，MapStruct 按名生成等价赋值。
+    // 生成代码 setter 集差分由 ModelBusinessFieldConverterDomainEquivalenceTest 钉死。
+
+    /**
+     * 创建场景（领域目标）：把业务表单字段写入新建的领域模型，源为 null 的字段不覆盖。
+     *
+     * @param fields 业务表单字段（{@code ModelCreateDTO} 继承自它）
+     * @param model  已由调用方填好 modelKey/status/version 的新建领域模型
+     * @return 同一个 model 实例（MapStruct 对 {@code @MappingTarget} 原地写入）
+     */
+    @BeanMapping(
+            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
+            unmappedTargetPolicy = ReportingPolicy.IGNORE)
+    WorkflowModel applyCreateFieldsToDomain(ModelBusinessFields fields, @MappingTarget WorkflowModel model);
+
+    /**
+     * 更新场景（领域目标）：把业务表单字段无条件写入已有领域模型，null 也写（清空生效）。
+     *
+     * @param fields 业务表单字段（{@code ModelUpdateDTO} 继承自它）
+     * @param model  从数据库查出的现有领域模型；本方法不碰的字段保持原值
+     * @return 同一个 model 实例
+     */
+    @BeanMapping(
+            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL,
+            unmappedTargetPolicy = ReportingPolicy.IGNORE)
+    WorkflowModel applyUpdateFieldsToDomain(ModelBusinessFields fields, @MappingTarget WorkflowModel model);
+
     /**
      * 回显场景：领域模型 → 前端详情 DTO。
      * <p>

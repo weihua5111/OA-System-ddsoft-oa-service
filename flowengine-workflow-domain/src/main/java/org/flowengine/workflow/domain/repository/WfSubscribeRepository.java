@@ -23,4 +23,12 @@ public interface WfSubscribeRepository {
      * @return 删除行数（Mapper 返回值原样透传）
      */
     int deleteByInstId(String instId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按流程 key 删除订阅（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code wfSubscribeMapper.deleteByProcKey} 直连。
+     */
+    int deleteByProcKey(String procKey);
 }

@@ -274,4 +274,39 @@ public interface WorkflowModelRepository {
      * @return 模型列表；Mapper 返回 null 时返回空列表
      */
     List<WorkflowModel> findByIds(Collection<Long> ids);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 全量模型列表（selectAllModels 自定义 SQL，无 LIMIT，仅未删除）。
+     * <p>第八批：等价替换 ModelApplicationService.getModels/countFlow/countFlowByType 的
+     * {@code workflowModelMapper.selectAllModels()} 直连。
+     * <b>与 {@link #findAll()}（selectAll，LIMIT 2000）刻意不同</b>：列集相同但行数上限不同，不可互换。
+     */
+    List<WorkflowModel> findAllModels();
+
+    /**
+     * 读模型应用配置 JSON（fe_wf_model.kb_set，自定义 SQL 原样转发，无配置返回 null）。
+     * <p>第八批：等价替换 ModelApplicationService.getkbSet 的 getFlowKbSet 直连。
+     */
+    String findFlowKbSet(String modelId);
+
+    /**
+     * 整体覆盖模型应用配置 JSON（自定义 SQL 原样转发，返回影响行数）。
+     * <p>第八批：等价替换 ModelApplicationService.saveModelKbSet 的 updateFlowKbSet 直连。
+     */
+    int updateFlowKbSet(String modelId, String kbSet);
+
+    /**
+     * 保存工作名称表达式与自动编号配置（XML SQL 原样转发，五参不做加工）。
+     * <p>第八批：等价替换 ModelApplicationService.saveWorkNameExpression 的直连。
+     */
+    int saveWorkNameExpression(String modelId, Integer autoBeginNumber, Integer autoNumberLength,
+                               String workNameExpression, int maxNumber);
+
+    /**
+     * 定向更新外部使用标识（只落 external_use + update_time 两列，自定义 SQL 原样转发）。
+     * <p>第八批：等价替换 ModelApplicationService.updateModelExternalUse 的直连，
+     * 与整行 updateById 刻意不同（避免冲掉并发期间其它列的改动）。
+     */
+    int updateModelExternalUse(Long modelId, String externalUse);
 }

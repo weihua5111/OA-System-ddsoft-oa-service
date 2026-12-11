@@ -996,4 +996,44 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         }
         return poList.stream().map(this::toDomain).collect(Collectors.toList());
     }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，返回值不做加工。 */
+    @Override
+    public long countActiveByModelKey(String modelKey) {
+        return instInfoMapper.countActiveByModelKey(modelKey);
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，返回值不做加工。 */
+    @Override
+    public long countHistoricalByModelKey(String modelKey) {
+        return instInfoMapper.countHistoricalByModelKey(modelKey);
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，返回值不做加工。 */
+    @Override
+    public java.util.List<String> listInstIdsByProcKey(String procKey) {
+        return instInfoMapper.selectInstIdsByProcKey(procKey);
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，删除行数不做加工（调用方用于日志）。 */
+    @Override
+    public int physicalDeleteByProcKey(String procKey) {
+        return instInfoMapper.physicalDeleteByProcKey(procKey);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>Wrapper 逐字沿用迁移前 ModelApplicationService.getKbSet/getCountFlow/
+     * getCountFlowByType 的直拼：eq(deleteStatus,0) + eq(status,?)，条件顺序不变，
+     * 不加 del_flag 等任何额外条件。
+     */
+    @Override
+    public long countNotDeletedByStatus(Integer status) {
+        return instInfoMapper.selectCount(
+                Wrappers.<InstInfoPO>lambdaQuery()
+                        .eq(InstInfoPO::getDeleteStatus, 0)
+                        .eq(InstInfoPO::getStatus, status)
+        );
+    }
 }

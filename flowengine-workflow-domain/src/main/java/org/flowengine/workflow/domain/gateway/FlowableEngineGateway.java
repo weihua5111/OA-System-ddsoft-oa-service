@@ -665,4 +665,50 @@ public interface FlowableEngineGateway {
      * @return true=已结束
      */
     boolean isProcessFinished(String processInstanceId);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按引擎流程实例 ID 反查业务实例 ID（businessKey）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.findInstIdByProcInstId}，
+     * 查不到返回 null，不做兜底替换（调用方自行回落 procInstId）。
+     */
+    String findInstIdByProcInstId(String procInstId);
+
+    /**
+     * 按流程定义 ID 查引擎流程定义读侧投影（仅 key 一个消费字段）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.getProcessDefinition}，
+     * 定义不存在返回 null（与迁移前 {@code ProcessDefinition == null} 判断逐字等价）。
+     */
+    org.flowengine.workflow.domain.model.definition.EngineProcessDefinition findProcessDefinition(String processDefinitionId);
+
+    /**
+     * 沿 BPMN 出线推导任务的下一批节点信息（stepId/stepName/stepType 键集由引擎侧承载）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.getNextStepInfosByTaskId}，返回值不做加工。
+     */
+    List<Map<String, Object>> getNextStepInfosByTaskId(String taskId, Map<String, Object> variables);
+
+    /**
+     * 取任务所属流程定义的全部 UserTask（自由提交候选，键集由引擎侧承载）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.getAllUserTasksByTaskId}，返回值不做加工。
+     */
+    List<Map<String, Object>> getAllUserTasksByTaskId(String taskId);
+
+    /**
+     * 按流程定义批量取一批步骤的 BPMN 候选用户（一次解析模型，内存分发）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.getCandidateUsersBatch}，返回值不做加工。
+     */
+    Map<String, List<String>> getCandidateUsersBatch(java.util.Collection<String> stepIds, String procKey);
+
+    /**
+     * 清理某部署的全部历史数据（ACT_HI_*）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.cleanHistoricDataByDeploymentId}，
+     * 引擎抛什么就往上抛什么，彻底删除的调用顺序由 application 承载。
+     */
+    void cleanHistoricDataByDeploymentId(String deploymentId);
+
+    /**
+     * 删除部署（cascade=true 会清理 ACT_RU_*）。
+     * <p>第八批：薄委托 {@code FlowableEngineService.deleteDeployment}。
+     */
+    void deleteDeployment(String deploymentId);
 }

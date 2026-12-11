@@ -59,4 +59,12 @@ public interface WorkflowBadgeRepository {
      * @return 受影响行数
      */
     int insert(WorkflowBadge badge);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按 procId 删除角标记录（自定义 SQL 原样转发，供模型彻底删除级联）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的
+     * {@code workflowBadgeMapper.deleteByProcId} 直连。
+     */
+    int deleteByProcId(String procId);
 }

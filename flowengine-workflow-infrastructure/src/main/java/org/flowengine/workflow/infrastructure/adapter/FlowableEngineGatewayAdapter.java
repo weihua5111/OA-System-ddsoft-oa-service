@@ -276,7 +276,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         if (ht == null) {
             return null;
         }
-        return new EngineTask(ht.getId(), ht.getTaskDefinitionKey(), ht.getAssignee(), ht.getName(), ht.getProcessInstanceId());
+        return new EngineTask(ht.getId(), ht.getTaskDefinitionKey(), ht.getAssignee(), ht.getName(), ht.getProcessInstanceId(), ht.getProcessDefinitionId());
     }
 
     /**
@@ -365,7 +365,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         if (task == null) {
             return null;
         }
-        return new EngineTask(task.getId(), task.getTaskDefinitionKey(), task.getAssignee(), task.getName(), task.getProcessInstanceId());
+        return new EngineTask(task.getId(), task.getTaskDefinitionKey(), task.getAssignee(), task.getName(), task.getProcessInstanceId(), task.getProcessDefinitionId());
     }
 
     // ==================== AD-002 第五批新增（TaskQueryService / ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
@@ -475,5 +475,56 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
             return null;
         }
         return java.time.LocalDateTime.ofInstant(d.toInstant(), java.time.ZoneId.systemDefault());
+    }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 单参原样转交，查不到返回 null，不做兜底替换。 */
+    @Override
+    public String findInstIdByProcInstId(String procInstId) {
+        return flowableEngineService.findInstIdByProcInstId(procInstId);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>唯一的加工是 {@code ProcessDefinition → EngineProcessDefinition} 这一层类型收敛：
+     * 调用方（TaskNextStepService procKey 补齐分支）只消费 getKey() 与存在性，
+     * 定义不存在返回 null，引擎异常不吞原样上抛。
+     */
+    @Override
+    public org.flowengine.workflow.domain.model.definition.EngineProcessDefinition findProcessDefinition(String processDefinitionId) {
+        org.flowable.engine.repository.ProcessDefinition pd =
+                flowableEngineService.getProcessDefinition(processDefinitionId);
+        return pd == null ? null
+                : new org.flowengine.workflow.domain.model.definition.EngineProcessDefinition(pd.getKey());
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public List<Map<String, Object>> getNextStepInfosByTaskId(String taskId, Map<String, Object> variables) {
+        return flowableEngineService.getNextStepInfosByTaskId(taskId, variables);
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public List<Map<String, Object>> getAllUserTasksByTaskId(String taskId) {
+        return flowableEngineService.getAllUserTasksByTaskId(taskId);
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public Map<String, List<String>> getCandidateUsersBatch(Collection<String> stepIds, String procKey) {
+        return flowableEngineService.getCandidateUsersBatch(stepIds, procKey);
+    }
+
+    /** {@inheritDoc} 单参原样转交，异常不吞（彻底删除事务由调用方承载）。 */
+    @Override
+    public void cleanHistoricDataByDeploymentId(String deploymentId) {
+        flowableEngineService.cleanHistoricDataByDeploymentId(deploymentId);
+    }
+
+    /** {@inheritDoc} 单参原样转交，异常不吞。 */
+    @Override
+    public void deleteDeployment(String deploymentId) {
+        flowableEngineService.deleteDeployment(deploymentId);
     }
 }

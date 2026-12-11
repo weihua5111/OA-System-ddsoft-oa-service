@@ -221,4 +221,11 @@ public class FlowButtonConfigRepositoryAdapter implements FlowButtonConfigReposi
         po.setConfig(domain.getConfig());
         return po;
     }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 物理删除自定义 SQL 原样转交（与逻辑删除 deleteByDefinitionId 刻意不同）。 */
+    @Override
+    public int deletePhysicallyByDefinitionId(String definitionId) {
+        return flowButtonConfigMapper.deletePhysicallyByDefinitionId(definitionId);
+    }
 }

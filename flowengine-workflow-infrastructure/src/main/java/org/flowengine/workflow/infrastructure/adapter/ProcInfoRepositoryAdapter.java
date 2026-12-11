@@ -186,4 +186,26 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
             .map(this::toDomain)
             .collect(Collectors.toList());
     }
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} selectAllByModelKey 自定义 SQL 原样转交，逐字段转换（null 列表返回空列表）。 */
+    @Override
+    public List<ProcInfo> findAllByModelKey(String modelKey) {
+        List<ProcInfoPO> poList = procInfoMapper.selectAllByModelKey(modelKey);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    /** {@inheritDoc} 八参原样转交 XML SQL，影响行数不做加工。 */
+    @Override
+    public int updateProcInstConfig(String procId, Integer startFlowAppButton, Integer isDisplay,
+                                    String flowAppButton, String customButton, String headPosition,
+                                    String upAndDownSpacing, String originalAngle) {
+        return procInfoMapper.updateProcInstConfig(procId, startFlowAppButton, isDisplay, flowAppButton,
+                customButton, headPosition, upAndDownSpacing, originalAngle);
+    }
 }

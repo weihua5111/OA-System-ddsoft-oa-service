@@ -2,13 +2,13 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.StepSignVerifyDTO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +25,9 @@ import java.util.Map;
 public class ProcessAdvancedService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessAdvancedService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final StepSignUserRepository stepSignUserRepository;
 
     /**
      * 加签意见验证
@@ -48,7 +48,7 @@ public class ProcessAdvancedService {
 
         try {
             // 1. 检查流程实例是否存在
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo == null) {
                 result.setCanSign(false);
                 result.setMessage("流程实例不存在");
@@ -56,7 +56,7 @@ public class ProcessAdvancedService {
             }
 
             // 2. 检查步骤是否存在
-            List<InstStepPO> steps = instStepMapper.selectByInstId(instId);
+            List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
             if (steps == null || steps.isEmpty()) {
                 result.setCanSign(false);
                 result.setMessage("流程步骤不存在");
@@ -69,7 +69,7 @@ public class ProcessAdvancedService {
                             && userId.equals(step.getDealUser()));
 
             // 4. 检查用户是否是加签人
-            List<StepSignUserPO> signUsers = stepSignUserMapper.selectByInstId(instId);
+            List<StepSignUser> signUsers = stepSignUserRepository.listByInstId(instId);
             boolean isSignUser = signUsers.stream()
                     .anyMatch(su -> userId.equals(su.getUserId()) && stepId.equals(su.getStepid()));
 
@@ -119,7 +119,7 @@ public class ProcessAdvancedService {
         }
 
         // 1. 检查是否已存在
-        List<StepSignUserPO> existing = stepSignUserMapper.selectByInstId(instId);
+        List<StepSignUser> existing = stepSignUserRepository.listByInstId(instId);
         boolean alreadyExists = existing.stream()
                 .anyMatch(su -> targetUserId.equals(su.getUserId()) && stepId.equals(su.getStepid()));
 
@@ -130,7 +130,7 @@ public class ProcessAdvancedService {
         }
 
         // 2. 创建新的签收记录
-        StepSignUserPO signUser = new StepSignUserPO();
+        StepSignUser signUser = new StepSignUser();
         signUser.setStepSignUserId(java.util.UUID.randomUUID().toString());
         signUser.setInstid(instId);
         signUser.setStepid(stepId);
@@ -138,7 +138,7 @@ public class ProcessAdvancedService {
         signUser.setUserType(1); // 临时签收类型
         signUser.setDelFlag(0);
 
-        stepSignUserMapper.insert(signUser);
+        stepSignUserRepository.insert(signUser);
 
         result.put("success", true);
         result.put("message", "添加成功");
@@ -162,7 +162,7 @@ public class ProcessAdvancedService {
 
         Map<String, Object> result = new HashMap<>();
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -174,7 +174,7 @@ public class ProcessAdvancedService {
             throw new WorkflowBusinessException("只有流程发起人或管理员可以修改紧急程度");
         }
 
-        int updated = instInfoMapper.updateUrgency(instId, urgency);
+        int updated = instInfoRepository.updateUrgency(instId, urgency);
         if (updated <= 0) {
             throw new WorkflowBusinessException("修改紧急程度失败");
         }
@@ -199,7 +199,7 @@ public class ProcessAdvancedService {
 
         Map<String, Object> result = new HashMap<>();
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -209,7 +209,7 @@ public class ProcessAdvancedService {
             throw new WorkflowBusinessException("只有流程发起人可以修改工作名称");
         }
 
-        int updated = instInfoMapper.updateWorkName(instId, workName);
+        int updated = instInfoRepository.updateWorkName(instId, workName);
         if (updated <= 0) {
             throw new WorkflowBusinessException("修改工作名称失败");
         }

@@ -125,4 +125,20 @@ public interface ProcInfoRepository {
      * @return 版本列表；Mapper 返回 null 时返回空列表
      */
     List<ProcInfo> findByKey(String key);
+    // ==================== AD-002 第八批新增（TaskNextStep/ProcessAdvanced/Model 注入端口化，薄委托） ====================
+
+    /**
+     * 按 modelKey 查全部部署记录（selectAllByModelKey 自定义 SQL 原样转发，逐字段转领域模型）。
+     * <p>第八批：等价替换 ModelApplicationService.authenticDeleteModel 的直连，
+     * 调用方消费 procId / deployid 两字段。
+     */
+    java.util.List<org.flowengine.workflow.domain.model.definition.ProcInfo> findAllByModelKey(String modelKey);
+
+    /**
+     * 更新流程实例配置（XML SQL 原样转发，八参不做加工，返回影响行数）。
+     * <p>第八批：等价替换 ModelApplicationService.updateProcInstConfig 的直连。
+     */
+    int updateProcInstConfig(String procId, Integer startFlowAppButton, Integer isDisplay,
+                             String flowAppButton, String customButton, String headPosition,
+                             String upAndDownSpacing, String originalAngle);
 }
