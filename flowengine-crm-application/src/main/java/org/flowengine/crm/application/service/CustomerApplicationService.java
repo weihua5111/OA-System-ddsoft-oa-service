@@ -39,7 +39,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -55,9 +54,9 @@ import java.util.Map;
  * 三个动作变更，通用 update 不碰 owner_* 与 is_public —— 否则「编辑客户资料」这条最普通的路径
  * 就能绕过客户保护把别人的客户改成自己的。
  *
- * <p><b>客户保护在应用层拦截</b>：protect_flag='1' 且 protect_expire_date 不早于今天时禁止
- * transfer / to-public / remove，
- * 这是写操作的准入规则，与具体动作绑定，故放应用层而非领域实体。
+ * <p><b>客户保护判定在实体</b>：protect_flag='1' 且 protect_expire_date 不早于今天时禁止
+ * transfer / to-public / remove，判定收在 {@link FeCrmCustomer#requireNotProtected}，
+ * 各入口的拒绝文案（「不能删除」「不能转移」）仍由调用方给出。
  */
 @Slf4j
 /**
@@ -227,8 +226,7 @@ public class CustomerApplicationService {
         entity.setIsKey(CrmFlagSupport.toFlag(cmd.getIsKey(), FLAG_OFF));
         entity.setProtectFlag(CrmFlagSupport.toFlag(cmd.getProtectFlag(), FLAG_OFF));
         // 开启保护时保护期起始日默认为今天
-        entity.setProtectStartDate(resolveProtectStart(null, cmd.getProtectStartDate(),
-                FLAG_ON.equals(entity.getProtectFlag())));
+        entity.setProtectStartDate(entity.resolveProtectStart(cmd.getProtectStartDate()));
         entity.setProtectExpireDate(cmd.getProtectExpireDate());
         // 新建客户一律不是垃圾客户：垃圾池成员只能由「移入垃圾池」这个动作产生
         entity.setIsTrash(FLAG_OFF);
@@ -249,7 +247,7 @@ public class CustomerApplicationService {
         if (entity.getOwnerId() == null) {
             throw new ServiceException("客户归属人不能为空");
         }
-        validateEnums(entity);
+        entity.validateEnums();
         Long customerId = customerRepository.insert(entity);
         // 建档即第一条归属流水 + 第一条操作日志
         recordOwnership(entity, null, null, CrmOwnershipActionEnum.CREATE.getCode(), "客户建档");
@@ -290,7 +288,7 @@ public class CustomerApplicationService {
         // 状态变成「已流失」的那一刻记下流失时间 ——
         // 《客户成交率分析》的流失率按月算，缺这一列就只能拿 update_time 冒充，
         // 而资料改一次 update_time 就跟着变，客户会「在每个月流失一次」。
-        applyLostTime(exist, beforeStatus);
+        exist.applyLostTime(beforeStatus);
         exist.setIndustry(cmd.getIndustry());
         exist.setScale(cmd.getScale());
         exist.setProvince(cmd.getProvince());
@@ -310,12 +308,11 @@ public class CustomerApplicationService {
         exist.setProtectFlag(CrmFlagSupport.toFlag(cmd.getProtectFlag(), exist.getProtectFlag()));
         // 保护期起始日随保护开关联动 ——
         // 开保护时补今天（已在保护期内的沿用原起始日），关保护时清空。
-        exist.setProtectStartDate(resolveProtectStart(exist.getProtectStartDate(), cmd.getProtectStartDate(),
-                FLAG_ON.equals(exist.getProtectFlag())));
+        exist.setProtectStartDate(exist.resolveProtectStart(cmd.getProtectStartDate()));
         exist.setProtectExpireDate(cmd.getProtectExpireDate());
         exist.setNextFollowupTime(cmd.getNextFollowupTime());
         exist.setRemark(cmd.getRemark());
-        validateEnums(exist);
+        exist.validateEnums();
         customerRepository.update(exist);
         // 资料变更落流水 —— 客户详情「操作日志」页签的数据源
         bizChangeLogApplicationService.recordFieldChanges(
@@ -341,8 +338,8 @@ public class CustomerApplicationService {
     public void remove(Long id) {
         FeCrmCustomer exist = requireExists(id);
         assertIsSuperAdminForDelete();
-        assertNotProtected(exist, "删除");
-        assertDeletableScope(exist);
+        exist.requireNotProtected("删除");
+        exist.requireDeletable();
         // 删除前留一条流水 ——
         // 客户被彻底删除后归属记录页签就再也查不到它了，这条流水是唯一的痕迹。
         recordChangeLog(exist, CrmChangeTypeEnum.OTHER.getCode(), "customerName",
@@ -364,7 +361,7 @@ public class CustomerApplicationService {
         // 安全整改（SEC-29-05）：转移会把客户改到任意 ownerId 名下，
         // 此前仅校验保护期，等于任意持 transfer 权限者可把他人客户转走
         assertScope(exist);
-        assertNotProtected(exist, "转移");
+        exist.requireNotProtected("转移");
         // 改动前记下原归属 ——
         // 归属记录页签的「原来归属」列靠它
         Long beforeOwnerId = exist.getOwnerId();
@@ -401,7 +398,7 @@ public class CustomerApplicationService {
         FeCrmCustomer exist = requireExists(id);
         // 安全整改（SEC-29-05）：移入公海会让客户可被任意人领取，等同剥夺原归属
         assertScope(exist);
-        assertNotProtected(exist, "移入公海");
+        exist.requireNotProtected("移入公海");
         // 从垃圾池移回公海 —— 操作方式记「移出垃圾池」，
         // 「移入公海」和「移出垃圾池」是两件事，归属记录页签要能分开看。
         boolean fromTrash = FLAG_ON.equals(exist.getIsTrash());
@@ -440,7 +437,7 @@ public class CustomerApplicationService {
     public void trash(Long id, CustomerToPublicCmd cmd) {
         FeCrmCustomer exist = requireExists(id);
         assertScope(exist);
-        assertNotProtected(exist, "移入垃圾池");
+        exist.requireNotProtected("移入垃圾池");
         if (FLAG_ON.equals(exist.getIsTrash())) {
             throw new ServiceException("该客户已在垃圾客户池中");
         }
@@ -550,7 +547,7 @@ public class CustomerApplicationService {
             }
             FeCrmCustomer source = requireExists(sourceId);
             assertScope(source);
-            assertNotProtected(source, "合并");
+            source.requireNotProtected("合并");
             for (FeCrmContact contact : contactRepository.selectByCustomerId(sourceId)) {
                 contact.setCustomerId(target.getId());
                 contact.setCustomerName(target.getCustomerName());
@@ -641,7 +638,7 @@ public class CustomerApplicationService {
                 String beforeStatus = entity.getStatus();
                 entity.setStatus(patch.getStatus());
                 // 与整单更新同口径 —— 状态变成「已流失」时记流失时间
-                applyLostTime(entity, beforeStatus);
+                entity.applyLostTime(beforeStatus);
             }
             if (patch.getIndustry() != null) {
                 entity.setIndustry(patch.getIndustry());
@@ -667,7 +664,7 @@ public class CustomerApplicationService {
             if (patch.getRemark() != null) {
                 entity.setRemark(patch.getRemark());
             }
-            validateEnums(entity);
+            entity.validateEnums();
         }
         customerRepository.updateBatch(entities);
         for (FeCrmCustomer entity : entities) {
@@ -768,44 +765,6 @@ public class CustomerApplicationService {
     }
 
     /**
-     * 保护期起始日的落定口径。
-     *
-     * <p>：
-     * <ul>
-     *   <li>关闭保护 → 清空（保护期没了，还留着起始日会让人以为保护期在进行中）；</li>
-     *   <li>开启保护且之前就在保护 → 沿用原起始日（保护期是连续的一段，不能每改一次资料就重新计时）；</li>
-     *   <li>开启保护且之前没保护 → 默认今天（客户端显式传了以客户端为准）。</li>
-     * </ul>
-     */
-    private LocalDate resolveProtectStart(LocalDate before, LocalDate requested, boolean protectOn) {
-        if (!protectOn) {
-            return null;
-        }
-        if (requested != null) {
-            return requested;
-        }
-        return before != null ? before : LocalDate.now();
-    }
-
-    /**
-     * 客户保护守卫：保护期内禁止移入公海/转移/删除。
-     *
-     * <p>：保护期按「protect_flag='1' 且 protect_expire_date 不早于今天」判定 ——
-     * 原型把保护期定义成一段有起止的窗口，只写了保护位却没写到期日的记录无法判断窗口是否仍在，
-     * 按「未写到期日即不在保护期」处理，避免一条陈旧数据把客户永久锁死。
-     */
-    private void assertNotProtected(FeCrmCustomer customer, String actionName) {
-        if (!FLAG_ON.equals(customer.getProtectFlag())) {
-            return;
-        }
-        LocalDate expireDate = customer.getProtectExpireDate();
-        if (expireDate == null || expireDate.isBefore(LocalDate.now())) {
-            return;
-        }
-        throw new ServiceException("客户处于保护期（至 " + expireDate + "），不能" + actionName);
-    }
-
-    /**
      * 客户名称唯一性校验。
      * 同名客户会让「这条跟进/这笔订单属于谁」说不清，
      * 必须在写库前拦下来；排除自身是让「只改备注」这类编辑不被自己的旧值挡住。
@@ -834,85 +793,6 @@ public class CustomerApplicationService {
     }
 
     /**
-     * 可删范围校验：管理员也只能清理垃圾客户。
-     *
-     * <p>：公海中的客户还可能被他人领取，删掉等于替别人做了决定；
-     * 只有已流失的垃圾客户属于「没有主人、留着也没用」的存量。
-     *
-     * <p>：垃圾客户的口径扩成两个来源 ——
-     * 「状态=已流失」（业务上已经没戏了）与「已移入垃圾客户池」（人为作废）。
-     * 两者都是「留着也没用」的存量；只有「活跃」的客户被删掉才会抹掉整条业务链。
-     */
-    private void assertDeletableScope(FeCrmCustomer customer) {
-        boolean lost = CustomerStatusEnum.LOST.getCode().equals(customer.getStatus());
-        boolean trashed = FLAG_ON.equals(customer.getIsTrash());
-        if (!lost && !trashed) {
-            throw new ServiceException("只有垃圾客户可以删除，该客户当前状态为「"
-                    + statusLabel(customer.getStatus()) + "」");
-        }
-        if (FLAG_ON.equals(customer.getIsPublic())) {
-            throw new ServiceException("公海中的客户不可删除");
-        }
-    }
-
-    /** 状态中文名：报错时给用户看得懂的词，而不是裸 code */
-    private String statusLabel(String status) {
-        if (status == null) {
-            return "未知";
-        }
-        CustomerStatusEnum statusEnum = CustomerStatusEnum.ofCode(status);
-        return statusEnum == null ? status : statusEnum.getLabel();
-    }
-
-    /**
-     * 维护流失时间。
-     *
-     * <p>：状态变成「已流失」的那一刻记下流失时间；
-     * 从「已流失」改回其它状态时清掉 —— 客户已经回来了，留着旧时间会让统计继续把它算成流失。
-     *
-     * <p>历史已流失的客户这一项是 null（无可靠来源），统计时不算进任何月份的流失数。
-     *
-     * @param entity       客户实体（就地改写）
-     * @param beforeStatus 改状态之前的旧状态
-     */
-    private void applyLostTime(FeCrmCustomer entity, String beforeStatus) {
-        String status = entity.getStatus();
-        if (CustomerStatusEnum.LOST.getCode().equals(status)) {
-            if (!CustomerStatusEnum.LOST.getCode().equals(beforeStatus)) {
-                entity.setLostTime(LocalDateTime.now());
-            }
-            return;
-        }
-        if (CustomerStatusEnum.LOST.getCode().equals(beforeStatus)) {
-            entity.setLostTime(null);
-        }
-    }
-
-    /** 枚举取值白名单校验：写入前拦掉契约外的 code，避免库里出现前端无法渲染的脏值 */
-    private void validateEnums(FeCrmCustomer entity) {        if (entity.getCustomerType() != null && CustomerTypeEnum.ofCode(entity.getCustomerType()) == null) {
-            throw new ServiceException("客户类型取值不合法");
-        }
-        if (entity.getStatus() != null && CustomerStatusEnum.ofCode(entity.getStatus()) == null) {
-            throw new ServiceException("客户状态取值不合法");
-        }
-        if (entity.getLevel() != null && !CustomerLevelEnum.isValid(entity.getLevel())) {
-            throw new ServiceException("客户星级只能是 1~5");
-        }
-        if (entity.getIsPublic() != null
-                && !FLAG_ON.equals(entity.getIsPublic()) && !FLAG_OFF.equals(entity.getIsPublic())) {
-            throw new ServiceException("公海标记只能是 0 或 1");
-        }
-        if (entity.getIsKey() != null
-                && !FLAG_ON.equals(entity.getIsKey()) && !FLAG_OFF.equals(entity.getIsKey())) {
-            throw new ServiceException("重点客户标记只能是 0 或 1");
-        }
-        if (entity.getProtectFlag() != null
-                && !FLAG_ON.equals(entity.getProtectFlag()) && !FLAG_OFF.equals(entity.getProtectFlag())) {
-            throw new ServiceException("客户保护标记只能是 0 或 1");
-        }
-    }
-
-        /**
      * 列表数据权限收敛（契约 §2.2）。
      *
      * <p>：口径统一交给 {@link CrmDataScopeResolver} 解析 ——

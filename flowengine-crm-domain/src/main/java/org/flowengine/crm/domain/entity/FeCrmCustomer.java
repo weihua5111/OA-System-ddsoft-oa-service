@@ -1,8 +1,13 @@
 package org.flowengine.crm.domain.entity;
 
 import tools.jackson.databind.annotation.JsonSerialize;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.crm.domain.common.JsonbTextSerializer;
+import org.flowengine.crm.domain.enums.CustomerLevelEnum;
+import org.flowengine.crm.domain.enums.CustomerStatusEnum;
+import org.flowengine.crm.domain.enums.CustomerTypeEnum;
 import org.flowengine.crm.domain.support.CrmFlagSerializer;
+import org.flowengine.crm.domain.support.CrmFlagSupport;
 import org.flowengine.crm.domain.support.CrmNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
@@ -217,6 +222,120 @@ public class FeCrmCustomer implements Serializable {
      */
     @JsonSerialize(using = CrmFlagSerializer.class)
     private String isTop;
+
+    /**
+     * 枚举取值白名单校验：写入前拦掉契约外的 code，避免库里出现前端无法渲染的脏值。
+     * 校验顺序固定为 类型 → 状态 → 星级 → 公海 → 重点 → 保护，多项非法时报第一项。
+     */
+    public void validateEnums() {
+        if (customerType != null && CustomerTypeEnum.ofCode(customerType) == null) {
+            throw new ServiceException("客户类型取值不合法");
+        }
+        if (status != null && CustomerStatusEnum.ofCode(status) == null) {
+            throw new ServiceException("客户状态取值不合法");
+        }
+        if (level != null && !CustomerLevelEnum.isValid(level)) {
+            throw new ServiceException("客户星级只能是 1~5");
+        }
+        if (isPublic != null
+                && !CrmFlagSupport.FLAG_ON.equals(isPublic) && !CrmFlagSupport.FLAG_OFF.equals(isPublic)) {
+            throw new ServiceException("公海标记只能是 0 或 1");
+        }
+        if (isKey != null
+                && !CrmFlagSupport.FLAG_ON.equals(isKey) && !CrmFlagSupport.FLAG_OFF.equals(isKey)) {
+            throw new ServiceException("重点客户标记只能是 0 或 1");
+        }
+        if (protectFlag != null
+                && !CrmFlagSupport.FLAG_ON.equals(protectFlag) && !CrmFlagSupport.FLAG_OFF.equals(protectFlag)) {
+            throw new ServiceException("客户保护标记只能是 0 或 1");
+        }
+    }
+
+    /**
+     * 保护期起始日的落定口径（调用方须先设好 protectFlag，再调本方法）。
+     *
+     * <ul>
+     *   <li>关闭保护 → 清空（保护期没了，还留着起始日会让人以为保护期在进行中）；</li>
+     *   <li>开启保护且之前就在保护 → 沿用原起始日（保护期是连续的一段，不能每改一次资料就重新计时）；</li>
+     *   <li>开启保护且之前没保护 → 默认今天（客户端显式传了以客户端为准）。</li>
+     * </ul>
+     */
+    public LocalDate resolveProtectStart(LocalDate requested) {
+        if (!CrmFlagSupport.FLAG_ON.equals(protectFlag)) {
+            return null;
+        }
+        if (requested != null) {
+            return requested;
+        }
+        return protectStartDate != null ? protectStartDate : LocalDate.now();
+    }
+
+    /**
+     * 客户保护守卫：保护期内禁止移入公海/转移/删除等动作。
+     *
+     * <p>保护期按「protect_flag='1' 且 protect_expire_date 不早于今天」判定 ——
+     * 只写了保护位却没写到期日的记录无法判断窗口是否仍在，
+     * 按「未写到期日即不在保护期」处理，避免一条陈旧数据把客户永久锁死。
+     *
+     * <p>动作名由调用方给出：「不能删除」「不能转移」是不同入口对用户的不同说明，
+     * 实体只统一判定，不统一文案。
+     */
+    public void requireNotProtected(String actionName) {
+        if (!CrmFlagSupport.FLAG_ON.equals(protectFlag)) {
+            return;
+        }
+        if (protectExpireDate == null || protectExpireDate.isBefore(LocalDate.now())) {
+            return;
+        }
+        throw new ServiceException("客户处于保护期（至 " + protectExpireDate + "），不能" + actionName);
+    }
+
+    /**
+     * 维护流失时间：状态变成「已流失」的那一刻记下；
+     * 从「已流失」改回其它状态时清掉 —— 客户已经回来了，留着旧时间会让统计继续把它算成流失。
+     *
+     * <p>历史已流失的客户这一项是 null（无可靠来源），统计时不算进任何月份的流失数。
+     *
+     * @param beforeStatus 改状态之前的旧状态（调用方在 setStatus 前取好）
+     */
+    public void applyLostTime(String beforeStatus) {
+        if (CustomerStatusEnum.LOST.getCode().equals(status)) {
+            if (!CustomerStatusEnum.LOST.getCode().equals(beforeStatus)) {
+                lostTime = LocalDateTime.now();
+            }
+            return;
+        }
+        if (CustomerStatusEnum.LOST.getCode().equals(beforeStatus)) {
+            lostTime = null;
+        }
+    }
+
+    /**
+     * 可删范围校验：管理员也只能清理垃圾客户。
+     *
+     * <p>公海中的客户还可能被他人领取，删掉等于替别人做了决定；
+     * 垃圾客户的口径是两个来源 ——「状态=已流失」（业务上已经没戏了）
+     * 与「已移入垃圾客户池」（人为作废），两者都是「留着也没用」的存量。
+     */
+    public void requireDeletable() {
+        boolean lost = CustomerStatusEnum.LOST.getCode().equals(status);
+        boolean trashed = CrmFlagSupport.FLAG_ON.equals(isTrash);
+        if (!lost && !trashed) {
+            throw new ServiceException("只有垃圾客户可以删除，该客户当前状态为「" + statusLabel() + "」");
+        }
+        if (CrmFlagSupport.FLAG_ON.equals(isPublic)) {
+            throw new ServiceException("公海中的客户不可删除");
+        }
+    }
+
+    /** 状态中文名：报错时给用户看得懂的词，而不是裸 code */
+    private String statusLabel() {
+        if (status == null) {
+            return "未知";
+        }
+        CustomerStatusEnum statusEnum = CustomerStatusEnum.ofCode(status);
+        return statusEnum == null ? status : statusEnum.getLabel();
+    }
 
     public String getRegion() {
         StringBuilder builder = new StringBuilder();
