@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.im.domain.repository.ImDeviceKickPort;
+import org.flowengine.im.domain.repository.ImDevicePresencePort;
 import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +27,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ImDeviceController {
 
-    private final ImDevicePresenceService devicePresenceService;
+    private final ImDevicePresencePort devicePresenceService;
     private final ImDeviceKickPort deviceKickService;
     private final ImSecurityPort securityUtil;
 

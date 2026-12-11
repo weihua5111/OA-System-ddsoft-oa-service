@@ -5,7 +5,9 @@ import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImDynamicConfigService;
+import org.flowengine.im.domain.model.value.ImDynamicConfig;
+import org.flowengine.im.domain.model.value.ImUserScale;
+import org.flowengine.im.domain.repository.ImDynamicConfigPort;
 import org.flowengine.im.domain.repository.ImDynamicConfigMonitorPort;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +35,7 @@ import java.util.Map;
 @SaCheckPermission(value = {"monitor:im:config", "monitor:websocket:edit"}, mode = SaMode.OR)
 public class ImDynamicConfigController {
 
-    private final ImDynamicConfigService dynamicConfigService;
+    private final ImDynamicConfigPort dynamicConfigService;
     private final ImDynamicConfigMonitorPort dynamicConfigMonitor;
 
     /**
@@ -53,7 +55,7 @@ public class ImDynamicConfigController {
      */
     @GetMapping("/config")
     public R<Map<String, Object>> getCurrentConfig() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         return R.ok(Map.of(
                 "config", config,
                 "scale", dynamicConfigService.getCurrentScale().name(),
@@ -68,7 +70,7 @@ public class ImDynamicConfigController {
     @PostMapping("/scale")
     public R<Map<String, Object>> setScale(@RequestParam String scale, @RequestParam(required = false) String reason) {
         try {
-            ImDynamicConfigService.UserScale targetScale = ImDynamicConfigService.UserScale.valueOf(scale.toUpperCase());
+            ImUserScale targetScale = ImUserScale.valueOf(scale.toUpperCase());
             String adjustReason = reason != null ? reason : "手动调整";
 
             dynamicConfigService.manualSetScale(targetScale, adjustReason);
@@ -85,7 +87,7 @@ public class ImDynamicConfigController {
             return R.ok(Map.of(
                     "success", false,
                     "message", "无效的配置规模: " + scale,
-                    "validScales", ImDynamicConfigService.UserScale.values(),
+                    "validScales", ImUserScale.values(),
                     "timestamp", System.currentTimeMillis()
             ));
         }

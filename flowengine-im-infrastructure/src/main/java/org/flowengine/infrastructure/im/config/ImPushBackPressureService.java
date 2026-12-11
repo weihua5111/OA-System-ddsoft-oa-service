@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import org.flowengine.im.domain.model.value.ImDynamicConfig;
 
 /**
  * FlowEngine IM 消息推送背压服务
@@ -93,7 +94,7 @@ public class ImPushBackPressureService {
             .description("全局待推送消息总数")
             .register(registry);
 
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         log.info("[IM-BackPressure] 背压服务初始化完成，单用户最大积压: {}，全局最大积压: {}",
             config.getMaxPendingPerUser(), config.getMaxTotalPending());
     }
@@ -121,7 +122,7 @@ public class ImPushBackPressureService {
             return false;
         }
 
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
 
         // G2-5：检查 per-user 积压上限
         long userPending = getUserPendingCount(userId);
@@ -150,7 +151,7 @@ public class ImPushBackPressureService {
      */
     public boolean canPushAndIncrement(String userId, int count) {
         // 使用动态配置
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
 
         // 检查用户积压
         long userPending = userPendingMap.computeIfAbsent(userId, k -> new AtomicLong(0)).get();
@@ -193,7 +194,7 @@ public class ImPushBackPressureService {
      * @return true=允许 false=频率超限
      */
     public boolean checkPushRate(String userId) {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         long now = System.currentTimeMillis();
         long windowStartMs = now - (now % 1000L); // 1 秒窗口起点
         long[] bucket = userPushRateMap.computeIfAbsent(userId, k -> new long[]{windowStartMs, 0L});
@@ -246,7 +247,7 @@ public class ImPushBackPressureService {
         decrementPending(userId, count);
 
         // 检查是否需要解除阻塞（使用动态配置）
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         if (isUserBlocked(userId)) {
             long userPending = getUserPendingCount(userId);
             if (userPending < config.getMaxPendingPerUser() / 2) {
@@ -358,7 +359,7 @@ public class ImPushBackPressureService {
      * 全局恢复
      */
     public void globalRecovery() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         long currentTotal = totalPending.get();
         if (currentTotal < config.getMaxTotalPending() * BACKPRESSURE_THRESHOLD) {
             blockedUsers.clear();
@@ -401,7 +402,7 @@ public class ImPushBackPressureService {
      * 获取积压使用百分比
      */
     public double getBacklogUsagePercent() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         return (totalPending.get() * 100.0) / config.getMaxTotalPending();
     }
 
@@ -409,7 +410,7 @@ public class ImPushBackPressureService {
      * 获取背压统计
      */
     public BackPressureStats getStats() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         return new BackPressureStats(
             totalPending.get(),
             peakTotalPending.get(),
@@ -444,7 +445,7 @@ public class ImPushBackPressureService {
      * 响应动态配置变更
      */
     public void onDynamicConfigChanged() {
-        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
         log.info("[IM-BackPressure] 响应动态配置变更: 新配置={}", newConfig);
 
         // 检查当前积压是否超过新配置限制

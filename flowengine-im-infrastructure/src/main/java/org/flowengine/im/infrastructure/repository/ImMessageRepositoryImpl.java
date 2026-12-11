@@ -2,6 +2,7 @@ package org.flowengine.im.infrastructure.repository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.model.aggregate.ImChatSession;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.converter.ImMessageAtFieldCodec;
@@ -14,7 +15,6 @@ import com.alibaba.fastjson2.JSONObject;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -157,6 +157,12 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     /**
      * 解析历史消息查询使用的 session_id。
      * 前端已统一传 sessionId；兼容旧调用，当 requestId 不是 sessionId 时再按双方 ID 计算。
+     * <p>
+     * 20261212 R6-6：私聊派生分支委托 {@link ImChatSession#buildSessionId}（单一真源）。
+     * 委托前已核对逐字等价：两处调用点均已保证 userId 非空、requestId 非空白，
+     * 且 chatType 非群（{@code ChatType.fromRawType} 与本类 isGroupChat 同认 group/groupchat），
+     * 排序拼接与 {@code ImChatSession.compareUserId} 原本类私有实现逐字一致。
+     * sessionId 直通/越权拒绝/空值回退为本方法特有口径，仍留仓储层。
      */
     private String resolveSessionId(String userId, String requestId, String chatType) {
         if (requestId == null || requestId.isBlank()) return null;
@@ -172,23 +178,10 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
             }
             log.warn("[IM] 拒绝非本人 sessionId 直通: userId={}, requestId={}", userId, requestId);
             if (userId == null || userId.isEmpty()) return null;
-            return compareUserId(userId, requestId) <= 0 ? userId + "_" + requestId : requestId + "_" + userId;
+            return ImChatSession.buildSessionId(userId, requestId, chatType);
         }
         if (userId == null || userId.isEmpty()) return requestId;
-        return compareUserId(userId, requestId) <= 0 ? userId + "_" + requestId : requestId + "_" + userId;
-    }
-
-    /**
-     * 兼容数字 ID 与 UUID/字符串 ID 的会话排序。
-     * <p>
-     * 历史消息查询的 sessionId 必须与保存消息时的生成规则一致，不能直接 Long.parseLong，
-     * 否则企业微信/旧 IM 迁移过来的 32 位字符串用户 ID 会触发 NumberFormatException。
-     */
-    private int compareUserId(String userId, String toUserId) {
-        if (isNumeric(userId) && isNumeric(toUserId)) {
-            return new BigInteger(userId).compareTo(new BigInteger(toUserId));
-        }
-        return userId.compareTo(toUserId);
+        return ImChatSession.buildSessionId(userId, requestId, chatType);
     }
 
     private boolean isNumeric(String value) {

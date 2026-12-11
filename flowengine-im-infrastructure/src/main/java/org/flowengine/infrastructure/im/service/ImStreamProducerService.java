@@ -2,6 +2,7 @@ package org.flowengine.infrastructure.im.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.repository.ImStreamProducerPort;
 import org.flowengine.infrastructure.im.config.ImRedisStreamConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -42,7 +43,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @ConditionalOnProperty(prefix = "flowengine.im", name = "stream-enabled", havingValue = "true", matchIfMissing = false)
 @Service
 @Primary
-public class ImStreamProducerService {
+public class ImStreamProducerService implements ImStreamProducerPort {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;

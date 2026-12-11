@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.repository.ImDevicePresencePort;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ImDevicePresenceService {
+public class ImDevicePresenceService implements ImDevicePresencePort {
 
     public static final String DEVICE_KEY_PREFIX = "im:devices:";
     private static final long DEVICE_TTL_SECONDS = 24L * 3600; // 元数据长 TTL；是否在线看 lastActive

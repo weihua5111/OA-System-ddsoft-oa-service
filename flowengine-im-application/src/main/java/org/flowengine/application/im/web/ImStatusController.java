@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.im.domain.repository.ImSecurityPort;
+import org.flowengine.im.domain.repository.ImUserStatusPort;
 import org.flowengine.infrastructure.im.config.ImUserStatusService;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ImStatusController {
 
-    private final ImUserStatusService userStatusService;
+    private final ImUserStatusPort userStatusService;
     private final ImSecurityPort securityUtil;
 
     @SaCheckLogin

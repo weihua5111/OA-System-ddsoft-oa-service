@@ -1,6 +1,5 @@
 package org.flowengine.application.im.service;
 
-import org.flowengine.infrastructure.im.config.ImRedisConfig;
 import org.flowengine.infrastructure.im.service.ImStreamProducerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.flowengine.im.domain.model.value.ImDynamicConfig;
 
 /**
  * IM 自研 SSE 长连接服务（唯一热路径）。
@@ -824,7 +825,7 @@ public class ImSseService implements ImSsePort {
      * 获取SSE统计信息
      */
     public Map<String, Object> getStats() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         return Map.of(
                 "activeConnections", totalConnections.get(),
                 "onlineUsers", userConnections.size(),
@@ -838,7 +839,7 @@ public class ImSseService implements ImSsePort {
      * 获取详细统计
      */
     public Map<String, Object> getDetailedStats() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         return Map.of(
                 "activeConnections", totalConnections.get(),
                 "onlineUsers", userConnections.size(),
@@ -853,7 +854,7 @@ public class ImSseService implements ImSsePort {
      * 响应动态配置变更
      */
     public void onDynamicConfigChanged() {
-        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
         log.info("[SSE] 响应动态配置变更: 新配置={}", newConfig);
 
         // 重新调整异步发送执行器线程数（如果需要）

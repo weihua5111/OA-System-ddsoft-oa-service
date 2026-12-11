@@ -10,7 +10,7 @@ import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.im.domain.repository.ImRealtimePushPort;
-import org.flowengine.infrastructure.im.service.ImStreamProducerService;
+import org.flowengine.im.domain.repository.ImStreamProducerPort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
@@ -41,7 +41,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
      * 【2026-08-07 适配】Redis < 5.0 不支持 Stream 时 producer 不存在，用 @Nullable 包装。
      */
     @Nullable
-    private final ImStreamProducerService streamProducerService;
+    private final ImStreamProducerPort streamProducerService;
 
     /** 【2026-08-07 适配】Redis < 5.0 时 producer 可能为 null */
     @Autowired
@@ -49,7 +49,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
             ImMessageDeliveryService deliveryService,
             ImOfflineMessageService offlineMessageService,
             ImRealtimePushPort realtimePushService,
-            @Nullable ImStreamProducerService streamProducerService) {
+            @Nullable ImStreamProducerPort streamProducerService) {
         this.deliveryService = deliveryService;
         this.offlineMessageService = offlineMessageService;
         this.realtimePushService = realtimePushService;

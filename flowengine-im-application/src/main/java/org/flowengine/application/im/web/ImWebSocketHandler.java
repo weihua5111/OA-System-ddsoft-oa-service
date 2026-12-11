@@ -13,7 +13,7 @@ import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.application.im.service.ImTypingService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
-import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
+import org.flowengine.im.domain.repository.ImDevicePresencePort;
 import org.flowengine.im.domain.repository.ImRealtimePushPort;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.im.domain.repository.ImSecurityPort;
@@ -75,7 +75,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     // 正在输入状态
     private final ImTypingService typingService;
     // 设备在线登记
-    private final ImDevicePresenceService devicePresenceService;
+    private final ImDevicePresencePort devicePresenceService;
 
     // ========== 连接生命周期 ==========
 

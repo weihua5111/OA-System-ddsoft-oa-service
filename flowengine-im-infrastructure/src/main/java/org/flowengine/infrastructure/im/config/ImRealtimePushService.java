@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.flowengine.im.domain.model.value.ImDynamicConfig;
 
 /**
  * IM 实时推送统一门面。
@@ -63,7 +64,7 @@ public class ImRealtimePushService implements ImRealtimePushPort {
         this.backPressureService = backPressureService;
         this.objectMapper = new ObjectMapper();
 
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         this.sendRateLimiter = new Semaphore(config.getSendRateLimiterPermits());
         log.info("[Push] 动态限流器初始化完成，每秒限制: {} 条", config.getSendRateLimiterPermits());
     }
@@ -100,7 +101,7 @@ public class ImRealtimePushService implements ImRealtimePushPort {
             return false;
         }
 
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         boolean acquired = false;
         try {
             acquired = sendRateLimiter.tryAcquire(config.getRateLimitTimeoutMs(), TimeUnit.MILLISECONDS);
@@ -287,7 +288,7 @@ public class ImRealtimePushService implements ImRealtimePushPort {
     }
 
     public synchronized void onDynamicConfigChanged() {
-        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
         log.info("[Push] 响应动态配置变更: 新配置={}", newConfig);
         int oldPermits = sendRateLimiter.availablePermits() + sendRateLimiter.getQueueLength();
         int newPermits = newConfig.getSendRateLimiterPermits();
@@ -298,7 +299,7 @@ public class ImRealtimePushService implements ImRealtimePushPort {
     }
 
     public Map<String, Object> getStats() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         return Map.of(
                 "rateLimiterPermits", config.getSendRateLimiterPermits(),
                 "rateLimitTimeoutMs", config.getRateLimitTimeoutMs(),

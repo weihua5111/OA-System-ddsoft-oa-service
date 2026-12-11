@@ -3,6 +3,7 @@ package org.flowengine.infrastructure.im.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.repository.ImUserStatusPort;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ImUserStatusService {
+public class ImUserStatusService implements ImUserStatusPort {
 
     public static final String STATUS_KEY_PREFIX = "im:user_status:";
     private static final long STATUS_TTL_SECONDS = 7L * 24 * 3600;

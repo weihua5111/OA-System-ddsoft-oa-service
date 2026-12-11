@@ -2,7 +2,7 @@ package org.flowengine.application.im.web;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
-import org.flowengine.infrastructure.im.config.ImUserStatusService;
+import org.flowengine.im.domain.repository.ImUserStatusPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 class ImStatusControllerTest {
 
     @Mock
-    private ImUserStatusService userStatusService;
+    private ImUserStatusPort userStatusService;
     @Mock
     private ImSecurityUtil securityUtil;
 

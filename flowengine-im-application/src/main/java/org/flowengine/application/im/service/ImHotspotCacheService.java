@@ -4,8 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import org.flowengine.application.im.dto.HotspotCacheDTO;
-import org.flowengine.infrastructure.im.config.ImCaffeineCacheConfig;
-import org.flowengine.infrastructure.im.config.ImRedisConfig;
 import org.flowengine.infrastructure.im.mapper.ImHotspotCacheMapper;
 import org.flowengine.infrastructure.im.po.ImHotspotCachePO;
 import org.slf4j.Logger;

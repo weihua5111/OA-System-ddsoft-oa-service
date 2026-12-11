@@ -21,6 +21,7 @@ import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.flowengine.im.domain.model.value.ImDynamicConfig;
 
 /**
  * WebSocket 会话注册表。
@@ -394,7 +395,7 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
     }
 
     public void onDynamicConfigChanged() {
-        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
         log.info("[WS-Registry] 响应动态配置变更: 新配置={}", newConfig);
         int currentConnections = totalConnections.get();
         int maxConnections = newConfig.getMaxWebSocketConnections();
@@ -404,7 +405,7 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
     }
 
     public Map<String, Object> getStats() {
-        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ImDynamicConfig config = dynamicConfigService.getCurrentConfig();
         ThreadPoolExecutor tpe = (ThreadPoolExecutor) sendExecutor;
         return Map.of(
                 "activeConnections", totalConnections.get(),

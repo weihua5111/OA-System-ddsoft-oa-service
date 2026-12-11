@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.flowengine.im.domain.model.value.ImUserScale;
 
 /**
  * IM动态配置监控服务
@@ -143,8 +144,8 @@ public class ImDynamicConfigMonitor implements ImDynamicConfigMonitorPort {
         }
 
         // 获取当前用户规模
-        ImDynamicConfigService.UserScale currentScale = dynamicConfigService.getCurrentScale();
-        ImDynamicConfigService.UserScale newScale = ImDynamicConfigService.UserScale.getScale(currentOnlineUsers);
+        ImUserScale currentScale = dynamicConfigService.getCurrentScale();
+        ImUserScale newScale = ImUserScale.getScale(currentOnlineUsers);
 
         // 如果规模没有变化，不需要调整
         if (currentScale == newScale) {
@@ -153,7 +154,7 @@ public class ImDynamicConfigMonitor implements ImDynamicConfigMonitorPort {
 
         // 应用滞后因子，避免频繁调整
         int threshold = (int) (currentScale.maxUsers * (1 - adjustmentLag));
-        if (currentScale == ImDynamicConfigService.UserScale.SMALL && currentOnlineUsers < threshold) {
+        if (currentScale == ImUserScale.SMALL && currentOnlineUsers < threshold) {
             log.debug("[DynamicConfigMonitor] 用户数未达到调整阈值: current={}, threshold={}",
                     currentOnlineUsers, threshold);
             return false;
