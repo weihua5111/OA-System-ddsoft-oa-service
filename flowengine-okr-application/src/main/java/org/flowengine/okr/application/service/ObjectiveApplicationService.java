@@ -78,39 +78,17 @@ public class ObjectiveApplicationService {
         if (objective == null) {
             throw new ServiceException("目标信息不能为空");
         }
-        if (StringUtils.isBlank(objective.getTitle())) {
-            throw new ServiceException("目标标题不能为空");
-        }
-        // 唯一负责人：NOT NULL。多人共责等于无人负责，方案 §4 M2 明确定稿
-        if (objective.getOwnerId() == null) {
-            throw new ServiceException("目标负责人不能为空");
-        }
+        // 身份校验归实体：创建与更新共用同一套不变量，不在两处各写一遍
+        objective.requireIdentity();
         FeOkrCycle cycle = requireCycle(objective.getCycleId());
         assertCycleWritable(cycle);
 
+        // 层级与同周期校验归实体；这里只负责把父目标查出来（需要仓储，不属实体职责）
         long parentId = objective.getParentId() == null ? 0L : objective.getParentId();
-        objective.setParentId(parentId);
-        // 层级：顶层 1，子级 = 父级 + 1。level 冗余落库供组织下钻免递归
-        if (parentId == 0L) {
-            objective.setLevel(1);
-        } else {
-            FeOkrObjective parent = objectiveRepository.selectById(parentId);
-            if (parent == null) {
-                throw new ServiceException("父目标不存在或已删除");
-            }
-            if (!parent.getCycleId().equals(objective.getCycleId())) {
-                throw new ServiceException("父目标与当前目标不属于同一周期，不能建立对齐关系");
-            }
-            objective.setLevel(parent.getLevel() == null ? 2 : parent.getLevel() + 1);
-        }
+        FeOkrObjective parent = parentId == 0L ? null : objectiveRepository.selectById(parentId);
+        objective.alignToParent(parent);
         validateWeight(objective.getCycleId(), parentId, objective.getWeight(), null);
-        if (StringUtils.isBlank(objective.getStatus())) {
-            objective.setStatus(ObjectiveStatusEnum.ACTIVE.getCode());
-        }
-        objective.setDelFlag("0");
-        if (objective.getProgress() == null) {
-            objective.setProgress(0);
-        }
+        objective.initForCreate();
         // 8）：可见性档位。作者没选就是默认档 dept_sub，
         // 与既有「本部门及下级」的数据权限口径同形，新建目标的默认可见人群不因加这列而变。
         // 例外：旧客户端只传 is_public=1（加档位之前的「公开墙」开关），这里翻成 public_wall，
@@ -140,15 +118,9 @@ public class ObjectiveApplicationService {
         }
         FeOkrObjective exist = requireExists(objective.getId());
         assertCycleWritable(requireCycle(exist.getCycleId()));
-        if (ObjectiveStatusEnum.ofCode(exist.getStatus()) == ObjectiveStatusEnum.ABANDONED) {
-            throw new ServiceException("目标已放弃，不能再修改");
-        }
-        if (StringUtils.isBlank(objective.getTitle())) {
-            throw new ServiceException("目标标题不能为空");
-        }
-        if (objective.getOwnerId() == null) {
-            throw new ServiceException("目标负责人不能为空");
-        }
+        // 终态守卫与身份校验归实体，文案与判定口径与创建路径共用
+        exist.requireMutable();
+        objective.requireIdentity();
         validateWeight(exist.getCycleId(), exist.getParentId(), objective.getWeight(), exist.getId());
         Map<String, Object> before = changeRecorder.trace(exist);
         exist.setTitle(objective.getTitle());
@@ -238,12 +210,9 @@ public class ObjectiveApplicationService {
     public void abandon(Long id, String reason) {
         FeOkrObjective exist = requireExists(id);
         assertCycleWritable(requireCycle(exist.getCycleId()));
-        if (StringUtils.isBlank(reason)) {
-            throw new ServiceException("放弃目标必须填写原因");
-        }
         String beforeStatus = exist.getStatus();
-        exist.setStatus(ObjectiveStatusEnum.ABANDONED.getCode());
-        exist.setAbandonReason(reason);
+        // 原因必填与「状态+原因一起落」归实体，避免出现已放弃但无原因的中间态
+        exist.abandonWith(reason);
         objectiveRepository.update(exist);
         // 放弃是「不产生新行、也不会走 update()」的操作，M7 的手动补记端点原本就是为它开的；
         // 服务内自动留痕之后，前端不再需要补记，留痕也不会漏

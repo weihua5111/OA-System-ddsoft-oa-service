@@ -3,8 +3,11 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.translation.annotation.Translation;
 import org.flowengine.common.translation.constant.TransConstant;
+import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -130,4 +133,82 @@ public class FeOkrObjective implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则 ====================
+    // 这些不变量原先写在 ObjectiveApplicationService 里，实体只是数据袋。
+    // 规则跟着数据走：任何入口（应用服务、批处理、将来的新端点）改这个实体，
+    // 都必须过同一套校验，而不是各自复制一遍 if。
+
+    /**
+     * 身份完整性：标题与负责人缺一不可。
+     *
+     * <p>负责人是<b>唯一</b>负责人（NOT NULL）——多人共责等于无人负责。
+     * 创建与更新共用此校验，避免两处各写一遍导致口径漂移。
+     */
+    public void requireIdentity() {
+        if (StringUtils.isBlank(title)) {
+            throw new ServiceException("目标标题不能为空");
+        }
+        if (ownerId == null) {
+            throw new ServiceException("目标负责人不能为空");
+        }
+    }
+
+    /** 已放弃的目标不可再修改。放弃是终态，不是可回退的中间态。 */
+    public void requireMutable() {
+        if (ObjectiveStatusEnum.ofCode(status) == ObjectiveStatusEnum.ABANDONED) {
+            throw new ServiceException("目标已放弃，不能再修改");
+        }
+    }
+
+    /**
+     * 对齐到父目标：归一 parentId、校验同周期、推导层级。
+     *
+     * <p>parentId 为 null 归一为 0（顶层），避免库里 null 与 0 两种「顶层」表示并存。
+     * <p>level 冗余落库供组织下钻免递归：顶层 1，子级 = 父级 + 1；
+     * 父级 level 缺失时按 2 兜底（历史脏数据不应让新建失败）。
+     * <p>跨周期对齐被拒绝：不同周期的目标没有可比性，对齐树会失去意义。
+     *
+     * @param parent 父目标实体；parentId 为 0 时传 null
+     */
+    public void alignToParent(FeOkrObjective parent) {
+        long pid = parentId == null ? 0L : parentId;
+        this.parentId = pid;
+        if (pid == 0L) {
+            this.level = 1;
+            return;
+        }
+        if (parent == null) {
+            throw new ServiceException("父目标不存在或已删除");
+        }
+        if (!parent.getCycleId().equals(cycleId)) {
+            throw new ServiceException("父目标与当前目标不属于同一周期，不能建立对齐关系");
+        }
+        this.level = parent.getLevel() == null ? 2 : parent.getLevel() + 1;
+    }
+
+    /** 创建时的缺省值：状态进行中、未删除、进度 0。只补空值，不覆盖调用方显式传入的。 */
+    public void initForCreate() {
+        if (StringUtils.isBlank(status)) {
+            this.status = ObjectiveStatusEnum.ACTIVE.getCode();
+        }
+        this.delFlag = "0";
+        if (progress == null) {
+            this.progress = 0;
+        }
+    }
+
+    /**
+     * 放弃目标：原因必填，状态与原因一起落。
+     *
+     * <p>原因必填是产品要求——放弃是要被复盘的决策，无原因的放弃等于丢失信息。
+     * 状态与原因在同一方法里写，避免出现「已放弃但没原因」的中间态。
+     */
+    public void abandonWith(String reason) {
+        if (StringUtils.isBlank(reason)) {
+            throw new ServiceException("放弃目标必须填写原因");
+        }
+        this.status = ObjectiveStatusEnum.ABANDONED.getCode();
+        this.abandonReason = reason;
+    }
 }
