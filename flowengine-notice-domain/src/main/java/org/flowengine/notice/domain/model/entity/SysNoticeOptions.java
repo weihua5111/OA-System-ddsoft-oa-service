@@ -49,4 +49,9 @@ public class SysNoticeOptions implements Serializable {
     public String getUserId() {
         return userId;
     }
+
+    /** 20261212-chenweihua 无 id（null 或空串）视为新增，否则按 id 更新 */
+    public boolean isNew() {
+        return id == null || id.isEmpty();
+    }
 }

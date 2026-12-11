@@ -7,7 +7,7 @@ import org.flowengine.common.sse.utils.SseMessageUtils;
 import org.flowengine.common.websocket.utils.WebSocketUtils;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
 import org.flowengine.notice.domain.model.entity.SysNoticeModule;
-import org.flowengine.notice.domain.model.entity.SysNoticeOptions;
+import org.flowengine.notice.domain.model.entity.SysUserChannelConfig;
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.flowengine.notice.domain.repository.sys.SysModuleRepository;
 import org.flowengine.notice.domain.repository.sys.SysOptionsRepository;
@@ -16,7 +16,6 @@ import org.flowengine.notice.application.service.ImNoticeDispatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -53,10 +52,7 @@ public class SysNoticeApplicationService {
         if (moduleRepository.isExists(module.getName(), module.getCode(), module.getOptionType())) {
             throw new IllegalStateException("模块名称或编码已存在");
         }
-        module.setId(UUID.randomUUID().toString().replace("-", ""));
-        module.setCreateBy(userId);
-        module.setCreateTime(LocalDateTime.now());
-        module.setDelFlag("0");
+        module.initForCreate(userId);
         moduleRepository.insert(module);
     }
 
@@ -68,28 +64,10 @@ public class SysNoticeApplicationService {
     // ==================== 用户选项 ====================
 
     public List<SysNoticeModule> findOptionsList(String userId, String optionType) {
-        List<SysNoticeModule> modules = moduleRepository.findList(optionType);
-        List<SysNoticeOptions> userOpts = optionsRepository.findList(userId, optionType);
-        // 用户自定义配置覆盖系统默认
-        Map<String, SysNoticeOptions> optMap = new HashMap<>();
-        for (SysNoticeOptions opt : userOpts) {
-            optMap.put(opt.getCode(), opt);
-        }
-        List<SysNoticeModule> result = new ArrayList<>();
-        for (SysNoticeModule m : modules) {
-            SysNoticeOptions uo = optMap.get(m.getCode());
-            if (uo != null) {
-                SysNoticeModule copy = copyModule(m);
-                copy.setStatus(uo.getStatus());
-                copy.setPackupMode(uo.getPackupMode());
-                copy.setDisplayMode(uo.getDisplayMode());
-                copy.setRing(uo.getRing());
-                result.add(copy);
-            } else {
-                result.add(m);
-            }
-        }
-        return result;
+        // 用户自定义配置覆盖系统默认（合并口径在实体，仓储调用顺序保持先模块后选项）
+        return SysNoticeModule.mergeUserOptions(
+                moduleRepository.findList(optionType),
+                optionsRepository.findList(userId, optionType));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -141,8 +119,7 @@ public class SysNoticeApplicationService {
     public void readNotice(Long id) {
         FlowEngineSysNotice n = new FlowEngineSysNotice();
         n.setId(id);
-        n.setReadFlag("1");
-        n.setReadDate(LocalDateTime.now());
+        n.markRead();
         noticeRepository.updateById(n);
     }
 
@@ -186,19 +163,8 @@ public class SysNoticeApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveAndSendNotice(Map<String, Object> msg, String userId) {
-        // 1. 构建实体并持久化
-        FlowEngineSysNotice n = new FlowEngineSysNotice();
-        n.setUserId(userId);
-        n.setToUserId(String.valueOf(msg.get("toUserId")));
-        n.setContent(String.valueOf(msg.get("content")));
-        n.setModuleCode(String.valueOf(msg.get("moduleCode")));
-        n.setFunctionCode(String.valueOf(msg.get("functionCode")));
-        n.setReadFlag("0");
-        n.setContentUrl(String.valueOf(msg.get("contentUrl")));
-        n.setAppContentUrl(String.valueOf(msg.get("appContentUrl")));
-        n.setCreateBy(userId);
-        n.setCreateTime(LocalDateTime.now());
-        n.setDelFlag("0");
+        // 1. 构建实体并持久化（构建口径在实体，落库仍由本服务执行——写入方门禁锁定的权威插入点）
+        FlowEngineSysNotice n = FlowEngineSysNotice.fromMessage(msg, userId);
         noticeRepository.insert(n);
 
         // 2. 实时推送（事务提交后执行，避免推送了但事务回滚）
@@ -235,14 +201,13 @@ public class SysNoticeApplicationService {
     /** 把一条已落库的站内信同步投到 IM */
     private void dispatchToIm(FlowEngineSysNotice notice, Map<String, Object> msg) {
         String toUserId = notice.getToUserId();
-        if (toUserId == null || toUserId.isBlank() || "null".equals(toUserId)) {
+        if (!notice.hasImRecipient()) {
             return;
         }
         if (!isChannelOn(toUserId, CHANNEL_IM)) {
             return;
         }
-        Object titleObj = msg == null ? null : msg.get("title");
-        String title = titleObj == null ? "系统通知" : String.valueOf(titleObj);
+        String title = FlowEngineSysNotice.resolveImTitle(msg);
         try {
             imNoticeDispatcher.dispatch(title, notice.getContent(), notice.getContentUrl(),
                     toUserId, notice.getUserId());
@@ -251,10 +216,9 @@ public class SysNoticeApplicationService {
         }
     }
 
-    /** 渠道开关；没配过该渠道时按开启处理 */
+    /** 渠道开关；没配过该渠道时按开启处理（判定口径在 SysUserChannelConfig） */
     private boolean isChannelOn(String userId, String channel) {
-        Boolean value = channelRepository.findChannelSwitches(userId).get(channel);
-        return value == null || value;
+        return SysUserChannelConfig.isOn(channelRepository.findChannelSwitches(userId), channel);
     }
 
     // ==================== 内部方法 ====================
@@ -276,7 +240,7 @@ public class SysNoticeApplicationService {
      */
     private void pushNoticeToUser(FlowEngineSysNotice notice) {
         String toUserId = notice.getToUserId();
-        if (toUserId == null || toUserId.isEmpty()) {
+        if (!notice.hasPushRecipient()) {
             return;
         }
         // 构造推送消息体（对齐旧项目 SocketMsg 格式）
@@ -306,20 +270,5 @@ public class SysNoticeApplicationService {
         } catch (Exception e) {
             log.warn("SSE推送失败: toUserId={}, err={}", toUserId, e.getMessage());
         }
-    }
-
-    private SysNoticeModule copyModule(SysNoticeModule src) {
-        SysNoticeModule m = new SysNoticeModule();
-        m.setId(src.getId());
-        m.setCode(src.getCode());
-        m.setName(src.getName());
-        m.setType(src.getType());
-        m.setSortNo(src.getSortNo());
-        m.setStatus(src.getStatus());
-        m.setPackupMode(src.getPackupMode());
-        m.setDisplayMode(src.getDisplayMode());
-        m.setRing(src.getRing());
-        m.setOptionType(src.getOptionType());
-        return m;
     }
 }

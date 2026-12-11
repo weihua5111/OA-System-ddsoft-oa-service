@@ -7,6 +7,7 @@ import lombok.experimental.Accessors;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 用户通知渠道开关配置（system_user_config 表的 notification 行）
@@ -33,4 +34,14 @@ public class SysUserChannelConfig implements Serializable {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private String tenantId;
+
+    /**
+     * 20261212-chenweihua
+     * 渠道开关判定单一真源：「没配」不等于「关了」，未配置（缺键或 null）按开启处理，
+     * 宁可多发不要静默丢失。原先应用服务/渠道服务各写一遍，收进实体。
+     */
+    public static boolean isOn(Map<String, Boolean> switches, String channel) {
+        Boolean value = switches.get(channel);
+        return value == null || value;
+    }
 }

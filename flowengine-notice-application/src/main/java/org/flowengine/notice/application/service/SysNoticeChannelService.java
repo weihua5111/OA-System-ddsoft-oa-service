@@ -3,6 +3,7 @@ package org.flowengine.notice.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.notice.application.SysNoticeApplicationService;
+import org.flowengine.notice.domain.model.entity.SysUserChannelConfig;
 import org.flowengine.notice.domain.repository.sys.SysNoticeChannelRepository;
 import org.springframework.stereotype.Service;
 
@@ -56,8 +57,7 @@ public class SysNoticeChannelService {
      * 「没配」不等于「关了」，用户没去过设置页就收不到消息会显得像功能坏了。
      */
     public boolean isEnabled(String userId, String channel) {
-        Boolean value = channelRepository.findChannelSwitches(userId).get(channel);
-        return value == null || value;
+        return SysUserChannelConfig.isOn(channelRepository.findChannelSwitches(userId), channel);
     }
 
     /**
@@ -80,8 +80,8 @@ public class SysNoticeChannelService {
             return sent;
         }
         Map<String, Boolean> switches = channelRepository.findChannelSwitches(toUserId);
-        boolean msgOn = isOn(switches, CHANNEL_MSG);
-        boolean imOn = isOn(switches, CHANNEL_IM);
+        boolean msgOn = SysUserChannelConfig.isOn(switches, CHANNEL_MSG);
+        boolean imOn = SysUserChannelConfig.isOn(switches, CHANNEL_IM);
 
         // 内部消息（站内信）
         // 站内信落库后由 SysNoticeApplicationService 内部同步投 IM，
@@ -117,11 +117,5 @@ public class SysNoticeChannelService {
             }
         }
         return sent;
-    }
-
-    /** 没配过该渠道时按开启处理 */
-    private boolean isOn(Map<String, Boolean> switches, String channel) {
-        Boolean value = switches.get(channel);
-        return value == null || value;
     }
 }

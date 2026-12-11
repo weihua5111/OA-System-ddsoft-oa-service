@@ -40,7 +40,7 @@ public class SysNoticeOptionsServiceImpl implements SysNoticeOptionsService {
     @Override
     @Transactional
     public boolean save(SysNoticeOptions options) {
-        if (options.getId() == null || options.getId().isEmpty()) {
+        if (options.isNew()) {
             return optionsRepository.insert(options);
         }
         return optionsRepository.updateById(options);
