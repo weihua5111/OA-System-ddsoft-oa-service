@@ -100,7 +100,7 @@ public class AppApplicationService implements AppService {
 
         // 收集所有流程应用的busFlowId
         List<String> busFlowIds = apps.stream()
-                .filter(app -> "bussProcess".equals(app.getLinkType()) && StrUtil.isNotBlank(app.getBusFlowId()))
+                .filter(App::hasProcessBadge)
                 .map(App::getBusFlowId)
                 .distinct()
                 .toList();
@@ -113,11 +113,7 @@ public class AppApplicationService implements AppService {
 
         // 设置角标数量
         for (App app : apps) {
-            if ("bussProcess".equals(app.getLinkType()) && StrUtil.isNotBlank(app.getBusFlowId())) {
-                app.setNum(badgeCounts.getOrDefault(app.getBusFlowId(), 0L).intValue());
-            } else {
-                app.setNum(0);
-            }
+            app.applyBadgeCount(badgeCounts);
         }
 
         Map<String, Object> result = new HashMap<>();
@@ -147,7 +143,7 @@ public class AppApplicationService implements AppService {
         List<String> busFlowIds = new ArrayList<>();
 
         for (App app : apps) {
-            if ("bussProcess".equals(app.getLinkType()) && StrUtil.isNotBlank(app.getBusFlowId())) {
+            if (app.hasProcessBadge()) {
                 appIdToFlowId.put(app.getId(), app.getBusFlowId());
                 if (!busFlowIds.contains(app.getBusFlowId())) {
                     busFlowIds.add(app.getBusFlowId());
@@ -220,7 +216,8 @@ public class AppApplicationService implements AppService {
                                                                 String source, String order) {
         List<App> apps = appRepository.findByCondition(appName, appGroup, 1, order);
         for (App app : apps) {
-            app.setNum(0);
+            // 无角标数据即全零，与带角标路径共用同一写入口
+            app.applyBadgeCount(Collections.emptyMap());
         }
         Map<String, Object> result = new HashMap<>();
         result.put("data", apps.stream().map(this::convertToMap).collect(Collectors.toList()));

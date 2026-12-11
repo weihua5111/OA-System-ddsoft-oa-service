@@ -34,4 +34,22 @@ public class FormFieldVersion {
     private LocalDateTime updateTime;
     private Integer delFlag;
     private String remark;
+
+    // 20261212-chenweihua 字段版本创建缺省收进实体：delFlag 恒 0、创建时间取当下，更新时间不写（既有口径）
+    /**
+     * 工厂方法：创建字段版本记录，业务字段原样透传。
+     */
+    public static FormFieldVersion initForCreate(String formId, String fieldProp, Integer versionNo,
+                                                 String fieldContent, String createBy, String createByName) {
+        return FormFieldVersion.builder()
+                .formId(formId)
+                .fieldProp(fieldProp)
+                .versionNo(versionNo)
+                .fieldContent(fieldContent)
+                .createBy(createBy)
+                .createByName(createByName)
+                .createTime(LocalDateTime.now())
+                .delFlag(0)
+                .build();
+    }
 }

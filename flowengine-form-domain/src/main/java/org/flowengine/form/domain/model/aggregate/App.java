@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 应用聚合根
@@ -125,4 +126,50 @@ public class App implements Serializable {
     /** 角标数（非数据库字段） */
     @TableField(exist = false)
     private Integer num;
+
+    // 20261212-chenweihua 角标判定收进实体：原先三处同构「bussProcess + busFlowId 非空白」谓词收成单一真源。
+    // 空白口径逐字复刻 hutool 5.8.48 StrUtil.isBlank（CharUtil.isBlankChar 的 9 个判据），
+    // 不引 hutool 进领域层；AppTest 用全字符表对照 StrUtil 锁住等价性，hutool 升级时该测试会先红。
+    /**
+     * 是否参与流程待办角标统计：链接类型为 bussProcess 且业务流程 ID 非空白。
+     */
+    public boolean hasProcessBadge() {
+        return "bussProcess".equals(this.linkType) && !isBlank(this.busFlowId);
+    }
+
+    /**
+     * 按批量待办数落角标：参与统计的取对应流程计数（缺失落 0），其余恒 0。
+     * 计数按 intValue() 截断（存量语义，前端角标只展示 int）。
+     */
+    public void applyBadgeCount(Map<String, Long> badgeCounts) {
+        if (hasProcessBadge()) {
+            this.num = badgeCounts.getOrDefault(this.busFlowId, 0L).intValue();
+        } else {
+            this.num = 0;
+        }
+    }
+
+    private static boolean isBlank(String text) {
+        if (text == null || text.isEmpty()) {
+            return true;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            if (!isBlankChar(text.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isBlankChar(char c) {
+        return Character.isWhitespace(c)
+                || Character.isSpaceChar(c)
+                || c == '\ufeff'
+                || c == '\u202a'
+                || c == '\0'
+                || c == '\u3164'
+                || c == '\u2800'
+                || c == '\u200c'
+                || c == '\u180e';
+    }
 }

@@ -138,11 +138,8 @@ public class FormDesignApplicationService {
                 formDesign.setPersonalAnalysis(dto.getPersonalAnalysis());
                 formDesign.setDeptAnalysis(dto.getDeptAnalysis());
                 // 新增5个市场属性字段的写入，确保syncMarketAfterSave能读到这些值
-                formDesign.setRecommend(dto.getRecommend());
-                formDesign.setBoutique(dto.getBoutique());
-                formDesign.setSelected(dto.getSelected());
-                formDesign.setUseMost(dto.getUseMost());
-                formDesign.setJustIn(dto.getJustIn());
+                formDesign.applyMarketAttributes(dto.getRecommend(), dto.getBoutique(), dto.getSelected(),
+                        dto.getUseMost(), dto.getJustIn());
                 formDesign.setUpdateBy(userId);
                 formDesign.setUpdateTime(LocalDateTime.now());
             } else {
@@ -163,11 +160,8 @@ public class FormDesignApplicationService {
             formDesign.setMenuTypeId(dto.getMenuTypeId());
             formDesign.setMenuId(dto.getMenuId());
             // 新增5个市场属性字段的写入
-            formDesign.setRecommend(dto.getRecommend());
-            formDesign.setBoutique(dto.getBoutique());
-            formDesign.setSelected(dto.getSelected());
-            formDesign.setUseMost(dto.getUseMost());
-            formDesign.setJustIn(dto.getJustIn());
+            formDesign.applyMarketAttributes(dto.getRecommend(), dto.getBoutique(), dto.getSelected(),
+                    dto.getUseMost(), dto.getJustIn());
             formDesign.setCreateBy(userId);
             formDesign.setCreateUserName(userName);
         }
@@ -236,13 +230,8 @@ public class FormDesignApplicationService {
      */
     @Transactional
     public Integer saveContent(FormDesignContentSaveDTO dto, String userId) {
-        if (dto.getFormId() == null) {
-            throw new IllegalArgumentException("formId 不能为空");
-        }
-        Integer version = dto.getFormVersion() != null ? dto.getFormVersion() : 1;
-        if (dto.getFormContent() == null || dto.getFormContent().isEmpty()) {
-            throw new IllegalArgumentException("formContent 不能为空");
-        }
+        FormDesignContent.requireSavable(dto.getFormId(), dto.getFormContent());
+        Integer version = FormDesignContent.resolveVersion(dto.getFormVersion());
 
         // 使用专用的 ContentRepository（之前主仓储的 saveContent 是空 stub）
         int count = contentRepository.countByFormIdAndVersion(dto.getFormId(), version);
@@ -259,10 +248,7 @@ public class FormDesignApplicationService {
         Optional<FormDesign> formOpt = repository.findById(dto.getFormId());
         if (formOpt.isPresent()) {
             FormDesign form = formOpt.get();
-            Integer currentFormVersion = form.getFormVersion();
-            if (currentFormVersion == null || version > currentFormVersion) {
-                form.setFormVersion(version);
-            }
+            form.advanceVersionTo(version);
             form.setUpdateBy(userId);
             repository.save(form);
         }
@@ -398,7 +384,7 @@ public class FormDesignApplicationService {
      * 获取表单内容
      */
     public String getContent(Integer formId, Integer version) {
-        if (version != null && version > 0) {
+        if (FormDesignContent.isExplicitVersion(version)) {
             Optional<FormDesignContent> content = contentRepository.findByFormIdAndVersion(formId, version);
             return content.map(FormDesignContent::getFormContent).orElse(null);
         } else {
@@ -427,11 +413,7 @@ public class FormDesignApplicationService {
             Optional<FormDesignGroup> existing = repository.findGroupById(dto.getId());
             if (existing.isPresent()) {
                 group = existing.get();
-                group.setName(dto.getName());
-                group.setSortNo(dto.getSortNo());
-                group.setUpdateUserId(userId);
-                group.setUpdateUserName(userName);
-                group.setUpdateTime(LocalDateTime.now());
+                group.applyUpdate(dto.getName(), dto.getSortNo(), userId, userName);
             } else {
                 return false;
             }
@@ -492,7 +474,7 @@ public class FormDesignApplicationService {
             if (opt.isPresent()) {
                 var group = opt.get();
                 // 删除所有子分类（parentIds 链匹配）
-                String parentChain = group.getParentIds() + "-" + group.getId();
+                String parentChain = group.childParentChain();
                 repository.deleteChildren(parentChain);
             }
             // 再删自己
@@ -509,16 +491,8 @@ public class FormDesignApplicationService {
     @Transactional
     public FormFieldVersion saveFieldVersion(String formId, String fieldProp, Integer versionNo,
                                             String fieldContent, String userId, String userName) {
-        FormFieldVersion version = FormFieldVersion.builder()
-                .formId(formId)
-                .fieldProp(fieldProp)
-                .versionNo(versionNo)
-                .fieldContent(fieldContent)
-                .createBy(userId)
-                .createByName(userName)
-                .createTime(LocalDateTime.now())
-                .delFlag(0)
-                .build();
+        FormFieldVersion version = FormFieldVersion.initForCreate(formId, fieldProp, versionNo,
+                fieldContent, userId, userName);
         return repository.saveFieldVersion(version);
     }
 
@@ -580,10 +554,7 @@ public class FormDesignApplicationService {
         FormDesign form = opt.get();
 
         // 1. 校验表单是否可发布
-        if (!form.canPublish()) {
-            String msg = "当前状态[" + form.getStatusEnum().getDesc() + "]不允许发布";
-            throw new IllegalStateException(msg);
-        }
+        form.requirePublishable();
 
         // 2. 校验表单 JSON 完整性
         int contentCount = repository.countContentByFormId(formId);
@@ -594,10 +565,7 @@ public class FormDesignApplicationService {
         // 3. 获取最新内容进行完整性检查
         Optional<FormDesignContent> contentOpt = repository.findContentByFormId(formId);
         if (contentOpt.isPresent()) {
-            String formContent = contentOpt.get().getFormContent();
-            if (formContent == null || formContent.trim().isEmpty()) {
-                throw new IllegalStateException("表单 JSON 内容为空，无法发布");
-            }
+            contentOpt.get().requirePublishableContent();
             // 功能待实现：可扩展 JSON Schema 校验
             // 依赖：JsonSchemaValidator.validate(formContent)
         }
@@ -612,7 +580,7 @@ public class FormDesignApplicationService {
         // 修复 race condition：主事务 save(form) 提交前异步线程可能读不到数据
         // → 在主线程内提前读出 formContent，传给异步线程（避免依赖 DB 读取时序）
         try {
-            Integer latestVersion = form.getFormVersion() == null ? 1 : form.getFormVersion();
+            Integer latestVersion = form.resolveLatestVersion();
             String publishedFormContent = contentOpt.isPresent() ? contentOpt.get().getFormContent() : null;
             ensurePhysicalTableAsync(formId, latestVersion, publishedFormContent);
         } catch (Exception e) {
@@ -637,10 +605,7 @@ public class FormDesignApplicationService {
         FormDesign form = opt.get();
 
         // 1. 校验表单是否可下线
-        if (!form.canUndeploy()) {
-            String msg = "当前状态[" + form.getStatusEnum().getDesc() + "]不允许下线";
-            throw new IllegalStateException(msg);
-        }
+        form.requireUndeployable();
 
         // 2. 执行下线
         form.undeploy();

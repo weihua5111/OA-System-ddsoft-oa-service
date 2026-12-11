@@ -307,4 +307,50 @@ public class FormDesign {
     public boolean canPublish() {
         return getStatusEnum() == FormStatus.DRAFT;
     }
+
+    // 20261212-chenweihua 发布/下线准入与版本口径收进实体：拒绝文案含状态描述，前端按文案提示，逐字保持
+    /**
+     * 发布准入：非草稿拒绝，文案含当前状态描述。
+     */
+    public void requirePublishable() {
+        if (!canPublish()) {
+            throw new IllegalStateException("当前状态[" + getStatusEnum().getDesc() + "]不允许发布");
+        }
+    }
+
+    /**
+     * 下线准入：仅已发布/已禁用可下线（已禁用允许重复下线），文案含当前状态描述。
+     */
+    public void requireUndeployable() {
+        if (!canUndeploy()) {
+            throw new IllegalStateException("当前状态[" + getStatusEnum().getDesc() + "]不允许下线");
+        }
+    }
+
+    /**
+     * 版本只升不降：当前未写过版本或新版本更大才抬升，保存旧版本内容不得把表单版本拉回去。
+     */
+    public void advanceVersionTo(Integer version) {
+        if (this.formVersion == null || version > this.formVersion) {
+            this.formVersion = version;
+        }
+    }
+
+    /**
+     * 建表钩子用的最新版本：未写过版本按 1 处理（与首版内容缺省口径一致）。
+     */
+    public Integer resolveLatestVersion() {
+        return this.formVersion == null ? 1 : this.formVersion;
+    }
+
+    /**
+     * 市场五属性一起写：新增与更新两条路径原先各写一遍，收成单一写入口，避免漏写其中一个。
+     */
+    public void applyMarketAttributes(String recommend, String boutique, String selected, String useMost, String justIn) {
+        this.recommend = recommend;
+        this.boutique = boutique;
+        this.selected = selected;
+        this.useMost = useMost;
+        this.justIn = justIn;
+    }
 }

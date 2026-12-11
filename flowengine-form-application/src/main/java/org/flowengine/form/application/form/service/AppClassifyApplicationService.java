@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.form.domain.service.AppClassifyService;
 import org.flowengine.form.domain.model.aggregate.AppClassify;
+import org.flowengine.form.domain.model.aggregate.AppClassifyPermission;
 import org.flowengine.form.domain.repository.AppClassifyPermissionRepository;
 import org.flowengine.form.domain.repository.AppClassifyRepository;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,7 @@ public class AppClassifyApplicationService implements AppClassifyService {
                     .collect(Collectors.toList());
         } else {
             result = allClassify.stream()
-                    .filter(c -> "0".equals(c.getParentId()) || c.getParentId() == null)
+                    .filter(AppClassify::isRoot)
                     .collect(Collectors.toList());
         }
 
@@ -108,13 +109,13 @@ public class AppClassifyApplicationService implements AppClassifyService {
                 permMap.put("targetName", perm.get("targetName"));
                 String permissionType = (String) perm.get("permissionType");
                 switch (permissionType) {
-                    case "1":
+                    case AppClassifyPermission.TYPE_USER:
                         userList.add(permMap);
                         break;
-                    case "2":
+                    case AppClassifyPermission.TYPE_OFFICE:
                         officeList.add(permMap);
                         break;
-                    case "3":
+                    case AppClassifyPermission.TYPE_ROLE:
                         roleList.add(permMap);
                         break;
                 }
@@ -193,7 +194,7 @@ public class AppClassifyApplicationService implements AppClassifyService {
             for (Map<String, Object> user : userList) {
                 Map<String, Object> permMap = new HashMap<>();
                 permMap.put("classifyId", classify.getId());
-                permMap.put("permissionType", "1");
+                permMap.put("permissionType", AppClassifyPermission.TYPE_USER);
                 permMap.put("targetId", String.valueOf(user.get("id")));
                 permMap.put("targetName", (String) user.get("name"));
                 permissionsToInsert.add(permMap);
@@ -207,7 +208,7 @@ public class AppClassifyApplicationService implements AppClassifyService {
             for (Map<String, Object> office : officeList) {
                 Map<String, Object> permMap = new HashMap<>();
                 permMap.put("classifyId", classify.getId());
-                permMap.put("permissionType", "2");
+                permMap.put("permissionType", AppClassifyPermission.TYPE_OFFICE);
                 permMap.put("targetId", String.valueOf(office.get("id")));
                 permMap.put("targetName", (String) office.get("title"));
                 permissionsToInsert.add(permMap);
@@ -221,7 +222,7 @@ public class AppClassifyApplicationService implements AppClassifyService {
             for (Map<String, Object> role : roleList) {
                 Map<String, Object> permMap = new HashMap<>();
                 permMap.put("classifyId", classify.getId());
-                permMap.put("permissionType", "3");
+                permMap.put("permissionType", AppClassifyPermission.TYPE_ROLE);
                 permMap.put("targetId", String.valueOf(role.get("id")));
                 permMap.put("targetName", (String) role.get("name"));
                 permissionsToInsert.add(permMap);

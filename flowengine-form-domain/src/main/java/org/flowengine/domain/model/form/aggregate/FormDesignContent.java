@@ -52,4 +52,40 @@ public class FormDesignContent {
                 .delFlag(0)
                 .build();
     }
+
+    // 20261212-chenweihua 内容保存/发布校验与版本路由口径收进实体：异常类型与文案逐字保持（IAE/ISE 是既有对外表现，不改 ServiceException）
+    /**
+     * 保存准入：先校 formId 再校内容，两条文案与抛出顺序逐字保持。
+     */
+    public static void requireSavable(Integer formId, String formContent) {
+        if (formId == null) {
+            throw new IllegalArgumentException("formId 不能为空");
+        }
+        if (formContent == null || formContent.isEmpty()) {
+            throw new IllegalArgumentException("formContent 不能为空");
+        }
+    }
+
+    /**
+     * 保存版本缺省：未传版本按首版 1 处理。
+     */
+    public static Integer resolveVersion(Integer requestedVersion) {
+        return requestedVersion != null ? requestedVersion : 1;
+    }
+
+    /**
+     * 是否显式指定了有效版本：null/0/负数都按「取最新」路由。
+     */
+    public static boolean isExplicitVersion(Integer version) {
+        return version != null && version > 0;
+    }
+
+    /**
+     * 发布准入：内容 null 或全空白拒绝（trim 口径，与保存校验的 isEmpty 刻意不同）。
+     */
+    public void requirePublishableContent() {
+        if (this.formContent == null || this.formContent.trim().isEmpty()) {
+            throw new IllegalStateException("表单 JSON 内容为空，无法发布");
+        }
+    }
 }

@@ -84,4 +84,12 @@ public class AppClassify implements Serializable {
     private Integer delFlag;
 
     private String remark;
+
+    // 20261212-chenweihua 根节点判定收进实体：parentId 为 "0" 或 null 即根（空串不是根，存量口径）
+    /**
+     * 是否根分类：父级为 "0" 或未设置。
+     */
+    public boolean isRoot() {
+        return "0".equals(this.parentId) || this.parentId == null;
+    }
 }

@@ -69,4 +69,24 @@ public class FormDesignGroup {
                 .children(new ArrayList<>())
                 .build();
     }
+
+    // 20261212-chenweihua 分类更新补丁与子链推导收进实体：null 覆写是既有补丁语义；子链 null 拼成 "null" 字面量逐字保持
+    /**
+     * 更新补丁：名称/排序无条件覆写（传 null 即清空），同时记录更新人与更新时间。
+     */
+    public void applyUpdate(String name, Integer sortNo, String updateUserId, String updateUserName) {
+        this.name = name;
+        this.sortNo = sortNo;
+        this.updateUserId = updateUserId;
+        this.updateUserName = updateUserName;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /**
+     * 级联删除子分类用的 parentIds 链：父链 + "-" + 自身 id。
+     * parentIds 为 null 时拼出 "null" 字面量（存量语义，匹配不到任何子链，仅删自身）。
+     */
+    public String childParentChain() {
+        return this.parentIds + "-" + this.id;
+    }
 }
