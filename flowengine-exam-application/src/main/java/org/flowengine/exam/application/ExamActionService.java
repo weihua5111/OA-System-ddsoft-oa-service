@@ -10,6 +10,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.exam.domain.model.entity.ExamBaseEntity;
+import org.flowengine.exam.domain.model.entity.ExamCandidateRel;
+import org.flowengine.exam.domain.model.entity.ExamExam;
+import org.flowengine.exam.domain.model.entity.ExamGradingTask;
+import org.flowengine.exam.domain.model.entity.ExamScore;
+import org.flowengine.exam.domain.model.entity.ExamSession;
 import org.flowengine.exam.domain.repository.ExamRepository;
 import org.flowengine.exam.domain.rule.*;
 import org.springframework.stereotype.Service;
@@ -207,7 +212,7 @@ public class ExamActionService {
         boolean shuffleQ = exam.path("antiCheat").path("shuffleQuestions").asBoolean(false) || paper.path("shuffleQuestions").asBoolean(false);
         boolean shuffleO = exam.path("antiCheat").path("shuffleOptions").asBoolean(false) || paper.path("shuffleOptions").asBoolean(false);
         if (shuffleQ) {
-            snapshot = shuffleList(snapshot, seed);
+            snapshot = ExamSession.shuffleQuestions(snapshot, seed);
         }
         ArrayNode questions = M.createArrayNode();
         for (int i = 0; i < snapshot.size(); i++) {
@@ -217,7 +222,7 @@ public class ExamActionService {
         long now = System.currentTimeMillis();
         long duration = exam.path("duration").asLong(60);
         long end = ExamStateRule.parseTimePublic(exam.path("endTime").asText(""));
-        long deadline = Math.min(now + duration * 60_000, end > 0 ? end : Long.MAX_VALUE);
+        long deadline = ExamSession.deadline(now, duration, end);
 
         ObjectNode session = M.createObjectNode();
         session.put("id", String.valueOf(sessionId));
@@ -238,25 +243,6 @@ public class ExamActionService {
         rel.put("status", "ongoing");
         save("examCandidate", rel);
         return crud.toDto(repo.getById("session", sessionId));
-    }
-
-    private List<JsonNode> shuffleList(List<JsonNode> list, long seed) {
-        List<JsonNode> arr = new ArrayList<>(list);
-        long[] state = {seed & 0xFFFFFFFFL};
-        java.util.function.Supplier<Double> rng = () -> {
-            state[0] = (state[0] + 0x6D2B79F5L) & 0xFFFFFFFFL;
-            long t = state[0];
-            t = mul32(t ^ (t >>> 15), 1 | t);
-            t = (t + mul32(t ^ (t >>> 7), 61 | t)) ^ t;
-            return ((t ^ (t >>> 14)) & 0xFFFFFFFFL) / 4294967296.0;
-        };
-        for (int i = arr.size() - 1; i > 0; i--) {
-            int j = (int) Math.floor(rng.get() * (i + 1));
-            JsonNode tmp = arr.get(i);
-            arr.set(i, arr.get(j));
-            arr.set(j, tmp);
-        }
-        return arr;
     }
 
     // ===================== 2. 答题保存 =====================
@@ -419,21 +405,13 @@ public class ExamActionService {
         ObjectNode session = load("session", sessionId);
         ObjectNode exam = load("exam", ExamCrudService.parseId(session.get("examId")));
         List<ObjectNode> tasks = loadAll("gradingTask", Map.of("sessionId", String.valueOf(sessionId)));
-        double subjective = 0;
-        boolean allDone = true;
-        for (ObjectNode t : tasks) {
-            subjective += t.path("score").asDouble(0);
-            if ("pending".equals(t.path("status").asText())) {
-                allDone = false;
-            }
-        }
-        double objective = score.path("objectiveScore").asDouble(0);
-        double totalScore = Math.round((objective + subjective) * 100) / 100.0;
-        score.put("subjectiveScore", subjective);
-        score.put("totalScore", totalScore);
-        score.put("passed", totalScore >= exam.path("passScore").asDouble(0));
+        ExamScore.FinalTotals totals = ExamScore.finalizeTotals(
+                score.path("objectiveScore").asDouble(0), tasks, exam.path("passScore").asDouble(0));
+        score.put("subjectiveScore", totals.subjectiveScore());
+        score.put("totalScore", totals.totalScore());
+        score.put("passed", totals.passed());
         save("score", score);
-        if (allDone) {
+        if (totals.allGraded()) {
             ObjectNode rel = findOne("examCandidate", Map.of("examId", session.path("examId").asText(), "candidateId", session.path("candidateId").asText()));
             if (rel != null) {
                 rel.put("status", "graded");
@@ -490,8 +468,7 @@ public class ExamActionService {
         java.util.Set<String> existingIds = new java.util.HashSet<>();
         existing.forEach(e -> existingIds.add(e.path("candidateId").asText()));
         int seq = existing.size();
-        String code = exam.path("name").asText("").replaceAll("[^A-Za-z0-9]", "");
-        code = (code.isEmpty() ? "EXAM" : code.substring(0, Math.min(4, code.length()))).toUpperCase();
+        String code = ExamExam.codePrefix(exam.path("name").asText(""));
         List<ObjectNode> batch = new ArrayList<>();
         for (String cid : targetIds) {
             if (existingIds.contains(cid)) {
@@ -501,7 +478,7 @@ public class ExamActionService {
             ObjectNode rel = M.createObjectNode();
             rel.put("examId", examId);
             rel.put("candidateId", cid);
-            rel.put("ticketNo", code + String.format("%04d", seq));
+            rel.put("ticketNo", ExamCandidateRel.ticketNo(code, seq));
             rel.put("attempts", 0);
             rel.put("status", "pending");
             batch.add(rel);
@@ -596,8 +573,7 @@ public class ExamActionService {
         }
         String examId = score.path("examId").asText();
         int seq = loadAll("certificate", Map.of("examId", examId)).size() + 1;
-        String code = exam.path("name").asText("").replaceAll("[^A-Za-z0-9]", "");
-        code = (code.isEmpty() ? "EXAM" : code.substring(0, Math.min(4, code.length()))).toUpperCase() + examId.substring(Math.max(0, examId.length() - 2));
+        String code = ExamExam.certCode(exam.path("name").asText(""), examId);
         ObjectNode cert = M.createObjectNode();
         cert.put("certNo", CertificateRule.generateCertNo(code, seq));
         cert.put("templateId", exam.path("certTemplateId").asText());
@@ -615,16 +591,7 @@ public class ExamActionService {
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> appealSubmit(Long scoreId, String reason) {
         ObjectNode score = load("score", scoreId);
-        if (score.path("disqualified").asBoolean(false)) {
-            throw new ServiceException("违纪成绩不可申诉");
-        }
-        String status = score.path("status").asText();
-        if (!status.equals("published") && !status.equals("adjusted")) {
-            throw new ServiceException("成绩公布后才能申诉");
-        }
-        if (reason == null || reason.isBlank()) {
-            throw new ServiceException("申诉理由必填");
-        }
+        ExamScore.requireAppealable(score.path("disqualified").asBoolean(false), score.path("status").asText(), reason);
         ObjectNode appeal = M.createObjectNode();
         appeal.put("reason", reason);
         appeal.put("status", "pending");
@@ -666,15 +633,10 @@ public class ExamActionService {
         if (!ScoreRule.canAppealTransition(appeal.path("status").asText(), to)) {
             throw new ServiceException("当前申诉状态不允许该操作");
         }
-        if (reason == null || reason.isBlank()) {
-            throw new ServiceException("复核理由必填");
-        }
+        ExamScore.requireDecisionInput(action, newScore, reason);
         String by = LoginHelper.getUserIdStr();
         long now = System.currentTimeMillis();
         if ("adjust".equals(action)) {
-            if (newScore == null) {
-                throw new ServiceException("改判必须填写新分");
-            }
             ObjectNode hist = M.createObjectNode();
             hist.put("from", score.path("totalScore").asDouble());
             hist.put("to", newScore);
@@ -720,7 +682,7 @@ public class ExamActionService {
         Map<String, Object> out = new java.util.LinkedHashMap<>();
         out.put("summary", summary);
         out.put("buckets", buckets);
-        out.put("attendRate", relCount == 0 ? 0 : Math.round((double) sessionCount / relCount * 100));
+        out.put("attendRate", ExamExam.attendRate(relCount, sessionCount));
         out.put("totalScore", totalScore);
         out.put("passScore", passScore);
         return out;
@@ -732,9 +694,7 @@ public class ExamActionService {
     public Map<String, Object> gradeTask(Long taskId, double score, String comment, boolean review) {
         ObjectNode task = load("gradingTask", taskId);
         double max = task.path("maxScore").asDouble(0);
-        if (score < 0 || score > max) {
-            throw new ServiceException("分数必须在 0–" + max + " 之间");
-        }
+        ExamGradingTask.requireScoreInRange(score, max);
         task.put("score", score);
         task.put("comment", comment == null ? "" : comment);
         task.put("grader", LoginHelper.getUserIdStr());
@@ -754,10 +714,5 @@ public class ExamActionService {
             }
         }
         return crud.toDto(repo.getById("gradingTask", taskId));
-    }
-
-    /** 32 位乘法取低 32 位（替代 Math.imul，兼容编译 release） */
-    private static long mul32(long a, long b) {
-        return (a * b) & 0xFFFFFFFFL;
     }
 }

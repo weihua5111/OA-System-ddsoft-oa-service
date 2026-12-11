@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 考试管理-exam_grading_task 实体（标量列 + data JSON，见 ExamBaseEntity）。
@@ -28,4 +29,11 @@ public class ExamGradingTask extends ExamBaseEntity {
 
     /** 批改状态 */
     private String status;
+
+    /** 20261212-chenweihua：批改分数区间守卫自阅卷服务收进实体——闭区间 [0, maxScore]，文案带满分逐字保留 */
+    public static void requireScoreInRange(double score, double maxScore) {
+        if (score < 0 || score > maxScore) {
+            throw new ServiceException("分数必须在 0–" + maxScore + " 之间");
+        }
+    }
 }

@@ -25,4 +25,9 @@ public class ExamCandidateRel extends ExamBaseEntity {
 
     /** 准考证号 */
     private String ticketNo;
+
+    /** 20261212-chenweihua：准考证号自发布服务收进实体——考试码 + 4 位补零序号（超 4 位不截断） */
+    public static String ticketNo(String examCode, int seq) {
+        return examCode + String.format("%04d", seq);
+    }
 }

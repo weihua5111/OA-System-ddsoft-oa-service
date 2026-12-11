@@ -32,4 +32,23 @@ public class ExamExam extends ExamBaseEntity {
 
     /** 结束时间 */
     private LocalDateTime endTime;
+
+    /**
+     * 20261212-chenweihua：考试码自发布/发证服务收进实体——名称取字母数字前 4 位大写，
+     * 无字母数字回退 EXAM；原先名单展开与证书编号两处各写一遍，收成单一来源。
+     */
+    public static String codePrefix(String name) {
+        String code = name.replaceAll("[^A-Za-z0-9]", "");
+        return (code.isEmpty() ? "EXAM" : code.substring(0, Math.min(4, code.length()))).toUpperCase();
+    }
+
+    /** 20261212-chenweihua：证书考试码 = 考试码 + 考试ID尾两位（不足两位全取），与原 issueCert 口径一致 */
+    public static String certCode(String name, String examId) {
+        return codePrefix(name) + examId.substring(Math.max(0, examId.length() - 2));
+    }
+
+    /** 20261212-chenweihua：出勤率自统计服务收进实体——百分比四舍五入，零名单恒 0 避免除零 */
+    public static long attendRate(int relCount, int sessionCount) {
+        return relCount == 0 ? 0 : Math.round((double) sessionCount / relCount * 100);
+    }
 }
