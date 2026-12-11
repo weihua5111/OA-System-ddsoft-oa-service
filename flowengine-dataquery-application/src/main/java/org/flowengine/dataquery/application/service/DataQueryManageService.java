@@ -10,7 +10,6 @@ import org.flowengine.dataquery.application.dto.DataQueryListVO;
 import org.flowengine.dataquery.application.dto.PreviewVO;
 import org.flowengine.dataquery.application.dto.QueryLogVO;
 import org.flowengine.dataquery.application.support.DataQueryAudit;
-import org.flowengine.dataquery.application.support.DeadlineParser;
 import org.flowengine.dataquery.domain.common.Ids;
 import org.flowengine.dataquery.domain.common.PageResult;
 import org.flowengine.dataquery.domain.constant.DataQueryCodes;
@@ -34,7 +33,6 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 数据查询系统管理端应用服务：配置 CRUD + 表格解析入库 + 查询日志。
@@ -62,8 +60,8 @@ public class DataQueryManageService {
     // ------------------------------------------------------------------ 查询
 
     public PageResult<DataQueryListVO> page(int pageNum, int pageSize, String keyword) {
-        pageNum = Math.max(1, pageNum);
-        pageSize = Math.min(Math.max(1, pageSize), DataQueryCodes.MAX_PAGE_SIZE);
+        pageNum = PageResult.clampPageNum(pageNum);
+        pageSize = PageResult.clampPageSize(pageSize);
         PageResult<DataQueryConfig> source = configRepository.selectPage(pageNum, pageSize, keyword);
         List<DataQueryListVO> rows = new ArrayList<>(source.getRows().size());
         for (DataQueryConfig config : source.getRows()) {
@@ -84,18 +82,10 @@ public class DataQueryManageService {
     }
 
     public PreviewVO preview(byte[] content, String fileName, Integer headerRow, Integer startRow) {
-        if (headerRow == null) {
-            throw new ServiceException("请填写表头行", DataQueryCodes.BAD_REQUEST);
-        }
-        if (startRow == null) {
-            throw new ServiceException("请填写开始行", DataQueryCodes.BAD_REQUEST);
-        }
+        DataQueryRules.requirePreviewRows(headerRow, startRow);
         List<List<String>> table = excelTableReader.readAllRows(new ByteArrayInputStream(content), fileName);
         List<ColumnDef> columns = DataQueryRules.parseHeader(table, headerRow);
-        if (startRow <= headerRow) {
-            throw new ServiceException("开始行必须大于表头行（表头行 " + headerRow + "，开始行 " + startRow + "）",
-                    DataQueryCodes.BAD_REQUEST);
-        }
+        DataQueryRules.requireStartAfterHeader(headerRow, startRow);
         int dataRows = DataQueryRules.countDataRows(table, columns, startRow);
         if (dataRows == 0) {
             throw new ServiceException("自第 " + startRow + " 行起没有读到任何数据", DataQueryCodes.BAD_REQUEST);
@@ -125,8 +115,8 @@ public class DataQueryManageService {
     public PageResult<QueryLogVO> logs(String id, int pageNum, int pageSize) {
         Long queryId = Ids.parse(id);
         requireConfig(queryId);
-        pageNum = Math.max(1, pageNum);
-        pageSize = Math.min(Math.max(1, pageSize), DataQueryCodes.MAX_PAGE_SIZE);
+        pageNum = PageResult.clampPageNum(pageNum);
+        pageSize = PageResult.clampPageSize(pageSize);
         PageResult<DataQueryLog> source = logRepository.selectPage(queryId, pageNum, pageSize);
         List<QueryLogVO> rows = new ArrayList<>(source.getRows().size());
         for (DataQueryLog item : source.getRows()) {
@@ -160,14 +150,8 @@ public class DataQueryManageService {
         applyFields(config, cmd, prepared);
         DataQueryRules.validateConfig(config);
 
-        config.setAccessCode(generateAccessCode())
-                .setStatus(DataQueryCodes.STATUS_ENABLED)
-                .setDelFlag("0")
-                .setVersion(1)
-                .setDataRowCount(prepared.rows().size())
-                .setFileName(fileName)
-                .setCreateBy(DataQueryAudit.currentUsername())
-                .setCreateTime(LocalDateTime.now());
+        config.initForCreate(generateAccessCode(), prepared.rows().size(), fileName,
+                DataQueryAudit.currentUsername(), LocalDateTime.now());
         Long id = configRepository.insert(config);
 
         for (DataQueryRow row : prepared.rows()) {
@@ -182,9 +166,7 @@ public class DataQueryManageService {
     @Transactional(rollbackFor = Exception.class)
     public void update(byte[] content, String fileName, DataQuerySaveCmd cmd) {
         DataQueryConfig config = requireConfig(Ids.parse(cmd.id()));
-        if (cmd.version() != null && config.getVersion() != null && !Objects.equals(cmd.version(), config.getVersion())) {
-            throw new ServiceException("配置已被他人修改，请刷新后重试", 412);
-        }
+        config.requireVersionMatch(cmd.version());
 
         if (content != null) {
             // 换了新表格：旧行数据整体作废，按新表重新解析入库；原文件同步覆盖
@@ -195,7 +177,7 @@ public class DataQueryManageService {
             DataQueryRules.validateConfig(config);
             replaceRows(config, prepared.rows());
             saveSource(config.getId(), fileName, content);
-        } else if (shapeChanged(config, cmd)) {
+        } else if (config.isShapeChanged(cmd.headerRow(), cmd.startRow())) {
             // 没换文件但要改表头行/开始行：用留存的原文件按新口径重解析并重建行数据。
             // 不能只改配置 —— 库内行的列口径与行号都来自旧表头/开始行，只改配置会自相矛盾。
             DataQuerySource source = requireSource(config);
@@ -206,13 +188,10 @@ public class DataQueryManageService {
             replaceRows(config, prepared.rows());
         } else {
             // 未换表格、未改表头口径：只改配置；列选择必须与库内列快照对得上
-            List<ColumnDef> known = config.getColumnNames();
-            if (known == null || known.isEmpty()) {
-                throw new ServiceException("原有表格列信息缺失，请重新上传表格", DataQueryCodes.BAD_REQUEST);
-            }
+            List<ColumnDef> known = config.requireColumnSnapshot();
             List<ColumnDef> resultColumns = DataQueryRules.resolveColumns(known, cmd.resultColumns(), "结果列");
             List<ColumnDef> queryColumns = DataQueryRules.resolveColumns(known, cmd.queryColumns(), "查询列");
-            boolean queryColumnsChanged = !sameColumns(config.getQueryColumns(), queryColumns);
+            boolean queryColumnsChanged = config.queryColumnsChanged(queryColumns);
             config.setResultColumns(resultColumns).setQueryColumns(queryColumns).setColumnNames(known);
             applyCommonFields(config, cmd);
             DataQueryRules.validateConfig(config);
@@ -231,9 +210,7 @@ public class DataQueryManageService {
 
     @Transactional(rollbackFor = Exception.class)
     public void changeStatus(String id, String status) {
-        if (!DataQueryCodes.STATUS_ENABLED.equals(status) && !DataQueryCodes.STATUS_DISABLED.equals(status)) {
-            throw new ServiceException("启用状态只能是 1（启用）或 0（停用）", DataQueryCodes.BAD_REQUEST);
-        }
+        DataQueryRules.requireValidStatus(status);
         Long queryId = Ids.parse(id);
         requireConfig(queryId);
         int updated = configRepository.updateStatus(queryId, status, DataQueryAudit.currentUsername());
@@ -258,28 +235,14 @@ public class DataQueryManageService {
     // ------------------------------------------------------------------ 内部
 
     private PreparedData prepare(byte[] content, String fileName, DataQuerySaveCmd cmd) {
-        if (content == null || content.length == 0) {
-            throw new ServiceException("请上传电子表格", DataQueryCodes.BAD_REQUEST);
-        }
-        if (cmd.headerRow() == null || cmd.startRow() == null) {
-            throw new ServiceException("请填写表头行与开始行", DataQueryCodes.BAD_REQUEST);
-        }
-        if (cmd.startRow() <= cmd.headerRow()) {
-            throw new ServiceException("开始行必须大于表头行（表头行 " + cmd.headerRow() + "，开始行 " + cmd.startRow() + "）",
-                    DataQueryCodes.BAD_REQUEST);
-        }
+        DataQueryRules.requireUploadContent(content);
+        DataQueryRules.requireRowSettings(cmd.headerRow(), cmd.startRow());
         List<List<String>> table = excelTableReader.readAllRows(new ByteArrayInputStream(content), fileName);
         List<ColumnDef> columns = DataQueryRules.parseHeader(table, cmd.headerRow());
         List<ColumnDef> resultColumns = DataQueryRules.resolveColumns(columns, cmd.resultColumns(), "结果列");
         List<ColumnDef> queryColumns = DataQueryRules.resolveColumns(columns, cmd.queryColumns(), "查询列");
         List<DataQueryRow> rows = DataQueryRules.buildRows(table, columns, cmd.startRow(), queryColumns);
         return new PreparedData(columns, resultColumns, queryColumns, rows);
-    }
-
-    /** 表头行 / 开始行是否发生变化（决定要不要按原文件重解析） */
-    private static boolean shapeChanged(DataQueryConfig config, DataQuerySaveCmd cmd) {
-        return (cmd.headerRow() != null && !Objects.equals(cmd.headerRow(), config.getHeaderRow()))
-                || (cmd.startRow() != null && !Objects.equals(cmd.startRow(), config.getStartRow()));
     }
 
     /** 行数据整体替换：先删旧行，再按新口径写入并回填 queryId */
@@ -302,32 +265,18 @@ public class DataQueryManageService {
     }
 
     private DataQuerySource requireSource(DataQueryConfig config) {
-        DataQuerySource source = sourceRepository.selectByQueryId(config.getId());
-        if (source == null || source.getContent() == null || source.getContent().length == 0) {
-            throw new ServiceException("原表格文件未留存，无法重新解析；请重新上传表格",
-                    DataQueryCodes.BAD_REQUEST);
-        }
-        return source;
+        return DataQuerySource.requireStored(sourceRepository.selectByQueryId(config.getId()));
     }
 
     private void applyFields(DataQueryConfig config, DataQuerySaveCmd cmd, PreparedData prepared) {
         applyCommonFields(config, cmd);
-        config.setHeaderRow(cmd.headerRow())
-                .setStartRow(cmd.startRow())
-                .setColumnNames(prepared.columns())
-                .setResultColumns(prepared.resultColumns())
-                .setQueryColumns(prepared.queryColumns());
+        config.applyParseShape(cmd.headerRow(), cmd.startRow(), prepared.columns(),
+                prepared.resultColumns(), prepared.queryColumns());
     }
 
     private void applyCommonFields(DataQueryConfig config, DataQuerySaveCmd cmd) {
-        config.setSysName(cmd.sysName() == null ? null : cmd.sysName().trim())
-                .setLogoUrl(cmd.logoUrl())
-                .setPromptText(cmd.promptText())
-                .setQueryLimit(cmd.queryLimit() == null ? 0 : cmd.queryLimit())
-                .setDeadline(DeadlineParser.parse(cmd.deadline()))
-                .setAnonymousFlag(Boolean.FALSE.equals(cmd.anonymous())
-                        ? DataQueryCodes.ANONYMOUS_OFF
-                        : DataQueryCodes.ANONYMOUS_ON);
+        config.applyCommonSettings(cmd.sysName(), cmd.logoUrl(), cmd.promptText(),
+                cmd.queryLimit(), cmd.deadline(), cmd.anonymous());
     }
 
     /**
@@ -341,15 +290,7 @@ public class DataQueryManageService {
         }
         List<ColumnDef> queryColumns = config.getQueryColumns();
         for (DataQueryRow row : rows) {
-            String key = DataQueryRules.buildMatchKey(row.getVals(), queryColumns);
-            if (key.length() > DataQueryCodes.MATCH_KEY_MAX_LENGTH) {
-                throw new ServiceException(
-                        "原表格第 " + row.getRowNo() + " 行的查询列取值合计 " + key.length()
-                                + " 个字符，超过索引上限 " + DataQueryCodes.MATCH_KEY_MAX_LENGTH + " 个字符；"
-                                + "请减少查询列或重新上传表格",
-                        DataQueryCodes.BAD_REQUEST);
-            }
-            row.setMatchKey(key);
+            row.rebuildMatchKey(queryColumns);
         }
         rowRepository.deleteByQueryId(config.getId());
         rowRepository.batchInsert(rows);
@@ -376,18 +317,6 @@ public class DataQueryManageService {
             }
         }
         throw new ServiceException("生成公开链接短码失败，请重试", DataQueryCodes.BAD_REQUEST);
-    }
-
-    private static boolean sameColumns(List<ColumnDef> left, List<ColumnDef> right) {
-        if (left == null || right == null || left.size() != right.size()) {
-            return false;
-        }
-        for (int i = 0; i < left.size(); i++) {
-            if (left.get(i).getIdx() != right.get(i).getIdx()) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private DataQueryDetailVO toDetail(DataQueryConfig config) {

@@ -2,6 +2,8 @@ package org.flowengine.dataquery.domain.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.dataquery.domain.constant.DataQueryCodes;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -40,4 +42,13 @@ public class DataQuerySource implements Serializable {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    /** 原文件必须已留存且非空，否则无法按新口径重解析；null 实体与空内容同一文案 */
+    public static DataQuerySource requireStored(DataQuerySource source) {
+        if (source == null || source.getContent() == null || source.getContent().length == 0) {
+            throw new ServiceException("原表格文件未留存，无法重新解析；请重新上传表格",
+                    DataQueryCodes.BAD_REQUEST);
+        }
+        return source;
+    }
 }

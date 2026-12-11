@@ -1,6 +1,7 @@
 package org.flowengine.dataquery.domain.common;
 
 import lombok.Data;
+import org.flowengine.dataquery.domain.constant.DataQueryCodes;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -39,5 +40,15 @@ public class PageResult<T> implements Serializable {
 
     public static <T> PageResult<T> empty(int pageNum, int pageSize) {
         return of(List.of(), 0L, pageNum, pageSize);
+    }
+
+    /** 页码下限钳到 1（列表与日志共用同一口径） */
+    public static int clampPageNum(int pageNum) {
+        return Math.max(1, pageNum);
+    }
+
+    /** 页大小钳到 [1, 100]：防止 pageSize 传 100000 把库拖垮 */
+    public static int clampPageSize(int pageSize) {
+        return Math.min(Math.max(1, pageSize), DataQueryCodes.MAX_PAGE_SIZE);
     }
 }

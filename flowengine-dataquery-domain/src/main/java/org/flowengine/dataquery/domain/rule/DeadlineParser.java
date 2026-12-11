@@ -1,4 +1,4 @@
-package org.flowengine.dataquery.application.support;
+package org.flowengine.dataquery.domain.rule;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.dataquery.domain.constant.DataQueryCodes;

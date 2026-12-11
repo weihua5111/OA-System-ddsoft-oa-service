@@ -2,6 +2,7 @@ package org.flowengine.dataquery.domain.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.dataquery.domain.constant.DataQueryCodes;
 import org.flowengine.dataquery.domain.value.QueryCondition;
 
 import java.io.Serial;
@@ -53,4 +54,20 @@ public class DataQueryLog implements Serializable {
     private String delFlag;
 
     private String tenantId;
+
+    /** 日志里的条件值做长度截断：日志用于复盘「谁在查什么」，不需要保存整段超长文本 */
+    public static List<QueryCondition> sanitizeConditions(List<QueryCondition> conditions) {
+        if (conditions == null || conditions.isEmpty()) {
+            return List.of();
+        }
+        return conditions.stream()
+                .map(item -> {
+                    String value = item.getValue();
+                    if (value != null && value.length() > DataQueryCodes.MAX_CONDITION_VALUE_LENGTH) {
+                        value = value.substring(0, DataQueryCodes.MAX_CONDITION_VALUE_LENGTH);
+                    }
+                    return new QueryCondition(item.getIdx(), value);
+                })
+                .toList();
+    }
 }

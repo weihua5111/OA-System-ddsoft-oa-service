@@ -16,15 +16,13 @@ import org.flowengine.dataquery.domain.ports.DataQueryRowRepository;
 import org.flowengine.dataquery.domain.ports.DataQueryUsageRepository;
 import org.flowengine.dataquery.domain.ports.QueryRateLimiter;
 import org.flowengine.dataquery.domain.rule.DataQueryRules;
-import org.flowengine.dataquery.domain.value.ColumnDef;
 import org.flowengine.dataquery.domain.value.QueryCondition;
+import org.flowengine.dataquery.domain.value.QuerySubject;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 公开查询页应用服务（免登录）。
@@ -54,7 +52,7 @@ public class DataQueryOpenService {
      */
     public OpenConfigVO config(String code, Long userId, String ip) {
         DataQueryConfig config = load(code);
-        Subject subject = Subject.of(userId, ip);
+        QuerySubject subject = QuerySubject.of(userId, ip);
         Integer remaining = remaining(config, subject);
         return new OpenConfigVO(
                 config.getSysName(),
@@ -73,7 +71,7 @@ public class DataQueryOpenService {
     public QueryResultVO query(String code, List<QueryCondition> conditions, Long userId, String ip) {
         long startMs = System.currentTimeMillis();
         DataQueryConfig config = load(code);
-        Subject subject = Subject.of(userId, ip);
+        QuerySubject subject = QuerySubject.of(userId, ip);
 
         if (!config.isEnabled()) {
             writeLog(config, subject, conditions, 0, false, DataQueryCodes.OUTCOME_DISABLED, startMs, ip);
@@ -95,17 +93,14 @@ public class DataQueryOpenService {
         List<QueryCondition> ordered;
         try {
             // 单元格再长也不会超过这个量级；先挡住超长值，避免它同时进入 match_key、日志 JSONB 与索引
-            if (hasOverlongCondition(conditions)) {
-                throw new ServiceException("查询条件内容过长（单个条件最多 "
-                        + DataQueryCodes.MAX_CONDITION_VALUE_LENGTH + " 个字符）", DataQueryCodes.BAD_REQUEST);
-            }
+            DataQueryRules.requireConditionLengths(conditions);
             ordered = DataQueryRules.normalizeConditions(config.getQueryColumns(), conditions);
         } catch (ServiceException e) {
             writeLog(config, subject, conditions, 0, false, DataQueryCodes.OUTCOME_BAD_REQUEST, startMs, ip);
             throw e;
         }
 
-        String matchKey = toMatchKey(ordered);
+        String matchKey = DataQueryRules.matchKeyOfConditions(ordered);
         List<DataQueryRow> matched = rowRepository.selectByMatchKey(
                 config.getId(), matchKey, DataQueryCodes.MAX_RESULT_ROWS + 1);
         boolean truncated = matched.size() > DataQueryCodes.MAX_RESULT_ROWS;
@@ -137,7 +132,7 @@ public class DataQueryOpenService {
 
         return new QueryResultVO(
                 resultColumns(config),
-                mapRows(matched, config.getResultColumns()),
+                DataQueryRules.projectRows(matched, config.getResultColumns()),
                 matched.size(),
                 truncated,
                 remaining(config, subject));
@@ -146,17 +141,15 @@ public class DataQueryOpenService {
     // ------------------------------------------------------------------ 内部
 
     private DataQueryConfig load(String code) {
-        if (code == null || code.isBlank()) {
-            throw new ServiceException("查询链接无效", DataQueryCodes.BAD_REQUEST);
-        }
-        DataQueryConfig config = configRepository.selectByAccessCode(code.trim());
+        String accessCode = DataQueryRules.resolveAccessCode(code);
+        DataQueryConfig config = configRepository.selectByAccessCode(accessCode);
         if (config == null) {
             throw new ServiceException("查询系统不存在或已删除", DataQueryCodes.BAD_REQUEST);
         }
         return config;
     }
 
-    private Integer remaining(DataQueryConfig config, Subject subject) {
+    private Integer remaining(DataQueryConfig config, QuerySubject subject) {
         if (config.isUnlimitedQueries()) {
             return null;
         }
@@ -164,43 +157,18 @@ public class DataQueryOpenService {
         return DataQueryRules.remaining(config.getQueryLimit(), used);
     }
 
-    /** 条件已按查询列顺序排好，这里直接拼键，与入库时的拼接口径完全一致 */
-    private String toMatchKey(List<QueryCondition> ordered) {
-        Map<String, String> vals = new LinkedHashMap<>();
-        for (QueryCondition condition : ordered) {
-            vals.put(String.valueOf(condition.getIdx()), condition.getValue());
-        }
-        List<ColumnDef> queryColumns = new ArrayList<>(ordered.size());
-        for (QueryCondition condition : ordered) {
-            queryColumns.add(ColumnDef.of(condition.getIdx(), ""));
-        }
-        return DataQueryRules.buildMatchKey(vals, queryColumns);
-    }
-
     private List<ColumnVO> resultColumns(DataQueryConfig config) {
         return config.getResultColumns().stream().map(ColumnVO::from).toList();
     }
 
-    private List<List<String>> mapRows(List<DataQueryRow> rows, List<ColumnDef> resultColumns) {
-        List<List<String>> result = new ArrayList<>(rows.size());
-        for (DataQueryRow row : rows) {
-            List<String> line = new ArrayList<>(resultColumns.size());
-            for (ColumnDef column : resultColumns) {
-                line.add(row.getVals().getOrDefault(String.valueOf(column.getIdx()), ""));
-            }
-            result.add(line);
-        }
-        return result;
-    }
-
-    private void writeLog(DataQueryConfig config, Subject subject, List<QueryCondition> conditions,
+    private void writeLog(DataQueryConfig config, QuerySubject subject, List<QueryCondition> conditions,
                           int resultCount, boolean deducted, String outcome, long startMs, String ip) {
         try {
             logRepository.insert(new DataQueryLog()
                     .setQueryId(config.getId())
                     .setSubjectType(subject.type())
                     .setSubjectKey(subject.key())
-                    .setConditions(sanitizeForLog(conditions))
+                    .setConditions(DataQueryLog.sanitizeConditions(conditions))
                     .setResultCount(resultCount)
                     .setDeducted(deducted ? "1" : "0")
                     .setOutcome(outcome)
@@ -210,42 +178,6 @@ public class DataQueryOpenService {
         } catch (Exception e) {
             // 日志写失败不能盖住业务结果：查询成不成功以数据与次数为准
             log.warn("写入查询日志失败：queryId={}, outcome={}", config.getId(), outcome, e);
-        }
-    }
-
-    /** 日志里的条件值做长度截断：日志用于复盘「谁在查什么」，不需要保存整段超长文本 */
-    private static List<QueryCondition> sanitizeForLog(List<QueryCondition> conditions) {
-        if (conditions == null || conditions.isEmpty()) {
-            return List.of();
-        }
-        return conditions.stream()
-                .map(item -> {
-                    String value = item.getValue();
-                    if (value != null && value.length() > DataQueryCodes.MAX_CONDITION_VALUE_LENGTH) {
-                        value = value.substring(0, DataQueryCodes.MAX_CONDITION_VALUE_LENGTH);
-                    }
-                    return new QueryCondition(item.getIdx(), value);
-                })
-                .toList();
-    }
-
-    private static boolean hasOverlongCondition(List<QueryCondition> conditions) {
-        if (conditions == null) {
-            return false;
-        }
-        return conditions.stream()
-                .anyMatch(item -> item.getValue() != null
-                        && item.getValue().length() > DataQueryCodes.MAX_CONDITION_VALUE_LENGTH);
-    }
-
-    /** 次数主体：登录用户优先，否则按 IP */
-    private record Subject(String type, String key) {
-
-        static Subject of(Long userId, String ip) {
-            if (userId != null) {
-                return new Subject(DataQueryCodes.SUBJECT_USER, String.valueOf(userId));
-            }
-            return new Subject(DataQueryCodes.SUBJECT_IP, ip == null || ip.isBlank() ? "0.0.0.0" : ip);
         }
     }
 }

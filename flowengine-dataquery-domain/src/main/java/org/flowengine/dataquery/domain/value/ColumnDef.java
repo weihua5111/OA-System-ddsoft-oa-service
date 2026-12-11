@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 列定义：列在表格中的下标 + 表头文本 + 列字母。
@@ -48,5 +49,21 @@ public class ColumnDef implements Serializable {
             current = current / 26 - 1;
         }
         return sb.reverse().toString();
+    }
+
+    /**
+     * 两套列是否「同序」：只比列下标顺序，列名不参与（表头允许重名，名称不是身份）。
+     * 任一方为 null 或长度不同即视为不同。
+     */
+    public static boolean sameOrder(List<ColumnDef> left, List<ColumnDef> right) {
+        if (left == null || right == null || left.size() != right.size()) {
+            return false;
+        }
+        for (int i = 0; i < left.size(); i++) {
+            if (left.get(i).getIdx() != right.get(i).getIdx()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

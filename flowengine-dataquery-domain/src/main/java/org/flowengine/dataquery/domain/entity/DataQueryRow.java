@@ -2,10 +2,15 @@ package org.flowengine.dataquery.domain.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.dataquery.domain.constant.DataQueryCodes;
+import org.flowengine.dataquery.domain.rule.DataQueryRules;
+import org.flowengine.dataquery.domain.value.ColumnDef;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,4 +38,20 @@ public class DataQueryRow implements Serializable {
 
     /** 查询列取值归一化拼接（trim + 小写 + \u0001 分隔），等值索引 */
     private String matchKey;
+
+    /**
+     * 查询列变更后按新顺序重算 match_key（归一化口径与入库拼键完全一致）。
+     * 超过索引上限即拒绝：不重算的后果是「配置改了但查询查不到」，且没有任何报错提示。
+     */
+    public void rebuildMatchKey(List<ColumnDef> queryColumns) {
+        String key = DataQueryRules.buildMatchKey(vals, queryColumns);
+        if (key.length() > DataQueryCodes.MATCH_KEY_MAX_LENGTH) {
+            throw new ServiceException(
+                    "原表格第 " + rowNo + " 行的查询列取值合计 " + key.length()
+                            + " 个字符，超过索引上限 " + DataQueryCodes.MATCH_KEY_MAX_LENGTH + " 个字符；"
+                            + "请减少查询列或重新上传表格",
+                    DataQueryCodes.BAD_REQUEST);
+        }
+        this.matchKey = key;
+    }
 }
