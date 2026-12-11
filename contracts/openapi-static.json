@@ -12583,62 +12583,6 @@
         },
         "type": "object"
       },
-      "FePartnerContractRel": {
-        "description": "静态提取自 flowengine-partner-domain/src/main/java/org/flowengine/partner/domain/entity/FePartnerContractRel.java",
-        "properties": {
-          "amount": {
-            "type": "number"
-          },
-          "contractName": {
-            "type": "string"
-          },
-          "contractNo": {
-            "type": "string"
-          },
-          "contractType": {
-            "type": "string"
-          },
-          "createBy": {
-            "type": "string"
-          },
-          "createTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "delFlag": {
-            "type": "string"
-          },
-          "expireDate": {
-            "type": "string"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "partnerId": {
-            "type": "integer"
-          },
-          "signDate": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "updateBy": {
-            "type": "string"
-          },
-          "updateTime": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "version": {
-            "type": "integer"
-          }
-        },
-        "type": "object"
-      },
       "FePartnerCredit": {
         "description": "静态提取自 flowengine-partner-domain/src/main/java/org/flowengine/partner/domain/entity/FePartnerCredit.java",
         "properties": {
@@ -33244,18 +33188,6 @@
             },
             "type": "array"
           },
-          "contracts": {
-            "items": {
-              "$ref": "#/components/schemas/FePartnerContractRel"
-            },
-            "type": "array"
-          },
-          "customers": {
-            "items": {
-              "$ref": "#/components/schemas/FePartnerContractRel"
-            },
-            "type": "array"
-          },
           "drm": {
             "items": {
               "type": "object"
@@ -38602,34 +38534,69 @@
         "type": "object"
       },
       "QuestionVO": {
-        "description": "静态提取自 flowengine-community-api/src/main/java/org/flowengine/community/application/testpaper/dto/QuestionVO.java",
+        "description": "静态提取自 flowengine-answer-application/src/main/java/org/flowengine/answer/application/dto/QuestionVO.java",
         "properties": {
-          "analysis": {
-            "description": "解析",
+          "acceptedAnswerId": {
             "type": "string"
           },
-          "content": {
-            "description": "题目内容",
+          "answerCount": {
+            "type": "integer"
+          },
+          "authorId": {
             "type": "string"
           },
-          "correctAnswer": {
-            "description": "正确答案",
+          "authorName": {
+            "type": "string"
+          },
+          "bountyDeadline": {
+            "type": "string"
+          },
+          "bountyPoints": {
+            "type": "integer"
+          },
+          "bountyStatus": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "collectCount": {
+            "type": "integer"
+          },
+          "createTime": {
             "type": "string"
           },
           "id": {
-            "description": "题目ID",
-            "type": "integer"
-          },
-          "options": {
-            "description": "选项列表",
             "type": "string"
           },
-          "score": {
-            "description": "分值",
+          "isCollected": {
+            "type": "boolean"
+          },
+          "isLiked": {
+            "type": "boolean"
+          },
+          "isTop": {
+            "type": "string"
+          },
+          "likeCount": {
             "type": "integer"
           },
-          "type": {
-            "description": "题目类型: 1-单选, 2-多选, 3-判断, 4-简答",
+          "status": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "viewCount": {
             "type": "integer"
           }
         },
@@ -86495,555 +86462,6 @@
         "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/oa/controller/DutyController.java:48"
       }
     },
-    "/fe/edu-c/admin/testpaper/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u5206\\u9875\\u67e5\\u8be2\\u8bd5\\u5377\\u5217\\u8868",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "list",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:59"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/warehouse": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u521b\\u5efa\\u9898\\u5e93",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "addWarehouse",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:158"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/warehouse/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u5206\\u9875\\u67e5\\u8be2\\u9898\\u5e93\\u5217\\u8868",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "warehouseList",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:141"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/warehouse/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u5220\\u9664\\u9898\\u5e93",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "deleteWarehouse",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:177"
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u83b7\\u53d6\\u9898\\u5e93\\u8be6\\u60c5",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "warehouseDetail",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:150"
-      },
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u4fee\\u6539\\u9898\\u5e93",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "updateWarehouse",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:167"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u5220\\u9664\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "delete",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:95"
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u83b7\\u53d6\\u8bd5\\u5377\\u8be6\\u60c5",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "detail",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:68"
-      },
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u4fee\\u6539\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "update",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:85"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/{id}/close": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u5173\\u95ed\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "close",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:115"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/{id}/publish": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u53d1\\u5e03\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "publish",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:105"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/{id}/ranking": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u83b7\\u53d6\\u8bd5\\u5377\\u6392\\u540d",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "ranking",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:133"
-      }
-    },
-    "/fe/edu-c/admin/testpaper/{id}/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "\\u83b7\\u53d6\\u8bd5\\u5377\\u7edf\\u8ba1",
-        "tags": [
-          "TestpaperAdminController"
-        ],
-        "x-java-method": "statistics",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/admin/TestpaperAdminController.java:125"
-      }
-    },
-    "/fe/edu-c/testpaper/home/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u83b7\\u53d6\\u9996\\u9875\\u7edf\\u8ba1",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "getHomeStatistics",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:128"
-      }
-    },
-    "/fe/edu-c/testpaper/my-completed": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u83b7\\u53d6\\u6211\\u5df2\\u53c2\\u4e0e\\u7684\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "getMyCompleted",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:108"
-      }
-    },
-    "/fe/edu-c/testpaper/my-created": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u83b7\\u53d6\\u6211\\u53d1\\u8d77\\u7684\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "getMyCreated",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:118"
-      }
-    },
-    "/fe/edu-c/testpaper/my-involved": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u83b7\\u53d6\\u6211\\u53c2\\u4e0e\\u7684\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "getMyInvolved",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:98"
-      }
-    },
-    "/fe/edu-c/testpaper/submit": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u63d0\\u4ea4\\u7b54\\u6848",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "submit",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:69"
-      }
-    },
-    "/fe/edu-c/testpaper/{id}/my-answer": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u83b7\\u53d6\\u6211\\u7684\\u7b54\\u6848",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "getMyAnswer",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:80"
-      }
-    },
-    "/fe/edu-c/testpaper/{id}/preview": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u9884\\u89c8\\u8bd5\\u5377",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "preview",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:60"
-      }
-    },
-    "/fe/edu-c/testpaper/{id}/ranking": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "\\u83b7\\u53d6\\u6392\\u540d",
-        "tags": [
-          "TestpaperController"
-        ],
-        "x-java-method": "ranking",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/testpaper/TestpaperController.java:89"
-      }
-    },
     "/fe/excel/dataSelector/list": {
       "get": {
         "responses": {
@@ -102474,525 +101892,6 @@
         "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/home/controller/NoticeController.java:32"
       }
     },
-    "/fe/oa-c/contract-evaluate/attachment/{evaluateId}": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "uploadAttachment",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:122"
-      }
-    },
-    "/fe/oa-c/contract-evaluate/attachment/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "deleteAttachment",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:131"
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "attachment",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:114"
-      }
-    },
-    "/fe/oa-c/contract-evaluate/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "list",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:54"
-      }
-    },
-    "/fe/oa-c/contract-evaluate/my": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "myEvaluates",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:140"
-      }
-    },
-    "/fe/oa-c/contract-evaluate/stats/{contractId}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "stats",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:106"
-      }
-    },
-    "/fe/oa-c/contract-evaluate/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "delete",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:88"
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "detail",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:62"
-      },
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "update",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:79"
-      }
-    },
-    "/fe/oa-c/contract-evaluate/{id}/reply": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "ContractEvaluateController"
-        ],
-        "x-java-method": "reply",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/ContractEvaluateController.java:97"
-      }
-    },
-    "/fe/oa-c/contract/batch/delete": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "batchDelete",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:127"
-      }
-    },
-    "/fe/oa-c/contract/create": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "create",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:67"
-      }
-    },
-    "/fe/oa-c/contract/delete/{id}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "delete",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:83"
-      }
-    },
-    "/fe/oa-c/contract/detail/{id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "detail",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:60"
-      }
-    },
-    "/fe/oa-c/contract/expiring": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "expiring",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:113"
-      }
-    },
-    "/fe/oa-c/contract/home/stats": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "homeStats",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:106"
-      }
-    },
-    "/fe/oa-c/contract/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "list",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:50"
-      }
-    },
-    "/fe/oa-c/contract/overdue": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "overdue",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:120"
-      }
-    },
-    "/fe/oa-c/contract/statistics": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "statistics",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:99"
-      }
-    },
-    "/fe/oa-c/contract/submit/{id}": {
-      "post": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "submit",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:91"
-      }
-    },
-    "/fe/oa-c/contract/update/{id}": {
-      "put": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [],
-        "summary": "",
-        "tags": [
-          "OaContractController"
-        ],
-        "x-java-method": "update",
-        "x-permissions": [],
-        "x-response-type": "R<?>",
-        "x-source": "flowengine-community-api/src/main/java/org/flowengine/community/web/oa/OaContractController.java:75"
-      }
-    },
     "/fe/oa-c/form/template/category/create": {
       "post": {
         "responses": {
@@ -109694,7 +108593,7 @@
         ],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<AppEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:62"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:56"
       },
       "put": {
         "responses": {
@@ -109724,7 +108623,7 @@
         ],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<AppEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:75"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:68"
       }
     },
     "/fe/sys/app/sys/app/export": {
@@ -109755,7 +108654,7 @@
           "system:app:query"
         ],
         "x-response-type": "void",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:136"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:124"
       }
     },
     "/fe/sys/app/sys/app/list": {
@@ -109785,7 +108684,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<List<AppEntity>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:43"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:39"
       }
     },
     "/fe/sys/app/sys/app/tree": {
@@ -109815,7 +108714,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "AppTreeVO",
         "x-response-type": "R<List<AppTreeVO>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:127"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:116"
       }
     },
     "/fe/sys/app/sys/app/{id}": {
@@ -109846,7 +108745,7 @@
           "system:app:remove"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:88"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:80"
       },
       "get": {
         "responses": {
@@ -109874,7 +108773,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "AppEntity",
         "x-response-type": "R<AppEntity>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:52"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:47"
       }
     },
     "/fe/sys/app/sys/app/{id}/disable": {
@@ -109905,7 +108804,7 @@
           "system:app:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:114"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:104"
       }
     },
     "/fe/sys/app/sys/app/{id}/enable": {
@@ -109936,7 +108835,7 @@
           "system:app:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:101"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppController.java:92"
       }
     },
     "/fe/sys/menu/addMenuType": {
@@ -112692,7 +111591,7 @@
         "x-java-method": "applyLegacy",
         "x-permissions": [],
         "x-response-type": "Map<String, Object>",
-        "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/ExternalUseLegacyController.java:805"
+        "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/ExternalUseLegacyController.java:807"
       }
     },
     "/flow/external/use/business/query": {
@@ -112717,7 +111616,7 @@
         "x-java-method": "businessQueryLegacy",
         "x-permissions": [],
         "x-response-type": "Map<String, Object>",
-        "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/ExternalUseLegacyController.java:846"
+        "x-source": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/ExternalUseLegacyController.java:850"
       }
     },
     "/flow/external/use/delegate": {
@@ -138351,101 +137250,6 @@
         "x-response-schema-ref": "FePartnerContact",
         "x-response-type": "R<FePartnerContact>",
         "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerContactController.java:46"
-      }
-    },
-    "/partner/contractRel/list": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TableDataInfo"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "FePartnerContractRelController"
-        ],
-        "x-java-method": "list",
-        "x-permissions": [
-          "partner:contractRel:list"
-        ],
-        "x-response-schema-ref": "TableDataInfo",
-        "x-response-type": "TableDataInfo<FePartnerContractRel>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerContractRelController.java:38"
-      }
-    },
-    "/partner/contractRel/{ids}": {
-      "delete": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "FePartnerContractRelController"
-        ],
-        "x-java-method": "remove",
-        "x-permissions": [
-          "partner:contractRel:remove"
-        ],
-        "x-response-type": "R<Void>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerContractRelController.java:66"
-      }
-    },
-    "/partner/contractRel/{id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FePartnerContractRel"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "SaToken": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "FePartnerContractRelController"
-        ],
-        "x-java-method": "detail",
-        "x-permissions": [
-          "partner:contractRel:query"
-        ],
-        "x-response-schema-ref": "FePartnerContractRel",
-        "x-response-type": "R<FePartnerContractRel>",
-        "x-source": "flowengine-partner-api/src/main/java/org/flowengine/partner/api/controller/FePartnerContractRelController.java:47"
       }
     },
     "/partner/credit/list": {
@@ -166460,7 +165264,7 @@
         "x-java-method": "del",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:44"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:41"
       }
     },
     "/sys/appQuickly/list": {
@@ -166485,7 +165289,7 @@
         "x-java-method": "list",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:30"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:27"
       }
     },
     "/sys/appQuickly/save": {
@@ -166510,7 +165314,7 @@
         "x-java-method": "save",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:37"
+        "x-source": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/admin/AppQuicklyController.java:34"
       }
     },
     "/sys/form/app/del": {
@@ -195719,9 +194523,9 @@
     }
   },
   "x-stats": {
-    "controller_endpoints_found": 5122,
-    "documented_operations": 5121,
-    "dto_schemas_generated": 845,
+    "controller_endpoints_found": 5077,
+    "documented_operations": 5076,
+    "dto_schemas_generated": 844,
     "duplicate_path_method_keys": 0,
     "skipped_non_standard_methods": 1
   }
