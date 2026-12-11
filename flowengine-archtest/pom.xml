@@ -229,6 +229,19 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-studio-api</artifactId><version>${project.version}</version></dependency>
 
 
+        <!--
+            20261212 阶段 2 门禁覆盖面补齐（20261207-模块架构形态统一性分析 §4.3(3)/§六阶段 2）：
+            传统三层模块 app-admin / database / system 纳入 M5「Controller 不得直连 Mapper」门禁。
+            此前这三个模块零规则覆盖：app-admin / database 完全不在 archtest classpath，
+            system 仅经 flowengine-admin-api 传递存在。漏声明会让谓词命中 0 类、
+            边数算成 0 而静默放行（编码规范 §2.7 第 5 条），故三个 artifact 全部显式声明；
+            system 虽已传递存在，显式声明是为了让 M5 的扫描面不随 admin-api
+            依赖图的变化而静默缩水（与 M1 扩面注释「四件套全部声明」同一理由）。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-app-admin</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-database</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-system</artifactId><version>${project.version}</version></dependency>
+
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>

@@ -231,4 +231,75 @@ public final class RulesCatalog {
                 .as(applicationArtifact + " 模块不得依赖 " + infrastructureArtifact + " 模块")
                 .because("分层归属应以 Maven 模块边界为判据,包名在本仓库存在三套写法,只用包谓词会漏扫命名跑偏的应用层类");
     }
+
+    /**
+     * M5 谓词:类是否是 Spring MVC 的 Controller(标注 {@code @RestController} 或 {@code @Controller})。
+     * 用注解而不是 {@code ..controller..} 包谓词或类名后缀:传统三层模块里 Controller 的包名
+     * 有 {@code web.controller} / {@code controller.system} / {@code menu.controller} 多种写法,
+     * 注解是框架装配时真正认的判据,与包名书写习惯无关。
+     */
+    public static DescribedPredicate<JavaClass> isSpringController() {
+        return new DescribedPredicate<JavaClass>("标注 @RestController 或 @Controller") {
+            @Override
+            public boolean test(JavaClass javaClass) {
+                return javaClass.isAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+                        || javaClass.isAnnotatedWith("org.springframework.stereotype.Controller");
+            }
+        };
+    }
+
+    /**
+     * M5 谓词:类是否是项目内的持久化 Mapper。
+     *
+     * <p>判据是「类名以 Mapper 结尾 + 住在 org.flowengine 命名空间 + 非 MapStruct 转换器」,
+     * 三个条件缺一不可,都是实测踩出来的:
+     * <ul>
+     *   <li>只写后缀会命中 Jackson 的 {@code com.fasterxml.jackson.databind.ObjectMapper}
+     *       (MenuCompatController 合法持有它),故必须限定项目命名空间;</li>
+     *   <li>项目内还有 MapStruct-plus 生成的对象转换器也叫 {@code *Mapper}
+     *       (如 system 的 {@code SysWebsocketConfigBoToSysWebsocketConfigMapper},
+     *       标注 {@code org.mapstruct.Mapper}、继承 io.github.linpeilie.BaseMapper),
+     *       它们是 DTO↔实体映射不是数据访问,故按注解排除。</li>
+     * </ul>
+     * MyBatis 侧的两种形态都能命中:标注 {@code org.apache.ibatis.annotations.Mapper} 的
+     * (SysMenuMapper)与只继承 {@code BaseMapperPlus} 不打注解的(EcBookmarkMapper)。
+     */
+    public static DescribedPredicate<JavaClass> isPersistenceMapper() {
+        return new DescribedPredicate<JavaClass>("项目内持久化 Mapper(类名以 Mapper 结尾,排除 MapStruct 转换器)") {
+            @Override
+            public boolean test(JavaClass javaClass) {
+                return javaClass.getSimpleName().endsWith("Mapper")
+                        && javaClass.getPackageName().startsWith("org.flowengine")
+                        && !javaClass.isAnnotatedWith("org.mapstruct.Mapper");
+            }
+        };
+    }
+
+    /**
+     * M5:传统三层模块的 Controller 不得直连 Mapper(20261207-模块架构形态统一性分析 §六阶段 2)。
+     *
+     * <p>app-admin / database / system 这类单 jar 三层模块没有 domain/infrastructure 的
+     * 模块边界可用,R4/M1 的「应用层→基础设施层」判据对它们无从下手,此前零规则覆盖。
+     * 但「Controller 跳过 Service 直接持有 Mapper」仍是可判定的跨层依赖:
+     * 源按 {@link #residesInModule} + {@link #isSpringController()} 判定,
+     * 目标按 {@link #isPersistenceMapper()} 判定,与包名写法无关。
+     *
+     * <p>存量以棘轮冻结(见 {@code ControllerMapperRatchetTests.BASELINE_EDGES}),
+     * 本方法供基线为 0 的模块做严格 ArchUnit 校验;有存量的模块由棘轮计数守护,只减不增。
+     *
+     * @param moduleArtifacts 要守护的 Maven 模块 artifactId,如 {@code flowengine-app-admin}
+     */
+    public static ArchRule controllerShallNotDependOnMapperInModules(String... moduleArtifacts) {
+        DescribedPredicate<JavaClass> scope = residesInModule(moduleArtifacts[0]);
+        for (int i = 1; i < moduleArtifacts.length; i++) {
+            scope = scope.or(residesInModule(moduleArtifacts[i]));
+        }
+        return noClasses()
+                .that(scope)
+                .and(isSpringController())
+                .should().dependOnClassesThat(isPersistenceMapper())
+                .as("Controller 不得直连 Mapper")
+                .because("Controller 应经 Service 编排业务,直连 Mapper 是跳过业务层的跨层依赖,"
+                        + "事务/校验/领域规则会被绕开;传统三层模块没有模块边界可判,按注解+依赖目标判定");
+    }
 }
