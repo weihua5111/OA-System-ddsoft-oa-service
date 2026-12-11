@@ -226,4 +226,31 @@ public interface InstCcRepository {
      * @return 删除行数（Mapper 返回值原样透传）
      */
     int deleteByInstId(String instId);
+
+    // ==================== AD-002 第六批新增（ProcessInfoApplicationService 注入端口化） ====================
+
+    /**
+     * 按模型 + 抄送时间区间统计抄送数（首页月度已读数用）。
+     *
+     * <p>口径逐字沿用 {@code InstCCMapper#countByModelIdAndCcTimeRange} 自定义 SQL
+     * （联 inst_info 过滤 del_flag / delete_status），三参原样转交，返回值不做加工。
+     *
+     * @param modelId 模型ID
+     * @param start   抄送时间下界
+     * @param end     抄送时间上界
+     * @return 命中数量
+     */
+    long countByModelIdAndCcTimeRange(String modelId, java.time.LocalDateTime start, java.time.LocalDateTime end);
+
+    /**
+     * 统计实例下某用户的抄送记录数（订阅判定用）。
+     *
+     * <p>口径逐字沿用 {@code InstCCMapper#countByInstIdAndUserId}
+     * （inst_id + cc_to_user_id + del_flag 正常），返回值原样透传。
+     *
+     * @param instId 流程实例ID
+     * @param userId 用户ID
+     * @return 命中数量
+     */
+    int countByInstIdAndUserId(String instId, String userId);
 }

@@ -299,4 +299,34 @@ public interface StepSignUserRepository {
      * @return 删除行数（Mapper 返回值原样透传）
      */
     int deleteByInstId(String instId);
+
+    // ==================== AD-002 第六批新增（SubmitPostProcess/StartStep/ProcessInfo 注入端口化） ====================
+
+    /**
+     * 插入一条签字人行（MyBatis-Plus BaseMapper.insert 语义）。
+     *
+     * <p>口径逐字沿用迁移前 WorkflowStartStepApplicationService.insertSignUser 的
+     * {@code stepSignUserMapper.insert}：全字段转 PO 后原样转交，id 由 ASSIGN_ID 生成，
+     * 仅插入非 null 列。与 {@link #insertIgnore}（ON CONFLICT DO NOTHING）刻意分立：
+     * 本方法遇唯一冲突按 MP 语义原样上抛，由调用方逐条 try/catch 兜底（启动链路既有口径）。
+     *
+     * @param row 待插入行（stepSignUserId 为空时由模型 setter 兜底生成 UUID）
+     * @return 影响行数
+     */
+    int insert(StepSignUser row);
+
+    /**
+     * 记录「首次打开详情」的阅读时间（幂等：read_time 已有值不再覆盖）。
+     *
+     * <p>口径逐字沿用 {@code StepSignUserMapper#markRead}：
+     * SET read_time=CURRENT_TIMESTAMP，WHERE inst_id + step_id + user_id
+     * + read_time IS NULL + deal_time IS NULL + del_flag 正常。
+     * 返回 0 表示此前已读过或用户不是该步骤未办办理人，属正常情况。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @param userId 用户ID
+     * @return 影响行数（0 或 1）
+     */
+    int markRead(String instId, String stepId, String userId);
 }

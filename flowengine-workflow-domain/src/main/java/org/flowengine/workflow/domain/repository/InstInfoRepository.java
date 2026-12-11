@@ -617,4 +617,46 @@ public interface InstInfoRepository {
      * @return 删除行数（Mapper 返回值原样透传，仅用于日志）
      */
     int physicalDeleteByInstId(String instId);
+
+    // ==================== AD-002 第六批新增（ProcessInfoApplicationService 注入端口化） ====================
+
+    /**
+     * 更新实例紧急程度。
+     *
+     * <p>口径逐字沿用 {@code InstInfoMapper#updateUrgency} 自定义 SQL，
+     * 两参原样转交，影响行数原样返回（调用方据此抛「更新紧急程度失败」），端口不做加工。
+     *
+     * @param instId  流程实例ID
+     * @param urgency 紧急程度（调用方已归一/trim）
+     * @return 影响行数
+     */
+    int updateUrgency(String instId, String urgency);
+
+    /**
+     * 更新实例工作名称。
+     *
+     * <p>口径逐字沿用 {@code InstInfoMapper#updateWorkName} 自定义 SQL，
+     * 两参原样转交，影响行数原样返回，端口不做加工。
+     *
+     * @param instId   流程实例ID
+     * @param workName 工作名称（调用方已 trim）
+     * @return 影响行数
+     */
+    int updateWorkName(String instId, String workName);
+
+    /**
+     * 相关流程列表：同发起人 + 同流程定义、排除自身、未删除，startime 倒序取前 20 条。
+     *
+     * <p>口径逐字沿用迁移前 ProcessInfoApplicationService.getRelatedInstList 的 Wrapper：
+     * {@code starter = ? AND proc_id = ? AND delete_status = 0 AND inst_id <> ?
+     * ORDER BY start_time DESC LIMIT 20}（selectList + last，非 selectPage）。
+     * 三个等值/不等条件均无条件追加（含 null 入参，与迁移前 wrapper.eq/ne 行为一致），
+     * LIMIT 20 为迁移前硬编码口径，端口不开放分页参数。
+     *
+     * @param starter       发起人（取自当前实例）
+     * @param procId        流程定义ID（取自当前实例）
+     * @param excludeInstId 排除的实例ID（当前实例自身）
+     * @return 相关实例列表，未命中返回空列表
+     */
+    List<InstInfo> findRelatedInstList(String starter, String procId, String excludeInstId);
 }

@@ -120,6 +120,26 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
         return sysRoleMapper.selectRoleIdsByUserId(userId);
     }
 
+    // ==================== AD-002 第六批新增（SubmitPostProcess/ProcessInfo 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：单参原样转交 selectUserDetailById(String) 自定义 SQL，
+     * 未命中返回 null；类型转换异常不吞（调用方按迁移前口径捕获降级）。
+     */
+    @Override
+    public SysUser findUserDetailById(String userId) {
+        SysUserPO po = sysUserMapper.selectUserDetailById(userId);
+        return po == null ? null : toDomain(po);
+    }
+
+    /** {@inheritDoc} 单参原样转交 selectByLoginName 自定义 SQL，未命中返回 null，异常不吞。 */
+    @Override
+    public SysUser findByLoginName(Long userId) {
+        SysUserPO po = sysUserMapper.selectByLoginName(userId);
+        return po == null ? null : toDomain(po);
+    }
+
     /**
      * 持久化对象转领域模型
      */

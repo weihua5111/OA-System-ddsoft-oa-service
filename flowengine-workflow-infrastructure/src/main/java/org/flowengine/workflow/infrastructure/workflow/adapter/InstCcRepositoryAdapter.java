@@ -254,4 +254,18 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
     public int deleteByInstId(String instId) {
         return instCCMapper.deleteByInstId(instId);
     }
+
+    // ==================== AD-002 第六批新增（ProcessInfoApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 三参原样转交自定义 SQL，返回值不做加工。 */
+    @Override
+    public long countByModelIdAndCcTimeRange(String modelId, LocalDateTime start, LocalDateTime end) {
+        return instCCMapper.countByModelIdAndCcTimeRange(modelId, start, end);
+    }
+
+    /** {@inheritDoc} 两参原样转交自定义 SQL，返回值不做加工。 */
+    @Override
+    public int countByInstIdAndUserId(String instId, String userId) {
+        return instCCMapper.countByInstIdAndUserId(instId, userId);
+    }
 }

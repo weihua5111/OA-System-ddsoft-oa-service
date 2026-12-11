@@ -98,4 +98,30 @@ public interface SysUserRepository {
      * @return 角色ID列表；Mapper 返回 null 时原样返回 null（薄委托）
      */
     List<Long> findRoleIdsByUserId(Long userId);
+
+    // ==================== AD-002 第六批新增（SubmitPostProcess/ProcessInfo 注入端口化） ====================
+
+    /**
+     * 按用户 ID 字符串查用户详情（含部门名，姓名/部门兜底解析用）。
+     *
+     * <p>口径逐字沿用 {@code SysUserMapper#selectUserDetailById(String)} 自定义 SQL，
+     * 单参原样转交。<b>与 {@link #findByUserId(Long)} 不是同一口径</b>：
+     * 后者走 selectByUserId（另一条 SQL），两者不可互换。
+     * 非数字字符串传给 BIGINT 列的数据库异常由调用方按迁移前口径捕获降级，本端口不吞。
+     *
+     * @param userId 用户ID字符串（也可能是 loginName，口径由调用方承载）
+     * @return 用户领域模型；未命中返回 null
+     */
+    SysUser findUserDetailById(String userId);
+
+    /**
+     * 按登录名查用户（数字 userId 未命中时的兜底路径）。
+     *
+     * <p>口径逐字沿用 {@code SysUserMapper#selectByLoginName(Long)} 自定义 SQL，
+     * 单参原样转交，异常不吞（调用方捕获降级）。
+     *
+     * @param userId 用户ID（Mapper 参数名 userId，语义为登录名查询入参，沿用原签名）
+     * @return 用户领域模型；未命中返回 null
+     */
+    SysUser findByLoginName(Long userId);
 }

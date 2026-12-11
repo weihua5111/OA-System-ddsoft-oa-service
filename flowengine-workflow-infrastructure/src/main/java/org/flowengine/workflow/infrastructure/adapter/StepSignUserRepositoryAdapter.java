@@ -163,6 +163,24 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
     }
 
     /** PO 列表 → 领域列表（null 原样返回 null，薄委托不做兜底替换）。 */
+    // ==================== AD-002 第六批新增（SubmitPostProcess/StartStep/ProcessInfo 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：全字段转 PO 后原样转交 MP insert（与 insertIgnore 的
+     * ON CONFLICT DO NOTHING 刻意不同），冲突异常不吞，由启动链路逐条 try/catch 兜底。
+     */
+    @Override
+    public int insert(StepSignUser row) {
+        return stepSignUserMapper.insert(convertToPO(row));
+    }
+
+    /** {@inheritDoc} 三参原样转交自定义 SQL，影响行数不做加工。 */
+    @Override
+    public int markRead(String instId, String stepId, String userId) {
+        return stepSignUserMapper.markRead(instId, stepId, userId);
+    }
+
     private List<StepSignUser> convertToDomainList(List<StepSignUserPO> pos) {
         if (pos == null) {
             return null;

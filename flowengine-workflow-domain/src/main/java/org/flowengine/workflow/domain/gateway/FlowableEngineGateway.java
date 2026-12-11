@@ -593,4 +593,76 @@ public interface FlowableEngineGateway {
      * @return category_（可能为 null）
      */
     String getDeploymentCategory(String deploymentId);
+
+    // ==================== AD-002 第六批新增（SubmitPostProcess/StartStep/ProcessInfo 注入端口化） ====================
+
+    /**
+     * 查询历史流程实例（结束判定用，最小投影只带 endTime）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#getHistoricProcessInstance}：
+     * 引擎服务内部已对查询异常吞掉并返回 null（防御口径），本适配器不再叠加 try-catch，
+     * 历史实例不存在时返回 null，与迁移前调用点的 null 判断逐字等价。
+     *
+     * @param processInstanceId 引擎流程实例ID
+     * @return 历史实例投影；不存在返回 null
+     */
+    org.flowengine.workflow.domain.model.instance.EngineHistoricProcessInstance findHistoricProcessInstance(String processInstanceId);
+
+    /**
+     * 按流程定义 Key 统计历史流程实例数（resolveProcInstId 兼容历史实例用）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#countHistoricProcessInstances}，
+     * 参数语义沿用引擎侧（processDefinitionKey 过滤），返回值原样透传，异常不吞。
+     *
+     * @param processDefinitionKey 流程定义Key（调用点传业务 instId 兼容历史实例，口径由调用方承载）
+     * @return 历史实例数量
+     */
+    long countHistoricProcessInstances(String processDefinitionKey);
+
+    /**
+     * 列出流程实例的全部历史活动（按 start_time 升序，排序由引擎侧承载）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#listAllHistoricActivities}，
+     * 逐元素收敛为 {@link org.flowengine.workflow.domain.model.instance.EngineHistoricActivity}；
+     * 时间按系统默认时区转 LocalDateTime（与迁移前应用层 toLocalDateTime 逐字同口径）。
+     *
+     * @param processInstanceId 引擎流程实例ID
+     * @return 历史活动列表；引擎返回 null 时原样返回 null（薄委托）
+     */
+    List<org.flowengine.workflow.domain.model.instance.EngineHistoricActivity> listAllHistoricActivities(String processInstanceId);
+
+    /**
+     * 列出流程实例的历史任务（按 start_time 升序，排序由引擎侧承载）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#listHistoricTasks}，
+     * 逐元素收敛为 {@link org.flowengine.workflow.domain.model.task.EngineHistoricTask}；
+     * 时间按系统默认时区转 LocalDateTime（与迁移前应用层 toLocalDateTime 逐字同口径）。
+     *
+     * @param processInstanceId 引擎流程实例ID
+     * @return 历史任务列表；引擎返回 null 时原样返回 null（薄委托）
+     */
+    List<org.flowengine.workflow.domain.model.task.EngineHistoricTask> listHistoricTasks(String processInstanceId);
+
+    /**
+     * 获取运行中的活动节点 ID 列表（时间线「进行中」判定用）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#getRunningActiveActivities}，
+     * 返回值原样透传，异常不吞。
+     *
+     * @param processInstanceId 引擎流程实例ID
+     * @return 活动 ID 列表
+     */
+    List<String> getRunningActiveActivities(String processInstanceId);
+
+    /**
+     * 判断流程实例是否已结束（ACT_HI_PROCINST.end_time_ 非空）。
+     *
+     * <p>薄委托 {@code FlowableEngineService#isProcessFinished}，异常不吞
+     * （与 {@link #findHistoricProcessInstance} 的引擎内部吞异常口径刻意不同，
+     * 两个调用点迁移前各走各的，不得互换）。
+     *
+     * @param processInstanceId 引擎流程实例ID
+     * @return true=已结束
+     */
+    boolean isProcessFinished(String processInstanceId);
 }

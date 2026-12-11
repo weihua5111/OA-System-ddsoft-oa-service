@@ -7,23 +7,23 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.engine.history.HistoricProcessInstance;
-import org.flowable.task.api.Task;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.EngineHistoricProcessInstance;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -137,12 +137,12 @@ public class SubmitPostProcessService {
 
     // ==================== 依赖注入 ====================
 
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final StepSignUserRepository stepSignUserRepository;
     private final org.flowengine.workflow.domain.repository.StepSettingRepository stepSettingLegacyRepository;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     private final InstCcApplicationService instCcApplicationService;
     private final UserResolveAppService userResolveAppService;
     /** PR #3 硬阻塞：legacy 表 step 配置 + 审批人解析 */
@@ -158,7 +158,7 @@ public class SubmitPostProcessService {
      * 系统用户查询 —— 用于把 loginName 解析为 userId、nickName、departmentName。
      * 替代之前 Class.forName + SpringUtil.getBean + 反射的脆弱实现。
      */
-    private final SysUserMapper sysUserMapper;
+    private final SysUserRepository sysUserRepository;
     // 流程通知服务（本文件已在步骤 2.5 调用 sendNextStepTodoBatch）
     private final NotificationApplicationService notificationApplicationService;
     // 结束事件抄送服务（流程 status=3 时触发）
@@ -216,9 +216,9 @@ public class SubmitPostProcessService {
         // 归一化 approvalResult 为字符串
         String approvalResultStr = normalizeApprovalResult(approvalResult);
 
-        Task completedTask;
+        EngineTask completedTask;
         try {
-            completedTask = flowableEngineService.getTaskById(taskId);
+            completedTask = flowableEngineGateway.findTaskById(taskId);
         } catch (Exception e) {
             log.warn("[提交后处理] 获取任务失败（任务已被引擎清理，可能正常结束）: taskId={}, err={}",
                     taskId, e.getMessage());
@@ -226,7 +226,7 @@ public class SubmitPostProcessService {
         }
 
         // ============================================================
-        // FIX：之前用 completedTask.getProcessInstanceId()（Flowable PROC_INST_ID）
+        // FIX：之前用 completedTask.processInstanceId()（Flowable PROC_INST_ID）
         //   查 fe_wf_inst_info / step_sign_user / inst_step，导致全部查不到（这些表的 inst_id 是 businessKey），
         //   进而 sponsorUsers/participantUsers 都为空 → nextStep 的 step_sign_user 写不进去，
         //   流程实例 inst_info.current_step_id 不更新，整个流程后续找不到当前待办人。
@@ -238,8 +238,7 @@ public class SubmitPostProcessService {
         String instId = null;
         if (taskId != null && !taskId.isBlank()) {
             try {
-                org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO signUser =
-                        stepSignUserMapper.selectByTaskId(taskId);
+                StepSignUser signUser = stepSignUserRepository.findByTaskId(taskId);
                 if (signUser != null && signUser.getInstid() != null && !signUser.getInstid().isBlank()) {
                     instId = signUser.getInstid();
                 }
@@ -250,7 +249,7 @@ public class SubmitPostProcessService {
         // 兜底 1：用 completedTask 的 ProcessInstanceId（但这通常是 PROC_INST_ID，会导致后续查不到，
         //          只能在排查问题时短暂使用，业务主流程上不应该走到这里）
         if (instId == null || instId.isBlank()) {
-            instId = completedTask != null ? completedTask.getProcessInstanceId() : null;
+            instId = completedTask != null ? completedTask.processInstanceId() : null;
             log.warn("[提交后处理] 通过 step_sign_user 反查 inst_id 失败，回退使用 PROC_INST_ID={}（可能后续查不到业务表）",
                     instId);
         }
@@ -260,8 +259,8 @@ public class SubmitPostProcessService {
             throw WorkflowBusinessException.internal("提交后处理失败：无法解析流程实例ID，taskId=" + taskId);
         }
 
-        String fromStepId = completedTask != null ? completedTask.getTaskDefinitionKey() : null;
-        String fromStepName = completedTask != null ? completedTask.getName() : null;
+        String fromStepId = completedTask != null ? completedTask.stepId() : null;
+        String fromStepName = completedTask != null ? completedTask.name() : null;
 
         log.info("[提交后处理] 开始: taskId={}, instId={}, fromStep={}, userId={}, result={}",
                 taskId, instId, fromStepId, userId, approvalResultStr);
@@ -363,8 +362,7 @@ public class SubmitPostProcessService {
                 List<String> notifyUsers = collaborationGateService.filterEntryNotifyUsers(
                         instId, initResult.getNextStepId(), new ArrayList<>(nextAssignees));
                 if (!notifyUsers.isEmpty()) {
-                    org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO instPoForNotice =
-                            instInfoMapper.selectByInstId(instId);
+                    InstInfo instPoForNotice = instInfoRepository.findByInstId(instId).orElse(null);
                     String processNameForNotice = (instPoForNotice != null && instPoForNotice.getProcessName() != null && !instPoForNotice.getProcessName().isBlank())
                             ? instPoForNotice.getProcessName()
                             : (instPoForNotice != null && instPoForNotice.getName() != null ? instPoForNotice.getName() : "流程");
@@ -437,12 +435,12 @@ public class SubmitPostProcessService {
         }
         try {
             // businessKey → 引擎 procInstId（运行中查 runtime，已结束查 history，均可命中）
-            String procInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+            String procInstId = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
             if (procInstId == null || procInstId.isBlank()) {
                 return false;
             }
-            HistoricProcessInstance hist = flowableEngineService.getHistoricProcessInstance(procInstId);
-            return hist != null && hist.getEndTime() != null;
+            EngineHistoricProcessInstance hist = flowableEngineGateway.findHistoricProcessInstance(procInstId);
+            return hist != null && hist.endTime() != null;
         } catch (Exception e) {
             log.debug("[提交后处理] 流程结束状态查询异常: instId={}, err={}", instId, e.getMessage());
             return false;
@@ -460,7 +458,7 @@ public class SubmitPostProcessService {
             return;
         }
         // 先在 Java 侧排除明显无需落库的场景（实例不存在 / 已办结），避免一次无意义的写
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             log.warn("[提交后处理] inst_info 不存在，无法更新状态: instId={}", instId);
             return;
@@ -473,7 +471,7 @@ public class SubmitPostProcessService {
         // updateStatus 已返回影响行数，此处据此判断是否真的落库。
         // 上面的 Java 侧检查只是快速通道，真正的判据必须是 SQL 影响行数——两个线程可以同时通过 SELECT 检查，
         // 只有数据库侧的 del_flag / 行命中才是权威结论。
-        int updated = instInfoMapper.updateStatus(instId, INST_STATUS_ENDED);
+        int updated = instInfoRepository.updateStatus(instId, INST_STATUS_ENDED);
         if (updated == 0) {
             log.warn("[提交后处理] inst_info.status 改为 3 失败（实例已被逻辑删除或不存在）: instId={}", instId);
             return;
@@ -501,7 +499,7 @@ public class SubmitPostProcessService {
         if (starter != null && !starter.isBlank()) {
             try {
                 notificationApplicationService.sendStatusChangeNotification(
-                        starter, instId, instInfo.getTitle(), "办理中", "已办结");
+                        starter, instId, instInfo.getName(), "办理中", "已办结");
             } catch (Exception e) {
                 log.warn("[提交后处理] 办结通知发起人失败: instId={}, starter={}, err={}", instId, starter, e.getMessage());
             }
@@ -539,7 +537,7 @@ public class SubmitPostProcessService {
         //                必须先用 findProcInstIdByBusinessKey 反查真正的 procInstId 才能查到任务。
         String realProcInstId;
         try {
-            realProcInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+            realProcInstId = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
         } catch (Exception e) {
             log.warn("[提交后处理] findProcInstIdByBusinessKey({}) 异常: {}", instId, e.getMessage());
             realProcInstId = null;
@@ -547,7 +545,7 @@ public class SubmitPostProcessService {
         if (realProcInstId == null || realProcInstId.isBlank()) {
             realProcInstId = instId;
         }
-        List<Task> activeTasks = flowableEngineService.listActiveTasksByInstanceId(realProcInstId);
+        List<EngineTask> activeTasks = flowableEngineGateway.listActiveTasksByInstanceId(realProcInstId);
         if (activeTasks.isEmpty()) {
             log.info("[提交后处理] 当前无 active UserTask: instId={}, realProcInstId={}", instId, realProcInstId);
             return InitNextStepResult.empty();
@@ -557,7 +555,7 @@ public class SubmitPostProcessService {
         // 不能只取第一个 —— 否则第二个分支的审批人永远拿不到待办，
         // 表现为并行流程随机出现"一方有待办、一方没有"。
         // listActiveTasksByInstanceId 已按 create_time 升序，因此第一个即"最早创建的代表步骤"。
-        List<Task> branchTasks = distinctByStepId(activeTasks);
+        List<EngineTask> branchTasks = distinctByStepId(activeTasks);
         if (branchTasks.isEmpty()) {
             log.info("[提交后处理] active UserTask 均无 stepId，跳过: instId={}", instId);
             return InitNextStepResult.empty();
@@ -607,10 +605,10 @@ public class SubmitPostProcessService {
     /**
      * 按 stepId 去重（多实例任务会产生同一 stepId 的多条 Task）。
      */
-    private List<Task> distinctByStepId(List<Task> activeTasks) {
-        LinkedHashMap<String, Task> byStepId = new LinkedHashMap<>();
-        for (Task task : activeTasks) {
-            String stepId = task.getTaskDefinitionKey();
+    private List<EngineTask> distinctByStepId(List<EngineTask> activeTasks) {
+        LinkedHashMap<String, EngineTask> byStepId = new LinkedHashMap<>();
+        for (EngineTask task : activeTasks) {
+            String stepId = task.stepId();
             if (stepId == null || stepId.isBlank()) {
                 continue;
             }
@@ -627,12 +625,12 @@ public class SubmitPostProcessService {
      *
      * @param useFrontendSelection 是否采纳 variables 里前端传的 participants / sponsor
      */
-    private InitNextStepResult initSignUserForStep(String instId, String userId, Task nextTask,
+    private InitNextStepResult initSignUserForStep(String instId, String userId, EngineTask nextTask,
                                                    Map<String, Object> variables,
                                                    boolean useFrontendSelection) {
-        String nextStepId = nextTask.getTaskDefinitionKey();
-        String nextTaskId = nextTask.getId();
-        String nextStepName = nextTask.getName();
+        String nextStepId = nextTask.stepId();
+        String nextTaskId = nextTask.taskId();
+        String nextStepName = nextTask.name();
         if (nextStepName == null || nextStepName.isBlank()) {
             nextStepName = nextStepId;
         }
@@ -641,8 +639,8 @@ public class SubmitPostProcessService {
         // 只认「未办」待办：若把已办记录也算进来，流程被驳回或循环回退到同一 step_id 时，
         // 历史那条 deal_status=1 的记录会让此处误判为「本步骤已有待办」而整段跳过，
         // 新待办一条都不创建，该步骤无人可办，流程永久挂起需人工改库。
-        List<StepSignUserPO> existingForStep =
-                stepSignUserMapper.selectPendingByInstIdAndStepId(instId, nextStepId);
+        List<StepSignUser> existingForStep =
+                stepSignUserRepository.listPendingByInstIdAndStepId(instId, nextStepId);
         if (existingForStep != null && !existingForStep.isEmpty()) {
             log.info("[提交后处理] 幂等跳过：nextStepId={} 已有 {} 条待办", nextStepId, existingForStep.size());
             return InitNextStepResult.builder()
@@ -655,7 +653,7 @@ public class SubmitPostProcessService {
         }
 
         // ============ 3. 解析主办人 + 经办人 ============
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         String starterId = instInfo != null ? instInfo.getStarter() : userId;
 
         List<String> sponsorUsers = new ArrayList<>();
@@ -723,7 +721,7 @@ public class SubmitPostProcessService {
         }
 
         // ============ 写 fe_wf_inst_step ============
-        InstStepPO instStep = new InstStepPO();
+        InstStep instStep = new InstStep();
         instStep.setStepInstanceId(UUID.randomUUID().toString().replace("-", ""));
         instStep.setInstId(instId);
         instStep.setProcId(instInfo != null ? instInfo.getProcId() : null);
@@ -733,7 +731,7 @@ public class SubmitPostProcessService {
         instStep.setReceiveTime(LocalDateTime.now());
         instStep.setDealUser(buildCurhandler(sponsorUsers, participantUsers));
         instStep.setDelFlag(0);
-        instStepMapper.insert(instStep);
+        instStepQueryRepository.insert(instStep);
 
         // ============ 写 fe_wf_step_sign_user ============
         // 锁到启动时的版本，避免新部署版本污染老实例后续步骤的待办。
@@ -779,7 +777,7 @@ public class SubmitPostProcessService {
     private void insertSignUser(String instId, String stepId, String taskId,
                                 String userId, int userType, int sortNo,
                                 Integer procVersion, String modelId) {
-        StepSignUserPO signUser = new StepSignUserPO();
+        StepSignUser signUser = new StepSignUser();
         signUser.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
         signUser.setInstid(instId);
         signUser.setStepid(stepId);
@@ -802,7 +800,7 @@ public class SubmitPostProcessService {
             // 普通 insert 抛 DuplicateKeyException 后 PostgreSQL 会把整个事务置为 aborted，
             // 后续语句连带失败，表面报的是与根因无关的 "current transaction is aborted"。
             // ON CONFLICT DO NOTHING 不产生错误，不污染事务，并发重复属预期结果。
-            int inserted = stepSignUserMapper.insertIgnore(signUser);
+            int inserted = stepSignUserRepository.insertIgnore(signUser);
             if (inserted == 0) {
                 log.info("[提交后处理] 待办已存在，跳过（并发重复提交）: instId={}, stepId={}, userId={}",
                         instId, stepId, userId);
@@ -842,7 +840,7 @@ public class SubmitPostProcessService {
         if (instId == null || nextStepId == null) {
             return 0;
         }
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             return 0;
         }
@@ -904,7 +902,7 @@ public class SubmitPostProcessService {
             return;
         }
         try {
-            ProcessOperateLogPO po = new ProcessOperateLogPO();
+            ProcessOperateLog po = new ProcessOperateLog();
             po.setId(IdWorker.getId());
             po.setProcessInstanceId(instId);
             po.setStepInstanceId(stepId != null ? stepId : "");
@@ -948,7 +946,7 @@ public class SubmitPostProcessService {
             }
             po.setExtraData(JSON.toJSONString(extraData));
 
-            int rows = processOperateLogMapper.insertSafe(po);
+            int rows = processOperateLogRepository.insertSafe(po);
             if (rows > 0) {
                 log.info("[提交后处理] fe_wf_operate_log 写入成功: instId={}, rows={}", instId, rows);
             } else {
@@ -1002,7 +1000,7 @@ public class SubmitPostProcessService {
                 instId, fromStepId, toStepId, userId);
 
         try {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo == null) {
                 log.warn("[步骤附加操作] inst_info 不存在: instId={}", instId);
                 return;
@@ -1067,7 +1065,7 @@ public class SubmitPostProcessService {
         }
         runAfterCommit(() -> {
             try {
-                InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+                InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
                 if (instInfo == null) {
                     return;
                 }
@@ -1100,13 +1098,13 @@ public class SubmitPostProcessService {
      */
     private List<String> lookupNextStepSponsorUsers(String instId, String stepId) {
         try {
-            List<StepSignUserPO> signUsers = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<StepSignUser> signUsers = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (signUsers == null || signUsers.isEmpty()) {
                 return Collections.emptyList();
             }
             return signUsers.stream()
                     .filter(u -> u.getUserType() != null && u.getUserType() == SIGN_USER_TYPE_SPONSOR)
-                    .map(StepSignUserPO::getUserId)
+                    .map(StepSignUser::getUserId)
                     .filter(java.util.Objects::nonNull)
                     .distinct()
                     .toList();
@@ -1122,7 +1120,7 @@ public class SubmitPostProcessService {
      *
      * @return true = 至少执行了一个事件（用于触发兜底通知），false = 无事件可执行
      */
-    private boolean runAppendFunEvents(InstInfoPO instInfo,
+    private boolean runAppendFunEvents(InstInfo instInfo,
                                        StepSetting setting,
                                        String appendFunType,
                                        String stepId, String stepName,
@@ -1224,7 +1222,7 @@ public class SubmitPostProcessService {
      * 无强制类型转换，无须 @SuppressWarnings。
      */
     private void executeAppendFunEvent(String event, Map<?, ?> funJson,
-                                       InstInfoPO instInfo,
+                                       InstInfo instInfo,
                                        String stepId, String stepName,
                                        String instId, String userId, String triggerType) {
         switch (event) {
@@ -1283,7 +1281,7 @@ public class SubmitPostProcessService {
      * 无强制类型转换，无须 @SuppressWarnings。
      */
     private List<String> resolveAppendFunUserList(Map<?, ?> funJson,
-                                                  InstInfoPO instInfo, String stepId) {
+                                                  InstInfo instInfo, String stepId) {
         String target = strVal(funJson.get("target"));
         String value = strVal(funJson.get("value"));  // stepId 或 userGroup
         Object userListObj = funJson.get("userList");
@@ -1326,7 +1324,7 @@ public class SubmitPostProcessService {
      */
     private List<String> queryStepSignUserIds(String instId, String targetStepId, String currentStepId) {
         try {
-            List<StepSignUserPO> stepUsers = stepSignUserMapper.selectByInstIdAndStepId(
+            List<StepSignUser> stepUsers = stepSignUserRepository.listByInstIdAndStepId(
                     instId, targetStepId);
             if (stepUsers == null || stepUsers.isEmpty()) {
                 log.debug("[步骤附加操作] 目标步骤无待办人: instId={}, targetStepId={}",
@@ -1334,7 +1332,7 @@ public class SubmitPostProcessService {
                 return Collections.emptyList();
             }
             return stepUsers.stream()
-                    .map(StepSignUserPO::getUserId)
+                    .map(StepSignUser::getUserId)
                     .filter(java.util.Objects::nonNull)
                     .distinct()
                     .toList();
@@ -1354,7 +1352,7 @@ public class SubmitPostProcessService {
      * @param userIds  目标用户列表
      * @param title    消息标题
      */
-    private void sendArrivalNotice(InstInfoPO instInfo, String stepId,
+    private void sendArrivalNotice(InstInfo instInfo, String stepId,
                                    List<String> userIds, String title) {
         try {
             sendMsgApplicationService.sendTodoMsg(instInfo.getInstId(), stepId, userIds, title);
@@ -1382,7 +1380,7 @@ public class SubmitPostProcessService {
             return;
         }
         try {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo == null) {
                 return;
             }
@@ -1462,7 +1460,7 @@ public class SubmitPostProcessService {
      *   <li>userConfig 解析失败 → 同样抛错（不允许掩盖）</li>
      * </ul>
      */
-private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo, String stepId,
+private void resolveNextStepUsersFromSetting(String instId, InstInfo instInfo, String stepId,
                                                  String currentUserId, String starterId,
                                                  List<String> sponsorUsers, List<String> participantUsers) {
         // 原先传 instInfo.getProcId() 当 modelId，
@@ -1506,7 +1504,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * 全部用 instanceof 判断，无须 @SuppressWarnings。
      */
     private void resolveUserGroupList(Object groupListObj, String userGroupKey, String userArrKey,
-                                      InstInfoPO instInfo, String stepId, String currentUserId,
+                                      InstInfo instInfo, String stepId, String currentUserId,
                                       String starterId, List<String> outList) {
         // 改走统一解析：原实现只认 user 型 id 数组与 flowStarter，
         // 其余类型配置值（指定步骤 key/角色/职位/部门/表单字段/条件列表）全丢，解析恒空
@@ -1572,7 +1570,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * <p>copyList 解析时需要正确传入 currentUserId（处理人）和 starterId（发起人），
      * 用于 userGroup 中引用发起人/处理人的场景。</p>
      */
-    public List<String> extractCcUsersFromSetting(InstInfoPO instInfo, String stepId,
+    public List<String> extractCcUsersFromSetting(InstInfo instInfo, String stepId,
                                                   String currentUserId) {
         try {
             // PR #5 修复：v3 表已废弃，统一走 legacy；userConfig 在 fe_wf_step_setting_legacy.user_config
@@ -1657,7 +1655,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * <p>：'2'退回提交人=本次提交人（区别于'5'发起人）；
      * '4'禁止提交改为抛异常拦截——旧实现静默清空待办人会让流程流转后目标步骤无人办理。
      */
-    private void applyHandleType(String handleType, String stepId, InstInfoPO instInfo,
+    private void applyHandleType(String handleType, String stepId, InstInfo instInfo,
                                   List<String> sponsorUsers, List<String> participantUsers,
                                   String userId, String starterId) {
         log.info("[提交后处理] handleType={}, instId={}", handleType,
@@ -1704,7 +1702,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      *
      * @return 是否兜底出办理人；'4' 直接抛异常拦截提交
      */
-    private boolean applyPresetHandleTypeFallback(InstInfoPO instInfo, String stepId, String userId,
+    private boolean applyPresetHandleTypeFallback(InstInfo instInfo, String stepId, String userId,
                                                   String starterId, List<String> sponsorUsers,
                                                   List<String> participantUsers) {
         String modelId = instInfo != null ? instInfo.getModelid() : null;
@@ -1770,7 +1768,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             return null;
         }
         try {
-            InstInfoPO inst = instInfoMapper.selectByInstId(instId);
+            InstInfo inst = instInfoRepository.findByInstId(instId).orElse(null);
             if (inst == null) return null;
             // modelId 用 procDefinitionDbId（Long），legacy.modelId 是 varchar(64) 兼容 Long.toString
             String modelId = inst.getProcDefinitionDbId() != null
@@ -1802,7 +1800,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      */
     private int getNextSortNo(String instId, String procId) {
         try {
-            List<InstStepPO> existing = instStepMapper.selectByInstId(instId);
+            List<InstStep> existing = instStepQueryRepository.findStepsByInstId(instId);
             return (existing == null ? 0 : existing.size()) + 1;
         } catch (Exception e) {
             return 1;
@@ -1835,7 +1833,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             return;
         }
         try {
-            InstInfoPO po = instInfoMapper.selectByInstId(instId);
+            InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
             if (po == null) {
                 return;
             }
@@ -1844,7 +1842,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             po.setTaskid(taskId);
             po.setStatus(INST_STATUS_RUNNING);
             po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instInfoRepository.updateById(po);
         } catch (Exception e) {
             log.warn("[提交后处理] 回填 inst_info 失败: instId={}, err={}", instId, e.getMessage());
         }
@@ -1855,7 +1853,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * <p>
      * 原实现是 Class.forName + SpringUtil.getBean + 反射调用 SysUserMapper，
      * 当 SysUserMapper 方法签名变化时会静默降级为返回 userId，且没有日志告警。
-     * 现改为直接注入 SysUserMapper，类型安全 + 启动期校验。
+     * 现改为直接注入 SysUserRepository 端口，类型安全 + 启动期校验。
      * </p>
      * <p>
      * 查询策略（避免冗余 SQL）：
@@ -1873,7 +1871,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
             return userId;
         }
         try {
-            SysUserPO user = lookupUserOnce(userId);
+            SysUser user = lookupUserOnce(userId);
             if (user != null) {
                 if (user.getNickName() != null && !user.getNickName().isBlank()) {
                     return user.getNickName();
@@ -1890,14 +1888,14 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
 
     /**
      * 查询部门名（兜底为空串）。
-     * <p>改为直接注入 SysUserMapper，类型安全。</p>
+     * <p>改为直接注入 SysUserRepository 端口，类型安全。</p>
      */
     private String lookupDeptName(String userId) {
         if (userId == null || userId.isBlank()) {
             return "";
         }
         try {
-            SysUserPO user = lookupUserOnce(userId);
+            SysUser user = lookupUserOnce(userId);
             if (user != null && user.getDepartmentName() != null) {
                 return user.getDepartmentName();
             }
@@ -1915,11 +1913,11 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      *   <li>数字字符串也 fallback 用 loginName 查（兼容 DB schema）</li>
      * </ul>
      */
-    private SysUserPO lookupUserOnce(String userId) {
+    private SysUser lookupUserOnce(String userId) {
         Long userIdLong = parseLongSafe(userId);
         // 路径 A：userId 是纯数字 → 直接用 Long 查（避免向 BIGINT 列传字符串触发 DB 类型转换异常）
         if (userIdLong != null && userIdLong > 0) {
-            SysUserPO user = safeSelectByUserIdAsLong(userIdLong);
+            SysUser user = safeSelectByUserIdAsLong(userIdLong);
             if (user != null) {
                 return user;
             }
@@ -1934,9 +1932,9 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * 安全地按 userId 字符串查询 —— 捕获"非数字 userId 传给 BIGINT 列"的数据库异常，降级为返回 null。
      * 旧实现里 selectByLoginName(Long) 传 -1L 是无效查询；本方法通过异常捕获避免无效查询。
      */
-    private SysUserPO safeSelectByUserId(String userId) {
+    private SysUser safeSelectByUserId(String userId) {
         try {
-            return sysUserMapper.selectUserDetailById(userId);
+            return sysUserRepository.findUserDetailById(userId);
         } catch (Throwable t) {
             // 数据库类型转换异常（userId 是非数字字符串，列是 BIGINT）—— 静默降级为 null
             log.debug("[提交后处理] selectUserDetailById(String) 类型转换降级: userId={}, err={}",
@@ -1949,9 +1947,9 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      * 按 Long userId 调用 String 参数版本（兼容 selectUserDetailById(String) 签名）。
      * DB driver 自动将 Long 转字符串。
      */
-    private SysUserPO safeSelectByUserIdAsLong(Long userIdLong) {
+    private SysUser safeSelectByUserIdAsLong(Long userIdLong) {
         try {
-            return sysUserMapper.selectUserDetailById(String.valueOf(userIdLong));
+            return sysUserRepository.findUserDetailById(String.valueOf(userIdLong));
         } catch (Throwable t) {
             log.debug("[提交后处理] selectUserDetailById(Long) 降级: userId={}, err={}",
                     userIdLong, t.getMessage());
@@ -1962,9 +1960,9 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
     /**
      * 按 Long userId 查询（loginName）—— 异常同样静默降级。
      */
-    private SysUserPO safeSelectByLoginName(Long userIdLong) {
+    private SysUser safeSelectByLoginName(Long userIdLong) {
         try {
-            return sysUserMapper.selectByLoginName(userIdLong);
+            return sysUserRepository.findByLoginName(userIdLong);
         } catch (Throwable t) {
             log.debug("[提交后处理] selectByLoginName 类型转换降级: userId={}, err={}",
                     userIdLong, t.getMessage());

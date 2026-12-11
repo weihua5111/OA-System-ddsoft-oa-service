@@ -1,20 +1,26 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
-import org.flowable.engine.history.HistoricActivityInstance;
-import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcOpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcOpinionPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.EngineHistoricActivity;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.model.opinion.ProcOpinion;
+import org.flowengine.workflow.domain.model.task.EngineHistoricTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
+import org.flowengine.workflow.domain.repository.ProcOpinionRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.application.workflow.vo.RelatedDataVO;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -23,7 +29,6 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -47,18 +52,18 @@ public class ProcessInfoApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessInfoApplicationService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final ProcOpinionMapper procOpinionMapper;
-    private final InstCCMapper instCCMapper;
-    private final InstStepMapper instStepMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final ProcOpinionRepository procOpinionRepository;
+    private final InstCcRepository instCcRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
     /**
      * 步骤办理人行。到达/阅读/办理时间的真实来源，
      * 之前这几个时间全部从 Flowable 历史任务推断，导致「到达时间」和「阅读时间」是同一个值。
      */
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper stepSignUserMapper;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper instUrgeMapper;
-    private final FlowableEngineService flowableEngineService;
-    private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final InstUrgeRepository instUrgeRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final SysUserRepository sysUserRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final TimingSubmitApplicationService timingSubmitApplicationService;
     private final InstRelatedDataService instRelatedDataService;
@@ -70,7 +75,7 @@ public class ProcessInfoApplicationService {
      * 用 ConcurrentHashMap 支持并发；Map 大小上限通过 Caffeine 或 LRU 控制（当前简单实现靠定期清理）。
      * 注意：用户信息变更（如更新了头像）后，旧缓存不会失效，业务上需要在更新用户时显式调用 clearUserCacheLocal()。
      */
-    private final java.util.concurrent.ConcurrentHashMap<String, org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> userCacheLocal =
+    private final java.util.concurrent.ConcurrentHashMap<String, SysUser> userCacheLocal =
             new java.util.concurrent.ConcurrentHashMap<>(64);
 
     private static final String TIMING_SUBMIT_KEY = "flowengine:timing:submit:";
@@ -122,21 +127,22 @@ public class ProcessInfoApplicationService {
         }
 
         // 迁移兼容：在缺少完整任务统计宽表时，先按实例维度给出稳定统计，避免固定0造成“假可用”。
-        LambdaQueryWrapper<InstInfoPO> myStartWrapper = new LambdaQueryWrapper<>();
-        myStartWrapper.eq(InstInfoPO::getStarter, userId).eq(InstInfoPO::getDeleteStatus, 0);
-        long myStartCount = instInfoMapper.selectCount(myStartWrapper);
+        InstInfoQueryCriteria myStartCriteria = new InstInfoQueryCriteria();
+        myStartCriteria.setStarter(userId);
+        myStartCriteria.setDeleteStatus(0);
+        long myStartCount = instInfoRepository.countByCriteria(myStartCriteria);
 
-        LambdaQueryWrapper<InstInfoPO> runningWrapper = new LambdaQueryWrapper<>();
-        runningWrapper.eq(InstInfoPO::getStarter, userId)
-                .eq(InstInfoPO::getDeleteStatus, 0)
-                .eq(InstInfoPO::getStatus, 1);
-        long runningCount = instInfoMapper.selectCount(runningWrapper);
+        InstInfoQueryCriteria runningCriteria = new InstInfoQueryCriteria();
+        runningCriteria.setStarter(userId);
+        runningCriteria.setDeleteStatus(0);
+        runningCriteria.setStatus(1);
+        long runningCount = instInfoRepository.countByCriteria(runningCriteria);
 
-        LambdaQueryWrapper<InstInfoPO> completedWrapper = new LambdaQueryWrapper<>();
-        completedWrapper.eq(InstInfoPO::getStarter, userId)
-                .eq(InstInfoPO::getDeleteStatus, 0)
-                .ne(InstInfoPO::getStatus, 1);
-        long completedCount = instInfoMapper.selectCount(completedWrapper);
+        InstInfoQueryCriteria completedCriteria = new InstInfoQueryCriteria();
+        completedCriteria.setStarter(userId);
+        completedCriteria.setDeleteStatus(0);
+        completedCriteria.setStatusNe(1);
+        long completedCount = instInfoRepository.countByCriteria(completedCriteria);
 
         dto.setTodoCount(runningCount);
         dto.setDoneCount(completedCount);
@@ -152,13 +158,14 @@ public class ProcessInfoApplicationService {
         ProcessInstanceStatisticsDTO dto = new ProcessInstanceStatisticsDTO();
         dto.setTimestamp(System.currentTimeMillis());
 
-        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InstInfoPO::getStatus, 1).eq(InstInfoPO::getDeleteStatus, 0);
-        dto.setTodoCount(instInfoMapper.selectCount(wrapper));
+        InstInfoQueryCriteria todoCriteria = new InstInfoQueryCriteria();
+        todoCriteria.setStatus(1);
+        todoCriteria.setDeleteStatus(0);
+        dto.setTodoCount(instInfoRepository.countByCriteria(todoCriteria));
 
-        wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        dto.setTotalCount(instInfoMapper.selectCount(wrapper));
+        InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();
+        totalCriteria.setDeleteStatus(0);
+        dto.setTotalCount(instInfoRepository.countByCriteria(totalCriteria));
         return dto;
     }
 
@@ -255,7 +262,7 @@ public class ProcessInfoApplicationService {
             throw new IllegalArgumentException("流程实例ID不能为空");
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new IllegalArgumentException("流程实例不存在");
         }
@@ -268,7 +275,7 @@ public class ProcessInfoApplicationService {
         // 一律回落成"一般"，而筛选/统计按 very_urgent/general 比较时又匹配不上，
         // 表现为"改完紧急程度显示没变"。
         String normalizedUrgency = (urgency == null || urgency.isBlank()) ? "general" : urgency.trim();
-        int affected = instInfoMapper.updateUrgency(instId, normalizedUrgency);
+        int affected = instInfoRepository.updateUrgency(instId, normalizedUrgency);
         if (affected <= 0) {
             throw new IllegalStateException("更新紧急程度失败");
         }
@@ -284,12 +291,12 @@ public class ProcessInfoApplicationService {
             throw new IllegalArgumentException("工作名称不能为空");
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new IllegalArgumentException("流程实例不存在");
         }
 
-        int affected = instInfoMapper.updateWorkName(instId, workName.trim());
+        int affected = instInfoRepository.updateWorkName(instId, workName.trim());
         if (affected <= 0) {
             throw new IllegalStateException("更新工作名称失败");
         }
@@ -307,28 +314,24 @@ public class ProcessInfoApplicationService {
         LocalDateTime monthStart = monthFirstDate.atStartOfDay();
         LocalDateTime monthEnd = monthStart.plusMonths(1);
 
-        LambdaQueryWrapper<InstInfoPO> monthWrapper = new LambdaQueryWrapper<>();
-        monthWrapper.eq(InstInfoPO::getDeleteStatus, 0)
-                .ge(InstInfoPO::getStartime, monthStart)
-                .lt(InstInfoPO::getStartime, monthEnd);
-        long monthStartCount = instInfoMapper.selectCount(monthWrapper);
+        InstInfoQueryCriteria monthCriteria = new InstInfoQueryCriteria();
+        monthCriteria.setDeleteStatus(0);
+        monthCriteria.setStartimeGe(monthStart);
+        monthCriteria.setStartimeLt(monthEnd);
+        long monthStartCount = instInfoRepository.countByCriteria(monthCriteria);
 
-        LambdaQueryWrapper<InstInfoPO> monthHandledWrapper = new LambdaQueryWrapper<>();
-        monthHandledWrapper.eq(InstInfoPO::getDeleteStatus, 0)
-                .ne(InstInfoPO::getStatus, 1)
-                .ge(InstInfoPO::getStartime, monthStart)
-                .lt(InstInfoPO::getStartime, monthEnd);
-        long monthHandledCount = instInfoMapper.selectCount(monthHandledWrapper);
+        InstInfoQueryCriteria monthHandledCriteria = new InstInfoQueryCriteria();
+        monthHandledCriteria.setDeleteStatus(0);
+        monthHandledCriteria.setStatusNe(1);
+        monthHandledCriteria.setStartimeGe(monthStart);
+        monthHandledCriteria.setStartimeLt(monthEnd);
+        long monthHandledCount = instInfoRepository.countByCriteria(monthHandledCriteria);
 
         long monthReadCount = modelId == null || modelId.isBlank()
                 ? 0L
-                : instCCMapper.countByModelIdAndCcTimeRange(modelId, monthStart, monthEnd);
+                : instCcRepository.countByModelIdAndCcTimeRange(modelId, monthStart, monthEnd);
 
-        LambdaQueryWrapper<ProcOpinionPO> monthReturnWrapper = new LambdaQueryWrapper<>();
-        monthReturnWrapper.eq(ProcOpinionPO::getResult, "back")
-                .ge(ProcOpinionPO::getCreateTime, monthStart)
-                .lt(ProcOpinionPO::getCreateTime, monthEnd);
-        long monthReturnCount = procOpinionMapper.selectCount(monthReturnWrapper);
+        long monthReturnCount = procOpinionRepository.countByResultAndCreateTimeRange("back", monthStart, monthEnd);
 
         // 对齐旧端 process-app 首页卡片口径：四个 nowMoth* 字段必须由真实数据产出，禁止模板默认值伪可用。
         info.put("nowMoth", monthStartCount);
@@ -372,21 +375,13 @@ public class ProcessInfoApplicationService {
         log.info("获取相关标题: stepId={}, procId={}, instId={}", stepId, procId, instId);
 
         if (instId != null && !instId.isBlank()) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo != null && instInfo.getName() != null && !instInfo.getName().isBlank()) {
                 return instInfo.getName();
             }
         }
 
-        LambdaQueryWrapper<ProcOpinionPO> wrapper = new LambdaQueryWrapper<>();
-        if (instId != null && !instId.isBlank()) {
-            wrapper.eq(ProcOpinionPO::getInstId, instId);
-        }
-        if (stepId != null && !stepId.isBlank()) {
-            wrapper.eq(ProcOpinionPO::getStepId, stepId);
-        }
-        wrapper.orderByDesc(ProcOpinionPO::getCreateTime);
-        ProcOpinionPO latestOpinion = procOpinionMapper.selectOne(wrapper.last("LIMIT 1"));
+        ProcOpinion latestOpinion = procOpinionRepository.findLatestByInstIdAndStepId(instId, stepId);
         if (latestOpinion != null && latestOpinion.getStepName() != null && !latestOpinion.getStepName().isBlank()) {
             return latestOpinion.getStepName();
         }
@@ -394,25 +389,18 @@ public class ProcessInfoApplicationService {
         return procId != null && !procId.isBlank() ? procId : "";
     }
 
-    public List<InstInfoPO> getRelatedInstList(String instId) {
+    public List<InstInfo> getRelatedInstList(String instId) {
         log.info("获取相关流程列表: instId={}", instId);
         if (instId == null || instId.isBlank()) {
             return List.of();
         }
 
-        InstInfoPO current = instInfoMapper.selectByInstId(instId);
+        InstInfo current = instInfoRepository.findByInstId(instId).orElse(null);
         if (current == null) {
             return List.of();
         }
 
-        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InstInfoPO::getStarter, current.getStarter())
-                .eq(InstInfoPO::getProcId, current.getProcId())
-                .eq(InstInfoPO::getDeleteStatus, 0)
-                .ne(InstInfoPO::getInstId, instId)
-                .orderByDesc(InstInfoPO::getStartime)
-                .last("LIMIT 20");
-        return instInfoMapper.selectList(wrapper);
+        return instInfoRepository.findRelatedInstList(current.getStarter(), current.getProcId(), instId);
     }
 
     public Map<String, Object> getStepDealInfo(String instId, String stepId) {
@@ -472,18 +460,18 @@ public class ProcessInfoApplicationService {
     public Map<String, Object> countOneselfPercentage(String userId) {
         log.info("统计个人实例百分比: userId={}", userId);
 
-        LambdaQueryWrapper<InstInfoPO> totalWrapper = new LambdaQueryWrapper<>();
-        totalWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long total = instInfoMapper.selectCount(totalWrapper);
+        InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();
+        totalCriteria.setDeleteStatus(0);
+        long total = instInfoRepository.countByCriteria(totalCriteria);
 
-        LambdaQueryWrapper<InstInfoPO> selfWrapper = new LambdaQueryWrapper<>();
-        selfWrapper.eq(InstInfoPO::getDeleteStatus, 0);
+        // 迁移前 userId 空白分支只构造了 LIMIT 0 的 Wrapper 但从未下发 SQL，这里保持「不触库直接 0」
+        long self = 0L;
         if (userId != null && !userId.isBlank()) {
-            selfWrapper.eq(InstInfoPO::getStarter, userId);
-        } else {
-            selfWrapper.last("LIMIT 0");
+            InstInfoQueryCriteria selfCriteria = new InstInfoQueryCriteria();
+            selfCriteria.setDeleteStatus(0);
+            selfCriteria.setStarter(userId);
+            self = instInfoRepository.countByCriteria(selfCriteria);
         }
-        long self = userId != null && !userId.isBlank() ? instInfoMapper.selectCount(selfWrapper) : 0L;
 
         double percentage = total > 0 ? (self * 100.0) / total : 0.0;
 
@@ -509,7 +497,7 @@ public class ProcessInfoApplicationService {
             throw new IllegalArgumentException("instanceId不能为空");
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instanceId);
+        InstInfo po = instInfoRepository.findByInstId(instanceId).orElse(null);
         if (po == null) {
             throw new IllegalArgumentException("流程实例不存在");
         }
@@ -556,7 +544,7 @@ public class ProcessInfoApplicationService {
         log.info("获取流程状况(旧接口): instId={}", instId);
         Map<String, Object> profile = new HashMap<>();
         try {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo == null) {
                 profile.put("success", false);
                 profile.put("message", "流程实例不存在");
@@ -646,16 +634,16 @@ public class ProcessInfoApplicationService {
      */
     private String resolveProcInstId(String instId) {
         if (instId == null || instId.isBlank()) return null;
-        if (flowableEngineService != null) {
+        if (flowableEngineGateway != null) {
             try {
                 // 1) 业务 instId 存的是 Flowable 的 business_key_，先反查真正的 proc_inst_id_
                 // （运行中与已结束的实例都能查到）
-                String byBusinessKey = flowableEngineService.findProcInstIdByBusinessKey(instId);
+                String byBusinessKey = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
                 if (byBusinessKey != null && !byBusinessKey.isBlank()) {
                     return byBusinessKey;
                 }
                 // 2) 兼容历史实例：instId 本身就是 proc_inst_id_
-                long count = flowableEngineService.countHistoricProcessInstances(instId);
+                long count = flowableEngineGateway.countHistoricProcessInstances(instId);
                 if (count > 0) {
                     return instId;
                 }
@@ -666,7 +654,7 @@ public class ProcessInfoApplicationService {
         // 3) 兜底：业务表有记录但 Flowable 历史缺失（如历史被清理）→ 返回业务 id，
         //    让后续依赖 fe_wf_opinion 的兜底逻辑仍能展示已有办理步骤
         try {
-            if (instInfoMapper.selectByInstId(instId) != null) {
+            if (instInfoRepository.findByInstId(instId).isPresent()) {
                 return instId;
             }
         } catch (Exception ignore) {
@@ -719,9 +707,9 @@ public class ProcessInfoApplicationService {
         // 本方法里业务表查询（意见/inst_step/办理人行/催办）继续用 instId，Flowable 查询用 procInstId。
         String procInstId = resolveProcInstId(instId);
         // 1. 拿 Flowable 所有 activity（按 start_time 升序）
-        List<HistoricActivityInstance> activities = procInstId == null
+        List<EngineHistoricActivity> activities = procInstId == null
                 ? List.of()
-                : flowableEngineService.listAllHistoricActivities(procInstId);
+                : flowableEngineGateway.listAllHistoricActivities(procInstId);
         if (activities == null || activities.isEmpty()) {
             // 没有 activity 时（理论上不应该发生）→ 兜底：只查意见表，至少能拿到已发生过的办理步骤
             return buildTimelineFromOpinionsOnly(instId, stepId);
@@ -731,51 +719,44 @@ public class ProcessInfoApplicationService {
         boolean processFinished = isProcessFinished(procInstId);
 
         // 3. 拿所有办理意见（按 stepId 分组）
-        LambdaQueryWrapper<ProcOpinionPO> opinionWrapper = new LambdaQueryWrapper<>();
-        opinionWrapper.eq(ProcOpinionPO::getInstId, instId);
-        opinionWrapper.orderByAsc(ProcOpinionPO::getCreateTime);
-        List<ProcOpinionPO> allOpinions = procOpinionMapper.selectList(opinionWrapper);
-        Map<String, List<ProcOpinionPO>> opinionsByStep = allOpinions.stream()
+        List<ProcOpinion> allOpinions = procOpinionRepository.listByInstIdAndStepIdOrderByCreateTimeAsc(instId, null);
+        Map<String, List<ProcOpinion>> opinionsByStep = allOpinions.stream()
                 .filter(o -> o.getStepId() != null && !o.getStepId().isBlank())
-                .collect(Collectors.groupingBy(ProcOpinionPO::getStepId));
+                .collect(Collectors.groupingBy(ProcOpinion::getStepId));
 
         // 4. 拿 Flowable 历史任务（按 stepDefinitionKey 分组）
-        List<HistoricTaskInstance> histTasks = procInstId == null
+        List<EngineHistoricTask> histTasks = procInstId == null
                 ? List.of()
-                : flowableEngineService.listHistoricTasks(procInstId);
-        Map<String, List<HistoricTaskInstance>> histTasksByStep = histTasks.stream()
-                .filter(t -> t.getTaskDefinitionKey() != null && !t.getTaskDefinitionKey().isBlank())
-                .collect(Collectors.groupingBy(HistoricTaskInstance::getTaskDefinitionKey));
+                : flowableEngineGateway.listHistoricTasks(procInstId);
+        Map<String, List<EngineHistoricTask>> histTasksByStep = histTasks.stream()
+                .filter(t -> t.taskDefinitionKey() != null && !t.taskDefinitionKey().isBlank())
+                .collect(Collectors.groupingBy(EngineHistoricTask::taskDefinitionKey));
 
         // 5. 拿 instStep（按 stepId 分组）
-        LambdaQueryWrapper<InstStepPO> stepWrapper = new LambdaQueryWrapper<>();
-        stepWrapper.eq(InstStepPO::getInstId, instId);
-        List<InstStepPO> instSteps = instStepMapper.selectList(stepWrapper);
-        Map<String, List<InstStepPO>> instStepByStepId = instSteps.stream()
+        List<InstStep> instSteps = instStepQueryRepository.listByInstId(instId);
+        Map<String, List<InstStep>> instStepByStepId = instSteps.stream()
                 .filter(s -> s.getStepId() != null && !s.getStepId().isBlank())
-                .collect(Collectors.groupingBy(InstStepPO::getStepId));
+                .collect(Collectors.groupingBy(InstStep::getStepId));
 
         // 6. 拿运行时 active tasks（用于判断哪些 UserTask 还在进行中）
         Set<String> activeStepIds = procInstId == null
                 ? Set.of()
-                : flowableEngineService.getRunningActiveActivities(procInstId).stream().collect(Collectors.toSet());
+                : flowableEngineGateway.getRunningActiveActivities(procInstId).stream().collect(Collectors.toSet());
 
         // 6.5 ：拿步骤办理人行，作为到达/阅读/办理时间的权威来源
         // （办理人行按业务 instId 存，这里必须用 instId 而不是 Flowable 的 proc_inst_id_）
-        Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>> signByStepUser =
-                loadSignRowsByStepUser(instId);
+        Map<String, Map<String, StepSignUser>> signByStepUser = loadSignRowsByStepUser(instId);
 
         // 7. 拿催办记录（按 stepId + toUserId 聚合得到 urgeStatus / urgeNum）
         // 催办映射表 Map<stepId, Map<userId, urgeNum>>，用 dict 结构避免每行 children 都查一次
         Map<String, Map<String, Integer>> urgeMapByStep;
         try {
-            List<org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO> urges =
-                    instUrgeMapper.selectByInstId(instId);
-            urgeMapByStep = (urges == null ? List.<org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO>of() : urges)
+            List<InstUrge> urges = instUrgeRepository.findByInstId(instId);
+            urgeMapByStep = (urges == null ? List.<InstUrge>of() : urges)
                     .stream()
                     .filter(u -> u.getStepId() != null && !u.getStepId().isBlank())
                     .collect(Collectors.groupingBy(
-                            org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO::getStepId,
+                            InstUrge::getStepId,
                             Collectors.groupingBy(
                                     u -> u.getToUserId() != null ? u.getToUserId() : "",
                                     Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
@@ -788,10 +769,10 @@ public class ProcessInfoApplicationService {
 
         // 8. 组装返回
         List<Map<String, Object>> steps = new ArrayList<>();
-        for (HistoricActivityInstance act : activities) {
-            String actId = act.getActivityId();
-            String actType = act.getActivityType();
-            String actName = act.getActivityName();
+        for (EngineHistoricActivity act : activities) {
+            String actId = act.activityId();
+            String actType = act.activityType();
+            String actName = act.activityName();
 
             // stepId 过滤（前端传入时）
             if (stepId != null && !stepId.isBlank() && !stepId.equals(actId)) {
@@ -806,8 +787,8 @@ public class ProcessInfoApplicationService {
             step.put("stepName", (actName == null || actName.isBlank()) ? actId : actName);
             step.put("stepType", actType);
 
-            LocalDateTime createTime = toLocalDateTime(act.getStartTime());
-            LocalDateTime dealTime = toLocalDateTime(act.getEndTime());
+            LocalDateTime createTime = act.startTime();
+            LocalDateTime dealTime = act.endTime();
             step.put("createTime", createTime);
             step.put("dealTime", dealTime);
             step.put("spendTime", calcSpendTime(createTime, dealTime));
@@ -831,14 +812,14 @@ public class ProcessInfoApplicationService {
             List<Map<String, Object>> children = new ArrayList<>();
             if (isUserTask) {
                 // 8a. UserTask：从历史任务 + 意见组装 children（按 userId 合并）
-                List<HistoricTaskInstance> tasks = histTasksByStep.getOrDefault(actId, List.of());
-                List<ProcOpinionPO> opinions = opinionsByStep.getOrDefault(actId, List.of());
+                List<EngineHistoricTask> tasks = histTasksByStep.getOrDefault(actId, List.of());
+                List<ProcOpinion> opinions = opinionsByStep.getOrDefault(actId, List.of());
 
                 // 以 HistoricTaskInstance 为准（因为它包含 assignee + startTime + endTime），
                 // 意见作为附加字段（opinion/result）。
                 Map<String, Map<String, Object>> childByUserId = new LinkedHashMap<>();
-                for (HistoricTaskInstance t : tasks) {
-                    String assignee = t.getAssignee();
+                for (EngineHistoricTask t : tasks) {
+                    String assignee = t.assignee();
                     if (assignee == null || assignee.isBlank()) {
                         continue;
                     }
@@ -849,16 +830,15 @@ public class ProcessInfoApplicationService {
                     });
                     // 到达时间 = 任务创建（进入本步骤）时间；
                     // 阅读时间不再用任务创建时间冒充，稍后由 fe_wf_step_sign_user.read_time 覆盖
-                    c.put("createTime", toLocalDateTime(t.getStartTime()));
+                    c.put("createTime", t.startTime());
                     c.put("readTime", null);
-                    c.put("dealTime", toLocalDateTime(t.getEndTime()));
-                    c.put("spendTime", calcSpendTime(
-                            toLocalDateTime(t.getStartTime()), toLocalDateTime(t.getEndTime())));
+                    c.put("dealTime", t.endTime());
+                    c.put("spendTime", calcSpendTime(t.startTime(), t.endTime()));
                 }
 
                 // 意见合并：找到该 assignee 在该步骤上的意见（可能多条：同意后又加签等）
                 // opinion.type 可能是 host 或 agent，用它来派生 children 的 host/agent 分类
-                for (ProcOpinionPO op : opinions) {
+                for (ProcOpinion op : opinions) {
                     String uid = op.getUserId() != null ? op.getUserId() : op.getApprover();
                     if (uid == null || uid.isBlank()) continue;
                     Map<String, Object> c = childByUserId.computeIfAbsent(uid, k -> {
@@ -878,7 +858,7 @@ public class ProcessInfoApplicationService {
 
                 // 兜底：如果完全没有 HistoricTask，但有意见（极端情况）
                 if (childByUserId.isEmpty()) {
-                    for (ProcOpinionPO op : opinions) {
+                    for (ProcOpinion op : opinions) {
                         String uid = op.getUserId() != null ? op.getUserId() : op.getApprover();
                         if (uid == null || uid.isBlank()) continue;
                         Map<String, Object> c = childByUserId.computeIfAbsent(uid, k -> {
@@ -897,16 +877,14 @@ public class ProcessInfoApplicationService {
                 //   阅读时间 readTime   = 该人第一次打开详情的时间（由详情页 markStepRead 写入，未读为 null）
                 //   办理时间 dealTime   = 该人提交离开本步骤的时间
                 // 同时剔除被转交人（transfer_status=1），保证表格里的办理人是「步骤最终实际办理人」。
-                Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> signRows =
-                        signByStepUser.getOrDefault(actId, Map.of());
+                Map<String, StepSignUser> signRows = signByStepUser.getOrDefault(actId, Map.of());
                 if (!signRows.isEmpty()) {
                     childByUserId.keySet().removeIf(uid -> {
-                        org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO s = signRows.get(uid);
+                        StepSignUser s = signRows.get(uid);
                         return s != null && Integer.valueOf(1).equals(s.getTransferStatus());
                     });
-                    for (Map.Entry<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> e
-                            : signRows.entrySet()) {
-                        org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO s = e.getValue();
+                    for (Map.Entry<String, StepSignUser> e : signRows.entrySet()) {
+                        StepSignUser s = e.getValue();
                         if (Integer.valueOf(1).equals(s.getTransferStatus())) {
                             continue;
                         }
@@ -935,9 +913,9 @@ public class ProcessInfoApplicationService {
                 enrichUserInfo(childByUserId.values());
 
                 // 加上 instStep 信息（receiveTime / dealUser）
-                List<InstStepPO> relatedSteps = instStepByStepId.getOrDefault(actId, List.of());
+                List<InstStep> relatedSteps = instStepByStepId.getOrDefault(actId, List.of());
                 if (!relatedSteps.isEmpty()) {
-                    InstStepPO firstStep = relatedSteps.get(0);
+                    InstStep firstStep = relatedSteps.get(0);
                     if (step.get("createTime") == null && firstStep.getReceiveTime() != null) {
                         step.put("createTime", firstStep.getReceiveTime());
                     }
@@ -967,9 +945,9 @@ public class ProcessInfoApplicationService {
             } else {
                 // 8b. 自动节点：children 为空，但前端能展示步骤名/时间
                 // 如果 instStep 里也有这条记录（例如外部系统记录的 StartEvent） → 补充
-                List<InstStepPO> relatedSteps = instStepByStepId.getOrDefault(actId, List.of());
+                List<InstStep> relatedSteps = instStepByStepId.getOrDefault(actId, List.of());
                 if (!relatedSteps.isEmpty()) {
-                    InstStepPO firstStep = relatedSteps.get(0);
+                    InstStep firstStep = relatedSteps.get(0);
                     if (firstStep.getReceiveTime() != null) {
                         step.put("createTime", firstStep.getReceiveTime());
                     }
@@ -995,17 +973,14 @@ public class ProcessInfoApplicationService {
      * 优先保留已办理且办理时间最新的那一行，保证表格展示的是「最终实际办理人」的时间。
      * 被转交人（transfer_status=1）在合并阶段直接丢弃。
      */
-    private Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>>
-            loadSignRowsByStepUser(String instId) {
-        Map<String, Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO>> result =
-                new HashMap<>();
+    private Map<String, Map<String, StepSignUser>> loadSignRowsByStepUser(String instId) {
+        Map<String, Map<String, StepSignUser>> result = new HashMap<>();
         try {
-            List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> rows =
-                    stepSignUserMapper.selectByInstId(instId);
+            List<StepSignUser> rows = stepSignUserRepository.listByInstId(instId);
             if (rows == null || rows.isEmpty()) {
                 return result;
             }
-            for (org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO row : rows) {
+            for (StepSignUser row : rows) {
                 if (row.getStepId() == null || row.getStepId().isBlank()
                         || row.getUserId() == null || row.getUserId().isBlank()) {
                     continue;
@@ -1013,10 +988,8 @@ public class ProcessInfoApplicationService {
                 if (Integer.valueOf(1).equals(row.getTransferStatus())) {
                     continue;
                 }
-                Map<String, org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO> byUser =
-                        result.computeIfAbsent(row.getStepId(), k -> new HashMap<>(4));
-                org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO exist =
-                        byUser.get(row.getUserId());
+                Map<String, StepSignUser> byUser = result.computeIfAbsent(row.getStepId(), k -> new HashMap<>(4));
+                StepSignUser exist = byUser.get(row.getUserId());
                 if (exist == null || betterSignRow(row, exist)) {
                     byUser.put(row.getUserId(), row);
                 }
@@ -1028,9 +1001,7 @@ public class ProcessInfoApplicationService {
     }
 
     /** 两行合并时谁更优：已办理优先，其次办理时间/创建时间更新 */
-    private static boolean betterSignRow(
-            org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO candidate,
-            org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO exist) {
+    private static boolean betterSignRow(StepSignUser candidate, StepSignUser exist) {
         boolean candDone = Integer.valueOf(1).equals(candidate.getDealStatus());
         boolean existDone = Integer.valueOf(1).equals(exist.getDealStatus());
         if (candDone != existDone) {
@@ -1054,7 +1025,7 @@ public class ProcessInfoApplicationService {
                 || userId == null || userId.isBlank()) {
             return false;
         }
-        boolean firstRead = stepSignUserMapper.markRead(instId, stepId, userId) > 0;
+        boolean firstRead = stepSignUserRepository.markRead(instId, stepId, userId) > 0;
         if (firstRead) {
             // 只在真正首次阅读时触发，重复打开详情不再执行附加操作。
             submitPostProcessService.triggerAppendFun(
@@ -1068,18 +1039,12 @@ public class ProcessInfoApplicationService {
      * 让前端至少有内容可渲染，不至于空白。
      */
     private List<Map<String, Object>> buildTimelineFromOpinionsOnly(String instId, String stepId) {
-        LambdaQueryWrapper<ProcOpinionPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ProcOpinionPO::getInstId, instId);
-        if (stepId != null && !stepId.isBlank()) {
-            wrapper.eq(ProcOpinionPO::getStepId, stepId);
-        }
-        wrapper.orderByAsc(ProcOpinionPO::getCreateTime);
-        List<ProcOpinionPO> opinions = procOpinionMapper.selectList(wrapper);
-        Map<String, List<ProcOpinionPO>> grouped = opinions.stream()
+        List<ProcOpinion> opinions = procOpinionRepository.listByInstIdAndStepIdOrderByCreateTimeAsc(instId, stepId);
+        Map<String, List<ProcOpinion>> grouped = opinions.stream()
                 .collect(Collectors.groupingBy(o -> o.getStepId() != null ? o.getStepId() : "unknown"));
 
         List<Map<String, Object>> steps = new ArrayList<>();
-        for (Map.Entry<String, List<ProcOpinionPO>> e : grouped.entrySet()) {
+        for (Map.Entry<String, List<ProcOpinion>> e : grouped.entrySet()) {
             Map<String, Object> step = new HashMap<>();
             step.put("stepId", e.getKey());
             step.put("stepName", e.getValue().get(0).getStepName() != null ? e.getValue().get(0).getStepName() : e.getKey());
@@ -1089,7 +1054,7 @@ public class ProcessInfoApplicationService {
 
             // children: 每个 userId 一条
             Map<String, Map<String, Object>> childByUserId = new LinkedHashMap<>();
-            for (ProcOpinionPO op : e.getValue()) {
+            for (ProcOpinion op : e.getValue()) {
                 String uid = op.getUserId() != null ? op.getUserId() : op.getApprover();
                 if (uid == null || uid.isBlank()) continue;
                 Map<String, Object> c = childByUserId.computeIfAbsent(uid, k -> {
@@ -1119,19 +1084,11 @@ public class ProcessInfoApplicationService {
      */
     private boolean isProcessFinished(String instId) {
         try {
-            return flowableEngineService.isProcessFinished(instId);
+            return flowableEngineGateway.isProcessFinished(instId);
         } catch (Exception e) {
             log.warn("判断流程结束状态失败: instId={}, err={}", instId, e.getMessage());
             return false;
         }
-    }
-
-    /**
-     * Date 转 LocalDateTime。
-     */
-    private static LocalDateTime toLocalDateTime(java.util.Date d) {
-        if (d == null) return null;
-        return LocalDateTime.ofInstant(d.toInstant(), ZoneId.systemDefault());
     }
 
     /**
@@ -1174,10 +1131,9 @@ public class ProcessInfoApplicationService {
         // 2. 批量查（即使 needLookup 空也调一次以便复用缓存）
         if (!needLookup.isEmpty()) {
             try {
-                List<org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> users =
-                        sysUserMapper.selectByUserIds(new ArrayList<>(needLookup));
+                List<SysUser> users = sysUserRepository.findByUserIds(new ArrayList<>(needLookup));
                 if (users != null) {
-                    for (org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO u : users) {
+                    for (SysUser u : users) {
                         if (u != null && u.getUserId() != null) {
                             userCacheLocal.put(String.valueOf(u.getUserId()), u);
                         }
@@ -1195,7 +1151,7 @@ public class ProcessInfoApplicationService {
             String uid = String.valueOf(uidObj);
             if (uid.isBlank()) continue;
 
-            org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO u = userCacheLocal.get(uid);
+            SysUser u = userCacheLocal.get(uid);
             if (u == null) {
                 c.putIfAbsent("userName", uid);
                 c.putIfAbsent("loginName", uid);
@@ -1218,13 +1174,12 @@ public class ProcessInfoApplicationService {
      * 查单个 sys_user（保留兼容老调用）。
      * 优先用本地缓存，缓存未命中走批量接口（单元素）。
      */
-    private org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO lookupUser(String userId) {
+    private SysUser lookupUser(String userId) {
         if (userId == null || userId.isBlank()) return null;
-        org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO cached = userCacheLocal.get(userId);
+        SysUser cached = userCacheLocal.get(userId);
         if (cached != null) return cached;
         try {
-            org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO u =
-                    sysUserMapper.selectUserDetailById(userId);
+            SysUser u = sysUserRepository.findUserDetailById(userId);
             if (u != null) {
                 userCacheLocal.put(userId, u);
             }
@@ -1239,12 +1194,9 @@ public class ProcessInfoApplicationService {
         log.info("获取步骤处理结果: instId={}", instId);
         Map<String, Object> result = new HashMap<>();
         try {
-            LambdaQueryWrapper<ProcOpinionPO> opinionWrapper = new LambdaQueryWrapper<>();
-            opinionWrapper.eq(ProcOpinionPO::getInstId, instId);
-            opinionWrapper.orderByAsc(ProcOpinionPO::getCreateTime);
-            List<ProcOpinionPO> opinions = procOpinionMapper.selectList(opinionWrapper);
+            List<ProcOpinion> opinions = procOpinionRepository.listByInstIdAndStepIdOrderByCreateTimeAsc(instId, null);
 
-            Map<String, List<ProcOpinionPO>> groupedByStep = opinions.stream()
+            Map<String, List<ProcOpinion>> groupedByStep = opinions.stream()
                     .collect(Collectors.groupingBy(op -> op.getStepId() != null ? op.getStepId() : "unknown"));
 
             List<Map<String, Object>> stepResults = groupedByStep.entrySet().stream().map(entry -> {
@@ -1613,10 +1565,7 @@ public class ProcessInfoApplicationService {
     public List<Map<String, Object>> getProcessTimeline(String instId) {
         log.info("获取流程时间线: instId={}", instId);
         try {
-            LambdaQueryWrapper<ProcOpinionPO> opinionWrapper = new LambdaQueryWrapper<>();
-            opinionWrapper.eq(ProcOpinionPO::getInstId, instId);
-            opinionWrapper.orderByAsc(ProcOpinionPO::getCreateTime);
-            List<ProcOpinionPO> opinions = procOpinionMapper.selectList(opinionWrapper);
+            List<ProcOpinion> opinions = procOpinionRepository.listByInstIdAndStepIdOrderByCreateTimeAsc(instId, null);
 
             return opinions.stream().map(op -> {
                 Map<String, Object> item = new HashMap<>();
@@ -1740,7 +1689,7 @@ public class ProcessInfoApplicationService {
         return result;
     }
 
-    private Map<String, Object> toOpinionItem(ProcOpinionPO op) {
+    private Map<String, Object> toOpinionItem(ProcOpinion op) {
         Map<String, Object> item = new HashMap<>();
         item.put("userId", op.getUserId());
         item.put("userName", op.getUserName());
@@ -1761,20 +1710,20 @@ public class ProcessInfoApplicationService {
         int safePageNo = Math.max(pageNo, 1);
         int safePageSize = pageSize > 0 ? pageSize : 20;
 
-        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
+        InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
+        criteria.setDeleteStatus(0);
         if (name != null && !name.isBlank()) {
-            wrapper.like(InstInfoPO::getName, name.trim());
+            criteria.setName(name.trim());
         }
         if (cateId > 0) {
-            wrapper.eq(InstInfoPO::getProcId, String.valueOf(cateId));
+            criteria.setProcId(String.valueOf(cateId));
         }
         if (me != null && !me.isBlank()) {
-            wrapper.eq(InstInfoPO::getStarter, me);
+            criteria.setStarter(me);
         }
-        wrapper.orderByDesc(InstInfoPO::getStartime);
+        criteria.setOrderByStartimeDesc(true);
 
-        List<InstInfoPO> all = instInfoMapper.selectList(wrapper);
+        List<InstInfo> all = instInfoRepository.findByCriteria(criteria);
         int from = Math.min((safePageNo - 1) * safePageSize, all.size());
         int to = Math.min(from + safePageSize, all.size());
 
@@ -1796,18 +1745,18 @@ public class ProcessInfoApplicationService {
         int safePageNo = Math.max(pageNo, 1);
         int safePageSize = pageSize > 0 ? pageSize : 20;
 
-        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
+        InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
+        criteria.setDeleteStatus(0);
         if (name != null && !name.isBlank()) {
-            wrapper.like(InstInfoPO::getName, name.trim());
+            criteria.setName(name.trim());
         }
         List<String> keyCandidates = splitCsv(keyList);
         if (!keyCandidates.isEmpty()) {
-            wrapper.in(InstInfoPO::getProcId, keyCandidates);
+            criteria.setProcIds(keyCandidates);
         }
-        wrapper.orderByDesc(InstInfoPO::getStartime);
+        criteria.setOrderByStartimeDesc(true);
 
-        List<InstInfoPO> all = instInfoMapper.selectList(wrapper);
+        List<InstInfo> all = instInfoRepository.findByCriteria(criteria);
         int from = Math.min((safePageNo - 1) * safePageSize, all.size());
         int to = Math.min(from + safePageSize, all.size());
 
@@ -1827,7 +1776,7 @@ public class ProcessInfoApplicationService {
     public Map<String, Object> getInstColumnData(String instId, String columns, int pageNo, int pageSize) {
         log.info("获取表单列数据: instId={}, columns={}, pageNo={}", instId, columns, pageNo);
         Map<String, Object> result = new HashMap<>();
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             result.put("instId", instId);
             result.put("data", List.of());
@@ -1871,15 +1820,15 @@ public class ProcessInfoApplicationService {
     public long countDelNum(String userId, String procId, String stepId, String cateId) {
         log.info("统计删除数量: userId={}, procId={}", userId, procId);
         try {
-            LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(InstInfoPO::getDeleteStatus, 1);
+            InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
+            criteria.setDeleteStatus(1);
             if (userId != null && !userId.isBlank()) {
-                wrapper.eq(InstInfoPO::getStarter, userId);
+                criteria.setStarter(userId);
             }
             if (procId != null && !procId.isBlank()) {
-                wrapper.eq(InstInfoPO::getProcId, procId);
+                criteria.setProcId(procId);
             }
-            return instInfoMapper.selectCount(wrapper);
+            return instInfoRepository.countByCriteria(criteria);
         } catch (Exception e) {
             log.error("统计删除数量异常: userId={}", userId, e);
             return 0;
@@ -1899,7 +1848,7 @@ public class ProcessInfoApplicationService {
         // 迁移兼容：拼接区先输出基础上下文，避免旧端依赖该接口时出现“success=true但data空壳且无定位信息”。
         List<Map<String, Object>> data = new ArrayList<>();
         if (instId != null && !instId.isBlank()) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo != null) {
                 Map<String, Object> instNode = new HashMap<>();
                 instNode.put("instId", instInfo.getInstId());
@@ -1966,7 +1915,7 @@ public class ProcessInfoApplicationService {
     public Map<String, Object> getInstInfo(String instId) {
         log.info("获取实例信息: instId={}", instId);
         Map<String, Object> result = new HashMap<>();
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo != null) {
             result.put("instId", instInfo.getInstId());
             result.put("name", instInfo.getName());
@@ -1990,7 +1939,7 @@ public class ProcessInfoApplicationService {
         List<Map<String, Object>> buttons = new ArrayList<>();
 
         if (instId != null && !instId.isBlank()) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo != null && instInfo.getDeleteStatus() != null && instInfo.getDeleteStatus() == 0) {
                 Map<String, Object> detailBtn = new HashMap<>();
                 detailBtn.put("key", "detail");
@@ -2027,7 +1976,7 @@ public class ProcessInfoApplicationService {
         result.put("instId", instId);
 
         Map<String, Object> formConfig = new HashMap<>();
-        InstInfoPO instInfo = (instId == null || instId.isBlank()) ? null : instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = (instId == null || instId.isBlank()) ? null : instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo != null && instInfo.getStepFormInfo() != null && !instInfo.getStepFormInfo().isBlank()) {
             formConfig.put("raw", instInfo.getStepFormInfo());
         } else {
@@ -2053,12 +2002,10 @@ public class ProcessInfoApplicationService {
 
         List<Map<String, Object>> handlers = new ArrayList<>();
         if (instId != null && !instId.isBlank()) {
-            LambdaQueryWrapper<ProcOpinionPO> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ProcOpinionPO::getInstId, instId).orderByDesc(ProcOpinionPO::getCreateTime);
-            List<ProcOpinionPO> opinions = procOpinionMapper.selectList(wrapper);
+            List<ProcOpinion> opinions = procOpinionRepository.listByInstIdOrderByCreateTimeDesc(instId);
 
             Set<String> dedup = new LinkedHashSet<>();
-            for (ProcOpinionPO opinion : opinions) {
+            for (ProcOpinion opinion : opinions) {
                 String userId = firstNonBlank(opinion.getUserId(), opinion.getApprover());
                 String userName = firstNonBlank(opinion.getUserName(), opinion.getApproverName());
                 if (userId == null || userId.isBlank() || !dedup.add(userId)) {
@@ -2089,14 +2036,10 @@ public class ProcessInfoApplicationService {
 
         List<Map<String, Object>> handlers = new ArrayList<>();
         if (instId != null && !instId.isBlank() && stepId != null && !stepId.isBlank()) {
-            LambdaQueryWrapper<ProcOpinionPO> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ProcOpinionPO::getInstId, instId)
-                    .eq(ProcOpinionPO::getStepId, stepId)
-                    .orderByDesc(ProcOpinionPO::getCreateTime);
-            List<ProcOpinionPO> opinions = procOpinionMapper.selectList(wrapper);
+            List<ProcOpinion> opinions = procOpinionRepository.listByInstIdAndStepIdOrderByCreateTimeDesc(instId, stepId);
 
             Set<String> dedup = new LinkedHashSet<>();
-            for (ProcOpinionPO opinion : opinions) {
+            for (ProcOpinion opinion : opinions) {
                 String userId = firstNonBlank(opinion.getUserId(), opinion.getApprover());
                 String userName = firstNonBlank(opinion.getUserName(), opinion.getApproverName());
                 if (userId == null || userId.isBlank() || !dedup.add(userId)) {
@@ -2124,13 +2067,13 @@ public class ProcessInfoApplicationService {
             throw new IllegalArgumentException("流程实例ID不能为空");
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new IllegalArgumentException("流程实例不存在");
         }
 
         // 迁移兼容：催办信息先以流程意见方式记录，避免“调用成功但无可追踪痕迹”的假可用。
-        ProcOpinionPO opinion = new ProcOpinionPO();
+        ProcOpinion opinion = new ProcOpinion();
         opinion.setInstId(instId);
         opinion.setStepId(stepId);
         opinion.setStepName(instInfo.getCurrentStepName());
@@ -2140,7 +2083,7 @@ public class ProcessInfoApplicationService {
         opinion.setResult("urge");
         opinion.setOpinion("催办提醒");
         opinion.setCreateTime(LocalDateTime.now());
-        procOpinionMapper.insert(opinion);
+        procOpinionRepository.insert(opinion);
     }
 
     /**
@@ -2155,7 +2098,7 @@ public class ProcessInfoApplicationService {
 
         urgeProcess(userId, instId, stepId);
 
-        ProcOpinionPO targetOpinion = new ProcOpinionPO();
+        ProcOpinion targetOpinion = new ProcOpinion();
         targetOpinion.setInstId(instId);
         targetOpinion.setStepId(stepId);
         targetOpinion.setUserId(userId);
@@ -2164,7 +2107,7 @@ public class ProcessInfoApplicationService {
         targetOpinion.setResult("urge_single");
         targetOpinion.setOpinion("催办目标:" + urgeLoginName.trim());
         targetOpinion.setCreateTime(LocalDateTime.now());
-        procOpinionMapper.insert(targetOpinion);
+        procOpinionRepository.insert(targetOpinion);
     }
 
     /**
@@ -2208,7 +2151,7 @@ public class ProcessInfoApplicationService {
         return null;
     }
 
-    private Map<String, Object> toInstSummary(InstInfoPO inst) {
+    private Map<String, Object> toInstSummary(InstInfo inst) {
         Map<String, Object> item = new HashMap<>();
         item.put("instId", inst.getInstId());
         item.put("procId", inst.getProcId());
@@ -2250,13 +2193,11 @@ public class ProcessInfoApplicationService {
             return result;
         }
 
-        LambdaQueryWrapper<ProcOpinionPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ProcOpinionPO::getInstId, instId);
-        List<ProcOpinionPO> opinions = procOpinionMapper.selectList(wrapper);
+        List<ProcOpinion> opinions = procOpinionRepository.listByInstId(instId);
 
         Map<String, Long> stepDealCounts = opinions.stream()
                 .filter(op -> op.getStepId() != null && !op.getStepId().isBlank())
-                .collect(Collectors.groupingBy(ProcOpinionPO::getStepId, Collectors.counting()));
+                .collect(Collectors.groupingBy(ProcOpinion::getStepId, Collectors.counting()));
 
         result.put("instId", instId);
         result.put("stepDealCounts", stepDealCounts);
@@ -2341,7 +2282,7 @@ public class ProcessInfoApplicationService {
         if (userId == null || userId.isBlank() || instId == null || instId.isBlank()) {
             return false;
         }
-        return instCCMapper.countByInstIdAndUserId(instId, userId) > 0;
+        return instCcRepository.countByInstIdAndUserId(instId, userId) > 0;
     }
 
     /**
@@ -2352,15 +2293,15 @@ public class ProcessInfoApplicationService {
         log.info("获取流程发起数量统计: userId={}", userId);
 
         // 最近使用数量
-        LambdaQueryWrapper<InstInfoPO> recentWrapper = new LambdaQueryWrapper<>();
-        recentWrapper.eq(InstInfoPO::getStarter, userId);
-        recentWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long recentCount = instInfoMapper.selectCount(recentWrapper);
+        InstInfoQueryCriteria recentCriteria = new InstInfoQueryCriteria();
+        recentCriteria.setStarter(userId);
+        recentCriteria.setDeleteStatus(0);
+        long recentCount = instInfoRepository.countByCriteria(recentCriteria);
 
         // 全部数量
-        LambdaQueryWrapper<InstInfoPO> allWrapper = new LambdaQueryWrapper<>();
-        allWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long allCount = instInfoMapper.selectCount(allWrapper);
+        InstInfoQueryCriteria allCriteria = new InstInfoQueryCriteria();
+        allCriteria.setDeleteStatus(0);
+        long allCount = instInfoRepository.countByCriteria(allCriteria);
 
         // 收藏数量从缓存读取，不允许使用 increment 这种有副作用的“读即写”方式，避免统计被动上涨。
         String favoriteKey = "flowengine:favorite:count:" + userId;
@@ -2391,20 +2332,20 @@ public class ProcessInfoApplicationService {
         log.info("获取流程分类数量统计: userId={}", userId);
 
         // 统计各状态的实例数量
-        LambdaQueryWrapper<InstInfoPO> runningWrapper = new LambdaQueryWrapper<>();
-        runningWrapper.eq(InstInfoPO::getStatus, 1); // 运行中
-        runningWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long runningCount = instInfoMapper.selectCount(runningWrapper);
+        InstInfoQueryCriteria runningCriteria = new InstInfoQueryCriteria();
+        runningCriteria.setStatus(1); // 运行中
+        runningCriteria.setDeleteStatus(0);
+        long runningCount = instInfoRepository.countByCriteria(runningCriteria);
 
-        LambdaQueryWrapper<InstInfoPO> completedWrapper = new LambdaQueryWrapper<>();
-        completedWrapper.eq(InstInfoPO::getStatus, 2); // 已完成
-        completedWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long completedCount = instInfoMapper.selectCount(completedWrapper);
+        InstInfoQueryCriteria completedCriteria = new InstInfoQueryCriteria();
+        completedCriteria.setStatus(2); // 已完成
+        completedCriteria.setDeleteStatus(0);
+        long completedCount = instInfoRepository.countByCriteria(completedCriteria);
 
-        LambdaQueryWrapper<InstInfoPO> suspendedWrapper = new LambdaQueryWrapper<>();
-        suspendedWrapper.eq(InstInfoPO::getStatus, 3); // 已挂起
-        suspendedWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long suspendedCount = instInfoMapper.selectCount(suspendedWrapper);
+        InstInfoQueryCriteria suspendedCriteria = new InstInfoQueryCriteria();
+        suspendedCriteria.setStatus(3); // 已挂起
+        suspendedCriteria.setDeleteStatus(0);
+        long suspendedCount = instInfoRepository.countByCriteria(suspendedCriteria);
 
         Map<String, Object> result = new HashMap<>();
         result.put("running", runningCount);

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowable.task.api.Task;
 import org.flowengine.workflow.application.workflow.dto.StartStepInitContext;
 import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
@@ -12,15 +11,18 @@ import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepApproverResolver;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.ProcessDefinitionVersionRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,18 +91,18 @@ public class WorkflowStartStepApplicationService {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final StepSignUserRepository stepSignUserRepository;
     private final UserResolveAppService userResolveAppService;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
+    private final WorkflowModelRepository workflowModelRepository;
     /** PR #3 硬阻塞：legacy 表 step 配置 + 审批人解析 */
     private final StepApproverResolver stepApproverResolver;
     // conditionUser 改走统一解析（与提交/预览同口径），替代旧 conditionJson 注入路径
     private final StepUserConfigResolveService stepUserConfigResolveService;
     // 流程定义版本化快照）：用于启动时反查 version 表的快照 JSON
-    private final ProcessDefinitionMapper processDefinitionMapper;
+    private final ProcessDefinitionVersionRepository processDefinitionVersionRepository;
     // 用于发待办通知（包含 WebSocket 推送）。
     // 本服务虽然保留字段，但 L3 副作用（待办通知 / 抄送 / WebSocket 推送）已重构为
     // 由 InstanceStartedEventListener 异步消费，本类内部不再调用 sendTodoNotification。
@@ -192,12 +194,12 @@ public class WorkflowStartStepApplicationService {
                 instId, procId, procKey, starterId, startMode, ctx.getTriggerScene());
 
         // ============ 1. 幂等保护：已有 step_sign_user → 直接返回 ============
-        List<StepSignUserPO> existing = stepSignUserMapper.selectByInstId(instId);
+        List<StepSignUser> existing = stepSignUserRepository.listByInstId(instId);
         if (existing != null && !existing.isEmpty()) {
             log.info("[启动步骤初始化] 幂等跳过：instId={} 已存在 {} 条待办记录", instId, existing.size());
             // 幂等命中时也回传已有待办人集合，让通知能正常发出
             Set<String> existingUsers = existing.stream()
-                    .map(StepSignUserPO::getUserId)
+                    .map(StepSignUser::getUserId)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
             return StartStepResult.notWritten().withAssignees(existingUsers);
@@ -211,12 +213,12 @@ public class WorkflowStartStepApplicationService {
         //                进而误触发下面"无运行时 UserTask"分支，生成 fake taskId（stepId_UUID 后缀），
         //                这个 fake taskId 之后在 getProfileDetail 中被原样返回给前端，
         //                前端拿去调 /workflow/task/{fakeTaskId}/next-steps 就抛"任务不存在"。
-        String realProcInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+        String realProcInstId = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
         if (realProcInstId == null || realProcInstId.isBlank()) {
             // 兜底：兼容"inst_id == procInstId"的设计（即未走历史实现的实例）。
             realProcInstId = instId;
         }
-        List<Task> activeTasks = flowableEngineService.listActiveTasksByInstanceId(realProcInstId);
+        List<EngineTask> activeTasks = flowableEngineGateway.listActiveTasksByInstanceId(realProcInstId);
         
         String firstStepId;
         String firstTaskId;
@@ -224,10 +226,10 @@ public class WorkflowStartStepApplicationService {
         
         if (!activeTasks.isEmpty()) {
             // 有运行时 UserTask → 使用第一个
-            Task firstTask = activeTasks.get(0);
-            firstStepId = firstTask.getTaskDefinitionKey();
-            firstTaskId = firstTask.getId();
-            firstStepName = firstTask.getName();
+            EngineTask firstTask = activeTasks.get(0);
+            firstStepId = firstTask.stepId();
+            firstTaskId = firstTask.taskId();
+            firstStepName = firstTask.name();
             log.info("[启动步骤初始化] 使用运行时 UserTask: stepId={}, taskId={}", firstStepId, firstTaskId);
         } else {
             // 无运行时 UserTask（如普通 task / serviceTask 自动执行）→ 从 BPMN 模型解析第一个任务节点
@@ -256,7 +258,7 @@ public class WorkflowStartStepApplicationService {
         // 加 try/catch，单条失败不能让整个事务 rollback-only。
         // 用 REQUIRED 后，insert 抛异常会污染外层事务（start 方法里 inst_info 写入同一个事务），
         // 所以必须在局部 catch 住，让后续 step_sign_user 等步骤仍能继续。
-        InstStepPO instStep = new InstStepPO();
+        InstStep instStep = new InstStep();
         instStep.setStepInstanceId(UUID.randomUUID().toString().replace("-", ""));
         instStep.setInstId(instId);
         instStep.setProcId(procId);
@@ -267,7 +269,7 @@ public class WorkflowStartStepApplicationService {
         instStep.setDealUser(starterId);
         instStep.setDelFlag(0);
         try {
-            instStepMapper.insert(instStep);
+            instStepQueryRepository.insert(instStep);
         } catch (Exception ex) {
             log.error("[启动步骤初始化] 写 fe_wf_inst_step 失败: instId={}, stepId={}, err={}",
                     instId, firstStepId, ex.getMessage(), ex);
@@ -435,7 +437,7 @@ public class WorkflowStartStepApplicationService {
             return;
         }
         // 查询实例拿到 process_name / name 作为通知标题
-        InstInfoPO instPo = instInfoMapper.selectByInstId(instId);
+        InstInfo instPo = instInfoRepository.findByInstId(instId).orElse(null);
         String processName = (instPo != null && instPo.getProcessName() != null && !instPo.getProcessName().isBlank())
                 ? instPo.getProcessName()
                 : (instPo != null && instPo.getName() != null ? instPo.getName() : firstStepName);
@@ -465,7 +467,7 @@ public class WorkflowStartStepApplicationService {
      */
     private void insertSignUser(String instId, String stepId, String taskId, String userId, int userType, int sortNo,
                                 Integer procVersion, String modelId) {
-        StepSignUserPO signUser = new StepSignUserPO();
+        StepSignUser signUser = new StepSignUser();
         signUser.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
         signUser.setInstid(instId);
         signUser.setStepid(stepId);
@@ -482,7 +484,7 @@ public class WorkflowStartStepApplicationService {
         signUser.setModelId(modelId);
         signUser.setCreateTime(LocalDateTime.now());
         signUser.setDelFlag(0);
-        stepSignUserMapper.insert(signUser);
+        stepSignUserRepository.insert(signUser);
     }
 
     /**
@@ -721,7 +723,7 @@ public class WorkflowStartStepApplicationService {
                                            String taskId, Set<String> todoUserIds,
                                            String modelId, Integer procVersion) {
         try {
-            InstInfoPO po = instInfoMapper.selectByInstId(instId);
+            InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
             if (po == null) {
                 log.warn("[启动步骤初始化] inst_info 不存在，跳过回填: instId={}", instId);
                 return;
@@ -748,7 +750,7 @@ public class WorkflowStartStepApplicationService {
                 po.setProcVersion(versionToWrite);
             }
             po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instInfoRepository.updateById(po);
             // 当前办理人由前端/接口侧联表 fe_wf_step_sign_user 实时取，此处不写库
             log.debug("[启动步骤初始化] 回填 inst_info 完成: instId={}, stepId={}, taskId={}, 待办人数={}",
                     instId, stepId, taskId, todoUserIds == null ? 0 : todoUserIds.size());
@@ -795,7 +797,7 @@ public class WorkflowStartStepApplicationService {
         }
         try {
             // 1. 查 fe_wf_model 表获取 BPMN XML
-            var model = workflowModelMapper.selectByModelKey(procKey);
+            var model = workflowModelRepository.findByModelKey(procKey).orElse(null);
             if (model == null) {
                 log.warn("[findFirstTaskFromBpmn] 未找到模型: procKey={}", procKey);
                 return null;
@@ -853,7 +855,7 @@ public class WorkflowStartStepApplicationService {
     /**
      * 从 WorkflowModelPO 中提取 BPMN XML（优先 bpmn_xml，否则从 model_editor_json 解 JSON 拿 bpmnXml）。
      */
-    private String extractBpmnXml(org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO model) {
+    private String extractBpmnXml(WorkflowModel model) {
         if (model == null) return null;
         String bpmnXml = model.getBpmnXml();
         if (bpmnXml != null && !bpmnXml.isBlank()) return bpmnXml;
@@ -973,7 +975,7 @@ public class WorkflowStartStepApplicationService {
             return;
         }
         try {
-            InstInfoPO instPo = instInfoMapper.selectByInstId(instId);
+            InstInfo instPo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instPo == null) {
                 log.warn("[启动快照] inst_info 不存在，跳过: instId={}", instId);
                 return;
@@ -981,9 +983,9 @@ public class WorkflowStartStepApplicationService {
 
             // 第 1 优先：按 (procKey, version) 查 version 表
             ParsedProcRef ref = parseProcRef(procId);
-            ProcessDefinitionPO versionPo = null;
+            ProcessDefinitionVersion versionPo = null;
             if (ref != null) {
-                versionPo = processDefinitionMapper.selectByKeyAndVersion(ref.modelKey, ref.version);
+                versionPo = processDefinitionVersionRepository.findByKeyAndVersion(ref.modelKey, ref.version).orElse(null);
             }
 
             if (versionPo != null) {
@@ -1038,7 +1040,7 @@ public class WorkflowStartStepApplicationService {
                 }
                 if (dirty) {
                     instPo.setUpdateTime(LocalDateTime.now());
-                    instInfoMapper.updateById(instPo);
+                    instInfoRepository.updateById(instPo);
                     log.info("[启动快照] 已冻结 version 表快照: instId={}, key={}, version={}, "
                                     + "versionDbId={}, hash={}",
                             instId, ref.modelKey, ref.version, versionPo.getId(),
@@ -1049,13 +1051,12 @@ public class WorkflowStartStepApplicationService {
             } else {
                 // 第 2 兜底：version 表无记录，老逻辑保留（仅快照 BPMN XML）
                 if (isBlank(instPo.getBpmnXmlSnapshot())) {
-                    org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO
-                            modelPo = workflowModelMapper.selectByModelKey(procKey);
+                    WorkflowModel modelPo = workflowModelRepository.findByModelKey(procKey).orElse(null);
                     String bpmnXml = extractBpmnXml(modelPo);
                     if (isNotBlank(bpmnXml)) {
                         instPo.setBpmnXmlSnapshot(bpmnXml);
                         instPo.setUpdateTime(LocalDateTime.now());
-                        instInfoMapper.updateById(instPo);
+                        instInfoRepository.updateById(instPo);
                         log.info("[启动快照] version 表无记录，回退到 BPMN XML 兜底: instId={}, procKey={}, "
                                 + "xmlLen={}", instId, procKey, bpmnXml.length());
                     }

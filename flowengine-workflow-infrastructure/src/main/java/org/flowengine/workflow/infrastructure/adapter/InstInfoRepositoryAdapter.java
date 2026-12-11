@@ -791,6 +791,19 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         if (c.getStartimeTo() != null && !c.getStartimeTo().isBlank()) {
             wrapper.le(InstInfoPO::getStartime, c.getStartimeTo());
         }
+        // AD-002 第六批：ProcessInfoApplicationService 迁移新增条件（null 默认不追加，既有调用方不受影响）
+        if (c.getStatusNe() != null) {
+            wrapper.ne(InstInfoPO::getStatus, c.getStatusNe());
+        }
+        if (c.getProcIds() != null && !c.getProcIds().isEmpty()) {
+            wrapper.in(InstInfoPO::getProcId, c.getProcIds());
+        }
+        if (c.getStartimeGe() != null) {
+            wrapper.ge(InstInfoPO::getStartime, c.getStartimeGe());
+        }
+        if (c.getStartimeLt() != null) {
+            wrapper.lt(InstInfoPO::getStartime, c.getStartimeLt());
+        }
         if (withOrder && c.isOrderByStartimeDesc()) {
             wrapper.orderByDesc(InstInfoPO::getStartime);
         }
@@ -919,6 +932,12 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         // updateById 的默认 FieldStrategy.NOT_NULL 语义不变——procVersion 为 null 时不进 UPDATE 语句，
         // 与本方法其余字段的历史行为一致，不会误清空已有值。
         po.setProcVersion(info.getProcVersion());
+        // 20261212-chenweihua：AD-002 第六批补齐。StartStep 启动快照要把 version 表主键
+        // 冻结进 proc_definition_db_id，此前 toPO 漏映射会让该列永远写不进去（读侧 toDomain
+        // 有映射、写侧没有，读写不对称）。既有写调用方逐一核验均为无操作：
+        // 草稿/紧急程度/自由流程取消都是「读全行→改个别字段→回写」，本列原值回写；
+        // 快照服务与两条 insert 路径从不设置本字段（null 不进 SET），行为零变化。
+        po.setProcDefinitionDbId(info.getProcDefinitionDbId());
         // 快照字段此前在 toPO 中被整体遗漏，导致
         // ProcessInstanceSnapshotService 日志打印"已首次写入"，实际 UPDATE 语句里根本没有这些列，
         // fe_wf_inst_info.snapshot_* 恒为 NULL（StepSelector 取不到默认办理人、审批不弹窗失效、
@@ -940,5 +959,41 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     @Override
     public int physicalDeleteByInstId(String instId) {
         return instInfoMapper.physicalDeleteByInstId(instId);
+    }
+
+    // ==================== AD-002 第六批新增（ProcessInfoApplicationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 两参原样转交自定义 SQL，影响行数不做加工。 */
+    @Override
+    public int updateUrgency(String instId, String urgency) {
+        return instInfoMapper.updateUrgency(instId, urgency);
+    }
+
+    /** {@inheritDoc} 两参原样转交自定义 SQL，影响行数不做加工。 */
+    @Override
+    public int updateWorkName(String instId, String workName) {
+        return instInfoMapper.updateWorkName(instId, workName);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：Wrapper 逐字搬移迁移前 getRelatedInstList 的条件——
+     * 四个条件均无条件追加（含 null 入参），startime 倒序 + last("LIMIT 20")，
+     * selectList 语义（非 selectPage，不下发 COUNT）。
+     */
+    @Override
+    public List<InstInfo> findRelatedInstList(String starter, String procId, String excludeInstId) {
+        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(InstInfoPO::getStarter, starter)
+                .eq(InstInfoPO::getProcId, procId)
+                .eq(InstInfoPO::getDeleteStatus, 0)
+                .ne(InstInfoPO::getInstId, excludeInstId)
+                .orderByDesc(InstInfoPO::getStartime)
+                .last("LIMIT 20");
+        List<InstInfoPO> poList = instInfoMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream().map(this::toDomain).collect(Collectors.toList());
     }
 }

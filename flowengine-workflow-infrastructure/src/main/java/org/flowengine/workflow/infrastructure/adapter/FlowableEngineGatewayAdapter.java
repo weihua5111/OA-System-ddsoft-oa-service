@@ -276,7 +276,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         if (ht == null) {
             return null;
         }
-        return new EngineTask(ht.getId(), ht.getTaskDefinitionKey(), ht.getAssignee());
+        return new EngineTask(ht.getId(), ht.getTaskDefinitionKey(), ht.getAssignee(), ht.getName(), ht.getProcessInstanceId());
     }
 
     /**
@@ -365,7 +365,7 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         if (task == null) {
             return null;
         }
-        return new EngineTask(task.getId(), task.getTaskDefinitionKey(), task.getAssignee());
+        return new EngineTask(task.getId(), task.getTaskDefinitionKey(), task.getAssignee(), task.getName(), task.getProcessInstanceId());
     }
 
     // ==================== AD-002 第五批新增（TaskQueryService / ProcessDefinitionApplicationService 注入端口化，薄委托） ====================
@@ -392,5 +392,88 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
     @Override
     public String getDeploymentCategory(String deploymentId) {
         return flowableEngineService.getDeploymentCategory(deploymentId);
+    }
+
+    // ==================== AD-002 第六批新增（SubmitPostProcess/StartStep/ProcessInfo 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：引擎服务 getHistoricProcessInstance 内部已对查询异常
+     * 吞掉并返回 null，本适配器不再叠加 try-catch；历史实例只消费 endTime，最小投影收敛。
+     */
+    @Override
+    public org.flowengine.workflow.domain.model.instance.EngineHistoricProcessInstance findHistoricProcessInstance(String processInstanceId) {
+        org.flowable.engine.history.HistoricProcessInstance hpi =
+                flowableEngineService.getHistoricProcessInstance(processInstanceId);
+        if (hpi == null) {
+            return null;
+        }
+        return new org.flowengine.workflow.domain.model.instance.EngineHistoricProcessInstance(
+                toLocalDateTime(hpi.getEndTime()));
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public long countHistoricProcessInstances(String processDefinitionKey) {
+        return flowableEngineService.countHistoricProcessInstances(processDefinitionKey);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>逐元素类型收敛，排序由引擎侧承载；引擎返回 null 时原样返回 null（薄委托）。
+     */
+    @Override
+    public List<org.flowengine.workflow.domain.model.instance.EngineHistoricActivity> listAllHistoricActivities(String processInstanceId) {
+        List<org.flowable.engine.history.HistoricActivityInstance> activities =
+                flowableEngineService.listAllHistoricActivities(processInstanceId);
+        if (activities == null) {
+            return null;
+        }
+        return activities.stream()
+                .map(a -> new org.flowengine.workflow.domain.model.instance.EngineHistoricActivity(
+                        a.getActivityId(), a.getActivityType(), a.getActivityName(),
+                        toLocalDateTime(a.getStartTime()), toLocalDateTime(a.getEndTime())))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>逐元素类型收敛，排序由引擎侧承载；引擎返回 null 时原样返回 null（薄委托）。
+     */
+    @Override
+    public List<org.flowengine.workflow.domain.model.task.EngineHistoricTask> listHistoricTasks(String processInstanceId) {
+        List<org.flowable.task.api.history.HistoricTaskInstance> tasks =
+                flowableEngineService.listHistoricTasks(processInstanceId);
+        if (tasks == null) {
+            return null;
+        }
+        return tasks.stream()
+                .map(t -> new org.flowengine.workflow.domain.model.task.EngineHistoricTask(
+                        t.getTaskDefinitionKey(), t.getAssignee(),
+                        toLocalDateTime(t.getStartTime()), toLocalDateTime(t.getEndTime())))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工。 */
+    @Override
+    public List<String> getRunningActiveActivities(String processInstanceId) {
+        return flowableEngineService.getRunningActiveActivities(processInstanceId);
+    }
+
+    /** {@inheritDoc} 单参原样转交，异常不吞（调用方自带 try/catch 兜底）。 */
+    @Override
+    public boolean isProcessFinished(String processInstanceId) {
+        return flowableEngineService.isProcessFinished(processInstanceId);
+    }
+
+    /**
+     * Date 转 LocalDateTime——与迁移前 ProcessInfoApplicationService 私有
+     * toLocalDateTime 逐字同一口径（系统默认时区，null 原样保留）。
+     */
+    private static java.time.LocalDateTime toLocalDateTime(java.util.Date d) {
+        if (d == null) {
+            return null;
+        }
+        return java.time.LocalDateTime.ofInstant(d.toInstant(), java.time.ZoneId.systemDefault());
     }
 }

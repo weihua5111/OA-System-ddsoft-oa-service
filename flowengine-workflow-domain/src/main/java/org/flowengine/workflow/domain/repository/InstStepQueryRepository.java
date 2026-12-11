@@ -210,4 +210,34 @@ public interface InstStepQueryRepository {
      * @return 步骤行；未命中返回 null
      */
     InstStep findOneByInstIdAndStepId(String instId, String stepId);
+
+    // ==================== AD-002 第六批新增（SubmitPostProcess/StartStep/ProcessInfo 注入端口化） ====================
+
+    /**
+     * 插入一条步骤记录（MyBatis-Plus BaseMapper.insert 语义）。
+     *
+     * <p>口径逐字沿用迁移前 SubmitPostProcessService.initSignUserForStep /
+     * WorkflowStartStepApplicationService.doInitStartStep 的 {@code instStepMapper.insert}：
+     * 全字段转 PO 后原样转交，id 由存储端生成，仅插入非 null 列，不追加任何默认值加工。
+     * 与 {@link #insertIfAbsent}（ON CONFLICT DO NOTHING 自定义 SQL）刻意分立：
+     * 本方法遇唯一冲突按 MP 语义原样上抛，由调用方决定回滚/兜底。
+     *
+     * @param step 待插入的步骤行
+     * @return 影响行数
+     */
+    int insert(InstStep step);
+
+    /**
+     * 按实例查全部步骤行（仅 inst_id 等值，无 del_flag 过滤、无排序）。
+     *
+     * <p>口径逐字沿用迁移前 ProcessInfoApplicationService.buildProcessStepsTimeline 的
+     * Wrapper：{@code inst_id = ?}（无条件追加），selectList 语义。
+     * <b>与 {@link #findTimelineByInstId}（del_flag=0 + sort_no/receive_time 升序）和
+     * {@link #findStepsByInstId}（selectByInstId 自定义 SQL 列集）刻意不同</b>，
+     * 三者列集/过滤/排序各不相同，不可互换。
+     *
+     * @param instId 流程实例ID
+     * @return 步骤行列表；Mapper 返回 null 时返回空列表
+     */
+    List<InstStep> listByInstId(String instId);
 }

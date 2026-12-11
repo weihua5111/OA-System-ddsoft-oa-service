@@ -274,6 +274,51 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
         return po != null ? toStep(po) : null;
     }
 
+    // ==================== AD-002 第六批新增（SubmitPostProcess/StartStep/ProcessInfo 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：全字段转 PO（字段集与 insertIfAbsent/updateById 一致）后
+     * 原样转交 MP insert，冲突异常不吞，由调用方按启动/提交链路既有口径兜底。
+     */
+    @Override
+    public int insert(InstStep step) {
+        InstStepPO po = new InstStepPO();
+        po.setId(step.getId());
+        po.setStepInstanceId(step.getStepInstanceId());
+        po.setInstId(step.getInstId());
+        po.setProcId(step.getProcId());
+        po.setStepId(step.getStepId());
+        po.setStepName(step.getStepName());
+        po.setSortNo(step.getSortNo());
+        po.setFormData(step.getFormData());
+        po.setReceiveTime(step.getReceiveTime());
+        po.setDealTime(step.getDealTime());
+        po.setDealUser(step.getDealUser());
+        po.setCurhandler(step.getCurhandler());
+        po.setDeleteStatus(step.getDeleteStatus());
+        po.setDelFlag(step.getDelFlag());
+        return instStepMapper.insert(po);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>Wrapper 逐字搬移迁移前 buildProcessStepsTimeline 的步骤查询：
+     * 仅 inst_id 等值（无条件追加），无 del_flag 过滤、无排序。
+     */
+    @Override
+    public List<InstStep> listByInstId(String instId) {
+        LambdaQueryWrapper<InstStepPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(InstStepPO::getInstId, instId);
+        List<InstStepPO> poList = instStepMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(InstStepQueryRepositoryAdapter::toStep)
+                .collect(Collectors.toList());
+    }
+
     /**
      * PO 转全字段领域模型（手写逐字段，禁反射/BeanUtils）。
      * <p>字段集与 {@link InstStepPO} 逐字一致，含 curhandler / formData / deleteStatus

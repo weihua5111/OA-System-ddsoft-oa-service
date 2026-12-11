@@ -96,6 +96,22 @@ public class InstInfoQueryCriteria {
     /** 发起时间止（le，字符串原样下发） */
     private String startimeTo;
 
+    // ==================== AD-002 第六批新增（ProcessInfoApplicationService 注入端口化） ====================
+    // 与上方字符串版 startimeFrom/To 刻意分立：字符串版原样下发 ge/le（含边界），
+    // 本组为 LocalDateTime 版 ge/lt（左闭右开，月度统计口径），参数类型与边界都不同，不可互换。
+
+    /** 实例状态（不等，ne；null 不追加条件。统计「已办结=status≠1」用） */
+    private Integer statusNe;
+
+    /** 流程定义ID列表（IN，对应 proc_id 列；null/空不追加条件。listTo 多 key 过滤用） */
+    private List<String> procIds;
+
+    /** 发起时间下界（ge，LocalDateTime 原样下发；null 不追加条件） */
+    private java.time.LocalDateTime startimeGe;
+
+    /** 发起时间上界（lt，左开；LocalDateTime 原样下发；null 不追加条件） */
+    private java.time.LocalDateTime startimeLt;
+
     /** 是否按 startime 倒序 */
     private boolean orderByStartimeDesc;
 
