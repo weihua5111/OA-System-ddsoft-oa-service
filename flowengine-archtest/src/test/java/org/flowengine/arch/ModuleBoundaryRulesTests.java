@@ -99,7 +99,9 @@ class ModuleBoundaryRulesTests {
             // 端口化后实测 3960 → 3748（-212）：Gateway historic 投影、WfUrgencyChangeLog 域模型/端口等。
             // 2026-12-12 AD-002 第四批（fe300e8b8）Operation/StepSettingDocLocator/BpmnStepNameResolver
             // 三服务端口化后实测 3748 → 3713（-35）。
-            Map.entry("workflow", 3713),
+            // 2026-12-12 AD-002 第五批（4e91bb66a）Purge/TaskQuery/ProcessDefinition
+            // 三服务端口化后实测 3713 → 3376（-337）。
+            Map.entry("workflow", 3376),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
