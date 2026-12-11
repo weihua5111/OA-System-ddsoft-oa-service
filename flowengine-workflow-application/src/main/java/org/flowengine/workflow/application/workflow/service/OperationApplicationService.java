@@ -1,11 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +25,9 @@ public class OperationApplicationService {
 
     private final TaskApplicationService taskApplicationService;
     private final SendMsgApplicationService sendMsgApplicationService;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
+    // OpinionMapper/OpinionPO 刻意保留（AD-002 前批红线）：意见表列集与既有 Opinion 端口
+    // 投影不可互换，本批不碰 Opinion 端口化。
     private final OpinionMapper opinionMapper;
 
     /**
@@ -43,11 +45,11 @@ public class OperationApplicationService {
         String stepId = null;
         List<String> targetUserIds = List.of();
         if (taskId != null && !taskId.isEmpty()) {
-            StepSignUserPO t = stepSignUserMapper.selectByTaskId(taskId);
+            StepSignUser t = stepSignUserRepository.findByTaskId(taskId);
             if (t != null) {
                 final String currentStepId = t.getStepid();
                 stepId = currentStepId;
-                List<String> pending = stepSignUserMapper.selectByInstId(t.getInstid()).stream()
+                List<String> pending = stepSignUserRepository.listByInstId(t.getInstid()).stream()
                         .filter(u -> u.getStepid() != null && u.getStepid().equals(currentStepId))
                         .filter(u -> Integer.valueOf(0).equals(u.getDealStatus()))
                         .map(u -> u.getUserId())
@@ -57,9 +59,9 @@ public class OperationApplicationService {
             }
         }
         if (targetUserIds.isEmpty() && instId != null) {
-            targetUserIds = stepSignUserMapper.selectByInstId(instId).stream()
+            targetUserIds = stepSignUserRepository.listByInstId(instId).stream()
                     .filter(u -> Integer.valueOf(0).equals(u.getDealStatus()))
-                    .map(StepSignUserPO::getUserId)
+                    .map(StepSignUser::getUserId)
                     .distinct()
                     .collect(Collectors.toList());
         }
@@ -79,7 +81,7 @@ public class OperationApplicationService {
         if (assigneeIds == null || assigneeIds.isEmpty()) {
             throw new WorkflowBusinessException("加签人员不能为空");
         }
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }

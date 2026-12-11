@@ -408,4 +408,44 @@ class StepSignUserRepositoryAdapterTest {
         assertThat(adapter.listAllByTaskId(TASK_ID)).isNull();
         assertThat(adapter.listByStepId(STEP_ID)).isNull();
     }
+
+    // ====================  AD-002 第四批新增（OperationApplicationService 注入端口化） ====================
+
+    @Test
+    @DisplayName("listByInstId：委托 selectByInstId（不过滤步骤/办理状态），逐字段转换不丢字段")
+    void listByInstId_should_delegate_and_map_fields() {
+        StepSignUserPO dealt = fullPO();
+        dealt.setDealStatus(1);
+        // selectByInstId 的 SELECT 列表不含 urge_num/proc_version/model_id，PO 上恒为 null
+        StepSignUserPO pending = fullPO();
+        pending.setUrgeNum(null);
+        pending.setProcVersion(null);
+        pending.setModelId(null);
+        when(stepSignUserMapper.selectByInstId(INST_ID)).thenReturn(List.of(dealt, pending));
+
+        List<StepSignUser> rows = adapter.listByInstId(INST_ID);
+
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0).getDealStatus()).isEqualTo(1);
+        assertThat(rows.get(0).getInstid()).isEqualTo(INST_ID);
+        assertThat(rows.get(0).getStepid()).isEqualTo(STEP_ID);
+        assertThat(rows.get(0).getUserId()).isEqualTo("1001");
+        assertThat(rows.get(1).getDealStatus()).isEqualTo(0);
+        assertThat(rows.get(1).getUrgeNum()).isNull();
+        assertThat(rows.get(1).getProcVersion()).isNull();
+        assertThat(rows.get(1).getModelId()).isNull();
+        verify(stepSignUserMapper).selectByInstId(INST_ID);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listByInstId：Mapper 返回 null 时原样返回 null；异常原样上抛，不吞不降级")
+    void listByInstId_should_pass_null_and_propagate_exception() {
+        when(stepSignUserMapper.selectByInstId(INST_ID)).thenReturn(null);
+        assertThat(adapter.listByInstId(INST_ID)).isNull();
+
+        RuntimeException boom = new RuntimeException("db down");
+        when(stepSignUserMapper.selectByInstId(INST_ID)).thenThrow(boom);
+        assertThatThrownBy(() -> adapter.listByInstId(INST_ID)).isSameAs(boom);
+    }
 }

@@ -210,4 +210,21 @@ public interface StepSignUserRepository {
      * @return 该步骤全部正常签字行；无命中返回空列表（Mapper 口径）
      */
     List<StepSignUser> listByStepId(String stepId);
+
+    // ====================  AD-002 第四批新增（OperationApplicationService 注入端口化） ====================
+
+    /**
+     * 按实例查询全部正常签字行（含已办/未办，不过滤步骤）。
+     *
+     * <p>20261212：口径逐字沿用 {@code StepSignUserMapper#selectByInstId}：
+     * WHERE inst_id + (del_flag=0 OR del_flag IS NULL)，无 ORDER BY。
+     * 兼容层催办（OperationApplicationService.urge）用它筛「当前步骤未办人」
+     * 与「全实例未办人」两级兜底，过滤/去重口径由调用方承载，本方法不追加条件。
+     * SELECT 列表不含 urge_num/proc_version/model_id，转换后这些字段自然为 null，
+     * 不得「顺手」补列。
+     *
+     * @param instId 流程实例ID
+     * @return 该实例全部正常签字行；Mapper 返回 null 时原样返回 null（薄委托）
+     */
+    List<StepSignUser> listByInstId(String instId);
 }

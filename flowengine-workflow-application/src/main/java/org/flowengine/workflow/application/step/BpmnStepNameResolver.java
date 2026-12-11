@@ -1,15 +1,14 @@
 package org.flowengine.workflow.application.step;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,7 +47,7 @@ public class BpmnStepNameResolver {
 
     private static final Logger log = LoggerFactory.getLogger(BpmnStepNameResolver.class);
 
-    private final WorkflowModelMapper workflowModelMapper;
+    private final WorkflowModelRepository workflowModelRepository;
 
     /**
      * 匹配 BPMN 中的任务节点开始标签。
@@ -87,7 +86,7 @@ public class BpmnStepNameResolver {
             return Map.of();
         }
         try {
-            WorkflowModelPO model = findModel(definitionId.trim());
+            WorkflowModel model = findModel(definitionId.trim());
             if (model == null) {
                 return Map.of();
             }
@@ -153,11 +152,13 @@ public class BpmnStepNameResolver {
 
     /**
      * 按 definitionId 找模型：先按主键查，再退回按 model_key 查。
+     * <p>key 兜底走 {@code findFirstByModelKey}（eq + LIMIT 1、无排序），
+     * 与迁移前直拼 Wrapper 同口径，刻意不用「按版本取最新」的 findByModelKey。
      */
-    private WorkflowModelPO findModel(String definitionId) {
-        WorkflowModelPO byId = null;
+    private WorkflowModel findModel(String definitionId) {
+        WorkflowModel byId = null;
         try {
-            byId = workflowModelMapper.selectById(Long.parseLong(definitionId));
+            byId = workflowModelRepository.findById(Long.parseLong(definitionId)).orElse(null);
         } catch (NumberFormatException ignored) {
             // 非数字 ID（如 model_key）走下面的 key 查询
         }
@@ -165,11 +166,7 @@ public class BpmnStepNameResolver {
             return byId;
         }
         // model_key 兜底：definitionId 形如 "model_7fcc0acc336e4fbd"
-        List<WorkflowModelPO> byKey = workflowModelMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<WorkflowModelPO>()
-                .eq(WorkflowModelPO::getModelKey, definitionId)
-                .last("LIMIT 1"));
-        return byKey == null || byKey.isEmpty() ? null : byKey.get(0);
+        return workflowModelRepository.findFirstByModelKey(definitionId).orElse(null);
     }
 
     /**

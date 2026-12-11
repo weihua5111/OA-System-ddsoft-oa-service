@@ -205,4 +205,21 @@ public interface WorkflowModelRepository {
      * @return 影响行数
      */
     int insertProcessDefinitionSnapshot(ProcessDefinitionVersion snapshot);
+
+    // ====================  AD-002 第四批新增（BpmnStepNameResolver 注入端口化） ====================
+
+    /**
+     * 按 modelKey 等值查询取首行（LIMIT 1，<b>无 ORDER BY</b>）。
+     *
+     * <p>20261212：口径逐字沿用 BpmnStepNameResolver 迁移前直拼的
+     * {@code LambdaQueryWrapper.eq(modelKey).last("LIMIT 1")}（Wrapper 下沉适配器）。
+     * 与 {@link #findByModelKey(String)}（自定义 SQL，按版本倒序取最新）<b>不是同一口径</b>：
+     * 本方法不排序，多版本共存时取数据库自然顺序首行，仅用于步骤名解析这类
+     * 「哪个版本的名称都可用」的读侧兜底，不得替换需要精确版本的调用方。
+     * 删除可见性与迁移前一致，由 MyBatis-Plus 逻辑删除全局配置（delFlag）决定。
+     *
+     * @param modelKey 业务键
+     * @return 首行模型；无命中返回空
+     */
+    Optional<WorkflowModel> findFirstByModelKey(String modelKey);
 }

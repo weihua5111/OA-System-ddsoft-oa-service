@@ -5,9 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -39,7 +39,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class StepSettingDocLocator {
 
-    private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingLegacyRepository;
     private final ObjectMapper objectMapper;
 
@@ -56,7 +56,7 @@ public class StepSettingDocLocator {
             return null;
         }
         try {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo == null) {
                 return null;
             }

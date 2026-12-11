@@ -177,6 +177,24 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
         return workflowModelMapper.insertProcessDefinition(toProcessDefinitionPO(snapshot));
     }
 
+    // ====================  AD-002 第四批新增（BpmnStepNameResolver 注入端口化） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>Wrapper 逐字沿用迁移前 BpmnStepNameResolver.findModel 的直拼：
+     * eq(model_key) + last("LIMIT 1")，无 ORDER BY；取首行，null/空列表返回 Optional.empty。
+     */
+    @Override
+    public Optional<WorkflowModel> findFirstByModelKey(String modelKey) {
+        List<WorkflowModelPO> byKey = workflowModelMapper.selectList(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<WorkflowModelPO>()
+                        .eq(WorkflowModelPO::getModelKey, modelKey)
+                        .last("LIMIT 1"));
+        return byKey == null || byKey.isEmpty()
+                ? Optional.empty()
+                : Optional.ofNullable(toDomain(byKey.get(0)));
+    }
+
     /**
      * 快照领域模型转 fe_wf_process_definition 持久化对象
      * <p>
