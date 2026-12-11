@@ -81,27 +81,9 @@ public class HomePanelService {
         HomePanel panel = panelRepository.findByPanelCode(panelCode, userId);
         LocalDateTime now = LocalDateTime.now();
         if (panel == null) {
-            panel = HomePanel.builder()
-                .panelCode(panelCode)
-                .panelName(panelName)
-                .panelConfig(panelConfig)
-                .isDefault(isDefault ? "1" : "0")
-                .userId(userId)
-                .delFlag("0")
-                .createBy(userId)
-                .createTime(now)
-                .updateBy(userId)
-                .updateTime(now)
-                .tenantCode("")
-                .build();
+            panel = HomePanel.initForCreate(panelCode, panelName, panelConfig, isDefault, userId, now);
         } else {
-            panel.setPanelName(panelName);
-            panel.setPanelConfig(panelConfig);
-            if (isDefault) {
-                panel.setIsDefault("1");
-            }
-            panel.setUpdateBy(userId);
-            panel.setUpdateTime(now);
+            panel.applyUpdate(panelName, panelConfig, isDefault, userId, now);
         }
         HomePanel saved = panelRepository.save(panel);
 

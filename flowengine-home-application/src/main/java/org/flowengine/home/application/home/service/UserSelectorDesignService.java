@@ -8,12 +8,16 @@ import org.flowengine.domain.repository.dept.DeptRepository;
 import org.flowengine.domain.repository.user.UserRepository;
 import org.flowengine.home.domain.model.home.view.UserFavoriteSummary;
 import org.flowengine.home.domain.model.home.view.UserOftenSummary;
+import org.flowengine.home.domain.model.home.value.SelectorDisplayName;
+import org.flowengine.home.domain.model.home.value.SelectorIds;
+import org.flowengine.home.domain.model.home.value.SelectorKeyword;
+import org.flowengine.home.domain.model.home.value.SelectorPage;
+import org.flowengine.home.domain.model.home.value.SelectorScope;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,8 +52,8 @@ public class UserSelectorDesignService {
     /** 选择器列表：兼容旧接口的 {total, data} 契约；deptId 只对普通搜索生效 */
     public Map<String, Object> getUserList(String userId, String id, String keyword, Long deptId,
                                            int pageNum, int pageSize) {
-        boolean favorite = "$favorite".equals(id);
-        if ("$often".equals(id) || favorite) {
+        boolean favorite = SelectorScope.isFavoriteListId(id);
+        if (SelectorScope.isOftenListId(id) || favorite) {
             List<String> ids = cacheService.getIds(userId, favorite);
             if (ids == null) {
                 // 20261201-chenweihua：缓存未命中回源数据库，并把名单回填缓存；
@@ -98,18 +102,12 @@ public class UserSelectorDesignService {
                 ordered.add(user);
             }
         }
-        if (keyword != null && !keyword.isBlank()) {
-            String kw = keyword.toLowerCase();
-            ordered = ordered.stream().filter(u ->
-                containsIgnoreCase(u.getUserName(), kw) || containsIgnoreCase(u.getNickName(), kw)
-            ).toList();
-        }
+        ordered = ordered.stream()
+            .filter(u -> SelectorKeyword.matchesDesign(u.getUserName(), u.getNickName(), keyword))
+            .toList();
         int total = ordered.size();
-        int size = pageSize <= 0 ? 20 : pageSize;
-        int from = Math.max(pageNum - 1, 0) * size;
-        List<Map<String, Object>> page = from >= total
-            ? List.of()
-            : ordered.subList(from, Math.min(from + size, total)).stream().map(this::toSimpleMap).toList();
+        List<Map<String, Object>> page = SelectorPage.sliceWithDefaults(ordered, pageNum, pageSize)
+            .stream().map(this::toSimpleMap).toList();
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("total", total);
         result.put("data", page);
@@ -134,8 +132,7 @@ public class UserSelectorDesignService {
             if (user == null) {
                 continue;
             }
-            String name = user.getNickName() != null && !user.getNickName().isBlank()
-                ? user.getNickName() : user.getUserName();
+            String name = SelectorDisplayName.resolve(user.getNickName(), user.getUserName());
             try {
                 if (favorite) {
                     userFavoriteService.addFavorite(userId, id, name, userId);
@@ -149,15 +146,11 @@ public class UserSelectorDesignService {
     }
 
     private Set<Long> parseIds(List<String> ids) {
-        Set<Long> result = new LinkedHashSet<>();
-        for (String id : ids == null ? List.<String>of() : ids) {
-            try {
-                result.add(Long.valueOf(id.trim()));
-            } catch (NumberFormatException | NullPointerException e) {
-                log.warn("[selector] 忽略非法名单 ID: {}", id);
-            }
+        SelectorIds.Parsed parsed = SelectorIds.parseLenient(ids);
+        for (String id : parsed.invalid()) {
+            log.warn("[selector] 忽略非法名单 ID: {}", id);
         }
-        return result;
+        return parsed.values();
     }
 
     private Map<Long, User> loadUsers(Set<Long> ids) {
@@ -168,22 +161,13 @@ public class UserSelectorDesignService {
             .collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a, LinkedHashMap::new));
     }
 
-    private static boolean containsIgnoreCase(String value, String keyword) {
-        return value != null && value.toLowerCase().contains(keyword);
-    }
-
     private Map<String, Object> getDeptPage(Long deptId, String keyword, int pageNum, int pageSize) {
-        List<User> users = userRepository.findByDeptId(deptId).stream().filter(User::isAvailable).toList();
-        if (keyword != null && !keyword.isBlank()) {
-            String kw = keyword.toLowerCase();
-            users = users.stream().filter(u ->
-                (u.getUserName() != null && u.getUserName().toLowerCase().contains(kw))
-                    || (u.getNickName() != null && u.getNickName().toLowerCase().contains(kw))
-            ).toList();
-        }
+        List<User> users = userRepository.findByDeptId(deptId).stream()
+            .filter(User::isAvailable)
+            .filter(u -> SelectorKeyword.matchesDesign(u.getUserName(), u.getNickName(), keyword))
+            .toList();
         int total = users.size();
-        int from = (pageNum - 1) * pageSize;
-        List<User> page = from >= total ? List.of() : users.subList(from, Math.min(from + pageSize, total));
+        List<User> page = SelectorPage.slice(users, pageNum, pageSize);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("list", page.stream().map(this::toSimpleMap).toList());
         result.put("total", total);
@@ -220,7 +204,7 @@ public class UserSelectorDesignService {
         row.put("userId", id);
         row.put("username", userName);
         row.put("nickname", nickName);
-        row.put("name", nickName != null && !nickName.isBlank() ? nickName : userName);
+        row.put("name", SelectorDisplayName.resolve(nickName, userName));
     }
 
     /** 组织树：部门 num 含子部门递归累计，对齐前端展示口径 */
@@ -321,14 +305,11 @@ public class UserSelectorDesignService {
     /** 人员分页查询（simple-page 兼容路径），同时按账号与昵称过滤 */
     public Map<String, Object> getSimplePage(String username, String nickname, int pageNum, int pageSize) {
         List<User> users = userRepository.findAllByStatus("0").stream()
-            .filter(u -> username == null || username.isBlank()
-                || (u.getUserName() != null && u.getUserName().contains(username)))
-            .filter(u -> nickname == null || nickname.isBlank()
-                || (u.getNickName() != null && u.getNickName().contains(nickname)))
+            .filter(u -> SelectorKeyword.matchesSimpleField(u.getUserName(), username))
+            .filter(u -> SelectorKeyword.matchesSimpleField(u.getNickName(), nickname))
             .toList();
         int total = users.size();
-        int from = (pageNum - 1) * pageSize;
-        List<User> page = from >= total ? List.of() : users.subList(from, Math.min(from + pageSize, total));
+        List<User> page = SelectorPage.slice(users, pageNum, pageSize);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("total", total);
         result.put("data", page.stream().map(this::toSimpleMap).toList());
@@ -350,21 +331,7 @@ public class UserSelectorDesignService {
 
     /** 按 ID 列表批量取人（simple-list 兼容路径，避免循环单条查询） */
     public List<Map<String, Object>> getSimpleList(String ids) {
-        if (ids == null || ids.isBlank()) {
-            return List.of();
-        }
-        Set<Long> userIds = java.util.Arrays.stream(ids.split(","))
-            .map(String::trim)
-            .filter(s -> !s.isEmpty())
-            .map(s -> {
-                try {
-                    return Long.valueOf(s);
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            })
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
+        Set<Long> userIds = SelectorIds.parseCsv(ids);
         if (userIds.isEmpty()) {
             return List.of();
         }

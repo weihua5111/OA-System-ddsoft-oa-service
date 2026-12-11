@@ -6,6 +6,9 @@ import org.flowengine.domain.model.dept.aggregate.Dept;
 import org.flowengine.domain.model.user.aggregate.User;
 import org.flowengine.domain.repository.dept.DeptRepository;
 import org.flowengine.domain.repository.user.UserRepository;
+import org.flowengine.home.domain.model.home.value.SelectorKeyword;
+import org.flowengine.home.domain.model.home.value.SelectorPage;
+import org.flowengine.home.domain.model.home.value.SelectorScope;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -100,18 +103,14 @@ public class UserSelectorService {
     }
 
     public Map<String, Object> getUserList(String userId, String type, String keyword, int pageNo, int pageSize) {
-        if (type.startsWith("$often")) {
-            return userOftenService.getOftenUsers(userId, keyword, pageNo, pageSize);
-        } else if (type.startsWith("$fav")) {
-            return userFavoriteService.getFavorites(userId, keyword, pageNo, pageSize);
-        } else if (type.startsWith("$grp:")) {
-            Long groupId = Long.parseLong(type.substring(5));
-            return userGroupService.getGroupUsers(groupId, keyword, pageNo, pageSize);
-        } else if (type.startsWith("$dept:")) {
-            Long deptId = Long.parseLong(type.substring(6));
-            return getDeptUsers(deptId, keyword, pageNo, pageSize);
-        }
-        return searchUsers(keyword, pageNo, pageSize);
+        SelectorScope scope = SelectorScope.resolve(type);
+        return switch (scope.kind()) {
+            case OFTEN -> userOftenService.getOftenUsers(userId, keyword, pageNo, pageSize);
+            case FAVORITE -> userFavoriteService.getFavorites(userId, keyword, pageNo, pageSize);
+            case GROUP -> userGroupService.getGroupUsers(scope.targetId(), keyword, pageNo, pageSize);
+            case DEPT -> getDeptUsers(scope.targetId(), keyword, pageNo, pageSize);
+            case SEARCH -> searchUsers(keyword, pageNo, pageSize);
+        };
     }
 
     private Map<String, Object> getDeptUsers(Long deptId, String keyword, int pageNo, int pageSize) {
@@ -119,24 +118,11 @@ public class UserSelectorService {
         List<User> userList = userRepository.findByDeptId(deptId)
             .stream()
             .filter(User::isAvailable)
+            .filter(u -> SelectorKeyword.matchesSelector(u.getUserName(), u.getNickName(), keyword))
             .toList();
 
-        if (keyword != null && !keyword.isEmpty()) {
-            String kw = keyword.toLowerCase();
-            userList = userList.stream()
-                .filter(u -> (u.getUserName() != null && u.getUserName().toLowerCase().contains(kw))
-                    || (u.getNickName() != null && u.getNickName().toLowerCase().contains(kw)))
-                .toList();
-        }
-
         int total = userList.size();
-        int fromIndex = (pageNo - 1) * pageSize;
-        int toIndex = Math.min(fromIndex + pageSize, total);
-        if (fromIndex < total) {
-            userList = userList.subList(fromIndex, toIndex);
-        } else {
-            userList = List.of();
-        }
+        userList = SelectorPage.slice(userList, pageNo, pageSize);
 
         for (User u : userList) {
             users.add(Map.of(
@@ -160,21 +146,13 @@ public class UserSelectorService {
 
     private Map<String, Object> searchUsers(String keyword, int pageNo, int pageSize) {
         List<Map<String, Object>> users = new ArrayList<>();
-        List<User> allUsers = userRepository.findAllByStatus("0");
-
-        if (keyword != null && !keyword.isEmpty()) {
-            String kw = keyword.toLowerCase();
-            allUsers = allUsers.stream()
-                .filter(u -> (u.getUserName() != null && u.getUserName().toLowerCase().contains(kw))
-                    || (u.getNickName() != null && u.getNickName().toLowerCase().contains(kw))
-                    || (u.getPhonenumber() != null && u.getPhonenumber().contains(kw)))
-                .toList();
-        }
+        List<User> allUsers = userRepository.findAllByStatus("0").stream()
+            .filter(u -> SelectorKeyword.matchesSelectorSearch(
+                u.getUserName(), u.getNickName(), u.getPhonenumber(), keyword))
+            .toList();
 
         int total = allUsers.size();
-        int fromIndex = (pageNo - 1) * pageSize;
-        int toIndex = Math.min(fromIndex + pageSize, total);
-        List<User> pageUsers = fromIndex >= total ? List.of() : allUsers.subList(fromIndex, toIndex);
+        List<User> pageUsers = SelectorPage.slice(allUsers, pageNo, pageSize);
 
         for (User u : pageUsers) {
             users.add(Map.of(

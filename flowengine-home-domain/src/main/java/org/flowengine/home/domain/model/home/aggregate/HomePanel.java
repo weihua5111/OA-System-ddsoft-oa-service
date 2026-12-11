@@ -65,4 +65,35 @@ public class HomePanel {
     public boolean isDefaultPanel() {
         return "1".equals(isDefault);
     }
+
+    // 20261212-chenweihua 创建缺省与更新补丁收进聚合根，落库/缓存编排留应用层；
+    // now 由调用方传入，保证创建与更新共用同一时间戳（存量行为）
+    public static HomePanel initForCreate(String panelCode, String panelName, String panelConfig,
+                                          boolean isDefault, String userId, LocalDateTime now) {
+        return HomePanel.builder()
+                .panelCode(panelCode)
+                .panelName(panelName)
+                .panelConfig(panelConfig)
+                .isDefault(isDefault ? "1" : "0")
+                .userId(userId)
+                .delFlag("0")
+                .createBy(userId)
+                .createTime(now)
+                .updateBy(userId)
+                .updateTime(now)
+                .tenantCode("")
+                .build();
+    }
+
+    /** 更新覆盖名称/配置（null 同样覆盖，沿用存量口径）；默认标记只升不降；写的是 patch 新值而非旧值 */
+    public void applyUpdate(String panelName, String panelConfig, boolean isDefault,
+                            String updateBy, LocalDateTime now) {
+        this.panelName = panelName;
+        this.panelConfig = panelConfig;
+        if (isDefault) {
+            this.isDefault = "1";
+        }
+        this.updateBy = updateBy;
+        this.updateTime = now;
+    }
 }
