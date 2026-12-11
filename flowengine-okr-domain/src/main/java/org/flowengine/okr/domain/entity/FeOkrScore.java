@@ -3,8 +3,11 @@ package org.flowengine.okr.domain.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.translation.annotation.Translation;
 import org.flowengine.common.translation.constant.TransConstant;
+import org.flowengine.okr.domain.service.ScoringEngine;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -81,4 +84,78 @@ public class FeOkrScore implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则 ====================
+
+    /** 是否已锁定。锁定是终态，代表考核结果已归档上报；各入口拒绝文案由调用方给出。 */
+    public boolean isLocked() {
+        return "1".equals(lockedFlag);
+    }
+
+    /**
+     * 定稿分入参校验：必填且在 0 到 1 之间。
+     * 静态方法，供调用方在查库之前先拦非法入参（保持原校验顺序）。
+     */
+    public static void validateFinalScore(BigDecimal finalScore) {
+        if (finalScore == null) {
+            throw new ServiceException("定稿分不能为空");
+        }
+        if (finalScore.compareTo(BigDecimal.ZERO) < 0 || finalScore.compareTo(BigDecimal.ONE) > 0) {
+            throw new ServiceException("定稿分必须在 0 到 1 之间");
+        }
+    }
+
+    /**
+     * 应用引擎建议分：建议分、档位、口径快照一起落，锁定标记复位为 '0'。
+     * 调用方已保证未锁定（锁定态拒绝重算）。
+     */
+    public void applySuggestFrom(FeOkrScore computed) {
+        this.suggestScore = computed.getSuggestScore();
+        this.scoreLevel = computed.getScoreLevel();
+        this.scoreBasis = computed.getScoreBasis();
+        this.lockedFlag = "0";
+    }
+
+    /**
+     * 人工定稿：锁定态禁改；未出分禁止定稿（零基线 KR 若允许直接定稿，
+     * 会有人顺手填 1.0 污染考核且无法追溯）；改分必须说明原因，
+     * 与建议分一致时可不填（要求「改都没改也写理由」只会稀释真正需要解释的信号）。
+     * 档位由定稿分派生，定稿人/时间一起落。
+     *
+     * @return 是否改了分（定稿分与建议分不一致），调用方留痕要用
+     */
+    public boolean finalizeWith(BigDecimal finalScore, String adjustReason, Long scorerId) {
+        if (isLocked()) {
+            throw new ServiceException("评分已锁定，不能再修改");
+        }
+        if (suggestScore == null) {
+            throw new ServiceException("该关键结果无建议分（可能未打卡或基线不可算），请先补齐数据再定稿");
+        }
+        boolean adjusted = suggestScore.compareTo(finalScore) != 0;
+        if (adjusted && StringUtils.isBlank(adjustReason)) {
+            throw new ServiceException("定稿分与建议分不一致时必须填写改分原因");
+        }
+        this.finalScore = finalScore;
+        this.scoreLevel = ScoringEngine.levelOf(finalScore);
+        this.adjustReason = adjustReason;
+        this.scorerId = scorerId;
+        this.scoreTime = LocalDateTime.now();
+        return adjusted;
+    }
+
+    /**
+     * 锁定评分：已锁定拒绝重复操作；尚未定稿不能锁定。
+     * 不提供解锁——一个可随时解锁的「锁定」等于没有锁定。
+     */
+    public void lockWith(Long scorerId) {
+        if (isLocked()) {
+            throw new ServiceException("评分已锁定，请勿重复操作");
+        }
+        if (finalScore == null) {
+            throw new ServiceException("评分尚未定稿，不能锁定");
+        }
+        this.lockedFlag = "1";
+        this.lockTime = LocalDateTime.now();
+        this.scorerId = scorerId;
+    }
 }

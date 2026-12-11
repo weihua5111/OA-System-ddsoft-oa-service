@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -47,14 +46,6 @@ public class ReviewApplicationService {
     /** 学习库条数上限，防前端传超大值把整库拉进内存 */
     private static final int MAX_LIBRARY_LIMIT = 200;
 
-    /**
-     * 可检索的维度白名单。
-     * 用 List 而不是 enum，因为这只是一个参数校验用的集合，
-     * 引入 enum 会多一层「怎么把字符串转 enum 再转回来」的噪声。
-     */
-    private static final List<String> SEARCHABLE_DIMENSIONS =
-            List.of("title", "goodPoints", "badPoints", "learnings", "nextActions");
-
     private final FeOkrReviewRepository reviewRepository;
 
     /**
@@ -68,31 +59,16 @@ public class ReviewApplicationService {
         if (review == null) {
             throw new ServiceException("复盘信息不能为空");
         }
-        if (!StringUtils.hasText(review.getTitle())) {
-            throw new ServiceException("复盘标题不能为空");
-        }
+        review.requireTitle();
 
         if (review.getId() == null) {
-            review.setStatus("draft");
-            review.setIsShared("0");
-            review.setDelFlag("0");
-            review.setCreateTime(LocalDateTime.now());
+            review.initForDraft();
             return reviewRepository.insert(review);
         }
 
         FeOkrReview exist = requireExists(review.getId());
-        if ("submitted".equals(exist.getStatus())) {
-            throw new ServiceException("复盘已提交，不能再改回草稿");
-        }
-        exist.setTitle(review.getTitle());
-        exist.setSummary(review.getSummary());
-        exist.setGoodPoints(review.getGoodPoints());
-        exist.setBadPoints(review.getBadPoints());
-        exist.setLearnings(review.getLearnings());
-        exist.setNextActions(review.getNextActions());
-        exist.setObjectiveId(review.getObjectiveId());
-        exist.setOwnerId(review.getOwnerId());
-        exist.setDeptId(review.getDeptId());
+        exist.requireNotSubmitted();
+        exist.applyContentFrom(review);
         reviewRepository.update(exist);
         return exist.getId();
     }
@@ -109,47 +85,15 @@ public class ReviewApplicationService {
         if (review == null) {
             throw new ServiceException("复盘信息不能为空");
         }
-        if (!StringUtils.hasText(review.getTitle())) {
-            throw new ServiceException("复盘标题不能为空");
-        }
-        if (!StringUtils.hasText(review.getGoodPoints())) {
-            throw new ServiceException("复盘必须填写「做得好」的内容");
-        }
-        if (!StringUtils.hasText(review.getBadPoints())) {
-            throw new ServiceException("复盘必须填写「不足」的内容");
-        }
-        if (!StringUtils.hasText(review.getLearnings())) {
-            throw new ServiceException("复盘必须填写「学到的」内容");
-        }
-        if (!StringUtils.hasText(review.getNextActions())) {
-            throw new ServiceException("复盘必须填写「下季度改进动作」");
-        }
-
-        review.setStatus("submitted");
-        // 默认不入学习库：分享到全公司是显式决策，不能由提交动作顺带完成
-        if (!StringUtils.hasText(review.getIsShared())) {
-            review.setIsShared("0");
-        }
-        review.setDelFlag("0");
-        if (review.getCreateTime() == null) {
-            review.setCreateTime(LocalDateTime.now());
-        }
+        review.requireTitle();
+        review.requireCompleteDimensions();
+        review.markSubmitted();
 
         if (review.getId() == null) {
             return reviewRepository.insert(review);
         }
         FeOkrReview exist = requireExists(review.getId());
-        exist.setTitle(review.getTitle());
-        exist.setSummary(review.getSummary());
-        exist.setGoodPoints(review.getGoodPoints());
-        exist.setBadPoints(review.getBadPoints());
-        exist.setLearnings(review.getLearnings());
-        exist.setNextActions(review.getNextActions());
-        exist.setObjectiveId(review.getObjectiveId());
-        exist.setOwnerId(review.getOwnerId());
-        exist.setDeptId(review.getDeptId());
-        exist.setStatus("submitted");
-        exist.setIsShared(review.getIsShared());
+        exist.applySubmitFrom(review);
         reviewRepository.update(exist);
         return exist.getId();
     }
@@ -158,10 +102,7 @@ public class ReviewApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void share(Long reviewId, boolean shared) {
         FeOkrReview exist = requireExists(reviewId);
-        if (shared && !"submitted".equals(exist.getStatus())) {
-            throw new ServiceException("复盘尚未提交，不能分享到学习库");
-        }
-        exist.setIsShared(shared ? "1" : "0");
+        exist.applyShare(shared);
         reviewRepository.update(exist);
     }
 
@@ -218,57 +159,11 @@ public class ReviewApplicationService {
             return all.stream().limit(safeLimit).toList();
         }
         String needle = keyword.trim();
-        String dim = normalizeDimension(dimension);
+        String dim = FeOkrReview.normalizeDimension(dimension);
         return all.stream()
-                .filter(r -> matches(r, needle, dim))
+                .filter(r -> r.matches(needle, dim))
                 .limit(safeLimit)
                 .toList();
-    }
-
-    /**
-     * 归一化维度名：非法或为空返回 null，表示「搜全部维度」。
-     */
-    private String normalizeDimension(String dimension) {
-        if (!StringUtils.hasText(dimension)) {
-            return null;
-        }
-        String d = dimension.trim();
-        return SEARCHABLE_DIMENSIONS.contains(d) ? d : null;
-    }
-
-    /**
-     * 判断一条复盘是否命中。
-     *
-     * <p>：用 {@code contains} 的<b>朴素包含</b>而不是正则或分词——
-     * 中文分词要引第三方库且会带来「为什么这个词搜不到」的不可预期性，
-     * 而对「跨部门」「排期」这类复盘里真实出现的词，朴素包含足够。
-     */
-    private boolean matches(FeOkrReview r, String needle, String dim) {
-        if (dim == null) {
-            // 全维度：标题 + 概览 + 四维
-            for (String field : SEARCHABLE_DIMENSIONS) {
-                if (contains(textOf(r, field), needle)) {
-                    return true;
-                }
-            }
-            return contains(r.getSummary(), needle);
-        }
-        return contains(textOf(r, dim), needle);
-    }
-
-    private boolean contains(String source, String needle) {
-        return source != null && source.contains(needle);
-    }
-
-    private String textOf(FeOkrReview r, String dimension) {
-        return switch (dimension) {
-            case "title" -> r.getTitle();
-            case "goodPoints" -> r.getGoodPoints();
-            case "badPoints" -> r.getBadPoints();
-            case "learnings" -> r.getLearnings();
-            case "nextActions" -> r.getNextActions();
-            default -> null;
-        };
     }
 
     /**

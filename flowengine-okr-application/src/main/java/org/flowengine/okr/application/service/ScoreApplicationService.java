@@ -16,11 +16,9 @@ import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -110,14 +108,11 @@ public class ScoreApplicationService {
                     computed, "引擎计算建议分");
             return id;
         }
-        if ("1".equals(exist.getLockedFlag())) {
+        if (exist.isLocked()) {
             throw new ServiceException("评分已锁定，不能重新计算");
         }
         Map<String, Object> before = changeRecorder.trace(exist);
-        exist.setSuggestScore(computed.getSuggestScore());
-        exist.setScoreLevel(computed.getScoreLevel());
-        exist.setScoreBasis(computed.getScoreBasis());
-        exist.setLockedFlag("0");
+        exist.applySuggestFrom(computed);
         scoreRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_SCORE, exist.getId(), exist.getCycleId(),
                 before, exist, "重新计算引擎建议分");
@@ -138,32 +133,13 @@ public class ScoreApplicationService {
         if (scoreId == null) {
             throw new ServiceException("评分 id 不能为空");
         }
-        if (finalScore == null) {
-            throw new ServiceException("定稿分不能为空");
-        }
-        if (finalScore.compareTo(BigDecimal.ZERO) < 0 || finalScore.compareTo(BigDecimal.ONE) > 0) {
-            throw new ServiceException("定稿分必须在 0 到 1 之间");
-        }
+        FeOkrScore.validateFinalScore(finalScore);
         FeOkrScore score = scoreRepository.selectById(scoreId);
         if (score == null) {
             throw new ServiceException("评分记录不存在或已删除");
         }
-        if ("1".equals(score.getLockedFlag())) {
-            throw new ServiceException("评分已锁定，不能再修改");
-        }
-        if (score.getSuggestScore() == null) {
-            throw new ServiceException("该关键结果无建议分（可能未打卡或基线不可算），请先补齐数据再定稿");
-        }
-        boolean adjusted = score.getSuggestScore().compareTo(finalScore) != 0;
-        if (adjusted && !StringUtils.hasText(adjustReason)) {
-            throw new ServiceException("定稿分与建议分不一致时必须填写改分原因");
-        }
         BigDecimal beforeFinalScore = score.getFinalScore();
-        score.setFinalScore(finalScore);
-        score.setScoreLevel(ScoringEngine.levelOf(finalScore));
-        score.setAdjustReason(adjustReason);
-        score.setScorerId(scorerId);
-        score.setScoreTime(LocalDateTime.now());
+        boolean adjusted = score.finalizeWith(finalScore, adjustReason, scorerId);
         scoreRepository.update(score);
         // 单字段留痕而不是逐字段 diff：定稿是一件事，写成 finalScore/scoreLevel/scorerId/scoreTime
         // 四行会把「改成几分、为什么」这条主线拆碎，且后三行没有任何信息量
@@ -183,15 +159,7 @@ public class ScoreApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void lock(Long scoreId, Long scorerId) {
         FeOkrScore score = requireScore(scoreId);
-        if ("1".equals(score.getLockedFlag())) {
-            throw new ServiceException("评分已锁定，请勿重复操作");
-        }
-        if (score.getFinalScore() == null) {
-            throw new ServiceException("评分尚未定稿，不能锁定");
-        }
-        score.setLockedFlag("1");
-        score.setLockTime(LocalDateTime.now());
-        score.setScorerId(scorerId);
+        score.lockWith(scorerId);
         scoreRepository.update(score);
         changeRecorder.record(OkrChangeRecorder.TYPE_SCORE, score.getId(), score.getCycleId(),
                 ChangeActionEnum.LOCK, "lockedFlag",
