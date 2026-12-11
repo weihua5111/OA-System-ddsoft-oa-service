@@ -15,7 +15,6 @@ import org.flowengine.indicator.domain.model.IndIndicator;
 import org.flowengine.indicator.domain.model.IndIndicatorDraft;
 import org.flowengine.indicator.domain.model.IndIndicatorPatch;
 import org.flowengine.indicator.domain.model.IndRelation;
-import org.flowengine.indicator.domain.model.IndTech;
 import org.flowengine.indicator.domain.repository.IndCaliberRepository;
 import org.flowengine.indicator.domain.repository.IndIndicatorRepository;
 import org.flowengine.indicator.domain.repository.IndRelationRepository;
@@ -29,8 +28,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 指标域写应用服务（B4：新建/更新/删除/启停/提示语/目标/口径/关系，8 端点）。
@@ -51,9 +48,6 @@ public class IndicatorWriteService {
     private final IndSeriesRepository seriesRepository;
     private final IndCacheSupport cacheSupport;
     private final IndAuditWriter auditWriter;
-
-    /** 口径版本号格式 v{major}.{minor} */
-    private static final Pattern VERSION_PATTERN = Pattern.compile("^v(\\d+)\\.(\\d+)$");
 
     /** 1. 新建指标（契约 indicatorCreate → {id}） */
     @Transactional(rollbackFor = Exception.class)
@@ -79,7 +73,9 @@ public class IndicatorWriteService {
         if (indicatorRepository.existsByCode(draft.getCode(), null)) {
             throw new ServiceException("指标编码已存在：" + draft.getCode(), 409);
         }
-        IndIndicator ind = buildIndicator(draft);
+        IndIndicator ind = new IndIndicator();
+        ind.setId(IdWorker.getIdStr());
+        ind.initForCreate(draft);
         try {
             indicatorRepository.insert(ind);
         } catch (DuplicateKeyException e) {
@@ -120,7 +116,7 @@ public class IndicatorWriteService {
             throw new ServiceException("目标值必须大于 0", 400);
         }
         String before = auditWriter.snapshot(ind);
-        applyPatch(ind, patch);
+        ind.applyPatch(patch);
         try {
             indicatorRepository.update(ind);
         } catch (DuplicateKeyException e) {
@@ -155,9 +151,8 @@ public class IndicatorWriteService {
     public Map<String, Object> toggleStatus(String id) {
         IndIndicator ind = mustIndicator(id);
         String before = auditWriter.snapshot(ind);
-        String status = "启用".equals(ind.getStatus()) ? "停用" : "启用";
+        String status = ind.toggleStatus();
         indicatorRepository.updateStatus(id, status);
-        ind.setStatus(status);
         auditWriter.write("启停指标", "indicator", id, before, auditWriter.snapshot(ind));
         cacheSupport.evictIndicatorCaches(id);
         return Map.of("status", status);
@@ -219,23 +214,14 @@ public class IndicatorWriteService {
             }
         }
         if (target != null) {
-            mergeCaliber(target, payload);
+            target.mergeFrom(payload);
         } else {
             target = new IndCaliber();
-            target.setName(payload.getName());
-            target.setDefaultFlag(false);
-            target.setEnabled(true);
-            target.setIngested(false);
-            target.setNote(payload.getNote() != null ? payload.getNote() : "");
-            target.setVersion(payload.getVersion());
-            target.setEffectiveFrom(payload.getEffectiveFrom());
-            target.setEffectiveTo(payload.getEffectiveTo());
-            target.setOwner(payload.getOwner());
-            target.setAdditive(payload.getAdditive());
+            target.initAsNew(payload);
             list.add(target);
         }
         // 版本号自增：v1.N → v1.(N+1)，无历史则 v1.0；同时回写口径当前态的 version
-        String version = nextVersion(caliberRepository.findLatestVersion(id, payload.getName()));
+        String version = IndCaliberVersion.nextVersion(caliberRepository.findLatestVersion(id, payload.getName()));
         target.setVersion(version);
         caliberRepository.replaceAll(id, list);
 
@@ -288,188 +274,6 @@ public class IndicatorWriteService {
             throw new ServiceException("指标不存在：" + (id != null ? id : ""), 404);
         }
         return ind;
-    }
-
-    /** 新建默认值（逐行对齐 demoWriters.buildIndicator；id 用雪花而非演示层的时间戳拼接） */
-    private IndIndicator buildIndicator(IndIndicatorDraft draft) {
-        String cycle = draft.getCycle() != null ? draft.getCycle() : "月";
-        String source = draft.getSource() != null ? draft.getSource() : "人工填报";
-        boolean rate = "rate".equals(draft.getKind());
-        IndIndicator ind = new IndIndicator();
-        ind.setId(IdWorker.getIdStr());
-        ind.setCode(draft.getCode());
-        ind.setName(draft.getName());
-        ind.setDomain(draft.getDomain());
-        ind.setUnit(draft.getUnit());
-        ind.setKind(draft.getKind());
-        ind.setDir(draft.getDir() != null ? draft.getDir() : 1);
-        ind.setDept(draft.getDept());
-        ind.setBase(draft.getBase() != null ? draft.getBase() : 10);
-        ind.setTarget(draft.getTarget() != null ? draft.getTarget() : 100);
-        ind.setSource(source);
-        ind.setCycle(cycle);
-        ind.setDefinition(draft.getDefinition() != null ? draft.getDefinition() : draft.getName() + "指标定义。");
-        ind.setFormula(draft.getFormula() != null ? draft.getFormula() : "按口径公式计算");
-        ind.setPrecision(draft.getPrecision() != null ? draft.getPrecision() : 2);
-        ind.setBoards(List.of("管制"));
-        ind.setLevels(draft.getLevels() != null ? draft.getLevels() : "网/省/地");
-        ind.setFirstOut(draft.getFirstOut() != null ? draft.getFirstOut() : "每月 5 日前");
-        ind.setStatus("启用");
-        ind.setMonitorStatus("未纳入监测");
-        ind.setIngestStatus("未接入");
-
-        IndCaliber caliber = new IndCaliber();
-        caliber.setName("默认口径");
-        caliber.setDefaultFlag(true);
-        caliber.setEnabled(true);
-        caliber.setIngested(false);
-        caliber.setNote("新建默认口径");
-        List<IndCaliber> calibers = new ArrayList<>();
-        calibers.add(caliber);
-        ind.setCalibers(calibers);
-
-        IndTech tech = new IndTech();
-        tech.setPlatformCode("PLT-" + draft.getCode());
-        tech.setAttr(rate ? "率指标" : "量指标");
-        tech.setPersonal("是");
-        tech.setYoyFormula("(本年累计-去年同期累计)/去年同期累计×100%");
-        tech.setMomFormula("(本期-上期)/上期×100%");
-        tech.setDevFormula("(实际值-目标值)/目标值×100%");
-        tech.setValueType(rate ? "相对数" : "绝对数");
-        tech.setMonitorCycle(cycle);
-        tech.setMinCycle(cycle);
-        tech.setSrcSystem(draft.getSrcSystem() != null ? draft.getSrcSystem() : "待溯源");
-        tech.setSrcUnit(draft.getUnit());
-        tech.setSourceWay(source);
-        tech.setRefreshRange("T-1 月");
-        tech.setDispatchFreq("每月 5 日");
-        ind.setTech(tech);
-        return ind;
-    }
-
-    /** 补丁应用：null＝本次不改（演示层 Object.assign 语义）；relations 不在此应用 */
-    private void applyPatch(IndIndicator ind, IndIndicatorPatch patch) {
-        if (patch.getCode() != null) {
-            ind.setCode(patch.getCode());
-        }
-        if (patch.getName() != null) {
-            ind.setName(patch.getName());
-        }
-        if (patch.getDomain() != null) {
-            ind.setDomain(patch.getDomain());
-        }
-        if (patch.getUnit() != null) {
-            ind.setUnit(patch.getUnit());
-        }
-        if (patch.getKind() != null) {
-            ind.setKind(patch.getKind());
-        }
-        if (patch.getDir() != null) {
-            ind.setDir(patch.getDir());
-        }
-        if (patch.getDept() != null) {
-            ind.setDept(patch.getDept());
-        }
-        if (patch.getBase() != null) {
-            ind.setBase(patch.getBase());
-        }
-        if (patch.getTarget() != null) {
-            ind.setTarget(patch.getTarget());
-        }
-        if (patch.getSource() != null) {
-            ind.setSource(patch.getSource());
-        }
-        if (patch.getCycle() != null) {
-            ind.setCycle(patch.getCycle());
-        }
-        if (patch.getDefinition() != null) {
-            ind.setDefinition(patch.getDefinition());
-        }
-        if (patch.getFormula() != null) {
-            ind.setFormula(patch.getFormula());
-        }
-        if (patch.getPrecision() != null) {
-            ind.setPrecision(patch.getPrecision());
-        }
-        if (patch.getBoards() != null) {
-            ind.setBoards(patch.getBoards());
-        }
-        if (patch.getLevels() != null) {
-            ind.setLevels(patch.getLevels());
-        }
-        if (patch.getFirstOut() != null) {
-            ind.setFirstOut(patch.getFirstOut());
-        }
-        if (patch.getStatus() != null) {
-            ind.setStatus(patch.getStatus());
-        }
-        if (patch.getMonitorStatus() != null) {
-            ind.setMonitorStatus(patch.getMonitorStatus());
-        }
-        if (patch.getIngestStatus() != null) {
-            ind.setIngestStatus(patch.getIngestStatus());
-        }
-        if (patch.getTech() != null) {
-            ind.setTech(patch.getTech());
-        }
-        if (patch.getOwnerBiz() != null) {
-            ind.setOwnerBiz(patch.getOwnerBiz());
-        }
-        if (patch.getOwnerData() != null) {
-            ind.setOwnerData(patch.getOwnerData());
-        }
-        if (patch.getLevel() != null) {
-            ind.setLevel(patch.getLevel());
-        }
-        if (patch.getSemantics() != null) {
-            ind.setSemantics(patch.getSemantics());
-        }
-        if (patch.getDataUpdatedAt() != null) {
-            ind.setDataUpdatedAt(patch.getDataUpdatedAt());
-        }
-    }
-
-    /** 同名口径更新：只覆盖补丁非 null 字段 */
-    private void mergeCaliber(IndCaliber target, IndCaliberPayload payload) {
-        if (payload.getDefaultFlag() != null) {
-            target.setDefaultFlag(payload.getDefaultFlag());
-        }
-        if (payload.getEnabled() != null) {
-            target.setEnabled(payload.getEnabled());
-        }
-        if (payload.getIngested() != null) {
-            target.setIngested(payload.getIngested());
-        }
-        if (payload.getNote() != null) {
-            target.setNote(payload.getNote());
-        }
-        if (payload.getVersion() != null) {
-            target.setVersion(payload.getVersion());
-        }
-        if (payload.getEffectiveFrom() != null) {
-            target.setEffectiveFrom(payload.getEffectiveFrom());
-        }
-        if (payload.getEffectiveTo() != null) {
-            target.setEffectiveTo(payload.getEffectiveTo());
-        }
-        if (payload.getOwner() != null) {
-            target.setOwner(payload.getOwner());
-        }
-        if (payload.getAdditive() != null) {
-            target.setAdditive(payload.getAdditive());
-        }
-    }
-
-    /** v1.N → v1.(N+1)；无历史或格式不符从 v1.0 起 */
-    private static String nextVersion(String latest) {
-        if (latest == null || latest.isBlank()) {
-            return "v1.0";
-        }
-        Matcher m = VERSION_PATTERN.matcher(latest.trim());
-        if (!m.matches()) {
-            return "v1.0";
-        }
-        return "v" + m.group(1) + "." + (Integer.parseInt(m.group(2)) + 1);
     }
 
     /** 操作人显示名：昵称优先，兜底用户名 */

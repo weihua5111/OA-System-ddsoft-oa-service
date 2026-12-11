@@ -13,7 +13,6 @@ import org.flowengine.indicator.domain.model.IndSubscription;
 import org.flowengine.indicator.domain.model.IndSupervision;
 import org.flowengine.indicator.domain.model.IndTicket;
 import org.flowengine.indicator.domain.model.IndTicketDraft;
-import org.flowengine.indicator.domain.model.IndTicketFlow;
 import org.flowengine.indicator.domain.repository.IndOpsRepository;
 import org.flowengine.indicator.domain.repository.IndTicketRepository;
 import org.springframework.dao.DuplicateKeyException;
@@ -22,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,20 +63,7 @@ public class OpsWriteService {
         }
         String at = LocalDateTime.now().format(TIME_FORMAT);
         IndTicket ticket = new IndTicket();
-        ticket.setId("WO2026" + (1000 + ticketRepository.countTickets() + 1));
-        ticket.setType(draft.getType());
-        ticket.setIndicatorId(draft.getIndicatorId());
-        ticket.setIndicatorName(draft.getIndicatorName());
-        ticket.setUnitId(draft.getUnitId());
-        ticket.setUnitName(draft.getUnitName());
-        ticket.setTitle(draft.getTitle());
-        ticket.setInitiator(draft.getInitiator());
-        ticket.setLevel(draft.getLevel());
-        ticket.setCreatedAt(at);
-        ticket.setStatus("待处理");
-        ticket.setFeedback("");
-        ticket.setAwaitConfirm(false);
-        ticket.setFlow(buildInitFlow(at));
+        ticket.initForCreate(draft, "WO2026" + (1000 + ticketRepository.countTickets() + 1), at);
         try {
             ticketRepository.insertTicket(ticket);
         } catch (DuplicateKeyException e) {
@@ -97,48 +82,10 @@ public class OpsWriteService {
         if (ticket == null) {
             throw new ServiceException("工单不存在", 404);
         }
-        if (!"approve".equals(action) && !"reject".equals(action) && !"feedback".equals(action)
-            && !"confirm".equals(action) && !"return".equals(action)) {
-            throw new ServiceException("未知工单操作：" + (action != null ? action : ""), 400);
-        }
-        checkTicketState(ticket, action);
-        List<IndTicketFlow> flow = ticket.getFlow();
-        if (flow == null || flow.size() < 4) {
-            throw new ServiceException("工单流转数据不完整", 500);
-        }
+        ticket.checkAction(action);
         String before = auditWriter.snapshot(ticket);
         String at = LocalDateTime.now().format(TIME_FORMAT);
-        switch (action) {
-            case "approve" -> {
-                flow.get(1).setDone(true);
-                flow.get(1).setTime(at);
-                ticket.setStatus("处理中");
-            }
-            case "reject" -> {
-                flow.get(0).setDone(true);
-                flow.get(1).setDone(false);
-                ticket.setStatus("待处理");
-            }
-            case "feedback" -> {
-                flow.get(2).setDone(true);
-                flow.get(2).setTime(at);
-                ticket.setFeedback(remark != null && !remark.isBlank() ? remark : "已处理。");
-                ticket.setStatus("处理中");
-                ticket.setAwaitConfirm(true);
-            }
-            case "confirm" -> {
-                flow.get(3).setDone(true);
-                flow.get(3).setTime(at);
-                ticket.setStatus("处理完成");
-                ticket.setAwaitConfirm(false);
-            }
-            default -> {
-                // return：退回责任人重新处理
-                flow.get(2).setDone(false);
-                ticket.setAwaitConfirm(false);
-                ticket.setStatus("处理中");
-            }
-        }
+        ticket.transition(action, remark, at);
         ticketRepository.updateTicket(ticket);
         auditWriter.write("工单流转", "ticket", id, before, auditWriter.snapshot(ticket));
         cacheSupport.evictHomeCache();
@@ -278,42 +225,5 @@ public class OpsWriteService {
         subscription.setEnabled(enabled);
         auditWriter.write("启停订阅", "subscription", id, before, auditWriter.snapshot(subscription));
         return Map.of("id", id);
-    }
-
-    /* ==================== 内部装配 ==================== */
-
-    /** 状态机守卫：非法流转 409（任务书 §4.2-10） */
-    private void checkTicketState(IndTicket ticket, String action) {
-        String status = ticket.getStatus();
-        boolean allowed = switch (action) {
-            case "approve", "reject" -> "待处理".equals(status);
-            case "feedback" -> "处理中".equals(status)
-                && ticket.getFlow() != null && ticket.getFlow().size() >= 2
-                && Boolean.TRUE.equals(ticket.getFlow().get(1).getDone());
-            case "confirm", "return" -> Boolean.TRUE.equals(ticket.getAwaitConfirm());
-            default -> false;
-        };
-        if (!allowed) {
-            throw new ServiceException("工单当前状态「" + status + "」不允许执行「" + action + "」操作", 409);
-        }
-    }
-
-    /** 新建工单四步流转（actor 与演示层一致：运监发起/审批/反馈/确认） */
-    private List<IndTicketFlow> buildInitFlow(String at) {
-        List<IndTicketFlow> flow = new ArrayList<>(4);
-        flow.add(flowStep("运监发起", "张明", at, true));
-        flow.add(flowStep("运监主管审批", "王强", "", false));
-        flow.add(flowStep("责任人处理反馈", "陈莉", "", false));
-        flow.add(flowStep("运监确认", "张明", "", false));
-        return flow;
-    }
-
-    private IndTicketFlow flowStep(String step, String actor, String time, boolean done) {
-        IndTicketFlow f = new IndTicketFlow();
-        f.setStep(step);
-        f.setActor(actor);
-        f.setTime(time);
-        f.setDone(done);
-        return f;
     }
 }

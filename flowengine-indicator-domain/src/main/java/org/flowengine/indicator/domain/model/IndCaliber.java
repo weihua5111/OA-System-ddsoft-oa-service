@@ -38,4 +38,58 @@ public class IndCaliber {
     private String owner;
 
     private String additive;
+
+    // ==================== 领域规则 ====================
+    // 原先散在 IndicatorWriteService.saveCaliber 的 mergeCaliber 与新增分支里，规则跟着数据走。
+
+    /**
+     * 同名口径更新：只覆盖补丁非 null 字段（payload 布尔装箱，null＝保持原值，
+     * 显式 false 也要覆盖，不能与「未传」混淆）。
+     */
+    public void mergeFrom(IndCaliberPayload payload) {
+        if (payload.getDefaultFlag() != null) {
+            this.defaultFlag = payload.getDefaultFlag();
+        }
+        if (payload.getEnabled() != null) {
+            this.enabled = payload.getEnabled();
+        }
+        if (payload.getIngested() != null) {
+            this.ingested = payload.getIngested();
+        }
+        if (payload.getNote() != null) {
+            this.note = payload.getNote();
+        }
+        if (payload.getVersion() != null) {
+            this.version = payload.getVersion();
+        }
+        if (payload.getEffectiveFrom() != null) {
+            this.effectiveFrom = payload.getEffectiveFrom();
+        }
+        if (payload.getEffectiveTo() != null) {
+            this.effectiveTo = payload.getEffectiveTo();
+        }
+        if (payload.getOwner() != null) {
+            this.owner = payload.getOwner();
+        }
+        if (payload.getAdditive() != null) {
+            this.additive = payload.getAdditive();
+        }
+    }
+
+    /**
+     * 新增口径缺省：强制 isDefault=false/enabled=true/ingested=false（演示层 spread 顺序），
+     * note 未填落空串，其余字段照抄补丁。
+     */
+    public void initAsNew(IndCaliberPayload payload) {
+        this.name = payload.getName();
+        this.defaultFlag = false;
+        this.enabled = true;
+        this.ingested = false;
+        this.note = payload.getNote() != null ? payload.getNote() : "";
+        this.version = payload.getVersion();
+        this.effectiveFrom = payload.getEffectiveFrom();
+        this.effectiveTo = payload.getEffectiveTo();
+        this.owner = payload.getOwner();
+        this.additive = payload.getAdditive();
+    }
 }
