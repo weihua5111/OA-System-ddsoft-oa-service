@@ -1,5 +1,6 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import org.flowengine.common.core.domain.dto.RoleDTO;
 import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.mybatis.enums.DataScopeType;
@@ -26,8 +27,15 @@ import java.util.Set;
 @Service
 public class OaTaskPermServiceImpl implements OaTaskPermService {
 
-    /** MEMBER 缺省隐藏的敏感字段 */
+    /** 未获授权时隐藏的敏感字段 */
     private static final List<String> SENSITIVE_FIELDS = List.of("cost", "actualHours", "project");
+
+    /**
+     * 敏感字段查看权限码。命名沿用本域 {@code task:<资源>:<动作>} 约定。
+     * 与 {@code task:cost:add/remove}（改成本的操作权限）是不同维度：
+     * 能改不等于能在列表里看，反之亦然。
+     */
+    public static final String SENSITIVE_FIELD_PERM = "task:sensitive:view";
 
     private final CollabDataScopePort dataScopePort;
 
@@ -51,15 +59,42 @@ public class OaTaskPermServiceImpl implements OaTaskPermService {
                 privileged ? "all" : "self");
     }
 
+    /**
+     * 敏感字段可见性。
+     *
+     * <p>与「能看哪些任务」是**两个独立维度**：数据范围决定行，本权限决定列。
+     * 原实现是 {@code "all".equals(resolveKind())} —— 即从数据范围推导，
+     * 于是管理员把某角色数据范围改成「全部」，会连带让他看到成本/工时/所属项目。
+     * 业务上存在「跨部门协调员要看全公司任务但不该看成本」这类人，
+     * 两件事绑在一个开关上表达不了，故拆开（用户 2026-12-11 决议）。
+     *
+     * <p>监控页特权与分享特权**仍跟随数据范围**，本次不拆——
+     * 那两件事的语义确实是「管辖范围」，与行级可见同源。
+     */
     @Override
     public boolean canViewField(Long userId, String field) {
         if (field == null || field.isBlank()) {
             return true;
         }
-        if ("all".equals(resolveKind())) {
+        if (!SENSITIVE_FIELDS.contains(field)) {
             return true;
         }
-        return !SENSITIVE_FIELDS.contains(field);
+        if (isSuperAdmin()) {
+            return true;
+        }
+        return hasSensitiveFieldPermission();
+    }
+
+    /**
+     * 判敏感字段权限。取不到登录态时按不可见处理（fail-closed）——
+     * 定时任务与匿名链路不该看到成本。
+     */
+    private boolean hasSensitiveFieldPermission() {
+        try {
+            return StpUtil.hasPermission(SENSITIVE_FIELD_PERM);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
