@@ -27,6 +27,8 @@ import java.util.List;
  * 彻底收口需部分唯一索引（照 hr_leave_balance 先例）或串行化锁，留后续迁移裁决，此处注释注明。
  * userId 归属不可迁移（照 B0）；契约 date 映射 workDate 列；班次必须存在（防悬空引用致时长计算落空）。
  * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ * 必填校验/改期守卫/缺省收进 HrSchedule 实体（requireUser/requireDateAndShift/changeWorkDate/initForCreate），
+ * 班次存在性与同人同日查重需仓储，留在本服务。
  */
 @Service("hrScheduleApplicationService")
 @RequiredArgsConstructor
@@ -35,7 +37,6 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
     private final HrScheduleRepository scheduleRepository;
     private final HrShiftRepository shiftRepository;
 
-    private static final String FLAG_OFF = "0";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "排班不存在或已删除";
     private static final String DUPLICATE_MSG = "该员工当日已有排班，请勿重复排班";
@@ -64,16 +65,9 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
         if (cmd == null) {
             throw new ServiceException("排班信息不能为空");
         }
-        if (cmd.getUserId() == null) {
-            throw new ServiceException("请选择员工");
-        }
+        HrSchedule.requireUser(cmd.getUserId());
         LocalDate workDate = HrDates.parse(cmd.getDate(), "排班");
-        if (workDate == null) {
-            throw new ServiceException("请选择排班日期");
-        }
-        if (cmd.getShiftId() == null) {
-            throw new ServiceException("请选择班次");
-        }
+        HrSchedule.requireDateAndShift(workDate, cmd.getShiftId());
         requireShiftExists(cmd.getShiftId());
         requireUnique(cmd.getUserId(), workDate, null);
         LocalDateTime now = LocalDateTime.now();
@@ -83,12 +77,7 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
         entity.setWorkDate(workDate);
         entity.setShiftId(cmd.getShiftId());
         entity.setRemark(cmd.getRemark());
-        entity.setDelFlag(FLAG_OFF);
-        entity.setRevision(0);
-        entity.setCreateBy(operator);
-        entity.setCreateTime(now);
-        entity.setUpdateBy(operator);
-        entity.setUpdateTime(now);
+        entity.initForCreate(operator, now);
         return scheduleRepository.insert(entity);
     }
 
@@ -101,11 +90,7 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
         HrSchedule exist = requireExists(cmd.getId());
         // 先读后改：不碰 userId（归属不可迁移）；改期/改班次重校唯一性与班次存在性
         if (cmd.getDate() != null) {
-            LocalDate workDate = HrDates.parse(cmd.getDate(), "排班");
-            if (workDate == null) {
-                throw new ServiceException("请选择排班日期");
-            }
-            exist.setWorkDate(workDate);
+            exist.changeWorkDate(HrDates.parse(cmd.getDate(), "排班"));
         }
         if (cmd.getShiftId() != null) {
             requireShiftExists(cmd.getShiftId());
@@ -116,9 +101,8 @@ public class HrScheduleApplicationServiceImpl implements HrScheduleApplicationSe
             exist.setRemark(cmd.getRemark());
         }
         // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
-        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
-        exist.setUpdateBy(HrAudit.userIdStr());
-        exist.setUpdateTime(LocalDateTime.now());
+        exist.fallbackRevision(cmd.getRevision());
+        exist.markUpdated(HrAudit.userIdStr(), LocalDateTime.now());
         if (scheduleRepository.updateById(exist) == 0) {
             throw new ServiceException(CONFLICT_MSG);
         }

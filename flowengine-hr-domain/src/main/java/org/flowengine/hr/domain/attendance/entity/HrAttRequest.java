@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.hr.domain.common.JsonBlockDeserializer;
 import org.flowengine.hr.domain.common.JsonBlockSerializer;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -17,6 +19,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 考勤单据（表 hr_att_request，V20261117_04）。
@@ -121,4 +124,109 @@ public class HrAttRequest implements Serializable {
 
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则 ====================
+
+    /** 五类单据白名单（与前端 attendance.ts HrAttRequestKind union 同口径） */
+    private static final List<String> REQUEST_KINDS = List.of("leave", "businessTrip", "outing", "overtime", "punchFix");
+    /** 需要班次解析的单据类型（加班按原始时长/补卡恒 0，不消费班次——requestHours 分支口径） */
+    private static final List<String> SHIFT_KINDS = List.of("leave", "businessTrip", "outing");
+
+    /** 单据类型必填（创建前置，先于白名单校验） */
+    public static void requireKindSelected(String kind) {
+        if (StringUtils.isBlank(kind)) {
+            throw new ServiceException("请选择单据类型");
+        }
+    }
+
+    /** 非白名单值拒绝落库（照 B0 validateContractStatus 口径） */
+    public static void requireKind(String kind) {
+        if (!REQUEST_KINDS.contains(kind)) {
+            throw new ServiceException("单据类型非法，应为 leave/businessTrip/outing/overtime/punchFix");
+        }
+    }
+
+    /** 申请人必填（归属锚点，不可迁移） */
+    public static void requireUser(Long userId) {
+        if (userId == null) {
+            throw new ServiceException("请选择员工");
+        }
+    }
+
+    /** 该类型单据是否消费班次（班次解析需仓储，解析本身留在应用层，此处只统一判定） */
+    public static boolean needsShift(String kind) {
+        return SHIFT_KINDS.contains(kind);
+    }
+
+    /** 附件空白归一 []（schema DEFAULT 口径） */
+    public static String normalizeAttachments(String raw) {
+        return StringUtils.isBlank(raw) ? "[]" : raw;
+    }
+
+    /** 取 datetime 的日期段（前端 doc.startTime.slice(0, 10) 口径）；不足 10 字符返回 null */
+    public static String dateOf(String datetime) {
+        return datetime != null && datetime.length() >= 10 ? datetime.substring(0, 10) : null;
+    }
+
+    /**
+     * 可编辑状态门（前端 request/use-request-drawer.ts L29 editable 同口径）：仅草稿/已驳回。
+     * pending/approved/effected/cancelled 冻结防改坏已生效余额联动；
+     * 拒绝文案由调用方给出（修改/删除是不同入口对用户的不同说明），实体只统一判定。
+     */
+    public boolean isEditable() {
+        return "draft".equals(approvalStatus) || "rejected".equals(approvalStatus);
+    }
+
+    /**
+     * 创建缺省：leaveTypeId 仅请假携带、加班倍率创建态恒 0（生效以 dayKind 实时推导为准）、
+     * compensatory false、状态 draft、未删除、乐观锁基数 0、审计四列（操作人/时间由应用层注入）。
+     */
+    public void initForCreate(String operator, LocalDateTime now) {
+        this.leaveTypeId = "leave".equals(this.kind) ? this.leaveTypeId : null;
+        this.overtimeRate = BigDecimal.ZERO;
+        this.compensatory = this.compensatory != null && this.compensatory;
+        this.approvalStatus = "draft";
+        this.delFlag = "0";
+        this.revision = 0;
+        this.createBy = operator;
+        this.createTime = now;
+        this.updateBy = operator;
+        this.updateTime = now;
+    }
+
+    /**
+     * 应用编辑入参（先读后改补丁语义）：类型/时间/时长/事由/附件由应用层合并现值后整块覆盖
+     * （leaveTypeId 仅请假携带）；agentId/compensatory/remark null 不动；
+     * 不碰 userId/审批字段/overtimeRate；revision null 回退先读值。
+     */
+    public void applyUpdateFrom(HrAttRequest patch) {
+        this.kind = patch.getKind();
+        this.leaveTypeId = "leave".equals(patch.getKind()) ? patch.getLeaveTypeId() : null;
+        this.startTime = patch.getStartTime();
+        this.endTime = patch.getEndTime();
+        this.hours = patch.getHours();
+        this.reason = patch.getReason();
+        this.attachments = patch.getAttachments();
+        if (patch.getAgentId() != null) {
+            this.agentId = patch.getAgentId();
+        }
+        if (patch.getCompensatory() != null) {
+            this.compensatory = patch.getCompensatory();
+        }
+        if (patch.getRemark() != null) {
+            this.remark = patch.getRemark();
+        }
+        fallbackRevision(patch.getRevision());
+    }
+
+    /** 冻结 DTO 无 revision 字段：null 回退先读值，显式携带覆盖（乐观锁基数，冲突仍由仓储 WHERE revision 裁定） */
+    public void fallbackRevision(Integer revision) {
+        this.revision = revision != null ? revision : this.revision;
+    }
+
+    /** 编辑审计：操作人/时间由应用层注入 */
+    public void markUpdated(String operator, LocalDateTime now) {
+        this.updateBy = operator;
+        this.updateTime = now;
+    }
 }

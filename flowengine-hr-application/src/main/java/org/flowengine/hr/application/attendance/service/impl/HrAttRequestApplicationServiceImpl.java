@@ -43,6 +43,11 @@ import java.util.List;
  * （ T5 抽出，逻辑原样：排班行优先 → 考勤组成员 → 默认首班次，与聚合服务共用防口径漂移）。
  * holidays 缺省空数组（演示态无法定节假日日历，effects L12 口径；后台日历接入预留）。
  * B4-T4：冻结 DTO 无 revision 字段，编辑 revision 回退先读值；乐观锁并发语义保留（WHERE revision，冲突仍抛）。
+ *
+ * <p>kind 白名单/状态门判定/附件归一/创建缺省/补丁语义收进 HrAttRequest 实体
+ * （requireKind/normalizeAttachments/isEditable/initForCreate/applyUpdateFrom）；
+ * 附件 JSON 数组非空判定（hasAttachments）依赖 JsonUtils（静态初始化需 Spring 容器），留在本服务；
+ * requestModelError/requestHours 时长模型仍在 AttendanceRules 纯规则层（与聚合服务共用，不动）。
  */
 @Service("hrAttRequestApplicationService")
 @RequiredArgsConstructor
@@ -53,17 +58,9 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
     private final AttendanceShiftResolver shiftResolver;
     private final HrEmployeeProjectionRepository employeeProjectionRepository;
 
-    private static final String FLAG_OFF = "0";
-    private static final String DOC_DRAFT = "draft";
-    private static final String DOC_REJECTED = "rejected";
-    private static final String EMPTY_JSON_ARRAY = "[]";
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
     private static final String NOT_FOUND = "考勤单据不存在或已删除";
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    /** 五类单据白名单（与前端 attendance.ts HrAttRequestKind union 同口径） */
-    private static final List<String> REQUEST_KINDS = List.of("leave", "businessTrip", "outing", "overtime", "punchFix");
-    /** 需要班次解析的单据类型（加班按原始时长/补卡恒 0，不消费班次——requestHours 分支口径） */
-    private static final List<String> SHIFT_KINDS = List.of("leave", "businessTrip", "outing");
 
     @Override
     public PageResult<HrAttRequest> page(int pageNum, int pageSize, HrAttRequestQuery query) {
@@ -90,18 +87,14 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         if (cmd == null) {
             throw new ServiceException("考勤单据信息不能为空");
         }
-        if (StringUtils.isBlank(cmd.getKind())) {
-            throw new ServiceException("请选择单据类型");
-        }
-        validateKind(cmd.getKind());
-        if (cmd.getUserId() == null) {
-            throw new ServiceException("请选择员工");
-        }
+        HrAttRequest.requireKindSelected(cmd.getKind());
+        HrAttRequest.requireKind(cmd.getKind());
+        HrAttRequest.requireUser(cmd.getUserId());
         boolean employeeExists = employeeProjectionRepository.selectEmployeeByUserId(cmd.getUserId()) != null;
         HrLeaveType leaveType = cmd.getLeaveTypeId() == null ? null : leaveTypeRepository.selectById(cmd.getLeaveTypeId());
-        HrShift shift = SHIFT_KINDS.contains(cmd.getKind())
-                ? shiftResolver.resolveShift(cmd.getUserId(), dateOf(cmd.getStartTime())) : null;
-        String attachments = StringUtils.isBlank(cmd.getAttachments()) ? EMPTY_JSON_ARRAY : cmd.getAttachments();
+        HrShift shift = HrAttRequest.needsShift(cmd.getKind())
+                ? shiftResolver.resolveShift(cmd.getUserId(), HrAttRequest.dateOf(cmd.getStartTime())) : null;
+        String attachments = HrAttRequest.normalizeAttachments(cmd.getAttachments());
         RequestDoc doc = new RequestDoc(cmd.getKind(), cmd.getStartTime(), cmd.getEndTime(),
                 cmd.getReason(), hasAttachments(attachments));
         String error = AttendanceRules.requestModelError(doc, employeeExists, shift, leaveType, List.of());
@@ -117,24 +110,16 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         HrAttRequest entity = new HrAttRequest();
         entity.setKind(cmd.getKind());
         entity.setUserId(cmd.getUserId());
-        entity.setLeaveTypeId("leave".equals(cmd.getKind()) ? cmd.getLeaveTypeId() : null);
+        entity.setLeaveTypeId(cmd.getLeaveTypeId());
         entity.setStartTime(startTime);
         entity.setEndTime(endTime);
         entity.setHours(BigDecimal.valueOf(hours));
         entity.setReason(cmd.getReason());
         entity.setAgentId(cmd.getAgentId());
-        // 加班倍率生效以 dayKind 实时推导为准（T5），创建态恒 0（schema DEFAULT 0）
-        entity.setOvertimeRate(BigDecimal.ZERO);
-        entity.setCompensatory(cmd.getCompensatory() != null && cmd.getCompensatory());
+        entity.setCompensatory(cmd.getCompensatory());
         entity.setAttachments(attachments);
-        entity.setApprovalStatus(DOC_DRAFT);
         entity.setRemark(cmd.getRemark());
-        entity.setDelFlag(FLAG_OFF);
-        entity.setRevision(0);
-        entity.setCreateBy(operator);
-        entity.setCreateTime(now);
-        entity.setUpdateBy(operator);
-        entity.setUpdateTime(now);
+        entity.initForCreate(operator, now);
         return attRequestRepository.insert(entity);
     }
 
@@ -147,22 +132,22 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         HrAttRequest exist = requireExists(cmd.getId());
         // 状态门（前端 use-request-drawer.ts L29 editable 口径）：仅草稿/已驳回可改，
         // 防 pending/approved/effected 单据被通用 update 改坏时长与余额联动
-        if (!DOC_DRAFT.equals(exist.getApprovalStatus()) && !DOC_REJECTED.equals(exist.getApprovalStatus())) {
+        if (!exist.isEditable()) {
             throw new ServiceException("仅草稿或已驳回的单据可修改");
         }
         // 先读后改：不碰 userId/审批字段/overtimeRate；合并入参与现值后重校模型重算 hours
         String kind = StringUtils.isNotBlank(cmd.getKind()) ? cmd.getKind() : exist.getKind();
-        validateKind(kind);
+        HrAttRequest.requireKind(kind);
         String startTime = cmd.getStartTime() != null ? cmd.getStartTime() : format(exist.getStartTime());
         String endTime = cmd.getEndTime() != null ? cmd.getEndTime() : format(exist.getEndTime());
         Long leaveTypeId = cmd.getLeaveTypeId() != null ? cmd.getLeaveTypeId() : exist.getLeaveTypeId();
         String reason = cmd.getReason() != null ? cmd.getReason() : exist.getReason();
         String attachments = cmd.getAttachments() != null
-                ? (StringUtils.isBlank(cmd.getAttachments()) ? EMPTY_JSON_ARRAY : cmd.getAttachments())
+                ? HrAttRequest.normalizeAttachments(cmd.getAttachments())
                 : exist.getAttachments();
         boolean employeeExists = employeeProjectionRepository.selectEmployeeByUserId(exist.getUserId()) != null;
         HrLeaveType leaveType = leaveTypeId == null ? null : leaveTypeRepository.selectById(leaveTypeId);
-        HrShift shift = SHIFT_KINDS.contains(kind) ? shiftResolver.resolveShift(exist.getUserId(), dateOf(startTime)) : null;
+        HrShift shift = HrAttRequest.needsShift(kind) ? shiftResolver.resolveShift(exist.getUserId(), HrAttRequest.dateOf(startTime)) : null;
         RequestDoc doc = new RequestDoc(kind, startTime, endTime, reason, hasAttachments(attachments));
         String error = AttendanceRules.requestModelError(doc, employeeExists, shift, leaveType, List.of());
         if (!error.isEmpty()) {
@@ -170,26 +155,20 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         }
         double hours = AttendanceRules.requestHours(doc, shift, leaveType, List.of());
         LocalDateTime start = parseNormalized(doc.startTime());
-        exist.setKind(kind);
-        exist.setLeaveTypeId("leave".equals(kind) ? leaveTypeId : null);
-        exist.setStartTime(start);
-        exist.setEndTime("punchFix".equals(kind) ? start : parseNormalized(doc.endTime()));
-        exist.setHours(BigDecimal.valueOf(hours));
-        exist.setReason(reason);
-        if (cmd.getAgentId() != null) {
-            exist.setAgentId(cmd.getAgentId());
-        }
-        if (cmd.getCompensatory() != null) {
-            exist.setCompensatory(cmd.getCompensatory());
-        }
-        exist.setAttachments(attachments);
-        if (cmd.getRemark() != null) {
-            exist.setRemark(cmd.getRemark());
-        }
-        // B4-T4：冻结 DTO 无 revision 字段，null 回退先读值；WHERE revision 乐观锁并发语义保留（冲突仍抛）
-        exist.setRevision(cmd.getRevision() != null ? cmd.getRevision() : exist.getRevision());
-        exist.setUpdateBy(HrAudit.userIdStr());
-        exist.setUpdateTime(LocalDateTime.now());
+        HrAttRequest patch = new HrAttRequest();
+        patch.setKind(kind);
+        patch.setLeaveTypeId(leaveTypeId);
+        patch.setStartTime(start);
+        patch.setEndTime("punchFix".equals(kind) ? start : parseNormalized(doc.endTime()));
+        patch.setHours(BigDecimal.valueOf(hours));
+        patch.setReason(reason);
+        patch.setAttachments(attachments);
+        patch.setAgentId(cmd.getAgentId());
+        patch.setCompensatory(cmd.getCompensatory());
+        patch.setRemark(cmd.getRemark());
+        patch.setRevision(cmd.getRevision());
+        exist.applyUpdateFrom(patch);
+        exist.markUpdated(HrAudit.userIdStr(), LocalDateTime.now());
         if (attRequestRepository.updateById(exist) == 0) {
             throw new ServiceException(CONFLICT_MSG);
         }
@@ -209,7 +188,7 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         // 下推仓储专用端口（留后续任务，与 daily 唯一索引根治不同——删除无唯一性不变量可兜底）。
         for (Long id : ids) {
             HrAttRequest exist = requireExists(id);
-            if (!DOC_DRAFT.equals(exist.getApprovalStatus()) && !DOC_REJECTED.equals(exist.getApprovalStatus())) {
+            if (!exist.isEditable()) {
                 throw new ServiceException("仅草稿或已驳回的单据可删除，审批中或已生效的单据禁止删除");
             }
         }
@@ -227,16 +206,10 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         return exist;
     }
 
-    /** 照 B0 validateContractStatus 口径，非白名单值拒绝落库 */
-    private void validateKind(String kind) {
-        if (!REQUEST_KINDS.contains(kind)) {
-            throw new ServiceException("单据类型非法，应为 leave/businessTrip/outing/overtime/punchFix");
-        }
-    }
-
-    /** 附件 JSON 数组非空判定（前端 doc.attachments.length 口径）；非数组文本拒绝落库防脏数据 */
+    /** 附件 JSON 数组非空判定（前端 doc.attachments.length 口径）；非数组文本拒绝落库防脏数据。
+     * JsonUtils 静态初始化需 Spring 容器（框架依赖），按协议留在应用层，不进实体。 */
     private boolean hasAttachments(String attachmentsJson) {
-        if (StringUtils.isBlank(attachmentsJson) || EMPTY_JSON_ARRAY.equals(attachmentsJson.trim())) {
+        if (StringUtils.isBlank(attachmentsJson) || "[]".equals(attachmentsJson.trim())) {
             return false;
         }
         if (!JsonUtils.isJsonArray(attachmentsJson)) {
@@ -244,11 +217,6 @@ public class HrAttRequestApplicationServiceImpl implements HrAttRequestApplicati
         }
         List<Object> items = JsonUtils.parseArray(attachmentsJson, Object.class);
         return items != null && !items.isEmpty();
-    }
-
-    /** 取 datetime 的日期段（前端 doc.startTime.slice(0, 10) 口径）；不足 10 字符返回 null */
-    private String dateOf(String datetime) {
-        return datetime != null && datetime.length() >= 10 ? datetime.substring(0, 10) : null;
     }
 
     /** 归一化后解析（requestModelError 已放行，此处必合法） */

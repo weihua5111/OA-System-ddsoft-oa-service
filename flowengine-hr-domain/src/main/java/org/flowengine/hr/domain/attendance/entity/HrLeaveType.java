@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
@@ -13,6 +15,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 假期类型（表 hr_leave_type，V20261117_04）。
@@ -79,4 +82,95 @@ public class HrLeaveType implements Serializable {
 
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则 ====================
+
+    /** 最小请假单位二值白名单（与前端 attendance.ts minUnit union 同口径） */
+    private static final List<String> MIN_UNITS = List.of("halfDay", "hour");
+
+    /** 名称是人工识别入口，空白不可用；返回 trim 后名称（创建与编辑共用） */
+    public static String requireName(String raw) {
+        if (StringUtils.isBlank(raw)) {
+            throw new ServiceException("请填写假期名称");
+        }
+        return raw.trim();
+    }
+
+    /** 最小请假单位缺省 halfDay（schema DEFAULT 口径） */
+    public static String defaultMinUnit(String raw) {
+        return StringUtils.isBlank(raw) ? "halfDay" : raw;
+    }
+
+    /** 非白名单值拒绝落库（照 B0 validateContractStatus 口径） */
+    public static void requireMinUnit(String minUnit) {
+        if (!MIN_UNITS.contains(minUnit)) {
+            throw new ServiceException("最小请假单位非法，应为 halfDay/hour");
+        }
+    }
+
+    /** 计薪比例 0~1（schema numeric(5,2) COMMENT 口径，边界 0 与 1 合法） */
+    public static void requirePayRatio(BigDecimal payRatio) {
+        if (payRatio.compareTo(BigDecimal.ZERO) < 0 || payRatio.compareTo(BigDecimal.ONE) > 0) {
+            throw new ServiceException("计薪比例须在 0~1 之间");
+        }
+    }
+
+    /**
+     * 创建缺省（照 schema DEFAULT）：paid true、needAttachment/annualQuota false、
+     * 未删除、乐观锁基数 0、审计四列（操作人/时间由应用层注入，实体不取登录态）。
+     * payRatio/minUnit 的缺省与校验在应用层经静态规则先行（校验顺序先于布尔缺省）。
+     */
+    public void initForCreate(String operator, LocalDateTime now) {
+        this.paid = this.paid == null || this.paid;
+        this.needAttachment = this.needAttachment != null && this.needAttachment;
+        this.annualQuota = this.annualQuota != null && this.annualQuota;
+        this.delFlag = "0";
+        this.revision = 0;
+        this.createBy = operator;
+        this.createTime = now;
+        this.updateBy = operator;
+        this.updateTime = now;
+    }
+
+    /**
+     * 应用编辑入参（先读后改补丁语义）：名称/minUnit 非空白才覆盖（覆盖即重校），
+     * 布尔与 payRatio 非 null 才覆盖（payRatio 覆盖即重校 0~1）；revision null 回退先读值。
+     */
+    public void applyUpdateFrom(HrLeaveType patch) {
+        if (StringUtils.isNotBlank(patch.getName())) {
+            this.name = requireName(patch.getName());
+        }
+        if (patch.getPaid() != null) {
+            this.paid = patch.getPaid();
+        }
+        if (patch.getPayRatio() != null) {
+            requirePayRatio(patch.getPayRatio());
+            this.payRatio = patch.getPayRatio();
+        }
+        if (StringUtils.isNotBlank(patch.getMinUnit())) {
+            requireMinUnit(patch.getMinUnit());
+            this.minUnit = patch.getMinUnit();
+        }
+        if (patch.getNeedAttachment() != null) {
+            this.needAttachment = patch.getNeedAttachment();
+        }
+        if (patch.getAnnualQuota() != null) {
+            this.annualQuota = patch.getAnnualQuota();
+        }
+        if (patch.getRemark() != null) {
+            this.remark = patch.getRemark();
+        }
+        fallbackRevision(patch.getRevision());
+    }
+
+    /** 冻结 DTO 无 revision 字段：null 回退先读值，显式携带覆盖（乐观锁基数，冲突仍由仓储 WHERE revision 裁定） */
+    public void fallbackRevision(Integer revision) {
+        this.revision = revision != null ? revision : this.revision;
+    }
+
+    /** 编辑审计：操作人/时间由应用层注入 */
+    public void markUpdated(String operator, LocalDateTime now) {
+        this.updateBy = operator;
+        this.updateTime = now;
+    }
 }
