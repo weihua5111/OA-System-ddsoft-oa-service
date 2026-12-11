@@ -331,22 +331,9 @@ public class TaskForwardService {
      */
     @Transactional(rollbackFor = Exception.class)
     public String transferInstStepUsers(String instId, String stepId, String hostUserId, List<String> handlerUserIds) {
-        if (instId == null || instId.isBlank() || stepId == null || stepId.isBlank()) {
-            throw new WorkflowBusinessException("流程实例ID或步骤ID为空");
-        }
-        if (hostUserId == null || hostUserId.isBlank()) {
-            throw new WorkflowBusinessException("主办人不能为空");
-        }
-        // 主办在前、经办在后；LinkedHashSet 去重且保序（主办同时被选为经办时只保留主办身份）
-        LinkedHashSet<String> handlers = new LinkedHashSet<>();
-        handlers.add(hostUserId);
-        if (handlerUserIds != null) {
-            for (String id : handlerUserIds) {
-                if (id != null && !id.isBlank()) {
-                    handlers.add(id);
-                }
-            }
-        }
+        // 20261212-chenweihua：入参校验与「主办在前、经办在后、去重保序」归位 domain
+        LinkedHashSet<String> handlers = org.flowengine.workflow.domain.service.TaskTransferRules
+                .resolveHandlers(instId, stepId, hostUserId, handlerUserIds);
 
         List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
         if (pendingRows == null || pendingRows.isEmpty()) {
@@ -439,11 +426,10 @@ public class TaskForwardService {
      * @throws WorkflowBusinessException 登录态与传入值都取不到时拒绝操作（fail-closed）
      */
     private String resolveOperatorId(String passedUserId) {
-        String operatorId = taskSupportService.resolveLoginUserId();
-        if (operatorId == null || operatorId.isBlank()) {
-            operatorId = passedUserId;
-        }
-        if (operatorId == null || operatorId.isBlank()) {
+        // 20261212-chenweihua：兜底判定收进 UserIds.firstPresent，拒绝文案留在本入口
+        String operatorId = org.flowengine.workflow.domain.model.user.UserIds
+                .firstPresent(taskSupportService.resolveLoginUserId(), passedUserId);
+        if (operatorId == null) {
             log.warn("[TaskForwardService] 操作拦截：无法识别当前操作人");
             throw new WorkflowBusinessException("无法识别当前操作人，禁止操作");
         }

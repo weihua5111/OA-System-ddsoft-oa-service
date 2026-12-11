@@ -10,6 +10,7 @@ import org.flowengine.workflow.domain.service.IProcessRejectDomainService;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService.BackResult;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService.BackValidationResult;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService.BackableStep;
+import org.flowengine.workflow.domain.service.ProcessRejectRules;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
@@ -50,7 +51,7 @@ public class ProcessRejectApplicationService {
                 instId, request.userId(), request.rejectType());
 
         BackResult result;
-        switch (request.rejectType() != null ? request.rejectType().toLowerCase() : "to_prev") {
+        switch (ProcessRejectRules.resolveRejectType(request.rejectType())) {
             case "to_starter" -> result = processRejectDomainService.rejectToStarter(
                     instId, request.stepId(), request.userId(), request.userId(), request.opinion());
             case "to_step" -> {
@@ -73,7 +74,7 @@ public class ProcessRejectApplicationService {
                     instId, request.stepId(), null,
                     "REJECT",
                     request.userId(), null,
-                    buildRejectContent(result, request),
+                    ProcessRejectRules.rejectLogContent(result, request.opinion()),
                     request.opinion(),
                     null,
                     null,
@@ -85,7 +86,7 @@ public class ProcessRejectApplicationService {
 
         return new RejectResponse(
                 result.success(),
-                getBackTypeName(result.backType()),
+                ProcessRejectRules.backTypeName(result.backType()),
                 result.fromStepId(),
                 result.fromStepName(),
                 result.toStepId(),
@@ -98,28 +99,6 @@ public class ProcessRejectApplicationService {
     }
 
     /**
-     * 构建退回日志的操作内容（comment 字段）
-     * 所有可能为 null 的字段必须用空串兜底，否则字符串拼接会变成
-     * "从【null】退至【XXX】"，前端日志面板会显示生硬的"null"文本。
-     */
-    private String buildRejectContent(BackResult result, RejectRequest request) {
-        String typeName = getBackTypeNameCN(result.backType());
-        String content = "退回：" + typeName;
-        if (result.toStepName() != null) {
-            String fromName = result.fromStepName() != null ? result.fromStepName() : "";
-            String toName = result.toStepName() != null ? result.toStepName() : "";
-            content += "，从【" + fromName + "】退至【" + toName + "】";
-        }
-        if (result.toUserName() != null) {
-            content += "（目标：" + result.toUserName() + "）";
-        }
-        if (request.opinion() != null && !request.opinion().isBlank()) {
-            content += "，意见：" + request.opinion();
-        }
-        return content;
-    }
-
-    /**
      * 构建退回日志的 extraData（JSON），包含退回前后步骤的主办人/经办人/抄送人详情
      */
     private String buildRejectExtraData(String instId, BackResult result, RejectRequest request) {
@@ -128,7 +107,7 @@ public class ProcessRejectApplicationService {
         // 退回基本信息
         Map<String, Object> baseInfo = new LinkedHashMap<>();
         baseInfo.put("backType", result.backType());
-        baseInfo.put("backTypeName", getBackTypeNameCN(result.backType()));
+        baseInfo.put("backTypeName", ProcessRejectRules.backTypeNameCN(result.backType()));
         baseInfo.put("fromStepId", result.fromStepId() != null ? result.fromStepId() : "");
         baseInfo.put("fromStepName", result.fromStepName() != null ? result.fromStepName() : "");
         baseInfo.put("toStepId", result.toStepId() != null ? result.toStepId() : "");
@@ -187,7 +166,7 @@ public class ProcessRejectApplicationService {
 
         return new RejectResponse(
                 result.success(),
-                getBackTypeName(result.backType()),
+                ProcessRejectRules.backTypeName(result.backType()),
                 result.fromStepId(),
                 result.fromStepName(),
                 result.toStepId(),
@@ -209,7 +188,7 @@ public class ProcessRejectApplicationService {
 
         return new RejectResponse(
                 result.success(),
-                getBackTypeName(result.backType()),
+                ProcessRejectRules.backTypeName(result.backType()),
                 result.fromStepId(),
                 result.fromStepName(),
                 result.toStepId(),
@@ -231,7 +210,7 @@ public class ProcessRejectApplicationService {
 
         return new RejectResponse(
                 result.success(),
-                getBackTypeName(result.backType()),
+                ProcessRejectRules.backTypeName(result.backType()),
                 result.fromStepId(),
                 result.fromStepName(),
                 result.toStepId(),
@@ -277,23 +256,5 @@ public class ProcessRejectApplicationService {
                 po.getBackType(),
                 po.getOpinion()
         );
-    }
-
-    private String getBackTypeName(int backType) {
-        return switch (backType) {
-            case 1 -> "to_starter";
-            case 2 -> "to_prev";
-            case 3 -> "to_step";
-            default -> "unknown";
-        };
-    }
-
-    private String getBackTypeNameCN(int backType) {
-        return switch (backType) {
-            case 1 -> "退回发起人";
-            case 2 -> "退回上一步";
-            case 3 -> "退回指定步骤";
-            default -> "未知退回";
-        };
     }
 }

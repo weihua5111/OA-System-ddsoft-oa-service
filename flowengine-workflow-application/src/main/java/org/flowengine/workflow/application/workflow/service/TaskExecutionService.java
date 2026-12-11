@@ -1067,19 +1067,12 @@ public class TaskExecutionService {
         // 安全加固（20261113 审计 P0-02）：委托会把任务办理权移交给目标用户，是权限变更动作。
         // 操作人只认登录态，不接受客户端伪造的 userId。
         String loginUserId = taskSupportService.resolveLoginUserId();
-        String operatorRaw = (loginUserId != null && !loginUserId.isBlank()) ? loginUserId : userId;
+        String operatorRaw = org.flowengine.workflow.domain.model.user.UserIds.firstPresent(loginUserId, userId);
         // 统一去掉租户前缀后再与 fe_wf_step_sign_user.user_id 比对/落库
         final String operatorId = taskSupportService.normalizeUserId(operatorRaw);
-        if (operatorId == null || operatorId.isBlank()) {
-            throw new WorkflowBusinessException("无法识别当前操作人，禁止委托");
-        }
         final String targetId = taskSupportService.normalizeUserId(targetUserId);
-        if (targetId == null || targetId.isBlank()) {
-            throw new WorkflowBusinessException("请选择委托人");
-        }
-        if (targetId.equals(operatorId)) {
-            throw new WorkflowBusinessException("不能委托给自己");
-        }
+        // 20261212-chenweihua：三段校验（操作人→受托人→自己）归位 domain，顺序与文案不变
+        org.flowengine.workflow.domain.service.TaskDelegationRules.requireParties(operatorId, targetId);
 
         // 获取任务信息（用于取 instId / stepId / procKey）
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
@@ -1093,8 +1086,10 @@ public class TaskExecutionService {
         // 与 isAuthorizedTaskHandler 的区别：那里允许 assignee / 临时会签兜底，
         // 委托必须严格以业务表未办行为准（流程已结束、已提交过、不是我办的都拦掉）。
         List<StepSignUserPO> pendingRows = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
-        boolean iAmPendingHandler = pendingRows != null && pendingRows.stream()
-                .anyMatch(r -> operatorId.equals(taskSupportService.normalizeUserId(r.getUserId())));
+        List<String> pendingUserIds = pendingRows == null ? null
+                : pendingRows.stream().map(StepSignUserPO::getUserId).toList();
+        boolean iAmPendingHandler = org.flowengine.workflow.domain.service.TaskDelegationRules
+                .containsPendingHandler(pendingUserIds, operatorId);
         if (!iAmPendingHandler) {
             log.warn("[TaskExecutionService] 越权委托拦截: operator={}, instId={}, stepId={}",
                     operatorId, instId, stepId);
@@ -1104,13 +1099,11 @@ public class TaskExecutionService {
         // 流程必须仍在进行中（已完成/已退回/已作废的实例不再有可委托的待办）
         InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
         Integer instStatus = instInfo != null ? instInfo.getStatus() : null;
-        if (instStatus != null && (instStatus == 3 || instStatus == 9 || instStatus == 99)) {
-            throw new WorkflowBusinessException("流程已结束，无法委托");
-        }
+        org.flowengine.workflow.domain.service.TaskDelegationRules.requireInstanceActive(instStatus);
 
         // 业务表换人：把我在本步骤的全部未办行改成受托人
-        boolean targetAlreadyPending = pendingRows.stream()
-                .anyMatch(r -> targetId.equals(taskSupportService.normalizeUserId(r.getUserId())));
+        boolean targetAlreadyPending = org.flowengine.workflow.domain.service.TaskDelegationRules
+                .containsPendingHandler(pendingUserIds, targetId);
         if (targetAlreadyPending) {
             // 受托人本就在本步骤待办中：删掉我的未办行即可（避免重复待办 / 唯一索引冲突）
             stepSignUserMapper.softDeletePendingByUserId(instId, stepId, operatorId);

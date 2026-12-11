@@ -270,17 +270,10 @@ public class TaskSupportService {
      * 用户ID归一化：去掉租户前缀（形如 {@code 123:456} → {@code 456}）。
      * 由 private 放宽到包内可见——委托（TaskExecutionService#delegateTask）
      * 需要用同一口径比对登录态与 fe_wf_step_sign_user.user_id，避免两套归一化规则导致误判。
+     * 20261212-chenweihua：规则本体归位 domain（UserIds.normalize），此处保留包内入口不改调用点。
      */
     static String normalizeUserId(String userId) {
-        if (userId == null || userId.isBlank()) {
-            return userId;
-        }
-        String pure = userId.trim();
-        int idx = pure.lastIndexOf(':');
-        if (idx >= 0 && idx < pure.length() - 1) {
-            pure = pure.substring(idx + 1);
-        }
-        return pure;
+        return org.flowengine.workflow.domain.model.user.UserIds.normalize(userId);
     }
 
     /**

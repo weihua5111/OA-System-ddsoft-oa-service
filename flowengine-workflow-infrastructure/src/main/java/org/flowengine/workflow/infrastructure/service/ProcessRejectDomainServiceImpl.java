@@ -1,7 +1,9 @@
 package org.flowengine.workflow.infrastructure.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.user.StepSignUserRow;
 import org.flowengine.workflow.domain.service.IProcessRejectDomainService;
+import org.flowengine.workflow.domain.service.ProcessRejectRules;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
@@ -269,24 +271,17 @@ public class ProcessRejectDomainServiceImpl implements IProcessRejectDomainServi
     @Override
     public BackValidationResult validateBackPermission(String instId, String stepId, String userId) {
         InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-        if (instInfo == null) {
-            return new BackValidationResult(false, "流程实例不存在");
-        }
-
-        if (instInfo.getStatus() != 1 && instInfo.getStatus() != 2) {
-            return new BackValidationResult(false, "流程状态不允许退回操作");
-        }
-
-        List<StepSignUserPO> signUsers = stepSignUserMapper.selectByInstId(instId);
-        boolean isPendingUser = signUsers.stream()
-                .filter(s -> stepId.equals(s.getStepId()))
-                .anyMatch(s -> userId.equals(s.getUserId()) && Integer.valueOf(0).equals(s.getDealStatus()));
-
-        if (!isPendingUser) {
-            return new BackValidationResult(false, "当前用户不在待办列表中，无权退回");
-        }
-
-        return new BackValidationResult(true, null);
+        // 20261212-chenweihua：判定归位 ProcessRejectRules；待办行用 Supplier 延迟查询，
+        // 保持原先「实例不存在/状态不允许时不再查签字人」的访问顺序。
+        // 按当前步骤过滤属取数口径，留在此处；行投影字段一一对应，无转换。
+        return ProcessRejectRules.validateBack(
+                instInfo != null,
+                instInfo != null ? instInfo.getStatus() : null,
+                () -> stepSignUserMapper.selectByInstId(instId).stream()
+                        .filter(s -> stepId.equals(s.getStepId()))
+                        .map(s -> new StepSignUserRow(s.getUserId(), s.getUserType(), s.getDealStatus(), s.getTaskId()))
+                        .toList(),
+                userId);
     }
 
     @Override

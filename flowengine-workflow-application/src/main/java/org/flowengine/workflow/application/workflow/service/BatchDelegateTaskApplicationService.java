@@ -35,9 +35,6 @@ import java.util.concurrent.TimeUnit;
 public class BatchDelegateTaskApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BatchDelegateTaskApplicationService.class);
 
-    /** 单次批量上限，防止无界并行打满线程池 */
-    private static final int MAX_BATCH_SIZE = 50;
-
     private static final ExecutorService BATCH_EXECUTOR = new ThreadPoolExecutor(
             4, 8, 60L, TimeUnit.SECONDS,
             new LinkedBlockingQueue<>(100),
@@ -65,13 +62,9 @@ public class BatchDelegateTaskApplicationService {
      * @return 批量处理结果
      */
     public BatchDelegateResultDTO batchDelegateParallel(List<TaskDelegateRequest> requests, String operatorId) {
-        if (requests == null || requests.isEmpty()) {
-            throw new WorkflowBusinessException("批量转交请求不能为空");
-        }
-        if (requests.size() > MAX_BATCH_SIZE) {
-            throw new WorkflowBusinessException(
-                    "单次批量转交最多 " + MAX_BATCH_SIZE + " 条，当前 " + requests.size() + " 条");
-        }
+        // 20261212-chenweihua：空批量/上限校验归位 domain（null 请求按 0 条，文案与顺序不变）
+        org.flowengine.workflow.domain.service.TaskDelegationRules
+                .requireBatchSize(requests == null ? 0 : requests.size());
         log.info("[批量代理] 开始并行处理: count={}, operator={}", requests.size(), operatorId);
         long startTime = System.currentTimeMillis();
 
@@ -189,7 +182,8 @@ public class BatchDelegateTaskApplicationService {
         opinion.setStepId(task.getStepid());
         opinion.setInstId(task.getInstid());
         opinion.setUserId(operatorId);
-        opinion.setContent(buildDelegateContent(request, operatorId));
+        opinion.setContent(org.flowengine.workflow.domain.service.TaskDelegationRules
+                .opinionContent(request.getUserId(), request.getReason(), operatorId));
         opinion.setOpinionTypeStr("delegate");
         opinion.setCreateTime(LocalDateTime.now());
         opinionMapper.insert(opinion);
@@ -200,18 +194,6 @@ public class BatchDelegateTaskApplicationService {
                 task.getUserId(), request.getUserId(), task.getProcKey()));
 
         log.info("[单任务转交] 完成: taskId={}, targetUserId={}", request.getTaskId(), request.getUserId());
-    }
-
-    private String buildDelegateContent(TaskDelegateRequest request, String operatorId) {
-        StringBuilder content = new StringBuilder();
-        content.append("任务转交给: ").append(request.getUserId());
-        if (request.getReason() != null && !request.getReason().isBlank()) {
-            content.append("，原因: ").append(request.getReason());
-        }
-        if (operatorId != null) {
-            content.append("，操作人: ").append(operatorId);
-        }
-        return content.toString();
     }
 
     /**

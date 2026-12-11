@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.model.user.StepSignUserRow;
+import org.flowengine.workflow.domain.model.user.UserIds;
+import org.flowengine.workflow.domain.service.TaskSignRules;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
@@ -168,11 +171,9 @@ public class TaskSignService {
                 taskId, targetUserId, userId, opinion);
 
         // 开发时间：2026-09-11 — 操作人强制取登录态
-        String operatorId = taskSupportService.resolveLoginUserId();
-        if (operatorId == null || operatorId.isBlank()) {
-            operatorId = userId;
-        }
-        if (operatorId == null || operatorId.isBlank()) {
+        // 20261212-chenweihua：兜底判定收进 UserIds.firstPresent，拒绝文案留在本入口
+        String operatorId = UserIds.firstPresent(taskSupportService.resolveLoginUserId(), userId);
+        if (operatorId == null) {
             throw new WorkflowBusinessException("无法识别当前操作人");
         }
 
@@ -289,23 +290,14 @@ public class TaskSignService {
         String instId = task.getInstid();
         String stepId = task.getStepid();
         List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+        List<StepSignUserRow> signRows = rows == null ? null
+                : rows.stream().map(TaskSignService::toSignRow).toList();
 
         // 该用户在本步骤已有未办行 → 不需要再插（否则会同人重复待办）
-        boolean alreadyPending = rows != null && rows.stream().anyMatch(r -> targetUserId.equals(r.getUserId())
-                && (r.getDealStatus() == null || r.getDealStatus() == 0));
-        if (alreadyPending) {
+        if (TaskSignRules.hasPendingRow(signRows, targetUserId)) {
             log.info("[加签] 该用户已是本步骤未办办理人，跳过插入待办: instId={}, stepId={}, userId={}",
                     instId, stepId, targetUserId);
             return;
-        }
-
-        int maxSortNo = 0;
-        if (rows != null) {
-            for (StepSignUserPO row : rows) {
-                if (row.getSortNo() != null && row.getSortNo() > maxSortNo) {
-                    maxSortNo = row.getSortNo();
-                }
-            }
         }
 
         StepSignUserPO pendingRow = new StepSignUserPO();
@@ -315,7 +307,8 @@ public class TaskSignService {
         pendingRow.setStepid(stepId);
         pendingRow.setUserId(targetUserId);
         pendingRow.setUserType(2);          // 2-经办人
-        pendingRow.setSortNo(maxSortNo + 1);
+        pendingRow.setSortNo(TaskSignRules.nextSortNo(rows == null ? null
+                : rows.stream().map(StepSignUserPO::getSortNo).toList()));
         pendingRow.setDealStatus(0);         // 0-待办理
         pendingRow.setCreateTime(LocalDateTime.now());
         pendingRow.setShowStatus(1);
@@ -329,35 +322,21 @@ public class TaskSignService {
         stepSignUserMapper.insertIgnore(pendingRow);
 
         // 同步 fe_wf_inst_step.deal_user（列表「当前办理人」取自这一列）
-        java.util.LinkedHashSet<String> handlerIds = new java.util.LinkedHashSet<>();
-        if (rows != null) {
-            for (StepSignUserPO row : rows) {
-                if ((row.getDealStatus() == null || row.getDealStatus() == 0)
-                        && row.getUserId() != null && !row.getUserId().isBlank()) {
-                    handlerIds.add(row.getUserId());
-                }
-            }
-        }
-        handlerIds.add(targetUserId);
-        instStepMapper.updatePendingCurhandler(instId, stepId, String.join(",", handlerIds));
+        instStepMapper.updatePendingCurhandler(instId, stepId,
+                String.join(",", TaskSignRules.pendingHandlerIds(signRows, targetUserId)));
+    }
+
+    /** PO → 领域读侧投影，供 TaskSignRules 纯规则使用（字段一一对应，无口径转换）。 */
+    private static StepSignUserRow toSignRow(StepSignUserPO po) {
+        return new StepSignUserRow(po.getUserId(), po.getUserType(), po.getDealStatus(), po.getTaskId());
     }
 
     public String addTempSignUserByInstStep(String instId, String stepId, String targetUserId, String userId, String opinion) {
-        if (instId == null || instId.isBlank()) {
-            throw new WorkflowBusinessException("实例ID不能为空");
-        }
-        if (stepId == null || stepId.isBlank()) {
-            throw new WorkflowBusinessException("步骤ID不能为空");
-        }
+        TaskSignRules.requireInstStep(instId, stepId);
         List<StepSignUserPO> tasks = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
-        StepSignUserPO currentTask = tasks.stream()
-                .filter(item -> item.getDealStatus() == null || item.getDealStatus() == 0)
-                .findFirst()
-                .orElse(tasks.isEmpty() ? null : tasks.get(0));
-        if (currentTask == null || currentTask.getTaskId() == null || currentTask.getTaskId().isBlank()) {
-            throw new WorkflowBusinessException("任务不存在: " + instId + "," + stepId);
-        }
-        return addTempSignUser(currentTask.getTaskId(), targetUserId, userId, opinion);
+        String taskId = TaskSignRules.pickCurrentTaskId(
+                tasks.stream().map(TaskSignService::toSignRow).toList(), instId, stepId);
+        return addTempSignUser(taskId, targetUserId, userId, opinion);
     }
 
     /**
