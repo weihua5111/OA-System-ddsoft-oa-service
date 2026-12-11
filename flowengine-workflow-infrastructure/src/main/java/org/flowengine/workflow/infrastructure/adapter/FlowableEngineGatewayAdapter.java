@@ -203,4 +203,49 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
     public long countTasksByAssigneeAndProcKey(String userId, String procKey) {
         return flowableEngineService.countTasksByAssigneeAndProcKey(userId, procKey);
     }
+
+    // ====================  AD-002 第一批新增（薄委托） ====================
+
+    /** {@inheritDoc} 四参原样转交，signType 即便引擎忽略也不做兜底替换。 */
+    @Override
+    public void addSign(String instId, String stepId, String targetUserId, String signType) {
+        flowableEngineService.addSign(instId, stepId, targetUserId, signType);
+    }
+
+    /** {@inheritDoc} 三参原样转交，参数语义与引擎侧一致，适配器不做任何折算。 */
+    @Override
+    public void removeSign(String instId, String stepId, String targetUserId) {
+        flowableEngineService.removeSign(instId, stepId, targetUserId);
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public List<String> getSignUsers(String instId, String stepId) {
+        return flowableEngineService.getSignUsers(instId, stepId);
+    }
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工。 */
+    @Override
+    public Map<String, Object> getSignProgress(String instId, String stepId) {
+        return flowableEngineService.getSignProgress(instId, stepId);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void addCandidateUser(String taskId, String userId) {
+        flowableEngineService.addCandidateUser(taskId, userId);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>唯一的加工是 {@code Task → String assignee} 这一层<b>类型收敛</b>：
+     * 引擎返回的 {@code org.flowable.task.api.Task} 是 Flowable 类型，不能漏进 domain，
+     * 而调用方（TaskSignService）本来就只读 {@code getAssignee()}，收敛不丢信息。
+     * 任务不存在返回 null；引擎异常不吞，原样上抛由调用方 catch。
+     */
+    @Override
+    public String findTaskAssignee(String taskId) {
+        org.flowable.task.api.Task task = flowableEngineService.getTaskById(taskId);
+        return task != null ? task.getAssignee() : null;
+    }
 }

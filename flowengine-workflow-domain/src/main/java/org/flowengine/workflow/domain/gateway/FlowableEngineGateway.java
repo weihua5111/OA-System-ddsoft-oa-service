@@ -300,4 +300,84 @@ public interface FlowableEngineGateway {
      * @return 待办任务数量
      */
     long countTasksByAssigneeAndProcKey(String userId, String procKey);
+
+    // ====================  AD-002 第一批新增（TaskSignService 注入端口化） ====================
+    // 背景：TaskSignService（加签/减签/临时会签）此前直接注入 FlowableEngineService，
+    // 按绞杀者范式把它当前真正调用的引擎动作逐个提升为端口方法。
+    // 返回类型一律收敛为 JDK 类型或 void（引擎的 Task 等 Flowable 原生类型不外泄）。
+
+    /**
+     * 加签：为流程实例当前任务追加候选办理人。
+     *
+     * <p><b>做什么</b>：按 instId 找运行中任务，stepId 非空时只匹配该步骤的任务，
+     * 把 targetUserId 加为候选用户。<b>不吞异常</b>：实例ID/目标用户为空抛
+     * {@code IllegalArgumentException}，无可操作任务或未找到指定步骤任务抛
+     * {@code FlowableObjectNotFoundException}，文案由引擎侧给出，原样上抛。
+     *
+     * @param instId       流程实例 ID
+     * @param stepId       步骤 ID（任务定义 Key），null/空白时匹配实例下全部任务
+     * @param targetUserId 目标用户 ID
+     * @param signType     会签类型（"parallel"/"sequential"；当前引擎实现忽略该参数，
+     *                     保留仅为不改变既有调用契约）
+     */
+    void addSign(String instId, String stepId, String targetUserId, String signType);
+
+    /**
+     * 减签：从流程实例当前任务移除候选办理人。
+     *
+     * <p>参数语义与 {@link #addSign} 对称（instId/stepId/targetUserId），
+     * 异常口径相同：空参抛 {@code IllegalArgumentException}，
+     * 无任务/未匹配步骤抛 {@code FlowableObjectNotFoundException}，原样上抛。
+     *
+     * @param instId       流程实例 ID
+     * @param stepId       步骤 ID（任务定义 Key），null/空白时匹配实例下全部任务
+     * @param targetUserId 要移除的用户 ID
+     */
+    void removeSign(String instId, String stepId, String targetUserId);
+
+    /**
+     * 获取会签用户列表（实例当前任务的办理人去重集合）。
+     *
+     * <p>instId 为空抛 {@code IllegalArgumentException("流程实例ID不能为空")}，原样上抛；
+     * stepId 非空时只统计该步骤的任务。无任务返回空列表。
+     *
+     * @param instId 流程实例 ID
+     * @param stepId 步骤 ID（任务定义 Key），可为 null
+     * @return 办理人用户 ID 列表
+     */
+    List<String> getSignUsers(String instId, String stepId);
+
+    /**
+     * 获取会签进度（totalCount/completedCount/pendingCount 等键值）。
+     *
+     * <p>instId 或 stepId 为空返回空 Map（引擎侧既有口径，不抛异常）。
+     *
+     * @param instId 流程实例 ID
+     * @param stepId 步骤 ID（任务定义 Key）
+     * @return 进度信息 Map
+     */
+    Map<String, Object> getSignProgress(String instId, String stepId);
+
+    /**
+     * 为指定任务追加候选用户。
+     *
+     * <p><b>不吞异常</b>：任务不存在等引擎异常原样上抛。
+     *
+     * @param taskId 任务 ID
+     * @param userId 候选用户 ID
+     */
+    void addCandidateUser(String taskId, String userId);
+
+    /**
+     * 查询任务的当前办理人（assignee）。
+     *
+     * <p><b>为什么是这个签名</b>：调用方原本拿引擎的 {@code org.flowable.task.api.Task}
+     * 只读 {@code getAssignee()} 一个值，Flowable 类型不能漏进 domain，
+     * 故收敛为「任务办理人」这一个字符串。任务不存在返回 null；
+     * 引擎查询异常原样上抛，由调用方决定如何兜底（TaskSignService 自行 catch）。
+     *
+     * @param taskId 任务 ID
+     * @return 任务办理人；任务不存在或无办理人返回 null
+     */
+    String findTaskAssignee(String taskId);
 }

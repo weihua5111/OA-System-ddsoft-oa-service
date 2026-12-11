@@ -51,4 +51,19 @@ public interface StepInstanceRepository {
      * 根据流程实例ID删除所有步骤实例
      */
     void deleteByProcessInstanceId(String processInstanceId);
+
+    /**
+     * 更新「当前办理人」（fe_wf_inst_step.deal_user，仅未办且未软删的步骤行）。
+     *
+     * <p>AD-002 第一批（TaskSignService 注入端口化）新增：加签/临时经办人要同步
+     * 列表「当前办理人」列，口径逐字沿用 {@code InstStepMapper#updatePendingCurhandler}：
+     * WHERE inst_id + step_id + deal_time IS NULL + del_flag 正常。
+     * deal_user 存逗号分隔的用户ID，拼接口径由调用方负责，本端口原样落库。
+     *
+     * @param instId   流程实例ID
+     * @param stepId   步骤ID
+     * @param dealUser 当前办理人（逗号分隔的用户ID）
+     * @return 影响行数
+     */
+    int updatePendingCurhandler(String instId, String stepId, String dealUser);
 }

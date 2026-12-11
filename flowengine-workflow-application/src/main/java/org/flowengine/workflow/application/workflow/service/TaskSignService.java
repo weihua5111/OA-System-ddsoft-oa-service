@@ -5,19 +5,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.StepSignUserRow;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.model.user.TempSignUser;
 import org.flowengine.workflow.domain.model.user.UserIds;
+import org.flowengine.workflow.domain.repository.StepInstanceRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
+import org.flowengine.workflow.domain.repository.TempSignUserRepository;
 import org.flowengine.workflow.domain.service.TaskSignRules;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,14 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>调用约束：事务边界与对 Controller 的暴露面由 {@link TaskApplicationService} 统一收口，
  * 外部一律通过它进入，不要直接注入本类。绕过门面调用虽然当前也能工作，
  * 但会跳过门面上标注的 {@code @Transactional}，事务边界就与经门面进来不一致了。</p>
+ *
+ * <p>AD-002 第一批（注入端口化）：FlowableEngineService / StepSignUserMapper /
+ * SysUserMapper / InstStepMapper 直连已换成 domain 端口（FlowableEngineGateway /
+ * StepSignUserRepository / SysUserRepository / StepInstanceRepository），
+ * TempSignUserMapper 的写入与计数收敛到 TempSignUserRepository。
+ * 刻意保留的两处直连（原因见各字段注释）：OpinionMapper（意见写入）、
+ * TempSignUserMapper（两个 PO 列表读方法，返回类型经门面直达 api）。
+ * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -38,14 +48,25 @@ public class TaskSignService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskSignService.class);
 
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
+    /**
+     * 意见写入暂留直连：addSign/removeSign 走 BaseMapper.insert（null 列省略、
+     * opinionId 保持 null），与 OpinionRepository.save（insertOpinion 显式列集 +
+     * UUID 兜底）列集不同，不可互换；addTempSignUser 的 fillOpinionOperator(OpinionPO)
+     * 签名钉在 TaskSupportService（本批不碰其他服务）。待意见链路整体端口化批次收敛。
+     */
     private final OpinionMapper opinionMapper;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final SysUserMapper sysUserMapper;
-    private final TempSignUserMapper tempSignUserMapper;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final SysUserRepository sysUserRepository;
+    private final TempSignUserRepository tempSignUserRepository;
     private final TaskSupportService taskSupportService;
+    /**
+     * 读侧暂留直连：getTempSignUsers/getPendingTempSignTasks 返回 List&lt;TempSignUserPO&gt;
+     * 经 TaskApplicationService 门面直达 api 层 JSON，收敛需同时改门面（本批不碰）。
+     */
+    private final TempSignUserMapper tempSignUserMapper;
     /** 加签/临时经办人要同步「当前办理人」列（fe_wf_inst_step.deal_user） */
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
+    private final StepInstanceRepository stepInstanceRepository;
 
     /**
      * 加签 - 添加会签办理人
@@ -62,7 +83,7 @@ public class TaskSignService {
                 instId, stepId, targetUserId, signType, userId);
 
         // 执行加签
-        flowableEngineService.addSign(instId, stepId, targetUserId, signType);
+        flowableEngineGateway.addSign(instId, stepId, targetUserId, signType);
 
         // 记录加签意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -100,13 +121,13 @@ public class TaskSignService {
                 taskId, targetUserId, opinion, userId);
 
         // 获取任务信息
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
         // 执行减签
-        flowableEngineService.removeSign(taskId, targetUserId, opinion);
+        flowableEngineGateway.removeSign(taskId, targetUserId, opinion);
 
         // 记录减签意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -139,7 +160,7 @@ public class TaskSignService {
      */
     public List<String> getSignUsers(String instId, String stepId) {
         log.info("获取会签用户: instId={}, stepId={}", instId, stepId);
-        return flowableEngineService.getSignUsers(instId, stepId);
+        return flowableEngineGateway.getSignUsers(instId, stepId);
     }
 
     /**
@@ -151,7 +172,7 @@ public class TaskSignService {
      */
     public Map<String, Object> getSignProgress(String instId, String stepId) {
         log.info("获取会签进度: instId={}, stepId={}", instId, stepId);
-        return flowableEngineService.getSignProgress(instId, stepId);
+        return flowableEngineGateway.getSignProgress(instId, stepId);
     }
 
     /**
@@ -178,37 +199,36 @@ public class TaskSignService {
         }
 
         // 验证任务存在
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
-        org.flowable.task.api.Task flowTask = null;
+        String assignee = null;
         try {
-            flowTask = flowableEngineService.getTaskById(taskId);
+            assignee = flowableEngineGateway.findTaskAssignee(taskId);
         } catch (Exception ignore) {
             // 可能非 Flowable 任务 id
         }
-        String assignee = flowTask != null ? flowTask.getAssignee() : null;
         if (!taskSupportService.isAuthorizedTaskHandler(taskId, operatorId, assignee)
                 && !org.flowengine.common.security.utils.SecurityUtils.isAdmin()) {
             throw new WorkflowBusinessException("无权添加临时会签人：当前用户不是该任务办理人");
         }
 
         // 检查目标用户是否已是会签人
-        if (tempSignUserMapper.isTempSignUser(targetUserId, taskId)) {
+        if (tempSignUserRepository.isTempSignUser(targetUserId, taskId)) {
             throw new WorkflowBusinessException("该用户已是临时会签人");
         }
 
         // 获取用户信息
-        SysUserPO targetUser = sysUserMapper.selectByUserId(Long.valueOf(targetUserId));
+        SysUser targetUser = sysUserRepository.findByUserId(Long.valueOf(targetUserId));
         if (targetUser == null) {
             throw new WorkflowBusinessException("目标用户不存在: " + targetUserId);
         }
 
-        SysUserPO operatorUser;
+        SysUser operatorUser;
         try {
-            operatorUser = sysUserMapper.selectByUserId(Long.valueOf(operatorId));
+            operatorUser = sysUserRepository.findByUserId(Long.valueOf(operatorId));
         } catch (Exception e) {
             operatorUser = null;
         }
@@ -218,7 +238,7 @@ public class TaskSignService {
 
         // 创建临时会签人记录
         String tempSignUserId = UUID.randomUUID().toString().replace("-", "");
-        TempSignUserPO tempSignUser = new TempSignUserPO();
+        TempSignUser tempSignUser = new TempSignUser();
         tempSignUser.setTempSignUserId(tempSignUserId);
         tempSignUser.setInstId(task.getInstid());
         tempSignUser.setProcKey(task.getProcKey());
@@ -238,7 +258,7 @@ public class TaskSignService {
         tempSignUser.setCreateTime(LocalDateTime.now());
         tempSignUser.setUpdateTime(LocalDateTime.now());
 
-        tempSignUserMapper.insert(tempSignUser);
+        tempSignUserRepository.insert(tempSignUser);
 
         // 加签/临时经办人 = 给「当前进行中的步骤」增加一个经办人。
         // 原实现只写 fe_wf_temp_sign_user + Flowable candidate，而待办列表读的是
@@ -247,7 +267,7 @@ public class TaskSignService {
         addPendingTempHandlerRow(task, targetUserId);
 
         // 在Flowable中为任务添加候选用户
-        flowableEngineService.addCandidateUser(taskId, targetUserId);
+        flowableEngineGateway.addCandidateUser(taskId, targetUserId);
 
         // 记录意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -286,10 +306,10 @@ public class TaskSignService {
      * @param task         当前待办行（提供 instId/stepId/taskId/procKey/版本信息）
      * @param targetUserId 被加签人
      */
-    private void addPendingTempHandlerRow(StepSignUserPO task, String targetUserId) {
+    private void addPendingTempHandlerRow(StepSignUser task, String targetUserId) {
         String instId = task.getInstid();
         String stepId = task.getStepid();
-        List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+        List<StepSignUser> rows = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
         List<StepSignUserRow> signRows = rows == null ? null
                 : rows.stream().map(TaskSignService::toSignRow).toList();
 
@@ -300,7 +320,7 @@ public class TaskSignService {
             return;
         }
 
-        StepSignUserPO pendingRow = new StepSignUserPO();
+        StepSignUser pendingRow = new StepSignUser();
         pendingRow.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
         pendingRow.setInstid(instId);
         pendingRow.setProcKey(task.getProcKey());
@@ -308,7 +328,7 @@ public class TaskSignService {
         pendingRow.setUserId(targetUserId);
         pendingRow.setUserType(2);          // 2-经办人
         pendingRow.setSortNo(TaskSignRules.nextSortNo(rows == null ? null
-                : rows.stream().map(StepSignUserPO::getSortNo).toList()));
+                : rows.stream().map(StepSignUser::getSortNo).toList()));
         pendingRow.setDealStatus(0);         // 0-待办理
         pendingRow.setCreateTime(LocalDateTime.now());
         pendingRow.setShowStatus(1);
@@ -319,21 +339,21 @@ public class TaskSignService {
         pendingRow.setDelFlag(0);
         pendingRow.setProcVersion(task.getProcVersion());
         pendingRow.setModelId(task.getModelId());
-        stepSignUserMapper.insertIgnore(pendingRow);
+        stepSignUserRepository.insertIgnore(pendingRow);
 
         // 同步 fe_wf_inst_step.deal_user（列表「当前办理人」取自这一列）
-        instStepMapper.updatePendingCurhandler(instId, stepId,
+        stepInstanceRepository.updatePendingCurhandler(instId, stepId,
                 String.join(",", TaskSignRules.pendingHandlerIds(signRows, targetUserId)));
     }
 
-    /** PO → 领域读侧投影，供 TaskSignRules 纯规则使用（字段一一对应，无口径转换）。 */
-    private static StepSignUserRow toSignRow(StepSignUserPO po) {
-        return new StepSignUserRow(po.getUserId(), po.getUserType(), po.getDealStatus(), po.getTaskId());
+    /** 领域行 → 读侧轻量投影，供 TaskSignRules 纯规则使用（字段一一对应，无口径转换）。 */
+    private static StepSignUserRow toSignRow(StepSignUser row) {
+        return new StepSignUserRow(row.getUserId(), row.getUserType(), row.getDealStatus(), row.getTaskId());
     }
 
     public String addTempSignUserByInstStep(String instId, String stepId, String targetUserId, String userId, String opinion) {
         TaskSignRules.requireInstStep(instId, stepId);
-        List<StepSignUserPO> tasks = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+        List<StepSignUser> tasks = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
         String taskId = TaskSignRules.pickCurrentTaskId(
                 tasks.stream().map(TaskSignService::toSignRow).toList(), instId, stepId);
         return addTempSignUser(taskId, targetUserId, userId, opinion);
@@ -372,7 +392,7 @@ public class TaskSignService {
      * @return 待处理数量
      */
     public long countPendingTempSignTasks(String userId) {
-        return tempSignUserMapper.countPendingByUserId(userId);
+        return tempSignUserRepository.countPendingByUserId(userId);
     }
 
 }
