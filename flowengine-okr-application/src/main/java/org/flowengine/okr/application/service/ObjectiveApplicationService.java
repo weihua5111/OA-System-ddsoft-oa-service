@@ -93,9 +93,9 @@ public class ObjectiveApplicationService {
         // 与既有「本部门及下级」的数据权限口径同形，新建目标的默认可见人群不因加这列而变。
         // 例外：旧客户端只传 is_public=1（加档位之前的「公开墙」开关），这里翻成 public_wall，
         // 否则反推会把 is_public 置 0，等于把这条目标从公开墙上摘下来——那是改坏既有功能。
-        applyVisibility(objective, objective.getVisibility() != null
+        objective.applyVisibility(objective.getVisibility() != null
                 ? assertVisibility(objective.getVisibility())
-                : isPublic(objective) ? ObjectiveVisibilityEnum.PUBLIC_WALL : ObjectiveVisibilityEnum.DEFAULT);
+                : objective.isPublicWall() ? ObjectiveVisibilityEnum.PUBLIC_WALL : ObjectiveVisibilityEnum.DEFAULT);
         Long id = objectiveRepository.insert(objective);
         // 协作人是目标的附属关系，必须与目标在同一事务内落库；
         // null 视为「未传、不设置」，空数组由前端显式提交以清空。
@@ -142,7 +142,7 @@ public class ObjectiveApplicationService {
                     && !canEditVisibility(exist, dataScopeResolver.applierDefault())) {
                 throw new ServiceException("只有目标的负责人或创建人可以修改可见性");
             }
-            applyVisibility(exist, requested);
+            exist.applyVisibility(requested);
         } else {
             exist.setIsPublic(objective.getIsPublic());
         }
@@ -194,7 +194,7 @@ public class ObjectiveApplicationService {
             throw new ServiceException("只有目标的负责人或创建人可以修改可见性");
         }
         Map<String, Object> before = changeRecorder.trace(exist);
-        applyVisibility(exist, target);
+        exist.applyVisibility(target);
         objectiveRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
                 exist.getCycleId(), before, exist, null);
@@ -460,11 +460,6 @@ public class ObjectiveApplicationService {
         return PageResult.of(rows.subList(from, to), rows.size(), page, size);
     }
 
-    /** 公开墙标记 */
-    private boolean isPublic(FeOkrObjective o) {
-        return "1".equals(o.getIsPublic());
-    }
-
     /**
      * 校验入参档位，未知码直接拒绝。
      * 写入侧必须严（拼错的码落库后会变成「未声明」，
@@ -488,20 +483,9 @@ public class ObjectiveApplicationService {
      * 迁移脚本已把存量 is_public='1' 的行标成 public_wall，因此这条反推
      * 不会把任何存量目标从墙上摘下来。
      */
-    private void applyVisibility(FeOkrObjective target, ObjectiveVisibilityEnum visibility) {
-        target.setVisibility(visibility.getCode());
-        target.setIsPublic(visibility.isPublicWall() ? "1" : "0");
-    }
-
     /** 档位只能由作者（负责人或创建人）改，超管例外 */
     private boolean canEditVisibility(FeOkrObjective objective, OkrDataScopeApplier scope) {
-        return scope.unlimited() || isAuthor(objective, scope.userId());
-    }
-
-    /** 是否作者本人（负责人或创建人） */
-    private boolean isAuthor(FeOkrObjective objective, Long userId) {
-        return userId != null
-                && (userId.equals(objective.getOwnerId()) || userId.equals(objective.getCreateBy()));
+        return scope.unlimited() || objective.isAuthor(scope.userId());
     }
 
     /**
@@ -531,7 +515,7 @@ public class ObjectiveApplicationService {
      */
     private boolean readableBy(FeOkrObjective o, OkrDataScopeApplier scope, boolean collaborator,
                                Map<Long, List<Long>> subtreeCache) {
-        if (isAuthor(o, scope.userId()) || scope.unlimited()) {
+        if (o.isAuthor(scope.userId()) || scope.unlimited()) {
             return true;
         }
         ObjectiveVisibilityEnum visibility = ObjectiveVisibilityEnum.ofCode(o.getVisibility());
@@ -556,7 +540,7 @@ public class ObjectiveApplicationService {
      * 公开墙 OR 部门命中数据权限 OR 负责人命中 OR 协作人命中。
      */
     private boolean baseReadable(FeOkrObjective o, OkrDataScopeApplier scope, boolean collaborator) {
-        return isPublic(o)
+        return o.isPublicWall()
                 || scope.allowsDept(o.getDeptId())
                 || scope.allowsOwner(o.getOwnerId())
                 || collaborator;

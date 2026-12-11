@@ -2,10 +2,13 @@ package org.flowengine.okr.domain.entity;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
+import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -156,5 +159,60 @@ class FeOkrObjectiveTest {
         assertThrows(ServiceException.class, () -> o.abandonWith(""));
         assertEquals(ObjectiveStatusEnum.ACTIVE.getCode(), o.getStatus(), "校验失败不得改状态");
         assertEquals(null, o.getAbandonReason());
+    }
+
+    // ---------- isAuthor ----------
+
+    @Test
+    void 负责人与创建人都算作者() {
+        FeOkrObjective o = objective().setOwnerId(1001L).setCreateBy(2002L);
+        assertTrue(o.isAuthor(1001L), "负责人是作者");
+        assertTrue(o.isAuthor(2002L), "创建人也是作者");
+        assertFalse(o.isAuthor(3003L));
+        assertFalse(o.isAuthor(null), "null 一律不是作者，不能因为 equals 反向调用而 NPE 或误判");
+    }
+
+    @Test
+    void 负责人为空时创建人仍可判定() {
+        FeOkrObjective o = objective().setOwnerId(null).setCreateBy(2002L);
+        assertTrue(o.isAuthor(2002L));
+        assertFalse(o.isAuthor(1001L));
+    }
+
+    // ---------- isPublicWall / applyVisibility ----------
+
+    @Test
+    void 公开墙标记只认字符串1() {
+        assertFalse(objective().setIsPublic(null).isPublicWall());
+        assertFalse(objective().setIsPublic("0").isPublicWall());
+        assertFalse(objective().setIsPublic("true").isPublicWall());
+        assertTrue(objective().setIsPublic("1").isPublicWall());
+    }
+
+    /**
+     * 档位与 is_public 必须同源：公开墙列表按 is_public 取数、详情页按档位显示文案，
+     * 两者不一致会让同一条目标在两处说法不一。
+     */
+    @Test
+    void 落档位时同步反推公开墙标记() {
+        FeOkrObjective o = objective();
+        o.applyVisibility(ObjectiveVisibilityEnum.PUBLIC_WALL);
+        assertEquals(ObjectiveVisibilityEnum.PUBLIC_WALL.getCode(), o.getVisibility());
+        assertEquals("1", o.getIsPublic());
+
+        o.applyVisibility(ObjectiveVisibilityEnum.DEFAULT);
+        assertEquals(ObjectiveVisibilityEnum.DEFAULT.getCode(), o.getVisibility());
+        assertEquals("0", o.getIsPublic(), "非公开墙档位必须把 is_public 置 0，否则摘不下墙");
+    }
+
+    @Test
+    void 每个档位都与其公开墙属性一致() {
+        for (ObjectiveVisibilityEnum v : ObjectiveVisibilityEnum.values()) {
+            FeOkrObjective o = objective();
+            o.applyVisibility(v);
+            assertEquals(v.getCode(), o.getVisibility());
+            assertEquals(v.isPublicWall() ? "1" : "0", o.getIsPublic(),
+                    "档位 " + v + " 的 is_public 必须由 isPublicWall() 反推");
+        }
     }
 }

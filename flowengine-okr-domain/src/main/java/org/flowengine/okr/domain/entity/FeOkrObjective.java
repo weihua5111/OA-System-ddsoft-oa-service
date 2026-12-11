@@ -8,6 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.translation.annotation.Translation;
 import org.flowengine.common.translation.constant.TransConstant;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
+import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -210,5 +211,36 @@ public class FeOkrObjective implements Serializable {
         }
         this.status = ObjectiveStatusEnum.ABANDONED.getCode();
         this.abandonReason = reason;
+    }
+
+    /**
+     * 是否作者本人（负责人或创建人）。
+     *
+     * <p>作者身份是实体自己的属性，不该由每个调用方各写一遍
+     * {@code userId.equals(ownerId) || userId.equals(createBy)}——
+     * 漏一个条件就是越权，多一个条件就是误拒。
+     *
+     * @param userId 待判定用户；null 一律不是作者
+     */
+    public boolean isAuthor(Long userId) {
+        return userId != null && (userId.equals(ownerId) || userId.equals(createBy));
+    }
+
+    /** 是否挂在公开墙上。is_public 是历史列，由档位反推，读取时只认 '1'。 */
+    public boolean isPublicWall() {
+        return "1".equals(isPublic);
+    }
+
+    /**
+     * 落可见性档位，并同步 is_public。
+     *
+     * <p><b>is_public 由档位反推，不留两个真源</b>：
+     * 公开墙列表按 is_public 取数、详情页按档位显示文案，
+     * 两者各写各的就会出现「档位是 company、is_public 却是 1」，
+     * 同一条目标在两处说法不一。所以写入必须经此方法，不允许分别 set。
+     */
+    public void applyVisibility(ObjectiveVisibilityEnum visibility) {
+        this.visibility = visibility.getCode();
+        this.isPublic = visibility.isPublicWall() ? "1" : "0";
     }
 }
