@@ -23,17 +23,18 @@
             <artifactId>flowengine-form-domain</artifactId>
         </dependency>
 
-        <!-- ========== Infrastructure 层（表单 Mapper + PO + 缓存） ========== -->
-        <!-- 20261129 P1 治理记为待办：本模块仍有 12 个 Application 源文件直接 import
-             infrastructure 的 Mapper/PO（如 FormMarketMapper、FormTemplateMapper、
-             FrmFieldRenameMapService、FormDataRepository、FormDataReportService 等），
-             违反 R4「application 不得依赖 infrastructure」。整改方案：在 domain 定义 Repository
-             端口，在 infrastructure 实现，application 改为注入端口后再移除本依赖。
-             在整改完成前不要误判为"已合规"，也不要新增直接 import。 -->
+        <!-- ========== Infrastructure 层（仅测试需要） ========== -->
+        <!-- 2026-12-12 端口化收尾：主源码已零 Mapper/PO/infrastructure 引用
+             （20261208 第八批 form 端口化 + 第九批 formdata 领域接口化，M1 form 基线归零），
+             应用层只注入 domain 的仓储接口与 StorePort 端口。本依赖降为 test scope：
+             单测仍直接构造 FrmPhysicalTablePO/FrmFieldMetaPO 等作为领域行接口实例、
+             mock FrmPhysicalTableMapper/FrmFieldMetaMapper。运行时装配由
+             flowengine-server 显式声明 form-infrastructure 承担（与 okr/crm 等域同例）。 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-form-infrastructure</artifactId>
             <version>6.0.0</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- ========== Domain 层（通用领域：工作流、IM 等） ========== -->
@@ -133,6 +134,14 @@
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
 
+        <!-- ========== PostgreSQL 驱动 ========== -->
+        <!-- FormSubTableDataService 以 PGobject 归一化 JSONB 列读出值（内联全限定名引用）。
+             原先经 form-infrastructure 传递引入，infra 降为 test scope 后显式声明。 -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+
         <!-- ========== 缓存与消息队列 ========== -->
         <!-- Redis 缓存 -->
         <dependency>
@@ -154,6 +163,14 @@
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
+        </dependency>
+
+        <!-- ========== Excel 处理 ========== -->
+        <!-- FastExcel：FormExcelService / FormDataReportApplicationServiceImpl 直接使用。
+             原先经 form-infrastructure 传递引入，infra 降为 test scope 后显式声明。 -->
+        <dependency>
+            <groupId>cn.idev.excel</groupId>
+            <artifactId>fastexcel</artifactId>
         </dependency>
 
         <!-- ========== 工具类 ========== -->

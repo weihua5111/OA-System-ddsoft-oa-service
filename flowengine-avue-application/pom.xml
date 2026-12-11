@@ -101,6 +101,15 @@
             <artifactId>mockito-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 2026-12-12 form 端口化收尾：form-application 对 form-infrastructure 的依赖
+             降为 test scope 后不再传递；本模块单测直接构造 FrmFieldMetaPO 作为
+             FieldMeta 领域行接口实例，故显式补 test scope 声明（不进生产产物）。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-infrastructure</artifactId>
+            <version>6.0.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

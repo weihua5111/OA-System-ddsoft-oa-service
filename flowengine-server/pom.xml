@@ -494,6 +494,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-form-domain</artifactId>
         </dependency>
+        <!-- 2026-12-12 form 端口化收尾：form-application 对 form-infrastructure 的依赖
+             降为 test scope（主源码已零引用），运行时 Mapper/仓储实现 Bean 的装配
+             改由本装配模块显式声明承担，与 okr/crm/partner 等域的接线方式一致。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-infrastructure</artifactId>
+        </dependency>
 
         <!-- ========== FlowEngine 在线表单模块（已合并到旧版 form_design，此处不再依赖） ========== -->
         <!-- <dependency>
