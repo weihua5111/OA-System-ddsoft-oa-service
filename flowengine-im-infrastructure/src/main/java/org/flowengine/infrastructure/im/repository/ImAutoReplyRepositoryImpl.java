@@ -36,6 +36,20 @@ public class ImAutoReplyRepositoryImpl implements ImAutoReplyRepository {
                 .stream().map(this::toDomain).collect(Collectors.toList());
     }
 
+    /**
+     * 20261212 R6-7：自 ImAutoReplyApplicationService.loadRules 原样平移的查询。
+     * 与 findByCreatorAndIsOpen 口径刻意不同：不过滤 del_flag、priority 升序，
+     * 匹配服务按列表顺序取首个命中，两者不可互换。
+     */
+    @Override
+    public List<ImAutoReplySetting> findOpenByCreatorOrderByPriorityAsc(String creator) {
+        return mapper.selectList(new LambdaQueryWrapper<ImAutoReplySettingPO>()
+                        .eq(ImAutoReplySettingPO::getCreateBy, creator)
+                        .eq(ImAutoReplySettingPO::getIsOpen, 1)
+                        .orderByAsc(ImAutoReplySettingPO::getPriority))
+                .stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
     @Override
     public Optional<ImAutoReplySetting> findById(String id) {
         Long key = parseId(id);

@@ -3,10 +3,9 @@ package org.flowengine.application.im.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.im.domain.model.aggregate.ImAutoReplySetting;
 import org.flowengine.im.domain.model.value.ReplyMatchMode;
 import org.flowengine.im.domain.repository.ImAutoReplyRepository;
-import org.flowengine.infrastructure.im.mapper.ImAutoReplySettingMapper;
-import org.flowengine.infrastructure.im.po.ImAutoReplySettingPO;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -27,7 +26,6 @@ public class ImAutoReplyApplicationService {
     private static final Logger log = LoggerFactory.getLogger(ImAutoReplyApplicationService.class);
 
     private final ImAutoReplyRepository replyRepository;
-    private final ImAutoReplySettingMapper replySettingMapper;
 
     /** 本地缓存（避免频繁查库）：keyword -> replyContent */
     private final Map<String, List<ReplyRule>> localCache = new ConcurrentHashMap<>();
@@ -65,20 +63,17 @@ public class ImAutoReplyApplicationService {
             return cached;
         }
 
-        List<ImAutoReplySettingPO> poList = replySettingMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ImAutoReplySettingPO>()
-                .eq(ImAutoReplySettingPO::getCreateBy, userId)
-                .eq(ImAutoReplySettingPO::getIsOpen, 1)
-                .orderByAsc(ImAutoReplySettingPO::getPriority)
-        );
+        // 20261212 R6-7：Mapper 直连改注入 domain 端口，查询口径（createBy + isOpen=1 +
+        // priority 升序、不过滤 del_flag）原样平移至 ImAutoReplyRepositoryImpl，零改动。
+        List<ImAutoReplySetting> settings = replyRepository.findOpenByCreatorOrderByPriorityAsc(userId);
 
         List<ReplyRule> rules = new ArrayList<>();
-        for (ImAutoReplySettingPO po : poList) {
-            if (po.getKeyword() != null && !po.getKeyword().isBlank()) {
+        for (ImAutoReplySetting setting : settings) {
+            if (setting.getKeyword() != null && !setting.getKeyword().isBlank()) {
                 rules.add(new ReplyRule(
-                    po.getKeyword(),
-                    po.getReplyContent(),
-                    ReplyMatchMode.fromCode(po.getMatchMode())
+                    setting.getKeyword(),
+                    setting.getReplyContent(),
+                    ReplyMatchMode.fromCode(setting.getMatchMode())
                 ));
             }
         }

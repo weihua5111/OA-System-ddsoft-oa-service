@@ -3,16 +3,17 @@ package org.flowengine.application.im.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.infrastructure.im.mapper.ImAutoWelcomeMapper;
-import org.flowengine.infrastructure.im.po.ImAutoWelcomePO;
+import org.flowengine.im.domain.repository.ImAutoWelcomeWordRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * IM 自动欢迎语服务
  *
  * JDK 25 + Lombok proc=full 兼容：手动声明 Logger
+ *
+ * <p>20261212 R6-7：Mapper 直连改注入 domain 端口 ImAutoWelcomeWordRepository，
+ * 查询口径（userId + welcomeType + isOpen=1 + LIMIT 1、空态 null、取首行 welcomeWord）
+ * 原样平移至 ImAutoWelcomeWordRepositoryImpl，零改动。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -20,39 +21,19 @@ public class ImAutoWelcomeService {
 
     private static final Logger log = LoggerFactory.getLogger(ImAutoWelcomeService.class);
 
-    private final ImAutoWelcomeMapper welcomeMapper;
+    private final ImAutoWelcomeWordRepository welcomeWordRepository;
 
     /**
      * 获取首次欢迎语
      */
     public String getFirstWelcome(String userId) {
-        List<ImAutoWelcomePO> list = welcomeMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ImAutoWelcomePO>()
-                .eq(ImAutoWelcomePO::getUserId, userId)
-                .eq(ImAutoWelcomePO::getWelcomeType, "first")
-                .eq(ImAutoWelcomePO::getIsOpen, 1)
-                .last("LIMIT 1")
-        );
-        if (list.isEmpty()) {
-            return null;
-        }
-        return list.get(0).getWelcomeWord();
+        return welcomeWordRepository.findWelcomeWord(userId, "first");
     }
 
     /**
      * 获取添加好友欢迎语
      */
     public String getFriendWelcome(String userId) {
-        List<ImAutoWelcomePO> list = welcomeMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ImAutoWelcomePO>()
-                .eq(ImAutoWelcomePO::getUserId, userId)
-                .eq(ImAutoWelcomePO::getWelcomeType, "friend")
-                .eq(ImAutoWelcomePO::getIsOpen, 1)
-                .last("LIMIT 1")
-        );
-        if (list.isEmpty()) {
-            return null;
-        }
-        return list.get(0).getWelcomeWord();
+        return welcomeWordRepository.findWelcomeWord(userId, "friend");
     }
 }

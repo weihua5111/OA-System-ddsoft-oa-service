@@ -51,7 +51,7 @@ public class ImUserPublicKeyPO {
      * <p>由 TenantColumnBootstrap 给所有未排除表补齐；本表未在 tenant.excludes 中，
      * 租户拦截器会给读写强加 tenant_id 条件，故实体必须显式赋值而不能依赖拦截器追加
      * （PlusTenantLineHandler.ignoreInsert 对已含该列的 INSERT 直接放行）。
-     * 取值见 ImCloudSyncService#currentTenantId。</p>
+     * 取值见 ImUserPublicKeyRepositoryImpl#currentTenantId（R6-7 前住 ImCloudSyncService）。</p>
      */
     private String tenantId;
 

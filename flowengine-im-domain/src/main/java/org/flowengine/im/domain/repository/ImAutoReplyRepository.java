@@ -20,6 +20,18 @@ public interface ImAutoReplyRepository {
     List<ImAutoReplySetting> findByCreatorAndIsOpen(String creator);
 
     /**
+     * Find open auto reply settings by creator, ordered by priority ascending.
+     *
+     * <p>20261212 R6-7：自 ImAutoReplyApplicationService.loadRules 的 Mapper 直连
+     * 原样平移。与 {@link #findByCreatorAndIsOpen(String)} 口径刻意不同：
+     * 不过滤 del_flag、priority 升序（匹配服务按列表顺序取首个命中），两者不可互换。</p>
+     *
+     * @param creator the creator
+     * @return list of open auto reply settings ordered by priority ascending
+     */
+    List<ImAutoReplySetting> findOpenByCreatorOrderByPriorityAsc(String creator);
+
+    /**
      * Find auto reply setting by id.
      *
      * @param id the setting id

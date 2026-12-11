@@ -12,5 +12,5 @@ public interface ImUserPublicKeyMapper extends BaseMapper<ImUserPublicKeyPO> {
     // PO 的 userId 已是 String。属于「既无调用方、SQL 本身也从未被数据库校验过」的代码。
     //
     // 【为什么不留桩】留着它们等于对外提供一个看起来能用、一调用就 500 的方法接口。
-    // 真实读写走 ImCloudSyncService 里的 LambdaQueryWrapper，BaseMapper 继承方法已完全够用。
+    // 真实读写走 ImUserPublicKeyRepositoryImpl 里的 LambdaQueryWrapper（R6-7 前住 ImCloudSyncService），BaseMapper 继承方法已完全够用。
 }
