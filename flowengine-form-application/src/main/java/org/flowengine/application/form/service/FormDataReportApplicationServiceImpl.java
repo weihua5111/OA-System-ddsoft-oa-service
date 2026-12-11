@@ -393,12 +393,21 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return false;
             }
             
-            // 检查用户列表
-            if (form.getUserList() != null && !form.getUserList().isEmpty()) {
-                List<String> userList = Arrays.asList(form.getUserList().split(","));
-                if (userList.contains(userId)) {
-        return true;
-                }
+            // 三类授权名单都没配 = 公开表单，全员可见（用户 2026-12-11 决议）。
+            // 这与「配了名单就必须命中」是两种不同状态，不能混：
+            // 早先这里写 return true 且不看名单，等于配了名单也照样全员可见（越权）；
+            // 上一轮改成一律 return false，又把未配名单的公开表单误锁成仅管理员可见。
+            // 正确口径是「未配则公开、配了则按名单」。
+            boolean noUserList = isBlankList(form.getUserList());
+            boolean noDeptList = isBlankList(form.getDeptList());
+            boolean noRoleList = isBlankList(form.getRoleList());
+            if (noUserList && noDeptList && noRoleList) {
+                return true;
+            }
+
+            // 检查用户列表（与部门/角色同用整词匹配，避免 " 123" 这类带空白条目口径不一）
+            if (containsToken(form.getUserList(), userId)) {
+                return true;
             }
             
             // 部门维度：form_design.dept_list 存的是授权部门 ID 列表
@@ -418,15 +427,33 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 }
             }
 
-            // 三类授权名单都没命中就是没权限。
-            // 这里原先写 return true 并留 TODO —— 恒放行等于把「谁能看报表」这个开关
-            // 完全取消，任何登录用户传任意 formId 都能拉到全量业务数据，属越权。
-            // 兜底必须是拒绝；没配名单的表单靠管理员路径与 start_switch 控制。
+            // 名单已配置但三类都没命中 → 拒绝。
+            // 不能退回恒放行：那等于把「谁能看这张报表」的开关取消，
+            // 任何登录用户传任意 formId 都能拉到全量业务数据。
             return false;
         } catch (Exception e) {
             log.error("检查数据权限失败: formId={}, userId={}", formId, userId, e);
             return false;
         }
+    }
+
+    /**
+     * 名单是否视为「未配置」。
+     *
+     * <p>只判 null/空串不够：库里可能是 {@code " "} 或 {@code ",,"} 这类脏值，
+     * 若把它们当成「已配置」，公开表单会被误锁成仅管理员可见。
+     * 判据是「有没有任何一个非空条目」。
+     */
+    static boolean isBlankList(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return true;
+        }
+        for (String token : csv.split(",")) {
+            if (!token.isBlank()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

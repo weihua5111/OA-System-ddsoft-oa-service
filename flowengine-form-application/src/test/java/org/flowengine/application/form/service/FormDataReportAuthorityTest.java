@@ -38,4 +38,35 @@ class FormDataReportAuthorityTest {
         assertFalse(FormDataReportApplicationServiceImpl.containsToken("  ", "3"));
         assertFalse(FormDataReportApplicationServiceImpl.containsToken("3", null));
     }
+
+    /**
+     * 「未配置」的判定。用户 2026-12-11 决议：三类名单都未配 = 公开表单、全员可见。
+     *
+     * <p>只判 null/空串不够——库里可能是 " " 或 ",," 这类脏值。
+     * 若把它们当成「已配置」，公开表单会被误锁成仅管理员可见，
+     * 表现为用户打开报表看到「无权查看」，而管理员在后台明明没配任何限制。
+     */
+    @Test
+    void 未配置名单的判定含脏值() {
+        assertTrue(FormDataReportApplicationServiceImpl.isBlankList(null));
+        assertTrue(FormDataReportApplicationServiceImpl.isBlankList(""));
+        assertTrue(FormDataReportApplicationServiceImpl.isBlankList("   "));
+        assertTrue(FormDataReportApplicationServiceImpl.isBlankList(","));
+        assertTrue(FormDataReportApplicationServiceImpl.isBlankList(" , , "));
+    }
+
+    @Test
+    void 有任一非空条目即视为已配置() {
+        assertFalse(FormDataReportApplicationServiceImpl.isBlankList("3"));
+        assertFalse(FormDataReportApplicationServiceImpl.isBlankList(" , 3 , "));
+        assertFalse(FormDataReportApplicationServiceImpl.isBlankList("112,3"));
+    }
+
+    /** 已配置时必须整词命中，脏值不能让它退化成「谁都匹配」。 */
+    @Test
+    void 已配置名单不因脏值放宽匹配() {
+        assertTrue(FormDataReportApplicationServiceImpl.containsToken(" , 3 , ", "3"));
+        assertFalse(FormDataReportApplicationServiceImpl.containsToken(" , 3 , ", "12"));
+        assertFalse(FormDataReportApplicationServiceImpl.containsToken(",,", "3"));
+    }
 }
