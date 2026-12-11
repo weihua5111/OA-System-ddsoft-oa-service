@@ -8,7 +8,6 @@ import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
 import org.flowengine.okr.domain.enums.ConfidenceEnum;
-import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.HealthCheckEnum;
 import org.flowengine.okr.domain.enums.InterventionTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrChangeLogRepository;
@@ -111,7 +110,7 @@ public class MidTermInterventionService {
     public List<InterventionItem> scanCritical(Long cycleId, Integer cycleWeek) {
         FeOkrCycle cycle = requireCycle(cycleId);
         // 归档周期只读：给历史周期发干预要求没有意义（也改不动）
-        if (CycleStatusEnum.ARCHIVED.getCode().equals(cycle.getStatus())) {
+        if (cycle.isArchived()) {
             return List.of();
         }
         int totalWeeks = cycle.getWeekCount() == null ? 0 : cycle.getWeekCount();
@@ -279,7 +278,7 @@ public class MidTermInterventionService {
 
     /**
      * 由周期开始日推算今天属于第几周。
-     * 与 CheckinReminderJob.currentWeek / CycleApplicationService.calcWeekCount
+     * 与 CheckinReminderJob.currentWeek / FeOkrCycle.calcWeekCount
      * 保持同一 ceil 口径（此处用「天数/7 向上取整」表达），三处口径不一致会让
      * 「提醒的周次」与「健康检查的周次」差一，同一周出现互相矛盾的两个结论。
      */

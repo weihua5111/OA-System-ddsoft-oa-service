@@ -3,23 +3,16 @@ package org.flowengine.okr.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.okr.application.cmd.OkrPlanCmd;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
-import org.flowengine.okr.domain.enums.CycleStatusEnum;
-import org.flowengine.okr.domain.enums.KrDirectionEnum;
-import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
-import org.flowengine.okr.domain.enums.KrTypeEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
-import org.flowengine.okr.domain.service.ProgressCalculator;
-import org.flowengine.okr.domain.service.ScoringEngine;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
@@ -77,12 +70,7 @@ public class KeyResultApplicationService {
         if (kr == null) {
             throw new ServiceException("关键结果信息不能为空");
         }
-        if (StringUtils.isBlank(kr.getTitle())) {
-            throw new ServiceException("关键结果标题不能为空");
-        }
-        if (kr.getOwnerId() == null) {
-            throw new ServiceException("关键结果负责人不能为空");
-        }
+        kr.requireIdentity();
         if (kr.getObjectiveId() == null) {
             throw new ServiceException("关键结果必须挂在一个目标下");
         }
@@ -96,22 +84,9 @@ public class KeyResultApplicationService {
         // 归档只读：KR 挂在目标上，目标挂在周期上，写之前必须一路问到周期状态
         assertCycleWritable(requireCycle(objective.getCycleId()));
         // 周期继承自目标，避免 KR 与 O 分属不同周期造成统计口径分裂
-        kr.setCycleId(objective.getCycleId());
-        kr.setDeptId(kr.getDeptId() == null ? objective.getDeptId() : kr.getDeptId());
-
-        validateMetricAndValues(kr);
-        if (StringUtils.isBlank(kr.getKrType())) {
-            kr.setKrType(KrTypeEnum.COMMITTED.getCode());
-        }
-        if (StringUtils.isBlank(kr.getDirection())) {
-            kr.setDirection(KrDirectionEnum.INCREASE.getCode());
-        }
-        if (StringUtils.isBlank(kr.getStatus())) {
-            kr.setStatus("active");
-        }
-        kr.setDelFlag("0");
-        // 进度由三值推算，忽略调用方传入值（外部赋值会让红线失守）
-        kr.setProgress(computeProgress(kr));
+        kr.inheritFrom(objective);
+        kr.validateMetricAndValues();
+        kr.initForCreate();
         Long id = keyResultRepository.insert(kr);
         // M7 自动留痕：新建只有一侧有值，原因没给就记「新建」
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_KEY_RESULT, id, kr.getCycleId(), kr, null);
@@ -159,33 +134,11 @@ public class KeyResultApplicationService {
         }
         FeOkrKeyResult exist = requireExists(kr.getId());
         assertCycleWritable(requireCycle(exist.getCycleId()));
-        if (StringUtils.isBlank(kr.getTitle())) {
-            throw new ServiceException("关键结果标题不能为空");
-        }
-        if (kr.getOwnerId() == null) {
-            throw new ServiceException("关键结果负责人不能为空");
-        }
-        validateMetricAndValues(kr);
+        kr.requireIdentity();
+        kr.validateMetricAndValues();
         // M7 自动留痕：改动前先取快照，改完逐字段比对（快照必须在覆盖之前取，取晚了一律相等）
         Map<String, Object> before = changeRecorder.trace(exist);
-        exist.setTitle(kr.getTitle());
-        exist.setDescription(kr.getDescription());
-        // 附件单独判 null：前端只在附件区变动时回传 attachJson，不传即不改（与目标层同一口径），
-        // 免得「改个标题」把别人刚上传的附件清掉。
-        if (kr.getAttachJson() != null) {
-            exist.setAttachJson(kr.getAttachJson());
-        }
-        exist.setMetricType(kr.getMetricType());
-        exist.setKrType(kr.getKrType());
-        exist.setDirection(kr.getDirection());
-        exist.setUnit(kr.getUnit());
-        exist.setStartValue(kr.getStartValue());
-        exist.setTargetValue(kr.getTargetValue());
-        exist.setOwnerId(kr.getOwnerId());
-        exist.setWeight(kr.getWeight());
-        exist.setSortOrder(kr.getSortOrder());
-        // 基线/目标变了，进度随之重算（但不改 currentValue，它是打卡的事实记录）
-        exist.setProgress(computeProgress(exist));
+        exist.applyUpdateFrom(kr);
         keyResultRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_KEY_RESULT, exist.getId(),
                 exist.getCycleId(), before, exist, null);
@@ -206,11 +159,8 @@ public class KeyResultApplicationService {
         // 归档只读：这是本类最危险的一条写路径 —— 归档后补一次打卡就能把已成定论的
         // 进度与建议分一起改掉，而分数已经上报，改完没有任何痕迹对得上
         assertCycleWritable(requireCycle(exist.getCycleId()));
-        exist.setCurrentValue(currentValue);
-        exist.setProgress(computeProgress(exist));
-        // 同步建议分：分数派生自三值，三值一变分数就过期，留在库里会是错的
-        exist.setScore(ScoringEngine.calcScore(exist.getStartValue(), exist.getTargetValue(),
-                exist.getCurrentValue(), KrDirectionEnum.ofCode(exist.getDirection())));
+        // 当前值/进度/建议分三字段一起写，规则在实体上（与打卡回写共用同一写入口）
+        exist.applyReading(currentValue);
         keyResultRepository.update(exist);
     }
 
@@ -353,50 +303,6 @@ public class KeyResultApplicationService {
     }
 
     /**
-     * 指标类型与三值的联合校验。
-     * 数值型必须有基线+目标且二者不等（否则分母为 0 永不评分），
-     * 且方向与数值大小必须自洽（decrease 型不能 target > start，那是方向填反的信号）。
-     * 里程碑型跳过数值校验——它本来就没有数值。
-     */
-    private void validateMetricAndValues(FeOkrKeyResult kr) {
-        KrMetricTypeEnum metricType = KrMetricTypeEnum.ofCode(kr.getMetricType());
-        if (StringUtils.isNotBlank(kr.getMetricType())) {
-            boolean known = false;
-            for (KrMetricTypeEnum item : KrMetricTypeEnum.values()) {
-                if (item.getCode().equals(kr.getMetricType())) {
-                    known = true;
-                    break;
-                }
-            }
-            if (!known) {
-                throw new ServiceException("非法指标类型：" + kr.getMetricType());
-            }
-        }
-        if (metricType == KrMetricTypeEnum.MILESTONE || metricType == KrMetricTypeEnum.BOOLEAN) {
-            return;
-        }
-        if (kr.getStartValue() == null) {
-            throw new ServiceException("关键结果必须填写基线值");
-        }
-        if (kr.getTargetValue() == null) {
-            throw new ServiceException("关键结果必须填写目标值");
-        }
-        if (kr.getStartValue().compareTo(kr.getTargetValue()) == 0) {
-            throw new ServiceException("基线值与目标值不能相同，否则无法计算评分");
-        }
-        KrDirectionEnum direction = KrDirectionEnum.ofCode(kr.getDirection());
-        if (direction == KrDirectionEnum.DECREASE
-                && kr.getTargetValue().compareTo(kr.getStartValue()) > 0) {
-            // 降本类 KR：目标值应当小于基线。反了说明方向字段与实际数据打架
-            throw new ServiceException("逆向指标的目标值应小于基线值，请检查方向或数值");
-        }
-        if (direction == KrDirectionEnum.INCREASE
-                && kr.getTargetValue().compareTo(kr.getStartValue()) < 0) {
-            throw new ServiceException("正向指标的目标值应大于基线值，请检查方向或数值");
-        }
-    }
-
-    /**
      * 新建 KR 的写权限：目标负责人，或目标参与人名单里的人。
      *
      * <p>：抄送人不在放行范围内——抄送只负责通知，不承担写责任。
@@ -413,12 +319,6 @@ public class KeyResultApplicationService {
             return;
         }
         throw new ServiceException("仅目标负责人或参与人可以新建关键结果");
-    }
-
-    /** 按三值推算进度（内部调用，永不用外部传入的 progress） */
-    private int computeProgress(FeOkrKeyResult kr) {
-        return ProgressCalculator.calcPercent(kr.getStartValue(), kr.getTargetValue(),
-                kr.getCurrentValue(), KrDirectionEnum.ofCode(kr.getDirection()));
     }
 
     /** 取 KR 所属周期，取不到就是数据不一致，不能默认放行（放行等于归档守卫失效） */
@@ -440,7 +340,7 @@ public class KeyResultApplicationService {
      * 变成要先看两个字段才能回答的问题。
      */
     private void assertCycleWritable(FeOkrCycle cycle) {
-        if (CycleStatusEnum.ofCode(cycle.getStatus()) == CycleStatusEnum.ARCHIVED) {
+        if (cycle.isArchived()) {
             throw new ServiceException("周期已归档，归档后不可修改关键结果");
         }
     }

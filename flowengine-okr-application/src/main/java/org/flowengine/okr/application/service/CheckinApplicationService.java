@@ -14,15 +14,11 @@ import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.application.support.OkrKeyResultVisibility;
 import org.flowengine.okr.domain.enums.ConfidenceEnum;
-import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.CheckinGranularityEnum;
-import org.flowengine.okr.domain.enums.KrDirectionEnum;
 import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
-import org.flowengine.okr.domain.service.ProgressCalculator;
-import org.flowengine.okr.domain.service.ScoringEngine;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -124,7 +120,7 @@ public class CheckinApplicationService {
 
         FeOkrCycle cycle = requireCycle(kr.getCycleId(), checkin.getCycleWeek());
         // 归档周期是只读快照：允许补卡会让已封存的评分与排名发生变动
-        if (CycleStatusEnum.ARCHIVED.getCode().equals(cycle.getStatus())) {
+        if (cycle.isArchived()) {
             throw new ServiceException("周期已归档，不能再打卡");
         }
         // C4）：week_count 可空（迁移前的存量行、只填了起止日期的周期），
@@ -588,20 +584,16 @@ public class CheckinApplicationService {
     /**
      * 回写 KR 的当前值、进度与建议分。
      *
-     * <p>：三个字段必须一起写。只写 currentValue 不写 progress，
-     * 列表页与详情页会显示不同的达成度；不写 score，评分会停留在上一次打卡的旧值。
+     * <p>：三个字段必须一起写，规则收在 {@link FeOkrKeyResult#applyReading}——
+     * 与 KeyResultApplicationService.calcAndFillProgress 共用同一个写入口，
+     * 两处各写一遍迟早出现「一处改了公式另一处没改」的分裂。
      */
     private void backfillKeyResult(FeOkrKeyResult kr, BigDecimal currentValue) {
         if (currentValue == null) {
             // 里程碑型 KR 没有数值，打卡只留文字记录，不回写数值字段
             return;
         }
-        KrDirectionEnum direction = KrDirectionEnum.ofCode(kr.getDirection());
-        kr.setCurrentValue(currentValue);
-        kr.setProgress(ProgressCalculator.calcPercent(kr.getStartValue(), kr.getTargetValue(),
-                currentValue, direction));
-        kr.setScore(ScoringEngine.calcScore(kr.getStartValue(), kr.getTargetValue(),
-                currentValue, direction));
+        kr.applyReading(currentValue);
         keyResultRepository.update(kr);
     }
 

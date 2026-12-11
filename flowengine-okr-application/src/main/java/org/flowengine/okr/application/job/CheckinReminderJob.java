@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
-import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -56,7 +55,7 @@ public class CheckinReminderJob {
             throw new IllegalArgumentException("打卡周次必须大于 0");
         }
         FeOkrCycle cycle = cycleRepository.selectById(cycleId);
-        if (cycle == null || CycleStatusEnum.ARCHIVED.getCode().equals(cycle.getStatus())) {
+        if (cycle == null || cycle.isArchived()) {
             // 归档周期不再提醒：给已归档的周期发催填只会制造噪音（也填不进去）
             return List.of();
         }
@@ -90,7 +89,7 @@ public class CheckinReminderJob {
      * 计算当前周期本周的漏填名单。
      *
      * <p>：当前周次由「今天距周期开始日的天数 ÷ 7」向上取整得出，
-     * 与 CycleApplicationService.calcWeekCount 的算法保持一致（同为 ceil），
+     * 与 FeOkrCycle.calcWeekCount 的算法保持一致（同为 ceil），
      * 避免周次在两处出现差一。
      */
     public List<ReminderItem> findMissingForCurrentCycle() {

@@ -3,7 +3,6 @@ package org.flowengine.okr.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
@@ -13,8 +12,6 @@ import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,8 +22,10 @@ import java.util.Objects;
  * <p>：编排领域动作与事务边界，<b>只注入 Repository 端口</b>
  * （规范 §5.4：出现任何 *Mapper 字段即违规）。
  *
- * <p><b>只读周期是否已归档的判断放在本层而非领域层</b>：归档只读是一条「写操作的准入规则」，
- * 与具体写操作绑定（新建目标时要拦、改名称时要拦），放领域实体上会让每个实体都得知道自己的周期状态。
+ * <p><b>归档判定与周次推算收在 {@link FeOkrCycle} 上</b>：归档是周期自己的状态，
+ * 全 okr 的写准入（目标/KR/打卡/阻塞项/干预/催填）都问 {@code cycle.isArchived()} 同一个谓词，
+ * 不再各自解释一遍状态码。各写操作拒绝时的<b>文案仍由调用方给出</b>——
+ * 「不可修改目标」「不能再打卡」是不同入口对用户的不同说明，不属于周期不变量。
  *
  * <p><b> 数据权限：刻意不接入）</b>：本服务不注入
  * {@code OkrDataScopeResolver}，这是<b>决定</b>而非遗漏。周期是<b>全公司共享的
@@ -47,9 +46,6 @@ public class CycleApplicationService {
     private final FeOkrCycleRepository cycleRepository;
     private final OkrChangeRecorder changeRecorder;
 
-    /** 一周天数，周次推算的分母 */
-    private static final int DAYS_PER_WEEK = 7;
-
     /**
      * 创建周期。
      *
@@ -62,14 +58,7 @@ public class CycleApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long create(FeOkrCycle cycle) {
         validateForCreate(cycle);
-        cycle.setWeekCount(calcWeekCount(cycle.getStartDate(), cycle.getEndDate()));
-        if (StringUtils.isBlank(cycle.getStatus())) {
-            cycle.setStatus(CycleStatusEnum.DRAFT.getCode());
-        }
-        if (StringUtils.isBlank(cycle.getIsCurrent())) {
-            cycle.setIsCurrent("0");
-        }
-        cycle.setDelFlag("0");
+        cycle.initForCreate();
         Long id = cycleRepository.insert(cycle);
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_CYCLE, id, id, cycle, null);
         return id;
@@ -86,24 +75,9 @@ public class CycleApplicationService {
             throw new ServiceException("周期 id 不能为空");
         }
         FeOkrCycle exist = requireExists(cycle.getId());
-        assertNotArchived(exist);
+        exist.requireMutable();
         Map<String, Object> before = changeRecorder.trace(exist);
-        if (StringUtils.isBlank(cycle.getCycleName())) {
-            throw new ServiceException("周期名称不能为空");
-        }
-        if (cycle.getStartDate() != null && cycle.getEndDate() != null) {
-            if (cycle.getEndDate().isBefore(cycle.getStartDate())) {
-                throw new ServiceException("结束日期不能早于开始日期");
-            }
-            exist.setStartDate(cycle.getStartDate());
-            exist.setEndDate(cycle.getEndDate());
-            exist.setWeekCount(calcWeekCount(cycle.getStartDate(), cycle.getEndDate()));
-        }
-        exist.setCycleName(cycle.getCycleName());
-        exist.setCycleCode(cycle.getCycleCode());
-        exist.setCycleType(cycle.getCycleType());
-        exist.setRemark(cycle.getRemark());
-        exist.setDeptId(cycle.getDeptId());
+        exist.applyUpdateFrom(cycle);
         cycleRepository.update(exist);
         changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_CYCLE, exist.getId(), exist.getId(),
                 before, exist, null);
@@ -117,15 +91,8 @@ public class CycleApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void changeStatus(Long id, CycleStatusEnum target) {
         FeOkrCycle exist = requireExists(id);
-        CycleStatusEnum current = CycleStatusEnum.ofCode(exist.getStatus());
-        if (target == null) {
-            throw new ServiceException("目标状态不能为空");
-        }
-        if (!current.canTransitionTo(target)) {
-            throw new ServiceException("周期状态不允许从「" + current.getLabel()
-                    + "」变更为「" + target.getLabel() + "」");
-        }
-        exist.setStatus(target.getCode());
+        // 合法性判定与状态写入都在实体上，状态机只有 CycleStatusEnum 一处定义
+        CycleStatusEnum current = exist.transitionTo(target);
         cycleRepository.update(exist);
         // 状态流转是「事件」而不是「字段编辑」，单独用 STATUS_CHANGE 归类：
         // 复盘要筛「什么时候进入评分期」，混在 update 里筛不出来
@@ -144,7 +111,7 @@ public class CycleApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void setCurrent(Long id) {
         FeOkrCycle exist = requireExists(id);
-        if (CycleStatusEnum.ofCode(exist.getStatus()) == CycleStatusEnum.ARCHIVED) {
+        if (exist.isArchived()) {
             throw new ServiceException("已归档的周期不能设为当前周期");
         }
         Map<String, Object> before = changeRecorder.trace(exist);
@@ -185,39 +152,18 @@ public class CycleApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
         FeOkrCycle exist = requireExists(id);
-        assertNotArchived(exist);
+        exist.requireMutable();
         cycleRepository.deleteById(id);
         changeRecorder.recordDelete(OkrChangeRecorder.TYPE_CYCLE, id, id, exist, null);
     }
 
-    /**
-     * 周次推算。
-     * 向上取整，且最短算 1 周。
-     * 「13 周 + 2 天」的季度必须报 14 周——报 13 周会让最后一周的打卡落在周期之外，
-     * 漏填提醒与打卡日历都会少一周。单日周期同理必须算 1 周而不是 0 周，
-     * 0 周会让「第几周」的正整数约束直接失效。
-     */
-    public static int calcWeekCount(LocalDate start, LocalDate end) {
-        if (start == null || end == null) {
-            throw new ServiceException("周期起止日期不能为空");
-        }
-        long days = ChronoUnit.DAYS.between(start, end) + 1;
-        if (days <= 0) {
-            throw new ServiceException("结束日期不能早于开始日期");
-        }
-        long weeks = (days + DAYS_PER_WEEK - 1) / DAYS_PER_WEEK;
-        return (int) Math.max(1L, weeks);
-    }
-
-    /** 创建前校验：名称非空、日期区间合法、名称不重复 */
+    /** 创建前校验：名称非空、日期区间合法、名称不重复（重名需查库，留在应用层） */
     private void validateForCreate(FeOkrCycle cycle) {
         if (cycle == null) {
             throw new ServiceException("周期信息不能为空");
         }
-        if (StringUtils.isBlank(cycle.getCycleName())) {
-            throw new ServiceException("周期名称不能为空");
-        }
-        calcWeekCount(cycle.getStartDate(), cycle.getEndDate());
+        cycle.requireName();
+        FeOkrCycle.calcWeekCount(cycle.getStartDate(), cycle.getEndDate());
         boolean duplicated = cycleRepository.selectAll().stream()
                 .anyMatch(c -> Objects.equals(c.getCycleName(), cycle.getCycleName()));
         if (duplicated) {
@@ -234,12 +180,5 @@ public class CycleApplicationService {
             throw new ServiceException("周期不存在或已删除");
         }
         return exist;
-    }
-
-    /** 归档只读守卫：所有写操作前置调用 */
-    private void assertNotArchived(FeOkrCycle cycle) {
-        if (CycleStatusEnum.ofCode(cycle.getStatus()) == CycleStatusEnum.ARCHIVED) {
-            throw new ServiceException("周期已归档，归档后不可修改");
-        }
     }
 }

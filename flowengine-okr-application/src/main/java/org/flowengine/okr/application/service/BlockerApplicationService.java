@@ -8,7 +8,6 @@ import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.enums.BlockerStatusEnum;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
-import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -298,7 +297,7 @@ public class BlockerApplicationService {
 
     /** 归档周期只读（方案 §4 M1）：归档季度内的执行轨迹不允许被重写 */
     private void assertCycleWritable(FeOkrCycle cycle) {
-        if (CycleStatusEnum.ofCode(cycle.getStatus()) == CycleStatusEnum.ARCHIVED) {
+        if (cycle.isArchived()) {
             throw new ServiceException("周期已归档，归档后不可修改阻塞项");
         }
     }

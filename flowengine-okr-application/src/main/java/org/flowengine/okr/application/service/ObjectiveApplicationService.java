@@ -9,7 +9,6 @@ import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
-import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
@@ -840,7 +839,7 @@ public class ObjectiveApplicationService {
 
     /** 归档周期只读（方案 §4 M1） */
     private void assertCycleWritable(FeOkrCycle cycle) {
-        if (CycleStatusEnum.ofCode(cycle.getStatus()) == CycleStatusEnum.ARCHIVED) {
+        if (cycle.isArchived()) {
             throw new ServiceException("周期已归档，归档后不可修改目标");
         }
     }
