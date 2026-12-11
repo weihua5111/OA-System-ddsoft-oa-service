@@ -5,9 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.note.domain.model.note.entity.*;
 import org.flowengine.note.domain.model.note.repository.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Domain service for note business logic
@@ -30,14 +28,7 @@ public class NoteDomainService {
     public NoteTotal createNote(Long userId, String title, String content, String directory) {
         log.info("Creating note, userId={}, title={}", userId, title);
         NoteTotal note = new NoteTotal();
-        note.setUserId(userId);
-        note.setNoteTitle(title);
-        note.setNoteContent(content);
-        note.setNoteDirectory(directory);
-        note.setNoteLabelType(NoteTotal.LABEL_TYPE_PRIVATE);
-        note.setDelFlag(0);
-        note.setCreateTime(LocalDateTime.now());
-        note.setUpdateTime(LocalDateTime.now());
+        note.initForCreate(userId, title, content, directory);
         return noteTotalRepository.save(note);
     }
 
@@ -49,12 +40,8 @@ public class NoteDomainService {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
         // 归属校验：仅便签创建人可更新（R2-G 高危 IDOR）
-        requireOwner(note, userId, "无权修改他人便签");
-        note.setNoteTitle(title);
-        note.setNoteContent(content);
-        note.setNoteDirectory(directory);
-        note.setUpdateBy(userId);
-        note.setUpdateTime(LocalDateTime.now());
+        note.requireOwnedBy(userId, "无权修改他人便签");
+        note.applyUpdate(title, content, directory, userId);
         return noteTotalRepository.save(note);
     }
 
@@ -66,7 +53,7 @@ public class NoteDomainService {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
         // 归属校验：仅便签创建人可删除（R2-G 高危 IDOR）
-        requireOwner(note, userId, "无权删除他人便签");
+        note.requireOwnedBy(userId, "无权删除他人便签");
         noteTotalRepository.logicalDeleteById(noteId);
     }
 
@@ -125,7 +112,7 @@ public class NoteDomainService {
     public void restoreNote(Long noteId, Long userId) {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
-        requireOwner(note, userId, "无权恢复他人便签");
+        note.requireOwnedBy(userId, "无权恢复他人便签");
         noteTotalRepository.restoreById(noteId, userId);
     }
 
@@ -135,7 +122,7 @@ public class NoteDomainService {
     public void permanentDeleteNote(Long noteId, Long userId) {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
-        requireOwner(note, userId, "无权彻底删除他人便签");
+        note.requireOwnedBy(userId, "无权彻底删除他人便签");
         noteTotalRepository.permanentDeleteById(noteId, userId);
     }
 
@@ -144,13 +131,7 @@ public class NoteDomainService {
      */
     public void recordView(Long noteId, Long userId, String ip, String driver) {
         NoteRecord record = new NoteRecord();
-        record.setNoteId(noteId);
-        record.setUserId(userId);
-        record.setAccIp(ip);
-        record.setAccDriver(driver);
-        record.setRecordType(NoteRecord.TYPE_VIEW);
-        record.setRecordInfo("View note");
-        record.setCreateTime(LocalDateTime.now());
+        record.initForView(noteId, userId, ip, driver);
         noteRecordRepository.save(record);
     }
 
@@ -162,10 +143,7 @@ public class NoteDomainService {
     public NoteLabel createLabel(Long userId, String labelName, String labelType) {
         log.info("Creating label, userId={}, labelName={}", userId, labelName);
         NoteLabel label = new NoteLabel();
-        label.setUserId(userId);
-        label.setNoteLabel(labelName);
-        label.setNoteLabelType(labelType != null ? labelType : NoteLabel.LABEL_TYPE_PRIVATE);
-        label.setCreateTime(LocalDateTime.now());
+        label.initForCreate(userId, labelName, labelType);
         return noteLabelRepository.save(label);
     }
 
@@ -177,9 +155,7 @@ public class NoteDomainService {
         NoteLabel label = noteLabelRepository.findById(labelId)
                 .orElseThrow(() -> new IllegalArgumentException("Label not found, id=" + labelId));
         // 归属校验：仅标签创建人可删除（R2-G 中危 IDOR）
-        if (label.getUserId() == null || !label.getUserId().equals(userId)) {
-            throw new SecurityException("无权删除他人标签");
-        }
+        label.requireOwnedBy(userId, "无权删除他人标签");
         noteLabelRepository.deleteById(labelId);
     }
 
@@ -201,15 +177,9 @@ public class NoteDomainService {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
         // 归属校验：仅便签创建人可发起分享（R2-G 中危越权授权）
-        requireOwner(note, userId, "无权分享他人便签");
+        note.requireOwnedBy(userId, "无权分享他人便签");
         NoteShare share = new NoteShare();
-        share.setNoteId(noteId);
-        share.setNoteSharePeople(sharePeople);
-        share.setNoteShareAuth(shareAuth != null ? shareAuth : NoteShare.AUTH_READ);
-        share.setNoteShareObjType(objType != null ? objType : NoteShare.OBJ_TYPE_USER);
-        share.setShareToken(generateShareToken());
-        share.setViewCount(0);
-        share.setCreateTime(LocalDateTime.now());
+        share.initForCreate(noteId, sharePeople, shareAuth, objType);
         return noteShareRepository.save(share);
     }
 
@@ -238,14 +208,9 @@ public class NoteDomainService {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
         // 归属校验：仅便签创建人可为笔记授权（R2-G 中危越权授权）
-        requireOwner(note, authUserId, "无权为他人便签授权");
+        note.requireOwnedBy(authUserId, "无权为他人便签授权");
         NoteAuth auth = new NoteAuth();
-        auth.setNoteId(noteId);
-        auth.setAccUserId(accUserId);
-        auth.setAccType(accType);
-        auth.setAuthUserId(authUserId);
-        auth.setAuthType(NoteAuth.AUTH_TYPE_GRANT);
-        auth.setCreateTime(LocalDateTime.now());
+        auth.initForCreate(noteId, accUserId, accType, authUserId);
         return noteAuthRepository.save(auth);
     }
 
@@ -291,26 +256,11 @@ public class NoteDomainService {
     public void recordOperation(Long noteId, Long userId, String recordType, 
                                 String info, String ip, String driver) {
         NoteRecord record = new NoteRecord();
-        record.setNoteId(noteId);
-        record.setUserId(userId);
-        record.setRecordType(recordType);
-        record.setRecordInfo(info);
-        record.setAccIp(ip);
-        record.setAccDriver(driver);
-        record.setCreateTime(LocalDateTime.now());
+        record.initForOperation(noteId, userId, recordType, info, ip, driver);
         noteRecordRepository.save(record);
     }
 
     // ==================== Helper methods ====================
-
-    /**
-     * 校验当前用户为便签创建人，否则拒绝
-     */
-    private void requireOwner(NoteTotal note, Long userId, String message) {
-        if (note.getUserId() == null || !note.getUserId().equals(userId)) {
-            throw new SecurityException(message);
-        }
-    }
 
     /**
      * 校验当前用户为便签创建人且便签未删除
@@ -318,8 +268,8 @@ public class NoteDomainService {
     private NoteTotal requireActiveNote(Long noteId, Long userId, String message) {
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
-        requireOwner(note, userId, message);
-        if (note.getDelFlag() != null && note.getDelFlag() == 1) {
+        note.requireOwnedBy(userId, message);
+        if (note.isDeleted()) {
             throw new IllegalArgumentException("Note already deleted, id=" + noteId);
         }
         return note;
@@ -329,14 +279,10 @@ public class NoteDomainService {
      * 当前用户是否可访问便签：创建本人或已被授权用户
      */
     private boolean canAccess(NoteTotal note, Long userId) {
-        if (note.getUserId() != null && note.getUserId().equals(userId)) {
+        if (note.isOwnedBy(userId)) {
             return true;
         }
         return userId != null
                 && !noteAuthRepository.findByNoteIdAndAccUserId(note.getId(), userId).isEmpty();
-    }
-
-    private String generateShareToken() {
-        return UUID.randomUUID().toString().replace("-", "");
     }
 }

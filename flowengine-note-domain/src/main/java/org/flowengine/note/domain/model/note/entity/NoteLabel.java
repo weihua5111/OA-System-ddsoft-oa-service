@@ -44,4 +44,27 @@ public class NoteLabel {
 
     /** Public label type */
     public static final String LABEL_TYPE_PUBLIC = "1";
+
+    // 20261212-chenweihua 名称校验与创建缺省收进实体；上限 100 沿用原应用层入参口径，校验顺序空白先于超长
+    public static void validateName(String labelName) {
+        if (labelName == null || labelName.isBlank()) {
+            throw new IllegalArgumentException("Label name cannot be blank");
+        }
+        if (labelName.length() > 100) {
+            throw new IllegalArgumentException("Label name cannot exceed 100 characters");
+        }
+    }
+
+    public void initForCreate(Long userId, String labelName, String labelType) {
+        this.userId = userId;
+        this.noteLabel = labelName;
+        this.noteLabelType = labelType != null ? labelType : LABEL_TYPE_PRIVATE;
+        this.createTime = LocalDateTime.now();
+    }
+
+    public void requireOwnedBy(Long userId, String message) {
+        if (this.userId == null || !this.userId.equals(userId)) {
+            throw new SecurityException(message);
+        }
+    }
 }

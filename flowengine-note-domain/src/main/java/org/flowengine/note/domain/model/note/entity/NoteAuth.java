@@ -54,4 +54,14 @@ public class NoteAuth {
     /** Auth type constants */
     public static final String AUTH_TYPE_GRANT = "0";
     public static final String AUTH_TYPE_REVOKE = "1";
+
+    // 20261212-chenweihua 授权创建缺省收进实体：授权类型恒为授予，accType 原样透传不做白名单
+    public void initForCreate(Long noteId, Long accUserId, String accType, Long authUserId) {
+        this.noteId = noteId;
+        this.accUserId = accUserId;
+        this.accType = accType;
+        this.authUserId = authUserId;
+        this.authType = AUTH_TYPE_GRANT;
+        this.createTime = LocalDateTime.now();
+    }
 }

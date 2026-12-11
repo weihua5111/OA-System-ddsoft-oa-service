@@ -110,4 +110,39 @@ public class NoteTotal {
     public void markPrivate() {
         this.noteLabelType = LABEL_TYPE_PRIVATE;
     }
+
+    // 20261212-chenweihua 归属/删除判定与创建、更新缺省收进实体，仓储编排留领域服务；拒绝文案由各入口传入
+    public boolean isOwnedBy(Long userId) {
+        return this.userId != null && this.userId.equals(userId);
+    }
+
+    public void requireOwnedBy(Long userId, String message) {
+        if (!isOwnedBy(userId)) {
+            throw new SecurityException(message);
+        }
+    }
+
+    public boolean isDeleted() {
+        return delFlag != null && delFlag == 1;
+    }
+
+    public void initForCreate(Long userId, String title, String content, String directory) {
+        this.userId = userId;
+        this.noteTitle = title;
+        this.noteContent = content;
+        this.noteDirectory = directory;
+        this.noteLabelType = LABEL_TYPE_PRIVATE;
+        this.delFlag = 0;
+        this.createTime = LocalDateTime.now();
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /** 更新只覆盖入参三字段（null 同样覆盖，沿用存量口径），校验的是 patch 新值而非旧值 */
+    public void applyUpdate(String title, String content, String directory, Long userId) {
+        this.noteTitle = title;
+        this.noteContent = content;
+        this.noteDirectory = directory;
+        this.updateBy = userId;
+        this.updateTime = LocalDateTime.now();
+    }
 }

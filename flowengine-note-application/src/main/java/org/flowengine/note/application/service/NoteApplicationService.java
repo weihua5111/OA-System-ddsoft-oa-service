@@ -128,12 +128,7 @@ public class NoteApplicationService {
      */
     @Transactional
     public NoteLabelDTO createLabel(NoteLabelSaveDTO dto, Long userId) {
-        if (dto.noteLabel() == null || dto.noteLabel().isBlank()) {
-            throw new IllegalArgumentException("Label name cannot be blank");
-        }
-        if (dto.noteLabel().length() > 100) {
-            throw new IllegalArgumentException("Label name cannot exceed 100 characters");
-        }
+        NoteLabel.validateName(dto.noteLabel());
         log.info("Creating label, userId={}, labelName={}", userId, dto.noteLabel());
         NoteLabel entity = domainService.createLabel(
             userId, dto.noteLabel(), dto.noteLabelType()

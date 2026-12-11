@@ -64,4 +64,26 @@ public class NoteRecord {
     public static final String DRIVER_APP = "app";
     public static final String DRIVER_PC = "pc";
     public static final String DRIVER_WEB = "web";
+
+    // 20261212-chenweihua 记录装配缺省收进实体：浏览记录类型与说明固定，操作记录字段原样透传
+    public void initForView(Long noteId, Long userId, String ip, String driver) {
+        this.noteId = noteId;
+        this.userId = userId;
+        this.accIp = ip;
+        this.accDriver = driver;
+        this.recordType = TYPE_VIEW;
+        this.recordInfo = "View note";
+        this.createTime = LocalDateTime.now();
+    }
+
+    public void initForOperation(Long noteId, Long userId, String recordType,
+                                 String info, String ip, String driver) {
+        this.noteId = noteId;
+        this.userId = userId;
+        this.recordType = recordType;
+        this.recordInfo = info;
+        this.accIp = ip;
+        this.accDriver = driver;
+        this.createTime = LocalDateTime.now();
+    }
 }

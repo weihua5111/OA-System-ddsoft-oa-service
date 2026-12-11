@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * NoteShare entity - note sharing records
@@ -110,5 +111,20 @@ public class NoteShare {
      */
     public void incrementViewCount() {
         this.viewCount = (this.viewCount == null ? 0 : this.viewCount) + 1;
+    }
+
+    // 20261212-chenweihua 分享创建缺省与令牌生成收进实体；权限/对象类型 null 才落缺省，显式值原样保留
+    public void initForCreate(Long noteId, String sharePeople, String shareAuth, String objType) {
+        this.noteId = noteId;
+        this.noteSharePeople = sharePeople;
+        this.noteShareAuth = shareAuth != null ? shareAuth : AUTH_READ;
+        this.noteShareObjType = objType != null ? objType : OBJ_TYPE_USER;
+        this.shareToken = newShareToken();
+        this.viewCount = 0;
+        this.createTime = LocalDateTime.now();
+    }
+
+    public static String newShareToken() {
+        return UUID.randomUUID().toString().replace("-", "");
     }
 }
