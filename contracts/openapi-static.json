@@ -51147,7 +51147,7 @@
         "x-java-method": "delToRecycle",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:41"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:36"
       }
     },
     "/admin/file_manager_del/deleteRecycle": {
@@ -51172,7 +51172,7 @@
         "x-java-method": "deleteRecycle",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:140"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:118"
       }
     },
     "/admin/file_manager_del/emptyRecycle": {
@@ -51197,7 +51197,7 @@
         "x-java-method": "emptyRecycle",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:169"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:147"
       }
     },
     "/admin/file_manager_del/getRecycleList": {
@@ -51222,7 +51222,7 @@
         "x-java-method": "getRecycleList",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:92"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:70"
       }
     },
     "/admin/file_manager_del/restoreRecycle": {
@@ -51247,7 +51247,7 @@
         "x-java-method": "restoreRecycle",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:111"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileDeleteController.java:89"
       }
     },
     "/admin/file_manager_log/addLogByFileId": {
@@ -51272,7 +51272,7 @@
         "x-java-method": "addLogByFileId",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileLogController.java:103"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileLogController.java:102"
       }
     },
     "/admin/file_manager_log/getFileLog": {
@@ -51297,7 +51297,7 @@
         "x-java-method": "getFileLog",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileLogController.java:51"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileLogController.java:50"
       }
     },
     "/admin/file_manager_log/getFolderLog": {
@@ -51322,7 +51322,7 @@
         "x-java-method": "getFolderLog",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileLogController.java:76"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/admin/AdminFileLogController.java:75"
       }
     },
     "/admin/file_record/addFileInCollect": {
@@ -90866,7 +90866,7 @@
         "x-java-method": "addLog",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:104"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:103"
       }
     },
     "/fe/file/log/batch-mark-read": {
@@ -90891,7 +90891,7 @@
         "x-java-method": "batchMarkAsRead",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:203"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:202"
       }
     },
     "/fe/file/log/file": {
@@ -90916,7 +90916,7 @@
         "x-java-method": "getFileLog",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:71"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:70"
       }
     },
     "/fe/file/log/file-path": {
@@ -90941,7 +90941,7 @@
         "x-java-method": "getFileShowNameUrl",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:33"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:32"
       }
     },
     "/fe/file/log/folder": {
@@ -90966,7 +90966,7 @@
         "x-java-method": "getFolderLog",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:51"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:50"
       }
     },
     "/fe/file/log/hot-files": {
@@ -90991,7 +90991,7 @@
         "x-java-method": "getHotFiles",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:147"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:146"
       }
     },
     "/fe/file/log/mark-read": {
@@ -91016,7 +91016,7 @@
         "x-java-method": "markAsRead",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:189"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:188"
       }
     },
     "/fe/file/log/page": {
@@ -91041,7 +91041,7 @@
         "x-java-method": "getLogsPage",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:87"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:86"
       }
     },
     "/fe/file/log/permission": {
@@ -91066,7 +91066,7 @@
         "x-java-method": "checkLogPermission",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:168"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:167"
       }
     },
     "/fe/file/log/statistics": {
@@ -91091,7 +91091,7 @@
         "x-java-method": "getLogStatistics",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:126"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:125"
       }
     },
     "/fe/file/log/types": {
@@ -91116,7 +91116,7 @@
         "x-java-method": "getLogTypes",
         "x-permissions": [],
         "x-response-type": "R<?>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:182"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/filemanager/FileLogController.java:181"
       }
     },
     "/fe/file/logs/library/search": {

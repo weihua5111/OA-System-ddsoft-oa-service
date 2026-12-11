@@ -70,14 +70,19 @@ class ApiModuleBoundaryRulesTests {
     private static final Map<String, Integer> BASELINE_SAME_DOMAIN = Map.ofEntries(
             // 2026-12-12 community 幂等端口化（588ba80a9）：4 控制器直注 CommunityIdempotentService
             // 改绑 CommunityIdempotentPort + api 死 PO 删除，实测 10 → 0，移除登记项转严格守护。
-            Map.entry("filemanager", 22),
+            // 2026-12-12 filemanager 控制器脱 infra（022530888）：3 控制器直连 Mapper 下沉
+            // FeFileQueryService + FileManagerRepository 端口、2 死 import 删除，api/application
+            // 移除 infra 依赖（server 显式装配，dependency:list 545 项不变），实测 22 → 0，
+            // 移除登记项转严格守护。
             // 2026-12-12 FormTablePermissionController 瘦身（9ab1b4a62）：6 个方法的数据访问
             // 下沉应用层 + FormTablePermissionRepository 端口，form-api 移除 infra 依赖，
             // 实测 8 → 0，按只减不增移除登记项，转为「基线 0」严格守护。
             // 2026-12-12 oaproject 任务配置/自动化控制器脱 PO（7bf7743c9）：@RequestBody 改绑
             // api DTO（JSON 字段集/注解/双 Jackson 语义等价锁定），api→infra 降 test scope，
             // 实测 7 → 0，移除登记项转严格守护。
-            Map.entry("workflow", 122));
+            // 2026-12-12 AD-002 第七批（3d87460bc）WorkflowReportQuery 迁 domain，
+            // WorkflowReportController 换 import，实测 122 → 120（-2）。
+            Map.entry("workflow", 120));
 
     /**
      * 各域「api 模块 → 别域 infrastructure 模块」的依赖边数基线（棘轮：只许改小）。
