@@ -70,4 +70,14 @@ public class FeAvueBinding implements Serializable {
     private LocalDateTime updateTime;
 
     private String delFlag;
+
+    /** 已绑定数据来源：bindType 非空白且非 none（数据执行器入口守卫的判定单点） */
+    public boolean isBound() {
+        return bindType != null && !bindType.isBlank() && !"none".equals(bindType);
+    }
+
+    /** crud=直接增删改查；freeflow/process 有流程语义，导入等直存通道只认 crud */
+    public boolean isCrudBehavior() {
+        return "crud".equals(addBehavior);
+    }
 }

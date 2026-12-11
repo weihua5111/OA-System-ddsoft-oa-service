@@ -45,4 +45,11 @@ public class FreeFlowCc implements Serializable {
     private LocalDateTime createTime;
 
     private Integer delFlag;
+
+    /** 实例级抄送创建缺省：apply 与转交/退回追加抄送共用（task_id=null 语意"知会"） */
+    public static FreeFlowCc initForCreate(Long instId, String userId) {
+        return new FreeFlowCc()
+            .setInstId(instId).setTaskId(null)
+            .setUserId(userId).setReadFlag(0).setDelFlag(0);
+    }
 }

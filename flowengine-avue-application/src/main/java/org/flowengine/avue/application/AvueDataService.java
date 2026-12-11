@@ -13,6 +13,7 @@ import org.flowengine.avue.application.support.AvueSubmitContext;
 import org.flowengine.avue.application.support.AvueSubmitHook;
 import org.flowengine.avue.application.support.AvueTableMetaService;
 import org.flowengine.avue.domain.model.entity.FeAvueBinding;
+import org.flowengine.avue.domain.rule.AvueDataRules;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
@@ -23,7 +24,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -132,7 +132,7 @@ public class AvueDataService {
      */
     public Map<String, Object> get(String configId, String rowId) {
         Target target = resolveTarget(configId);
-        long id = parseRowId(rowId);
+        long id = AvueDataRules.parseRowId(rowId);
         String columnSql = String.join(", ", buildSelectColumns(target.meta).stream()
                 .map(FormTableManagerService::quoteIdent).toArray(String[]::new));
         // E2：与 page 同口径的范围过滤——知道他人行 ID 也读不到（
@@ -168,7 +168,7 @@ public class AvueDataService {
 
         // 行为 B/C 在这里交给钩子：与业务行同事务，钩子失败则行一并回滚
         String behavior = target.binding.getAddBehavior();
-        if (!"crud".equals(behavior)) {
+        if (!target.binding.isCrudBehavior()) {
             AvueSubmitContext context = new AvueSubmitContext()
                     .setConfigId(configId)
                     .setRowId(String.valueOf(rowId))
@@ -178,10 +178,10 @@ public class AvueDataService {
                     .setTableName(target.meta.getTableName())
                     .setProcKey(target.binding.getProcKey())
                     .setData(values)
-                    .setTitle(readTitle(data));
+                    .setTitle(AvueDataRules.resolveTitle(data));
             if (data.get("_freeflow") instanceof Map<?, ?> freeflow) {
-                context.setTargetUsers(readUsers(freeflow.get("targetUsers")))
-                        .setCcUsers(readUsers(freeflow.get("ccUsers")));
+                context.setTargetUsers(AvueDataRules.resolveUsers(freeflow.get("targetUsers")))
+                        .setCcUsers(AvueDataRules.resolveUsers(freeflow.get("ccUsers")));
             }
             AvueSubmitHook hook = findHook(behavior);
             hook.afterSubmit(context);
@@ -202,7 +202,7 @@ public class AvueDataService {
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> importRows(String configId, List<Map<String, Object>> rows) {
         Target target = resolveTarget(configId);
-        if (!"crud".equals(target.binding.getAddBehavior())) {
+        if (!target.binding.isCrudBehavior()) {
             throw new ServiceException("该表格绑定的是 " + target.binding.getAddBehavior() + " 行为，不支持批量导入");
         }
         if (rows == null || rows.isEmpty()) {
@@ -314,7 +314,7 @@ public class AvueDataService {
     @Transactional(rollbackFor = Exception.class)
     public void edit(String configId, String rowId, Map<String, Object> data) {
         Target target = resolveTarget(configId);
-        long id = parseRowId(rowId);
+        long id = AvueDataRules.parseRowId(rowId);
         // G4：编辑按「提交是否携带公式列」决定是否重算（局部更新不动物化值）
         applyFormulaWrites(formulaConfigService.resolve(configId), data, true);
         Map<String, Object> values = filterWritable(data, target.meta);
@@ -352,7 +352,7 @@ public class AvueDataService {
         Target target = resolveTarget(configId);
         List<Long> ids = new ArrayList<>();
         for (String rowId : rowIds) {
-            ids.add(parseRowId(rowId));
+            ids.add(AvueDataRules.parseRowId(rowId));
         }
         if (ids.isEmpty()) {
             throw new ServiceException("请选择要删除的数据");
@@ -376,7 +376,7 @@ public class AvueDataService {
             throw new ServiceException("配置ID不能为空");
         }
         FeAvueBinding binding = bindingService.resolve(configId);
-        if (binding == null || StringUtils.isBlank(binding.getBindType()) || "none".equals(binding.getBindType())) {
+        if (binding == null || !binding.isBound()) {
             throw new ServiceException("该表格尚未绑定数据来源，请先在配置器中绑定表单");
         }
         AvueTableMetaService.TableMeta meta = tableMetaService.resolve(binding.getFormKey(), binding.getFormVersion());
@@ -443,13 +443,13 @@ public class AvueDataService {
             }
             String dbType = field.getDbType() == null ? "" : field.getDbType().toUpperCase(Locale.ROOT);
             where.append(" AND ").append(FormTableManagerService.quoteIdent(field.getDbColumn()));
-            if (NUMERIC_DB_TYPES.contains(dbType) && !(value instanceof String str && !isNumeric(str))) {
+            if (NUMERIC_DB_TYPES.contains(dbType) && !(value instanceof String str && !AvueDataRules.isNumeric(str))) {
                 where.append(" = ").append(castPlaceholder(field));
                 args.add(value);
             } else {
                 // LIKE 模式转义：用户搜 % / _ / \ 时按字面量匹配，避免通配符注入与误匹配
                 where.append(" LIKE ? ESCAPE '\\' ");
-                args.add("%" + escapeLike(String.valueOf(value)) + "%");
+                args.add("%" + AvueDataRules.escapeLike(String.valueOf(value)) + "%");
             }
         }
     }
@@ -772,50 +772,6 @@ public class AvueDataService {
             }
         }
         throw new ServiceException("新建行为 " + behavior + " 尚未接线");
-    }
-
-    private String readTitle(Map<String, Object> data) {
-        Object title = data.get("_title");
-        return title == null ? null : title.toString();
-    }
-
-    @SuppressWarnings("unchecked")
-    private List<String> readUsers(Object value) {
-        if (value instanceof List<?> list) {
-            List<String> users = new ArrayList<>(list.size());
-            for (Object item : list) {
-                if (item != null) {
-                    users.add(item.toString());
-                }
-            }
-            return users;
-        }
-        return List.of();
-    }
-
-    private long parseRowId(String rowId) {
-        if (StringUtils.isBlank(rowId)) {
-            throw new ServiceException("数据ID不能为空");
-        }
-        try {
-            return Long.parseLong(rowId.trim());
-        } catch (NumberFormatException e) {
-            throw new ServiceException("数据ID格式错误");
-        }
-    }
-
-    private boolean isNumeric(String text) {
-        try {
-            new BigDecimal(text);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    /** LIKE 字面量转义：先转义反斜杠，再转义 % 与 _，与 SQL 的 ESCAPE '\' 配套 */
-    private static String escapeLike(String text) {
-        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     /**

@@ -8,7 +8,6 @@ import org.flowengine.avue.domain.model.entity.FreeFlowInst;
 import org.flowengine.avue.domain.model.entity.FreeFlowTask;
 import org.flowengine.avue.domain.repository.FreeFlowRepository;
 import org.flowengine.common.core.exception.ServiceException;
-import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +34,6 @@ import java.util.Set;
 @Service
 public class AvueFreeFlowApplicationService {
 
-    /** G5 超时默认守卫：任务创建后 72 小时（3 天）未处理即标定超时。
-     *  与迁移脚本 fe_avue_freeflow_task.timeout_hours 默认值保持一致，常量单点，不散落两处 */
-    static final int DEFAULT_TIMEOUT_HOURS = 72;
-
     private final FreeFlowRepository freeFlowRepository;
 
     /** apply：建实例 + 首棒队列 + 实例级抄送，单事务（业务行写入在 B4，失败由上游一起回滚） */
@@ -46,32 +41,16 @@ public class AvueFreeFlowApplicationService {
     public Map<String, Object> apply(Long configId, String bizTable, String bizId, String title,
                                      List<String> targetUsers, List<String> ccUsers) {
         String starter = LoginHelper.getUserIdStr();
-        if (starter == null || starter.isBlank()) {
-            throw new ServiceException("无法获取当前登录用户");
-        }
-        if (configId == null) {
-            throw new ServiceException("配置ID不能为空");
-        }
-        if (StringUtils.isBlank(bizTable) || StringUtils.isBlank(bizId)) {
-            throw new ServiceException("业务数据定位信息缺失");
-        }
-        List<String> receivers = distinctNonBlank(targetUsers);
-        if (receivers.isEmpty()) {
-            throw new ServiceException("收件人至少选择 1 人");
-        }
-
-        FreeFlowInst inst = new FreeFlowInst()
-            .setConfigId(configId).setBizTable(bizTable).setBizId(bizId).setTitle(title)
-            .setStarter(starter).setStarterName(LoginHelper.getNickName())
-            .setStatus("open").setSeq(receivers.size());
+        List<String> receivers = FreeFlowInst.normalizeUsers(targetUsers);
+        // 校验顺序与创建缺省收进实体；starterName 取自登录上下文，仍由应用层回填
+        FreeFlowInst inst = FreeFlowInst.initForCreate(configId, bizTable, bizId, title, starter, receivers);
+        inst.setStarterName(LoginHelper.getNickName());
         freeFlowRepository.saveInst(inst);
 
         // 收件人按选择顺序建串行棒次；id 升序天然等于棒次顺序
         List<FreeFlowTask> tasks = new ArrayList<>(receivers.size());
         for (int i = 0; i < receivers.size(); i++) {
-            tasks.add(new FreeFlowTask()
-                .setInstId(inst.getId()).setSeq(i + 1)
-                .setHandlerId(receivers.get(i)).setAction("pending").setReadFlag(0));
+            tasks.add(FreeFlowTask.initForCreate(inst.getId(), i + 1, receivers.get(i)));
         }
         freeFlowRepository.saveTasks(tasks);
 
@@ -80,13 +59,11 @@ public class AvueFreeFlowApplicationService {
             throw new ServiceException("流程初始化失败，请重试");
         }
 
-        List<String> ccs = distinctNonBlank(ccUsers);
+        List<String> ccs = FreeFlowInst.normalizeUsers(ccUsers);
         if (!ccs.isEmpty()) {
             List<FreeFlowCc> ccRows = new ArrayList<>(ccs.size());
             for (String uid : ccs) {
-                ccRows.add(new FreeFlowCc()
-                    .setInstId(inst.getId()).setTaskId(null)
-                    .setUserId(uid).setReadFlag(0).setDelFlag(0));
+                ccRows.add(FreeFlowCc.initForCreate(inst.getId(), uid));
             }
             freeFlowRepository.saveCcs(ccRows);
         }
@@ -111,34 +88,22 @@ public class AvueFreeFlowApplicationService {
                                       List<String> nextTargetUsers, List<String> nextCcUsers) {
         String me = LoginHelper.getUserIdStr();
         FreeFlowTask task = freeFlowRepository.getTask(taskId);
-        if (task == null || !"pending".equals(task.getAction())) {
+        if (task == null || !task.isPending()) {
             throw new ServiceException("任务不存在或已处理");
         }
-        if (!task.getHandlerId().equals(me)) {
-            throw new ServiceException("只有当前处理人可以办理该任务");
-        }
+        task.requireHandler(me);
         FreeFlowInst inst = freeFlowRepository.getInst(task.getInstId());
-        if (inst == null || !"open".equals(inst.getStatus())) {
+        if (inst == null || !inst.isOpen()) {
             throw new ServiceException("流程不存在或已结束");
         }
         // 只有被实例指针指向的棒次可办（未来棒次拒绝提前处理；returned 后新注入棒次靠指针暴露）
-        if (!taskId.equals(inst.getCurrentTaskId())) {
-            throw new ServiceException("尚未轮到您处理");
-        }
+        inst.requireCurrentTask(taskId);
         LocalDateTime now = LocalDateTime.now();
-        String nextAction = switch (action) {
-            case "approved", "transferred", "rejected", "returned" -> action;
-            default -> throw new ServiceException("不支持的处理动作: " + action);
-        };
+        String nextAction = FreeFlowTask.resolveHandleAction(action);
 
         // transferred / returned 同构：给一批接班人注入新棒并指向第一人；returned 的接班人恒为发起人
         if ("transferred".equals(nextAction) || "returned".equals(nextAction)) {
-            List<String> successors = "returned".equals(nextAction)
-                ? List.of(inst.getStarter())
-                : distinctNonBlank(nextTargetUsers);
-            if (successors.isEmpty()) {
-                throw new ServiceException("转交必须指定接棒人");
-            }
+            List<String> successors = inst.resolveSuccessors(nextAction, nextTargetUsers);
             if (!freeFlowRepository.finishTask(taskId, nextAction, opinion, now)) {
                 throw new ServiceException("任务已被处理");   // CAS 失败=并发抢办
             }
@@ -146,9 +111,7 @@ public class AvueFreeFlowApplicationService {
             int seq = inst.getSeq();
             for (String uid : successors) {
                 seq++;
-                injected.add(new FreeFlowTask()
-                    .setInstId(inst.getId()).setSeq(seq)
-                    .setHandlerId(uid).setAction("pending").setReadFlag(0));
+                injected.add(FreeFlowTask.initForCreate(inst.getId(), seq, uid));
             }
             freeFlowRepository.saveTasks(injected);
             if (!freeFlowRepository.casAdvanceInstance(inst.getId(), taskId,
@@ -157,13 +120,11 @@ public class AvueFreeFlowApplicationService {
             }
             // P2-1：转交/退回可随棒次追加实例级抄送（task_id=null，
             // 语意"知会"，与 apply 的 cc 口径一致）；approved/rejected 不新增（无新任务产生）
-            List<String> ccs = distinctNonBlank(nextCcUsers);
+            List<String> ccs = FreeFlowInst.normalizeUsers(nextCcUsers);
             if (!ccs.isEmpty()) {
                 List<FreeFlowCc> ccRows = new ArrayList<>(ccs.size());
                 for (String uid : ccs) {
-                    ccRows.add(new FreeFlowCc()
-                        .setInstId(inst.getId()).setTaskId(null)
-                        .setUserId(uid).setReadFlag(0).setDelFlag(0));
+                    ccRows.add(FreeFlowCc.initForCreate(inst.getId(), uid));
                 }
                 freeFlowRepository.saveCcs(ccRows);
             }
@@ -256,7 +217,7 @@ public class AvueFreeFlowApplicationService {
             throw new ServiceException("流程不存在");
         }
         String me = LoginHelper.getUserIdStr();
-        if (!me.equals(inst.getStarter()) && !freeFlowRepository.isParticipant(instId, me)) {
+        if (!inst.isStarter(me) && !freeFlowRepository.isParticipant(instId, me)) {
             throw new ServiceException("无权查看该流程轨迹");
         }
         List<FreeFlowTask> tasks = freeFlowRepository.listTasksByInst(instId);
@@ -293,17 +254,9 @@ public class AvueFreeFlowApplicationService {
         if (inst == null) {
             throw new ServiceException("流程不存在");
         }
-        if (!me.equals(inst.getStarter())) {
-            throw new ServiceException("只有发起人可以撤回该流程");
-        }
-        if (!"open".equals(inst.getStatus())) {
-            throw new ServiceException("流程已结束，无法撤回");
-        }
+        // 发起人→open→指针非空三段守卫收进实体（文案与顺序逐字）
+        inst.requireRecallable(me);
         Long currentTaskId = inst.getCurrentTaskId();
-        if (currentTaskId == null) {
-            // open 实例必有指针；走到这说明数据异常，防御性拒绝，避免"找不到当前棒"误撤
-            throw new ServiceException("流程已结束，无法撤回");
-        }
         LocalDateTime now = LocalDateTime.now();
         if (!freeFlowRepository.recallInst(instId, currentTaskId, now)) {
             throw new ServiceException("任务已被处理，撤回失败");
@@ -322,14 +275,14 @@ public class AvueFreeFlowApplicationService {
     public Map<String, Object> urge(Long taskId) {
         String me = LoginHelper.getUserIdStr();
         FreeFlowTask task = freeFlowRepository.getTask(taskId);
-        if (task == null || !"pending".equals(task.getAction())) {
+        if (task == null || !task.isPending()) {
             throw new ServiceException("任务不存在或已处理");
         }
         FreeFlowInst inst = freeFlowRepository.getInst(task.getInstId());
-        if (inst == null || !"open".equals(inst.getStatus())) {
+        if (inst == null || !inst.isOpen()) {
             throw new ServiceException("流程不存在或已结束");
         }
-        if (!me.equals(inst.getStarter()) && !freeFlowRepository.isParticipant(inst.getId(), me)) {
+        if (!inst.isStarter(me) && !freeFlowRepository.isParticipant(inst.getId(), me)) {
             throw new ServiceException("无权催办该任务");
         }
         LocalDateTime now = LocalDateTime.now();
@@ -337,7 +290,7 @@ public class AvueFreeFlowApplicationService {
             throw new ServiceException("任务已被处理，无法催办");
         }
         FreeFlowTask fresh = freeFlowRepository.getTask(taskId);
-        int count = fresh == null || fresh.getUrgeCount() == null ? 0 : fresh.getUrgeCount();
+        int count = fresh == null ? 0 : fresh.urgeCountOrZero();
         log.info("[FreeFlow] 催办 taskId={} instId={} 催办人={} 累计={}", taskId, inst.getId(), me, count);
         return Map.of("taskId", String.valueOf(taskId), "urgeCount", count, "urgeTime", now.toString());
     }
@@ -363,20 +316,11 @@ public class AvueFreeFlowApplicationService {
     }
 
     /**
-     * G5 超时判定纯函数：create_time + timeout_hours 严格早于 now 才算超时
-     * （整点边界不算——"3 天未处理"语义是超过 3 天）；hours<=0=不设守卫；
-     * hours 为 null 按 DEFAULT_TIMEOUT_HOURS=72 兜底（与建表默认值单点对齐）；
-     * create_time 缺失绝不算超时（宁缓勿错，扫描可重入）。
+     * G5 超时判定委托实体（null 任务不超时的兜底语义留在本入口）；
+     * 规则本体见 {@link FreeFlowTask#isOverdue(LocalDateTime)}。
      */
     static boolean isOverdue(FreeFlowTask task, LocalDateTime now) {
-        if (task == null || task.getCreateTime() == null || now == null) {
-            return false;
-        }
-        int hours = task.getTimeoutHours() == null ? DEFAULT_TIMEOUT_HOURS : task.getTimeoutHours();
-        if (hours <= 0) {
-            return false;
-        }
-        return task.getCreateTime().plusHours(hours).isBefore(now);
+        return task != null && task.isOverdue(now);
     }
 
     private Map<Long, FreeFlowInst> loadInstMap(List<Long> instIds) {
@@ -385,18 +329,6 @@ public class AvueFreeFlowApplicationService {
         }
         return freeFlowRepository.getInstByIds(instIds).stream()
             .collect(java.util.stream.Collectors.toMap(FreeFlowInst::getId, i -> i));
-    }
-
-    /** 去空白、去重（保持选择顺序——串行棒次顺序即用户勾选顺序） */
-    private static List<String> distinctNonBlank(List<String> users) {
-        if (users == null || users.isEmpty()) {
-            return List.of();
-        }
-        return users.stream()
-            .filter(s -> s != null && !s.isBlank())
-            .map(String::trim)
-            .distinct()
-            .toList();
     }
 
     private static String str(Long v) {
