@@ -2,6 +2,7 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import org.flowengine.common.core.domain.dto.RoleDTO;
 import org.flowengine.common.core.domain.model.LoginUser;
+import org.flowengine.common.mybatis.enums.DataScopeType;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.TaskPermScopeVO;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
@@ -88,7 +89,8 @@ public class OaTaskPermServiceImpl implements OaTaskPermService {
             case "custom": {
                 Set<Long> ids = new HashSet<>();
                 for (RoleDTO role : roles) {
-                    if ("2".equals(role.getDataScope()) && role.getRoleId() != null) {
+                    if (DataScopeType.CUSTOM == DataScopeType.findCode(role.getDataScope())
+                            && role.getRoleId() != null) {
                         ids.addAll(dataScopePort.selectRoleCustomDeptIds(role.getRoleId()));
                     }
                 }
@@ -112,15 +114,20 @@ public class OaTaskPermServiceImpl implements OaTaskPermService {
         boolean hasDept = false;
         boolean hasCustom = false;
         for (RoleDTO role : user.getRoles()) {
-            String ds = role.getDataScope();
-            if ("1".equals(ds)) {
+            // 用拦截器自己那套 DataScopeType 解释角色配置，不再手写 "1"/"2"/"3"/"4"。
+            // 手写码值的问题是：同一个 sys_role.data_scope 在 system 模块走枚举、在这里走字符串，
+            // 一旦有人加了新范围值或改了码含义，两处会各自解释，而且不会报错。
+            // findCode 对空值与未知码返回 null（fail-closed），这里落到 self，
+            // 与原字符串比较的行为一致 —— 不要改成 fromCode 那类「未知即 ALL」的兜底。
+            DataScopeType type = DataScopeType.findCode(role.getDataScope());
+            if (type == DataScopeType.ALL) {
                 return "all";
             }
-            if ("4".equals(ds)) {
+            if (type == DataScopeType.DEPT_AND_CHILD) {
                 hasChild = true;
-            } else if ("3".equals(ds)) {
+            } else if (type == DataScopeType.DEPT) {
                 hasDept = true;
-            } else if ("2".equals(ds)) {
+            } else if (type == DataScopeType.CUSTOM) {
                 hasCustom = true;
             }
         }
