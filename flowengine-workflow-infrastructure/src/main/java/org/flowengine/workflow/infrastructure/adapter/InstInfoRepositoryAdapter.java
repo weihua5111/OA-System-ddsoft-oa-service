@@ -88,6 +88,35 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         return Optional.ofNullable(toDomain(instInfoMapper.selectByTaskId(taskId)));
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：AD-002 第三批。Wrapper 逐条对应迁移前
+     * ProcessInstanceManagementApplicationService.getSelectorDataInstList 直拼的条件，
+     * MP 类型引用只允许出现在本层。keyword 为 name/sn/starter 三字段 OR（与
+     * {@link #findByCriteria} 的两字段 keyword 刻意不同），不做任何口径折算。
+     */
+    @Override
+    public List<InstInfo> findSelectorPage(String keyword, String procKey, Integer status, int page, int size) {
+        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
+        if (procKey != null && !procKey.isBlank()) {
+            wrapper.eq(InstInfoPO::getProcKey, procKey);
+        }
+        if (status != null) {
+            wrapper.eq(InstInfoPO::getStatus, status);
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(w -> w.like(InstInfoPO::getName, keyword)
+                    .or()
+                    .like(InstInfoPO::getSn, keyword)
+                    .or()
+                    .like(InstInfoPO::getStarter, keyword));
+        }
+        wrapper.orderByDesc(InstInfoPO::getStartime);
+        List<InstInfoPO> list = instInfoMapper.selectPage(new Page<>(page, size), wrapper).getRecords();
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
     @Override
     public List<InstInfo> findByProcKey(String procKey) {
         if (procKey == null || procKey.isBlank()) {

@@ -102,6 +102,20 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
         return stepSignUserMapper.updatePendingUserId(instId, stepId, sourceUserId, targetUserId);
     }
 
+    // ====================  AD-002 第三批新增（TaskSupportService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 全量行查询原样转交，未选列字段（proc_version/model_id）自然为 null。 */
+    @Override
+    public List<StepSignUser> listAllByTaskId(String taskId) {
+        return convertToDomainList(stepSignUserMapper.selectAllByTaskId(taskId));
+    }
+
+    /** {@inheritDoc} 按步骤查询原样转交，未选列字段自然为 null，不做兜底。 */
+    @Override
+    public List<StepSignUser> listByStepId(String stepId) {
+        return convertToDomainList(stepSignUserMapper.selectByStepId(stepId));
+    }
+
     /** PO 列表 → 领域列表（null 原样返回 null，薄委托不做兜底替换）。 */
     private List<StepSignUser> convertToDomainList(List<StepSignUserPO> pos) {
         if (pos == null) {

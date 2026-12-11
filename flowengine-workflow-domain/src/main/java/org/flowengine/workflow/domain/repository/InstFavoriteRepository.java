@@ -23,6 +23,20 @@ public interface InstFavoriteRepository {
     void delete(String userId, String instId);
 
     /**
+     * 删除收藏并返回影响行数。
+     *
+     * <p>20261212-chenweihua：AD-002 第三批 WorkflowFavoriteApplicationService.cancelFavorite
+     * 迁移前消费 {@code InstFavoriteMapper#deleteByUserAndInst} 的 int 返回值写日志
+     * （「取消收藏结果: result={}」）。既有 {@link #delete} 返回 void 拿不到行数，
+     * 为逐字保留该日志另增本方法；二者底层同一条 Mapper 删除，仅返回值口径不同。
+     *
+     * @param userId 用户ID
+     * @param instId 流程实例ID
+     * @return 影响行数（Mapper 原样返回）
+     */
+    int deleteByUserAndInst(String userId, String instId);
+
+    /**
      * 检查是否已收藏
      */
     boolean existsByUserAndInst(String userId, String instId);

@@ -318,6 +318,46 @@ public interface WorkflowPOConverter {
     UrgencyChangeLogVO toUrgencyChangeLogVO(WfUrgencyChangeLogPO po);
     List<UrgencyChangeLogVO> toUrgencyChangeLogVOList(List<WfUrgencyChangeLogPO> poList);
 
+    /**
+     * 20261212-chenweihua：AD-002 第三批。紧急程度变更日志 领域模型 → VO，
+     * 字段集与上方 MapStruct 生成的 {@code toUrgencyChangeLogVO(WfUrgencyChangeLogPO)}
+     * 逐字一一对应（updateTime 在 PO 映射里被 {@code @Mapping(ignore=true)}，此处同样保持 null；
+     * tenantId 不在 VO 字段集内，不映射）。null 入参返回 null，与 MapStruct 列表映射口径一致。
+     */
+    default UrgencyChangeLogVO toUrgencyChangeLogVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.WfUrgencyChangeLog domain) {
+        if (domain == null) {
+            return null;
+        }
+        UrgencyChangeLogVO vo = new UrgencyChangeLogVO();
+        vo.setId(domain.getId());
+        vo.setLogId(domain.getLogId());
+        vo.setInstId(domain.getInstId());
+        vo.setProcId(domain.getProcId());
+        vo.setProcKey(domain.getProcKey());
+        vo.setOldUrgency(domain.getOldUrgency());
+        vo.setOldUrgencyName(domain.getOldUrgencyName());
+        vo.setNewUrgency(domain.getNewUrgency());
+        vo.setNewUrgencyName(domain.getNewUrgencyName());
+        vo.setChangeUserId(domain.getChangeUserId());
+        vo.setChangeUserName(domain.getChangeUserName());
+        vo.setChangeReason(domain.getChangeReason());
+        vo.setChangeTime(domain.getChangeTime());
+        vo.setCreateTime(domain.getCreateTime());
+        vo.setDelFlag(domain.getDelFlag());
+        return vo;
+    }
+
+    default List<UrgencyChangeLogVO> toUrgencyChangeLogVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.WfUrgencyChangeLog> domainList) {
+        if (domainList == null) {
+            return null;
+        }
+        return domainList.stream()
+                .map(this::toUrgencyChangeLogVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== ProcTask PO/VO ==========
     @Mappings({
         @Mapping(target = "instId", ignore = true),

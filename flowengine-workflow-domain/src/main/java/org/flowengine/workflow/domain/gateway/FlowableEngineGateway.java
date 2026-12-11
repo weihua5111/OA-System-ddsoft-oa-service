@@ -405,6 +405,23 @@ public interface FlowableEngineGateway {
      */
     EngineTask findTaskById(String taskId);
 
+    // ====================  AD-002 第三批新增（TaskSupportService 注入端口化） ====================
+
+    /**
+     * 按任务 ID 查询历史任务（领域投影）。
+     *
+     * <p>20261212-chenweihua：TaskSupportService.guessStepIdFromTaskId 在运行时任务
+     * 查不到时回退历史表取 taskDefinitionKey。引擎返回的
+     * {@code org.flowable.task.api.history.HistoricTaskInstance} 是 Flowable 类型，
+     * 不能漏进 domain，故与 {@link #findTaskById} 同口径收敛为 {@link EngineTask} 投影。
+     * <b>任务不存在返回 null</b>；引擎侧查询失败时由 FlowableEngineService 既有实现
+     * 记 warn 并返回 null（该降级口径在引擎服务内，适配器不再叠加 try-catch）。
+     *
+     * @param taskId 任务 ID
+     * @return 历史任务投影；任务不存在返回 null
+     */
+    EngineTask findHistoricTaskById(String taskId);
+
     /**
      * 查询流程实例当前活动任务列表（按任务创建时间升序，引擎侧既有排序）。
      *

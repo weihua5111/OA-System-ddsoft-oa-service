@@ -585,4 +585,23 @@ public interface InstInfoRepository {
      * @return 流程实例；未命中返回 empty
      */
     Optional<InstInfo> findNotDeletedByTaskId(String taskId);
+
+    /**
+     * 实例选择器分页查询（getSelectorDataInstList 专用）。
+     *
+     * <p>20261212-chenweihua：AD-002 第三批把 ProcessInstanceManagementApplicationService
+     * 里直拼的 {@code LambdaQueryWrapper<InstInfoPO>} 收敛进适配器。口径逐字沿用迁移前
+     * service 的 wrapper：{@code delete_status=0} 恒定；procKey 非空白时等值；status 非 null
+     * 时等值；keyword 非空白时 {@code name LIKE OR sn LIKE OR starter LIKE}（三字段 OR，
+     * 与 {@link #findByCriteria} 的 keyword 仅 name/sn 两字段<b>刻意不同</b>，不可互换）；
+     * 按 startime 倒序；Page(page, size) 分页。
+     *
+     * @param keyword 关键字（name/sn/starter 三字段 OR 模糊），null/空白不追加条件
+     * @param procKey 流程定义Key（等值），null/空白不追加条件
+     * @param status  实例状态（等值），null 不追加条件
+     * @param page    页码（从 1 起）
+     * @param size    每页数量
+     * @return 当页实例列表（Mapper selectPage().getRecords() 口径）
+     */
+    List<InstInfo> findSelectorPage(String keyword, String procKey, Integer status, int page, int size);
 }

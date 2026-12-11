@@ -6,10 +6,10 @@ import org.flowengine.workflow.application.workflow.dto.UrgencyChangeRequest;
 import org.flowengine.workflow.application.workflow.dto.UrgencyChangeResult;
 import org.flowengine.workflow.application.workflow.vo.UrgencyChangeLogVO;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfUrgencyChangeLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfUrgencyChangeLogPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.WfUrgencyChangeLog;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.WfUrgencyChangeLogRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
@@ -24,15 +24,15 @@ import java.util.UUID;
 public class UrgencyApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UrgencyApplicationService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final WfUrgencyChangeLogMapper urgencyChangeLogMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final WfUrgencyChangeLogRepository urgencyChangeLogRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public UrgencyChangeResult changeUrgency(UrgencyChangeRequest request, String userId, String userName) {
         log.info("Change urgency level: instId={}, newUrgency={}, userId={}",
                 request.getInstId(), request.getNewUrgency(), userId);
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(request.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(request.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("Process instance not found: " + request.getInstId());
         }
@@ -54,9 +54,9 @@ public class UrgencyApplicationService {
         // （其中一份连 "NORMAL" 都认不出，会把英文码直接显示给用户）。
         // 这里是最权威的紧急程度变更入口，补上写入后读侧就有唯一事实来源。
         instInfo.setUrgencyName(newLevel.getDescription());
-        instInfoMapper.updateById(instInfo);
+        instInfoRepository.updateById(instInfo);
 
-        WfUrgencyChangeLogPO changeLog = new WfUrgencyChangeLogPO();
+        WfUrgencyChangeLog changeLog = new WfUrgencyChangeLog();
         changeLog.setLogId(UUID.randomUUID().toString().replace("-", ""));
         changeLog.setInstId(request.getInstId());
         changeLog.setProcId(instInfo.getProcId());
@@ -72,7 +72,7 @@ public class UrgencyApplicationService {
         changeLog.setCreateTime(LocalDateTime.now());
         changeLog.setDelFlag(0);
 
-        urgencyChangeLogMapper.insert(changeLog);
+        urgencyChangeLogRepository.insert(changeLog);
 
         log.info("Urgency level changed successfully: instId={}, oldUrgency={}, newUrgency={}",
                 request.getInstId(), oldLevel.getDescription(), newLevel.getDescription());
@@ -83,12 +83,12 @@ public class UrgencyApplicationService {
     }
 
     public String getUrgency(String instId) {
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         return instInfo != null ? instInfo.getUrgency() : null;
     }
 
     public String getUrgencyName(String instId) {
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             return null;
         }
@@ -101,10 +101,10 @@ public class UrgencyApplicationService {
     }
 
     public List<UrgencyChangeLogVO> getUrgencyChangeHistory(String instId) {
-        return WorkflowPOConverter.INSTANCE.toUrgencyChangeLogVOList(urgencyChangeLogMapper.selectByInstId(instId));
+        return WorkflowPOConverter.INSTANCE.toUrgencyChangeLogVOListFromDomain(urgencyChangeLogRepository.findByInstId(instId));
     }
 
     public List<UrgencyChangeLogVO> getRecentUrgencyChanges(String instId, int limit) {
-        return WorkflowPOConverter.INSTANCE.toUrgencyChangeLogVOList(urgencyChangeLogMapper.selectRecentByInstId(instId, limit));
+        return WorkflowPOConverter.INSTANCE.toUrgencyChangeLogVOListFromDomain(urgencyChangeLogRepository.findRecentByInstId(instId, limit));
     }
 }

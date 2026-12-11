@@ -421,4 +421,52 @@ class FlowableEngineGatewayAdapterTest {
         verify(flowableEngineService).delegateTask(TASK_ID, TARGET_USER_ID);
         verifyNoMoreInteractions(flowableEngineService);
     }
+
+    // ====================  AD-002 第三批新增（TaskSupportService 注入端口化） ====================
+
+    @Test
+    @DisplayName("findHistoricTaskById：HistoricTaskInstance 收敛为 EngineTask 三字段投影")
+    void findHistoricTaskById_should_converge_historic_task_to_projection() {
+        org.flowable.task.api.history.HistoricTaskInstance ht =
+                org.mockito.Mockito.mock(org.flowable.task.api.history.HistoricTaskInstance.class);
+        when(flowableEngineService.getHistoricTaskById(TASK_ID)).thenReturn(ht);
+        when(ht.getId()).thenReturn(TASK_ID);
+        when(ht.getTaskDefinitionKey()).thenReturn(STEP_ID);
+        when(ht.getAssignee()).thenReturn(TARGET_USER_ID);
+
+        org.flowengine.workflow.domain.model.task.EngineTask projected = adapter.findHistoricTaskById(TASK_ID);
+
+        assertThat(projected).isNotNull();
+        assertThat(projected.taskId()).isEqualTo(TASK_ID);
+        assertThat(projected.stepId()).isEqualTo(STEP_ID);
+        assertThat(projected.assignee()).isEqualTo(TARGET_USER_ID);
+        verify(flowableEngineService).getHistoricTaskById(TASK_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("findHistoricTaskById：历史任务不存在返回 null（与迁移前 HistoricTaskInstance==null 等价）")
+    void findHistoricTaskById_should_return_null_when_missing() {
+        when(flowableEngineService.getHistoricTaskById(TASK_ID)).thenReturn(null);
+
+        assertThat(adapter.findHistoricTaskById(TASK_ID)).isNull();
+        verify(flowableEngineService).getHistoricTaskById(TASK_ID);
+        verifyNoMoreInteractions(flowableEngineService);
+    }
+
+    @Test
+    @DisplayName("findHistoricTaskById：任务存在但无办理人时投影非 null、assignee 为 null，两种情况不混淆")
+    void findHistoricTaskById_should_distinguish_missing_from_null_assignee() {
+        org.flowable.task.api.history.HistoricTaskInstance ht =
+                org.mockito.Mockito.mock(org.flowable.task.api.history.HistoricTaskInstance.class);
+        when(flowableEngineService.getHistoricTaskById(TASK_ID)).thenReturn(ht);
+        when(ht.getId()).thenReturn(TASK_ID);
+        when(ht.getTaskDefinitionKey()).thenReturn(STEP_ID);
+        when(ht.getAssignee()).thenReturn(null);
+
+        org.flowengine.workflow.domain.model.task.EngineTask projected = adapter.findHistoricTaskById(TASK_ID);
+
+        assertThat(projected).isNotNull();
+        assertThat(projected.assignee()).isNull();
+    }
 }

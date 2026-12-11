@@ -40,6 +40,20 @@ public class TempSignUserRepositoryAdapter implements TempSignUserRepository {
         return tempSignUserMapper.countPendingByUserId(userId);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：AD-002 第三批。SELECT * 全列查询原样转交，
+     * 逐字段 PO→领域互转；Mapper 返回 null 时原样返回 null（薄委托，不做兜底替换）。
+     */
+    @Override
+    public java.util.List<TempSignUser> listByInstIdAndStepId(String instId, String stepId) {
+        java.util.List<TempSignUserPO> pos = tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+        if (pos == null) {
+            return null;
+        }
+        return pos.stream().map(this::convertToDomain).collect(java.util.stream.Collectors.toList());
+    }
+
     private TempSignUserPO convertToPO(TempSignUser row) {
         if (row == null) {
             return null;
@@ -69,5 +83,37 @@ public class TempSignUserRepositoryAdapter implements TempSignUserRepository {
         po.setCreateTime(row.getCreateTime());
         po.setUpdateTime(row.getUpdateTime());
         return po;
+    }
+
+    /** PO → 领域模型（逐字段，与 convertToPO 对称；null 原样返回 null）。 */
+    private TempSignUser convertToDomain(TempSignUserPO po) {
+        if (po == null) {
+            return null;
+        }
+        TempSignUser row = new TempSignUser();
+        row.setId(po.getId());
+        row.setTempSignUserId(po.getTempSignUserId());
+        row.setInstId(po.getInstId());
+        row.setProcKey(po.getProcKey());
+        row.setStepId(po.getStepId());
+        row.setStepName(po.getStepName());
+        row.setUserId(po.getUserId());
+        row.setUserName(po.getUserName());
+        row.setTaskId(po.getTaskId());
+        row.setParentTaskId(po.getParentTaskId());
+        row.setAddUserId(po.getAddUserId());
+        row.setAddUserName(po.getAddUserName());
+        row.setAddTime(po.getAddTime());
+        row.setDealStatus(po.getDealStatus());
+        row.setDealTime(po.getDealTime());
+        row.setDealOpinion(po.getDealOpinion());
+        row.setApprovalResult(po.getApprovalResult());
+        row.setValidStatus(po.getValidStatus());
+        row.setAffectFlow(po.getAffectFlow());
+        row.setRemark(po.getRemark());
+        row.setDelFlag(po.getDelFlag());
+        row.setCreateTime(po.getCreateTime());
+        row.setUpdateTime(po.getUpdateTime());
+        return row;
     }
 }

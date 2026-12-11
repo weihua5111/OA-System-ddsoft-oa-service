@@ -265,6 +265,21 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
 
     /**
      * {@inheritDoc}
+     * <p>20261212-chenweihua：AD-002 第三批。{@code HistoricTaskInstance → EngineTask}
+     * 三字段类型收敛，与 {@link #findTaskById} 同口径。引擎服务 getHistoricTaskById
+     * 内部已对查询异常记 warn 并返回 null，本适配器不再叠加 try-catch（薄委托）。
+     */
+    @Override
+    public EngineTask findHistoricTaskById(String taskId) {
+        org.flowable.task.api.history.HistoricTaskInstance ht = flowableEngineService.getHistoricTaskById(taskId);
+        if (ht == null) {
+            return null;
+        }
+        return new EngineTask(ht.getId(), ht.getTaskDefinitionKey(), ht.getAssignee());
+    }
+
+    /**
+     * {@inheritDoc}
      * <p>逐元素 {@code Task → EngineTask} 类型收敛，排序由引擎侧承载；
      * 引擎返回 null 时原样返回 null（薄委托，不做兜底替换）。
      */

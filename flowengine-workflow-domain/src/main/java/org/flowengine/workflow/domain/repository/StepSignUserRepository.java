@@ -182,4 +182,32 @@ public interface StepSignUserRepository {
      * @return 影响行数
      */
     int updatePendingUserId(String instId, String stepId, String sourceUserId, String targetUserId);
+
+    // ====================  AD-002 第三批新增（TaskSupportService 注入端口化） ====================
+
+    /**
+     * 按 taskId 查询该任务的全部办理人行（会签多行）。
+     *
+     * <p>20261212-chenweihua：口径逐字沿用 {@code StepSignUserMapper#selectAllByTaskId}：
+     * WHERE task_id + (del_flag=0 OR del_flag IS NULL)，ORDER BY sort_no ASC, id ASC。
+     * 与 {@link #findByTaskId}（只取 id 最小一行）刻意不同——授权校验必须基于全量行，
+     * 两者不可互换。SELECT 列表不含 proc_version/model_id，转换后这两个字段自然为 null。
+     *
+     * @param taskId 任务ID
+     * @return 该任务全部正常办理人行；无命中返回空列表（Mapper 口径）
+     */
+    List<StepSignUser> listAllByTaskId(String taskId);
+
+    /**
+     * 按 stepId 查询该步骤的全部正常签字行。
+     *
+     * <p>20261212-chenweihua：口径逐字沿用 {@code StepSignUserMapper#selectByStepId}：
+     * WHERE step_id + (del_flag=0 OR del_flag IS NULL)，无显式排序。
+     * TaskSupportService.resolveRealTaskId 用虚拟 taskId 推断的 guessedStepId 兜底反查 instId。
+     * SELECT 列表不含 proc_version/model_id/urge_num，转换后这些字段自然为 null。
+     *
+     * @param stepId 步骤ID
+     * @return 该步骤全部正常签字行；无命中返回空列表（Mapper 口径）
+     */
+    List<StepSignUser> listByStepId(String stepId);
 }

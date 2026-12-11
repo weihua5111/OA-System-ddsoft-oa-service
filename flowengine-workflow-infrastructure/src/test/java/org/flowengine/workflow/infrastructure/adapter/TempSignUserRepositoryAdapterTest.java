@@ -151,4 +151,64 @@ class TempSignUserRepositoryAdapterTest {
         verify(tempSignUserMapper).countPendingByUserId(USER_ID);
         verifyNoMoreInteractions(tempSignUserMapper);
     }
+
+    // ====================  AD-002 第三批新增（TaskSupportService 注入端口化） ====================
+
+    @Test
+    @DisplayName("listByInstIdAndStepId：委托 selectByInstIdAndStepId，PO→领域逐字段不丢字段")
+    void listByInstIdAndStepId_should_delegate_and_map_all_fields() {
+        String instId = "inst-001";
+        String stepId = "step-001";
+        TempSignUserPO po = new TempSignUserPO();
+        po.setId(9L);
+        po.setTempSignUserId("tsu-001");
+        po.setInstId(instId);
+        po.setProcKey("leaveProcess");
+        po.setStepId(stepId);
+        po.setStepName("部门审批");
+        po.setUserId(USER_ID);
+        po.setUserName("张三");
+        po.setTaskId(TASK_ID);
+        po.setParentTaskId("parent-001");
+        po.setAddUserId("2001");
+        po.setAddUserName("李四");
+        po.setAddTime(LocalDateTime.of(2026, 12, 12, 10, 0));
+        po.setDealStatus(0);
+        po.setDealTime(LocalDateTime.of(2026, 12, 12, 11, 0));
+        po.setDealOpinion("同意");
+        po.setApprovalResult(1);
+        po.setValidStatus(1);
+        po.setAffectFlow(0);
+        po.setRemark("备注");
+        po.setDelFlag(0);
+        po.setCreateTime(LocalDateTime.of(2026, 12, 12, 10, 0));
+        po.setUpdateTime(LocalDateTime.of(2026, 12, 12, 10, 0));
+        when(tempSignUserMapper.selectByInstIdAndStepId(instId, stepId)).thenReturn(java.util.List.of(po));
+
+        java.util.List<TempSignUser> rows = adapter.listByInstIdAndStepId(instId, stepId);
+
+        assertThat(rows).hasSize(1);
+        TempSignUser row = rows.get(0);
+        assertThat(row.getId()).isEqualTo(9L);
+        assertThat(row.getTempSignUserId()).isEqualTo("tsu-001");
+        assertThat(row.getInstId()).isEqualTo(instId);
+        assertThat(row.getStepId()).isEqualTo(stepId);
+        assertThat(row.getUserId()).isEqualTo(USER_ID);
+        assertThat(row.getDealStatus()).isEqualTo(0);
+        assertThat(row.getValidStatus()).isEqualTo(1);
+        assertThat(row.getDelFlag()).isEqualTo(0);
+        assertThat(row.getApprovalResult()).isEqualTo(1);
+        assertThat(row.getRemark()).isEqualTo("备注");
+        assertThat(row.getUpdateTime()).isEqualTo(LocalDateTime.of(2026, 12, 12, 10, 0));
+        verify(tempSignUserMapper).selectByInstIdAndStepId(instId, stepId);
+        verifyNoMoreInteractions(tempSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listByInstIdAndStepId：Mapper 返回 null 时原样返回 null，不做兜底替换")
+    void listByInstIdAndStepId_should_return_null_when_mapper_returns_null() {
+        when(tempSignUserMapper.selectByInstIdAndStepId("inst-001", "step-001")).thenReturn(null);
+
+        assertThat(adapter.listByInstIdAndStepId("inst-001", "step-001")).isNull();
+    }
 }

@@ -34,6 +34,16 @@ public class InstFavoriteRepositoryAdapter implements InstFavoriteRepository {
         instFavoriteMapper.deleteByUserAndInst(userId, instId);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>20261212-chenweihua：AD-002 第三批。与 {@link #delete} 同一条 Mapper 删除，
+     * 仅把影响行数原样返回给需要写日志的调用方，返回值不做加工。
+     */
+    @Override
+    public int deleteByUserAndInst(String userId, String instId) {
+        return instFavoriteMapper.deleteByUserAndInst(userId, instId);
+    }
+
     @Override
     public boolean existsByUserAndInst(String userId, String instId) {
         return instFavoriteMapper.existsByUserAndInst(userId, instId) > 0;

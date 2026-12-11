@@ -8,17 +8,19 @@ import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.model.user.TempSignUser;
 import org.flowengine.workflow.domain.repository.InstCcRepository;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
+import org.flowengine.workflow.domain.repository.TempSignUserRepository;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -37,6 +39,13 @@ import org.springframework.stereotype.Service;
  *
  * <p>调用约束：本类是纯查询与日志工具，不写业务数据也不开事务，
  * 供其余五个协作类内部复用；不属于对外 API，不要从 Controller 或门面直接注入。</p>
+ *
+ * <p>20261212-chenweihua：AD-002 第三批注入端口化——FlowableEngineService→FlowableEngineGateway、
+ * ProcessOperateLogMapper/StepSignUserMapper/SysUserMapper/TempSignUserMapper→对应 domain 端口，
+ * PO 类型换成领域模型，方法体逻辑/异常顺序/文案逐字不变。
+ * {@link #fillOpinionOperator(OpinionPO, String)} 的 OpinionPO 入参刻意保留：
+ * 三个调用方（CollaborationGateService/TaskExecutionService/TaskSignService）仍持 OpinionPO，
+ * OpinionMapper 列集与 OpinionRepository 不可互换（见第二批说明），改签名会牵连其他服务，本批不碰。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -44,11 +53,11 @@ public class TaskSupportService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskSupportService.class);
 
-    private final FlowableEngineService flowableEngineService;
-    private final ProcessOperateLogMapper processOperateLogMapper;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final SysUserMapper sysUserMapper;
-    private final TempSignUserMapper tempSignUserMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final ProcessOperateLogRepository processOperateLogRepository;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final SysUserRepository sysUserRepository;
+    private final TempSignUserRepository tempSignUserRepository;
     private final InstCcRepository instCcRepository;
 
     /**
@@ -79,13 +88,13 @@ public class TaskSupportService {
         }
         // 2. 真实 taskId 时，从 Flowable 拿 taskDefinitionKey
         try {
-            org.flowable.task.api.Task t = flowableEngineService.getTaskById(taskId);
+            EngineTask t = flowableEngineGateway.findTaskById(taskId);
             if (t != null) {
-                return t.getTaskDefinitionKey();
+                return t.stepId();
             }
-            org.flowable.task.api.history.HistoricTaskInstance ht = flowableEngineService.getHistoricTaskById(taskId);
+            EngineTask ht = flowableEngineGateway.findHistoricTaskById(taskId);
             if (ht != null) {
-                return ht.getTaskDefinitionKey();
+                return ht.stepId();
             }
         } catch (Exception ignored) {
         }
@@ -98,7 +107,7 @@ public class TaskSupportService {
         }
         // 先尝试直接查 Flowable（真实 taskId 走此分支，无额外开销）
         try {
-            org.flowable.task.api.Task realTask = flowableEngineService.getTaskById(taskId);
+            EngineTask realTask = flowableEngineGateway.findTaskById(taskId);
             if (realTask != null) {
                 return taskId; // 真实 taskId，直接使用
             }
@@ -125,7 +134,7 @@ public class TaskSupportService {
 
         // 辅助2：用 taskId 精确查 step_sign_user
         try {
-            StepSignUserPO signUser = stepSignUserMapper.selectByTaskId(taskId);
+            StepSignUser signUser = stepSignUserRepository.findByTaskId(taskId);
             if (signUser != null && signUser.getInstid() != null) {
                 instId = signUser.getInstid();
             }
@@ -136,7 +145,7 @@ public class TaskSupportService {
         // 辅助3：用 guessedStepId 兜底查 step_sign_user（处理 step_sign_user.task_id 已被回填为真 taskId 的情况）
         if (instId == null && guessedStepId != null) {
             try {
-                List<StepSignUserPO> rows = stepSignUserMapper.selectByStepId(guessedStepId);
+                List<StepSignUser> rows = stepSignUserRepository.listByStepId(guessedStepId);
                 if (rows != null && !rows.isEmpty()) {
                     instId = rows.get(0).getInstid();
                     log.debug("[taskId纠错] 按 guessedStepId={} 命中 step_sign_user，instId={}", guessedStepId, instId);
@@ -151,7 +160,7 @@ public class TaskSupportService {
         //        直接按 businessKey 反查引擎实例，命中即把入参视为 instId，走下方统一的活动任务解析。
         if (instId == null) {
             try {
-                String procInstIdByKey = flowableEngineService.findProcInstIdByBusinessKey(taskId);
+                String procInstIdByKey = flowableEngineGateway.findProcInstIdByBusinessKey(taskId);
                 if (procInstIdByKey != null && !procInstIdByKey.isBlank()) {
                     instId = taskId;
                     log.debug("[taskId纠错] 入参为 instId(businessKey)={}, procInstId={}", taskId, procInstIdByKey);
@@ -171,7 +180,7 @@ public class TaskSupportService {
         //                否则 listActiveTasksByInstanceId 会因为 PROC_INST_ID_ != inst_id 而返回空。
         String realProcInstId = null;
         try {
-            realProcInstId = flowableEngineService.findProcInstIdByBusinessKey(instId);
+            realProcInstId = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
         } catch (Exception e) {
             log.warn("[taskId纠错] findProcInstIdByBusinessKey({}) 异常: {}", instId, e.getMessage());
         }
@@ -181,22 +190,22 @@ public class TaskSupportService {
 
         // 用真实 procInstId 找 active task；优先按 guessedStepId 匹配，否则取第一个
         try {
-            List<org.flowable.task.api.Task> tasks =
-                    flowableEngineService.listActiveTasksByInstanceId(realProcInstId);
+            List<EngineTask> tasks =
+                    flowableEngineGateway.listActiveTasksByInstanceId(realProcInstId);
             if (tasks != null && !tasks.isEmpty()) {
-                org.flowable.task.api.Task picked = null;
+                EngineTask picked = null;
                 if (guessedStepId != null) {
-                    for (org.flowable.task.api.Task t : tasks) {
-                        if (guessedStepId.equals(t.getTaskDefinitionKey())) {
+                    for (EngineTask t : tasks) {
+                        if (guessedStepId.equals(t.stepId())) {
                             picked = t;
                             break;
                         }
                     }
                 }
                 if (picked == null) picked = tasks.get(0);
-                String realId = picked.getId();
+                String realId = picked.taskId();
                 log.info("[taskId纠错] 虚拟taskId={} → 真实taskId={}（instId={}, realProcInstId={}, stepKey={}）",
-                        taskId, realId, instId, realProcInstId, picked.getTaskDefinitionKey());
+                        taskId, realId, instId, realProcInstId, picked.stepId());
                 return realId;
             }
         } catch (Exception e) {
@@ -284,8 +293,7 @@ public class TaskSupportService {
      */
     void logTaskAction(String instId, String taskId, String userId, String userName, String action, String content, Map<String, Object> extraData) {
         try {
-            org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO logPO =
-                    new org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO();
+            ProcessOperateLog logPO = new ProcessOperateLog();
             logPO.setId(IdWorker.getId());
             logPO.setLogId(UUID.randomUUID().toString().replace("-", ""));
             logPO.setProcessInstanceId(instId);
@@ -302,7 +310,7 @@ public class TaskSupportService {
             if (extraData != null && !extraData.isEmpty()) {
                 logPO.setExtraData(new ObjectMapper().writeValueAsString(extraData));
             }
-            processOperateLogMapper.insertSafe(logPO);
+            processOperateLogRepository.insertSafe(logPO);
         } catch (Exception e) {
             // 日志写入失败不影响主流程，仅记录 warn
             log.warn("[TaskSupportService] logTaskAction 写入操作日志失败: instId={}, action={}, err={}",
@@ -318,7 +326,7 @@ public class TaskSupportService {
             return null;
         }
         try {
-            SysUserPO user = sysUserMapper.selectByUserId(Long.valueOf(userId));
+            SysUser user = sysUserRepository.findByUserId(Long.valueOf(userId));
             return user != null ? user.getUserName() : userId;
         } catch (Exception e) {
             log.warn("获取用户信息失败: userId={}", userId, e);
@@ -341,9 +349,9 @@ public class TaskSupportService {
             // D1 修复——多人办理同一步骤（会签）时 step_sign_user 有多行，
             // 原 selectByTaskId 只取 id 最小的一行，导致除首个办理人外其他人全被判"不是办理人"。
             // 改为取该任务全部行，逐行匹配当前操作人（仍要求该行未办理 deal_status=0）。
-            List<StepSignUserPO> signs = stepSignUserMapper.selectAllByTaskId(taskId);
+            List<StepSignUser> signs = stepSignUserRepository.listAllByTaskId(taskId);
             if (signs != null) {
-                for (StepSignUserPO sign : signs) {
+                for (StepSignUser sign : signs) {
                     if (sign.getUserId() != null
                             && op.equals(normalizeUserId(sign.getUserId()))
                             && (sign.getDealStatus() == null || sign.getDealStatus() == 0)) {
@@ -355,8 +363,8 @@ public class TaskSupportService {
             log.debug("[授权校验] 查 step_sign_user 失败: taskId={}, err={}", taskId, e.getMessage());
         }
         try {
-            if (tempSignUserMapper.isTempSignUser(op, taskId)
-                    || tempSignUserMapper.isTempSignUser(operatorId, taskId)) {
+            if (tempSignUserRepository.isTempSignUser(op, taskId)
+                    || tempSignUserRepository.isTempSignUser(operatorId, taskId)) {
                 return true;
             }
         } catch (Exception e) {
@@ -383,9 +391,9 @@ public class TaskSupportService {
             return false;
         }
         try {
-            List<StepSignUserPO> pending = stepSignUserMapper.selectPendingByInstIdAndStepId(instId, stepId);
+            List<StepSignUser> pending = stepSignUserRepository.listPendingByInstIdAndStepId(instId, stepId);
             if (pending != null) {
-                for (StepSignUserPO row : pending) {
+                for (StepSignUser row : pending) {
                     if (operatorId.equals(normalizeUserId(row.getUserId()))) {
                         return true;
                     }
@@ -396,10 +404,9 @@ public class TaskSupportService {
                     instId, stepId, e.getMessage());
         }
         try {
-            List<org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO> temps =
-                    tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<TempSignUser> temps = tempSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (temps != null) {
-                for (org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO temp : temps) {
+                for (TempSignUser temp : temps) {
                     if ((temp.getDealStatus() == null || temp.getDealStatus() == 0)
                             && (temp.getValidStatus() == null || temp.getValidStatus() == 1)
                             && operatorId.equals(normalizeUserId(temp.getUserId()))) {
@@ -444,12 +451,12 @@ public class TaskSupportService {
         }
 
         // 主办优先于经办；同角色多行时待办优先，待办才需要操作入口。
-        StepSignUserPO sponsor = null;
-        StepSignUserPO signer = null;
+        StepSignUser sponsor = null;
+        StepSignUser signer = null;
         try {
-            List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<StepSignUser> rows = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (rows != null) {
-                for (StepSignUserPO row : rows) {
+                for (StepSignUser row : rows) {
                     if (row.getDelFlag() != null && row.getDelFlag() != 0) {
                         continue;
                     }
@@ -480,9 +487,9 @@ public class TaskSupportService {
 
         // 临时加签以独立表为准；已失效（valid_status=0）的行不算。
         try {
-            List<TempSignUserPO> temps = tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<TempSignUser> temps = tempSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (temps != null) {
-                for (TempSignUserPO temp : temps) {
+                for (TempSignUser temp : temps) {
                     if (!operatorId.equals(normalizeUserId(temp.getUserId()))) {
                         continue;
                     }
@@ -534,27 +541,27 @@ public class TaskSupportService {
             return new StepAccess(StepRoleContext.NONE, false);
         }
 
-        List<StepSignUserPO> rows = List.of();
+        List<StepSignUser> rows = List.of();
         try {
-            List<StepSignUserPO> found = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<StepSignUser> found = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (found != null) rows = found;
         } catch (Exception e) {
             log.debug("[办理人判定] 查 step_sign_user 失败: instId={}, stepId={}, err={}",
                     instId, stepId, e.getMessage());
         }
-        List<TempSignUserPO> temps = List.of();
+        List<TempSignUser> temps = List.of();
         try {
-            List<TempSignUserPO> found = tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<TempSignUser> found = tempSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (found != null) temps = found;
         } catch (Exception e) {
             log.debug("[办理人判定] 查临时加签失败: instId={}, stepId={}, err={}",
                     instId, stepId, e.getMessage());
         }
 
-        StepSignUserPO sponsor = null;
-        StepSignUserPO signer = null;
+        StepSignUser sponsor = null;
+        StepSignUser signer = null;
         boolean handler = false;
-        for (StepSignUserPO row : rows) {
+        for (StepSignUser row : rows) {
             if (row.getDelFlag() != null && row.getDelFlag() != 0) continue;
             if (!operatorId.equals(normalizeUserId(row.getUserId()))) continue;
             if (Integer.valueOf(1).equals(row.getUserType())) {
@@ -567,7 +574,7 @@ public class TaskSupportService {
         if (sponsor != null) return new StepAccess(new StepRoleContext("sponsor", isDone(sponsor), true), handler);
         if (signer != null) return new StepAccess(new StepRoleContext("signUser", isDone(signer), true), handler);
 
-        for (TempSignUserPO temp : temps) {
+        for (TempSignUser temp : temps) {
             if (!operatorId.equals(normalizeUserId(temp.getUserId()))) continue;
             if (temp.getDelFlag() != null && temp.getDelFlag() != 0) continue;
             if (temp.getValidStatus() != null && temp.getValidStatus() != 1) continue;
@@ -599,7 +606,7 @@ public class TaskSupportService {
         return new StepAccess(StepRoleContext.NONE, handler);
     }
 
-    private static boolean isDone(StepSignUserPO row) {
+    private static boolean isDone(StepSignUser row) {
         return row.getDealStatus() != null && row.getDealStatus() != 0;
     }
 

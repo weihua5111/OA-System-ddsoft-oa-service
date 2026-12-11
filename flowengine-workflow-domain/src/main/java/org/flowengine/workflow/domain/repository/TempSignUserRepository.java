@@ -2,6 +2,8 @@ package org.flowengine.workflow.domain.repository;
 
 import org.flowengine.workflow.domain.model.user.TempSignUser;
 
+import java.util.List;
+
 /**
  * 临时会签人仓储接口（domain 端口）。
  *
@@ -9,10 +11,15 @@ import org.flowengine.workflow.domain.model.user.TempSignUser;
  * infrastructure TempSignUserMapper 的<b>可收敛部分</b>依赖换成领域语义。
  * 按绞杀者范式只放当前真正被调用的方法。
  *
- * <p><b>刻意未收敛的方法</b>：{@code selectByInstId / selectByInstIdAndStepId /
- * selectPendingByUserId} 三个读方法的结果以 {@code List<TempSignUserPO>} 经
- * TaskApplicationService 门面直达 api 层 JSON，收敛它们必须同时改门面返回类型
- * （本批不碰其他服务），故读侧暂留 Mapper 直连，待门面端口化批次一并收敛。
+ * <p><b>刻意未收敛的方法</b>：{@code selectByInstId / selectPendingByUserId}
+ * 两个读方法的结果以 {@code List<TempSignUserPO>} 经 TaskApplicationService 门面
+ * 直达 api 层 JSON，收敛它们必须同时改门面返回类型（本批不碰其他服务），
+ * 故读侧暂留 Mapper 直连，待门面端口化批次一并收敛。
+ *
+ * <p>AD-002 第三批：{@code selectByInstIdAndStepId} 在 TaskSupportService 内是
+ * <b>纯内部消费</b>（isCurrentStepHandler / resolveStepRoleContext / resolveStepAccess
+ * 逐行判定后只返回 boolean / 角色上下文，PO 不出应用层），故收敛为
+ * {@link #listByInstIdAndStepId}；门面侧同名列的 PO 直连不在本批范围。
  */
 public interface TempSignUserRepository {
 
@@ -53,4 +60,17 @@ public interface TempSignUserRepository {
      * @return 待处理数量
      */
     long countPendingByUserId(String userId);
+
+    /**
+     * 按实例ID + 步骤ID查询临时会签人行（内部判定用）。
+     *
+     * <p>20261212-chenweihua：口径逐字沿用 {@code TempSignUserMapper#selectByInstIdAndStepId}：
+     * {@code SELECT * WHERE inst_id + step_id + del_flag = 0}，无显式排序、
+     * <b>不含 valid_status / deal_status 过滤</b>（过滤由调用方逐行判定，原样保留）。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 该实例该步骤的全部正常临时会签行；Mapper 返回 null 时原样返回 null
+     */
+    List<TempSignUser> listByInstIdAndStepId(String instId, String stepId);
 }

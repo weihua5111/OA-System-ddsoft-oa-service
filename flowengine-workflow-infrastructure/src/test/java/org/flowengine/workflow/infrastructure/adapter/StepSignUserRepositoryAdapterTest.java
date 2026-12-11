@@ -358,4 +358,54 @@ class StepSignUserRepositoryAdapterTest {
         assertThatThrownBy(() -> adapter.updatePendingUserId(INST_ID, STEP_ID, "1001", "1002"))
                 .isSameAs(boom);
     }
+
+    // ====================  AD-002 第三批新增（TaskSupportService 注入端口化） ====================
+
+    @Test
+    @DisplayName("listAllByTaskId：委托 selectAllByTaskId，逐字段转换不丢字段")
+    void listAllByTaskId_should_delegate_and_map_all_fields() {
+        when(stepSignUserMapper.selectAllByTaskId(TASK_ID)).thenReturn(List.of(fullPO()));
+
+        List<StepSignUser> rows = adapter.listAllByTaskId(TASK_ID);
+
+        assertThat(rows).hasSize(1);
+        StepSignUser row = rows.get(0);
+        assertThat(row.getInstid()).isEqualTo(INST_ID);
+        assertThat(row.getUserId()).isEqualTo("1001");
+        assertThat(row.getUserType()).isEqualTo(2);
+        assertThat(row.getDealStatus()).isEqualTo(0);
+        assertThat(row.getDelFlag()).isEqualTo(0);
+        assertThat(row.getTaskId()).isEqualTo(TASK_ID);
+        verify(stepSignUserMapper).selectAllByTaskId(TASK_ID);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("listByStepId：委托 selectByStepId，逐字段转换；未选列 procVersion/modelId 自然为 null")
+    void listByStepId_should_delegate_and_map_fields() {
+        StepSignUserPO po = fullPO();
+        po.setProcVersion(null);
+        po.setModelId(null);
+        when(stepSignUserMapper.selectByStepId(STEP_ID)).thenReturn(List.of(po));
+
+        List<StepSignUser> rows = adapter.listByStepId(STEP_ID);
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).getStepid()).isEqualTo(STEP_ID);
+        assertThat(rows.get(0).getInstid()).isEqualTo(INST_ID);
+        assertThat(rows.get(0).getProcVersion()).isNull();
+        assertThat(rows.get(0).getModelId()).isNull();
+        verify(stepSignUserMapper).selectByStepId(STEP_ID);
+        verifyNoMoreInteractions(stepSignUserMapper);
+    }
+
+    @Test
+    @DisplayName("第三批列表读：Mapper 返回 null 时原样返回 null，不做兜底替换")
+    void third_batch_list_reads_should_return_null_when_mapper_returns_null() {
+        when(stepSignUserMapper.selectAllByTaskId(TASK_ID)).thenReturn(null);
+        when(stepSignUserMapper.selectByStepId(STEP_ID)).thenReturn(null);
+
+        assertThat(adapter.listAllByTaskId(TASK_ID)).isNull();
+        assertThat(adapter.listByStepId(STEP_ID)).isNull();
+    }
 }
