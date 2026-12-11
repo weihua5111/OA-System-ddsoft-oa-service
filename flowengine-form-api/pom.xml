@@ -30,14 +30,12 @@
             <artifactId>flowengine-form-application</artifactId>
         </dependency>
 
-        <!-- 2026-12-12 form 端口化收尾：FormTablePermissionController 直接注入
-             FormTablePermissionMapper（存量 M3 债务，本次不改 api 源码）。
-             原先经 form-application 的 compile 依赖传递引入，form-application 侧
-             降为 test scope 后按 oaproject 第十三批同例补显式声明，字节码依赖边不变。 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-form-infrastructure</artifactId>
-        </dependency>
+        <!-- 2026-12-12 M3 存量债务解除：FormTablePermissionController 已改为注入
+             FormPermissionApplicationService（数据访问经领域端口 FormTablePermissionRepository
+             收口到 form-infrastructure），api 主源码零 infrastructure 引用，
+             原显式声明的 form-infrastructure 依赖移除。运行时装配由
+             flowengine-server 显式声明 form-infrastructure 承担（与 63f7d4876 同例）。
+             mapper XML 的 namespace 指向 infra Mapper 属运行时 classpath 资源，不构成编译依赖。 -->
 
         <!-- Redis 缓存 -->
         <dependency>

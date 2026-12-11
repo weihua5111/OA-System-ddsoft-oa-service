@@ -11,7 +11,6 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.application.form.dto.FormPermissionDTO;
 import org.flowengine.application.form.service.FormPermissionApplicationService;
-import org.flowengine.infrastructure.form.mapper.FormTablePermissionMapper;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,7 +30,9 @@ public class FormTablePermissionController {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormTablePermissionController.class);
 
-    private final FormTablePermissionMapper formTablePermissionMapper;
+    // 2026-12-12 M3 存量债务解除：原直连 FormTablePermissionMapper 的 6 个数据访问
+    // 已下沉 FormPermissionApplicationService（经领域端口 FormTablePermissionRepository），
+    // 本类只做参数接收 → 转发 → 组装返回，URL/入参/出参/异常文案逐字不变。
     private final FormPermissionApplicationService formPermissionService;
 
     /**
@@ -40,7 +41,7 @@ public class FormTablePermissionController {
     @GetMapping("/getTableUserList")
     public R<List<Map<String, Object>>> getTableUserList(@RequestParam Integer formId) {
         try {
-            var list = formTablePermissionMapper.getTableUserList(formId);
+            var list = formPermissionService.getTableUserList(formId);
             return R.ok(list);
         } catch (Exception e) {
             log.error("获取表格可使用人员列表失败", e);
@@ -56,7 +57,7 @@ public class FormTablePermissionController {
     @PostMapping("/saveUser")
     public R<Void> saveUser(@RequestParam Integer formId, @RequestParam String userId) {
         try {
-            formTablePermissionMapper.saveTableUser(formId, userId);
+            formPermissionService.saveTableUser(formId, userId);
             return R.ok();
         } catch (Exception e) {
             log.error("保存表格可使用人员失败", e);
@@ -71,7 +72,7 @@ public class FormTablePermissionController {
     @PostMapping("/batchSaveUsers")
     public R<Void> batchSaveUsers(@RequestParam Integer formId, @RequestBody List<String> userIds) {
         try {
-            formTablePermissionMapper.batchSaveTableUser(formId, userIds);
+            formPermissionService.batchSaveTableUser(formId, userIds);
             return R.ok();
         } catch (Exception e) {
             log.error("批量保存表格可使用人员失败", e);
@@ -86,7 +87,7 @@ public class FormTablePermissionController {
     @DeleteMapping("/deleteUser")
     public R<Void> deleteUser(@RequestParam Integer formId, @RequestParam String userId) {
         try {
-            formTablePermissionMapper.deleteTableUser(formId, userId);
+            formPermissionService.deleteTableUser(formId, userId);
             return R.ok();
         } catch (Exception e) {
             log.error("删除表格可使用人员失败", e);
@@ -101,7 +102,7 @@ public class FormTablePermissionController {
     @DeleteMapping("/deleteAllUser")
     public R<Void> deleteAllUser(@RequestParam Integer formId) {
         try {
-            formTablePermissionMapper.deleteAllTableUser(formId);
+            formPermissionService.deleteAllTableUser(formId);
             return R.ok();
         } catch (Exception e) {
             log.error("删除表格所有可使用人员失败", e);
@@ -116,8 +117,8 @@ public class FormTablePermissionController {
     public R<Boolean> checkUser(@RequestParam Integer formId) {
         try {
             String userId = LoginHelper.getUserIdStr();
-            Integer count = formTablePermissionMapper.existsTableUser(formId, userId);
-            return R.ok(count != null && count > 0);
+            boolean hasPermission = formPermissionService.hasTablePermission(formId, userId);
+            return R.ok(hasPermission);
         } catch (Exception e) {
             log.error("检查表格访问权限失败", e);
             return R.fail("检查失败: " + e.getMessage());

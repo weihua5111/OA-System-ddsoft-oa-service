@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.form.dto.FormPermissionDTO;
 import org.flowengine.domain.model.form.aggregate.FormDesign;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
+import org.flowengine.domain.model.form.repository.FormTablePermissionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,8 @@ public class FormPermissionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormPermissionApplicationService.class);
 
     private final FormDesignRepository repository;
+
+    private final FormTablePermissionRepository tablePermissionRepository;
 
     /**
      * 保存表单权限
@@ -114,5 +117,60 @@ public class FormPermissionApplicationService {
         result.put("totalPages", (total + pageSize - 1) / pageSize);
 
         return result;
+    }
+
+    // ==================== 表格使用权限（form_table_design_user） ====================
+    // 2026-12-12 M3 存量债务解除：以下 6 个方法自 FormTablePermissionController 下沉。
+    // Controller 原先直连 FormTablePermissionMapper，现经领域端口转发；
+    // 参数与返回口径逐字保持原样，异常原样上抛由 Controller 统一组装文案。
+    // 写操作均为单条 SQL（upsert / 软删 UPDATE / 单 INSERT 多 VALUES），
+    // 事务边界收进应用层不改变提交语义。
+
+    /**
+     * 获取表格可使用人员列表（排序由 SQL 侧 user_name ASC 保证，原样透传）
+     */
+    public List<Map<String, Object>> getTableUserList(Integer formId) {
+        return tablePermissionRepository.getTableUserList(formId);
+    }
+
+    /**
+     * 保存表格可使用人员（已存在则恢复 del_flag = 0）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveTableUser(Integer formId, String userId) {
+        tablePermissionRepository.saveTableUser(formId, userId);
+    }
+
+    /**
+     * 批量保存表格可使用人员（名单顺序与内容原样下发，空名单不擅自拦截）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void batchSaveTableUser(Integer formId, List<String> userIds) {
+        tablePermissionRepository.batchSaveTableUser(formId, userIds);
+    }
+
+    /**
+     * 删除表格可使用人员（软删）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteTableUser(Integer formId, String userId) {
+        tablePermissionRepository.deleteTableUser(formId, userId);
+    }
+
+    /**
+     * 删除表格所有可使用人员（软删）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteAllTableUser(Integer formId) {
+        tablePermissionRepository.deleteAllTableUser(formId);
+    }
+
+    /**
+     * 检查用户是否有表格访问权限。
+     * 判定口径与原 Controller 逐字一致：count != null && count > 0。
+     */
+    public boolean hasTablePermission(Integer formId, String userId) {
+        Integer count = tablePermissionRepository.existsTableUser(formId, userId);
+        return count != null && count > 0;
     }
 }
