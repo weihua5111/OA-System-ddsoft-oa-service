@@ -13,9 +13,7 @@ import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.application.support.OkrKeyResultVisibility;
-import org.flowengine.okr.domain.enums.ConfidenceEnum;
 import org.flowengine.okr.domain.enums.CheckinGranularityEnum;
-import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -71,14 +69,6 @@ public class CheckinApplicationService {
     private final ObjectiveApplicationService objectiveApplicationService;
 
     /**
-     * 日打卡占位周次。：cycle_week 列是 NOT NULL DEFAULT 0，
-     * 而合法周次永远 ≥1（{@link #validateWeek} 把关），所以 0 天然落进日历铺格、
-     * 漏填提醒、周卡查重三处查询的条件之外。用 0 而不是把该列改成可空，是为了
-     * 不动存量列定义——改可空会让所有按周取数的地方多一层判空，风险大于收益。
-     */
-    private static final int DAY_CYCLE_WEEK = 0;
-
-    /**
      * 提交打卡（周卡 / 日卡，由 {@code checkin.granularity} 决定，缺省按周卡）。
      *
      * <p>：校验顺序刻意从「便宜且确定性高」到「贵」——
@@ -101,7 +91,7 @@ public class CheckinApplicationService {
         if (checkin.getKeyResultId() == null) {
             throw new ServiceException("打卡必须指定关键结果");
         }
-        CheckinGranularityEnum granularity = resolveGranularity(checkin.getGranularity());
+        CheckinGranularityEnum granularity = FeOkrCheckin.resolveGranularity(checkin.getGranularity());
         boolean dayCard = granularity == CheckinGranularityEnum.DAY;
         if (dayCard) {
             // 日卡的去重判据是「哪天」，所以日期必须在查重之前定下来；缺省取今天
@@ -109,7 +99,7 @@ public class CheckinApplicationService {
                 checkin.setCheckinDate(LocalDate.now());
             }
         } else {
-            validateWeek(checkin.getCycleWeek());
+            checkin.requireWeek();
         }
 
         // C3）：写侧也要过可见性。打卡是 KR 进度的唯一写入口，
@@ -144,7 +134,7 @@ public class CheckinApplicationService {
             if (duplicated) {
                 throw new ServiceException("该关键结果当天已打卡，请修改原记录而不是重复打卡");
             }
-            backfill = isFreshestReading(krHistory, theDay);
+            backfill = FeOkrCheckin.isFreshestReading(krHistory, theDay);
         } else {
             // 同一 KR 同一周只有一条：否则「本周达成度」会有多种读数
             FeOkrCheckin exist = checkinRepository.selectByKrAndWeek(checkin.getKeyResultId(), checkin.getCycleWeek());
@@ -153,28 +143,11 @@ public class CheckinApplicationService {
             }
         }
 
-        validateMetricValue(kr, checkin);
-        validateConfidence(checkin.getConfidence());
+        kr.requireMetricValue(checkin.getCurrentValue());
+        FeOkrCheckin.validateConfidence(checkin.getConfidence());
 
-        // 继承关系由 KR 决定，不接受调用方传入，避免打卡挂到别的 O/周期下
-        checkin.setObjectiveId(kr.getObjectiveId());
-        checkin.setCycleId(kr.getCycleId());
-        checkin.setDelFlag("0");
-        // 落库统一存小写 code：前端传 "DAY" 之类的脏 casing 也不能让库里的取值发散
-        checkin.setGranularity(granularity.getCode());
-        if (dayCard) {
-            checkin.setCycleWeek(DAY_CYCLE_WEEK);
-        }
-        if (checkin.getCheckinDate() == null) {
-            checkin.setCheckinDate(LocalDate.now());
-        }
-        if (!StringUtils.hasText(checkin.getBlockerFlag())) {
-            checkin.setBlockerFlag("0");
-        }
-        if (checkin.getOwnerId() == null) {
-            checkin.setOwnerId(kr.getOwnerId());
-        }
-        checkin.setDeptId(checkin.getDeptId() == null ? kr.getDeptId() : checkin.getDeptId());
+        // 继承关系由 KR 决定、缺省只补空，规则在实体上（日卡周次落 0 也在那里）
+        checkin.initForSubmit(kr, granularity);
 
         Long id = checkinRepository.insert(checkin);
         if (backfill) {
@@ -242,7 +215,7 @@ public class CheckinApplicationService {
         FeOkrCheckin exist = requireEditableCheckin(checkinId);
         // 改值会牵动 KR 当前值与评分，按「该 KR 是否在我的可见范围内」准入（审计 C3）
         FeOkrKeyResult kr = requireKeyResultReadable(exist.getKeyResultId());
-        validateMetricValue(kr, new FeOkrCheckin().setCurrentValue(currentValue));
+        kr.requireMetricValue(currentValue);
 
         // 修正读数走的是这条口，原先绕过了 submit 里的「最新读数」判据 ——
         // 管理员改一笔上个月的历史读数，就会把 KR 当前值冲回旧数；而当前值一旦错位，进度、
@@ -269,7 +242,7 @@ public class CheckinApplicationService {
             return true;
         }
         List<FeOkrCheckin> krHistory = checkinRepository.selectByKeyResultId(exist.getKeyResultId());
-        return isFreshestReading(krHistory, exist.getCheckinDate());
+        return FeOkrCheckin.isFreshestReading(krHistory, exist.getCheckinDate());
     }
 
     /**
@@ -283,7 +256,7 @@ public class CheckinApplicationService {
         // 信心度与进展描述同样是对外汇报的过程数据，准入判据与改值一致（审计 C3）
         requireKeyResultReadable(exist.getKeyResultId());
         if (StringUtils.hasText(confidence)) {
-            validateConfidence(confidence);
+            FeOkrCheckin.validateConfidence(confidence);
             exist.setConfidence(confidence);
         }
         exist.setProgressDesc(progressDesc);
@@ -597,55 +570,6 @@ public class CheckinApplicationService {
         keyResultRepository.update(kr);
     }
 
-    /**
-     * 解析打卡粒度。：空值按周打卡处理，绝不因为「前端还不知道这个新字段」
-     * 而报错——老页面、老调用方、定时任务和存量测试全部按周卡口径提交，不传粒度是常态。
-     * 非法值必须明确拒绝：静默按 week 收下会把 "daily" 这种笔误写成周卡，
-     * 占掉那一周的周卡名额，症状是「明明打过日卡，本周打卡却提示已打卡」。
-     */
-    private CheckinGranularityEnum resolveGranularity(String raw) {
-        if (!StringUtils.hasText(raw)) {
-            return CheckinGranularityEnum.WEEK;
-        }
-        if (!CheckinGranularityEnum.contains(raw)) {
-            throw new ServiceException("非法打卡粒度：" + raw + "（仅支持 week 周打卡 / day 日打卡）");
-        }
-        return CheckinGranularityEnum.ofCode(raw);
-    }
-
-    /**
-     * 判断这张日卡是不是该 KR「最新的指标读数」，决定它能不能回写 KR.current_value。
-     *
-     * <p>：<b>判据是打卡日期，不是 cycle_week，也不是「只有周卡才写」</b>。
-     * 原实现无条件覆盖，一旦日卡也走这条路径就会出现：负责人周五交了周卡报 80，
-     * 周一想起补记上周三的日卡报 50，KR 当前值被这张过期记录冲回 50，看板、评分、
-     * 排名全跟着倒退，且没有任何提示。按日期比就同时保住两端——
-     * 今天补今天的日卡照常覆盖周卡（日卡就是比周卡更近的读数，这正是每日检查的价值），
-     * 补记过去的日卡只进历史不改当前值。
-     *
-     * <p>取「历史最大打卡日期」而不是「最近一次写入的日期」：current_value 语义上是
-     * 「截至某天的读数」，只有读数日期能回答「谁更新」；按写入时间判会让补录的旧数据
-     * 永远赢，正好把要防的问题反过来。无历史记录（该 KR 首次打卡）视为最新，必须回写，
-     * 否则新 KR 会一直停在初始值。里程碑型 KR 无当前值，回写与粒度无关。
-     */
-    private boolean isFreshestReading(List<FeOkrCheckin> krHistory, LocalDate checkinDate) {
-        LocalDate latest = krHistory.stream()
-                .map(FeOkrCheckin::getCheckinDate)
-                .filter(Objects::nonNull)
-                .max(Comparator.naturalOrder())
-                .orElse(null);
-        return latest == null || !checkinDate.isBefore(latest);
-    }
-
-    private void validateWeek(Integer cycleWeek) {
-        if (cycleWeek == null) {
-            throw new ServiceException("打卡周次不能为空");
-        }
-        if (cycleWeek < 1) {
-            throw new ServiceException("打卡周次必须大于 0");
-        }
-    }
-
     private FeOkrCycle requireCycle(Long cycleId, Integer cycleWeek) {
         if (cycleId == null) {
             throw new ServiceException("关键结果未关联周期，无法打卡");
@@ -655,33 +579,6 @@ public class CheckinApplicationService {
             throw new ServiceException("周期不存在或已删除（周次 " + cycleWeek + "）");
         }
         return cycle;
-    }
-
-    /**
-     * 数值型 KR 必须有本次指标值。
-     * 里程碑/布尔型跳过——它们的「达成」是打勾而非数值，
-     * 强行要求数值会逼用户填 0 或 1，反而污染进度推算。
-     */
-    private void validateMetricValue(FeOkrKeyResult kr, FeOkrCheckin checkin) {
-        KrMetricTypeEnum metricType = KrMetricTypeEnum.ofCode(kr.getMetricType());
-        if (metricType == KrMetricTypeEnum.MILESTONE || metricType == KrMetricTypeEnum.BOOLEAN) {
-            return;
-        }
-        if (checkin.getCurrentValue() == null) {
-            throw new ServiceException("数值型关键结果必须填写本次指标值");
-        }
-    }
-
-    private void validateConfidence(String confidence) {
-        if (!StringUtils.hasText(confidence)) {
-            return;
-        }
-        for (ConfidenceEnum item : ConfidenceEnum.values()) {
-            if (item.getCode().equals(confidence)) {
-                return;
-            }
-        }
-        throw new ServiceException("非法信心度：" + confidence);
     }
 
     /**

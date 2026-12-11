@@ -222,6 +222,23 @@ public class FeOkrKeyResult implements Serializable {
     }
 
     /**
+     * 数值型 KR 的打卡必须有本次指标值。
+     * 里程碑/布尔型跳过——它们的「达成」是打勾而非数值，
+     * 强行要求数值会逼用户填 0 或 1，反而污染进度推算。
+     *
+     * @param reading 本次打卡的指标值
+     */
+    public void requireMetricValue(BigDecimal reading) {
+        KrMetricTypeEnum type = KrMetricTypeEnum.ofCode(metricType);
+        if (type == KrMetricTypeEnum.MILESTONE || type == KrMetricTypeEnum.BOOLEAN) {
+            return;
+        }
+        if (reading == null) {
+            throw new ServiceException("数值型关键结果必须填写本次指标值");
+        }
+    }
+
+    /**
      * 落一次指标读数：当前值、进度、建议分<b>三个字段必须一起写</b>。
      *
      * <p>只写 currentValue 不写 progress，列表页与详情页会显示不同的达成度；

@@ -216,6 +216,23 @@ class FeOkrKeyResultTest {
         assertNull(k.getScore(), "缺基线时不可评分，null 区分「没做到」与「没填基线」");
     }
 
+    // ---------- requireMetricValue ----------
+
+    @Test
+    void 数值型打卡缺指标值拒绝且文案一致() {
+        assertEquals("数值型关键结果必须填写本次指标值",
+                assertThrows(ServiceException.class, () -> kr().requireMetricValue(null)).getMessage());
+        assertDoesNotThrow(() -> kr().requireMetricValue(BigDecimal.ZERO));
+    }
+
+    @Test
+    void 里程碑与布尔型打卡不要求指标值() {
+        assertDoesNotThrow(() -> kr().setMetricType(KrMetricTypeEnum.MILESTONE.getCode())
+                .requireMetricValue(null));
+        assertDoesNotThrow(() -> kr().setMetricType(KrMetricTypeEnum.BOOLEAN.getCode())
+                .requireMetricValue(null));
+    }
+
     // ---------- applyUpdateFrom ----------
 
     @Test
