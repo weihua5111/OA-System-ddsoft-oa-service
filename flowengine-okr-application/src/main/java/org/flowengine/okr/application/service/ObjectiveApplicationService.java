@@ -19,6 +19,7 @@ import org.flowengine.okr.domain.repository.FeOkrObjectiveReplyRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
+import org.flowengine.okr.application.support.OkrPages;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
@@ -93,7 +94,7 @@ public class ObjectiveApplicationService {
         // 例外：旧客户端只传 is_public=1（加档位之前的「公开墙」开关），这里翻成 public_wall，
         // 否则反推会把 is_public 置 0，等于把这条目标从公开墙上摘下来——那是改坏既有功能。
         objective.applyVisibility(objective.getVisibility() != null
-                ? assertVisibility(objective.getVisibility())
+                ? ObjectiveVisibilityEnum.requireValid(objective.getVisibility())
                 : objective.isPublicWall() ? ObjectiveVisibilityEnum.PUBLIC_WALL : ObjectiveVisibilityEnum.DEFAULT);
         Long id = objectiveRepository.insert(objective);
         // 协作人是目标的附属关系，必须与目标在同一事务内落库；
@@ -133,7 +134,7 @@ public class ObjectiveApplicationService {
         // 8）：可见性与 is_public 一起按档位落，
         // null = 旧客户端没带档位字段，此时保持既有档位、is_public 沿用原来的逐字段覆盖语义。
         if (objective.getVisibility() != null) {
-            ObjectiveVisibilityEnum requested = assertVisibility(objective.getVisibility());
+            ObjectiveVisibilityEnum requested = ObjectiveVisibilityEnum.requireValid(objective.getVisibility());
             // 档位表达的是「作者愿意共享到哪一层」，因此只有作者（负责人/创建人）或超管能改。
             // 只在档位真的变了时才校验：其余字段沿用 update 既有的权限口径，
             // 顺手把整条 update 收紧成「仅作者可编辑」会改坏别人正在用的协作编辑。
@@ -187,7 +188,7 @@ public class ObjectiveApplicationService {
     public void changeVisibility(Long id, String visibility) {
         FeOkrObjective exist = requireExists(id);
         assertCycleWritable(requireCycle(exist.getCycleId()));
-        ObjectiveVisibilityEnum target = assertVisibility(visibility);
+        ObjectiveVisibilityEnum target = ObjectiveVisibilityEnum.requireValid(visibility);
         OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
         if (!canEditVisibility(exist, scope)) {
             throw new ServiceException("只有目标的负责人或创建人可以修改可见性");
@@ -428,7 +429,7 @@ public class ObjectiveApplicationService {
                 .filter(o -> deptId == null || deptId.equals(o.getDeptId()))
                 .filter(o -> readableBy(o, scope, myCollaboratorObjectiveIds.contains(o.getId()), subtreeCache))
                 .toList();
-        PageResult<FeOkrObjective> result = slice(visible, pageNum, pageSize);
+        PageResult<FeOkrObjective> result = OkrPages.slice(visible, pageNum, pageSize);
         fillCollaborators(result.getRows());
         return result;
     }
@@ -447,41 +448,6 @@ public class ObjectiveApplicationService {
                 .toList();
     }
 
-    /** 内存分页（页码从 1 开始，越界返回空） */
-    private <T> PageResult<T> slice(List<T> rows, int pageNum, int pageSize) {
-        int page = Math.max(1, pageNum);
-        int size = pageSize <= 0 ? 10 : pageSize;
-        int from = (page - 1) * size;
-        if (from >= rows.size()) {
-            return PageResult.of(List.of(), rows.size(), page, size);
-        }
-        int to = Math.min(rows.size(), from + size);
-        return PageResult.of(rows.subList(from, to), rows.size(), page, size);
-    }
-
-    /**
-     * 校验入参档位，未知码直接拒绝。
-     * 写入侧必须严（拼错的码落库后会变成「未声明」，
-     * 悄悄按既有口径放行，作者以为设成了「仅自己」）；读取侧必须宽（见 {@link #readableBy}）。
-     */
-    private ObjectiveVisibilityEnum assertVisibility(String code) {
-        ObjectiveVisibilityEnum parsed = ObjectiveVisibilityEnum.ofCode(code);
-        if (parsed == null) {
-            throw new ServiceException("可见性档位不合法：" + code);
-        }
-        return parsed;
-    }
-
-    /**
-     * 按档位落可见性，并同步 is_public。
-     *
-     * <p>：<b>is_public 由档位反推，不留两个真源</b>。
-     * 之前公开墙只有 is_public 一列，加上档位后若两者各写各的，就会出现
-     * 「档位是 company、is_public 却是 1」——公开墙列表按 is_public 取数、
-     * 详情页按档位显示文案，同一条目标在两处说法不一。
-     * 迁移脚本已把存量 is_public='1' 的行标成 public_wall，因此这条反推
-     * 不会把任何存量目标从墙上摘下来。
-     */
     /** 档位只能由作者（负责人或创建人）改，超管例外 */
     private boolean canEditVisibility(FeOkrObjective objective, OkrDataScopeApplier scope) {
         return scope.unlimited() || objective.isAuthor(scope.userId());
@@ -744,51 +710,7 @@ public class ObjectiveApplicationService {
      * @return 0-100 进度
      */
     public int calcProgress(Long objectiveId) {
-        return weightedProgress(keyResultRepository.selectByObjectiveId(objectiveId));
-    }
-
-    /**
-     * 目标进度口径的<b>本体</b>：按 KR 权重加权求平均（ 从
-     * {@link #calcProgress(Long)} 原样抽出，取数与算法分离，算法只留一份）。
-     *
-     * <p><b>为什么单独抽出这个方法</b>：「目标进度 = 其下 KR 按权重加权」这条口径同时被
-     * 目标详情/列表（{@link #calcProgress(Long)}）与统计看板的「目标逐周进度曲线」
-     * （{@code StatApplicationService#objectiveWeeklyTrend}）使用。各写一份的话，任何一次
-     * 口径调整（比如「权重缺失改为忽略该条」）只会改到一处，症状是同一个目标在详情页显示
-     * 62%、在趋势图最后一周显示 58%。使用者不会认为这是两个 bug，只会认为整个系统不算数。
-     *
-     * <p><b>形参语义刻意是「KR 列表」而不是「objectiveId」</b>：调用方自己决定列表里每条 KR
-     * 的 currentValue 表示什么——今天的读数，还是「截至第 N 周」的读数。本方法不查库、
-     * 不判数据权限，因此趋势曲线可以在同一份列表上逐周推进读数，不会每周多打一次查询。
-     *
-     * <p>边界沿用既有口径，不做任何新增规则：权重缺失（null）按 0 计入；权重合计为 0
-     * 退化为等权平均（目标是「配置不全也能看到一个数」，而不是拒绝计算）；
-     * 单条 KR 缺三值由 {@link ProgressCalculator#calcPercent} 折算为 0，永不抛异常。
-     *
-     * @param krs 参与加权的关键结果（可见性过滤由调用方负责）
-     * @return 0-100 的整数进度；列表为空返回 0
-     */
-    public static int weightedProgress(List<FeOkrKeyResult> krs) {
-        if (krs.isEmpty()) {
-            return 0;
-        }
-        BigDecimal weightedSum = BigDecimal.ZERO;
-        BigDecimal weightSum = BigDecimal.ZERO;
-        for (FeOkrKeyResult kr : krs) {
-            int p = ProgressCalculator.calcPercent(kr.getStartValue(), kr.getTargetValue(),
-                    kr.getCurrentValue(), org.flowengine.okr.domain.enums.KrDirectionEnum.ofCode(kr.getDirection()));
-            BigDecimal weight = kr.getWeight() == null ? BigDecimal.ZERO : kr.getWeight();
-            weightedSum = weightedSum.add(BigDecimal.valueOf(p).multiply(weight));
-            weightSum = weightSum.add(weight);
-        }
-        if (weightSum.compareTo(BigDecimal.ZERO) == 0) {
-            // 权重全 0：退化为等权平均，不用直接除零
-            int sum = krs.stream().mapToInt(kr -> ProgressCalculator.calcPercent(kr.getStartValue(),
-                    kr.getTargetValue(), kr.getCurrentValue(),
-                    org.flowengine.okr.domain.enums.KrDirectionEnum.ofCode(kr.getDirection()))).sum();
-            return sum / krs.size();
-        }
-        return weightedSum.divide(weightSum, 0, java.math.RoundingMode.HALF_UP).intValue();
+        return ProgressCalculator.weightedPercent(keyResultRepository.selectByObjectiveId(objectiveId));
     }
 
     /**

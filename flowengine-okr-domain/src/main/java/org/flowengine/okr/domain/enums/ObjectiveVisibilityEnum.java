@@ -1,5 +1,7 @@
 package org.flowengine.okr.domain.enums;
 
+import org.flowengine.common.core.exception.ServiceException;
+
 /**
  * 目标可见性档位（需求 8：新建目标时作者可以设定「谁能看」，事后还能改）。
  *
@@ -131,5 +133,18 @@ public enum ObjectiveVisibilityEnum {
             }
         }
         return null;
+    }
+
+    /**
+     * 写入侧档位校验：未知码直接拒绝。
+     * 写入侧必须严（拼错的码落库后会变成「未声明」，悄悄按既有口径放行，
+     * 作者以为设成了「仅自己」）；读取侧必须宽（ofCode 返回 null 按未声明处理）。
+     */
+    public static ObjectiveVisibilityEnum requireValid(String code) {
+        ObjectiveVisibilityEnum parsed = ofCode(code);
+        if (parsed == null) {
+            throw new ServiceException("可见性档位不合法：" + code);
+        }
+        return parsed;
     }
 }

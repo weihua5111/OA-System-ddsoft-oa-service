@@ -14,6 +14,7 @@ import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
+import org.flowengine.okr.application.support.OkrPages;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.application.support.OkrKeyResultVisibility;
@@ -274,19 +275,7 @@ public class KeyResultApplicationService {
                 .filter(kr -> org.flowengine.common.core.utils.StringUtils.isBlank(keyword)
                         || (kr.getTitle() != null && kr.getTitle().contains(keyword)))
                 .toList();
-        return slice(rows, pageNum, pageSize);
-    }
-
-    /** 内存分页（页码从 1 开始，越界返回空） */
-    private <T> PageResult<T> slice(List<T> rows, int pageNum, int pageSize) {
-        int page = Math.max(1, pageNum);
-        int size = pageSize <= 0 ? 10 : pageSize;
-        int from = (page - 1) * size;
-        if (from >= rows.size()) {
-            return PageResult.of(List.of(), rows.size(), page, size);
-        }
-        return PageResult.of(rows.subList(from, Math.min(rows.size(), from + size)),
-                rows.size(), page, size);
+        return OkrPages.slice(rows, pageNum, pageSize);
     }
 
     /** 逻辑删除 */

@@ -17,6 +17,7 @@ import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
+import org.flowengine.okr.domain.service.ProgressCalculator;
 import org.flowengine.okr.domain.service.ScoringEngine;
 import org.flowengine.okr.domain.service.StatAggregator;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
@@ -573,7 +574,7 @@ public class StatApplicationService {
      * 目标逐周进度曲线（，「周期统计图」需求）。
      *
      * <p><b>progress 复用目标当前进度的加权口径</b>：
-     * {@link ObjectiveApplicationService#weightedProgress}，也就是详情页/列表上那个进度条
+     * {@link ProgressCalculator#weightedPercent}，也就是详情页/列表上那个进度条
      * 用的同一个算法，只是把每条 KR 的 currentValue 换成「截至该周最后一次周卡写入的值」。
      * 同一份 KR 列表、同一套权重与缺值折算规则，曲线末点与该目标的当前进度对得上
      * （唯一例外：目标最近一次改动来自日卡——日卡不占周次格子，不会出现在这条周度曲线上，
@@ -667,7 +668,7 @@ public class StatApplicationService {
                 weekCheckinCount++;
             }
             rows.add(new WeeklyProgressRow(week, weekStart,
-                    anyCardSoFar ? ObjectiveApplicationService.weightedProgress(krs) : null,
+                    anyCardSoFar ? ProgressCalculator.weightedPercent(krs) : null,
                     weekCheckinCount));
         }
         return rows;

@@ -192,4 +192,51 @@ class ProgressCalculatorTest {
             assertTrue(p >= 0 && p <= 100, "进度必须落在 0-100，实际 " + p);
         }
     }
+
+    @Nested
+    @DisplayName("目标级加权进度（从 ObjectiveApplicationService 搬入，口径不变）")
+    class WeightedPercent {
+
+        private org.flowengine.okr.domain.entity.FeOkrKeyResult kr(String current, String weight) {
+            return new org.flowengine.okr.domain.entity.FeOkrKeyResult()
+                    .setStartValue(BigDecimal.ZERO).setTargetValue(new BigDecimal("100"))
+                    .setCurrentValue(current == null ? null : new BigDecimal(current))
+                    .setDirection(KrDirectionEnum.INCREASE.getCode())
+                    .setWeight(weight == null ? null : new BigDecimal(weight));
+        }
+
+        @Test
+        @DisplayName("空列表返回 0")
+        void emptyList() {
+            assertEquals(0, ProgressCalculator.weightedPercent(java.util.List.of()));
+        }
+
+        @Test
+        @DisplayName("按权重加权：50%×权重3 + 100%×权重1 → 63（HALF_UP）")
+        void weightedAverage() {
+            assertEquals(63, ProgressCalculator.weightedPercent(
+                    java.util.List.of(kr("50", "3"), kr("100", "1"))));
+        }
+
+        @Test
+        @DisplayName("权重全 0 退化为等权平均而不是除零")
+        void allZeroWeights() {
+            assertEquals(75, ProgressCalculator.weightedPercent(
+                    java.util.List.of(kr("50", "0"), kr("100", "0"))));
+        }
+
+        @Test
+        @DisplayName("权重缺失按 0 计入")
+        void nullWeightCountsAsZero() {
+            assertEquals(100, ProgressCalculator.weightedPercent(
+                    java.util.List.of(kr("50", null), kr("100", "2"))));
+        }
+
+        @Test
+        @DisplayName("缺三值的 KR 折算 0 参与加权，不抛异常")
+        void missingValuesFoldToZero() {
+            assertEquals(50, ProgressCalculator.weightedPercent(
+                    java.util.List.of(kr(null, "1"), kr("100", "1"))));
+        }
+    }
 }
