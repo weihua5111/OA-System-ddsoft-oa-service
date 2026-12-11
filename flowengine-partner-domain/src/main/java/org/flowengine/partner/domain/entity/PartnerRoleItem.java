@@ -1,9 +1,14 @@
 package org.flowengine.partner.domain.entity;
 
 import lombok.Data;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 /**
  * 伙伴角色项（fe_partner.roles JSON 数组的元素，契约 01 卷 §1.2）。
@@ -35,4 +40,26 @@ public class PartnerRoleItem implements Serializable {
 
     /** 临时角色到期日，yyyy-MM-dd */
     private String expireDate;
+
+    // ==================== 领域规则（原主档应用服务私有方法，行为与文案逐字不变） ====================
+
+    /** 角色日期格式：yyyy-MM-dd，资格日期与到期日同口径 */
+    private static final DateTimeFormatter ROLE_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    /** 角色日期校验：先资格日期后到期日，顺序不可换；空白视为未填跳过，解析前 trim */
+    public void validateDates() {
+        validateDate(qualifiedDate, "角色资格日期");
+        validateDate(expireDate, "角色到期日");
+    }
+
+    private static void validateDate(String value, String label) {
+        if (StringUtils.isBlank(value)) {
+            return;
+        }
+        try {
+            LocalDate.parse(value.trim(), ROLE_DATE);
+        } catch (DateTimeParseException e) {
+            throw new ServiceException(label + "格式不正确，应为 yyyy-MM-dd");
+        }
+    }
 }

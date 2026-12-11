@@ -3,9 +3,12 @@ package org.flowengine.partner.domain.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 import org.flowengine.partner.domain.common.PartnerNumberSerializer;
+import org.flowengine.partner.domain.enums.PartnerSourceEnum;
+import org.flowengine.partner.domain.enums.PartnerStatusEnum;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -141,4 +144,27 @@ public class FePartner implements Serializable {
 
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则（原主档应用服务私有方法，行为与文案逐字不变） ====================
+
+    /** 状态与来源枚举校验（创建用）：先状态后来源，顺序不可换；非法值报中文业务异常 */
+    public void validateStatusAndSource() {
+        if (!PartnerStatusEnum.isValid(status)) {
+            throw new ServiceException("状态取值非法：" + status);
+        }
+        if (!PartnerSourceEnum.isValid(source)) {
+            throw new ServiceException("来源取值非法：" + source);
+        }
+    }
+
+    /** 风险评分归一：null 取默认值（默认值也缺按 0），越界报中文业务异常 */
+    public static Integer normalizeRiskScore(Integer score, Integer fallback) {
+        if (score == null) {
+            return fallback == null ? 0 : fallback;
+        }
+        if (score < 0 || score > 100) {
+            throw new ServiceException("风险评分必须在 0 ~ 100 之间");
+        }
+        return score;
+    }
 }

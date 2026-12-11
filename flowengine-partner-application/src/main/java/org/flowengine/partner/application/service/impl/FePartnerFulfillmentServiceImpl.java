@@ -22,6 +22,7 @@ import org.flowengine.partner.application.support.PartnerAudit;
 import org.flowengine.partner.application.support.PartnerDataScopeResolver;
 import org.flowengine.partner.application.support.PartnerDocScopeGuard;
 import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.partner.domain.common.PartnerVersionGuard;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAsn;
 import org.flowengine.partner.domain.entity.FePartnerDeliveryMilestone;
@@ -53,7 +54,6 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -78,7 +78,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
     private static final int MAX_PAGE_SIZE = 500;
     private static final int DEFAULT_PAGE_SIZE = 10;
     private static final String FLAG_OFF = "0";
-    private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
+    private static final String CONFLICT_MSG = PartnerVersionGuard.CONFLICT_MSG;
     private static final String DEFAULT_BUYER = "采购部·周敏";
     private static final String DEFAULT_DELIVERY_ADDR = "未登记收货地址";
 
@@ -130,7 +130,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
         po.setDeliveryAddress(DEFAULT_DELIVERY_ADDR);
         po.setBuyer(StringUtils.isBlank(cmd.getBuyer()) ? DEFAULT_BUYER : cmd.getBuyer());
         po.setItems(items.toString());
-        po.setTotalAmount(sumAmount(items));
+        po.setTotalAmount(FePartnerPurchaseOrder.sumAmount(items));
         po.setChangeCount(0);
         po.setRemark(cmd.getRemark());
         po.setVersion(1);
@@ -144,7 +144,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
     @Transactional(rollbackFor = Exception.class)
     public void updateOrder(PartnerOrderCmd cmd) {
         FePartnerPurchaseOrder po = requireOrder(cmd.getId());
-        assertVersion(po.getVersion(), cmd.getVersion());
+        PartnerVersionGuard.assertVersion(po.getVersion(), cmd.getVersion());
         if (cmd.getPartnerId() != null) {
             po.setPartnerId(cmd.getPartnerId());
         }
@@ -164,7 +164,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
         if (cmd.getItems() != null && !cmd.getItems().isEmpty()) {
             ArrayNode items = buildOrderItems(cmd);
             po.setItems(items.toString());
-            po.setTotalAmount(sumAmount(items));
+            po.setTotalAmount(FePartnerPurchaseOrder.sumAmount(items));
         }
         stampUpdate(po);
         if (orderRepository.update(po) == 0) {
@@ -338,7 +338,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
     @Transactional(rollbackFor = Exception.class)
     public void updateAsn(PartnerAsnCmd cmd) {
         FePartnerAsn asn = requireAsn(cmd.getId());
-        assertVersion(asn.getVersion(), cmd.getVersion());
+        PartnerVersionGuard.assertVersion(asn.getVersion(), cmd.getVersion());
         if (StringUtils.isNotBlank(cmd.getShipDate())) {
             asn.setShipDate(cmd.getShipDate());
         }
@@ -439,7 +439,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             FePartnerPurchaseOrder po = orderRepository.selectById(qc.getPoId());
             dto.setMaterial(firstMaterial(po));
             dto.setSampleSize(qc.getInspectedQty());
-            dto.setPassRate(qcPassRate(qc));
+            dto.setPassRate(qc.passRate());
             dto.setResult(bridgeQcResult(qc.getResult()));
             dto.setInspector(qc.getInspector());
             dto.setDate(qc.getCheckedAt());
@@ -528,7 +528,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
     @Transactional(rollbackFor = Exception.class)
     public void updateQc(PartnerQcCmd cmd) {
         FePartnerQualityCheck qc = requireQc(cmd.getId());
-        assertVersion(qc.getVersion(), cmd.getVersion());
+        PartnerVersionGuard.assertVersion(qc.getVersion(), cmd.getVersion());
         String checkType = firstNonBlank(cmd.getCheckType(), cmd.getType());
         if (StringUtils.isNotBlank(checkType)) {
             qc.setCheckType(checkType);
@@ -665,7 +665,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             if (items.isEmpty()) {
                 throw new ServiceException("订单 " + po.getPoNo() + " 没有订单行，无法回写变更");
             }
-            BigDecimal after = parseChangeNumber(change.getAfter());
+            BigDecimal after = change.parseAfterNumber();
             ObjectNode first = (ObjectNode) items.get(0);
             if (PartnerOrderChangeTypeEnum.QTY.getCode().equals(type)) {
                 first.put("qty", after);
@@ -675,7 +675,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             first.put("amount", FulfillmentCalc.toAmount(first.path("qty").decimalValue(),
                     first.path("unitPrice").decimalValue()));
             po.setItems(items.toString());
-            po.setTotalAmount(sumAmount(items));
+            po.setTotalAmount(FePartnerPurchaseOrder.sumAmount(items));
         }
         change.setStatus(PartnerOrderChangeStatusEnum.APPROVED.getCode());
         stampUpdate(change);
@@ -703,7 +703,7 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             dto.setPoNo(po.getPoNo());
             dto.setSupplier(names.getOrDefault(po.getPartnerId(), ""));
             dto.setAmount(po.getTotalAmount());
-            dto.setStatus(bridgeOrderStatus(po.getStatus()));
+            dto.setStatus(po.bridgeOrderStatus());
             dto.setOrderDate(po.getOrderDate());
             dto.setDeliveryDate(po.getPromisedDate());
             dto.setItems(readArray(po.getItems()).size());
@@ -739,12 +739,6 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
         }
         PartnerDocScopeGuard.assertScope(qc.getId(), qc.getOwnerId(), qc.getDeptId(), "质检记录");
         return qc;
-    }
-
-    private void assertVersion(Integer current, Integer incoming) {
-        if (incoming == null || !incoming.equals(current)) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
     }
 
     private ArrayNode buildOrderItems(PartnerOrderCmd cmd) {
@@ -808,14 +802,6 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
         return array;
     }
 
-    private BigDecimal sumAmount(ArrayNode items) {
-        double total = 0D;
-        for (JsonNode item : items) {
-            total += item.path("amount").asDouble(0);
-        }
-        return round4(total);
-    }
-
     private ArrayNode readArray(String json) {
         if (StringUtils.isBlank(json)) {
             return objectMapper.createArrayNode();
@@ -829,15 +815,6 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             log.warn("明细 JSON 解析失败，按空数组处理：{}", e.getMessage());
         }
         return objectMapper.createArrayNode();
-    }
-
-    private BigDecimal qcPassRate(FePartnerQualityCheck qc) {
-        double inspected = qc.getInspectedQty() == null ? 0D : qc.getInspectedQty().doubleValue();
-        double defect = qc.getDefectQty() == null ? 0D : qc.getDefectQty().doubleValue();
-        if (inspected <= 0) {
-            return BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
-        }
-        return round4((inspected - defect) / inspected);
     }
 
     private String genNo(String prefix, int existingCount) {
@@ -860,18 +837,6 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             return trimNum(first.path("qty").decimalValue());
         }
         return trimNum(first.path("unitPrice").decimalValue());
-    }
-
-    private BigDecimal parseChangeNumber(String value) {
-        try {
-            BigDecimal num = new BigDecimal(value.trim());
-            if (num.compareTo(BigDecimal.ZERO) < 0) {
-                throw new ServiceException("变更后的数值无效，变更未回写订单");
-            }
-            return num;
-        } catch (NumberFormatException e) {
-            throw new ServiceException("变更后的数值无效，变更未回写订单");
-        }
     }
 
     private String defaultApplicant() {
@@ -917,24 +882,6 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
         names.put(partnerId, partner == null ? "" : partner.getName());
     }
 
-    private String bridgeOrderStatus(String status) {
-        if (PartnerOrderStatusEnum.DRAFT.getCode().equals(status)) {
-            return "pending";
-        }
-        if (PartnerOrderStatusEnum.CONFIRMED.getCode().equals(status)
-                || PartnerOrderStatusEnum.PRODUCING.getCode().equals(status)
-                || PartnerOrderStatusEnum.SHIPPED.getCode().equals(status)) {
-            return "confirmed";
-        }
-        if (PartnerOrderStatusEnum.PARTIAL_RECEIVED.getCode().equals(status)) {
-            return "partial";
-        }
-        if (PartnerOrderStatusEnum.RECEIVED.getCode().equals(status)) {
-            return "completed";
-        }
-        return "closed";
-    }
-
     private String bridgeDeliveryStatus(String status) {
         if (PartnerAsnStatusEnum.IN_TRANSIT.getCode().equals(status)) {
             return "shipped";
@@ -956,10 +903,6 @@ public class FePartnerFulfillmentServiceImpl implements FePartnerFulfillmentServ
             return "concession";
         }
         return "reject";
-    }
-
-    private BigDecimal round4(double value) {
-        return BigDecimal.valueOf(value).setScale(4, RoundingMode.HALF_UP);
     }
 
     private int normalizePageNum(int pageNum) {

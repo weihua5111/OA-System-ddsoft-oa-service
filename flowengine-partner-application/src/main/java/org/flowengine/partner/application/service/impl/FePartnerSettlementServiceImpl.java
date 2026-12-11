@@ -25,6 +25,7 @@ import org.flowengine.partner.application.support.PartnerDataScopeResolver;
 import org.flowengine.partner.application.support.PartnerDocScopeGuard;
 import org.flowengine.partner.application.support.SettlementCalc;
 import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.partner.domain.common.PartnerVersionGuard;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerInvoice;
 import org.flowengine.partner.domain.entity.FePartnerPaymentPlan;
@@ -79,7 +80,7 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
     private static final int MAX_PAGE_SIZE = 500;
     private static final int DEFAULT_PAGE_SIZE = 10;
     private static final String FLAG_OFF = "0";
-    private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
+    private static final String CONFLICT_MSG = PartnerVersionGuard.CONFLICT_MSG;
     private static final String EMPTY_ARRAY = "[]";
 
     private final FePartnerSettlementPoRepository poRepository;
@@ -112,8 +113,8 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
         if (cmd.getPartnerId() == null) {
             throw new ServiceException("请选择供应商伙伴");
         }
-        validateReferenceNumbers(cmd.getQty(), cmd.getUnitPrice(), "采购数量不能为负", "采购单价不能为负");
-        BigDecimal taxRate = requireTaxRate(cmd.getTaxRate());
+        FePartnerSettlementPo.validateReferenceNumbers(cmd.getQty(), cmd.getUnitPrice());
+        BigDecimal taxRate = FePartnerSettlementPo.requireTaxRate(cmd.getTaxRate());
         String poNo = StringUtils.isBlank(cmd.getPoNo())
                 ? genNo("SPO2026", poRepository.countByPoNo(null)) : cmd.getPoNo().trim();
         if (poRepository.countByPoNo(poNo) > 0) {
@@ -140,7 +141,7 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
     @Transactional(rollbackFor = Exception.class)
     public void updatePo(PartnerSettlementPoCmd cmd) {
         FePartnerSettlementPo po = requirePo(cmd.getId());
-        assertVersion(po.getVersion(), cmd.getVersion());
+        PartnerVersionGuard.assertVersion(po.getVersion(), cmd.getVersion());
         if (cmd.getPartnerId() != null) {
             po.setPartnerId(cmd.getPartnerId());
         }
@@ -148,19 +149,15 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
             po.setItemName(cmd.getItemName());
         }
         if (cmd.getQty() != null) {
-            if (cmd.getQty().compareTo(BigDecimal.ZERO) < 0) {
-                throw new ServiceException("采购数量不能为负");
-            }
+            FePartnerSettlementPo.requireNonNegativeQty(cmd.getQty());
             po.setQty(cmd.getQty());
         }
         if (cmd.getUnitPrice() != null) {
-            if (cmd.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
-                throw new ServiceException("采购单价不能为负");
-            }
+            FePartnerSettlementPo.requireNonNegativeUnitPrice(cmd.getUnitPrice());
             po.setUnitPrice(cmd.getUnitPrice());
         }
         if (cmd.getTaxRate() != null) {
-            po.setTaxRate(requireTaxRate(cmd.getTaxRate()));
+            po.setTaxRate(FePartnerSettlementPo.requireTaxRate(cmd.getTaxRate()));
         }
         if (StringUtils.isNotBlank(cmd.getPoDate())) {
             po.setPoDate(cmd.getPoDate());
@@ -224,7 +221,7 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
         if (po == null) {
             throw new ServiceException("关联 PO " + cmd.getPoNo() + " 不存在");
         }
-        validateReferenceNumbers(cmd.getQty(), cmd.getUnitPrice(), "实收数量不能为负", "验收单价不能为负");
+        FePartnerSettlementReceipt.validateReferenceNumbers(cmd.getQty(), cmd.getUnitPrice());
         String receiptNo = StringUtils.isBlank(cmd.getReceiptNo())
                 ? genNo("SGR2026", receiptRepository.countByReceiptNo(null)) : cmd.getReceiptNo().trim();
         if (receiptRepository.countByReceiptNo(receiptNo) > 0) {
@@ -251,20 +248,16 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
     @Transactional(rollbackFor = Exception.class)
     public void updateReceipt(PartnerSettlementReceiptCmd cmd) {
         FePartnerSettlementReceipt receipt = requireReceipt(cmd.getId());
-        assertVersion(receipt.getVersion(), cmd.getVersion());
+        PartnerVersionGuard.assertVersion(receipt.getVersion(), cmd.getVersion());
         if (cmd.getPartnerId() != null) {
             receipt.setPartnerId(cmd.getPartnerId());
         }
         if (cmd.getQty() != null) {
-            if (cmd.getQty().compareTo(BigDecimal.ZERO) < 0) {
-                throw new ServiceException("实收数量不能为负");
-            }
+            FePartnerSettlementReceipt.requireNonNegativeQty(cmd.getQty());
             receipt.setQty(cmd.getQty());
         }
         if (cmd.getUnitPrice() != null) {
-            if (cmd.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
-                throw new ServiceException("验收单价不能为负");
-            }
+            FePartnerSettlementReceipt.requireNonNegativeUnitPrice(cmd.getUnitPrice());
             receipt.setUnitPrice(cmd.getUnitPrice());
         }
         if (StringUtils.isNotBlank(cmd.getReceiptDate())) {
@@ -338,11 +331,11 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
             throw new ServiceException("收货单 " + receipt.getReceiptNo() + " 不属于 PO " + po.getPoNo() + "，三单归属不一致");
         }
         BigDecimal qty = cmd.getQty() == null ? BigDecimal.ZERO : cmd.getQty();
-        BigDecimal unitPrice = resolveUnitPrice(cmd.getUnitPrice(), cmd.getPrice());
+        BigDecimal unitPrice = FePartnerInvoice.resolveUnitPrice(cmd.getUnitPrice(), cmd.getPrice());
         if (qty.compareTo(BigDecimal.ZERO) < 0 || unitPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new ServiceException("开票数量与单价不能为负");
         }
-        BigDecimal taxRate = requireTaxRate(cmd.getTaxRate());
+        BigDecimal taxRate = FePartnerInvoice.requireTaxRate(cmd.getTaxRate());
         if (taxRate.compareTo(SettlementCalc.TAX_RATE_MIN) < 0 || taxRate.compareTo(SettlementCalc.TAX_RATE_MAX) > 0) {
             throw new ServiceException("税率须在 " + trimNum(SettlementCalc.TAX_RATE_MIN) + " ~ "
                     + trimNum(SettlementCalc.TAX_RATE_MAX) + " 之间");
@@ -383,7 +376,7 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
     @Transactional(rollbackFor = Exception.class)
     public void updateInvoice(PartnerInvoiceCmd cmd) {
         FePartnerInvoice invoice = requireInvoice(cmd.getId());
-        assertVersion(invoice.getVersion(), cmd.getVersion());
+        PartnerVersionGuard.assertVersion(invoice.getVersion(), cmd.getVersion());
         if (!PartnerInvoiceStatusEnum.PENDING.getCode().equals(invoice.getStatus())) {
             throw new ServiceException("仅「待匹配」的发票可修改基础信息");
         }
@@ -405,12 +398,12 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
         }
         BigDecimal qty = cmd.getQty() != null ? cmd.getQty() : invoice.getQty();
         BigDecimal unitPrice = cmd.getUnitPrice() != null || cmd.getPrice() != null
-                ? resolveUnitPrice(cmd.getUnitPrice(), cmd.getPrice()) : invoice.getUnitPrice();
+                ? FePartnerInvoice.resolveUnitPrice(cmd.getUnitPrice(), cmd.getPrice()) : invoice.getUnitPrice();
         if (qty.compareTo(BigDecimal.ZERO) < 0 || unitPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new ServiceException("开票数量与单价不能为负");
         }
         BigDecimal taxRate = cmd.getTaxRate() != null ? cmd.getTaxRate() : invoice.getTaxRate();
-        taxRate = requireTaxRate(taxRate);
+        taxRate = FePartnerInvoice.requireTaxRate(taxRate);
         if (taxRate.compareTo(SettlementCalc.TAX_RATE_MIN) < 0 || taxRate.compareTo(SettlementCalc.TAX_RATE_MAX) > 0) {
             throw new ServiceException("税率须在 " + trimNum(SettlementCalc.TAX_RATE_MIN) + " ~ "
                     + trimNum(SettlementCalc.TAX_RATE_MAX) + " 之间");
@@ -866,33 +859,6 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
         return receipt;
     }
 
-    private void assertVersion(Integer current, Integer incoming) {
-        if (incoming == null || !incoming.equals(current)) {
-            throw new ServiceException(CONFLICT_MSG);
-        }
-    }
-
-    private void validateReferenceNumbers(BigDecimal qty, BigDecimal unitPrice, String qtyMsg, String priceMsg) {
-        if (qty != null && qty.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ServiceException(qtyMsg);
-        }
-        if (unitPrice != null && unitPrice.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ServiceException(priceMsg);
-        }
-    }
-
-    private BigDecimal requireTaxRate(BigDecimal taxRate) {
-        if (taxRate == null) {
-            throw new ServiceException("请填写税率");
-        }
-        return taxRate;
-    }
-
-    private BigDecimal resolveUnitPrice(BigDecimal unitPrice, BigDecimal price) {
-        BigDecimal value = unitPrice != null ? unitPrice : price;
-        return value == null ? BigDecimal.ZERO : value;
-    }
-
     private String resolvePaymentMethod(String method, String plan) {
         if (StringUtils.isNotBlank(method)) {
             if (!PartnerPaymentMethodEnum.isValid(method)) {
@@ -949,7 +915,7 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
         dto.setSupplier(resolvePartnerName(names, inv.getPartnerId()));
         dto.setAmount(SettlementCalc.amountWithTax(inv));
         dto.setTaxRate(inv.getTaxRate());
-        dto.setStatus(bridgeInvoiceStatus(inv.getStatus()));
+        dto.setStatus(inv.bridgeInvoiceStatus());
         dto.setPoOk(match.getPriceDiff().compareTo(BigDecimal.ZERO) == 0
                 && match.getTaxDiff().compareTo(BigDecimal.ZERO) == 0);
         dto.setReceiptOk(match.getQtyDiff().compareTo(BigDecimal.ZERO) == 0);
@@ -980,18 +946,6 @@ public class FePartnerSettlementServiceImpl implements FePartnerSettlementServic
             dto.setTerms("月结0");
         }
         return dto;
-    }
-
-    private String bridgeInvoiceStatus(String status) {
-        if (PartnerInvoiceStatusEnum.PENDING.getCode().equals(status)) {
-            return "registered";
-        }
-        if (PartnerInvoiceStatusEnum.MATCHED.getCode().equals(status)
-                || PartnerInvoiceStatusEnum.POSTED.getCode().equals(status)
-                || PartnerInvoiceStatusEnum.PAID.getCode().equals(status)) {
-            return "matched";
-        }
-        return "mismatched";
     }
 
     private String bridgePaymentStatus(String status) {

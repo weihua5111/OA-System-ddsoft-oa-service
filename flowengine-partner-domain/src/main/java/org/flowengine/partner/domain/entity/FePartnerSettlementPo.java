@@ -3,6 +3,7 @@ package org.flowengine.partner.domain.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
 import tools.jackson.databind.annotation.JsonSerialize;
 import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
@@ -64,4 +65,34 @@ public class FePartnerSettlementPo implements Serializable {
     private String updateBy;
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则（原结算应用服务私有方法，行为与文案逐字不变） ====================
+
+    /** 三单匹配参考量价校验：null 视为未填跳过，负数报固定文案；先数量后单价，顺序不可换 */
+    public static void validateReferenceNumbers(BigDecimal qty, BigDecimal unitPrice) {
+        requireNonNegativeQty(qty);
+        requireNonNegativeUnitPrice(unitPrice);
+    }
+
+    /** 采购数量不能为负（null 视为未填跳过） */
+    public static void requireNonNegativeQty(BigDecimal qty) {
+        if (qty != null && qty.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ServiceException("采购数量不能为负");
+        }
+    }
+
+    /** 采购单价不能为负（null 视为未填跳过） */
+    public static void requireNonNegativeUnitPrice(BigDecimal unitPrice) {
+        if (unitPrice != null && unitPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ServiceException("采购单价不能为负");
+        }
+    }
+
+    /** 税率必填（结算单据统一口径）；非空原样返回供调用方落库 */
+    public static BigDecimal requireTaxRate(BigDecimal taxRate) {
+        if (taxRate == null) {
+            throw new ServiceException("请填写税率");
+        }
+        return taxRate;
+    }
 }

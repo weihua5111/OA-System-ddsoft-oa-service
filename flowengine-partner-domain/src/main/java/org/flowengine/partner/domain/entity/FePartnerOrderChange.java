@@ -3,12 +3,14 @@ package org.flowengine.partner.domain.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
 import tools.jackson.databind.annotation.JsonSerialize;
 import org.flowengine.partner.domain.common.PartnerNumberSerializer;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -64,4 +66,23 @@ public class FePartnerOrderChange implements Serializable {
     private String updateBy;
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则（原履约应用服务私有方法，行为与文案逐字不变） ====================
+
+    /**
+     * 变更后数值校验（qty/price 审批回写用）：trim 后解析，负数或非数值均报固定文案。
+     * after 为 null 时抛 NullPointerException —— 与搬迁前一致（applyChange 保证 after 非空，
+     * 库内 null 属脏数据，不做静默兜底）。
+     */
+    public BigDecimal parseAfterNumber() {
+        try {
+            BigDecimal num = new BigDecimal(after.trim());
+            if (num.compareTo(BigDecimal.ZERO) < 0) {
+                throw new ServiceException("变更后的数值无效，变更未回写订单");
+            }
+            return num;
+        } catch (NumberFormatException e) {
+            throw new ServiceException("变更后的数值无效，变更未回写订单");
+        }
+    }
 }

@@ -10,6 +10,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 /**
@@ -70,4 +71,16 @@ public class FePartnerQualityCheck implements Serializable {
     private String updateBy;
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则（原履约应用服务私有方法，行为逐字不变） ====================
+
+    /** 合格率派生：(检验数 − 不合格数)/检验数，4 位小数 HALF_UP；检验数缺失或 ≤0 按 0 */
+    public BigDecimal passRate() {
+        double inspected = inspectedQty == null ? 0D : inspectedQty.doubleValue();
+        double defect = defectQty == null ? 0D : defectQty.doubleValue();
+        if (inspected <= 0) {
+            return BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP);
+        }
+        return BigDecimal.valueOf((inspected - defect) / inspected).setScale(4, RoundingMode.HALF_UP);
+    }
 }

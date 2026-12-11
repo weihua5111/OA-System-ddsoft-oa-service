@@ -4,13 +4,17 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.annotation.JsonSerialize;
 import org.flowengine.partner.domain.common.PartnerNumberSerializer;
+import org.flowengine.partner.domain.enums.PartnerOrderStatusEnum;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 /**
@@ -76,4 +80,34 @@ public class FePartnerPurchaseOrder implements Serializable {
     private String updateBy;
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则（原履约应用服务私有方法，行为逐字不变） ====================
+
+    /** 订单行金额求和（万元，4 位小数 HALF_UP）；行缺 amount 按 0 计 */
+    public static BigDecimal sumAmount(ArrayNode items) {
+        double total = 0D;
+        for (JsonNode item : items) {
+            total += item.path("amount").asDouble(0);
+        }
+        return BigDecimal.valueOf(total).setScale(4, RoundingMode.HALF_UP);
+    }
+
+    /** 通用桥接状态映射（demo 口径）：草稿→pending；已确认/生产中/已发运→confirmed；部分收货→partial；已收货→completed；其余→closed */
+    public String bridgeOrderStatus() {
+        if (PartnerOrderStatusEnum.DRAFT.getCode().equals(status)) {
+            return "pending";
+        }
+        if (PartnerOrderStatusEnum.CONFIRMED.getCode().equals(status)
+                || PartnerOrderStatusEnum.PRODUCING.getCode().equals(status)
+                || PartnerOrderStatusEnum.SHIPPED.getCode().equals(status)) {
+            return "confirmed";
+        }
+        if (PartnerOrderStatusEnum.PARTIAL_RECEIVED.getCode().equals(status)) {
+            return "partial";
+        }
+        if (PartnerOrderStatusEnum.RECEIVED.getCode().equals(status)) {
+            return "completed";
+        }
+        return "closed";
+    }
 }

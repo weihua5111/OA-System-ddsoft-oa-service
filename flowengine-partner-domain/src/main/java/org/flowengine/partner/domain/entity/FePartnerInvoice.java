@@ -6,6 +6,7 @@ import lombok.experimental.Accessors;
 import org.flowengine.partner.domain.common.JsonTextSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 import org.flowengine.partner.domain.common.PartnerNumberSerializer;
+import org.flowengine.partner.domain.enums.PartnerInvoiceStatusEnum;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 import java.io.Serial;
@@ -82,4 +83,30 @@ public class FePartnerInvoice implements Serializable {
     private String updateBy;
     @JsonIgnore
     private LocalDateTime updateTime;
+
+    // ==================== 领域规则（原结算应用服务私有方法，行为与文案逐字不变） ====================
+
+    /** 税率必填：与结算 PO 共用同一判定与文案（三单匹配税率口径单一真源） */
+    public static BigDecimal requireTaxRate(BigDecimal taxRate) {
+        return FePartnerSettlementPo.requireTaxRate(taxRate);
+    }
+
+    /** 单价缺省：unitPrice 优先，其次 price（前端旧字段），均缺按 0 */
+    public static BigDecimal resolveUnitPrice(BigDecimal unitPrice, BigDecimal price) {
+        BigDecimal value = unitPrice != null ? unitPrice : price;
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    /** 通用桥接状态映射（demo 口径）：待匹配→registered；已匹配/已挂账/已付款→matched；其余→mismatched */
+    public String bridgeInvoiceStatus() {
+        if (PartnerInvoiceStatusEnum.PENDING.getCode().equals(status)) {
+            return "registered";
+        }
+        if (PartnerInvoiceStatusEnum.MATCHED.getCode().equals(status)
+                || PartnerInvoiceStatusEnum.POSTED.getCode().equals(status)
+                || PartnerInvoiceStatusEnum.PAID.getCode().equals(status)) {
+            return "matched";
+        }
+        return "mismatched";
+    }
 }

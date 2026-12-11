@@ -22,6 +22,7 @@ import org.flowengine.partner.application.support.PartnerHealthCalc;
 import org.flowengine.partner.application.support.PartnerScopeGuard;
 import org.flowengine.partner.application.support.PartnerSubResourceScope;
 import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.partner.domain.common.NameSimilarity;
 import org.flowengine.partner.domain.entity.FePartner;
 import org.flowengine.partner.domain.entity.FePartnerAdmission;
 import org.flowengine.partner.domain.entity.FePartnerEngagementMetric;
@@ -57,10 +58,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -126,8 +125,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
 
     /** 乐观锁冲突固定文案（契约 A.0，前端原样弹用户） */
     private static final String CONFLICT_MSG = "数据已被其他会话修改，请刷新后重试";
-
-    private static final DateTimeFormatter ROLE_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     /** 调级时间格式（grade_log.createTime 是业务 String 字段，yyyy-MM-dd HH:mm:ss） */
     private static final DateTimeFormatter DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -205,7 +202,7 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
                 ? PartnerStatusEnum.POTENTIAL.getCode() : cmd.getStatus());
         entity.setSource(StringUtils.isBlank(cmd.getSource())
                 ? PartnerSourceEnum.MANUAL.getCode() : cmd.getSource());
-        validateStatusAndSource(entity.getStatus(), entity.getSource());
+        entity.validateStatusAndSource();
 
         // 归属默认落到当前登录人；服务层强制非空（DDL 列可空，为后续归属转移等场景留余地）
         entity.setOwnerId(cmd.getOwnerId() == null ? currentUserId() : cmd.getOwnerId());
@@ -222,7 +219,7 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
         // 系统维护：新建伙伴还没有跟进记录
         entity.setLastFollowTime(null);
         entity.setAnnualAmount(cmd.getAnnualAmount() == null ? BigDecimal.ZERO : cmd.getAnnualAmount());
-        entity.setRiskScore(normalizeRiskScore(cmd.getRiskScore(), 0));
+        entity.setRiskScore(FePartner.normalizeRiskScore(cmd.getRiskScore(), 0));
         entity.setRemark(cmd.getRemark());
         entity.setDelFlag(FLAG_OFF);
         // 契约 A.0：新建版本号置 1（不是 0 —— 前端拿到的第一版就是 1）
@@ -294,7 +291,7 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
             exist.setAnnualAmount(cmd.getAnnualAmount());
         }
         if (cmd.getRiskScore() != null) {
-            exist.setRiskScore(normalizeRiskScore(cmd.getRiskScore(), exist.getRiskScore()));
+            exist.setRiskScore(FePartner.normalizeRiskScore(cmd.getRiskScore(), exist.getRiskScore()));
         }
         exist.setRemark(cmd.getRemark());
         exist.setVersion(cmd.getVersion());
@@ -481,7 +478,7 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
                 if (p == null || p.getId() == null || p.getName() == null) {
                     continue;
                 }
-                double similarity = nameSimilarity(name, p.getName());
+                double similarity = NameSimilarity.similarity(name, p.getName());
                 if (similarity >= DUPLICATE_NAME_THRESHOLD) {
                     hits.putIfAbsent(p.getId(), toHit(p, similarity));
                 }
@@ -682,15 +679,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
         }
     }
 
-    private void validateStatusAndSource(String status, String source) {
-        if (!PartnerStatusEnum.isValid(status)) {
-            throw new ServiceException("状态取值非法：" + status);
-        }
-        if (!PartnerSourceEnum.isValid(source)) {
-            throw new ServiceException("来源取值非法：" + source);
-        }
-    }
-
     /** 角色数组 → JSON 文本；逐项校验枚举与日期格式，缺省 status 补 active */
     private String writeRoles(List<PartnerRoleItem> roles) {
         if (roles == null || roles.isEmpty()) {
@@ -712,21 +700,9 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
             if (!ROLE_STATUS_ACTIVE.equals(item.getStatus()) && !ROLE_STATUS_SUSPENDED.equals(item.getStatus())) {
                 throw new ServiceException("角色状态取值非法：" + item.getStatus());
             }
-            validateRoleDate(item.getQualifiedDate(), "角色资格日期");
-            validateRoleDate(item.getExpireDate(), "角色到期日");
+            item.validateDates();
         }
         return JSON.writeValueAsString(roles);
-    }
-
-    private void validateRoleDate(String value, String label) {
-        if (StringUtils.isBlank(value)) {
-            return;
-        }
-        try {
-            LocalDate.parse(value.trim(), ROLE_DATE);
-        } catch (DateTimeParseException e) {
-            throw new ServiceException(label + "格式不正确，应为 yyyy-MM-dd");
-        }
     }
 
     /** id 数组 → JSON 文本 */
@@ -735,17 +711,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
             return EMPTY_ARRAY;
         }
         return JSON.writeValueAsString(ids);
-    }
-
-    /** 风险评分归一：null 取默认值，越界报中文业务异常 */
-    private Integer normalizeRiskScore(Integer score, Integer fallback) {
-        if (score == null) {
-            return fallback == null ? 0 : fallback;
-        }
-        if (score < 0 || score > 100) {
-            throw new ServiceException("风险评分必须在 0 ~ 100 之间");
-        }
-        return score;
     }
 
     /** 主档 roles JSON 解析：空白/解析失败按空角色处理（脏数据不阻断动作路径，与准入服务同口径） */
@@ -770,33 +735,6 @@ public class FePartnerInfoServiceImpl implements FePartnerInfoService {
         hit.setCreditCode(partner.getCreditCode());
         hit.setSimilarity(similarity);
         return hit;
-    }
-
-    /** 名称相似度 = 1 − levenshtein/maxLen（归一化编辑距离，契约收敛口径） */
-    private static double nameSimilarity(String a, String b) {
-        int maxLen = Math.max(a.length(), b.length());
-        if (maxLen == 0) {
-            return 1.0;
-        }
-        return 1.0 - (double) levenshtein(a, b) / maxLen;
-    }
-
-    /** 标准编辑距离 DP（名称长度有限，全矩阵即可） */
-    private static int levenshtein(String a, String b) {
-        int[][] dp = new int[a.length() + 1][b.length() + 1];
-        for (int i = 0; i <= a.length(); i++) {
-            dp[i][0] = i;
-        }
-        for (int j = 0; j <= b.length(); j++) {
-            dp[0][j] = j;
-        }
-        for (int i = 1; i <= a.length(); i++) {
-            for (int j = 1; j <= b.length(); j++) {
-                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
-                dp[i][j] = Math.min(Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1), dp[i - 1][j - 1] + cost);
-            }
-        }
-        return dp[a.length()][b.length()];
     }
 
     /** 子资源行按 partnerId 分组（跳过 null 行与 null partnerId），供 health 批量合成 */
