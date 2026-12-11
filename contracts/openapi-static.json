@@ -96536,7 +96536,7 @@
         "x-java-method": "heartbeatDevice",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:77"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:78"
       }
     },
     "/fe/im/devices/kick": {
@@ -96565,7 +96565,7 @@
         "x-java-method": "kickDevice",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:88"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:89"
       }
     },
     "/fe/im/devices/list": {
@@ -96594,7 +96594,7 @@
         "x-java-method": "listDevices",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:34"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:35"
       }
     },
     "/fe/im/devices/register": {
@@ -96623,7 +96623,7 @@
         "x-java-method": "registerDevice",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:54"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:55"
       }
     },
     "/fe/im/dynamic-config/adjustment-lag": {
@@ -96648,7 +96648,7 @@
         "x-java-method": "setAdjustmentLag",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:186"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:188"
       }
     },
     "/fe/im/dynamic-config/check": {
@@ -96673,7 +96673,7 @@
         "x-java-method": "manualCheck",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:97"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:99"
       }
     },
     "/fe/im/dynamic-config/config": {
@@ -96698,7 +96698,7 @@
         "x-java-method": "getCurrentConfig",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:54"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:56"
       }
     },
     "/fe/im/dynamic-config/history": {
@@ -96723,7 +96723,7 @@
         "x-java-method": "getChangeHistory",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:113"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:115"
       }
     },
     "/fe/im/dynamic-config/monitor-interval": {
@@ -96748,7 +96748,7 @@
         "x-java-method": "setMonitorInterval",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:171"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:173"
       }
     },
     "/fe/im/dynamic-config/online-users": {
@@ -96773,7 +96773,7 @@
         "x-java-method": "updateOnlineUsers",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:152"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:154"
       }
     },
     "/fe/im/dynamic-config/reset": {
@@ -96798,7 +96798,7 @@
         "x-java-method": "resetToDefault",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:137"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:139"
       }
     },
     "/fe/im/dynamic-config/scale": {
@@ -96823,7 +96823,7 @@
         "x-java-method": "setScale",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:68"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:70"
       }
     },
     "/fe/im/dynamic-config/status": {
@@ -96848,7 +96848,7 @@
         "x-java-method": "getStatus",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:42"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:44"
       }
     },
     "/fe/im/dynamic-config/tiers": {
@@ -96873,7 +96873,7 @@
         "x-java-method": "getTierComparison",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:125"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDynamicConfigController.java:127"
       }
     },
     "/fe/im/favorite/add": {
@@ -99451,7 +99451,7 @@
         "x-java-method": "updateStatus",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:29"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:30"
       }
     },
     "/fe/im/status/user/{userId}": {
@@ -99480,7 +99480,7 @@
         "x-java-method": "getUserStatus",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:45"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:46"
       }
     },
     "/fe/im/sync/device": {
@@ -111206,7 +111206,7 @@
           "form:design:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:71"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:72"
       }
     },
     "/fe/tableDesign/checkUser": {
@@ -111231,7 +111231,7 @@
         "x-java-method": "checkUser",
         "x-permissions": [],
         "x-response-type": "R<Boolean>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:115"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:116"
       }
     },
     "/fe/tableDesign/deleteAllUser": {
@@ -111262,7 +111262,7 @@
           "form:design:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:101"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:102"
       }
     },
     "/fe/tableDesign/deleteUser": {
@@ -111293,7 +111293,7 @@
           "form:design:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:86"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:87"
       }
     },
     "/fe/tableDesign/findPage": {
@@ -111322,7 +111322,7 @@
         "x-java-method": "findPage",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:161"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:162"
       }
     },
     "/fe/tableDesign/getPermission": {
@@ -111348,7 +111348,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "FormPermissionDTO",
         "x-response-type": "R<FormPermissionDTO>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:130"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:131"
       }
     },
     "/fe/tableDesign/getTableUserList": {
@@ -111373,7 +111373,7 @@
         "x-java-method": "getTableUserList",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:40"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:41"
       }
     },
     "/fe/tableDesign/savePermission": {
@@ -111404,7 +111404,7 @@
           "form:design:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:145"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:146"
       }
     },
     "/fe/tableDesign/saveUser": {
@@ -111435,7 +111435,7 @@
           "form:design:edit"
         ],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:56"
+        "x-source": "flowengine-form-api/src/main/java/org/flowengine/web/form/FormTablePermissionController.java:57"
       }
     },
     "/fe/topic/list": {
