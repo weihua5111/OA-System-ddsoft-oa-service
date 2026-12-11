@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -34,6 +36,12 @@ public class StudioProject implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
+    /**
+     * 融合口径下的唯一项目类型。设计 / 原型 / 白板已合并为一个工具，
+     * 不再区分三种形态，建项统一落该值。
+     */
+    private static final String PROJECT_TYPE_DESIGN = "design";
 
     /** 主键ID（雪花ID，序列化为字符串避免前端精度丢失） */
     @TableId(type = IdType.ASSIGN_ID)
@@ -102,4 +110,26 @@ public class StudioProject implements Serializable {
      */
     @TableField(exist = false)
     private Long pageCount;
+
+    /**
+     * 建项参数校验（原 StudioProjectApplicationService.validate，纯规则收进实体）。
+     * 名称必填且 ≤ 200 字符；projectType 空值按 design 落库，其余取值一律拒绝。
+     * 需要登录态 / 仓储的缺省填充（创建人、画布尺寸、首屏页面等）仍由应用层编排。
+     */
+    public void validateForCreate() {
+        if (StringUtils.isBlank(projectName)) {
+            throw new ServiceException("项目名称不能为空");
+        }
+        if (projectName.length() > 200) {
+            throw new ServiceException("项目名称不能超过 200 个字符");
+        }
+        // 融合口径：三种形态合并为一个工具，projectType 不再三选一，空值按 design 落库，
+        // 其余取值一律拒绝，避免旧的三形态分类借后门复活。
+        if (StringUtils.isBlank(projectType)) {
+            projectType = PROJECT_TYPE_DESIGN;
+        }
+        if (!PROJECT_TYPE_DESIGN.equals(projectType)) {
+            throw new ServiceException("项目类型只能是 design（设计 / 原型 / 白板已融合为一个工具）");
+        }
+    }
 }

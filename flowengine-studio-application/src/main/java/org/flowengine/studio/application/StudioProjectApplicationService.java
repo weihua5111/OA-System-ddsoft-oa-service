@@ -66,12 +66,6 @@ public class StudioProjectApplicationService {
     private static final String DEFAULT_CANVAS_NAME = "画布";
 
     /**
-     * 融合口径下的唯一项目类型。设计 / 原型 / 白板已合并为一个工具，
-     * 不再区分三种形态，建项统一落该值。
-     */
-    private static final String PROJECT_TYPE_DESIGN = "design";
-
-    /**
      * 分页查询项目列表
      *
      * @param pageNum     当前页码
@@ -188,7 +182,7 @@ public class StudioProjectApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long insert(StudioProject entity) {
-        validate(entity);
+        entity.validateForCreate();
         entity.setCreateBy(LoginHelper.getUserIdStr());
         entity.setCreateTime(LocalDateTime.now());
         entity.setUpdateBy(entity.getCreateBy());
@@ -378,24 +372,6 @@ public class StudioProjectApplicationService {
             studioViewSessionRepository.deleteByProjectId(id);
             studioProjectPreferenceRepository.deleteByProjectId(id);
             studioCollabApplicationService.deleteProjectData(String.valueOf(id));
-        }
-    }
-
-    /** 参数校验 */
-    private void validate(StudioProject entity) {
-        if (StringUtils.isBlank(entity.getProjectName())) {
-            throw new ServiceException("项目名称不能为空");
-        }
-        if (entity.getProjectName().length() > 200) {
-            throw new ServiceException("项目名称不能超过 200 个字符");
-        }
-        // 融合口径：三种形态合并为一个工具，projectType 不再三选一，空值按 design 落库，
-        // 其余取值一律拒绝，避免旧的三形态分类借后门复活。
-        if (StringUtils.isBlank(entity.getProjectType())) {
-            entity.setProjectType(PROJECT_TYPE_DESIGN);
-        }
-        if (!PROJECT_TYPE_DESIGN.equals(entity.getProjectType())) {
-            throw new ServiceException("项目类型只能是 design（设计 / 原型 / 白板已融合为一个工具）");
         }
     }
 }

@@ -11,6 +11,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.collab.CollabApplier;
+import org.flowengine.studio.domain.collab.CollabPermission;
 import org.flowengine.studio.domain.model.entity.StudioCollabOp;
 import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
 import org.flowengine.studio.domain.model.entity.StudioMember;
@@ -178,7 +179,7 @@ public class StudioCollabApplicationService {
             if (existing != null && existing.getRole() != null) {
                 return existing.getRole();
             }
-            if (isAssignable(shareRole)) {
+            if (CollabPermission.isAssignable(shareRole)) {
                 StudioMember created = new StudioMember();
                 created.setProjectId(projectId);
                 created.setUserId(userId);
@@ -191,7 +192,7 @@ public class StudioCollabApplicationService {
             return ensureRole(projectId, userId, userName);
         } catch (Exception error) {
             log.warn("[StudioCollab] 打开成员失败，按链接或 editor: {}", error.getMessage());
-            return isAssignable(shareRole) ? shareRole : "editor";
+            return CollabPermission.isAssignable(shareRole) ? shareRole : "editor";
         }
     }
 
@@ -202,7 +203,7 @@ public class StudioCollabApplicationService {
         }
         try {
             StudioShare row = collabRepository.findShareByTokenHash(projectId, sha256(token));
-            if (row == null || !isAssignable(row.getPermission())) {
+            if (row == null || !CollabPermission.isAssignable(row.getPermission())) {
                 return null;
             }
             return row.getPermission();
@@ -248,7 +249,7 @@ public class StudioCollabApplicationService {
 
     /** 所有者改他人角色。不改所有者自己。 */
     public boolean setMemberRole(String projectId, String userId, String role) {
-        if (!isAssignable(role) || userId == null || userId.isBlank()) {
+        if (!CollabPermission.isAssignable(role) || userId == null || userId.isBlank()) {
             return false;
         }
         try {
@@ -283,10 +284,6 @@ public class StudioCollabApplicationService {
             log.warn("[StudioCollab] 读成员失败: {}", error.getMessage());
         }
         return list;
-    }
-
-    private static boolean isAssignable(String role) {
-        return "editor".equals(role) || "commenter".equals(role) || "viewer".equals(role);
     }
 
     private static String sha256(String raw) {
@@ -348,7 +345,7 @@ public class StudioCollabApplicationService {
             return reject("", "bad-op");
         }
         String kind = op.path("kind").asText("");
-        if (!allowed(role, kind)) {
+        if (!CollabPermission.allowed(role, kind)) {
             return reject(op.path("clientOpId").asText(""), "forbidden");
         }
         String raw = op.toString();
@@ -613,16 +610,6 @@ public class StudioCollabApplicationService {
         int shares = collabRepository.logicalDeleteSharesByProject(projectId);
         log.debug("[StudioCollab] 项目级联清理 op={} snapshot={} member={} share={}, projectId={}",
                 ops, snapshots, members, shares, projectId);
-    }
-
-    private boolean allowed(String role, String kind) {
-        if ("owner".equals(role) || "editor".equals(role)) {
-            return true;
-        }
-        if ("commenter".equals(role)) {
-            return kind.startsWith("comment.");
-        }
-        return false;
     }
 
     private ObjectNode reject(String clientOpId, String reason) {
