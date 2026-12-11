@@ -89,7 +89,9 @@ class ModuleBoundaryRulesTests {
             // 按只减不增移除登记项，转为「基线 0」严格守护：新增一条反向边即红。
             // workflow 基线按实测收紧：4415 → 4403。增量来自并行工作线重建构件后
             // 门禁读到新字节码，原值是旧 jar 快照；业务代码未动，只按只减不增同步数字。
-            Map.entry("workflow", 4403),
+            // 2026-12-12 加签/回退/委托纯规则归位 domain（072fd09b8）后实测 4403 → 4392（-11），
+            // 应用层不再为纯规则保留部分基础设施引用；按只减不增同步收紧。
+            Map.entry("workflow", 4392),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
