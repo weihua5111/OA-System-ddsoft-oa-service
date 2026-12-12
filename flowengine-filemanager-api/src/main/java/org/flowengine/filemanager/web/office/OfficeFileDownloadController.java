@@ -142,12 +142,7 @@ public class OfficeFileDownloadController {
             }
 
             // 解析文件路径
-            Path path;
-            if (StrUtil.isNotBlank(fileBasePath)) {
-                path = Paths.get(fileBasePath, safePath);
-            } else {
-                path = Paths.get(safePath);
-            }
+            Path path = resolveStoragePath(safePath);
 
             File file = path.toFile();
             if (!file.exists() || !file.isFile()) {
@@ -257,12 +252,7 @@ public class OfficeFileDownloadController {
                 return R.fail(403, "无权访问该文件");
             }
 
-            Path path;
-            if (StrUtil.isNotBlank(fileBasePath)) {
-                path = Paths.get(fileBasePath, safePath);
-            } else {
-                path = Paths.get(safePath);
-            }
+            Path path = resolveStoragePath(safePath);
 
             File file = path.toFile();
             if (!file.exists() || !file.isFile()) {
@@ -281,6 +271,31 @@ public class OfficeFileDownloadController {
             log.error("获取文件信息异常: filePath={}", filePath, e);
             return R.fail("获取文件信息失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 解析待读取的物理路径，download 与 info 两处共用同一口径。
+     *
+     * <p>配置了 fileBasePath 时，{@link #sanitizeFilePath} 经
+     * {@code SecurityPathUtils.resolveWithinRoot} 返回的 safePath 已经是
+     * <b>根目录内的归一化绝对路径</b>。原实现再做 {@code Paths.get(fileBasePath, safePath)}
+     * 属于二次拼接：Windows 上盘符出现在路径中段必抛 InvalidPathException，
+     * Linux 上拼出「根/根/...」双路径恒 404。现改为把绝对 safePath 相对化
+     * （relativize 等价于剥离前导分隔符/盘符）后 resolve 回根目录，
+     * normalize 后再次校验必须仍落在根内——穿越防护不弱于原口径（等价加强）。
+     */
+    private Path resolveStoragePath(String safePath) {
+        if (StrUtil.isBlank(fileBasePath)) {
+            return Paths.get(safePath);
+        }
+        Path base = Paths.get(fileBasePath).toAbsolutePath().normalize();
+        Path candidate = Paths.get(safePath);
+        Path relative = candidate.isAbsolute() ? base.relativize(candidate) : candidate;
+        Path resolved = base.resolve(relative).normalize();
+        if (!resolved.startsWith(base)) {
+            throw new IllegalArgumentException("非法的文件路径，禁止访问根目录之外的位置: " + safePath);
+        }
+        return resolved;
     }
 
     /**
