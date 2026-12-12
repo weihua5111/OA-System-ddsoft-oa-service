@@ -422,13 +422,14 @@ class FileManagerDomainServiceTest {
     }
 
     @Test
-    void 可预览判定_未知类型抛数组越界_疑似缺陷锁定() {
-        // 疑似缺陷：isPreviewable 取 type.getExtensions()[0]，OTHER 的扩展名数组为空，
-        // 未知扩展名/无扩展名文件名直接 ArrayIndexOutOfBoundsException。只锁现状不修。
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> service.isPreviewable("noext"));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> service.isPreviewable("a.unknownext"));
-        assertThrows(ArrayIndexOutOfBoundsException.class, () -> service.isPreviewable(null));
-        // 现状quirk：判定用类型首扩展名而非真实扩展名（csv 归 Excel 后按 xls 判定）
+    void 可预览判定_OTHER与空扩展名返回false不抛异常() {
+        // 修复后：OTHER 的扩展名数组为空不再取 [0] 越界，未知/无扩展名/null 一律不可预览。
+        assertFalse(service.isPreviewable("noext"));
+        assertFalse(service.isPreviewable("a.unknownext"));
+        assertFalse(service.isPreviewable(null));
+        assertFalse(service.isPreviewable(""));
+        assertFalse(service.isPreviewable("a."));
+        // 已知类型仍按类型首扩展名判定（csv 归 Excel 后按 xls 判定）
         assertTrue(service.isPreviewable("a.csv"));
     }
 }

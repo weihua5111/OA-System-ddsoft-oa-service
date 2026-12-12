@@ -486,11 +486,15 @@ public class FileManagerDomainService {
     /**
      *
      * @param fileName 文件名称
-     * @return true 表示可预览
+     * @return true 表示可预览；OTHER/未知/无扩展名一律不可预览，不抛异常
      */
     public boolean isPreviewable(String fileName) {
         FileType type = getFileType(fileName);
-        return FileType.isPreviewable(type.getExtensions()[0]);
+        String[] extensions = type.getExtensions();
+        if (extensions.length == 0) {
+            return false;
+        }
+        return FileType.isPreviewable(extensions[0]);
     }
 
     // ==================== 内部类：访问结果 ====================
