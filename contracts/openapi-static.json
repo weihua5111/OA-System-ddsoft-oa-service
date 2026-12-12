@@ -7843,6 +7843,10 @@
           },
           "tenantId": {
             "type": "string"
+          },
+          "updateTime": {
+            "format": "date-time",
+            "type": "string"
           }
         },
         "type": "object"
@@ -8568,6 +8572,10 @@
             "type": "string"
           },
           "tenantId": {
+            "type": "string"
+          },
+          "updateTime": {
+            "format": "date-time",
             "type": "string"
           }
         },
