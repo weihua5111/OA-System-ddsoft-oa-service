@@ -74,6 +74,25 @@ public class OpinionRepositoryAdapter implements OpinionRepository {
         return opinionMapper.updateScore(opinionId, score, scoreUserId);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>AD-002 第十批：只设置迁移前 saveOpinion 调用点实际设置的六个字段，
+     * 逐字搬移 setter 集——opinionTypeCode 经 PO 的 setOpinionTypeStr 转换
+     * （null/未知代码→0），<b>不调用 setOpinionId</b>（不触发 null→UUID 兜底，
+     * opinionId 保持 null 不参与插入），走 BaseMapper.insert 而非 insertOpinion。
+     */
+    @Override
+    public int insertForTimingSubmit(org.flowengine.workflow.domain.model.opinion.TimingSubmitOpinion opinion) {
+        OpinionPO po = new OpinionPO();
+        po.setInstId(opinion.instId());
+        po.setStepId(opinion.stepId());
+        po.setUserId(opinion.userId());
+        po.setContent(opinion.content());
+        po.setOpinionTypeStr(opinion.opinionTypeCode());
+        po.setCreateTime(opinion.createTime());
+        return opinionMapper.insert(po);
+    }
+
     private List<Opinion> convertToDomainList(List<OpinionPO> pos) {
         if (pos == null) {
             return List.of();

@@ -9,11 +9,11 @@ import org.flowengine.workflow.application.workflow.vo.ProcOpinionVO;
 import org.flowengine.workflow.application.workflow.vo.ProcTaskVO;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcTaskMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcOpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcTaskPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcOpinionPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.opinion.ProcOpinion;
+import org.flowengine.workflow.domain.model.task.ProcTask;
+import org.flowengine.workflow.domain.repository.ProcOpinionRepository;
+import org.flowengine.workflow.domain.repository.ProcTaskRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,10 +29,10 @@ public class ProcessTaskApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessTaskApplicationService.class);
 
-    private final ProcTaskMapper procTaskMapper;
-    private final ProcOpinionMapper procOpinionMapper;
+    private final ProcTaskRepository procTaskRepository;
+    private final ProcOpinionRepository procOpinionRepository;
     private final OpinionApplicationService opinionApplicationService;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
 
     /**
      * 分页查询流程任务
@@ -40,33 +40,12 @@ public class ProcessTaskApplicationService {
     public List<ProcTaskVO> queryPage(ProcessTaskQueryDTO query) {
         log.info("查询流程任务列表: assignee={}, status={}", query.getAssignee(), query.getStatus());
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcTaskPO>();
-
-        if (query.getAssignee() != null && !query.getAssignee().isBlank()) {
-            wrapper.eq(ProcTaskPO::getAssignee, query.getAssignee());
-        }
-        if (query.getStatus() != null) {
-            wrapper.eq(ProcTaskPO::getStatus, query.getStatus());
-        }
-        if (query.getProcDefKey() != null && !query.getProcDefKey().isBlank()) {
-            wrapper.eq(ProcTaskPO::getProcDefKey, query.getProcDefKey());
-        }
-        if (query.getProcInstId() != null && !query.getProcInstId().isBlank()) {
-            wrapper.eq(ProcTaskPO::getProcInstId, query.getProcInstId());
-        }
-        if (query.getBusinessKey() != null && !query.getBusinessKey().isBlank()) {
-            wrapper.eq(ProcTaskPO::getBusinessKey, query.getBusinessKey());
-        }
-
-        wrapper.eq(ProcTaskPO::getDelFlag, 0)
-                .orderByDesc(ProcTaskPO::getCreateTime);
-
-        int offset = (query.getPageNum() - 1) * query.getPageSize();
-        List<ProcTaskPO> poList = procTaskMapper.selectPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(offset / query.getPageSize() + 1, query.getPageSize()),
-                wrapper
-        ).getRecords();
-        return WorkflowPOConverter.INSTANCE.toProcTaskVOList(poList);
+        // Wrapper 拼装与分页口径下沉 ProcTaskRepositoryAdapter（第十批），条件/排序/整除页码逐字保持
+        List<ProcTask> taskList = procTaskRepository.findPage(
+                query.getAssignee(), query.getStatus(), query.getProcDefKey(),
+                query.getProcInstId(), query.getBusinessKey(),
+                query.getPageNum(), query.getPageSize());
+        return WorkflowPOConverter.INSTANCE.toProcTaskVOListFromDomain(taskList);
     }
 
     /**
@@ -74,8 +53,8 @@ public class ProcessTaskApplicationService {
      */
     public List<ProcTaskVO> getTodoTasks(String assignee) {
         log.info("查询待办任务: assignee={}", assignee);
-        List<ProcTaskPO> poList = procTaskMapper.selectTodoByAssignee(assignee);
-        return WorkflowPOConverter.INSTANCE.toProcTaskVOList(poList);
+        List<ProcTask> taskList = procTaskRepository.findTodoByAssignee(assignee);
+        return WorkflowPOConverter.INSTANCE.toProcTaskVOListFromDomain(taskList);
     }
 
     /**
@@ -83,11 +62,11 @@ public class ProcessTaskApplicationService {
      */
     public ProcTaskVO getByTaskId(String taskId) {
         log.info("查询任务详情: taskId={}", taskId);
-        ProcTaskPO po = procTaskMapper.selectByTaskId(taskId);
+        ProcTask po = procTaskRepository.findByTaskId(taskId);
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("任务不存在 " + taskId);
         }
-        return WorkflowPOConverter.INSTANCE.toProcTaskVO(po);
+        return WorkflowPOConverter.INSTANCE.toProcTaskVOFromDomain(po);
     }
 
     /**
@@ -97,16 +76,16 @@ public class ProcessTaskApplicationService {
     public void claim(String taskId, String userId) {
         log.info("签收任务: taskId={}, userId={}", taskId, userId);
 
-        ProcTaskPO po = procTaskMapper.selectByTaskId(taskId);
+        ProcTask po = procTaskRepository.findByTaskId(taskId);
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("任务不存在");
         }
 
-        flowableEngineService.claimTask(taskId, userId);
+        flowableEngineGateway.claimTask(taskId, userId);
 
         po.setAssignee(userId);
         po.setStatus(1);
-        procTaskMapper.updateById(po);
+        procTaskRepository.updateById(po);
 
         log.info("签收任务成功: taskId={}", taskId);
     }
@@ -118,23 +97,23 @@ public class ProcessTaskApplicationService {
     public void complete(ProcessTaskActionDTO dto, String userId) {
         log.info("完成任务: taskId={}, action={}", dto.getTaskId(), dto.getActionType());
 
-        ProcTaskPO po = procTaskMapper.selectByTaskId(dto.getTaskId());
+        ProcTask po = procTaskRepository.findByTaskId(dto.getTaskId());
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("任务不存在");
         }
 
         // 根据操作类型处理
         switch (dto.getActionType()) {
-            case "approve" -> flowableEngineService.completeTask(dto.getTaskId(), dto.getVariables());
-            case "reject" -> flowableEngineService.rejectTask(dto.getTaskId(), dto.getOpinion(), null);
-            case "back" -> flowableEngineService.backTask(dto.getTaskId(), dto.getBackToTaskId());
-            case "transfer" -> flowableEngineService.transferTask(dto.getTaskId(), dto.getTransferTo());
-            case "delegate" -> flowableEngineService.delegateTask(dto.getTaskId(), dto.getDelegateTo());
+            case "approve" -> flowableEngineGateway.completeTask(dto.getTaskId(), dto.getVariables());
+            case "reject" -> flowableEngineGateway.rejectTask(dto.getTaskId(), dto.getOpinion(), null);
+            case "back" -> flowableEngineGateway.backTask(dto.getTaskId(), dto.getBackToTaskId());
+            case "transfer" -> flowableEngineGateway.transferTask(dto.getTaskId(), dto.getTransferTo());
+            case "delegate" -> flowableEngineGateway.delegateTask(dto.getTaskId(), dto.getDelegateTo());
             default -> throw new WorkflowBusinessException("不支持的操作类型: " + dto.getActionType());
         }
 
         // 记录审批意见
-        ProcOpinionPO opinion = new ProcOpinionPO();
+        ProcOpinion opinion = new ProcOpinion();
         opinion.setInstId(po.getProcInstId());
         opinion.setTaskId(dto.getTaskId());
         opinion.setApprover(userId);
@@ -144,12 +123,12 @@ public class ProcessTaskApplicationService {
         opinion.setBusinessKey(po.getBusinessKey());
         opinion.setBusinessType(po.getBusinessType());
         opinion.setCreateTime(java.time.LocalDateTime.now());
-        procOpinionMapper.insert(opinion);
+        procOpinionRepository.insert(opinion);
 
         // 更新任务状态
         po.setStatus(2);
         po.setEndTime(java.time.LocalDateTime.now());
-        procTaskMapper.updateById(po);
+        procTaskRepository.updateById(po);
 
         log.info("完成任务成功: taskId={}", dto.getTaskId());
     }

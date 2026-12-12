@@ -8,11 +8,11 @@ import org.flowengine.workflow.application.workflow.dto.UrgeTargetVO;
 import org.flowengine.workflow.application.workflow.vo.InstUrgeVO;
 import org.flowengine.workflow.domain.enums.UrgeTypeEnum;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,9 +31,9 @@ import java.util.Map;
 public class WorkflowUrgeApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowUrgeApplicationService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstUrgeMapper instUrgeMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final InstInfoRepository instInfoRepository;
+    private final InstUrgeRepository instUrgeRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final NotificationApplicationService notificationApplicationService;
     private final ProcessOperateLogService processOperateLogService;
 
@@ -49,13 +49,13 @@ public class WorkflowUrgeApplicationService {
     public UrgeResultVO workFlowInstUrge(UrgeProcessDTO dto, String operatorId) {
         log.info("催办全部待办人: instId={}, operatorId={}", dto.getInstId(), operatorId);
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(dto.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(dto.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在: " + dto.getInstId());
         }
 
         // 获取所有待办任务及其办理人
-        List<Map<String, Object>> pendingTasks = flowableEngineService.getPendingTasksByInstanceId(dto.getInstId());
+        List<Map<String, Object>> pendingTasks = flowableEngineGateway.getPendingTasksByInstanceId(dto.getInstId());
         if (pendingTasks == null || pendingTasks.isEmpty()) {
             return new UrgeResultVO(true, 0, "当前没有待办任务", List.of());
         }
@@ -120,13 +120,13 @@ public class WorkflowUrgeApplicationService {
             throw new WorkflowBusinessException("被催办人ID不能为空");
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(dto.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(dto.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在: " + dto.getInstId());
         }
 
         // 获取该用户在此实例下的待办任务
-        List<Map<String, Object>> userTasks = flowableEngineService.getPendingTasksByInstanceAndUser(dto.getInstId(), dto.getUserId());
+        List<Map<String, Object>> userTasks = flowableEngineGateway.getPendingTasksByInstanceAndUser(dto.getInstId(), dto.getUserId());
         if (userTasks == null || userTasks.isEmpty()) {
             return new UrgeResultVO(true, 0, "该用户没有待办任务", List.of());
         }
@@ -175,7 +175,7 @@ public class WorkflowUrgeApplicationService {
      */
     private void sendUrgeNotification(String instId, String taskId, String userId, String stepName, String message) {
         log.debug("发送催促通知: instId={}, taskId={}, userId={}", instId, taskId, userId);
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         String title = "流程催促提醒: " + (instInfo != null ? instInfo.getName() : "流程") + " - " + stepName;
         String content = message;
         notificationApplicationService.sendNotification(userId, title, content, "URGE");
@@ -186,7 +186,7 @@ public class WorkflowUrgeApplicationService {
      */
     private void saveUrgeRecord(String instId, String taskId, String stepName,
                                  String operatorId, String targetUserId, String message) {
-        InstUrgePO urgeRecord = new InstUrgePO();
+        InstUrge urgeRecord = new InstUrge();
         urgeRecord.setInstId(instId);
         urgeRecord.setTaskId(taskId);
         urgeRecord.setStepName(stepName);
@@ -197,7 +197,7 @@ public class WorkflowUrgeApplicationService {
         urgeRecord.setUrgeTime(LocalDateTime.now());
         urgeRecord.setCreateTime(LocalDateTime.now());
         urgeRecord.setDelFlag(0);
-        instUrgeMapper.insert(urgeRecord);
+        instUrgeRepository.insert(urgeRecord);
     }
 
     /**
@@ -205,14 +205,14 @@ public class WorkflowUrgeApplicationService {
      */
     public List<InstUrgeVO> getUrgeRecords(String instId) {
         log.info("查询催促记录: instId={}", instId);
-        List<InstUrgePO> poList = instUrgeMapper.selectByInstId(instId);
-        return WorkflowPOConverter.INSTANCE.toInstUrgeVOList(poList);
+        List<InstUrge> urgeList = instUrgeRepository.findByInstId(instId);
+        return WorkflowPOConverter.INSTANCE.toInstUrgeVOListFromDomain(urgeList);
     }
 
     /**
      * 统计用户被催促次数
      */
     public int countUserUrges(String userId) {
-        return instUrgeMapper.countByToUserId(userId);
+        return instUrgeRepository.countByToUserId(userId);
     }
 }

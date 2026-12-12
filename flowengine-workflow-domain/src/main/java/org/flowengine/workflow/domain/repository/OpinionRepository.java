@@ -51,4 +51,19 @@ public interface OpinionRepository {
 
     /** 更新意见评分，返回影响行数。 */
     int updateScore(String opinionId, Integer score, String scoreUserId);
+
+    /**
+     * 定时提交审批意见写入（BaseMapper.insert 通道，六字段最小子集）。
+     *
+     * <p>AD-002 第十批新增：等价替换 TimingSubmitApplicationService.saveOpinion 的
+     * {@code OpinionMapper.insert(OpinionPO)} 直连。<b>与 {@link #save} 刻意分立</b>：
+     * save 走 insertOpinion 自定义 SQL 且全字段转换会触发 opinionId 兜底 setter；
+     * 本方法只设置投影携带的六个字段（opinionId 保持 null 不参与插入），
+     * opinionTypeCode 经 PO 的 setOpinionTypeStr 转换（null/未知代码→0），
+     * 与迁移前调用点逐字等价。
+     *
+     * @param opinion 定时提交意见投影
+     * @return 受影响行数
+     */
+    int insertForTimingSubmit(org.flowengine.workflow.domain.model.opinion.TimingSubmitOpinion opinion);
 }

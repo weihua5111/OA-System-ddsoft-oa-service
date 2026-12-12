@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.task;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.TimingSubmitApplicationService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitPO;
+import org.flowengine.workflow.domain.model.instance.TimingSubmit;
+import org.flowengine.workflow.domain.repository.TimingSubmitRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -34,7 +34,7 @@ public class TimingSubmitTask {
 
     private static final int BATCH_SIZE = 100;
 
-    private final TimingSubmitMapper timingSubmitMapper;
+    private final TimingSubmitRepository timingSubmitRepository;
     private final TimingSubmitApplicationService timingSubmitApplicationService;
 
     /**
@@ -49,7 +49,7 @@ public class TimingSubmitTask {
             // 原来这里用 selectList 只按 status=pending 过滤，没有 submit_time 条件，
             // 设定为「明天 9:00 自动提交」的记录会在保存后的下一次扫描（本任务 60 秒一轮）就被执行掉；
             // 而且 selectList 无 LIMIT，会把全部 pending 记录一次性拉进内存再在循环里截断。
-            List<TimingSubmitPO> expiredList = timingSubmitMapper.selectPendingSubmits(
+            List<TimingSubmit> expiredList = timingSubmitRepository.findPendingSubmits(
                     LocalDateTime.now(), BATCH_SIZE);
 
             if (expiredList == null || expiredList.isEmpty()) {
@@ -63,7 +63,7 @@ public class TimingSubmitTask {
             int skipped = 0;
             int failed = 0;
 
-            for (TimingSubmitPO submit : expiredList) {
+            for (TimingSubmit submit : expiredList) {
                 try {
                     // 状态流转统一交给 executeTimingSubmit，调度器不再自己改状态。
                     // 原来这里是先 updateById 把状态改成 executing，再调用 executeTimingSubmit；
@@ -104,7 +104,7 @@ public class TimingSubmitTask {
      */
     private void markAsFailed(String id, String errorMessage) {
         try {
-            int rows = timingSubmitMapper.casExecutingToFailed(
+            int rows = timingSubmitRepository.casExecutingToFailed(
                     id, LocalDateTime.now(), errorMessage);
             if (rows == 0) {
                 log.debug("定时提交失败标记跳过：记录已非 executing，不覆盖当前状态: id={}", id);

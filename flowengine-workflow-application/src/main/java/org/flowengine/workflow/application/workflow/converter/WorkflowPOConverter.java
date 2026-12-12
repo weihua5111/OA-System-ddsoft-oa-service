@@ -417,6 +417,26 @@ public interface WorkflowPOConverter {
     ProcTaskVO toProcTaskVO(ProcTaskPO po);
     List<ProcTaskVO> toProcTaskVOList(List<ProcTaskPO> poList);
 
+    /**
+     * AD-002 第十批：领域模型 ProcTask（ProcTaskRepository 端口出参）转 VO。
+     * 字段映射与上方 toProcTaskVO(ProcTaskPO) 逐字对齐（10 个 ignore 保持，
+     * priority String→Integer 转换口径不变）。
+     */
+    @Mappings({
+        @Mapping(target = "instId", ignore = true),
+        @Mapping(target = "procId", ignore = true),
+        @Mapping(target = "procKey", ignore = true),
+        @Mapping(target = "stepId", ignore = true),
+        @Mapping(target = "stepName", ignore = true),
+        @Mapping(target = "assigneeName", ignore = true),
+        @Mapping(target = "startTime", ignore = true),
+        @Mapping(target = "taskStatus", ignore = true),
+        @Mapping(target = "delegationStatus", ignore = true),
+        @Mapping(target = "description", ignore = true)
+    })
+    ProcTaskVO toProcTaskVOFromDomain(org.flowengine.workflow.domain.model.task.ProcTask task);
+    List<ProcTaskVO> toProcTaskVOListFromDomain(List<org.flowengine.workflow.domain.model.task.ProcTask> taskList);
+
     // ========== ProcSetting PO/VO ==========
     @Mappings({
         @Mapping(target = "description", ignore = true),
@@ -610,6 +630,21 @@ public interface WorkflowPOConverter {
     })
     InstUrgeVO toInstUrgeVO(InstUrgePO po);
     List<InstUrgeVO> toInstUrgeVOList(List<InstUrgePO> poList);
+
+    /**
+     * AD-002 第十批：领域模型 InstUrge（InstUrgeRepository 端口出参）转 VO。
+     * 字段映射与上方 toInstUrgeVO(InstUrgePO) 逐字对齐（6 个 ignore 保持）。
+     */
+    @Mappings({
+        @Mapping(target = "urgeId", ignore = true),
+        @Mapping(target = "procId", ignore = true),
+        @Mapping(target = "urgeUserId", ignore = true),
+        @Mapping(target = "urgeUserName", ignore = true),
+        @Mapping(target = "targetUserId", ignore = true),
+        @Mapping(target = "targetUserName", ignore = true)
+    })
+    InstUrgeVO toInstUrgeVOFromDomain(org.flowengine.workflow.domain.model.instance.InstUrge urge);
+    List<InstUrgeVO> toInstUrgeVOListFromDomain(List<org.flowengine.workflow.domain.model.instance.InstUrge> urgeList);
 
     // ========== Category 领域模型/VO 转换 ==========
     // 开发时间：2026-09-04 DDD 分层整改：将 CategoryPO 替换为 Category 领域模型

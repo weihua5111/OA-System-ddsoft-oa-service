@@ -42,6 +42,12 @@ public class InstUrgeRepositoryAdapter implements InstUrgeRepository {
         return pos.stream().map(InstUrgeRepositoryAdapter::toDomain).collect(Collectors.toList());
     }
 
+    /** {@inheritDoc} 单参原样转交自定义 SQL，返回值不做加工（第十批新增）。 */
+    @Override
+    public int countByToUserId(String userId) {
+        return instUrgeMapper.countByToUserId(userId);
+    }
+
     /**
      * 领域模型转 PO（手写逐字段，禁反射/BeanUtils）。
      */

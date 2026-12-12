@@ -794,4 +794,30 @@ public interface FlowableEngineGateway {
      */
     org.flowengine.workflow.domain.model.definition.EngineDeployedDefinition findLatestDefinitionByDeploymentId(
             String deploymentId);
+
+    // ==================== AD-002 第十批新增（Urge/ProcessTask 注入端口化，薄委托） ====================
+
+    /**
+     * 获取待办任务详细信息（按流程实例和用户）。
+     * <p>第十批：薄委托 {@code FlowableEngineService.getPendingTasksByInstanceAndUser}，
+     * 键集（taskId/taskName/assignee/createTime）由引擎侧承载，原样返回不做加工。
+     * 与 {@link #getPendingTasksByInstanceId} 同源同键集，仅多 taskAssignee 过滤。
+     *
+     * @param processInstanceId 流程实例ID
+     * @param userId            办理人用户ID
+     * @return 待办任务信息列表
+     */
+    List<Map<String, Object>> getPendingTasksByInstanceAndUser(String processInstanceId, String userId);
+
+    /**
+     * 退回任务（引擎 complete + __back_reason 变量通道）。
+     * <p>第十批：薄委托 {@code FlowableEngineService.backTask}，两参原样转交；
+     * 任务不存在抛 {@code FlowableObjectNotFoundException}（文案「任务不存在: 」由引擎侧承载），
+     * reason 为 null 时引擎侧兜底「退回」。与 {@link #rejectTask}（驳回意见通道）
+     * 刻意不同口径，不可互换。
+     *
+     * @param taskId 任务ID
+     * @param reason 退回原因（可空）
+     */
+    void backTask(String taskId, String reason);
 }

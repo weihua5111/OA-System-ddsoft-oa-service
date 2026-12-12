@@ -536,6 +536,20 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         return flowableEngineService.getPendingTasksByInstanceId(processInstanceId);
     }
 
+    // ==================== AD-002 第十批新增（Urge/ProcessTask 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 两参原样转交，返回值不做加工（键集由引擎侧承载）。 */
+    @Override
+    public List<Map<String, Object>> getPendingTasksByInstanceAndUser(String processInstanceId, String userId) {
+        return flowableEngineService.getPendingTasksByInstanceAndUser(processInstanceId, userId);
+    }
+
+    /** {@inheritDoc} 两参原样转交，异常不吞（任务不存在文案由引擎侧承载）。 */
+    @Override
+    public void backTask(String taskId, String reason) {
+        flowableEngineService.backTask(taskId, reason);
+    }
+
     /** {@inheritDoc} 三参原样转交，异常不吞（任务不存在/目标用户为空文案由引擎侧承载）。 */
     @Override
     public void forwardTask(String taskId, String targetUserId, String opinion) {

@@ -1,10 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.TimingSubmit;
+import org.flowengine.workflow.domain.model.opinion.TimingSubmitOpinion;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
+import org.flowengine.workflow.domain.repository.TimingSubmitRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -47,6 +48,8 @@ import static org.mockito.Mockito.*;
  * <p>注意：这里用 Mockito 模拟 CAS 的返回值来验证「调用方的分支是否写对」，
  * 真实 SQL 的原子性由数据库的行锁保证（{@code UPDATE ... WHERE status='pending'}），
  * 属于集成测试范畴，不在本用例覆盖范围内。
+ *
+ * <p>AD-002 第十批：注入端口化后桩类型由 Mapper/PO 换为 domain 端口/模型，断言零改。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -55,28 +58,25 @@ import static org.mockito.Mockito.*;
 class TimingSubmitApplicationServiceCasTest {
 
     @Mock
-    private TimingSubmitMapper timingSubmitMapper;
+    private TimingSubmitRepository timingSubmitRepository;
 
     @Mock
-    private InstStepMapper instStepMapper;
-
-    @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
 
     @Mock
     private SendMsgApplicationService sendMsgApplicationService;
 
     @Mock
-    private OpinionMapper opinionMapper;
+    private OpinionRepository opinionRepository;
 
     @InjectMocks
     private TimingSubmitApplicationService service;
 
-    private TimingSubmitPO pendingRecord;
+    private TimingSubmit pendingRecord;
 
     @BeforeEach
     void setUp() {
-        pendingRecord = new TimingSubmitPO();
+        pendingRecord = new TimingSubmit();
         pendingRecord.setId("TS-1001");
         pendingRecord.setTaskId("TASK-2001");
         pendingRecord.setInstId("INST-3001");
@@ -91,23 +91,23 @@ class TimingSubmitApplicationServiceCasTest {
     @Test
     @DisplayName("记录不存在：返回 NOT_FOUND 且不尝试抢占")
     void shouldReturnNotFoundWhenRecordMissing() {
-        when(timingSubmitMapper.selectById("TS-NONE")).thenReturn(null);
+        when(timingSubmitRepository.findById("TS-NONE")).thenReturn(null);
 
         TimingSubmitApplicationService.ExecuteOutcome outcome =
                 service.executeTimingSubmit("TS-NONE");
 
         assertEquals(TimingSubmitApplicationService.ExecuteOutcome.NOT_FOUND, outcome);
         // 记录都没有，不应发出任何 CAS 或提交动作
-        verify(timingSubmitMapper, never()).casPendingToExecuting(anyString(), any());
-        verify(flowableEngineService, never()).completeTask(anyString(), any());
+        verify(timingSubmitRepository, never()).casPendingToExecuting(anyString(), any());
+        verify(flowableEngineGateway, never()).completeTask(anyString(), any());
     }
 
     @Test
     @DisplayName("CAS 未抢到：返回 SKIPPED，不得触达任何提交副作用")
     void shouldSkipWhenCasFails() {
-        when(timingSubmitMapper.selectById("TS-1001")).thenReturn(pendingRecord);
+        when(timingSubmitRepository.findById("TS-1001")).thenReturn(pendingRecord);
         // 模拟「未到期 / 已被其他节点抢占 / 状态已变更」——数据库条件更新命中 0 行
-        when(timingSubmitMapper.casPendingToExecuting(eq("TS-1001"), any(LocalDateTime.class)))
+        when(timingSubmitRepository.casPendingToExecuting(eq("TS-1001"), any(LocalDateTime.class)))
                 .thenReturn(0);
 
         TimingSubmitApplicationService.ExecuteOutcome outcome =
@@ -117,44 +117,44 @@ class TimingSubmitApplicationServiceCasTest {
         assertEquals(TimingSubmitApplicationService.ExecuteOutcome.SKIPPED, outcome,
                 "抢不到 CAS 必须返回 SKIPPED，否则调度器统计会把未执行计入成功");
         // 抢不到就绝不能往下走：不写意见、不推进流程、不回写状态
-        verify(flowableEngineService, never()).completeTask(anyString(), any());
-        verify(opinionMapper, never()).insert(any(org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO.class));
-        verify(timingSubmitMapper, never()).updateById(any(TimingSubmitPO.class));
+        verify(flowableEngineGateway, never()).completeTask(anyString(), any());
+        verify(opinionRepository, never()).insertForTimingSubmit(any(TimingSubmitOpinion.class));
+        verify(timingSubmitRepository, never()).updateById(any(TimingSubmit.class));
     }
 
     @Test
     @DisplayName("CAS 抢到：推进到 executing 并返回 EXECUTED")
     void shouldExecuteWhenCasWins() {
-        when(timingSubmitMapper.selectById("TS-1001")).thenReturn(pendingRecord);
-        when(timingSubmitMapper.casPendingToExecuting(eq("TS-1001"), any(LocalDateTime.class)))
+        when(timingSubmitRepository.findById("TS-1001")).thenReturn(pendingRecord);
+        when(timingSubmitRepository.casPendingToExecuting(eq("TS-1001"), any(LocalDateTime.class)))
                 .thenReturn(1);
         // 任务仍然存在，可供提交
-        org.flowable.task.api.Task task = mock(org.flowable.task.api.Task.class);
-        when(flowableEngineService.getTaskById("TASK-2001")).thenReturn(task);
+        EngineTask task = new EngineTask("TASK-2001", "STEP-4001", null, null, "INST-3001", null);
+        when(flowableEngineGateway.findTaskById("TASK-2001")).thenReturn(task);
 
         TimingSubmitApplicationService.ExecuteOutcome outcome =
                 service.executeTimingSubmit("TS-1001");
 
         assertEquals(TimingSubmitApplicationService.ExecuteOutcome.EXECUTED, outcome);
-        verify(flowableEngineService, times(1)).completeTask(eq("TASK-2001"), any());
+        verify(flowableEngineGateway, times(1)).completeTask(eq("TASK-2001"), any());
         // 执行成功后状态应回写为 completed
         assertEquals(TimingSubmitApplicationService.STATUS_COMPLETED, pendingRecord.getStatus());
-        verify(timingSubmitMapper, times(1)).updateById(any(TimingSubmitPO.class));
+        verify(timingSubmitRepository, times(1)).updateById(any(TimingSubmit.class));
     }
 
     @Test
     @DisplayName("并发抢占：同一记录 N 个线程只有 1 个能通过 CAS")
     void shouldAllowOnlyOneWinnerUnderConcurrency() throws Exception {
         final int threads = 16;
-        when(timingSubmitMapper.selectById("TS-1001")).thenReturn(pendingRecord);
+        when(timingSubmitRepository.findById("TS-1001")).thenReturn(pendingRecord);
 
         // 用原子量模拟数据库的 CAS 语义：自增前的值为 0 的那一次才算抢到（其余返回 0）
         AtomicInteger claimCounter = new AtomicInteger(0);
-        when(timingSubmitMapper.casPendingToExecuting(eq("TS-1001"), any(LocalDateTime.class)))
+        when(timingSubmitRepository.casPendingToExecuting(eq("TS-1001"), any(LocalDateTime.class)))
                 .thenAnswer(invocation -> claimCounter.getAndIncrement() == 0 ? 1 : 0);
 
-        org.flowable.task.api.Task task = mock(org.flowable.task.api.Task.class);
-        when(flowableEngineService.getTaskById("TASK-2001")).thenReturn(task);
+        EngineTask task = new EngineTask("TASK-2001", "STEP-4001", null, null, "INST-3001", null);
+        when(flowableEngineGateway.findTaskById("TASK-2001")).thenReturn(task);
 
         AtomicInteger executed = new AtomicInteger(0);
         AtomicInteger skipped = new AtomicInteger(0);
@@ -188,6 +188,6 @@ class TimingSubmitApplicationServiceCasTest {
 
         assertEquals(1, executed.get(), "同一条记录在并发下只允许被一个线程抢到");
         assertEquals(threads - 1, skipped.get(), "其余线程必须全部以 SKIPPED 结束，不得静默执行");
-        verify(flowableEngineService, times(1)).completeTask(eq("TASK-2001"), any());
+        verify(flowableEngineGateway, times(1)).completeTask(eq("TASK-2001"), any());
     }
 }

@@ -4,12 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitDTO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowStatusEnum;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitPO;
-import org.flowable.task.api.Task;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.TimingSubmit;
+import org.flowengine.workflow.domain.model.opinion.TimingSubmitOpinion;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
+import org.flowengine.workflow.domain.repository.TimingSubmitRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *       事务提交之前任务就可能开始执行；一旦事务回滚，会留下一个指向不存在记录的调度任务。</li>
  * </ol>
  * 删除内存调度后，执行时机的唯一依据是数据库中的 {@code status} 与 {@code submit_time}，
- * 由 {@link TimingSubmitMapper#casPendingToExecuting} 在数据库层保证"只有一条路径能抢到"。
+ * 由 {@link TimingSubmitRepository#casPendingToExecuting} 在数据库层保证"只有一条路径能抢到"。
  */
 @Service
 @RequiredArgsConstructor
@@ -73,10 +73,10 @@ public class TimingSubmitApplicationService {
 
     // ==================== 依赖注入 ====================
 
-    private final TimingSubmitMapper timingSubmitMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final TimingSubmitRepository timingSubmitRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final SendMsgApplicationService sendMsgApplicationService;
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
 
     // ==================== 运行时状态 ====================
 
@@ -94,18 +94,14 @@ public class TimingSubmitApplicationService {
 
         try {
             // 检查是否有执行中的任务被中断
-            List<TimingSubmitPO> executingTasks = timingSubmitMapper.selectList(
-                    new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<TimingSubmitPO>()
-                            .eq(TimingSubmitPO::getStatus, STATUS_EXECUTING)
-                            .eq(TimingSubmitPO::getDelFlag, 0)
-            );
+            List<TimingSubmit> executingTasks = timingSubmitRepository.findExecuting();
 
             if (executingTasks != null && !executingTasks.isEmpty()) {
                 log.warn("发现{}个执行中的遗留任务，将状态重置为pending", executingTasks.size());
-                for (TimingSubmitPO task : executingTasks) {
+                for (TimingSubmit task : executingTasks) {
                     task.setStatus(STATUS_PENDING);
                     task.setUpdateTime(LocalDateTime.now());
-                    timingSubmitMapper.updateById(task);
+                    timingSubmitRepository.updateById(task);
                 }
             }
 
@@ -140,25 +136,25 @@ public class TimingSubmitApplicationService {
                 dto.getTaskId(), dto.getSubmitTime(), dto.getLoginName());
 
         // 1. 验证任务是否存在
-        Task task = flowableEngineService.getTaskById(dto.getTaskId());
+        EngineTask task = flowableEngineGateway.findTaskById(dto.getTaskId());
         if (task == null) {
             return TimingSubmitResult.fail("任务不存在: " + dto.getTaskId());
         }
 
         // 2. 检查是否已存在待执行的定时提交
-        int existingCount = timingSubmitMapper.countPendingByTaskIdAndLoginName(
+        int existingCount = timingSubmitRepository.countPendingByTaskIdAndLoginName(
                 dto.getTaskId(), dto.getLoginName());
         if (existingCount > 0) {
             return TimingSubmitResult.fail("该任务已存在待执行的定时提交");
         }
 
         // 3. 保存定时提交记录
-        TimingSubmitPO timingSubmit = new TimingSubmitPO();
+        TimingSubmit timingSubmit = new TimingSubmit();
         timingSubmit.setId(generateId());
         timingSubmit.setTaskId(dto.getTaskId());
-        timingSubmit.setInstId(task.getProcessInstanceId());
-        timingSubmit.setStepId(task.getTaskDefinitionKey());
-        timingSubmit.setProcId(task.getProcessDefinitionId());
+        timingSubmit.setInstId(task.processInstanceId());
+        timingSubmit.setStepId(task.stepId());
+        timingSubmit.setProcId(task.processDefinitionId());
         timingSubmit.setUserId(dto.getUserId());
         timingSubmit.setLoginName(dto.getLoginName());
         timingSubmit.setOpinion(dto.getOpinion());
@@ -171,7 +167,7 @@ public class TimingSubmitApplicationService {
         timingSubmit.setDelFlag(0);
         timingSubmit.setTenantId(dto.getTenantId());
 
-        timingSubmitMapper.insert(timingSubmit);
+        timingSubmitRepository.insert(timingSubmit);
 
         // 不再调用 scheduleTimingTask。
         // 记录落库即为完成的全部工作，到期后由 TimingSubmitTask 的每分钟扫描统一拾取执行。
@@ -196,7 +192,7 @@ public class TimingSubmitApplicationService {
         log.info("执行定时提交: id={}", timingSubmitId);
 
         // 1. 获取定时提交记录
-        TimingSubmitPO timingSubmit = timingSubmitMapper.selectById(timingSubmitId);
+        TimingSubmit timingSubmit = timingSubmitRepository.findById(timingSubmitId);
         if (timingSubmit == null) {
             log.warn("定时提交记录不存在: {}", timingSubmitId);
             return ExecuteOutcome.NOT_FOUND;
@@ -207,7 +203,7 @@ public class TimingSubmitApplicationService {
         // 原来这里是「if 状态不是 pending 就 return；否则 updateById 设成 executing」，
         // 属于先判断后更新：多实例并发时两个节点都会读到 pending、都通过检查、各自执行一遍，
         // 同一任务被自动审批两次、流程被推进两步。改为 CAS 后由数据库保证只有一个节点能抢到。
-        int claimed = timingSubmitMapper.casPendingToExecuting(timingSubmitId, LocalDateTime.now());
+        int claimed = timingSubmitRepository.casPendingToExecuting(timingSubmitId, LocalDateTime.now());
         if (claimed == 0) {
             // CAS 里带了 submit_time 到期条件，所以"没抢到"有三种可能，
             // 日志要分开说，否则排障时会把"还没到执行时间"误当成"被别人抢先了"。
@@ -233,13 +229,13 @@ public class TimingSubmitApplicationService {
             // 处理失败（内部会按重试次数决定置为 pending 还是 failed）
             handleExecuteFailure(timingSubmit, e);
             timingSubmit.setUpdateTime(LocalDateTime.now());
-            timingSubmitMapper.updateById(timingSubmit);
+            timingSubmitRepository.updateById(timingSubmit);
             executeCounter.incrementAndGet();
             return ExecuteOutcome.FAILED;
         }
 
         timingSubmit.setUpdateTime(LocalDateTime.now());
-        timingSubmitMapper.updateById(timingSubmit);
+        timingSubmitRepository.updateById(timingSubmit);
 
         // 5. 更新计数器
         executeCounter.incrementAndGet();
@@ -249,9 +245,9 @@ public class TimingSubmitApplicationService {
     /**
      * 执行实际的提交流程
      */
-    private void executeSubmit(TimingSubmitPO timingSubmit) {
+    private void executeSubmit(TimingSubmit timingSubmit) {
         // 1. 检查任务是否还存在
-        Task task = flowableEngineService.getTaskById(timingSubmit.getTaskId());
+        EngineTask task = flowableEngineGateway.findTaskById(timingSubmit.getTaskId());
         if (task == null) {
             throw new WorkflowBusinessException("任务已不存在: " + timingSubmit.getTaskId());
         }
@@ -267,7 +263,7 @@ public class TimingSubmitApplicationService {
         saveOpinion(timingSubmit);
 
         // 4. 执行任务提交
-        flowableEngineService.completeTask(timingSubmit.getTaskId(), variables);
+        flowableEngineGateway.completeTask(timingSubmit.getTaskId(), variables);
 
         // 5. 发送通知消息
         sendMsgApplicationService.sendTodoMsg(
@@ -281,21 +277,23 @@ public class TimingSubmitApplicationService {
     /**
      * 保存审批意见
      */
-    private void saveOpinion(TimingSubmitPO timingSubmit) {
-        OpinionPO opinion = new OpinionPO();
-        opinion.setInstId(timingSubmit.getInstId());
-        opinion.setStepId(timingSubmit.getStepId());
-        opinion.setUserId(timingSubmit.getUserId());
-        opinion.setContent(timingSubmit.getOpinion());
-        opinion.setOpinionTypeStr(timingSubmit.getResult());
-        opinion.setCreateTime(LocalDateTime.now());
-        opinionMapper.insert(opinion);
+    private void saveOpinion(TimingSubmit timingSubmit) {
+        // 六字段最小子集走 OpinionRepository 专用写入通道（BaseMapper.insert 语义，
+        // opinionTypeCode 的 null/未知码落 0 的转换在 PO setter 侧完成，opinionId 不设置），
+        // 与迁移前直连 OpinionMapper.insert 逐字等价，见端口 javadoc。
+        opinionRepository.insertForTimingSubmit(new TimingSubmitOpinion(
+                timingSubmit.getInstId(),
+                timingSubmit.getStepId(),
+                timingSubmit.getUserId(),
+                timingSubmit.getOpinion(),
+                timingSubmit.getResult(),
+                LocalDateTime.now()));
     }
 
     /**
      * 处理执行失败
      */
-    private void handleExecuteFailure(TimingSubmitPO timingSubmit, Exception e) {
+    private void handleExecuteFailure(TimingSubmit timingSubmit, Exception e) {
         int retryCount = timingSubmit.getRetryCount() != null ? timingSubmit.getRetryCount() : 0;
 
         if (retryCount < MAX_RETRY_COUNT) {
@@ -328,46 +326,34 @@ public class TimingSubmitApplicationService {
     /**
      * 查询用户的定时提交记录
      */
-    public List<TimingSubmitPO> getUserTimingSubmits(String userId, String status, int page, int size) {
+    public List<TimingSubmit> getUserTimingSubmits(String userId, String status, int page, int size) {
         int offset = (page - 1) * size;
-        return timingSubmitMapper.selectByUserId(userId, status, size, offset);
+        return timingSubmitRepository.findByUserId(userId, status, size, offset);
     }
 
     /**
      * 查询指定任务的定时提交记录
      */
-    public List<TimingSubmitPO> getTaskTimingSubmits(String taskId, String loginName) {
-        return timingSubmitMapper.selectByTaskIdAndLoginName(taskId, loginName);
+    public List<TimingSubmit> getTaskTimingSubmits(String taskId, String loginName) {
+        return timingSubmitRepository.findByTaskIdAndLoginName(taskId, loginName);
     }
 
     /**
      * 统计待执行的定时提交数量
      */
     public int countPendingTimingSubmits(String taskId, String loginName) {
-        return timingSubmitMapper.countPendingByTaskIdAndLoginName(taskId, loginName);
+        return timingSubmitRepository.countPendingByTaskIdAndLoginName(taskId, loginName);
     }
 
     /**
      * 获取执行统计
      */
     public TimingSubmitStatistics getStatistics() {
-        long pending = timingSubmitMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<TimingSubmitPO>()
-                        .eq(TimingSubmitPO::getStatus, STATUS_PENDING)
-                        .eq(TimingSubmitPO::getDelFlag, 0)
-        );
+        long pending = timingSubmitRepository.countByStatus(STATUS_PENDING);
 
-        long executing = timingSubmitMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<TimingSubmitPO>()
-                        .eq(TimingSubmitPO::getStatus, STATUS_EXECUTING)
-                        .eq(TimingSubmitPO::getDelFlag, 0)
-        );
+        long executing = timingSubmitRepository.countByStatus(STATUS_EXECUTING);
 
-        long failed = timingSubmitMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<TimingSubmitPO>()
-                        .eq(TimingSubmitPO::getStatus, STATUS_FAILED)
-                        .eq(TimingSubmitPO::getDelFlag, 0)
-        );
+        long failed = timingSubmitRepository.countByStatus(STATUS_FAILED);
 
         return TimingSubmitStatistics.builder()
                 .pendingCount(pending)
@@ -386,7 +372,7 @@ public class TimingSubmitApplicationService {
     public boolean cancelTimingSubmit(String timingSubmitId, String userId) {
         log.info("取消定时提交: id={}, userId={}", timingSubmitId, userId);
 
-        TimingSubmitPO timingSubmit = timingSubmitMapper.selectById(timingSubmitId);
+        TimingSubmit timingSubmit = timingSubmitRepository.findById(timingSubmitId);
         if (timingSubmit == null) {
             return false;
         }
@@ -406,7 +392,7 @@ public class TimingSubmitApplicationService {
         // 就不会拾取（selectPendingSubmits 带 status='pending' 条件），CAS 也会因状态不匹配返回 0。
         timingSubmit.setStatus(STATUS_CANCELLED);
         timingSubmit.setUpdateTime(LocalDateTime.now());
-        timingSubmitMapper.updateById(timingSubmit);
+        timingSubmitRepository.updateById(timingSubmit);
 
         log.info("定时提交已取消: id={}", timingSubmitId);
         return true;
@@ -417,16 +403,10 @@ public class TimingSubmitApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int cancelAllUserTimingSubmits(String userId, String taskId) {
-        List<TimingSubmitPO> submits = timingSubmitMapper.selectList(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<TimingSubmitPO>()
-                        .eq(TimingSubmitPO::getUserId, userId)
-                        .eq(TimingSubmitPO::getTaskId, taskId)
-                        .eq(TimingSubmitPO::getStatus, STATUS_PENDING)
-                        .eq(TimingSubmitPO::getDelFlag, 0)
-        );
+        List<TimingSubmit> submits = timingSubmitRepository.findPendingByUserIdAndTaskId(userId, taskId);
 
         int count = 0;
-        for (TimingSubmitPO submit : submits) {
+        for (TimingSubmit submit : submits) {
             if (cancelTimingSubmit(submit.getId(), userId)) {
                 count++;
             }

@@ -38,4 +38,15 @@ public interface InstUrgeRepository {
      * @return 该实例下的催办记录（无记录时返回空列表，不返回 null）
      */
     List<InstUrge> findByInstId(String instId);
+
+    /**
+     * 统计某用户被催促次数。
+     *
+     * <p>AD-002 第十批新增：WorkflowUrgeApplicationService.countUserUrges 原先直连
+     * {@code InstUrgeMapper.countByToUserId}，自定义 SQL 原样转发，返回值不做加工。
+     *
+     * @param userId 被催办人ID
+     * @return 被催促次数
+     */
+    int countByToUserId(String userId);
 }
