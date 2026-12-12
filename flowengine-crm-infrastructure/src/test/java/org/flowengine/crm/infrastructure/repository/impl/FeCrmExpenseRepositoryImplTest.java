@@ -41,9 +41,8 @@ import static org.mockito.Mockito.when;
  * keyword 三列 OR、排序白名单。
  *
  * <p><b>现状锁定（只报不修）</b>：
- * ① selectPage 默认排序列是 expense_date，selectList 却是 create_time，两路径口径不一致；
- * ② updateBatch 走静态 Db.updateBatchById，成功返回「入参条数」而不是实际影响行数；
- * ③ selectPage/selectList 传 null query 抛 NPE。
+ * ① updateBatch 走静态 Db.updateBatchById，成功返回「入参条数」而不是实际影响行数；
+ * ② selectPage/selectList 传 null query 抛 NPE。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmExpenseRepositoryImpl 适配器契约")
@@ -154,9 +153,9 @@ class FeCrmExpenseRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage 默认 expense_date 倒序，selectList 默认 create_time 倒序（口径分叉，只报不修）")
+    @DisplayName("分页与列表默认排序统一：均为 expense_date 倒序 + id 升序；列表带 LIMIT 1000")
     @SuppressWarnings("unchecked")
-    void 分页与列表默认排序分叉() {
+    void 分页与列表默认排序统一() {
         assertThat(lastPageWrapper(new ExpenseQuery()).getSqlSegment())
                 .contains("expense_date DESC").contains("id ASC");
 
@@ -166,7 +165,8 @@ class FeCrmExpenseRepositoryImplTest {
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment())
-                .contains("create_time DESC").contains("id ASC").contains("LIMIT 1000");
+                .contains("expense_date DESC").contains("id ASC").contains("LIMIT 1000")
+                .doesNotContain("create_time DESC");
     }
 
     @Test

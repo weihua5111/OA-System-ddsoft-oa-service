@@ -98,8 +98,10 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
     @Override
     public List<FeCrmInvoice> selectList(InvoiceQuery query) {
         LambdaQueryWrapper<FeCrmInvoicePO> wrapper = buildWrapper(query);
+        // 默认排序与 selectPage 同口径：业务日期倒序 —— create_time 只是入库时间，
+        // 补录的历史单据按入库时间排会插到最前，业务列表要按业务发生日期看
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
-                FeCrmInvoicePO::getId, FeCrmInvoicePO::getCreateTime);
+                FeCrmInvoicePO::getId, FeCrmInvoicePO::getInvoiceDate);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()
                 .map(FeCrmInvoiceConverter::toDomain)

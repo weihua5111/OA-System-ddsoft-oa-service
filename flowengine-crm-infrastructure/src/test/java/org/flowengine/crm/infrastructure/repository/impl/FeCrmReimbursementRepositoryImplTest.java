@@ -40,8 +40,7 @@ import static org.mockito.Mockito.when;
  * <p>钉死：apply_time 是 timestamp，dateEnd 用「次日 00:00 开区间 lt」而不是 23:59:59
  * （防毫秒精度漏单）、keyword 双列 OR。
  *
- * <p><b>现状锁定（只报不修）</b>：selectPage 默认 apply_time 倒序而 selectList 默认
- * create_time 倒序；updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
+ * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmReimbursementRepositoryImpl 适配器契约")
@@ -146,9 +145,9 @@ class FeCrmReimbursementRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage 默认 apply_time 倒序，selectList 默认 create_time 倒序 + LIMIT 1000")
+    @DisplayName("分页与列表默认排序统一：均为 apply_time 倒序 + id 升序；列表带 LIMIT 1000")
     @SuppressWarnings("unchecked")
-    void 分页与列表默认排序分叉() {
+    void 分页与列表默认排序统一() {
         assertThat(lastPageWrapper(new ReimbursementQuery()).getSqlSegment())
                 .contains("apply_time DESC").contains("id ASC");
 
@@ -158,7 +157,8 @@ class FeCrmReimbursementRepositoryImplTest {
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment())
-                .contains("create_time DESC").contains("id ASC").contains("LIMIT 1000");
+                .contains("apply_time DESC").contains("id ASC").contains("LIMIT 1000")
+                .doesNotContain("create_time DESC");
     }
 
     @Test

@@ -41,8 +41,7 @@ import static org.mockito.Mockito.when;
  * overdueOnly 翻译为「plan_date 已过 + 状态非 received」、orderIds 批量 in、
  * 日期区间落 plan_date。
  *
- * <p><b>现状锁定（只报不修）</b>：selectPage 默认 plan_date 倒序而 selectList 默认
- * create_time 倒序；updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
+ * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmPaymentPlanRepositoryImpl 适配器契约")
@@ -181,9 +180,9 @@ class FeCrmPaymentPlanRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage 默认 plan_date 倒序，selectList 默认 create_time 倒序 + LIMIT 1000")
+    @DisplayName("分页与列表默认排序统一：均为 plan_date 倒序 + id 升序；列表带 LIMIT 1000")
     @SuppressWarnings("unchecked")
-    void 分页与列表默认排序分叉() {
+    void 分页与列表默认排序统一() {
         assertThat(lastPageWrapper(new PaymentPlanQuery()).getSqlSegment())
                 .contains("plan_date DESC").contains("id ASC");
 
@@ -193,7 +192,8 @@ class FeCrmPaymentPlanRepositoryImplTest {
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment())
-                .contains("create_time DESC").contains("id ASC").contains("LIMIT 1000");
+                .contains("plan_date DESC").contains("id ASC").contains("LIMIT 1000")
+                .doesNotContain("create_time DESC");
     }
 
     @Test

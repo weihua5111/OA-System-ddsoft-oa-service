@@ -99,8 +99,10 @@ public class FeCrmExpenseRepositoryImpl implements FeCrmExpenseRepository {
     @Override
     public List<FeCrmExpense> selectList(ExpenseQuery query) {
         LambdaQueryWrapper<FeCrmExpensePO> wrapper = buildWrapper(query);
+        // 默认排序与 selectPage 同口径：业务日期倒序 —— create_time 只是入库时间，
+        // 补录的历史单据按入库时间排会插到最前，业务列表要按业务发生日期看
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
-                FeCrmExpensePO::getId, FeCrmExpensePO::getCreateTime);
+                FeCrmExpensePO::getId, FeCrmExpensePO::getExpenseDate);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()
                 .map(FeCrmExpenseConverter::toDomain)

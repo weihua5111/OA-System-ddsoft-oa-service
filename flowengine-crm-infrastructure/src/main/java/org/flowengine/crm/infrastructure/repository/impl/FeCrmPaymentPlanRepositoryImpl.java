@@ -101,8 +101,10 @@ public class FeCrmPaymentPlanRepositoryImpl implements FeCrmPaymentPlanRepositor
     @Override
     public List<FeCrmPaymentPlan> selectList(PaymentPlanQuery query) {
         LambdaQueryWrapper<FeCrmPaymentPlanPO> wrapper = buildWrapper(query);
+        // 默认排序与 selectPage 同口径：业务日期倒序 —— create_time 只是入库时间，
+        // 补录的历史单据按入库时间排会插到最前，业务列表要按业务发生日期看
         CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
-                FeCrmPaymentPlanPO::getId, FeCrmPaymentPlanPO::getCreateTime);
+                FeCrmPaymentPlanPO::getId, FeCrmPaymentPlanPO::getPlanDate);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()
                 .map(FeCrmPaymentPlanConverter::toDomain)

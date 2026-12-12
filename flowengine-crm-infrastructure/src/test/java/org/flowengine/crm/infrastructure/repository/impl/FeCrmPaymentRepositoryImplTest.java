@@ -42,8 +42,7 @@ import static org.mockito.Mockito.when;
  * 逾期订单集合 in 收窄、排除逾期集合时显式放行 order_id 为空的行（OR IS NULL）、
  * 置顶 is_top DESC 先于用户排序、updateTopFlag 只改一列。
  *
- * <p><b>现状锁定（只报不修）</b>：selectPage 默认 payment_date 倒序而 selectList 默认
- * create_time 倒序；updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
+ * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmPaymentRepositoryImpl 适配器契约")
@@ -176,9 +175,9 @@ class FeCrmPaymentRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage 默认 payment_date 倒序，selectList 默认 create_time 倒序 + LIMIT 1000")
+    @DisplayName("分页与列表默认排序统一：均为 payment_date 倒序 + id 升序；列表带 LIMIT 1000")
     @SuppressWarnings("unchecked")
-    void 分页与列表默认排序分叉() {
+    void 分页与列表默认排序统一() {
         assertThat(lastPageWrapper(new PaymentQuery()).getSqlSegment())
                 .contains("is_top DESC").contains("payment_date DESC").contains("id ASC");
 
@@ -188,7 +187,8 @@ class FeCrmPaymentRepositoryImplTest {
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment())
-                .contains("create_time DESC").contains("id ASC").contains("LIMIT 1000");
+                .contains("payment_date DESC").contains("id ASC").contains("LIMIT 1000")
+                .doesNotContain("create_time DESC");
     }
 
     @Test
