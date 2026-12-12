@@ -93,7 +93,8 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
     @Override
     public PageResult<FeCrmWorkOrder> selectPage(int pageNum, int pageSize, WorkOrderQuery query) {
         LambdaQueryWrapper<FeCrmWorkOrderPO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmWorkOrderPO::getId, FeCrmWorkOrderPO::getCreateTime);
         Page<FeCrmWorkOrderPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(FeCrmWorkOrderConverter.toDomainList(poPage.getRecords()),
@@ -103,7 +104,8 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
     @Override
     public List<FeCrmWorkOrder> selectList(WorkOrderQuery query) {
         LambdaQueryWrapper<FeCrmWorkOrderPO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmWorkOrderPO::getId, FeCrmWorkOrderPO::getCreateTime);
         return FeCrmWorkOrderConverter.toDomainList(mapper.selectList(wrapper));
     }

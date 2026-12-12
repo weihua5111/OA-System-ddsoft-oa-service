@@ -38,7 +38,6 @@ import static org.mockito.Mockito.when;
  * create_time 区间次日开区间、排序白名单（默认 create_time DESC + id ASC）、
  * selectList 无 LIMIT（现状）、deleteById null 计 0、updateBatch 布尔口径。
  *
- * <p><b>现状锁定（只报不修）</b>：selectPage/selectList 传 null query 抛 NPE。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmWorkOrderRepositoryImpl 适配器契约")
@@ -167,13 +166,26 @@ class FeCrmWorkOrderRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage/selectList 传 null query 抛 NPE（只报不修）")
-    void nullQuery现状NPE() {
-        assertThatThrownBy(() -> repository.selectPage(1, 20, null))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> repository.selectList(null))
-                .isInstanceOf(NullPointerException.class);
-        verifyNoInteractions(mapper);
+    @DisplayName("null query：selectPage/selectList 走默认条件与默认排序，不再抛 NPE")
+    @SuppressWarnings("unchecked")
+    void nullQuery走默认口径() {
+        Page<FeCrmWorkOrderPO> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        when(mapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(page);
+        repository.selectPage(1, 20, null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmWorkOrderPO>> pageCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectPage(any(Page.class), pageCaptor.capture());
+        assertThat(pageCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("create_time DESC").contains("id ASC");
+
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
+        repository.selectList(null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmWorkOrderPO>> listCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectList(listCaptor.capture());
+        assertThat(listCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("create_time DESC").contains("id ASC");
     }
 
     @Test

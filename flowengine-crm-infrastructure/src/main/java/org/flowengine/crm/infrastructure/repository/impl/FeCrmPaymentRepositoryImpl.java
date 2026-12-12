@@ -92,7 +92,8 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
         wrapper.orderByDesc(FeCrmPaymentPO::getIsTop);
         // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmPaymentPO::getId, FeCrmPaymentPO::getPaymentDate);
         Page<FeCrmPaymentPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmPaymentConverter::toDomain).toList(),
@@ -107,7 +108,8 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
         // 用户自己选的排序仍然是第二排序键。
         // 默认排序与 selectPage 同口径：业务日期倒序 —— create_time 只是入库时间，
         // 补录的历史单据按入库时间排会插到最前，业务列表要按业务发生日期看
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmPaymentPO::getId, FeCrmPaymentPO::getPaymentDate);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()

@@ -40,9 +40,8 @@ import static org.mockito.Mockito.when;
  * <p>钉死：日期区间落 expense_date、expenseName 专用 like 与 keyword 独立、
  * keyword 三列 OR、排序白名单。
  *
- * <p><b>现状锁定（只报不修）</b>：
- * ① updateBatch 走静态 Db.updateBatchById，成功返回「入参条数」而不是实际影响行数；
- * ② selectPage/selectList 传 null query 抛 NPE。
+ * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db.updateBatchById，
+ * 成功返回「入参条数」而不是实际影响行数。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmExpenseRepositoryImpl 适配器契约")
@@ -185,13 +184,26 @@ class FeCrmExpenseRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage/selectList 传 null query 抛 NPE（只报不修）")
-    void nullQuery现状NPE() {
-        assertThatThrownBy(() -> repository.selectPage(1, 20, null))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> repository.selectList(null))
-                .isInstanceOf(NullPointerException.class);
-        verifyNoInteractions(mapper);
+    @DisplayName("null query：selectPage/selectList 走默认条件与默认排序，不再抛 NPE")
+    @SuppressWarnings("unchecked")
+    void nullQuery走默认口径() {
+        Page<FeCrmExpensePO> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        when(mapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(page);
+        repository.selectPage(1, 20, null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmExpensePO>> pageCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectPage(any(Page.class), pageCaptor.capture());
+        assertThat(pageCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("expense_date DESC").contains("id ASC");
+
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
+        repository.selectList(null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmExpensePO>> listCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectList(listCaptor.capture());
+        assertThat(listCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("expense_date DESC").contains("id ASC").contains("LIMIT 1000");
     }
 
     @Test

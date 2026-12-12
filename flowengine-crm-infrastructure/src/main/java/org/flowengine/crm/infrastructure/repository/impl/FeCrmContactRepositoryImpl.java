@@ -97,7 +97,8 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
     @Override
     public PageResult<FeCrmContact> selectPage(int pageNum, int pageSize, ContactQuery query) {
         LambdaQueryWrapper<FeCrmContactPO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmContactPO::getId, FeCrmContactPO::getCreateTime);
         Page<FeCrmContactPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmContactConverter::toDomain).toList(),
@@ -107,7 +108,8 @@ public class FeCrmContactRepositoryImpl implements FeCrmContactRepository {
     @Override
     public List<FeCrmContact> selectList(ContactQuery query) {
         LambdaQueryWrapper<FeCrmContactPO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmContactPO::getId, FeCrmContactPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmContactConverter::toDomain).toList();

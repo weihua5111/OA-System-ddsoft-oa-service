@@ -41,7 +41,6 @@ import static org.mockito.Mockito.when;
  * isPublic 旗标转换、角色/尊称筛选、置顶先于用户排序、keyword 双列 OR、
  * 最后跟进区间独立、updateBatch 的 -2 按 1 计、updateTopFlag 单列。
  *
- * <p><b>现状锁定（只报不修）</b>：selectPage/selectList 传 null query 抛 NPE。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmLeadRepositoryImpl 适配器契约")
@@ -173,13 +172,26 @@ class FeCrmLeadRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage/selectList 传 null query 抛 NPE（只报不修）")
-    void nullQuery现状NPE() {
-        assertThatThrownBy(() -> repository.selectPage(1, 20, null))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> repository.selectList(null))
-                .isInstanceOf(NullPointerException.class);
-        verifyNoInteractions(mapper);
+    @DisplayName("null query：selectPage/selectList 走默认条件与默认排序，不再抛 NPE")
+    @SuppressWarnings("unchecked")
+    void nullQuery走默认口径() {
+        Page<FeCrmLeadPO> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        when(mapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(page);
+        repository.selectPage(1, 20, null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmLeadPO>> pageCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectPage(any(Page.class), pageCaptor.capture());
+        assertThat(pageCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("is_top DESC").contains("create_time DESC").contains("id ASC");
+
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
+        repository.selectList(null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmLeadPO>> listCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectList(listCaptor.capture());
+        assertThat(listCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("is_top DESC").contains("create_time DESC").contains("id ASC").contains("LIMIT 1000");
     }
 
     @Test

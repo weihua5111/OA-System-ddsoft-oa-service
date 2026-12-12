@@ -88,7 +88,8 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
     @Override
     public PageResult<FeCrmInvoice> selectPage(int pageNum, int pageSize, InvoiceQuery query) {
         LambdaQueryWrapper<FeCrmInvoicePO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmInvoicePO::getId, FeCrmInvoicePO::getInvoiceDate);
         Page<FeCrmInvoicePO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmInvoiceConverter::toDomain).toList(),
@@ -100,7 +101,8 @@ public class FeCrmInvoiceRepositoryImpl implements FeCrmInvoiceRepository {
         LambdaQueryWrapper<FeCrmInvoicePO> wrapper = buildWrapper(query);
         // 默认排序与 selectPage 同口径：业务日期倒序 —— create_time 只是入库时间，
         // 补录的历史单据按入库时间排会插到最前，业务列表要按业务发生日期看
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmInvoicePO::getId, FeCrmInvoicePO::getInvoiceDate);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream()

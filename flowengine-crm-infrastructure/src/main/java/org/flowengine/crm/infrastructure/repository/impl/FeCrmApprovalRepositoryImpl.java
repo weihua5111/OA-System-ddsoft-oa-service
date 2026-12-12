@@ -117,7 +117,8 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
     @Override
     public PageResult<FeCrmApproval> selectPage(int pageNum, int pageSize, ApprovalQuery query) {
         LambdaQueryWrapper<FeCrmApprovalPO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmApprovalPO::getId, FeCrmApprovalPO::getApplyTime);
         Page<FeCrmApprovalPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmApprovalConverter::toDomain).toList(),
@@ -127,7 +128,8 @@ public class FeCrmApprovalRepositoryImpl implements FeCrmApprovalRepository {
     @Override
     public List<FeCrmApproval> selectList(ApprovalQuery query) {
         LambdaQueryWrapper<FeCrmApprovalPO> wrapper = buildWrapper(query);
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmApprovalPO::getId, FeCrmApprovalPO::getApplyTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmApprovalConverter::toDomain).toList();

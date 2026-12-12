@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
  * <p>钉死：apply_time 是 timestamp，dateEnd 用「次日 00:00 开区间 lt」而不是 23:59:59
  * （防毫秒精度漏单）、keyword 双列 OR。
  *
- * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db 返回入参条数；null query 抛 NPE。
+ * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db 返回入参条数。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmReimbursementRepositoryImpl 适配器契约")
@@ -177,13 +177,26 @@ class FeCrmReimbursementRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectPage/selectList 传 null query 抛 NPE（只报不修）")
-    void nullQuery现状NPE() {
-        assertThatThrownBy(() -> repository.selectPage(1, 20, null))
-                .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> repository.selectList(null))
-                .isInstanceOf(NullPointerException.class);
-        verifyNoInteractions(mapper);
+    @DisplayName("null query：selectPage/selectList 走默认条件与默认排序，不再抛 NPE")
+    @SuppressWarnings("unchecked")
+    void nullQuery走默认口径() {
+        Page<FeCrmReimbursementPO> page = new Page<>(1, 20);
+        page.setRecords(List.of());
+        when(mapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(page);
+        repository.selectPage(1, 20, null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmReimbursementPO>> pageCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectPage(any(Page.class), pageCaptor.capture());
+        assertThat(pageCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("apply_time DESC").contains("id ASC");
+
+        when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
+        repository.selectList(null);
+        ArgumentCaptor<LambdaQueryWrapper<FeCrmReimbursementPO>> listCaptor =
+                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(mapper).selectList(listCaptor.capture());
+        assertThat(listCaptor.getValue().getSqlSegment())
+                .contains("del_flag =").contains("apply_time DESC").contains("id ASC").contains("LIMIT 1000");
     }
 
     @Test

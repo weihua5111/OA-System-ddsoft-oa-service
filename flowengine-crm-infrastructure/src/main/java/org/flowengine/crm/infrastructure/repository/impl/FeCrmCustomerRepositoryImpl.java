@@ -103,7 +103,8 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
         wrapper.orderByDesc(FeCrmCustomerPO::getIsTop);
         // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmCustomerPO::getId, FeCrmCustomerPO::getCreateTime);
         Page<FeCrmCustomerPO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(poPage.getRecords().stream().map(FeCrmCustomerConverter::toDomain).toList(),
@@ -116,7 +117,8 @@ public class FeCrmCustomerRepositoryImpl implements FeCrmCustomerRepository {
         wrapper.orderByDesc(FeCrmCustomerPO::getIsTop);
         // 置顶的记录排最前 —— 放在用户排序之前，
         // 用户自己选的排序仍然是第二排序键。
-        CrmSortSupport.apply(wrapper, query.getOrderBy(), query.getOrderDirection(), SORT_WHITELIST,
+        CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
+                query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmCustomerPO::getId, FeCrmCustomerPO::getCreateTime);
         wrapper.last("LIMIT " + LIST_LIMIT);
         return mapper.selectList(wrapper).stream().map(FeCrmCustomerConverter::toDomain).toList();
