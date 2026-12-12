@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>钉死：双 Mapper 分工（产品 / 分类）、categoryIds 优先于 categoryId、
  * 分类树三升序 + LIMIT 500、selectCategoriesByIds 按入参顺序回填（多数派口径）、
- * product_no 升序、selectByProductNo 不 trim（与联系人/客户判重不同，按现状锁）。
+ * product_no 升序、selectByProductNo 入参 trim（对齐联系人/客户判重口径）。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmProductRepositoryImpl 适配器契约")
@@ -90,14 +90,14 @@ class FeCrmProductRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("selectByProductNo：空白返回 null 不触库；原样等值（现状不 trim）+ LIMIT 1")
+    @DisplayName("selectByProductNo：空白返回 null 不触库；入参 trim 后等值（对齐判重口径）+ LIMIT 1")
     @SuppressWarnings("unchecked")
     void selectByProductNo口径() {
         assertThat(repository.selectByProductNo(" ")).isNull();
         verifyNoInteractions(mapper);
 
         when(mapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(po(3L));
-        assertThat(repository.selectByProductNo("P-001").getId()).isEqualTo(3L);
+        assertThat(repository.selectByProductNo(" P-001 ").getId()).isEqualTo(3L);
         ArgumentCaptor<LambdaQueryWrapper<FeCrmProductPO>> captor =
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectOne(captor.capture());

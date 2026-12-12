@@ -67,7 +67,7 @@ public class FeCrmProductRepositoryImpl implements FeCrmProductRepository {
             return null;
         }
         LambdaQueryWrapper<FeCrmProductPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(FeCrmProductPO::getProductNo, productNo)
+        wrapper.eq(FeCrmProductPO::getProductNo, productNo.trim())
                 .eq(FeCrmProductPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
         return FeCrmProductConverter.toDomain(mapper.selectOne(wrapper));
