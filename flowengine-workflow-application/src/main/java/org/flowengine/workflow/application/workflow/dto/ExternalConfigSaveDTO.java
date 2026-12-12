@@ -18,11 +18,11 @@ import java.time.LocalDateTime;
  * 对应的 saveConfig(ExternalConfigDTO) 重载语义不同（强制 enabled=1、status 缺省 1），
  * 换绑会改变行为，违反功能不变红线。
  *
- * <p>落库转换收进 {@code ExternalUseService.saveConfig(ExternalConfigSaveDTO)}：
- * 全字段显式拷贝为 PO 后委托既有 PO 重载，insert/update 分支与时间回填口径零变化。
+ * <p>落库转换收进 infrastructure 适配器 {@code ExternalConfigSaveRepositoryAdapter}（本 DTO 实现领域接口 ExternalConfigSaveData）：
+ * 适配器面向领域接口全字段显式拷贝为 PO，insert/update 分支与时间回填口径零变化。
  */
 @Data
-public class ExternalConfigSaveDTO {
+public class ExternalConfigSaveDTO implements org.flowengine.workflow.domain.model.config.ExternalConfigSaveData {
 
     private String configId;
 

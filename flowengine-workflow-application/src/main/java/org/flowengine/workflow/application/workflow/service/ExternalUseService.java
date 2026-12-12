@@ -56,6 +56,8 @@ public class ExternalUseService {
     private final ModelMapper modelMapper;
     private final ProcessApplicationService processApplicationService;
     private final ExternalConfigMapper externalConfigMapper;
+    /** wfapi1：保存路径落库转换收进适配器（ExternalConfig 其余直连为登记存量） */
+    private final org.flowengine.workflow.domain.repository.ExternalConfigSaveRepository externalConfigSaveRepository;
     private final InstInfoMapper instInfoMapper;
     private final FlowableEngineService flowableEngineService;
     // 复用统一的"启动步骤初始化"逻辑，避免与 ProcessInstanceApplicationService.start 双轨实现
@@ -739,50 +741,13 @@ public class ExternalUseService {
     /**
      * 保存外部系统配置（wfapi1：控制器 @RequestBody 改绑等价 DTO 的入口）。
      *
-     * <p>全字段显式拷贝为 PO 后委托既有 PO 重载，insert/update 分支、UUID/createTime/
-     * updateTime 回填口径零变化。事务注解与 PO 重载逐字一致：外层代理开启事务后
-     * 自调用 PO 重载在同一事务内执行（REQUIRED 语义等价，回滚行为不变）。
+     * <p>落库转换与 insert/update 分支收进 ExternalConfigSaveRepositoryAdapter
+     * （DTO 实现领域接口 ExternalConfigSaveData），UUID/createTime/updateTime
+     * 回填口径逐字不变；事务注解保持 REQUIRED，回滚行为不变。
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveConfig(ExternalConfigSaveDTO dto) {
-        ExternalConfigPO config = new ExternalConfigPO();
-        config.setConfigId(dto.getConfigId());
-        config.setExternalSystem(dto.getExternalSystem());
-        config.setApiKey(dto.getApiKey());
-        config.setSecretKey(dto.getSecretKey());
-        config.setCallbackUrl(dto.getCallbackUrl());
-        config.setAuthType(dto.getAuthType());
-        config.setAllowedProcIds(dto.getAllowedProcIds());
-        config.setEnabled(dto.getEnabled());
-        config.setStatus(dto.getStatus());
-        config.setDescription(dto.getDescription());
-        config.setDelFlag(dto.getDelFlag());
-        config.setCreateTime(dto.getCreateTime());
-        config.setUpdateTime(dto.getUpdateTime());
-        config.setCreateBy(dto.getCreateBy());
-        config.setUpdateBy(dto.getUpdateBy());
-        saveConfigPo(config);
-    }
-
-    /**
-     * 保存外部系统配置（保留PO版本，内部使用）。
-     *
-     * <p>wfapi1 M3 批次：原名 saveConfig(ExternalConfigPO) 与 DTO 重载同名，
-     * api 层调用 DTO 重载时 javac 重载解析需加载 PO 类（infra 已降 test scope）
-     * 导致编译失败；改名 saveConfigPo 消解同名重载，行为逐字不变。
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void saveConfigPo(ExternalConfigPO config) {
-        log.info("保存外部系统配置: system={}", config.getExternalSystem());
-
-        if (config.getConfigId() == null || config.getConfigId().isEmpty()) {
-            config.setConfigId(UUID.randomUUID().toString());
-            config.setCreateTime(LocalDateTime.now());
-            externalConfigMapper.insert(config);
-        } else {
-            config.setUpdateTime(LocalDateTime.now());
-            externalConfigMapper.updateById(config);
-        }
+        externalConfigSaveRepository.save(dto);
     }
 
     /**
