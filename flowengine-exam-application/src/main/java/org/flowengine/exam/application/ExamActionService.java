@@ -436,7 +436,6 @@ public class ExamActionService {
         save("exam", exam);
         int added = assignByScope(exam);
         audit("发布考试", exam.path("name").asText(), "参考名单 " + added + " 人");
-        exam.put("assignedCount", added);
         return crud.toDto(repo.getById("exam", examId));
     }
 
@@ -526,9 +525,8 @@ public class ExamActionService {
             if (!"unpublished".equals(s.path("status").asText())) {
                 continue;
             }
-            publishOne(s);
             published++;
-            if (issueCert(s)) {
+            if (publishOne(s)) {
                 issued++;
             }
         }
@@ -537,11 +535,12 @@ public class ExamActionService {
         return Map.of("published", published, "issued", issued);
     }
 
-    private void publishOne(ObjectNode score) {
+    /** 公布单条成绩并按规则发证；返回是否实际新发证书（供外层累加 issued，避免二次 issueCert 恒 false） */
+    private boolean publishOne(ObjectNode score) {
         score.put("status", "published");
         score.put("publishedAt", System.currentTimeMillis());
         save("score", score);
-        issueCert(score);
+        return issueCert(score);
     }
 
     private void rankExam(Long examId) {

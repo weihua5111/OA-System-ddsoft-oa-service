@@ -378,9 +378,8 @@ class ExamActionServiceTest {
         seedCertExam(1234567890L);
         Map<String, Object> out = service.publishScores(1234567890L, null);
         assertEquals(1, out.get("published"));
-        // 20261212-chenweihua：存量口径锁定——publishOne 内部已调 issueCert 落证，
-        // 外层再次 issueCert 命中已有有效证书返回 false，issued 计数恒 0（证书实际已发）。只锁不改。
-        assertEquals(0, out.get("issued"));
+        // 20261212-修复裁决：issued 取 publishOne 内部真实发证结果，发证 1 人 issued=1（原二次 issueCert 恒 0 已修）。
+        assertEquals(1, out.get("issued"));
         assertEquals(1, repo.table("certificate").size());
         ObjectNode cert = (ObjectNode) M.readTree(repo.table("certificate").values().iterator().next().getData());
         String certNo = cert.path("certNo").asText();
@@ -403,6 +402,7 @@ class ExamActionServiceTest {
         repo.seed("certificate", 60, existing);
         Map<String, Object> out = service.publishScores(1234567890L, null);
         assertEquals(1, out.get("published"));
+        // 已有有效证书：publishOne 内部 issueCert 返回 false，issued=0 且不重复落证
         assertEquals(0, out.get("issued"));
         assertEquals(1, repo.table("certificate").size());
     }
@@ -418,8 +418,8 @@ class ExamActionServiceTest {
         other.put("status", "valid");
         repo.seed("certificate", 60, other);
         Map<String, Object> out = service.publishScores(1234567890L, null);
-        // 同上：issued 计数恒 0 为存量口径，证书实际按 seq=2 落库
-        assertEquals(0, out.get("issued"));
+        // 新发 1 张 issued=1，证书按考试已有证书数续接 seq=2 落库
+        assertEquals(1, out.get("issued"));
         boolean found = false;
         for (ExamBaseEntity e : repo.table("certificate").values()) {
             ObjectNode cert = (ObjectNode) M.readTree(e.getData());
@@ -429,6 +429,112 @@ class ExamActionServiceTest {
             }
         }
         assertTrue(found);
+    }
+
+    // ===================== 成绩发布：issued 计数修复（20261212 用户裁决） =====================
+
+    private void seedCertScore(long examId, long scoreId, long candidateId, boolean passed, boolean disqualified) {
+        ObjectNode s = obj();
+        s.put("examId", String.valueOf(examId));
+        s.put("candidateId", String.valueOf(candidateId));
+        s.put("sessionId", String.valueOf(scoreId + 100));
+        s.put("status", "unpublished");
+        s.put("passed", passed);
+        s.put("disqualified", disqualified);
+        s.put("totalScore", passed ? 80 : 40);
+        repo.seed("score", scoreId, s);
+    }
+
+    private void seedCertOnlyExam(long examId) {
+        ObjectNode exam = obj();
+        exam.put("name", "安全生产");
+        exam.put("passScore", 60);
+        exam.put("certTemplateId", "t1");
+        repo.seed("exam", examId, exam);
+    }
+
+    @Test
+    void 发布成绩_发证N人issued为N且计数与落库一致() throws Exception {
+        seedCertOnlyExam(1234567890L);
+        seedCertScore(1234567890L, 40, 30, true, false);
+        seedCertScore(1234567890L, 41, 31, true, false);
+        seedCertScore(1234567890L, 42, 32, true, false);
+        Map<String, Object> out = service.publishScores(1234567890L, null);
+        assertEquals(3, out.get("published"));
+        assertEquals(3, out.get("issued"));
+        assertEquals(3, repo.table("certificate").size());
+        Set<String> certScoreIds = new HashSet<>();
+        for (ExamBaseEntity e : repo.table("certificate").values()) {
+            ObjectNode cert = (ObjectNode) M.readTree(e.getData());
+            assertEquals("valid", cert.path("status").asText());
+            assertTrue(CertificateRule.validateCertNo(cert.path("certNo").asText()));
+            certScoreIds.add(cert.path("scoreId").asText());
+        }
+        assertEquals(Set.of("40", "41", "42"), certScoreIds);
+        ObjectNode log = (ObjectNode) M.readTree(repo.table("auditLog").values().iterator().next().getData());
+        assertEquals("公布 3 条，发证 3 张", log.path("detail").asText());
+    }
+
+    @Test
+    void 发布成绩_未及格或违纪不发证不计issued() {
+        seedCertOnlyExam(1234567890L);
+        seedCertScore(1234567890L, 40, 30, true, false);
+        seedCertScore(1234567890L, 41, 31, false, false);
+        seedCertScore(1234567890L, 42, 32, true, true);
+        Map<String, Object> out = service.publishScores(1234567890L, null);
+        assertEquals(3, out.get("published"));
+        assertEquals(1, out.get("issued"));
+        assertEquals(1, repo.table("certificate").size());
+    }
+
+    @Test
+    void 发布成绩_已有证书与新发证混合只计新发() {
+        seedCertOnlyExam(1234567890L);
+        seedCertScore(1234567890L, 40, 30, true, false);
+        seedCertScore(1234567890L, 41, 31, true, false);
+        ObjectNode existing = obj();
+        existing.put("examId", "1234567890");
+        existing.put("scoreId", "40");
+        existing.put("candidateId", "30");
+        existing.put("certNo", "CERT-EXAM90-0001-A");
+        existing.put("status", "valid");
+        repo.seed("certificate", 60, existing);
+        Map<String, Object> out = service.publishScores(1234567890L, null);
+        assertEquals(2, out.get("published"));
+        assertEquals(1, out.get("issued"));
+        assertEquals(2, repo.table("certificate").size());
+    }
+
+    @Test
+    void 发布成绩_指定scoreIds子集计数只含子集() throws Exception {
+        seedCertOnlyExam(1234567890L);
+        seedCertScore(1234567890L, 40, 30, true, false);
+        seedCertScore(1234567890L, 41, 31, true, false);
+        Map<String, Object> out = service.publishScores(1234567890L, List.of(41L));
+        assertEquals(1, out.get("published"));
+        assertEquals(1, out.get("issued"));
+        assertEquals("unpublished", data("score", 40).path("status").asText());
+        assertEquals("published", data("score", 41).path("status").asText());
+        assertEquals(1, repo.table("certificate").size());
+        ObjectNode cert = (ObjectNode) M.readTree(repo.table("certificate").values().iterator().next().getData());
+        assertEquals("41", cert.path("scoreId").asText());
+    }
+
+    // ===================== 发布考试：assignedCount 死写入清除（20261212 用户裁决） =====================
+
+    @Test
+    void 发布考试_assignedCount死写入已清除且名单审计为真实值() throws Exception {
+        seedPublishableExam(1, "安全考试", allScope());
+        seedCandidate(31, "d1", "active");
+        seedCandidate(32, "d2", "active");
+        Map<String, Object> dto = service.publishExam(1L);
+        // 全仓取证零读方：原 exam.put("assignedCount", added) 在 save 之后、响应重读库之前，纯死写入
+        assertFalse(dto.containsKey("assignedCount"), "响应 DTO 不应含 assignedCount");
+        assertFalse(data("exam", 1).has("assignedCount"), "落库 data 不应含 assignedCount");
+        assertEquals(2, repo.table("examCandidate").size());
+        ObjectNode log = (ObjectNode) M.readTree(repo.table("auditLog").values().iterator().next().getData());
+        assertEquals("发布考试", log.path("action").asText());
+        assertEquals("参考名单 2 人", log.path("detail").asText());
     }
 
     // ===================== 入场：截止时间与乱序 =====================
