@@ -173,7 +173,7 @@ class CrmReportGroupCatalogTest {
     }
 
     @Test
-    @DisplayName("回款计划汇总：计划+开票两段 BY_GROUP time，完成率 RATIO / 未完成 MINUS；摘要 label「未成交金额」与列文案「未完成金额」不一致是现状")
+    @DisplayName("回款计划汇总：计划+开票两段 BY_GROUP time，完成率 RATIO / 未完成 MINUS；列「未完成金额」与摘要「未成交金额」双文案是前端契约有意保留")
     void 回款计划汇总装配与文案quirk() {
         CrmReportDefinition def = def("group-payment-plan");
         assertThat(def.getSegments()).hasSize(2);
@@ -203,7 +203,8 @@ class CrmReportGroupCatalogTest {
         assertThat(def.getSummaryGroups().get(1).getSource()).isEqualTo(CrmReportSource.INVOICE);
         assertThat(def.getSummaryGroups().get(1).getItems()).extracting(SummaryItem::getLabel)
                 .containsExactly("已开票金额");
-        // 现状 quirk：列文案叫「未完成金额」，摘要 label 叫「未成交金额」，两边不一致但各自与前端一致
+        // 双文案有意保留：前端定义表（20261030 注释）写明原型两处文案不同、两处都按原文保留；
+        // 统计条按 label 取值、列文案表由前端生成，后端单改任何一处都会破坏逐字契约。
         assertThat(CrmReportColumnTitles.columns("group-payment-plan"))
                 .anySatisfy(c -> {
                     assertThat(c[0]).isEqualTo("unfinishedAmount");

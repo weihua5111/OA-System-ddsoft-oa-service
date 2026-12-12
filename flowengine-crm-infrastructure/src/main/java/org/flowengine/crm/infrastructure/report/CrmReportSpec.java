@@ -137,6 +137,18 @@ public final class CrmReportSpec {
     }
 
     /**
+     * 商机来源列的中文名。
+     *
+     * <p>BP-09（V20261030_02__crm_opportunity_order_fields.sql）给 fe_crm_opportunity
+     * 补上了 source 列，编码与线索 / 客户来源同一套
+     * （visit / phone / online / referral / exhibition / other，迁移注释原文「口径同线索与客户来源」），
+     * 所以翻译口径直接共用 {@link #customerSourceName()} —— 两处各写一份 CASE 迟早漂移。
+     */
+    public static String opportunitySourceName() {
+        return customerSourceName();
+    }
+
+    /**
      * 中国省级行政区（34 个）。
      *
      * <p>：客户表只有省份没有国家列，

@@ -99,6 +99,13 @@ class CrmReportSpecTest {
     }
 
     @Test
+    @DisplayName("商机来源翻译与客户来源共用同一份 CASE（BP-09 补列，编码同一套，两处不许漂移）")
+    void 商机来源翻译共用客户来源口径() {
+        assertThat(CrmReportSpec.opportunitySourceName())
+                .isEqualTo(CrmReportSpec.customerSourceName());
+    }
+
+    @Test
     @DisplayName("countryOfProvince：34 个省级行政区全在 IN 清单，null/空串/其余值都归「未知」")
     void 省份推导国家口径() {
         String sql = CrmReportSpec.countryOfProvince();

@@ -226,7 +226,19 @@ final class CrmReportGroupCatalog {
                 .derive(Derivation.rankDesc("rank", "newCustomer"));
     }
 
-    /** 回款计划汇总 */
+    /**
+     * 回款计划汇总。
+     *
+     * <p><b>「未完成金额」（列）与「未成交金额」（摘要）两处文案不同是有意保留，不是笔误</b>：
+     * 前端定义表（registry.ts，20261030 注释）写明「原型表头是 …未完成金额…，
+     * 汇总条却写 …未成交金额… —— 原型自己两处文案不同，两处都按原文保留」。
+     * 而契约要求后端逐字跟随前端：统计条按 label 取值（CrmReportPage.vue 把
+     * summary 列表按 label 折成字典），列文案表是由前端定义表生成的产物 ——
+     * 后端把任何一处改成与另一处相同，都会让前端对应位置取不到值（统计条空着）
+     * 或契约校验（check-report-contract.mjs）报漂移。
+     * 统一文案必须前端先改定义表、后端再跑生成器跟随，单改后端做不到。
+     * 两处数值口径相同：计划回款金额 − 已完成金额（MINUS）。
+     */
     private static CrmReportDefinition groupPaymentPlan() {
         return CrmReportDefinition.of("group-payment-plan", "回款计划汇总")
                 .segment(seg(CrmReportSource.PAYMENT_PLAN)

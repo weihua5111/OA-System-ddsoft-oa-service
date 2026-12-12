@@ -106,7 +106,7 @@ class CrmReportRecordCatalogTest {
     }
 
     @Test
-    @DisplayName("筛选列口径：线索/客户 status+source，商机 stage，订单 order_status")
+    @DisplayName("筛选列口径：线索/客户 status+source，商机 stage，成交商机 stage+source，订单 order_status")
     void 筛选列口径() {
         for (String key : List.of("lead-record", "customer-record")) {
             Segment segment = def(key).getSegments().get(0);
@@ -114,6 +114,9 @@ class CrmReportRecordCatalogTest {
             assertThat(segment.getSourceColumn()).isEqualTo("source");
         }
         assertThat(def("opportunity-record").getSegments().get(0).getStageColumn()).isEqualTo("stage");
+        assertThat(def("deal-opportunity").getSegments().get(0).getStageColumn()).isEqualTo("stage");
+        assertThat(def("deal-opportunity").getSegments().get(0).getSourceColumn()).isEqualTo("source");
+        assertThat(def("deal-opportunity").getSummaryGroups().get(0).getSourceColumn()).isEqualTo("source");
         assertThat(def("order-record").getSegments().get(0).getStatusColumn()).isEqualTo("order_status");
     }
 
@@ -142,11 +145,14 @@ class CrmReportRecordCatalogTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：deal-opportunity 声明了 source 列文案但定义不提供取值（表无 source 列，前端显示 —）")
-    void 成交商机无来源取值quirk() {
+    @DisplayName("deal-opportunity：source 列取商机表 source 并翻中文（BP-09 补列后修复，旧现状「有列无取值」已废弃）")
+    void 成交商机来源取值() {
         Segment segment = def("deal-opportunity").getSegments().get(0);
         assertThat(segment.getFields()).extracting(ReportField::getKey)
-                .containsExactly("title", "customerName", "stage", "dealDate", "ownerName");
+                .containsExactly("title", "customerName", "stage", "dealDate", "source", "ownerName");
+        assertThat(field(segment, "source").getExpression())
+                .isEqualTo(CrmReportSpec.opportunitySourceName());
+        assertThat(field(segment, "source").isNumeric()).isFalse();
         assertThat(CrmReportColumnTitles.columns("deal-opportunity"))
                 .anySatisfy(c -> assertThat(c[0]).isEqualTo("source"));
     }
@@ -162,7 +168,7 @@ class CrmReportRecordCatalogTest {
     }
 
     @Test
-    @DisplayName("sales-funnel 与 sales-forecast 定义同构：概率金额 = amount * probability / 100")
+    @DisplayName("sales-funnel 与 sales-forecast 定义同构是有意设计（前端两条定义逐字相同，差异在分析页）：概率金额 = amount * probability / 100")
     void 漏斗与预测同构() {
         Segment funnel = def("sales-funnel").getSegments().get(0);
         Segment forecast = def("sales-forecast").getSegments().get(0);
@@ -173,6 +179,10 @@ class CrmReportRecordCatalogTest {
         SummaryItem probabilitySummary = def("sales-funnel").getSummaryGroups().get(0).getItems().get(2);
         assertThat(probabilitySummary.getLabel()).isEqualTo("概率金额");
         assertThat(probabilitySummary.getExpression()).isEqualTo("COALESCE(SUM(amount * probability / 100), 0)");
+        assertThat(def("sales-forecast").getSummaryGroups().get(0).getItems())
+                .extracting(SummaryItem::getLabel)
+                .containsExactlyElementsOf(def("sales-funnel").getSummaryGroups().get(0).getItems()
+                        .stream().map(SummaryItem::getLabel).toList());
     }
 
     @Test

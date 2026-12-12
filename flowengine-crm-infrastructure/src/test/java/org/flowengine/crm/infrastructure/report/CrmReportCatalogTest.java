@@ -79,7 +79,7 @@ class CrmReportCatalogTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：domain-office 文案表多一项「异常考勤」但定义无对应摘要组（前端显示 —）")
+    @DisplayName("domain-office 文案表多一项「异常考勤」但定义无对应摘要组：考勤表已建（BP-05），报表引擎尚未接入考勤取数源（前端显示 —）")
     void 异常考勤文案无摘要组quirk() {
         CrmReportDefinition def = CrmReportCatalog.find("domain-office");
         List<String> labels = def.getSummaryGroups().stream()

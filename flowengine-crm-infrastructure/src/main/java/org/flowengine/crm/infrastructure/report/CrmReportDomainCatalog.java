@@ -183,9 +183,26 @@ final class CrmReportDomainCatalog {
     /**
      * 办公数据统计。
      *
-     * <p>「异常考勤」一列不提供取值：CRM 里没有考勤数据源（后端包 BP-05 建表），
-     * 缺这一项时前端显示「—」而不是 0 ——
+     * <p>「异常考勤」一列仍不提供取值，缺这一项时前端显示「—」而不是 0 ——
      * 填 0 等于对外宣称「本期没有人异常考勤」，与「本期没有考勤数据」是两回事。
+     *
+     * <p><b>取证结论（20261212 复核）</b>：考勤数据本身已经有了 ——
+     * BP-05 落地后 CRM 有 {@code attendance_daily_summary} 表
+     * （attendance/persistence/AttendanceDailySummaryPO：absent 旷工 / late_minutes 迟到 /
+     * early_leave_minutes 早退 / complete_check 是否完整打卡），
+     * 但<b>报表引擎还没有接入考勤取数源</b>：{@code CrmReportSource} 没有考勤枚举值，
+     * {@code CrmReportRepositoryImpl#mapperOf} 的 switch 也没有对应分支（default 直接抛
+     * 「暂不支持的报表取数源」）。只在定义里加段会让整张报表取数即抛错，比缺列更糟。
+     *
+     * <p><b>可达的正确实现</b>（需与仓储批协同，超出本目录范围）：
+     * ① {@code CrmReportSource} 加 ATTENDANCE；
+     * ② {@code CrmReportRepositoryImpl} 注入 AttendanceDailySummaryMapper 并在 mapperOf 加分支；
+     * ③ 本定义加第四段：按 user_id 分组、姓名走 sys_user 关联子查询（同 creatorName 写法）、
+     * 异常计数按日汇总的旷工 / 迟到 / 早退口径（如 {@code SUM(CASE WHEN absent='1'
+     * OR late_minutes>0 OR early_leave_minutes>0 THEN 1 ELSE 0 END)}，
+     * 落地时与考勤域「迟到 &gt; 早退 &gt; 其它异常」的判定对齐），并补「异常考勤」摘要项。
+     * 注意 check_date 是 varchar 日期，引擎 applyDateRange 绑定的是 LocalDateTime，
+     * 接入时要按日期口径适配，不能直接套用现有时间过滤。
      */
     private static CrmReportDefinition domainOffice() {
         return CrmReportDefinition.of("domain-office", "办公数据统计")

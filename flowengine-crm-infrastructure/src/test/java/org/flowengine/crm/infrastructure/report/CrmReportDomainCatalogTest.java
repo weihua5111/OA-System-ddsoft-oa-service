@@ -171,7 +171,9 @@ class CrmReportDomainCatalogTest {
 
         assertThat(def.getMergeMode()).isEqualTo(MergeMode.BY_GROUP);
         assertThat(def.getMergeKey()).isEqualTo("employeeName");
-        // 现状 quirk：异常考勤列在文案表里，但任何段都不提供取值（前端显示 — 而不是 0）
+        // 异常考勤列在文案表里，但任何段都不提供取值（前端显示 — 而不是 0）：
+        // 考勤表已建（BP-05，attendance_daily_summary），缺的是报表引擎侧的取数源接入
+        // （CrmReportSource 无考勤枚举、mapperOf 无分支），接入需与仓储批协同，见定义注释。
         assertThat(def.getSegments()).allSatisfy(s -> assertThat(s.getFields())
                 .extracting(ReportField::getKey).doesNotContain("abnormalAttendance"));
         assertThat(def.getChartSeries()).extracting(ChartSeries::getName)

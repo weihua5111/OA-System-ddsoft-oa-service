@@ -4,6 +4,7 @@ import static org.flowengine.crm.infrastructure.report.CrmReportSpec.cnt;
 import static org.flowengine.crm.infrastructure.report.CrmReportSpec.creatorName;
 import static org.flowengine.crm.infrastructure.report.CrmReportSpec.eq;
 import static org.flowengine.crm.infrastructure.report.CrmReportSpec.n;
+import static org.flowengine.crm.infrastructure.report.CrmReportSpec.opportunitySourceName;
 import static org.flowengine.crm.infrastructure.report.CrmReportSpec.orderOwnerName;
 import static org.flowengine.crm.infrastructure.report.CrmReportSpec.orderProducts;
 import static org.flowengine.crm.infrastructure.report.CrmReportSpec.seg;
@@ -189,9 +190,11 @@ final class CrmReportRecordCatalog {
     /**
      * 成交商机报表。
      *
-     * <p>：「商机来源」这一列不提供取值 ——
-     * fe_crm_opportunity 表里没有 source 列（后端包 BP-09 补），
-     * 页面上显示「—」而不是拿线索的来源冒充。
+     * <p>「商机来源」列取 fe_crm_opportunity.source ——
+     * BP-09（V20261030_02）已把这一列补进商机表，编码与线索 / 客户来源同一套，
+     * 所以展示口径跟随《客户来源》维度报表翻成中文（{@link CrmReportSpec#opportunitySourceName()}），
+     * 而不是把 visit / referral 这样的编码原样丢给页面。
+     * 来源筛选与线索 / 客户记录报表同口径：筛选入参 source 落到 source 列。
      */
     private static CrmReportDefinition dealOpportunity() {
         return CrmReportDefinition.of("deal-opportunity", "成交商机报表")
@@ -199,14 +202,17 @@ final class CrmReportRecordCatalog {
                         .dateColumn("actual_close_date")
                         .condition(eq("stage", "won"))
                         .stageColumn("stage")
+                        .sourceColumn("source")
                         .field(t("title", "opp_name"))
                         .field(t("customerName", "customer_name"))
                         .field(t("stage", "stage"))
                         .field(t("dealDate", "actual_close_date"))
+                        .field(t("source", opportunitySourceName()))
                         .field(t("ownerName", "owner_name")))
                 .summary(new SummaryGroup(CrmReportSource.OPPORTUNITY)
                         .dateColumn("actual_close_date")
                         .condition(eq("stage", "won"))
+                        .sourceColumn("source")
                         .item(cnt("cnt", "新增商机")))
                 .paged(true);
     }
@@ -267,7 +273,17 @@ final class CrmReportRecordCatalog {
                 .paged(true);
     }
 
-    /** 销售漏斗报表 */
+    /**
+     * 销售漏斗报表。
+     *
+     * <p><b>与《销售预测报表》定义同构是有意设计，不是漏写</b>：
+     * 前端定义表（registry.ts）里 sales-funnel 与 sales-forecast 两条定义的
+     * 列 / 统计条 / 筛选 / 说明角标逐字相同 —— 两张「记录报表」本来就是同一张商机明细表。
+     * 漏斗与预测的口径差异在另外两张「分析」页上：
+     * 《销售漏斗分析》走 {@code /crm/stat/funnel}（按销售阶段算转化率），
+     * 《销售预测分析》走 {@code /crm/stat/forecast}（按预计签单月份分组），
+     * 不经过本定义表。给这两张记录报表造出不同的取数口径反而会与前端契约对不上。
+     */
     private static CrmReportDefinition salesFunnel() {
         return CrmReportDefinition.of("sales-funnel", "销售漏斗报表")
                 .segment(seg(CrmReportSource.OPPORTUNITY)
@@ -291,7 +307,13 @@ final class CrmReportRecordCatalog {
                 .paged(true);
     }
 
-    /** 销售预测报表 */
+    /**
+     * 销售预测报表。
+     *
+     * <p>与《销售漏斗报表》定义同构是有意设计（取证见 {@link #salesFunnel()} 的说明）：
+     * 前端两张记录报表的定义逐字相同，预测的「按预计签单月份分组」口径
+     * 在《销售预测分析》页（{@code /crm/stat/forecast}）上，不在本定义里。
+     */
     private static CrmReportDefinition salesForecast() {
         return CrmReportDefinition.of("sales-forecast", "销售预测报表")
                 .segment(seg(CrmReportSource.OPPORTUNITY)
