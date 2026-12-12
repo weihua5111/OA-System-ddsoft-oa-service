@@ -45,4 +45,13 @@ public class SuperFormInstanceShare implements Serializable {
 
     /** 逻辑删除标志（0存在 1删除） */
     private String delFlag;
+
+    /** 分享缺省：登记被分享人/分享人，删除标志落 0（主键由 MP 雪花回填，不在此设置） */
+    public SuperFormInstanceShare initForShare(Long instanceId, String userId, String sharedBy) {
+        return setInstanceId(instanceId)
+                .setUserId(userId)
+                .setSharedBy(sharedBy)
+                .setCreateTime(LocalDateTime.now())
+                .setDelFlag("0");
+    }
 }

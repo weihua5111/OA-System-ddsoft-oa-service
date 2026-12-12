@@ -63,4 +63,19 @@ public class SuperFormTableDef implements Serializable {
 
     /** 逻辑删除标志（0存在 1删除） */
     private String delFlag;
+
+    /** 快照固化缺省：状态/删除标志落 0，创建与更新人/时间一致（主键由应用层雪花生成后传入） */
+    public SuperFormTableDef initForCreate(Long id, Long configId, String tableName,
+                                           String columnJson, String createBy) {
+        return setId(id)
+                .setConfigId(configId)
+                .setTableName(tableName)
+                .setColumnJson(columnJson)
+                .setStatus("0")
+                .setCreateBy(createBy)
+                .setCreateTime(LocalDateTime.now())
+                .setUpdateBy(createBy)
+                .setUpdateTime(LocalDateTime.now())
+                .setDelFlag("0");
+    }
 }

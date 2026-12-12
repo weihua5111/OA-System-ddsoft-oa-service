@@ -23,12 +23,11 @@ import org.flowengine.superform.domain.repository.SuperFormInstanceRecordReposit
 import org.flowengine.superform.domain.repository.SuperFormInstanceRepository;
 import org.flowengine.superform.domain.repository.SuperFormInstanceShareRepository;
 import org.flowengine.superform.domain.repository.SuperFormTableDefRepository;
+import org.flowengine.superform.domain.rule.SuperFormIdRules;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -52,9 +51,6 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 @Service
 public class SuperFormInstanceApplicationService {
-
-    /** 实例主表表单数据的业务键前缀：superform:{instanceId} */
-    private static final String BIZ_KEY_PREFIX = "superform:";
 
     /** 主表表单的 formKey 前缀（与 formDesign 的 fd_{formId} 规则一致） */
     private static final String FORM_KEY_PREFIX = "fd_";
@@ -262,28 +258,16 @@ public class SuperFormInstanceApplicationService {
         result.put("tabs", resolveTabs(config));
         result.put("records", superFormInstanceRecordRepository.selectByInstanceId(instanceId));
         result.put("permissions", collaborationService.permissions(instance));
-        result.put("showTitle", config == null || !"0".equals(config.getShowTitle()));
-        result.put("commentEnabled", config == null || !"0".equals(config.getCommentEnabled()));
-        result.put("commentTags", splitTags(config == null ? null : config.getCommentTags()));
+        result.put("showTitle", config == null || config.titleVisible());
+        result.put("commentEnabled", config == null || config.commentAllowed());
+        result.put("commentTags", config == null ? List.of() : config.commentTagList());
         result.put("ownerId", instance.getOwnerId());
-        result.put("collaboratorIds", splitTags(instance.getCollaboratorIds()));
+        result.put("collaboratorIds", instance.collaboratorIdList());
         result.put("shares", collaborationService.shares(instanceId));
         // 访问记录：谁在什么时候打开过这个实例
         collaborationService.writeLog(instanceId, "view", "instance", String.valueOf(instanceId),
                 instance.getTitle(), null);
         return result;
-    }
-
-    /** 逗号分隔的名单拆成列表（去空白、去空项） */
-    private List<String> splitTags(String text) {
-        if (StringUtils.isBlank(text)) {
-            return List.of();
-        }
-        return Arrays.stream(text.split(","))
-                .map(String::trim)
-                .filter(StringUtils::isNotBlank)
-                .distinct()
-                .toList();
     }
 
     /**
@@ -299,13 +283,11 @@ public class SuperFormInstanceApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long insert(Long configId, Map<String, Object> mainFormData, List<Map<String, String>> tabRecords) {
         SuperFormConfig config = requireConfig(configId);
-        if (StringUtils.isBlank(config.getMainFormId() == null ? null : String.valueOf(config.getMainFormId()))) {
-            throw new ServiceException("该配置未绑定主表表单，无法创建实例");
-        }
+        config.requireMainFormBound();
 
         // 实例ID先定下来：bizKey 由它派生，两处必须一致
         long instanceId = com.baomidou.mybatisplus.core.toolkit.IdWorker.getId();
-        String bizKey = BIZ_KEY_PREFIX + instanceId;
+        String bizKey = SuperFormInstance.bizKeyOf(instanceId);
 
         // ① 主表表单数据：复用 formDesign 的物理表与独立保存能力
         FormDataSaveService.SaveResult saveResult = formDataSaveService.saveStandalone(
@@ -315,24 +297,10 @@ public class SuperFormInstanceApplicationService {
             throw new ServiceException("主表表单数据保存失败：" + saveResult.error);
         }
 
-        // ② 实例主表
+        // ② 实例主表（标题依赖表单内容解析，留应用层；缺省与负责人/协作人规则在实体）
         SuperFormInstance instance = new SuperFormInstance()
-                .setId(instanceId)
-                .setConfigId(configId)
-                .setBizKey(bizKey)
-                .setTitle(resolveTitle(config, mainFormData))
-                .setStatus("0")
-                // 负责人默认是创建人（配置里指定了默认负责人才用它），
-                // 协作人默认取配置里的名单
-                .setOwnerId(StringUtils.isNotBlank(config.getDefaultOwner())
-                        ? config.getDefaultOwner().trim()
-                        : LoginHelper.getUserIdStr())
-                .setCollaboratorIds(config.getDefaultCollaborator())
-                .setCreateBy(LoginHelper.getUserIdStr())
-                .setCreateTime(LocalDateTime.now())
-                .setUpdateBy(LoginHelper.getUserIdStr())
-                .setUpdateTime(LocalDateTime.now())
-                .setDelFlag("0");
+                .initForCreate(instanceId, configId, resolveTitle(config, mainFormData),
+                        config.getDefaultOwner(), config.getDefaultCollaborator(), LoginHelper.getUserIdStr());
         superFormInstanceRepository.insert(instance);
 
         // ③ 超级表格：固化列定义快照并建出专属物理表
@@ -367,9 +335,7 @@ public class SuperFormInstanceApplicationService {
             throw new ServiceException("主表表单数据保存失败：" + saveResult.error);
         }
 
-        instance.setTitle(resolveTitle(config, mainFormData))
-                .setUpdateBy(LoginHelper.getUserIdStr())
-                .setUpdateTime(LocalDateTime.now());
+        instance.applyMainFormUpdate(resolveTitle(config, mainFormData), LoginHelper.getUserIdStr());
         superFormInstanceRepository.updateById(instance);
         collaborationService.writeLog(instanceId, "update", "main", String.valueOf(instanceId),
                 instance.getTitle(), "编辑主表表单");
@@ -418,9 +384,7 @@ public class SuperFormInstanceApplicationService {
         if (config == null) {
             throw new ServiceException("超级表单配置不存在或已被删除");
         }
-        if ("1".equals(config.getStatus())) {
-            throw new ServiceException("该超级表单配置已停用，无法创建实例");
-        }
+        config.requireEnabled();
         return config;
     }
 
@@ -439,16 +403,8 @@ public class SuperFormInstanceApplicationService {
         List<SuperFormTableSchemaService.ColumnDef> columns = tableSchemaService.resolveColumns(configId);
         String tableName = tableSchemaService.tableNameOf(configId);
         SuperFormTableDef entity = new SuperFormTableDef()
-                .setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId())
-                .setConfigId(configId)
-                .setTableName(tableName)
-                .setColumnJson(tableSchemaService.writeColumns(columns))
-                .setStatus("0")
-                .setCreateBy(LoginHelper.getUserIdStr())
-                .setCreateTime(LocalDateTime.now())
-                .setUpdateBy(LoginHelper.getUserIdStr())
-                .setUpdateTime(LocalDateTime.now())
-                .setDelFlag("0");
+                .initForCreate(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId(), configId, tableName,
+                        tableSchemaService.writeColumns(columns), LoginHelper.getUserIdStr());
         superFormTableDefRepository.insert(entity);
         tableSchemaService.ensureTable(tableName, columns);
         return entity;
@@ -592,13 +548,8 @@ public class SuperFormInstanceApplicationService {
                 continue;
             }
             entities.add(new SuperFormInstanceRecord()
-                    .setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId())
-                    .setInstanceId(instanceId)
-                    .setBizType(bizType.trim())
-                    .setBizId(bizId.trim())
-                    .setCreateBy(LoginHelper.getUserIdStr())
-                    .setCreateTime(LocalDateTime.now())
-                    .setDelFlag("0"));
+                    .initForCreate(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId(), instanceId,
+                            bizType, bizId, LoginHelper.getUserIdStr()));
         }
         if (!entities.isEmpty()) {
             superFormInstanceRecordRepository.insertBatch(entities);
@@ -851,17 +802,7 @@ public class SuperFormInstanceApplicationService {
 
     /** 解析绑定业务类型（逗号分隔） */
     public List<String> parseBizTypes(String bindBusiness) {
-        List<String> types = new ArrayList<>();
-        if (StringUtils.isBlank(bindBusiness)) {
-            return types;
-        }
-        for (String part : bindBusiness.split(",")) {
-            String trimmed = part.trim();
-            if (!trimmed.isEmpty()) {
-                types.add(trimmed);
-            }
-        }
-        return types;
+        return SuperFormIdRules.split(bindBusiness);
     }
 
     /** 主表表单的 formKey：fd_{formId} */

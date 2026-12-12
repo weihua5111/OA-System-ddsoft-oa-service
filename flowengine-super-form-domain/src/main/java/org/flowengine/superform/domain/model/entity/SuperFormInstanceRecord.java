@@ -52,4 +52,16 @@ public class SuperFormInstanceRecord implements Serializable {
 
     /** 逻辑删除标志（0存在 1删除） */
     private String delFlag;
+
+    /** 关联登记缺省：业务类型/记录ID trim，删除标志落 0（主键由应用层雪花生成后传入） */
+    public SuperFormInstanceRecord initForCreate(Long id, Long instanceId, String bizType,
+                                                 String bizId, String createBy) {
+        return setId(id)
+                .setInstanceId(instanceId)
+                .setBizType(bizType.trim())
+                .setBizId(bizId.trim())
+                .setCreateBy(createBy)
+                .setCreateTime(LocalDateTime.now())
+                .setDelFlag("0");
+    }
 }

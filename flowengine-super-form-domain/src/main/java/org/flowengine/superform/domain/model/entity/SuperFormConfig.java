@@ -7,10 +7,14 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.superform.domain.rule.SuperFormIdRules;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 超级表单配置实体
@@ -128,4 +132,43 @@ public class SuperFormConfig implements Serializable {
      * 改为在 Repository 层用 LambdaUpdateWrapper 显式处理逻辑删除，确保跨版本兼容。
      */
     private String delFlag;
+
+    /** 创建实例的准入：配置停用（status=1）则拒绝 */
+    public void requireEnabled() {
+        if ("1".equals(status)) {
+            throw new ServiceException("该超级表单配置已停用，无法创建实例");
+        }
+    }
+
+    /** 创建实例的准入：必须绑定主表表单（mainFormId 为空则拒绝） */
+    public void requireMainFormBound() {
+        if (StringUtils.isBlank(mainFormId == null ? null : String.valueOf(mainFormId))) {
+            throw new ServiceException("该配置未绑定主表表单，无法创建实例");
+        }
+    }
+
+    /** 发表评论的准入：配置显式关闭评论（commentEnabled=0）则拒绝 */
+    public void requireCommentEnabled() {
+        if ("0".equals(commentEnabled)) {
+            throw new ServiceException("该超级表单配置未开启评论");
+        }
+    }
+
+    /**
+     * 详情页是否显示标题栏：未显式置 0 即显示（配置缺失的兜底由应用层处理）。
+     * 刻意不用 isXxx 命名：实体直接下发前端，isXxx 会被 Jackson 当作布尔属性覆盖同名字符串字段。
+     */
+    public boolean titleVisible() {
+        return !"0".equals(showTitle);
+    }
+
+    /** 详情页评论区是否开放：未显式置 0 即开放（命名理由同 titleVisible） */
+    public boolean commentAllowed() {
+        return !"0".equals(commentEnabled);
+    }
+
+    /** 评论标签列表（逗号分隔，去空白、去空项、去重保序） */
+    public List<String> commentTagList() {
+        return SuperFormIdRules.splitDistinct(commentTags);
+    }
 }

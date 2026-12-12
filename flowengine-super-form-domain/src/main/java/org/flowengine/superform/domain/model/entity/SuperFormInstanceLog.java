@@ -58,4 +58,53 @@ public class SuperFormInstanceLog implements Serializable {
 
     /** 操作时间 */
     private LocalDateTime createTime;
+
+    /**
+     * 创建缺省：操作对象类型为空时回落 instance。
+     * 操作人 ID/姓名依赖登录上下文，由应用层解析后传入。
+     */
+    public SuperFormInstanceLog initForCreate(Long instanceId, String action, String targetType,
+                                              String targetId, String targetName, String detail,
+                                              String operatorId, String operatorName) {
+        return setInstanceId(instanceId)
+                .setAction(action)
+                .setTargetType(targetType == null ? "instance" : targetType)
+                .setTargetId(targetId)
+                .setTargetName(targetName)
+                .setDetail(detail)
+                .setOperatorId(operatorId)
+                .setOperatorName(operatorName)
+                .setCreateTime(LocalDateTime.now());
+    }
+
+    /** 操作类型显示名（未知码原样返回，null 落「操作」） */
+    public static String resolveActionName(String action) {
+        if (action == null) {
+            return "操作";
+        }
+        return switch (action) {
+            case "create" -> "新建";
+            case "update" -> "编辑";
+            case "delete" -> "删除";
+            case "view" -> "访问";
+            case "share" -> "分享";
+            // 通知投递失败也留一条痕，运维能查到"发了但没送到"
+            case "share_notice_failed" -> "通知失败";
+            default -> action;
+        };
+    }
+
+    /** 操作对象类型显示名（未知码与 null 均落「实例」） */
+    public static String resolveTargetTypeName(String targetType) {
+        if (targetType == null) {
+            return "实例";
+        }
+        return switch (targetType) {
+            case "main" -> "主表表单";
+            case "record" -> "业务记录";
+            case "table" -> "表格数据";
+            case "comment" -> "评论";
+            default -> "实例";
+        };
+    }
 }

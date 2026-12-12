@@ -17,15 +17,14 @@ import org.flowengine.superform.domain.repository.SuperFormConfigRepository;
 import org.flowengine.superform.domain.repository.SuperFormInstanceLogRepository;
 import org.flowengine.superform.domain.repository.SuperFormInstanceRepository;
 import org.flowengine.superform.domain.repository.SuperFormInstanceShareRepository;
+import org.flowengine.superform.domain.rule.SuperFormIdRules;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -90,26 +89,13 @@ public class SuperFormCollaborationService {
      */
     public Map<String, Object> permissions(SuperFormInstance instance) {
         String userId = LoginHelper.getUserIdStr();
-        boolean isCreator = userId != null && userId.equals(instance.getCreateBy());
-        boolean isOwner = userId != null && userId.equals(instance.getOwnerId());
-        boolean isCollaborator = collaboratorIds(instance).contains(userId);
-        boolean isShared = false;
-        if (userId != null) {
-            isShared = shareRepository.selectByInstanceAndUser(instance.getId(), userId) != null;
-        }
-        // 协作人但不是创建人/负责人时，页签里的数据只按「自己创建的」过滤
-        boolean onlyOwnData = isCollaborator && !isCreator && !isOwner;
+        return instance.resolvePermissions(userId, isSharedTo(instance, userId));
+    }
 
-        Map<String, Object> result = new LinkedHashMap<>(8);
-        result.put("isCreator", isCreator);
-        result.put("isOwner", isOwner);
-        result.put("isCollaborator", isCollaborator);
-        result.put("isSharedTo", isShared);
-        result.put("canEdit", isCreator || isOwner);
-        result.put("canComment", isCreator || isOwner || isCollaborator);
-        result.put("canShare", isCreator || isOwner);
-        result.put("onlyOwnData", onlyOwnData);
-        return result;
+    /** 被分享人判定：需要分享仓储查询，留在应用层；其余权限谓词已收进实例实体 */
+    private boolean isSharedTo(SuperFormInstance instance, String userId) {
+        return userId != null
+                && shareRepository.selectByInstanceAndUser(instance.getId(), userId) != null;
     }
 
     /** 取实例并校验其存在 */
@@ -123,26 +109,20 @@ public class SuperFormCollaborationService {
 
     /** 编辑主表表单的权限校验：仅创建人与负责人 */
     public void requireEditable(SuperFormInstance instance) {
-        Map<String, Object> permissions = permissions(instance);
-        if (!Boolean.TRUE.equals(permissions.get("canEdit"))) {
-            throw new ServiceException("只有创建人或负责人可以编辑主表表单");
-        }
+        String userId = LoginHelper.getUserIdStr();
+        instance.requireEditable(userId, isSharedTo(instance, userId));
     }
 
     /** 评论权限校验：创建人、负责人、协作人 */
     public void requireCommentable(SuperFormInstance instance) {
-        Map<String, Object> permissions = permissions(instance);
-        if (!Boolean.TRUE.equals(permissions.get("canComment"))) {
-            throw new ServiceException("你没有该超级表单实例的评论权限");
-        }
+        String userId = LoginHelper.getUserIdStr();
+        instance.requireCommentable(userId, isSharedTo(instance, userId));
     }
 
     /** 分享 / 改成员的权限校验：仅创建人与负责人 */
     public void requireManageable(SuperFormInstance instance) {
-        Map<String, Object> permissions = permissions(instance);
-        if (!Boolean.TRUE.equals(permissions.get("canShare"))) {
-            throw new ServiceException("只有创建人或负责人可以分享或修改协作人");
-        }
+        String userId = LoginHelper.getUserIdStr();
+        instance.requireManageable(userId, isSharedTo(instance, userId));
     }
 
     /**
@@ -152,11 +132,8 @@ public class SuperFormCollaborationService {
      * 所以允许新增；被分享人只有只读权限，不能往实例里塞数据。
      */
     public void requireRowCreatable(SuperFormInstance instance) {
-        Map<String, Object> permissions = permissions(instance);
-        if (!Boolean.TRUE.equals(permissions.get("canEdit"))
-                && !Boolean.TRUE.equals(permissions.get("isCollaborator"))) {
-            throw new ServiceException("你没有该超级表单实例的数据操作权限");
-        }
+        String userId = LoginHelper.getUserIdStr();
+        instance.requireRowCreatable(userId, isSharedTo(instance, userId));
     }
 
     /**
@@ -168,18 +145,8 @@ public class SuperFormCollaborationService {
      * @param rowCreatorId 目标行的创建人；新增场景传 null（此时只校验能不能新增）
      */
     public void requireRowWritable(SuperFormInstance instance, String rowCreatorId) {
-        Map<String, Object> permissions = permissions(instance);
-        if (Boolean.TRUE.equals(permissions.get("canEdit"))) {
-            return;
-        }
-        if (Boolean.TRUE.equals(permissions.get("isCollaborator"))) {
-            String userId = LoginHelper.getUserIdStr();
-            if (rowCreatorId != null && userId != null && userId.equals(rowCreatorId)) {
-                return;
-            }
-            throw new ServiceException("协作人只能修改自己创建的数据");
-        }
-        throw new ServiceException("你没有该超级表单实例的数据操作权限");
+        String userId = LoginHelper.getUserIdStr();
+        instance.requireRowWritable(userId, isSharedTo(instance, userId), rowCreatorId);
     }
 
     /* ===================== 负责人 / 协作人 ===================== */
@@ -194,14 +161,7 @@ public class SuperFormCollaborationService {
     public void updateMembers(Long instanceId, String ownerId, List<String> collaboratorIds) {
         SuperFormInstance instance = requireInstance(instanceId);
         requireManageable(instance);
-        if (StringUtils.isNotBlank(ownerId)) {
-            instance.setOwnerId(ownerId.trim());
-        }
-        if (collaboratorIds != null) {
-            instance.setCollaboratorIds(joinIds(collaboratorIds));
-        }
-        instance.setUpdateBy(LoginHelper.getUserIdStr())
-                .setUpdateTime(LocalDateTime.now());
+        instance.applyMembers(ownerId, collaboratorIds, LoginHelper.getUserIdStr());
         instanceRepository.updateById(instance);
         writeLog(instanceId, "update", "instance", String.valueOf(instanceId), instance.getTitle(),
                 "调整负责人/协作人");
@@ -209,13 +169,7 @@ public class SuperFormCollaborationService {
 
     /** 实例的协作人集合 */
     public Set<String> collaboratorIds(SuperFormInstance instance) {
-        if (instance == null || StringUtils.isBlank(instance.getCollaboratorIds())) {
-            return Set.of();
-        }
-        return Arrays.stream(instance.getCollaboratorIds().split(","))
-                .map(String::trim)
-                .filter(StringUtils::isNotBlank)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return instance == null ? Set.of() : instance.collaboratorIds();
     }
 
     /* ===================== 分享 ===================== */
@@ -277,16 +231,12 @@ public class SuperFormCollaborationService {
                 continue;
             }
             SuperFormInstanceShare share = new SuperFormInstanceShare()
-                    .setInstanceId(instanceId)
-                    .setUserId(userId)
-                    .setSharedBy(operator)
-                    .setCreateTime(LocalDateTime.now())
-                    .setDelFlag("0");
+                    .initForShare(instanceId, userId, operator);
             shareRepository.insert(share);
             newlyShared.add(userId);
         }
         writeLog(instanceId, "share", "instance", String.valueOf(instanceId), instance.getTitle(),
-                "分享给：" + joinIds(userIds));
+                "分享给：" + SuperFormIdRules.join(userIds));
         if (!newlyShared.isEmpty()) {
             sendShareNotice(instance, newlyShared, operator);
         }
@@ -369,15 +319,8 @@ public class SuperFormCollaborationService {
                          String targetName, String detail) {
         try {
             SuperFormInstanceLog entity = new SuperFormInstanceLog()
-                    .setInstanceId(instanceId)
-                    .setAction(action)
-                    .setTargetType(targetType == null ? "instance" : targetType)
-                    .setTargetId(targetId)
-                    .setTargetName(targetName)
-                    .setDetail(detail)
-                    .setOperatorId(LoginHelper.getUserIdStr())
-                    .setOperatorName(operatorName())
-                    .setCreateTime(LocalDateTime.now());
+                    .initForCreate(instanceId, action, targetType, targetId, targetName, detail,
+                            LoginHelper.getUserIdStr(), operatorName());
             logRepository.insert(entity);
         } catch (Exception e) {
             log.warn("[SuperFormCollab] 写操作日志失败, instanceId={}", instanceId, e);
@@ -401,9 +344,9 @@ public class SuperFormCollaborationService {
             Map<String, Object> row = new LinkedHashMap<>(10);
             row.put("id", String.valueOf(entity.getId()));
             row.put("action", entity.getAction());
-            row.put("actionName", actionName(entity.getAction()));
+            row.put("actionName", SuperFormInstanceLog.resolveActionName(entity.getAction()));
             row.put("targetType", entity.getTargetType());
-            row.put("targetTypeName", targetTypeName(entity.getTargetType()));
+            row.put("targetTypeName", SuperFormInstanceLog.resolveTargetTypeName(entity.getTargetType()));
             row.put("targetId", entity.getTargetId());
             row.put("targetName", entity.getTargetName());
             row.put("detail", entity.getDetail());
@@ -430,8 +373,8 @@ public class SuperFormCollaborationService {
             Map<String, Object> row = new LinkedHashMap<>(10);
             row.put("id", String.valueOf(comment.getId()));
             row.put("content", comment.getContent());
-            row.put("mentionIds", splitToList(comment.getMentionIds()));
-            row.put("mentionNames", splitToList(comment.getMentionNames()));
+            row.put("mentionIds", comment.mentionIdList());
+            row.put("mentionNames", comment.mentionNameList());
             row.put("attachments", parseAttachments(comment.getAttachments()));
             row.put("tag", comment.getTag());
             row.put("createBy", comment.getCreateBy());
@@ -450,12 +393,10 @@ public class SuperFormCollaborationService {
         SuperFormInstance instance = requireInstance(instanceId);
         requireCommentable(instance);
         SuperFormConfig config = configRepository.selectById(instance.getConfigId());
-        if (config != null && "0".equals(config.getCommentEnabled())) {
-            throw new ServiceException("该超级表单配置未开启评论");
+        if (config != null) {
+            config.requireCommentEnabled();
         }
-        if (StringUtils.isBlank(content)) {
-            throw new ServiceException("评论内容不能为空");
-        }
+        SuperFormComment.requireContent(content);
         // 前端只传 @人员 的 ID 时，姓名在这里按 sys_user 补齐，
         //   免得评论详情里只能显示一串数字。
         List<String> resolvedNames = mentionNames;
@@ -466,16 +407,8 @@ public class SuperFormCollaborationService {
                     .toList();
         }
         SuperFormComment comment = new SuperFormComment()
-                .setInstanceId(instanceId)
-                .setContent(content.trim())
-                .setMentionIds(joinIds(mentionIds))
-                .setMentionNames(joinIds(resolvedNames))
-                .setAttachments(writeAttachments(attachments))
-                .setTag(StringUtils.isBlank(tag) ? "" : tag.trim())
-                .setCreateBy(LoginHelper.getUserIdStr())
-                .setCreateName(operatorName())
-                .setCreateTime(LocalDateTime.now())
-                .setDelFlag("0");
+                .initForCreate(instanceId, content, mentionIds, resolvedNames,
+                        writeAttachments(attachments), tag, LoginHelper.getUserIdStr(), operatorName());
         commentRepository.insert(comment);
         writeLog(instanceId, "create", "comment", String.valueOf(comment.getId()), null, "发表评论");
         return commentsOfOne(comment);
@@ -486,12 +419,7 @@ public class SuperFormCollaborationService {
     public void deleteComment(Long instanceId, Long commentId) {
         requireInstance(instanceId);
         SuperFormComment comment = commentRepository.selectById(commentId);
-        if (comment == null || !Objects.equals(comment.getInstanceId(), instanceId)) {
-            throw new ServiceException("评论不存在或已被删除");
-        }
-        if (!Objects.equals(comment.getCreateBy(), LoginHelper.getUserIdStr())) {
-            throw new ServiceException("只能删除自己的评论");
-        }
+        SuperFormComment.requireDeletable(comment, instanceId, LoginHelper.getUserIdStr());
         commentRepository.deleteById(commentId);
     }
 
@@ -500,8 +428,8 @@ public class SuperFormCollaborationService {
         Map<String, Object> row = new LinkedHashMap<>(10);
         row.put("id", String.valueOf(comment.getId()));
         row.put("content", comment.getContent());
-        row.put("mentionIds", splitToList(comment.getMentionIds()));
-        row.put("mentionNames", splitToList(comment.getMentionNames()));
+        row.put("mentionIds", comment.mentionIdList());
+        row.put("mentionNames", comment.mentionNameList());
         row.put("attachments", parseAttachments(comment.getAttachments()));
         row.put("tag", comment.getTag());
         row.put("createBy", comment.getCreateBy());
@@ -511,30 +439,6 @@ public class SuperFormCollaborationService {
     }
 
     /* ===================== 工具方法 ===================== */
-
-    /** ID 列表拼成逗号分隔字符串（去空白、去空项） */
-    private String joinIds(List<String> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return "";
-        }
-        return ids.stream()
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(StringUtils::isNotBlank)
-                .distinct()
-                .collect(Collectors.joining(","));
-    }
-
-    /** 逗号分隔字符串拆成列表 */
-    private List<String> splitToList(String text) {
-        if (StringUtils.isBlank(text)) {
-            return List.of();
-        }
-        return Arrays.stream(text.split(","))
-                .map(String::trim)
-                .filter(StringUtils::isNotBlank)
-                .toList();
-    }
 
     /** 附件 JSON 文本 → 列表（解析失败按空处理，不能让一条脏数据把整个评论区打挂） */
     private List<Map<String, Object>> parseAttachments(String text) {
@@ -624,37 +528,6 @@ public class SuperFormCollaborationService {
         }
         String username = LoginHelper.getUsername();
         return StringUtils.isNotBlank(username) ? username : LoginHelper.getUserIdStr();
-    }
-
-    /** 操作类型显示名 */
-    private String actionName(String action) {
-        if (action == null) {
-            return "操作";
-        }
-        return switch (action) {
-            case "create" -> "新建";
-            case "update" -> "编辑";
-            case "delete" -> "删除";
-            case "view" -> "访问";
-            case "share" -> "分享";
-            // 通知投递失败也留一条痕，运维能查到"发了但没送到"
-            case "share_notice_failed" -> "通知失败";
-            default -> action;
-        };
-    }
-
-    /** 操作对象类型显示名 */
-    private String targetTypeName(String targetType) {
-        if (targetType == null) {
-            return "实例";
-        }
-        return switch (targetType) {
-            case "main" -> "主表表单";
-            case "record" -> "业务记录";
-            case "table" -> "表格数据";
-            case "comment" -> "评论";
-            default -> "实例";
-        };
     }
 
     /* ===================== JSON 辅助 ===================== */
