@@ -107,7 +107,10 @@ class ModuleBoundaryRulesTests {
             // 三服务端口化后实测 2685 → 2485（-200）。
             // 2026-12-12 AD-002 第八批（10fc78d2f）TaskNextStep/ProcessAdvanced/Model
             // 三服务端口化后实测 2485 → 2119（-366）。
-            Map.entry("workflow", 2119),
+            // 2026-12-12 wfapi1 M3 api 层瘦身（16afe7fae + ExternalConfig 保存路径端口化收编）：
+            // TempSignUser 门面读侧收敛（-9）、DTO 落库转换收进适配器（-16  setter 边 +
+            // saveConfigPo 吸收 -9、端口注入 +0），探针边明细差分定位后实测 2119 → 2101（-18）。
+            Map.entry("workflow", 2101),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从

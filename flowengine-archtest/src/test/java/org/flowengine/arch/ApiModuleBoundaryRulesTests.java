@@ -82,7 +82,10 @@ class ApiModuleBoundaryRulesTests {
             // 实测 7 → 0，移除登记项转严格守护。
             // 2026-12-12 AD-002 第七批（3d87460bc）WorkflowReportQuery 迁 domain，
             // WorkflowReportController 换 import，实测 122 → 120（-2）。
-            Map.entry("workflow", 120));
+            // 2026-12-12 wfapi1 api 层瘦身（16afe7fae）：8 控制器改绑 domain 端口/等价 DTO、
+            // Sys*FacadeAdapter 归位 infra、死注入/死方法闭包核验清除、api→infra 降 test scope，
+            // 实测 120 → 0，移除登记项转严格守护。M3 全 26 域归零。
+    );
 
     /**
      * 各域「api 模块 → 别域 infrastructure 模块」的依赖边数基线（棘轮：只许改小）。
