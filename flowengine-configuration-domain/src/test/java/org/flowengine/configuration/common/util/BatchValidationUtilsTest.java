@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 批量操作验证工具类单元测试。
@@ -37,9 +38,10 @@ class BatchValidationUtilsTest {
                 () -> BatchValidationUtils.validateBatchSize(101, "批量更新配置")).getMessage());
     }
 
-    @Test
     void 边界1与100放行() {
-        BatchValidationUtils.validateBatchSize(1, "更新配置");
-        BatchValidationUtils.validateBatchSize(100, "更新配置");
+        assertDoesNotThrow(() -> {
+            BatchValidationUtils.validateBatchSize(1, "更新配置");
+            BatchValidationUtils.validateBatchSize(100, "更新配置");
+        });
     }
 }

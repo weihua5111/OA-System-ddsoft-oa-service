@@ -50,6 +50,11 @@ ALLOWED_TYPES = {
     "org.flowengine.infrastructure.im.config.ImIdempotencyService",
     # 委托实现
     "org.flowengine.infrastructure.cache.idempotent.RedisIdempotentService",
+    # 2026-12-12 复核补入：这是「领域端口」而非第八套实现——接口在 community-domain，
+    # Redis 实现仍是下面 CommunityIdempotentService（已委托 IdempotentSupport），
+    # 目的是让 api 层只依赖接口、不反向依赖 infrastructure（M3 同域门禁要求）。
+    # 方法集只取调用方实际用到的最小子集（validateAndConsumeToken）。
+    "org.flowengine.community.domain.service.CommunityIdempotentPort",
 }
 
 SETNX_RE = re.compile(r"\.setIfAbsent\s*\(")

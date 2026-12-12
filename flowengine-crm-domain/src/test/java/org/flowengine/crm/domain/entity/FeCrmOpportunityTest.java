@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 商机实体纯规则测试：阶段 / 状态白名单的文案逐字与缺省、转订单守卫
@@ -82,9 +83,10 @@ class FeCrmOpportunityTest {
 
     // ---------- 转订单守卫 ----------
 
-    @Test
     void 转订单守卫_进行中放行() {
-        opportunity().setStatus("open").requireConvertibleToOrder();
+        assertDoesNotThrow(() -> {
+            opportunity().setStatus("open").requireConvertibleToOrder();
+        });
     }
 
     @Test

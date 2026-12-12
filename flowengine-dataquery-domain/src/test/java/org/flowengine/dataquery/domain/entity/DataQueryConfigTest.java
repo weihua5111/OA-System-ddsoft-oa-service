@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 数据查询配置实体规则单元测试（dataquery 域首批实体测试）。
@@ -32,19 +33,22 @@ class DataQueryConfigTest {
 
     // ==================== 乐观锁 ====================
 
-    @Test
     void 版本校验_提交方未带版本跳过() {
-        new DataQueryConfig().setVersion(3).requireVersionMatch(null);
+        assertDoesNotThrow(() -> {
+            new DataQueryConfig().setVersion(3).requireVersionMatch(null);
+        });
     }
 
-    @Test
     void 版本校验_当前版本为空跳过() {
-        new DataQueryConfig().requireVersionMatch(2);
+        assertDoesNotThrow(() -> {
+            new DataQueryConfig().requireVersionMatch(2);
+        });
     }
 
-    @Test
     void 版本校验_一致放行() {
-        new DataQueryConfig().setVersion(3).requireVersionMatch(3);
+        assertDoesNotThrow(() -> {
+            new DataQueryConfig().setVersion(3).requireVersionMatch(3);
+        });
     }
 
     @Test

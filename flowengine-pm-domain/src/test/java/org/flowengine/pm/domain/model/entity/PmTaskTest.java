@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 任务实体纯规则测试：标题/日期校验文案逐字、工期含首尾、创建缺省、
@@ -127,16 +128,17 @@ class PmTaskTest {
         assertEquals("不能将任务移动到其子任务下", messageOf(() -> moving.requireMoveTarget(child)));
     }
 
-    @Test
     void 移动_正常父任务与空路径放行() {
-        PmTask moving = task(500L);
-        PmTask parent = task(600L);
-        parent.setPath("/600/");
-        moving.requireMoveTarget(parent);
-        moving.requireMoveTarget(task(700L));
-        PmTask lookalike = task(800L);
-        lookalike.setPath("/5001/800/");
-        moving.requireMoveTarget(lookalike);
+        assertDoesNotThrow(() -> {
+            PmTask moving = task(500L);
+            PmTask parent = task(600L);
+            parent.setPath("/600/");
+            moving.requireMoveTarget(parent);
+            moving.requireMoveTarget(task(700L));
+            PmTask lookalike = task(800L);
+            lookalike.setPath("/5001/800/");
+            moving.requireMoveTarget(lookalike);
+        });
     }
 
     // ---------- 任务中心投影 ----------

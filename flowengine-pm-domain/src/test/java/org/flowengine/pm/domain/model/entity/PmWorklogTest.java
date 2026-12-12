@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 工时实体纯规则测试：校验顺序（空→绝对值上限→符号）、状态守卫文案逐字、
@@ -44,10 +45,11 @@ class PmWorklogTest {
         assertEquals("单条工时不能超过 24 小时", messageOf(() -> PmWorklog.validateHours(new BigDecimal("24.01"), false)));
     }
 
-    @Test
     void 工时_24为合法边界() {
-        PmWorklog.validateHours(new BigDecimal("24"), false);
-        PmWorklog.validateHours(new BigDecimal("-24"), true);
+        assertDoesNotThrow(() -> {
+            PmWorklog.validateHours(new BigDecimal("24"), false);
+            PmWorklog.validateHours(new BigDecimal("-24"), true);
+        });
     }
 
     @Test

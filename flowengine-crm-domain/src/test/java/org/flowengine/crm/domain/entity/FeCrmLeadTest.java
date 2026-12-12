@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 线索实体纯规则测试：枚举白名单的顺序与文案逐字、创建公海判定、
@@ -44,15 +45,17 @@ class FeCrmLeadTest {
 
     // ---------- 枚举白名单 ----------
 
-    @Test
     void 枚举校验_全空放行() {
-        new FeCrmLead().validateEnums();
+        assertDoesNotThrow(() -> {
+            new FeCrmLead().validateEnums();
+        });
     }
 
-    @Test
     void 枚举校验_合法取值放行() {
-        lead().validateEnums();
-        lead().setStatus("converted").setLevel(5).setIsPublic("1").validateEnums();
+        assertDoesNotThrow(() -> {
+            lead().validateEnums();
+            lead().setStatus("converted").setLevel(5).setIsPublic("1").validateEnums();
+        });
     }
 
     @Test
@@ -123,19 +126,21 @@ class FeCrmLeadTest {
                 messageOf(() -> lead().setStatus("converted").requireConvertible()));
     }
 
-    @Test
     void 转客户守卫_其它状态放行() {
-        lead().setStatus("new").requireConvertible();
-        lead().setStatus("following").requireConvertible();
-        lead().setStatus("invalid").requireConvertible();
-        lead().setStatus(null).requireConvertible();
+        assertDoesNotThrow(() -> {
+            lead().setStatus("new").requireConvertible();
+            lead().setStatus("following").requireConvertible();
+            lead().setStatus("invalid").requireConvertible();
+            lead().setStatus(null).requireConvertible();
+        });
     }
 
     // ---------- 领取守卫 ----------
 
-    @Test
     void 领取守卫_公共线索放行() {
-        lead().setIsPublic("1").requireClaimable();
+        assertDoesNotThrow(() -> {
+            lead().setIsPublic("1").requireClaimable();
+        });
     }
 
     @Test

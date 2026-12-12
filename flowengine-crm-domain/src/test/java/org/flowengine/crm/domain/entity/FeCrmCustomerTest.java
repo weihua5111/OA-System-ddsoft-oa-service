@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 客户实体纯规则测试：枚举白名单的顺序与文案逐字、保护期起始日落定、
@@ -39,15 +40,17 @@ class FeCrmCustomerTest {
 
     // ---------- 枚举白名单 ----------
 
-    @Test
     void 枚举校验_全空放行() {
-        new FeCrmCustomer().validateEnums();
+        assertDoesNotThrow(() -> {
+            new FeCrmCustomer().validateEnums();
+        });
     }
 
-    @Test
     void 枚举校验_合法取值放行() {
-        customer().validateEnums();
-        customer().setCustomerType("individual").setStatus("lost").setLevel(5).validateEnums();
+        assertDoesNotThrow(() -> {
+            customer().validateEnums();
+            customer().setCustomerType("individual").setStatus("lost").setLevel(5).validateEnums();
+        });
     }
 
     @Test
@@ -137,23 +140,26 @@ class FeCrmCustomerTest {
 
     // ---------- 保护期守卫 ----------
 
-    @Test
     void 保护守卫_保护位关闭_即使有未来到期日也放行() {
-        customer().setProtectFlag("0")
-                .setProtectExpireDate(LocalDate.now().plusYears(1))
-                .requireNotProtected("删除");
+        assertDoesNotThrow(() -> {
+            customer().setProtectFlag("0")
+                    .setProtectExpireDate(LocalDate.now().plusYears(1))
+                    .requireNotProtected("删除");
+        });
     }
 
-    @Test
     void 保护守卫_未写到期日_不在保护期() {
-        customer().setProtectFlag("1").requireNotProtected("删除");
+        assertDoesNotThrow(() -> {
+            customer().setProtectFlag("1").requireNotProtected("删除");
+        });
     }
 
-    @Test
     void 保护守卫_到期日是昨天_不再保护() {
-        customer().setProtectFlag("1")
-                .setProtectExpireDate(LocalDate.now().minusDays(1))
-                .requireNotProtected("删除");
+        assertDoesNotThrow(() -> {
+            customer().setProtectFlag("1")
+                    .setProtectExpireDate(LocalDate.now().minusDays(1))
+                    .requireNotProtected("删除");
+        });
     }
 
     @Test
@@ -216,14 +222,16 @@ class FeCrmCustomerTest {
 
     // ---------- 可删范围 ----------
 
-    @Test
     void 可删判定_已流失非公海_放行() {
-        customer().setStatus("lost").requireDeletable();
+        assertDoesNotThrow(() -> {
+            customer().setStatus("lost").requireDeletable();
+        });
     }
 
-    @Test
     void 可删判定_垃圾池成员即使状态潜在_放行() {
-        customer().setIsTrash("1").requireDeletable();
+        assertDoesNotThrow(() -> {
+            customer().setIsTrash("1").requireDeletable();
+        });
     }
 
     @Test

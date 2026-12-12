@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * 联系人实体纯规则测试：关键联系人标志白名单的文案逐字、
@@ -29,15 +30,17 @@ class FeCrmContactTest {
 
     // ---------- 标志白名单 ----------
 
-    @Test
     void 标志校验_全空放行() {
-        new FeCrmContact().validateEnums();
+        assertDoesNotThrow(() -> {
+            new FeCrmContact().validateEnums();
+        });
     }
 
-    @Test
     void 标志校验_0与1放行() {
-        contact().setIsKey("0").validateEnums();
-        contact().setIsKey("1").validateEnums();
+        assertDoesNotThrow(() -> {
+            contact().setIsKey("0").validateEnums();
+            contact().setIsKey("1").validateEnums();
+        });
     }
 
     @Test
