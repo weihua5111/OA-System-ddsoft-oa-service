@@ -115,14 +115,16 @@ public interface FileShareRepository {
     // ==================== EmbedPreviewService 需要的扩展方法 ====================
 
     /**
+     * 更新分享按钮权限（三列各归其位：下载→btn_down、编辑→btn_edit、另存为→btn_saveas）。
+     * 旧签名 (readAuth, downloadAuth, editAuth) 缺另存为位且槽位语义错位，已按裁决修正。
      *
      * @param id 分享ID
-     * @param readAuth 读权限
-     * @param downloadAuth 下载权限
-     * @param editAuth 编辑权限
+     * @param downloadAuth 允许下载标志（0/1）
+     * @param editAuth 允许编辑标志（0/1）
+     * @param saveAsAuth 允许另存为标志（0/1）
      * @return 更新数量
      */
-    int updatePermissions(Long id, String readAuth, String downloadAuth, String editAuth);
+    int updatePermissions(Long id, String downloadAuth, String editAuth, String saveAsAuth);
 
     /**
      *

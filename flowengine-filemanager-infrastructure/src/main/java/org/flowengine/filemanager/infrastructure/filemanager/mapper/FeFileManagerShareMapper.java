@@ -139,11 +139,11 @@ public interface FeFileManagerShareMapper {
     // ==================== EmbedPreviewService 需要的扩展方法 ====================
 
     /**
-     * 更新分享权限
+     * 更新分享权限（下载/编辑/另存为三列各归其位；旧 SQL 把另存为值写进 btn_edit 且漏更 btn_saveas）
      */
-    @Update("UPDATE fe_file_manager_share SET btn_down = #{readAuth}, btn_edit = #{editAuth} WHERE id = #{id}")
-    int updatePermissions(@Param("id") Long id, @Param("readAuth") String readAuth, 
-                         @Param("downloadAuth") String downloadAuth, @Param("editAuth") String editAuth);
+    @Update("UPDATE fe_file_manager_share SET btn_down = #{downloadAuth}, btn_edit = #{editAuth}, btn_saveas = #{saveAsAuth} WHERE id = #{id}")
+    int updatePermissions(@Param("id") Long id, @Param("downloadAuth") String downloadAuth,
+                         @Param("editAuth") String editAuth, @Param("saveAsAuth") String saveAsAuth);
 
     /**
      * 根据创建者查询最近的分享

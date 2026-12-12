@@ -102,8 +102,8 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     // ==================== EmbedPreviewService 需要的扩展方法实现 ====================
 
     @Override
-    public int updatePermissions(Long id, String readAuth, String downloadAuth, String editAuth) {
-        return shareMapper.updatePermissions(id, readAuth, downloadAuth, editAuth);
+    public int updatePermissions(Long id, String downloadAuth, String editAuth, String saveAsAuth) {
+        return shareMapper.updatePermissions(id, downloadAuth, editAuth, saveAsAuth);
     }
 
     @Override

@@ -320,9 +320,9 @@ class FileManagerDomainServiceTest {
     }
 
     @Test
-    void 更新分享权限_参数槽位错位现状锁定() {
-        // 现状quirk：btnDown/btnEdit/btnSaveas 依次传给 updatePermissions 的
-        // readAuth/downloadAuth/editAuth 三个形参槽位，语义错位由基础设施层同样错位承接。
+    void 更新分享权限_三按钮按语义槽位透传() {
+        // 修复后：仓储签名改为 (downloadAuth, editAuth, saveAsAuth)，
+        // btnDown/btnEdit/btnSaveas 各归其位，基础设施 SQL 三列齐更（含 btn_saveas）。
         FileShare s = FileShare.builder().id(1L).build();
         when(shareRepo.findById(1L)).thenReturn(Optional.of(s));
         when(shareRepo.updatePermissions(1L, "1", "0", "1")).thenReturn(1);
