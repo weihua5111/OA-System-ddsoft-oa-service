@@ -80,7 +80,8 @@ public class OutsideCheckInRecordRepositoryImpl implements OutsideCheckInRecordR
         entity.setLongitude(po.getLongitude());
         entity.setLatitude(po.getLatitude());
         entity.setRemark(po.getRemark());
-        // 解析附件JSON
+        // 解析附件JSON。读写对称口径（#30）：null↔null、空列表↔"[]"；
+        // 历史空串列按 null 处理（写侧从不产出空串）；非法 JSON 抛 JSONException 原样上抛
         if (po.getAttachments() != null && !po.getAttachments().isEmpty()) {
             entity.setAttachments(JSON.parseArray(po.getAttachments(), String.class));
         }
@@ -108,8 +109,9 @@ public class OutsideCheckInRecordRepositoryImpl implements OutsideCheckInRecordR
         po.setLongitude(entity.getLongitude());
         po.setLatitude(entity.getLatitude());
         po.setRemark(entity.getRemark());
-        // 序列化附件列表为JSON
-        if (entity.getAttachments() != null && !entity.getAttachments().isEmpty()) {
+        // 序列化附件列表为JSON。读写对称口径（#30）：null 落 null 列，
+        // 空列表落 "[]"（读回即空列表），不再把空列表吞成 null
+        if (entity.getAttachments() != null) {
             po.setAttachments(JSON.toJSONString(entity.getAttachments()));
         }
         po.setCreateBy(entity.getCreateBy());

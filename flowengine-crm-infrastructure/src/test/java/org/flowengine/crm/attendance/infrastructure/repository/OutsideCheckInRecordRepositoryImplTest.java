@@ -29,10 +29,9 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OutsideCheckInRecordRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>重点锁 fastjson2 附件 JSON 口径（外勤照片/附件）：
- * 读侧仅非 null 且非空串才 parseArray；写侧仅非 null 且非空列表才 toJSONString ——
- * 「读 "[]" 得空列表、写空列表得 null」的不对称是现状，逐字锁住只报不修。
- * 非法 JSON 抛 JSONException 原样上抛。
+ * <p>重点锁 fastjson2 附件 JSON 口径（外勤照片/附件），#30 裁决后更新为对称新行为：
+ * null↔null、空列表↔"[]"（旧 quirk「写空列表落 null」已修）；
+ * 读侧 null 与历史空串仍保持 null；非法 JSON 抛 JSONException 原样上抛。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -119,7 +118,7 @@ class OutsideCheckInRecordRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：读 \"[]\" 解析为空列表（非 null），与写侧空列表落 null 不对称")
+    @DisplayName("#30 对称口径：读 \"[]\" 解析为空列表（非 null），与写侧空列表落 \"[]\" 对称")
     void 附件空数组字符串读为空列表() {
         OutsideCheckInRecordPO po = fullPo();
         po.setAttachments("[]");
@@ -175,8 +174,8 @@ class OutsideCheckInRecordRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：save 时附件为 null 或空列表都落 null（不写 \"[]\"）")
-    void save空附件落null() {
+    @DisplayName("#30 修复后：save 时附件 null 落 null 列，空列表落 \"[]\"（读回即空列表，往返对称）")
+    void save空附件null与空列表对称() {
         when(outsideMapper.insert(any(OutsideCheckInRecordPO.class))).thenReturn(1);
         OutsideCheckInRecord entity = new OutsideCheckInRecord();
         entity.setAttachments(null);
@@ -185,7 +184,10 @@ class OutsideCheckInRecordRepositoryImplTest {
         repository.save(entity);
         ArgumentCaptor<OutsideCheckInRecordPO> captor = ArgumentCaptor.forClass(OutsideCheckInRecordPO.class);
         verify(outsideMapper, org.mockito.Mockito.times(2)).insert(captor.capture());
-        assertThat(captor.getAllValues()).allSatisfy(po -> assertThat(po.getAttachments()).isNull());
+        assertThat(captor.getAllValues().get(0).getAttachments()).isNull();
+        assertThat(captor.getAllValues().get(1).getAttachments()).isEqualTo("[]");
+        // 往返对称："[]" 读回即空列表
+        assertThat(JSON.parseArray(captor.getAllValues().get(1).getAttachments(), String.class)).isEmpty();
     }
 
     @Test
