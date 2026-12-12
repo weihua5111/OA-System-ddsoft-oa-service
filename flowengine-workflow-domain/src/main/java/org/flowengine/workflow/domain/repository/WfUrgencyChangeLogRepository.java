@@ -10,10 +10,11 @@ import java.util.List;
  * <p>20261212-chenweihua：AD-002 第三批（UrgencyApplicationService 注入端口化）新增。
  * 按绞杀者范式只放当前真正被调用的方法：写入 + 按实例查全部 + 按实例查最近 N 条。
  *
- * <p><b>存量隐患（只报不动，沿用第二批 InstBackMapper 同类处置）</b>：
- * {@code WfUrgencyChangeLogMapper#selectByInstId / selectRecentByInstId} 既无 {@code @Select}
- * 注解也无 XML statement，运行期首次调用即抛 {@code Invalid bound statement (not found)}。
- * 本端口读方法薄委托同一 Mapper 方法，<b>逐字保留该现状</b>（端口化是纯类型替换，不修存量 bug）。
+ * <p><b>存量隐患已修复</b>：{@code WfUrgencyChangeLogMapper#selectByInstId / selectByUserId /
+ * selectRecentByInstId} 原既无 {@code @Select} 注解也无 XML statement，运行期首次调用即抛
+ * {@code Invalid bound statement (not found)}。现已按既有注解风格补 {@code @Select}
+ * （表/列取自 WfUrgencyChangeLogPO，change_time 倒序，最近 N 条 LIMIT），本端口读方法薄委托同一
+ * Mapper 方法，SQL 口径由 Mapper 承载。
  */
 public interface WfUrgencyChangeLogRepository {
 
@@ -32,7 +33,7 @@ public interface WfUrgencyChangeLogRepository {
      * 按实例ID查询全部变更日志。
      *
      * <p>薄委托 {@code WfUrgencyChangeLogMapper#selectByInstId}（SQL 口径由 Mapper 承载，
-     * 含其既有绑定现状，见类注释）。
+     * 绑定现状见类注释）。
      *
      * @param instId 流程实例ID
      * @return 变更日志列表
@@ -43,7 +44,7 @@ public interface WfUrgencyChangeLogRepository {
      * 按实例ID查询最近 limit 条变更日志。
      *
      * <p>薄委托 {@code WfUrgencyChangeLogMapper#selectRecentByInstId}（SQL 口径由 Mapper 承载，
-     * 含其既有绑定现状，见类注释）。
+     * 绑定现状见类注释）。
      *
      * @param instId 流程实例ID
      * @param limit  条数上限

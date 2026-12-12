@@ -17,8 +17,8 @@ import java.util.stream.Collectors;
  * 手写逐字段互转，通过 {@link WfUrgencyChangeLogMapper} 落库。不使用反射/BeanUtils，不吞异常。
  *
  * <p>薄委托约束：读方法 null 列表原样返回 null、不追加过滤、不改排序；
- * selectByInstId / selectRecentByInstId 的 SQL 绑定现状（存量无 statement）由 Mapper 逐字承载，
- * 适配器不修不补（见端口类注释）。
+ * selectByInstId / selectByUserId / selectRecentByInstId 的 SQL 由 Mapper 侧 @Select 承载
+ * （原存量无 statement 的隐患已修复，见端口类注释），适配器不做加工。
  */
 @Component
 @RequiredArgsConstructor
