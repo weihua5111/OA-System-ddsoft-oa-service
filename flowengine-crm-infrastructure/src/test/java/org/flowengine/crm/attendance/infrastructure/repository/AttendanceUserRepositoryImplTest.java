@@ -24,8 +24,9 @@ import static org.mockito.Mockito.when;
 /**
  * {@link AttendanceUserRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>#27 裁决后更新：findByLocationId 透传 mapper 真实查询（旧 quirk「恒返回空列表」已修）。
- * 现状 quirk 仍锁住（待 #29）：saveAll 逐条 insert 但不像 save 那样回填 id 到领域对象。
+ * <p>#27/#29 裁决后更新为新行为：findByLocationId 透传 mapper 真实查询
+ * （旧 quirk「恒返回空列表」已修）；saveAll 逐条 insert 并回填 id
+ * （旧 quirk「不回填、与 save 不对称」已修，对齐 DailySummary）。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -121,8 +122,8 @@ class AttendanceUserRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：saveAll 逐条 insert，但不回填 id 到领域对象（与 save 不对称）")
-    void saveAll逐条insert不回填id() {
+    @DisplayName("#29 修复后：saveAll 逐条 insert 并回填 id 到领域对象（与 save/DailySummary 对称）")
+    void saveAll逐条insert并回填id() {
         when(userMapper.insert(any(AttendanceUserPO.class))).thenAnswer(inv -> {
             AttendanceUserPO po = inv.getArgument(0);
             po.setId(99L);
@@ -133,8 +134,8 @@ class AttendanceUserRepositoryImplTest {
         AttendanceUser b = new AttendanceUser();
         b.setUserId(8L);
         repository.saveAll(List.of(a, b));
-        assertThat(a.getId()).isNull();
-        assertThat(b.getId()).isNull();
+        assertThat(a.getId()).isEqualTo(99L);
+        assertThat(b.getId()).isEqualTo(99L);
         verify(userMapper, times(2)).insert(any(AttendanceUserPO.class));
     }
 

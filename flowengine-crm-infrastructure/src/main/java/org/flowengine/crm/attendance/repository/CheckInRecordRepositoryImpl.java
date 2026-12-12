@@ -109,8 +109,8 @@ public class CheckInRecordRepositoryImpl implements CheckInRecordRepository {
 
     @Override
     public void saveAll(List<CheckInRecord> records) {
-        List<CheckInRecordPO> list = records.stream().map(this::convertToPO).toList();
-        list.forEach(checkInMapper::insert);
+        // 逐条走 save：insert 后回填 id 到领域对象，与 DailySummary.saveAll 口径对齐
+        records.forEach(this::save);
     }
 
     private CheckInRecord convertToEntity(CheckInRecordPO po) {

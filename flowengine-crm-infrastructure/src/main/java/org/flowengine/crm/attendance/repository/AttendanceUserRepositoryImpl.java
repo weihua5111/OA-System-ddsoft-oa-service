@@ -52,8 +52,8 @@ public class AttendanceUserRepositoryImpl implements AttendanceUserRepository {
 
     @Override
     public void saveAll(List<AttendanceUser> users) {
-        List<AttendanceUserPO> list = users.stream().map(this::convertToPO).toList();
-        list.forEach(userMapper::insert);
+        // 逐条走 save：insert 后回填 id 到领域对象，与 DailySummary.saveAll 口径对齐
+        users.forEach(this::save);
     }
 
     @Override

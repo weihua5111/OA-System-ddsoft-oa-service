@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>钉死统计查询的条件构造器口径：可选条件（null/blank 跳过）、人员优先三级升序、
  * Page(1, max(limit,1)) 承载 LIMIT 且关 count；findAll 传 null Wrapper（依赖 @TableLogic）；
- * saveAll 逐条 insert 但不回填 id（与 save 不对称，现状 quirk）。
+ * #29 裁决后更新：saveAll 逐条 insert 并回填 id（旧 quirk「不回填」已修，对齐 DailySummary）。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -247,8 +247,8 @@ class CheckInRecordRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：saveAll 逐条 insert，但不回填 id 到领域对象（与 save 不对称）")
-    void saveAll逐条insert不回填id() {
+    @DisplayName("#29 修复后：saveAll 逐条 insert 并回填 id 到领域对象（与 save/DailySummary 对称）")
+    void saveAll逐条insert并回填id() {
         when(checkInMapper.insert(any(CheckInRecordPO.class))).thenAnswer(inv -> {
             CheckInRecordPO po = inv.getArgument(0);
             po.setId(99L);
@@ -259,8 +259,8 @@ class CheckInRecordRepositoryImplTest {
         CheckInRecord b = new CheckInRecord();
         b.setUserId(8L);
         repository.saveAll(List.of(a, b));
-        assertThat(a.getId()).isNull();
-        assertThat(b.getId()).isNull();
+        assertThat(a.getId()).isEqualTo(99L);
+        assertThat(b.getId()).isEqualTo(99L);
         verify(checkInMapper, times(2)).insert(any(CheckInRecordPO.class));
     }
 
