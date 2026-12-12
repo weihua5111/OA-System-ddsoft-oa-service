@@ -3,11 +3,11 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,14 +20,19 @@ import java.util.Map;
 
 /**
  * 流程实例收藏应用服务
+ *
+ * <p>20261213-chenweihua：AD-002 第十一批端口化。InstFavoriteMapper/InstInfoMapper 直连
+ * 换成 InstFavoriteRepository/InstInfoRepository 既有端口（复用，不新建），
+ * validateFavoriteArgs 校验顺序、异常文案、幂等成功、分页归一与 null 兜底语义逐字不变；
+ * 行为由 InstFavoriteApplicationServiceBehaviorLockTest 先行锁定。
  */
 @Service
 @RequiredArgsConstructor
 public class InstFavoriteApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(InstFavoriteApplicationService.class);
 
-    private final InstFavoriteMapper instFavoriteMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final InstFavoriteRepository instFavoriteRepository;
+    private final InstInfoRepository instInfoRepository;
 
     /**
      * 收藏
@@ -37,22 +42,23 @@ public class InstFavoriteApplicationService {
         log.info("收藏流程实例: userId={}, procInstId={}", userId, procInstId);
         validateFavoriteArgs(userId, procInstId);
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(procInstId);
+        InstInfo instInfo = instInfoRepository.findByInstId(procInstId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在: " + procInstId);
         }
 
-        int exists = instFavoriteMapper.existsByUserAndInst(userId, procInstId);
-        if (exists > 0) {
+        boolean exists = instFavoriteRepository.existsByUserAndInst(userId, procInstId);
+        if (exists) {
             // 与旧端兼容：重复收藏按幂等成功处理，避免前端重复点击被误判失败。
             return;
         }
 
-        InstFavoritePO favorite = new InstFavoritePO();
-        favorite.setUserId(userId);
-        favorite.setInstId(procInstId);
-        favorite.setCreateTime(LocalDateTime.now());
-        instFavoriteMapper.insert(favorite);
+        InstFavorite favorite = InstFavorite.builder()
+                .userId(userId)
+                .instId(procInstId)
+                .createTime(LocalDateTime.now())
+                .build();
+        instFavoriteRepository.save(favorite);
     }
 
     /**
@@ -62,7 +68,7 @@ public class InstFavoriteApplicationService {
     public void cancelFavorite(String userId, String procInstId) {
         log.info("取消收藏: userId={}, procInstId={}", userId, procInstId);
         validateFavoriteArgs(userId, procInstId);
-        instFavoriteMapper.deleteByUserAndInst(userId, procInstId);
+        instFavoriteRepository.deleteByUserAndInst(userId, procInstId);
     }
 
     /**
@@ -70,7 +76,7 @@ public class InstFavoriteApplicationService {
      */
     public boolean isFavorite(String userId, String procInstId) {
         validateFavoriteArgs(userId, procInstId);
-        return instFavoriteMapper.existsByUserAndInst(userId, procInstId) > 0;
+        return instFavoriteRepository.existsByUserAndInst(userId, procInstId);
     }
 
     /**
@@ -80,7 +86,7 @@ public class InstFavoriteApplicationService {
         if (userId == null || userId.isBlank()) {
             throw new WorkflowBusinessException("用户ID不能为空");
         }
-        return instFavoriteMapper.countByUser(userId);
+        return instFavoriteRepository.countByUser(userId);
     }
 
     /**
@@ -94,7 +100,7 @@ public class InstFavoriteApplicationService {
         int safePageSize = pageSize <= 0 ? 20 : pageSize;
 
         int offset = (safePageNum - 1) * safePageSize;
-        List<String> instIds = instFavoriteMapper.selectInstIdsByUser(userId, safePageSize, offset);
+        List<String> instIds = instFavoriteRepository.selectInstIdsByUser(userId, safePageSize, offset);
         if (instIds == null || instIds.isEmpty()) {
             return List.of();
         }
@@ -104,16 +110,16 @@ public class InstFavoriteApplicationService {
         // 因此先建索引再按 instIds 原序回填，保证列表顺序和空值跳过行为都不变。
         // 开发时间：2026-10-05
         // 作者：chenweihua
-        List<InstInfoPO> instInfos = BatchQueryUtil.queryInBatches(
-                instIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoMapper::selectByInstIds);
-        Map<String, InstInfoPO> instMap = new HashMap<>(Math.max(16, instInfos.size() * 2));
-        for (InstInfoPO po : instInfos) {
+        List<InstInfo> instInfos = BatchQueryUtil.queryInBatches(
+                instIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoRepository::findByInstIds);
+        Map<String, InstInfo> instMap = new HashMap<>(Math.max(16, instInfos.size() * 2));
+        for (InstInfo po : instInfos) {
             instMap.putIfAbsent(po.getInstId(), po);
         }
 
         List<InstInfoVO> result = new ArrayList<>();
         for (String instId : instIds) {
-            InstInfoPO instInfo = instMap.get(instId);
+            InstInfo instInfo = instMap.get(instId);
             if (instInfo == null) {
                 continue;
             }
@@ -124,7 +130,10 @@ public class InstFavoriteApplicationService {
                     continue;
                 }
             }
-            result.add(WorkflowPOConverter.INSTANCE.toInstInfoVO(instInfo));
+            // 20261213-chenweihua：AD-002 第十一批端口化。InstInfoRepositoryAdapter.toDomain
+            // 已补齐 updateTime 映射（#6），改用字段集与旧 PO→VO 逐字对应的 Full 版映射，
+            // 差分=0 由 InstInfoVoFullMappingEquivalenceTest 钉死。
+            result.add(WorkflowPOConverter.INSTANCE.toInstInfoVOFromInstInfoFull(instInfo));
         }
         return result;
     }

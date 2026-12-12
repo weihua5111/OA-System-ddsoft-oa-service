@@ -2,10 +2,10 @@ package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.FavoriteProcessDTO;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -21,13 +21,13 @@ import org.mockito.quality.Strictness;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -36,15 +36,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link WorkflowFavoriteApplicationService} 行为锁定测试（AD-002 第十一批端口化先行）。
+ * {@link WorkflowFavoriteApplicationService} 行为锁定测试（AD-002 第十一批端口化）。
  *
- * <p>端口化前锁住现状：favorite 的「先查实例后查收藏」校验顺序与异常文案
- * （「流程实例不存在: {instId}」）、重复收藏幂等跳过、落库字段集（userId/instId/createTime，id 留空）、
- * cancelFavorite 参数顺序与影响行数透传、isFavorite 的 >0 语义、getFavoriteCount 透传、
- * getFavoriteList 的 offset=(pageNum-1)*pageSize 分页口径、空 ids 短路、
+ * <p>端口化前以 Mapper 为边界先写先绿（2cd2beb11），端口化后仅把 mock 边界换成
+ * InstFavoriteRepository/InstInfoRepository 端口，断言逐字不动：
+ * favorite 的「先查实例后查收藏」校验顺序与异常文案（「流程实例不存在: {instId}」）、
+ * 重复收藏幂等跳过、落库字段集（userId/instId/createTime，id 留空）、
+ * cancelFavorite 参数顺序与影响行数透传、isFavorite 的 >0 语义（端口侧收敛为 boolean）、
+ * getFavoriteCount 透传、getFavoriteList 的 offset=(pageNum-1)*pageSize 分页口径、空 ids 短路、
  * 按收藏顺序回填与缺失跳过、keyword 对 name/sn 的 contains 过滤（null/空白不过滤）、
  * 500 条分批口径、VO 全字段映射（含 updateTime/startime/num 等）。
- * 端口化只允许替换注入类型与查询边界，断言不得改动。
+ * SQL 形状本身由适配器契约测试钉死。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -58,19 +60,19 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
     private static final LocalDateTime T2 = LocalDateTime.of(2026, 12, 2, 11, 30, 0);
 
     @Mock
-    private InstFavoriteMapper instFavoriteMapper;
+    private InstFavoriteRepository instFavoriteRepository;
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
 
     @InjectMocks
     private WorkflowFavoriteApplicationService service;
 
-    private static InstInfoPO po(String instId, String name, String sn) {
-        InstInfoPO po = new InstInfoPO();
-        po.setInstId(instId);
-        po.setName(name);
-        po.setSn(sn);
-        return po;
+    private static InstInfo info(String instId, String name, String sn) {
+        InstInfo info = new InstInfo();
+        info.setInstId(instId);
+        info.setName(name);
+        info.setSn(sn);
+        return info;
     }
 
     private static FavoriteProcessDTO dto(String instId) {
@@ -82,49 +84,49 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("favorite：实例不存在抛「流程实例不存在: {instId}」，不落收藏")
     void favorite实例不存在抛异常文案逐字() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.favorite(dto(INST_ID), USER_ID))
                 .hasMessage("流程实例不存在: " + INST_ID);
-        verify(instFavoriteMapper, never()).insert(any(InstFavoritePO.class));
+        verify(instFavoriteRepository, never()).save(any(InstFavorite.class));
     }
 
     @Test
     @DisplayName("favorite：先查实例后查收藏，顺序不可颠倒")
     void favorite校验顺序先实例后收藏() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(po(INST_ID, "请假", "SN-1"));
-        when(instFavoriteMapper.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(0);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(info(INST_ID, "请假", "SN-1")));
+        when(instFavoriteRepository.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(false);
 
         service.favorite(dto(INST_ID), USER_ID);
 
-        InOrder order = inOrder(instInfoMapper, instFavoriteMapper);
-        order.verify(instInfoMapper).selectByInstId(INST_ID);
-        order.verify(instFavoriteMapper).existsByUserAndInst(USER_ID, INST_ID);
-        order.verify(instFavoriteMapper).insert(any(InstFavoritePO.class));
+        InOrder order = inOrder(instInfoRepository, instFavoriteRepository);
+        order.verify(instInfoRepository).findByInstId(INST_ID);
+        order.verify(instFavoriteRepository).existsByUserAndInst(USER_ID, INST_ID);
+        order.verify(instFavoriteRepository).save(any(InstFavorite.class));
     }
 
     @Test
     @DisplayName("favorite：已收藏幂等跳过，不重复插入")
     void favorite已收藏幂等跳过() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(po(INST_ID, "请假", "SN-1"));
-        when(instFavoriteMapper.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(1);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(info(INST_ID, "请假", "SN-1")));
+        when(instFavoriteRepository.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(true);
 
         service.favorite(dto(INST_ID), USER_ID);
 
-        verify(instFavoriteMapper, never()).insert(any(InstFavoritePO.class));
+        verify(instFavoriteRepository, never()).save(any(InstFavorite.class));
     }
 
     @Test
     @DisplayName("favorite：落库字段集 userId/instId/createTime，id 留空由存储端生成")
     void favorite落库字段集() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(po(INST_ID, "请假", "SN-1"));
-        when(instFavoriteMapper.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(0);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(info(INST_ID, "请假", "SN-1")));
+        when(instFavoriteRepository.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(false);
 
         service.favorite(dto(INST_ID), USER_ID);
 
-        ArgumentCaptor<InstFavoritePO> captor = ArgumentCaptor.forClass(InstFavoritePO.class);
-        verify(instFavoriteMapper).insert(captor.capture());
-        InstFavoritePO saved = captor.getValue();
+        ArgumentCaptor<InstFavorite> captor = ArgumentCaptor.forClass(InstFavorite.class);
+        verify(instFavoriteRepository).save(captor.capture());
+        InstFavorite saved = captor.getValue();
         assertThat(saved.getUserId()).isEqualTo(USER_ID);
         assertThat(saved.getInstId()).isEqualTo(INST_ID);
         assertThat(saved.getCreateTime()).isNotNull();
@@ -134,59 +136,59 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("cancelFavorite：userId/instId 按原顺序透传删除")
     void cancelFavorite参数顺序透传() {
-        when(instFavoriteMapper.deleteByUserAndInst(USER_ID, INST_ID)).thenReturn(3);
+        when(instFavoriteRepository.deleteByUserAndInst(USER_ID, INST_ID)).thenReturn(3);
 
         service.cancelFavorite(INST_ID, USER_ID);
 
-        verify(instFavoriteMapper).deleteByUserAndInst(USER_ID, INST_ID);
+        verify(instFavoriteRepository).deleteByUserAndInst(USER_ID, INST_ID);
     }
 
     @Test
     @DisplayName("isFavorite：计数 >0 为 true，0 为 false")
     void isFavorite大于零语义() {
-        when(instFavoriteMapper.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(0);
+        when(instFavoriteRepository.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(false);
         assertThat(service.isFavorite(USER_ID, INST_ID)).isFalse();
 
-        when(instFavoriteMapper.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(2);
+        when(instFavoriteRepository.existsByUserAndInst(USER_ID, INST_ID)).thenReturn(true);
         assertThat(service.isFavorite(USER_ID, INST_ID)).isTrue();
     }
 
     @Test
     @DisplayName("getFavoriteCount：countByUser 原样透传")
     void getFavoriteCount透传() {
-        when(instFavoriteMapper.countByUser(USER_ID)).thenReturn(7);
+        when(instFavoriteRepository.countByUser(USER_ID)).thenReturn(7);
         assertThat(service.getFavoriteCount(USER_ID)).isEqualTo(7);
     }
 
     @Test
     @DisplayName("getFavoriteList：offset=(pageNum-1)*pageSize，limit=pageSize")
     void getFavoriteList分页口径() {
-        when(instFavoriteMapper.selectInstIdsByUser(USER_ID, 10, 20)).thenReturn(List.of());
+        when(instFavoriteRepository.selectInstIdsByUser(USER_ID, 10, 20)).thenReturn(List.of());
 
         service.getFavoriteList(USER_ID, null, 3, 10);
 
-        verify(instFavoriteMapper).selectInstIdsByUser(USER_ID, 10, 20);
+        verify(instFavoriteRepository).selectInstIdsByUser(USER_ID, 10, 20);
     }
 
     @Test
     @DisplayName("getFavoriteList：ids 为 null 或空直接返回空列表，不下发批量查询")
     void getFavoriteList空ids短路() {
-        when(instFavoriteMapper.selectInstIdsByUser(eq(USER_ID), anyInt(), anyInt())).thenReturn(null);
+        when(instFavoriteRepository.selectInstIdsByUser(eq(USER_ID), anyInt(), anyInt())).thenReturn(null);
         assertThat(service.getFavoriteList(USER_ID, null, 1, 20)).isEmpty();
 
-        when(instFavoriteMapper.selectInstIdsByUser(eq(USER_ID), anyInt(), anyInt())).thenReturn(List.of());
+        when(instFavoriteRepository.selectInstIdsByUser(eq(USER_ID), anyInt(), anyInt())).thenReturn(List.of());
         assertThat(service.getFavoriteList(USER_ID, null, 1, 20)).isEmpty();
 
-        verify(instInfoMapper, never()).selectByInstIds(anyList());
+        verify(instInfoRepository, never()).findByInstIds(anyList());
     }
 
     @Test
     @DisplayName("getFavoriteList：IN 查询乱序返回仍按收藏顺序回填，缺失实例跳过")
     void getFavoriteList按收藏顺序回填跳过缺失() {
-        when(instFavoriteMapper.selectInstIdsByUser(USER_ID, 20, 0))
+        when(instFavoriteRepository.selectInstIdsByUser(USER_ID, 20, 0))
                 .thenReturn(List.of("b", "a", "c"));
-        when(instInfoMapper.selectByInstIds(anyList()))
-                .thenReturn(List.of(po("a", "甲", "SN-A"), po("b", "乙", "SN-B")));
+        when(instInfoRepository.findByInstIds(anyList()))
+                .thenReturn(List.of(info("a", "甲", "SN-A"), info("b", "乙", "SN-B")));
 
         List<InstInfoVO> result = service.getFavoriteList(USER_ID, null, 1, 20);
 
@@ -196,12 +198,12 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getFavoriteList：keyword 命中 name 或 sn 才保留，null/空白不过滤")
     void getFavoriteList关键词过滤口径() {
-        when(instFavoriteMapper.selectInstIdsByUser(USER_ID, 20, 0))
+        when(instFavoriteRepository.selectInstIdsByUser(USER_ID, 20, 0))
                 .thenReturn(List.of("a", "b", "c"));
-        InstInfoPO a = po("a", "请假申请", "SN-A");
-        InstInfoPO b = po("b", "报销", "SN-请假-B");
-        InstInfoPO c = po("c", null, null);
-        when(instInfoMapper.selectByInstIds(anyList())).thenReturn(List.of(a, b, c));
+        InstInfo a = info("a", "请假申请", "SN-A");
+        InstInfo b = info("b", "报销", "SN-请假-B");
+        InstInfo c = info("c", null, null);
+        when(instInfoRepository.findByInstIds(anyList())).thenReturn(List.of(a, b, c));
 
         assertThat(service.getFavoriteList(USER_ID, "请假", 1, 20))
                 .extracting(InstInfoVO::getInstId).containsExactly("a", "b");
@@ -219,13 +221,13 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
         for (int i = 0; i < 501; i++) {
             ids.add("inst-" + i);
         }
-        when(instFavoriteMapper.selectInstIdsByUser(USER_ID, 600, 0)).thenReturn(ids);
-        when(instInfoMapper.selectByInstIds(anyList())).thenReturn(List.of());
+        when(instFavoriteRepository.selectInstIdsByUser(USER_ID, 600, 0)).thenReturn(ids);
+        when(instInfoRepository.findByInstIds(anyList())).thenReturn(List.of());
 
         service.getFavoriteList(USER_ID, null, 1, 600);
 
         ArgumentCaptor<List<String>> captor = ArgumentCaptor.forClass(List.class);
-        verify(instInfoMapper, times(2)).selectByInstIds(captor.capture());
+        verify(instInfoRepository, times(2)).findByInstIds(captor.capture());
         assertThat(captor.getAllValues().get(0)).hasSize(500);
         assertThat(captor.getAllValues().get(1)).hasSize(1);
     }
@@ -233,7 +235,7 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getFavoriteList：VO 全字段映射，updateTime/startime/num 不丢")
     void getFavoriteListVO字段集完整() {
-        InstInfoPO po = po(INST_ID, "请假申请", "SN-001");
+        InstInfo po = info(INST_ID, "请假申请", "SN-001");
         po.setId(9L);
         po.setStartime(T1);
         po.setStarter("1001");
@@ -263,8 +265,8 @@ class WorkflowFavoriteApplicationServiceBehaviorLockTest {
         po.setCreateTime(T1);
         po.setUpdateTime(T2);
         po.setDelFlag(0);
-        when(instFavoriteMapper.selectInstIdsByUser(USER_ID, 20, 0)).thenReturn(List.of(INST_ID));
-        when(instInfoMapper.selectByInstIds(anyList())).thenReturn(List.of(po));
+        when(instFavoriteRepository.selectInstIdsByUser(USER_ID, 20, 0)).thenReturn(List.of(INST_ID));
+        when(instInfoRepository.findByInstIds(anyList())).thenReturn(List.of(po));
 
         InstInfoVO vo = service.getFavoriteList(USER_ID, null, 1, 20).get(0);
 
