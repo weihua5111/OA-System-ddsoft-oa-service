@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.definition.ProcDef;
 import org.flowengine.workflow.domain.repository.ProcDefRepository;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -44,7 +44,7 @@ class ProcessDefineApplicationServicePublishBehaviorLockTest {
     @Mock
     private ProcDefRepository procDefRepository;
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
 
     @InjectMocks
     private ProcessDefineApplicationService service;
@@ -74,7 +74,7 @@ class ProcessDefineApplicationServicePublishBehaviorLockTest {
         assertThatThrownBy(() -> service.publish(ID, USER_ID))
                 .hasMessage("流程定义不存在");
 
-        verify(flowableEngineService, never()).deployProcess(anyString(), anyString(), anyString(), anyInt());
+        verify(flowableEngineGateway, never()).deployProcess(anyString(), anyString(), anyString(), anyInt());
     }
 
     @Test
@@ -85,7 +85,7 @@ class ProcessDefineApplicationServicePublishBehaviorLockTest {
 
         service.publish(ID, USER_ID);
 
-        verify(flowableEngineService).deployProcess("pkey", "{\"editor\":1}", "<svg/>", 3);
+        verify(flowableEngineGateway).deployProcess("pkey", "{\"editor\":1}", "<svg/>", 3);
     }
 
     @Test
@@ -109,7 +109,7 @@ class ProcessDefineApplicationServicePublishBehaviorLockTest {
         when(procDefRepository.findById(ID)).thenReturn(po);
         org.mockito.Mockito.doThrow(new RuntimeException(
                         "Errors while parsing: [Validation set: 'x' | Problem: 'flowable-no-start-event']"))
-                .when(flowableEngineService).deployProcess(anyString(), anyString(), anyString(), any());
+                .when(flowableEngineGateway).deployProcess(anyString(), anyString(), anyString(), any());
 
         assertThatThrownBy(() -> service.publish(ID, USER_ID))
                 .hasMessage("流程必须包含一个开始事件，请添加开始节点后重试");
@@ -122,13 +122,13 @@ class ProcessDefineApplicationServicePublishBehaviorLockTest {
         ProcDef po = procDef();
         when(procDefRepository.findById(ID)).thenReturn(po);
         org.mockito.Mockito.doThrow(new RuntimeException("network down"))
-                .when(flowableEngineService).deployProcess(anyString(), anyString(), anyString(), any());
+                .when(flowableEngineGateway).deployProcess(anyString(), anyString(), anyString(), any());
 
         assertThatThrownBy(() -> service.publish(ID, USER_ID))
                 .hasMessage("发布失败: network down");
 
         org.mockito.Mockito.doThrow(new RuntimeException((String) null))
-                .when(flowableEngineService).deployProcess(anyString(), anyString(), anyString(), any());
+                .when(flowableEngineGateway).deployProcess(anyString(), anyString(), anyString(), any());
         assertThatThrownBy(() -> service.publish(ID, USER_ID))
                 .hasMessage("发布失败: 未知错误");
 

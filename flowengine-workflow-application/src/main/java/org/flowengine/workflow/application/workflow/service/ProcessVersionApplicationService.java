@@ -14,10 +14,9 @@ import org.flowengine.workflow.domain.repository.ProcessDefinitionVersionReposit
 import org.flowengine.workflow.domain.repository.StepDefinitionRepository;
 import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
-import org.flowable.engine.repository.Deployment;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +55,11 @@ import java.util.stream.Collectors;
  *   <li>事件发布失败 → 主事务回滚（事件在事务内同步发布，安全）。</li>
  * </ol>
  *
+ * <p>20261213-chenweihua：AD-002 第十一批端口化。引擎部署由 FlowableEngineService 直连
+ * 换成 FlowableEngineGateway.deployProcess（同一四参重载薄委托，端口直接返回 deploymentId；
+ * 引擎 builder.deploy() 失败即抛异常、不会返回 null，原 {@code deployment == null} 防御分支
+ * 为不可达路径，收敛后语义不变），本服务不再依赖 infrastructure；
+ * 行为由 ProcessVersionApplicationServicePublishBehaviorLockTest 先行锁定。
  */
 @Slf4j
 @Service
@@ -68,7 +72,7 @@ public class ProcessVersionApplicationService {
     private final StepDefinitionRepository stepDefinitionRepository;
     private final ProcessAuthorityRepository processAuthorityRepository;
     private final TimingSubmitRuleRepository timingSubmitRuleRepository;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final ApplicationEventPublisher eventPublisher;
     /** 表单设计仓储：发布快照补齐 form 内容（开发时间：2026-09-11） */
     private final org.flowengine.workflow.domain.repository.FormDesignRepository formDesignRepository;
@@ -155,9 +159,9 @@ public class ProcessVersionApplicationService {
         List<Map<String, Object>> formConfigs = extractFormConfigs(model, stepSettings);
 
         // 6. 部署到 Flowable（拿 deployment_id）
-        Deployment deployment;
+        String deploymentId;
         try {
-            deployment = flowableEngineService.deployProcess(
+            deploymentId = flowableEngineGateway.deployProcess(
                     modelKey,
                     model.getModelName() != null ? model.getModelName() : modelKey,
                     bpmnXml,
@@ -168,7 +172,6 @@ public class ProcessVersionApplicationService {
             throw new WorkflowBusinessException(
                     "Flowable 部署失败: " + ex.getMessage(), ex);
         }
-        String deploymentId = deployment == null ? null : deployment.getId();
 
         // 7. 组装快照领域对象（JSON 全量序列化）
         ProcessDefinitionVersion version = ProcessDefinitionVersion.builder()

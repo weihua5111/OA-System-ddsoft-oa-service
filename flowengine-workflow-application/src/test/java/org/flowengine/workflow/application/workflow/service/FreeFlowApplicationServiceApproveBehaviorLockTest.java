@@ -2,9 +2,8 @@ package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowable.task.api.Task;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -59,8 +58,6 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     private ProcessInstanceSnapshotService processInstanceSnapshotService;
     @Mock
     private TaskSupportService taskSupportService;
-    @Mock
-    private FlowableEngineService flowableEngineService;
 
     @InjectMocks
     private FreeFlowApplicationService service;
@@ -103,7 +100,7 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
         assertThatThrownBy(() -> service.approveFreeFlow(noTask))
                 .hasMessage("任务ID不能为空");
 
-        verifyNoInteractions(flowableEngineService, flowableEngineGateway);
+        verifyNoInteractions(flowableEngineGateway);
     }
 
     @Test
@@ -159,7 +156,7 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     @DisplayName("approve：任务不存在抛「任务不存在或已完成: {taskId}」")
     void approve任务不存在文案() {
         stubHappyPathUntilTask();
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(null);
 
         assertThatThrownBy(() -> service.approveFreeFlow(params("pass")))
                 .hasMessage("任务不存在或已完成: " + TASK_ID);
@@ -170,9 +167,8 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     @DisplayName("approve：非办理人抛「无权审批该任务：当前用户不是办理人」，assignee 原样传入校验")
     void approve越权拦截文案与assignee传参() {
         stubHappyPathUntilTask();
-        Task task = org.mockito.Mockito.mock(Task.class);
-        when(task.getAssignee()).thenReturn("2002");
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        EngineTask task = new EngineTask(TASK_ID, "step-1", "2002", "审批", null, null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, "2002")).thenReturn(false);
 
         assertThatThrownBy(() -> service.approveFreeFlow(params("pass")))
@@ -185,9 +181,8 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     @DisplayName("approve：pass 完成任务并置状态 3、触发结束快照，变量集 opinion/approvalResult")
     void approve通过路径状态与快照() {
         stubHappyPathUntilTask();
-        Task task = org.mockito.Mockito.mock(Task.class);
-        when(task.getAssignee()).thenReturn(OPERATOR);
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        EngineTask task = new EngineTask(TASK_ID, "step-1", OPERATOR, "审批", null, null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, OPERATOR)).thenReturn(true);
 
         service.approveFreeFlow(params("pass"));
@@ -203,9 +198,8 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     @DisplayName("approve：agree 大小写不敏感等同 pass；approvalResult 缺省按 pass")
     void approve同意别名与缺省值() {
         stubHappyPathUntilTask();
-        Task task = org.mockito.Mockito.mock(Task.class);
-        when(task.getAssignee()).thenReturn(OPERATOR);
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        EngineTask task = new EngineTask(TASK_ID, "step-1", OPERATOR, "审批", null, null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, OPERATOR)).thenReturn(true);
 
         service.approveFreeFlow(params("AGREE"));
@@ -219,9 +213,8 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     @DisplayName("approve：reject/disagree 置状态 9 并触发结束快照")
     void approve驳回路径状态与快照() {
         stubHappyPathUntilTask();
-        Task task = org.mockito.Mockito.mock(Task.class);
-        when(task.getAssignee()).thenReturn(OPERATOR);
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        EngineTask task = new EngineTask(TASK_ID, "step-1", OPERATOR, "审批", null, null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, OPERATOR)).thenReturn(true);
 
         service.approveFreeFlow(params("reject"));
@@ -236,9 +229,8 @@ class FreeFlowApplicationServiceApproveBehaviorLockTest {
     @DisplayName("approve：其他审批结果只完成任务，不改状态不触发快照")
     void approve其他结果不改状态() {
         stubHappyPathUntilTask();
-        Task task = org.mockito.Mockito.mock(Task.class);
-        when(task.getAssignee()).thenReturn(OPERATOR);
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        EngineTask task = new EngineTask(TASK_ID, "step-1", OPERATOR, "审批", null, null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(task);
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, OPERATOR)).thenReturn(true);
 
         service.approveFreeFlow(params("abstain"));

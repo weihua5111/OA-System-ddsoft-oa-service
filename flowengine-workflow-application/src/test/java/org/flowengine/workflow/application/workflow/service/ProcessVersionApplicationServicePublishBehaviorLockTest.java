@@ -1,6 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.event.ProcessVersionPublishedEvent;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.FormDesignRepository;
@@ -10,8 +11,6 @@ import org.flowengine.workflow.domain.repository.StepDefinitionRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowable.engine.repository.Deployment;
 import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
@@ -89,7 +88,7 @@ class ProcessVersionApplicationServicePublishBehaviorLockTest {
     @Mock
     private TimingSubmitRuleRepository timingSubmitRuleRepository;
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
     @Mock
     private ApplicationEventPublisher eventPublisher;
     @Mock
@@ -116,10 +115,8 @@ class ProcessVersionApplicationServicePublishBehaviorLockTest {
     }
 
     private void stubDeployReturns(String deploymentId) {
-        Deployment deployment = org.mockito.Mockito.mock(Deployment.class);
-        when(deployment.getId()).thenReturn(deploymentId);
-        when(flowableEngineService.deployProcess(anyString(), anyString(), anyString(), any()))
-                .thenReturn(deployment);
+        when(flowableEngineGateway.deployProcess(anyString(), anyString(), anyString(), any()))
+                .thenReturn(deploymentId);
     }
 
     private void stubSaveAssignsId(Long id) {
@@ -170,16 +167,16 @@ class ProcessVersionApplicationServicePublishBehaviorLockTest {
 
         when(processDefinitionVersionRepository.findMaxVersionByKey(MODEL_KEY)).thenReturn(null);
         service.publish(MODEL_KEY, OPERATOR);
-        verify(flowableEngineService).deployProcess(eq(MODEL_KEY), eq("请假模型"), eq("<bpmn/>"), eq(1));
+        verify(flowableEngineGateway).deployProcess(eq(MODEL_KEY), eq("请假模型"), eq("<bpmn/>"), eq(1));
 
         when(processDefinitionVersionRepository.findMaxVersionByKey(MODEL_KEY)).thenReturn(0);
         service.publish(MODEL_KEY, OPERATOR);
-        verify(flowableEngineService, org.mockito.Mockito.times(2))
+        verify(flowableEngineGateway, org.mockito.Mockito.times(2))
                 .deployProcess(eq(MODEL_KEY), eq("请假模型"), eq("<bpmn/>"), eq(1));
 
         when(processDefinitionVersionRepository.findMaxVersionByKey(MODEL_KEY)).thenReturn(5);
         service.publish(MODEL_KEY, OPERATOR);
-        verify(flowableEngineService).deployProcess(eq(MODEL_KEY), eq("请假模型"), eq("<bpmn/>"), eq(6));
+        verify(flowableEngineGateway).deployProcess(eq(MODEL_KEY), eq("请假模型"), eq("<bpmn/>"), eq(6));
     }
 
     @Test
@@ -195,7 +192,7 @@ class ProcessVersionApplicationServicePublishBehaviorLockTest {
 
         service.publish(MODEL_KEY, OPERATOR);
 
-        verify(flowableEngineService).deployProcess(eq(MODEL_KEY), eq(MODEL_KEY), eq("<bpmn/>"), eq(1));
+        verify(flowableEngineGateway).deployProcess(eq(MODEL_KEY), eq(MODEL_KEY), eq("<bpmn/>"), eq(1));
         ArgumentCaptor<ProcessDefinitionVersion> captor = ArgumentCaptor.forClass(ProcessDefinitionVersion.class);
         verify(processDefinitionVersionRepository).save(captor.capture());
         assertThat(captor.getValue().getName()).isNull();
@@ -208,7 +205,7 @@ class ProcessVersionApplicationServicePublishBehaviorLockTest {
         stubEmptyConfigs();
         when(processDefinitionVersionRepository.findMaxVersionByKey(MODEL_KEY)).thenReturn(null);
         RuntimeException boom = new RuntimeException("engine down");
-        when(flowableEngineService.deployProcess(anyString(), anyString(), anyString(), any()))
+        when(flowableEngineGateway.deployProcess(anyString(), anyString(), anyString(), any()))
                 .thenThrow(boom);
 
         assertThatThrownBy(() -> service.publish(MODEL_KEY, OPERATOR))

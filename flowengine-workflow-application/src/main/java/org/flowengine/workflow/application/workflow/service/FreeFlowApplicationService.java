@@ -5,9 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +22,11 @@ import java.util.UUID;
 
 /**
  * 自由流程应用服务
+ *
+ * <p>20261213-chenweihua：AD-002 第十一批端口化。审批链路的任务查询由
+ * FlowableEngineService.getTaskById 直连换成 FlowableEngineGateway.findTaskById
+ * （EngineTask 领域投影，任务不存在返回 null 的语义逐字等价），
+ * 本服务不再依赖 infrastructure；行为由 FreeFlowApplicationServiceApproveBehaviorLockTest 先行锁定。
  */
 @Slf4j
 @Service
@@ -34,7 +39,6 @@ public class FreeFlowApplicationService {
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
     // 办理人归属校验 / 登录态解析
     private final TaskSupportService taskSupportService;
-    private final FlowableEngineService flowableEngineService;
 
     public List<Map<String, Object>> getFreeFlowList(String status) {
         log.info("获取自由流程列表: status={}", status);
@@ -164,13 +168,13 @@ public class FreeFlowApplicationService {
         if (operatorId == null || operatorId.isBlank()) {
             throw new WorkflowBusinessException("无法识别当前操作人，禁止审批");
         }
-        org.flowable.task.api.Task task = flowableEngineService.getTaskById(taskId);
+        EngineTask task = flowableEngineGateway.findTaskById(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
         }
-        if (!taskSupportService.isAuthorizedTaskHandler(taskId, operatorId, task.getAssignee())) {
+        if (!taskSupportService.isAuthorizedTaskHandler(taskId, operatorId, task.assignee())) {
             log.warn("[FreeFlow] 越权审批拦截: operator={}, taskId={}, assignee={}",
-                    operatorId, taskId, task.getAssignee());
+                    operatorId, taskId, task.assignee());
             throw new WorkflowBusinessException("无权审批该任务：当前用户不是办理人");
         }
 

@@ -5,10 +5,10 @@ import org.flowengine.workflow.application.model.util.BpmnValidationExceptionTra
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.vo.ProcDefVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.definition.ProcDef;
 import org.flowengine.workflow.domain.repository.ProcDefRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +18,10 @@ import java.util.List;
 /**
  * 流程定义应用服务
  *
+ * <p>20261213-chenweihua：AD-002 第十一批端口化。发布的引擎部署由
+ * FlowableEngineService 直连换成 FlowableEngineGateway.deployProcess（同一四参重载薄委托，
+ * 本调用点不消费返回值），四参历史口径与异常翻译路径逐字不变；
+ * 行为由 ProcessDefineApplicationServicePublishBehaviorLockTest 先行锁定。
  */
 @Service
 @RequiredArgsConstructor
@@ -25,7 +29,7 @@ public class ProcessDefineApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessDefineApplicationService.class);
 
     private final ProcDefRepository procDefRepository;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
 
     /**
      * 分页查询流程定义
@@ -165,7 +169,7 @@ public class ProcessDefineApplicationService {
 
         // 发布到Flowable引擎（传 version 使 deployment key 唯一，避免 procdef 版本混乱）
         try {
-            flowableEngineService.deployProcess(po.getProcDefKey(), po.getModelEditorJson(), po.getModelSvgXml(), po.getVersion());
+            flowableEngineGateway.deployProcess(po.getProcDefKey(), po.getModelEditorJson(), po.getModelSvgXml(), po.getVersion());
         } catch (Exception e) {
             log.error("发布流程定义失败: procDefKey={}", po.getProcDefKey(), e);
             String friendlyMessage = BpmnValidationExceptionTranslator.translate(e.getMessage());
