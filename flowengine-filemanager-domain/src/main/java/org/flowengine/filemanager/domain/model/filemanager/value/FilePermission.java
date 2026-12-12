@@ -144,21 +144,20 @@ public enum FilePermission {
     }
 
     /**
+     * 按具体权限判定级别是否足够。
+     * flag 是单个权限的 0/1 标志（见 {@link #getDefaultFlags(boolean)} 的逐位口径），
+     * 必须指明是哪个权限，否则无法区分「有读取权」和「有删除权」。
      *
-     * @param flag 权限标志
+     * @param permission 具体权限（null 视为无权限）
+     * @param flag 该权限的标志（0-无, 1-有）
      * @param requiredLevel 所需级别
-     * @return true 表示权限足够
+     * @return true 表示该权限存在且级别足够
      */
-    public static boolean hasLevel(String flag, int requiredLevel) {
-        if (!hasPermission(flag)) {
+    public static boolean hasLevel(FilePermission permission, String flag, int requiredLevel) {
+        if (permission == null || !hasPermission(flag)) {
             return false;
         }
-        for (FilePermission p : values()) {
-            if (p.level >= requiredLevel && p != OWNER) {
-                return true;
-            }
-        }
-        return false;
+        return permission.level >= requiredLevel;
     }
 
     /**

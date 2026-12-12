@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * FilePermission 值对象行为锁定测试（只锁现状，含两处位移/级别 quirk）。
+ * FilePermission 值对象行为锁定测试（位移撞位/级别全局扫描两处 quirk 已按裁决修复，锁新行为）。
  */
 @Tag("dev")
 @Tag("local")
@@ -55,16 +55,22 @@ class FilePermissionTest {
     }
 
     @Test
-    void 级别判定_现状为全局扫描而非按权限_疑似缺陷锁定() {
-        // 现状quirk：hasLevel 不区分是哪个权限，只要 flag=1 且存在任一非 OWNER 权限级别 >= 要求即 true。
-        // 非 OWNER 最高级别是 LOGGER=6，因此 requiredLevel<=6 恒 true，>=7 恒 false。
-        for (int level = 1; level <= 6; level++) {
-            assertTrue(FilePermission.hasLevel("1", level), "level=" + level);
-        }
-        assertFalse(FilePermission.hasLevel("1", 7));
-        assertFalse(FilePermission.hasLevel("1", 99));
-        assertFalse(FilePermission.hasLevel("0", 1));
-        assertFalse(FilePermission.hasLevel(null, 1));
+    void 级别判定_按具体权限位而非全局扫描() {
+        // 修复后：hasLevel 必须指明具体权限，flag=1 且该权限 level>=要求才 true。
+        // 旧 quirk（flag=1 时 <=6 恒 true、>=7 恒 false，不区分权限）已消除。
+        assertTrue(FilePermission.hasLevel(FilePermission.READ, "1", 1));
+        assertFalse(FilePermission.hasLevel(FilePermission.READ, "1", 2));
+        assertTrue(FilePermission.hasLevel(FilePermission.EDIT, "1", 3));
+        assertFalse(FilePermission.hasLevel(FilePermission.EDIT, "1", 4));
+        assertTrue(FilePermission.hasLevel(FilePermission.LOGGER, "1", 6));
+        assertTrue(FilePermission.hasLevel(FilePermission.OWNER, "1", 7));
+        assertTrue(FilePermission.hasLevel(FilePermission.OWNER, "1", 1));
+        assertFalse(FilePermission.hasLevel(FilePermission.LOGGER, "1", 7));
+        // 标志为 0/null/非法 或权限为 null 一律 false
+        assertFalse(FilePermission.hasLevel(FilePermission.OWNER, "0", 1));
+        assertFalse(FilePermission.hasLevel(FilePermission.READ, null, 1));
+        assertFalse(FilePermission.hasLevel(FilePermission.READ, "2", 1));
+        assertFalse(FilePermission.hasLevel(null, "1", 1));
     }
 
     @Test
