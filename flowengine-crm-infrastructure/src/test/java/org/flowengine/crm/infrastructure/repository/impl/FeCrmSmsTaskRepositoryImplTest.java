@@ -167,9 +167,9 @@ class FeCrmSmsTaskRepositoryImplTest {
         SmsTaskQuery rejected = new SmsTaskQuery();
         rejected.setAuditStatus("rejected");
         LambdaQueryWrapper<FeCrmSmsTaskPO> rejectedWrapper = capturePageWrapper(rejected);
-        assertThat(rejectedWrapper.getParamNameValuePairs().values())
-                .as("sql=%s", rejectedWrapper.getSqlSegment())
-                .contains("audit_failed");
+        // MP 的参数绑定是惰性的：必须先渲染 SQL 片段，paramNameValuePairs 才有值
+        assertThat(rejectedWrapper.getSqlSegment()).contains("status =");
+        assertThat(rejectedWrapper.getParamNameValuePairs().values()).contains("audit_failed");
 
         SmsTaskQuery unknown = new SmsTaskQuery();
         unknown.setAuditStatus("unknown");

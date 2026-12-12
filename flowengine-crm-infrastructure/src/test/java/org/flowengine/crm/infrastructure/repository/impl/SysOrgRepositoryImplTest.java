@@ -118,7 +118,9 @@ class SysOrgRepositoryImplTest {
 
         Map<Long, String> names = repository.selectUserNickNames(List.of(1002L, 1001L));
 
-        assertThat(names).containsExactlyEntriesOf(Map.of(1001L, "张三", 1002L, "李四"));
+        assertThat(names).containsExactly(
+                org.assertj.core.api.Assertions.entry(1001L, "张三"),
+                org.assertj.core.api.Assertions.entry(1002L, "李四"));
         ArgumentCaptor<LambdaQueryWrapper<SysUserProfilePO>> captor =
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(userMapper).selectList(captor.capture());

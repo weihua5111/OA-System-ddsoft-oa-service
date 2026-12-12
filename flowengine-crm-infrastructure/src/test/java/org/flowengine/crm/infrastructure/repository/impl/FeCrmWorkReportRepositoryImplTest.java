@@ -154,8 +154,9 @@ class FeCrmWorkReportRepositoryImplTest {
         query.setOwnerId(1001L);
         query.setSubmitterId(9999L);
         LambdaQueryWrapper<FeCrmWorkReportPO> wrapper = lastPageWrapper(query);
-        assertThat(wrapper.getParamNameValuePairs().values()).contains(1001L).doesNotContain(9999L);
+        // MP 的参数绑定是惰性的：必须先渲染 SQL 片段，paramNameValuePairs 才有值
         String sql = wrapper.getSqlSegment();
+        assertThat(wrapper.getParamNameValuePairs().values()).contains(1001L).doesNotContain(9999L);
         assertThat(sql.indexOf("submitter_id =")).isEqualTo(sql.lastIndexOf("submitter_id ="));
     }
 
