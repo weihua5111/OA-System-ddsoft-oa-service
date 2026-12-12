@@ -122,4 +122,15 @@ public class MonitorWebSocketLog implements Serializable {
      */
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
+
+    // 20261212-chenweihua 连接上线缺省与在线时长派生收进实体，判定单一真源；落库编排仍留领域服务
+    public void markConnected() {
+        this.connectTime = new Date();
+        this.status = "ONLINE";
+    }
+
+    // 20261212-chenweihua 在线时长按秒截断沿用原领域服务口径；connectTime 为 null 时 NPE 属存量语义不修
+    public long durationSecondsAt(Date disconnectTime) {
+        return (disconnectTime.getTime() - connectTime.getTime()) / 1000;
+    }
 }

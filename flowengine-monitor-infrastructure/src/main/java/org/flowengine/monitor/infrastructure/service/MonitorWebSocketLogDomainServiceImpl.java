@@ -40,8 +40,8 @@ public class MonitorWebSocketLogDomainServiceImpl implements IMonitorWebSocketLo
             wsLog.setDeviceType(deviceType);
             wsLog.setClientKey(clientKey);
             wsLog.setConnectionType(connectionType);
-            wsLog.setConnectTime(new Date());
-            wsLog.setStatus("ONLINE");
+            // 20261212-chenweihua 上线缺省（ONLINE+当前时间）委托实体，判定单一真源
+            wsLog.markConnected();
             wsLog.setTenantId(tenantId);
 
             webSocketLogMapper.insert(wsLog);
@@ -57,7 +57,7 @@ public class MonitorWebSocketLogDomainServiceImpl implements IMonitorWebSocketLo
             Date now = new Date();
             MonitorWebSocketLog wsLog = webSocketLogMapper.selectBySessionIdOnline(sessionId);
             if (wsLog != null) {
-                long durationSeconds = (now.getTime() - wsLog.getConnectTime().getTime()) / 1000;
+                long durationSeconds = wsLog.durationSecondsAt(now);
                 webSocketLogMapper.updateDisconnectInfo(sessionId, now, durationSeconds, reason, "OFFLINE", now);
                 log.debug("[WS-LOG] Record disconnect: sessionId={}, reason={}, duration={}s", sessionId, reason, durationSeconds);
             }
