@@ -28,8 +28,13 @@ public enum FilePermission {
     /** 创建权限 */
     CREATE("create", "创建", 5),
 
-    /** 所有者权限 */
-    OWNER("owner", "所有者", 99),
+    /**
+     * 所有者权限。
+     * level 同时是掩码位移位（1&lt;&lt;level），必须落在 int 的 0..31 位内且互不撞位：
+     * 基础权限占 1..6（LOGGER=6），OWNER 取 7，仍是最高级别。
+     * 旧值 99 会被 Java 位移按 mod 32 折叠成 1&lt;&lt;3，与 EDIT(level=3) 撞位。
+     */
+    OWNER("owner", "所有者", 7),
 
     /** 日志读取权限 */
     LOGGER("logger", "日志读取", 6);

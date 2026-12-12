@@ -79,15 +79,16 @@ class FilePermissionTest {
     }
 
     @Test
-    void 权限掩码_OWNER位移99溢出折叠到edit位_疑似缺陷锁定() {
-        // 现状quirk：Java int 位移按 mod 32 取模，1<<99 == 1<<3 == 8，与 EDIT(level=3) 撞位。
-        // 只锁现状不修：单独 owner 的掩码与单独 edit 完全相同。
+    void 权限掩码_OWNER独立位7不再与edit撞位() {
+        // 修复后：OWNER.level=7，1<<7=128 为独立位，不再被 mod 32 折叠到 EDIT(level=3) 的 8。
         int ownerOnly = FilePermission.getPermissionMask("0", "0", "0", "0", "0", "1");
         int editOnly = FilePermission.getPermissionMask("0", "0", "1", "0", "0", "0");
-        assertEquals(8, ownerOnly);
-        assertEquals(editOnly, ownerOnly);
-        // 全开掩码 = 2|4|8|16|32 = 62（owner 位被 edit 吸收，不产生新位）
-        assertEquals(62, FilePermission.getPermissionMask("1", "1", "1", "1", "1", "1"));
+        assertEquals(1 << 7, ownerOnly);
+        assertNotEquals(editOnly, ownerOnly);
+        // 全开掩码 = 2|4|8|16|32|128 = 190（owner 贡献独立位）
+        assertEquals(190, FilePermission.getPermissionMask("1", "1", "1", "1", "1", "1"));
+        // owner+edit 组合两位齐全
+        assertEquals((1 << 3) | (1 << 7), FilePermission.getPermissionMask("0", "0", "1", "0", "0", "1"));
     }
 
     @Test
@@ -116,7 +117,7 @@ class FilePermissionTest {
         assertEquals(4, FilePermission.DELETE.getLevel());
         assertEquals(5, FilePermission.CREATE.getLevel());
         assertEquals(6, FilePermission.LOGGER.getLevel());
-        assertEquals(99, FilePermission.OWNER.getLevel());
+        assertEquals(7, FilePermission.OWNER.getLevel());
         assertEquals("日志读取", FilePermission.LOGGER.getName());
         assertEquals(7, FilePermission.values().length);
     }
