@@ -30,8 +30,9 @@ import static org.mockito.Mockito.when;
 /**
  * {@link AttendanceLocationRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>现状 quirk 逐字锁住（只报不修）：findByUserId 忽略 userId，
- * 查全部未删除地点后取第一条（源码注释自认「简化实现，实际应关联用户表查询」），空列表返回 null。
+ * <p>#28 裁决后更新为新行为：findByUserId 透传 mapper 经 attendance_user.location_id
+ * 关联查询（地点表无用户归属列，取证结论），未配置返回 null。
+ * 旧 quirk「忽略 userId 查全量取第一条」已修。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -100,27 +101,18 @@ class AttendanceLocationRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：findByUserId 忽略 userId，只按 del_flag='0' 查全量并取第一条")
-    void findByUserId忽略入参取第一条() {
-        AttendanceLocationPO first = fullPo();
-        AttendanceLocationPO second = fullPo();
-        second.setId(2L);
-        second.setLocName("分部");
-        when(locationMapper.selectList(any())).thenReturn(List.of(first, second));
-        AttendanceLocation result = repository.findByUserId(12345L);
-        assertMapped(result, first);
-        ArgumentCaptor<LambdaQueryWrapper<AttendanceLocationPO>> captor =
-                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
-        verify(locationMapper).selectList(captor.capture());
-        assertThat(captor.getValue().getSqlSegment()).contains("del_flag =");
-        assertThat(captor.getValue().getSqlSegment()).doesNotContain("user_id");
-        assertThat(captor.getValue().getParamNameValuePairs().values()).containsExactly("0");
+    @DisplayName("#28 修复后：findByUserId 透传 mapper.findByUserId 关联查询，全字段映射")
+    void findByUserId按用户关联查询() {
+        AttendanceLocationPO po = fullPo();
+        when(locationMapper.findByUserId(12345L)).thenReturn(po);
+        assertMapped(repository.findByUserId(12345L), po);
+        verify(locationMapper).findByUserId(12345L);
     }
 
     @Test
-    @DisplayName("现状 quirk：findByUserId 无地点时返回 null 而非空对象")
-    void findByUserId空列表返回null() {
-        when(locationMapper.selectList(any())).thenReturn(List.of());
+    @DisplayName("#28 修复后：findByUserId 用户未配置地点时返回 null")
+    void findByUserId未配置返回null() {
+        when(locationMapper.findByUserId(7L)).thenReturn(null);
         assertThat(repository.findByUserId(7L)).isNull();
     }
 

@@ -28,12 +28,10 @@ public class AttendanceLocationRepositoryImpl implements AttendanceLocationRepos
 
     @Override
     public AttendanceLocation findByUserId(Long userId) {
-        // 查询用户关联的考勤地点
-        LambdaQueryWrapper<AttendanceLocationPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AttendanceLocationPO::getDelFlag, "0");
-        List<AttendanceLocationPO> list = locationMapper.selectList(wrapper);
-        // 简化实现，实际应关联用户表查询
-        return list.isEmpty() ? null : convertToEntity(list.get(0));
+        // 真正按 userId 过滤：地点表无用户归属列，经 attendance_user.location_id 关联查询；
+        // 用户未配置地点时 mapper 返回 null，上层据此报「用户未配置考勤地点」
+        AttendanceLocationPO po = locationMapper.findByUserId(userId);
+        return convertToEntity(po);
     }
 
     @Override
