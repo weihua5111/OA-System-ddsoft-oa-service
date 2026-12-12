@@ -1,6 +1,7 @@
 package org.flowengine.crm.infrastructure.excel;
 
 import cn.idev.excel.FastExcel;
+import cn.idev.excel.support.ExcelTypeEnum;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.crm.domain.imports.CrmExcelReaderPort.CrmExcelTable;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>钉死：首行当表头（headRowNumber(0) 口径）、全空行跳过、空单元格补 null、
  * 数字单元格去科学计数法/多余零、空文件返回双空表、超 3000 行报错不截断、
- * 损坏文件统一翻译为 ServiceException。
+ * 损坏文件与纯文本垃圾统一翻译为 ServiceException（读取前校验 ZIP/OLE2 魔数）。
  */
 @DisplayName("CrmExcelReaderImpl Excel 解析行为")
 @Tag("dev")
@@ -156,14 +157,37 @@ class CrmExcelReaderImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：纯文本被 fastexcel 当 CSV 解析，首行进表头不报错（只报不修，调用方需自行校验格式）")
-    void 纯文本垃圾现状() {
+    @DisplayName("纯文本垃圾：魔数校验拒绝，翻译为 ServiceException（固定文案），不再被当 CSV 静默解析")
+    void 纯文本垃圾翻译() {
         byte[] garbage = "this is not an excel file".getBytes(StandardCharsets.UTF_8);
 
-        CrmExcelTable table = reader.read(new ByteArrayInputStream(garbage));
+        assertThatThrownBy(() -> reader.read(new ByteArrayInputStream(garbage)))
+                .isInstanceOf(ServiceException.class)
+                .hasMessage("文件解析失败，请确认是 xls 或 xlsx 格式且未损坏");
+    }
 
-        assertThat(table.header()).containsExactly("this is not an excel file");
-        assertThat(table.rows()).isEmpty();
+    @Test
+    @DisplayName("空流/不足魔数长度的短流：同样翻译为 ServiceException，不静默返回空表")
+    void 空流与短流翻译() {
+        assertThatThrownBy(() -> reader.read(new ByteArrayInputStream(new byte[0])))
+                .isInstanceOf(ServiceException.class)
+                .hasMessage("文件解析失败，请确认是 xls 或 xlsx 格式且未损坏");
+        assertThatThrownBy(() -> reader.read(new ByteArrayInputStream(new byte[]{0x50, 0x4B})))
+                .isInstanceOf(ServiceException.class)
+                .hasMessage("文件解析失败，请确认是 xls 或 xlsx 格式且未损坏");
+    }
+
+    @Test
+    @DisplayName("xls（OLE2 魔数）：魔数放行后正常解析，首行当表头")
+    void xls正常解析() {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        FastExcel.write(out).excelType(ExcelTypeEnum.XLS).sheet()
+                .doWrite(List.of(row("姓名"), row("张三")));
+
+        CrmExcelTable table = reader.read(new ByteArrayInputStream(out.toByteArray()));
+
+        assertThat(table.header()).containsExactly("姓名");
+        assertThat(table.rows()).containsExactly(List.of("张三"));
     }
 
     @Test
