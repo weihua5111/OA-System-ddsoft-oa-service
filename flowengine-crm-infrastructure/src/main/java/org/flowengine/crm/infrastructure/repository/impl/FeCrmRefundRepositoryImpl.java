@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmRefundRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmRefundMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmRefundPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmRefundConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
@@ -131,7 +132,7 @@ public class FeCrmRefundRepositoryImpl implements FeCrmRefundRepository {
         List<FeCrmRefundPO> poList = entities.stream()
                 .map(FeCrmRefundConverter::toPO)
                 .toList();
-        return com.baomidou.mybatisplus.extension.toolkit.Db.updateBatchById(poList) ? poList.size() : 0;
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override

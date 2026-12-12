@@ -3,7 +3,7 @@ package org.flowengine.crm.infrastructure.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.toolkit.Db;
+import org.apache.ibatis.executor.BatchResult;
 import org.flowengine.crm.domain.entity.FeCrmExpense;
 import org.flowengine.crm.domain.query.ExpenseQuery;
 import org.flowengine.crm.infrastructure.mapper.FeCrmExpenseMapper;
@@ -16,9 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
-import org.mockito.MockedStatic;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
@@ -40,8 +38,8 @@ import static org.mockito.Mockito.when;
  * <p>钉死：日期区间落 expense_date、expenseName 专用 like 与 keyword 独立、
  * keyword 三列 OR、排序白名单。
  *
- * <p><b>现状锁定（只报不修）</b>：updateBatch 走静态 Db.updateBatchById，
- * 成功返回「入参条数」而不是实际影响行数。
+ * <p>updateBatch 走注入 mapper 批量 updateById，返回真实影响行数
+ * （CrmBatchSupport 口径：SUCCESS_NO_INFO(-2) 按 1 计）。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmExpenseRepositoryImpl 适配器契约")
@@ -227,8 +225,8 @@ class FeCrmExpenseRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：updateBatch 走静态 Db —— 成功返回入参条数（非影响行数），失败返回 0，null/空不触 Db")
-    void updateBatch静态Db口径() {
+    @DisplayName("updateBatch：走注入 mapper 批量 updateById，返回真实影响行数；-2 按 1 计；null/空计 0 不触库")
+    void updateBatch真实影响行数() {
         assertThat(repository.updateBatch(null)).isZero();
         assertThat(repository.updateBatch(List.of())).isZero();
         verifyNoInteractions(mapper);
@@ -237,12 +235,13 @@ class FeCrmExpenseRepositoryImplTest {
         e1.setId(1L);
         FeCrmExpense e2 = new FeCrmExpense();
         e2.setId(2L);
-        try (MockedStatic<Db> db = Mockito.mockStatic(Db.class)) {
-            db.when(() -> Db.updateBatchById(anyList())).thenReturn(true);
-            assertThat(repository.updateBatch(List.of(e1, e2))).isEqualTo(2);
-            db.when(() -> Db.updateBatchById(anyList())).thenReturn(false);
-            assertThat(repository.updateBatch(List.of(e1, e2))).isZero();
-        }
+        BatchResult mixed = new BatchResult(null, null);
+        mixed.setUpdateCounts(new int[]{-2, 2});
+        when(mapper.updateById(anyList())).thenReturn(List.of(mixed));
+        assertThat(repository.updateBatch(List.of(e1, e2))).isEqualTo(3);
+
+        when(mapper.updateById(anyList())).thenReturn(null);
+        assertThat(repository.updateBatch(List.of(e1, e2))).isZero();
     }
 
     @Test

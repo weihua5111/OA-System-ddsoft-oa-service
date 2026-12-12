@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmExpenseRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmExpenseMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmExpensePO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmExpenseConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
@@ -132,7 +133,7 @@ public class FeCrmExpenseRepositoryImpl implements FeCrmExpenseRepository {
         List<FeCrmExpensePO> poList = entities.stream()
                 .map(FeCrmExpenseConverter::toPO)
                 .toList();
-        return com.baomidou.mybatisplus.extension.toolkit.Db.updateBatchById(poList) ? poList.size() : 0;
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override

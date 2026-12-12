@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmPaymentRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmPaymentMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmPaymentPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmPaymentConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
@@ -138,7 +139,7 @@ public class FeCrmPaymentRepositoryImpl implements FeCrmPaymentRepository {
         List<FeCrmPaymentPO> poList = entities.stream()
                 .map(FeCrmPaymentConverter::toPO)
                 .toList();
-        return com.baomidou.mybatisplus.extension.toolkit.Db.updateBatchById(poList) ? poList.size() : 0;
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override

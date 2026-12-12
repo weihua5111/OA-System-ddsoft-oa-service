@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmReimbursementRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmReimbursementMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmReimbursementPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmReimbursementConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
@@ -131,7 +132,7 @@ public class FeCrmReimbursementRepositoryImpl implements FeCrmReimbursementRepos
         List<FeCrmReimbursementPO> poList = entities.stream()
                 .map(FeCrmReimbursementConverter::toPO)
                 .toList();
-        return com.baomidou.mybatisplus.extension.toolkit.Db.updateBatchById(poList) ? poList.size() : 0;
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override
