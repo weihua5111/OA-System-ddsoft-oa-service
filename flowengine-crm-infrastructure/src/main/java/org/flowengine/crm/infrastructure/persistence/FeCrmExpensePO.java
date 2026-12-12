@@ -1,6 +1,8 @@
 package org.flowengine.crm.infrastructure.persistence;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -58,10 +60,12 @@ public class FeCrmExpensePO {
 
     private Long createBy;
 
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     private Long updateBy;
 
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /** 费用名称（原型列表默认列） */

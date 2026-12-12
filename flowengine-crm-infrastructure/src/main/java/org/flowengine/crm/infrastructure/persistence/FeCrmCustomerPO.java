@@ -1,5 +1,6 @@
 package org.flowengine.crm.infrastructure.persistence;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -127,10 +128,12 @@ public class FeCrmCustomerPO {
 
     private Long createBy;
 
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     private Long updateBy;
 
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
     /** 1 置顶（BP-14：置顶的记录在列表里排最前） */
     private String isTop;
