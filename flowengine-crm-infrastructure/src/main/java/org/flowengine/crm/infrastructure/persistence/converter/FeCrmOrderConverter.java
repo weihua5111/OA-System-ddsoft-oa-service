@@ -83,6 +83,7 @@ public final class FeCrmOrderConverter {
         po.setCreateTime(entity.getCreateTime());
         po.setUpdateBy(entity.getUpdateBy());
         po.setUpdateTime(entity.getUpdateTime());
+        po.setIsTop(entity.getIsTop());
         return po;
     }
 }

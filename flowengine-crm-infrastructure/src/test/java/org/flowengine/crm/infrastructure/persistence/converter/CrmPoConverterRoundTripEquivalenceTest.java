@@ -30,11 +30,13 @@ import static org.flowengine.crm.infrastructure.persistence.converter.CrmConvert
  *
  * <p>现状锁定的已知不对称（疑似 bug，只报不修）：
  * <ul>
- *   <li>Customer/Lead/Opportunity/Order/Payment 五个转换器 toDomain 拷贝 isTop 但 toPO 不回写，
- *       置顶标记在「读→改→写」链路会静默丢失；</li>
  *   <li>ApprovalFlow/BizChangeLog/CustomerOwnership 的 PO 有 updateTime 列而域模型没有，往返必丢；</li>
  *   <li>FeCrmTaskPO 的 10 个 collab 投影列 + participantIds 不进域模型（仓储层派生写入，属有意设计）。</li>
  * </ul>
+ *
+ * <p>已修复（用户裁决 fix/b3-crm-conv #12）：Customer/Lead/Opportunity/Order/Payment 五个转换器
+ * toPO 原不回写 isTop（置顶标记在「读→改→写」链路静默丢失），现补回写，isTop 双向往返差分=0，
+ * 故移除这五个用例的 lostBoth("isTop") 锁定。
  */
 @DisplayName("CRM 39 转换器 PO↔域往返等价与字段集差分锁定")
 @Tag("dev")
@@ -152,7 +154,7 @@ class CrmPoConverterRoundTripEquivalenceTest {
                 c("FeCrmCompetitorConverter"),
                 c("FeCrmContactConverter"),
                 c("FeCrmCustomerCareConverter"),
-                c("FeCrmCustomerConverter").lostBoth("isTop"),
+                c("FeCrmCustomerConverter"),
                 c("FeCrmCustomerOwnershipConverter").poOnly("updateTime"),
                 c("FeCrmEmailTaskConverter"),
                 c("FeCrmEmailTemplateConverter").domOnly("categoryName"),
@@ -161,10 +163,10 @@ class CrmPoConverterRoundTripEquivalenceTest {
                 c("FeCrmFollowupConverter"),
                 c("FeCrmImportRecordConverter"),
                 c("FeCrmInvoiceConverter").domOnly("orderOwnerName"),
-                c("FeCrmLeadConverter").lostBoth("isTop"),
-                c("FeCrmOpportunityConverter").lostBoth("isTop"),
-                c("FeCrmOrderConverter").lostBoth("isTop").domOnly("paidAmount", "invoicedAmount"),
-                c("FeCrmPaymentConverter").lostBoth("isTop").domOnly("orderAmount", "overdue", "overdueDays"),
+                c("FeCrmLeadConverter"),
+                c("FeCrmOpportunityConverter"),
+                c("FeCrmOrderConverter").domOnly("paidAmount", "invoicedAmount"),
+                c("FeCrmPaymentConverter").domOnly("orderAmount", "overdue", "overdueDays"),
                 c("FeCrmPaymentPlanConverter").domOnly("unreceivedAmount", "overdueDays", "orderAmount", "orderOwnerName"),
                 c("FeCrmProductCategoryConverter"),
                 c("FeCrmProductConverter").domOnly("categoryName"),

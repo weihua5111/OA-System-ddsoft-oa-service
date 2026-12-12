@@ -77,6 +77,7 @@ public final class FeCrmPaymentConverter {
         po.setApplyTime(entity.getApplyTime());
         po.setApproveTime(entity.getApproveTime());
         po.setDeptId(entity.getDeptId());
+        po.setIsTop(entity.getIsTop());
         return po;
     }
 }
