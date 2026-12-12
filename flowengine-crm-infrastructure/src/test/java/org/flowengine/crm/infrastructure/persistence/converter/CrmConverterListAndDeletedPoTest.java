@@ -19,16 +19,21 @@ import static org.flowengine.crm.infrastructure.persistence.converter.CrmConvert
 import static org.flowengine.crm.infrastructure.persistence.converter.CrmConverterTestSupport.instanceFields;
 
 /**
- * 列表转换与逻辑删除 toDeletedPO 的现状语义锁定。
+ * 列表转换与逻辑删除 toDeletedPO 的语义锁定。
  *
  * <p>覆盖 Schedule/Task/WorkOrder/WorkReport（toDomainList/toPOList/toDeletedPO）
  * 与 TaskComment（仅 toDomainList）。
  *
- * <p>现状口径（只锁不改）：
+ * <p>口径：
  * <ul>
- *   <li>列表版 null 入参返回空列表 List.of()（注意：与单对象版 null→null 口径不同）；</li>
+ *   <li>列表版 null 入参返回空列表 List.of()；单对象版（toDomain/toPO/toDeletedPO）null→null。
+ *       这是<b>刻意双口径</b>而非无意分叉：单对象缺失映射为 null（无对象），集合缺失映射为空集合
+ *       （调用方直接迭代/分页无需判空，如 PageResult.of(toDomainList(...))、
+ *       updateBatchById(toPOList(...))）。该约定跨模块一致——证据：im 模块 ImGroupConverterImpl
+ *       同样 single null→null / list null→List.of()。故保留双口径，不统一。</li>
  *   <li>toDeletedPO 只带 id + delFlag="1" + updateTime=now，其余列全部 null（单列 UPDATE 防并发覆盖）；</li>
- *   <li>toDeletedPO 无 null 守卫：null 入参抛 NPE，按现状锁定。</li>
+ *   <li>#16 已修复：toDeletedPO 原无 null 守卫（null 入参抛 NPE），现补 null→null，
+ *       与单对象版 toDomain/toPO 口径一致。</li>
  * </ul>
  */
 @DisplayName("CRM 列表转换与 toDeletedPO 逻辑删除语义锁定")
@@ -42,7 +47,7 @@ class CrmConverterListAndDeletedPoTest {
                 Method m = conv.getMethod(method, paramType);
                 return m.invoke(null, arg);
             } catch (java.lang.reflect.InvocationTargetException e) {
-                // 保留被测方法自身抛出的异常类型（如 toDeletedPO 的 NPE 现状）
+                // 保留被测方法自身抛出的异常类型
                 if (e.getCause() instanceof RuntimeException re) {
                     throw re;
                 }
@@ -171,13 +176,12 @@ class CrmConverterListAndDeletedPoTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("cases")
-    @DisplayName("toDeletedPO(null)：现状无 null 守卫，抛 NPE（只锁不修）")
-    void toDeletedPO无null守卫(ListCase c) {
+    @DisplayName("toDeletedPO(null)：#16 补 null 守卫，返回 null（与单对象版口径一致）")
+    void toDeletedPO_null入参返回null(ListCase c) {
         if (!c.hasDeleted()) {
             return;
         }
-        assertThatThrownBy(() -> c.call("toDeletedPO", null, c.dom))
-                .isInstanceOf(NullPointerException.class);
+        assertThat(c.call("toDeletedPO", null, c.dom)).isNull();
     }
 
     @Test

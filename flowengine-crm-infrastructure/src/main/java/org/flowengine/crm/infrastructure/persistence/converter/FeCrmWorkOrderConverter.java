@@ -103,6 +103,10 @@ public final class FeCrmWorkOrderConverter {
      * 整行更新会把并发修改的字段用旧值覆盖回去，删一条工单顺手改掉它的处理结果。
      */
     public static FeCrmWorkOrderPO toDeletedPO(FeCrmWorkOrder entity) {
+        // 单对象口径：null→null（与 toDomain/toPO 一致；列表版 null→空列表属刻意双口径）
+        if (entity == null) {
+            return null;
+        }
         FeCrmWorkOrderPO po = new FeCrmWorkOrderPO();
         po.setId(entity.getId());
         po.setDelFlag("1");

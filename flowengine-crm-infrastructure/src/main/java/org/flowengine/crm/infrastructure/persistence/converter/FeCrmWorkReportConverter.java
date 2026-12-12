@@ -99,6 +99,10 @@ public final class FeCrmWorkReportConverter {
      * 整行更新会把并发修改的字段用旧值覆盖回去。
      */
     public static FeCrmWorkReportPO toDeletedPO(FeCrmWorkReport entity) {
+        // 单对象口径：null→null（与 toDomain/toPO 一致；列表版 null→空列表属刻意双口径）
+        if (entity == null) {
+            return null;
+        }
         FeCrmWorkReportPO po = new FeCrmWorkReportPO();
         po.setId(entity.getId());
         po.setDelFlag("1");
