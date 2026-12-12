@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
  * <p>钉死：insertIfAbsent 走 insertIfAbsent 自定义 SQL（显式列集 + ON CONFLICT DO NOTHING）、
  * 领域模型 → PO 逐字段互转不丢字段；findOneByInstIdAndStepId 底层即
  * selectByInstIdAndStepId（del_flag 过滤 + ORDER BY sort_no 的单行查询），
- * 未命中返回 null（存在性检查口径，区别于无 null 防护的 WithFormData 变体）；不吞异常。
+ * 未命中返回 null（存在性检查口径）；WithFormData 变体原未命中 NPE，现已补齐等价 null 防护；不吞异常。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("InstStepQueryRepositoryAdapter 第二批委托契约")
@@ -116,5 +116,32 @@ class InstStepQueryRepositoryAdapterTest {
         when(instStepMapper.selectByInstIdAndStepId(INST_ID, STEP_ID)).thenReturn(null);
 
         assertThat(adapter.findOneByInstIdAndStepId(INST_ID, STEP_ID)).isNull();
+    }
+
+    @Test
+    @DisplayName("findOneByInstIdAndStepIdWithFormData：未命中返回 null 而非 NPE（存量缺陷修复锁定）")
+    void findOneByInstIdAndStepIdWithFormData_should_return_null_when_missing() {
+        when(instStepMapper.selectByInstIdAndStepId(INST_ID, STEP_ID)).thenReturn(null);
+
+        assertThat(adapter.findOneByInstIdAndStepIdWithFormData(INST_ID, STEP_ID)).isNull();
+        verify(instStepMapper).selectByInstIdAndStepId(INST_ID, STEP_ID);
+        verifyNoMoreInteractions(instStepMapper);
+    }
+
+    @Test
+    @DisplayName("findOneByInstIdAndStepIdWithFormData：命中时逐字段转换并携带 form_data")
+    void findOneByInstIdAndStepIdWithFormData_should_map_form_data() {
+        InstStepPO po = new InstStepPO();
+        po.setInstId(INST_ID);
+        po.setStepId(STEP_ID);
+        po.setFormData("{\"amount\":100}");
+        when(instStepMapper.selectByInstIdAndStepId(INST_ID, STEP_ID)).thenReturn(po);
+
+        InstStep found = adapter.findOneByInstIdAndStepIdWithFormData(INST_ID, STEP_ID);
+
+        assertThat(found).isNotNull();
+        assertThat(found.getInstId()).isEqualTo(INST_ID);
+        assertThat(found.getStepId()).isEqualTo(STEP_ID);
+        assertThat(found.getFormData()).isEqualTo("{\"amount\":100}");
     }
 }

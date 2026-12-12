@@ -201,9 +201,9 @@ public interface InstStepQueryRepository {
      * <p>AD-002 第二批（TaskExecutionService 注入端口化）新增：口径逐字沿用
      * {@code InstStepMapper#selectByInstIdAndStepId}，调用方以「返回 null」判断
      * inst_step 是否缺少该步骤记录（缺行补插的存在性检查）。
-     * <b>与 {@link #findOneByInstIdAndStepIdWithFormData} 不是同一口径</b>：
-     * 后者底层虽是同一条 SQL，但其转换不做 null 防护，未命中会抛 NPE（既有行为，
-     * 本批不改）；需要 null 语义的调用方必须走本方法。
+     * <b>与 {@link #findOneByInstIdAndStepIdWithFormData} 底层同一条 SQL</b>：
+     * 后者原转换无 null 防护、未命中抛 NPE（存量缺陷），现已补齐等价 null 防护，
+     * 两方法未命中均返回 null；分立仅因出参口径与历史命名，调用方按需择一即可。
      *
      * @param instId 流程实例ID
      * @param stepId 步骤ID

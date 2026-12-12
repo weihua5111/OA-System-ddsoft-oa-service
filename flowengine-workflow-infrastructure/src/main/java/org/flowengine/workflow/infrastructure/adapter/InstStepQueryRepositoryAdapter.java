@@ -187,12 +187,17 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
      * 按实例ID + 步骤ID查询单条步骤（含 form_data）。
      * <p>
      * 2 第 6 批：原 FormDataApplicationService / WorkflowFormRuntimeApplicationService
-     * 直连 {@code instStepMapper.selectByInstIdAndStepId}，自定义 SQL 原样转发，
-     * 不加 isBlank 之外的任何短路，以保持与旧代码完全一致的下发行为。
+     * 直连 {@code instStepMapper.selectByInstIdAndStepId}，自定义 SQL 原样转发。
+     * <p>
+     * 存量缺陷修复：原实现 {@code toStep(mapper.select...)} 在未命中（mapper 返回 null）时
+     * 对 null 调用 toStep 抛 NPE，与端口契约「无记录返回 null」不符，致
+     * WorkflowFormRuntimeApplicationService.resolveStep / WorkNameEvaluationService.loadFormData
+     * 的 null 防护分支永远走不到。这里补与 {@link #findOneByInstIdAndStepId} 等价的 null 防护。
      */
     @Override
     public InstStep findOneByInstIdAndStepIdWithFormData(String instId, String stepId) {
-        return toStep(instStepMapper.selectByInstIdAndStepId(instId, stepId));
+        InstStepPO po = instStepMapper.selectByInstIdAndStepId(instId, stepId);
+        return po != null ? toStep(po) : null;
     }
 
     /**
@@ -265,8 +270,8 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
      * {@inheritDoc}
      * <p>AD-002 第二批：原样转交 selectByInstIdAndStepId 单行查询，
      * 未命中返回 null（与迁移前调用点拿到的 PO==null 判断逐字等价）。
-     * 刻意不复用 findOneByInstIdAndStepIdWithFormData——其转换无 null 防护，
-     * 未命中会 NPE，与存在性检查所需的 null 语义不符。
+     * 与 {@link #findOneByInstIdAndStepIdWithFormData} 底层同一条 SQL；后者原无 null 防护
+     * （未命中 NPE），现已补齐等价防护，两方法 null 语义一致，分立仅因出参口径历史命名。
      */
     @Override
     public InstStep findOneByInstIdAndStepId(String instId, String stepId) {
