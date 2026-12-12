@@ -117,6 +117,15 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
         domain.setLatest(po.getLatest());
         domain.setStatus(po.getStatus());
         domain.setDelFlag(po.getDelFlag());
+        // 第九批补齐 7 个界面配置列（ProcInfoPO 全 25 字段对齐）：
+        // 整行读改写路径要求非 null 字段写回口径与旧 PO 直连一致。
+        domain.setStartFlowAppButton(po.getStartFlowAppButton());
+        domain.setIsDisplay(po.getIsDisplay());
+        domain.setFlowAppButton(po.getFlowAppButton());
+        domain.setCustomButton(po.getCustomButton());
+        domain.setHeadPosition(po.getHeadPosition());
+        domain.setUpAndDownSpacing(po.getUpAndDownSpacing());
+        domain.setOriginalAngle(po.getOriginalAngle());
         return domain;
     }
 
@@ -146,6 +155,15 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
         po.setLatest(domain.getLatest());
         po.setStatus(domain.getStatus());
         po.setDelFlag(domain.getDelFlag());
+        // 第九批补齐 7 个界面配置列（与 toDomain 对称）。既有 insert 调用方
+        // 从不设置这些字段（null 不进 SET），行为零变化。
+        po.setStartFlowAppButton(domain.getStartFlowAppButton());
+        po.setIsDisplay(domain.getIsDisplay());
+        po.setFlowAppButton(domain.getFlowAppButton());
+        po.setCustomButton(domain.getCustomButton());
+        po.setHeadPosition(domain.getHeadPosition());
+        po.setUpAndDownSpacing(domain.getUpAndDownSpacing());
+        po.setOriginalAngle(domain.getOriginalAngle());
         return po;
     }
 
@@ -207,5 +225,19 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
                                     String upAndDownSpacing, String originalAngle) {
         return procInfoMapper.updateProcInstConfig(procId, startFlowAppButton, isDisplay, flowAppButton,
                 customButton, headPosition, upAndDownSpacing, originalAngle);
+    }
+
+    // ==================== AD-002 第九批新增（ExternalUse/FlowableModelEditor 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 自定义 SQL 原样转发（WHERE modelid + del_flag=0 ORDER BY version DESC LIMIT 1），未命中返回 null。 */
+    @Override
+    public ProcInfo findLatestByModelId(String modelId) {
+        return toDomain(procInfoMapper.selectLatestByModelId(modelId));
+    }
+
+    /** {@inheritDoc} MP updateById 语义原样转发（仅更新非 null 字段），全 25 字段转换。 */
+    @Override
+    public int updateById(ProcInfo procInfo) {
+        return procInfoMapper.updateById(toPO(procInfo));
     }
 }

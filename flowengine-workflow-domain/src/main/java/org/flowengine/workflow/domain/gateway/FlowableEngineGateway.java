@@ -744,4 +744,54 @@ public interface FlowableEngineGateway {
      * 定义不存在返回 null，引擎异常不吞原样上抛（调用方自带 try/catch 兜底）。
      */
     String findDeploymentIdByProcessDefinitionId(String processDefinitionId);
+
+    // ==================== AD-002 第九批新增（ExternalUse/FlowableModelEditor 注入端口化，薄委托） ====================
+
+    /**
+     * 启动流程实例并返回实例投影（外部发起通道消费实例 ID 与 null/非 null 语义）。
+     * <p>第九批：薄委托 {@code FlowableEngineService.startProcessInstance}，
+     * {@code ProcessInstance → EngineProcessInstance} 类型收敛；引擎返回 null
+     * 时投影为 null（与迁移前 {@code processInstance != null} 判断逐字等价），
+     * 引擎异常不吞原样上抛（调用方自带 try/catch 兜底）。
+     * <p>与 {@link #startProcessInstance(String, String, Map)}（void 版，
+     * FreeFlowApplicationService 不消费返回值）刻意分立，不可互换。
+     *
+     * @param processDefinitionKey 流程定义 Key
+     * @param businessKey          业务键（可为 null）
+     * @param variables            流程变量（null 时引擎侧按空 Map 处理）
+     * @return 实例投影；引擎返回 null 时为 null
+     */
+    org.flowengine.workflow.domain.model.instance.EngineProcessInstance startProcessInstanceWithResult(
+            String processDefinitionKey, String businessKey, Map<String, Object> variables);
+
+    /**
+     * 以指定资源名部署 BPMN 文本（BPMN 编辑器发布通道专用）。
+     * <p>第九批：薄委托 {@code FlowableEngineService.deployEditorResource}，
+     * {@code Deployment → String deploymentId} 类型收敛。五参原样转交：
+     * deployment 的 name/key/category、资源名（调用方拼 {@code modelId + ".bpmn20.xml"}）、
+     * BPMN 文本。与 {@link #deployProcess}（category=key、addInputStream、含诊断日志）
+     * 刻意不同口径，不可互换。
+     *
+     * @param deploymentName deployment 名称
+     * @param deploymentKey  deployment 键
+     * @param category       deployment 分类（调用方已完成 Long→String 形态转换）
+     * @param resourceName   资源名
+     * @param bpmnXml        BPMN XML 文本
+     * @return 部署 ID
+     */
+    String deployEditorResource(String deploymentName, String deploymentKey, String category,
+                                String resourceName, String bpmnXml);
+
+    /**
+     * 按部署 ID 查最新版本的流程定义（key + version 投影）。
+     * <p>第九批：薄委托 {@code FlowableEngineService.getLatestProcessDefinitionByDeploymentId}
+     * （deploymentId + latestVersion + singleResult），
+     * {@code ProcessDefinition → EngineDeployedDefinition} 类型收敛；
+     * 查不到返回 null（与迁移前 {@code latest == null} 判断逐字等价）。
+     *
+     * @param deploymentId 部署 ID
+     * @return 最新定义投影；未命中返回 null
+     */
+    org.flowengine.workflow.domain.model.definition.EngineDeployedDefinition findLatestDefinitionByDeploymentId(
+            String deploymentId);
 }

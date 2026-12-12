@@ -144,6 +144,19 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         return Optional.ofNullable(toDomain(po));
     }
 
+    // ==================== AD-002 第九批新增（ExternalUse 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc} 自定义 SQL 原样转发（COLS_BASE + WHERE business_key + del_flag=0），
+     * 与 {@link #findByBusinessKey(String)}（MP selectOne + LIMIT 1）刻意不同口径。
+     * 不加空参守卫：null/空白入参也下发 SQL（WHERE business_key = null 恒无命中），
+     * 与迁移前 ExternalUseService 直连行为逐字一致。
+     */
+    @Override
+    public Optional<InstInfo> findOneByBusinessKey(String businessKey) {
+        return Optional.ofNullable(toDomain(instInfoMapper.selectByBusinessKey(businessKey)));
+    }
+
     @Override
     public List<InstInfo> findByFormId(String formId) {
         if (formId == null || formId.isBlank()) {

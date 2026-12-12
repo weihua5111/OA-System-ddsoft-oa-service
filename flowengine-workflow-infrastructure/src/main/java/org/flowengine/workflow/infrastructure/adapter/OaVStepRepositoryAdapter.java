@@ -107,4 +107,12 @@ public class OaVStepRepositoryAdapter implements OaVStepRepository {
     public int deleteByModelId(String modelId) {
         return oaVStepMapper.deleteByModelId(modelId);
     }
+
+    // ==================== AD-002 第九批新增（StepConfig 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} XML 自定义 SQL 原样转交（按主键删），影响行数不做加工。 */
+    @Override
+    public int deleteById(Long id) {
+        return oaVStepMapper.deleteById(id);
+    }
 }

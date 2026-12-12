@@ -101,4 +101,17 @@ public interface OaVStepRepository {
      * {@code oaVStepMapper.deleteByModelId} 直连。
      */
     int deleteByModelId(String modelId);
+
+    // ==================== AD-002 第九批新增（StepConfig 注入端口化，薄委托） ====================
+
+    /**
+     * 按主键删除 OA 虚拟步骤（XML 自定义 SQL 原样转发）。
+     * <p>第九批：等价替换 StepConfigApplicationService.deleteOaVStep 的
+     * {@code oaVStepMapper.deleteById} 直连。与 {@link #deleteByVStepId(Integer)}
+     * （按虚拟步骤ID删）定位列不同，不可互换。
+     *
+     * @param id 主键
+     * @return 受影响行数
+     */
+    int deleteById(Long id);
 }

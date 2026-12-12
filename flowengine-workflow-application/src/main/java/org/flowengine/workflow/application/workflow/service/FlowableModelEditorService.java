@@ -5,15 +5,15 @@ import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.EngineDeployedDefinition;
+import org.flowengine.workflow.domain.model.definition.Model;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.ModelRepository;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ModelPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
-import org.flowable.engine.RepositoryService;
-import org.flowable.engine.repository.ProcessDefinition;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +31,14 @@ public class FlowableModelEditorService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowableModelEditorService.class);
 
-    private final ModelMapper modelMapper;
+    // 第九批端口化：ModelMapper/ProcInfoMapper/WorkflowModelMapper 直连换 domain 端口，
+    // RepositoryService 引擎直连换 FlowableEngineGateway（部署/最新定义查询收敛为域投影），
+    // 授权判定、条件赋值、版本比较编排与日志文案逐字保留。
+    private final ModelRepository modelRepository;
     private final ObjectMapper objectMapper;
-    private final RepositoryService repositoryService;
-    private final ProcInfoMapper procInfoMapper;
-    private final WorkflowModelMapper workflowModelMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final ProcInfoRepository procInfoRepository;
+    private final WorkflowModelRepository workflowModelRepository;
 
     /**
      * 模型级写授权。控制器上的功能权限注解只校验「能不能调用模型模块」，
@@ -55,7 +58,7 @@ public class FlowableModelEditorService {
      * MyBatis-Plus 的 TenantLineInnerInterceptor 已对本表的 select/update 注入
      * tenant_id 条件，跨租户在 SQL 层就取不到模型。
      */
-    private void assertModelWritable(ModelPO model) {
+    private void assertModelWritable(Model model) {
         Long currentUserId = currentUserIdOrNull();
         if (currentUserId == null) {
             throw new WorkflowBusinessException("未登录或登录态失效，无法操作模型");
@@ -112,7 +115,7 @@ public class FlowableModelEditorService {
         log.info("获取模型编辑器JSON: modelId={}", modelId);
 
         // 从本地存储获取（按主键 id 查；XML 路由 Long/String 两种入参）
-        ModelPO localModel = modelMapper.selectByModelId(modelId);
+        Model localModel = modelRepository.selectByModelId(modelId);
         if (localModel == null) {
             throw new WorkflowBusinessException("模型不存在: " + modelId);
         }
@@ -146,7 +149,7 @@ public class FlowableModelEditorService {
 
         try {
             // 保存到本地存储
-            ModelPO localModel = modelMapper.selectByModelId(modelId);
+            Model localModel = modelRepository.selectByModelId(modelId);
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
@@ -156,7 +159,7 @@ public class FlowableModelEditorService {
             // 检测到 setAll(Map) vs setAll(ObjectNode) 冲突无法反序列化。
             String json = objectMapper.writeValueAsString(editorJson);
             localModel.setModelEditorJson(json);
-            modelMapper.updateById(localModel);
+            modelRepository.updateById(localModel);
 
             log.info("模型已保存到本地存储: {}", modelId);
 
@@ -185,7 +188,7 @@ public class FlowableModelEditorService {
 
         try {
             // 保存到本地存储
-            ModelPO localModel = modelMapper.selectByModelId(modelId);
+            Model localModel = modelRepository.selectByModelId(modelId);
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
@@ -203,7 +206,7 @@ public class FlowableModelEditorService {
             if (description != null) {
                 localModel.setDescription(description);
             }
-            modelMapper.updateById(localModel);
+            modelRepository.updateById(localModel);
 
             resultNode.put("status", "success");
             resultNode.put("message", "模型已保存到本地存储");
@@ -233,7 +236,7 @@ public class FlowableModelEditorService {
 
         try {
             // 1. 获取模型
-            ModelPO localModel = modelMapper.selectByModelId(modelId);
+            Model localModel = modelRepository.selectByModelId(modelId);
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
@@ -246,21 +249,20 @@ public class FlowableModelEditorService {
                 throw new WorkflowBusinessException("模型编辑器JSON为空，无法发布");
             }
 
-            // 3. 部署流程
-            org.flowable.engine.repository.Deployment deployment = repositoryService.createDeployment()
-                    .name(localModel.getName())
-                    .key(localModel.getKey())
-                    // category_id 已迁移为 bigint，
-                    // 而 Flowable 的 Deployment.category 是字符串，这里只做一次形态转换。
-                    .category(localModel.getCateid() != null ? String.valueOf(localModel.getCateid()) : "")
-                    .addString(modelId + ".bpmn20.xml", editorJson)
-                    .deploy();
+            // 3. 部署流程（第九批：引擎直连收进网关，部署链 name/key/category/addString
+            //    逐字承接原直连块；category_id 已迁移为 bigint，而 Flowable 的
+            //    Deployment.category 是字符串，这里只做一次形态转换）
+            String depId = flowableEngineGateway.deployEditorResource(
+                    localModel.getName(),
+                    localModel.getKey(),
+                    localModel.getCateid() != null ? String.valueOf(localModel.getCateid()) : "",
+                    modelId + ".bpmn20.xml",
+                    editorJson);
 
             // 发布到 Flowable 后，同步把版本号回写到业务表（fe_wf_proc_info、
             //   fe_wf_model），否则流程定义页（走 fe_wf_proc_info）、BPMN 编辑器顶部"当前版本"
             //   （走 fe_wf_model）显示的版本号都会比 Flowable 实际部署的旧，
             //   导致下次部署确认框错误地提示 "v2 → v3"，但其实已经部署到 v8。
-            final String depId = deployment.getId();
             final String modelIdForSync = modelId;
             final String modelKeyForSync = localModel.getKey();
             syncVersionAfterDeploy(depId, modelIdForSync, modelKeyForSync);
@@ -296,21 +298,18 @@ public class FlowableModelEditorService {
      */
     private void syncVersionAfterDeploy(String deploymentId, String currentModelId, String modelKey) {
         try {
-            // 1) 取 Flowable 最新版本号
-            ProcessDefinition latest = repositoryService.createProcessDefinitionQuery()
-                    .deploymentId(deploymentId)
-                    .latestVersion()
-                    .singleResult();
+            // 1) 取 Flowable 最新版本号（第九批：引擎查询收敛为域投影，key/version 消费不变）
+            EngineDeployedDefinition latest = flowableEngineGateway.findLatestDefinitionByDeploymentId(deploymentId);
             if (latest == null) {
                 log.warn("[syncVersionAfterDeploy] 未找到 Flowable 最新部署: deploymentId={}", deploymentId);
                 return;
             }
-            Integer flowableVersion = latest.getVersion();
+            Integer flowableVersion = latest.version();
 
             // 2) 同步 fe_wf_proc_info（流程定义页读这张表）
-            String procInfoKey = modelKey != null ? modelKey : latest.getKey();
+            String procInfoKey = modelKey != null ? modelKey : latest.key();
             if (procInfoKey != null) {
-                ProcInfoPO latestProcInfo = procInfoMapper.selectLatestByKey(procInfoKey);
+                ProcInfo latestProcInfo = procInfoRepository.findLatestByKey(procInfoKey);
                 if (latestProcInfo == null) {
                     log.warn("[syncVersionAfterDeploy] ProcInfoPO.latest 为空: modelKey={}", procInfoKey);
                 } else {
@@ -318,7 +317,7 @@ public class FlowableModelEditorService {
                     if (procInfoVersion == null || procInfoVersion < flowableVersion) {
                         latestProcInfo.setVersion(flowableVersion);
                         latestProcInfo.setProcVersion(flowableVersion);
-                        procInfoMapper.updateById(latestProcInfo);
+                        procInfoRepository.updateById(latestProcInfo);
                         log.info("[syncVersionAfterDeploy] fe_wf_proc_info 同步: modelKey={}, version: {} -> {}",
                                 procInfoKey, procInfoVersion, flowableVersion);
                     }
@@ -330,7 +329,7 @@ public class FlowableModelEditorService {
             if (currentModelId != null) {
                 try {
                     Long currentId = Long.parseLong(currentModelId);
-                    WorkflowModelPO modelPo = workflowModelMapper.selectById(currentId);
+                    WorkflowModel modelPo = workflowModelRepository.findById(currentId).orElse(null);
                     if (modelPo == null) {
                         log.warn("[syncVersionAfterDeploy] WorkflowModelPO 不存在: id={}", currentId);
                     } else {
@@ -341,15 +340,15 @@ public class FlowableModelEditorService {
                             modelPo.setProcVersion(flowableVersion);
                             // 先把同 model_key 下其他 latest_version=true 的行翻成 false，
                             //   再把当前行置 true，确保同 key 下 latest_version 唯一
-                            int cleared = workflowModelMapper.clearLatestVersion(
-                                    modelPo.getKey(), currentId);
+                            int cleared = workflowModelRepository.clearLatestVersion(
+                                    modelPo.getModelKey(), currentId);
                             if (cleared > 0) {
                                 log.info("[syncVersionAfterDeploy] 清旧 latest_version: modelKey={}, expectId={}, cleared={}",
-                                        modelPo.getKey(), currentId, cleared);
+                                        modelPo.getModelKey(), currentId, cleared);
                             }
                             // 标记最新版本（这样列表查询时按 is_latest_version / latest_version=true 能命中）
                             modelPo.setLatestVersion(true);
-                            workflowModelMapper.updateById(modelPo);
+                            workflowModelRepository.update(modelPo);
                             log.info("[syncVersionAfterDeploy] fe_wf_model 同步: id={}, version: {} -> {}",
                                     currentId, modelVersion, flowableVersion);
                         }

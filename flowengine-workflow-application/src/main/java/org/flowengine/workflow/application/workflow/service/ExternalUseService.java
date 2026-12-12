@@ -11,16 +11,17 @@ import org.flowengine.workflow.application.workflow.dto.StartStepInitContext;
 import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
 import org.flowengine.workflow.application.workflow.vo.ExternalConfigVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.config.ExternalConfig;
+import org.flowengine.workflow.domain.model.definition.Model;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.instance.EngineProcessInstance;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.ExternalConfigRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.ModelRepository;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ExternalConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.*;
-import org.flowable.engine.repository.Deployment;
-import org.flowable.engine.runtime.ProcessInstance;
-import org.flowable.engine.runtime.ProcessInstanceBuilder;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,14 +53,17 @@ public class ExternalUseService {
      */
     private static final String LEGACY_MODEL_ID = "-1";
 
-    private final ProcInfoMapper procInfoMapper;
-    private final ModelMapper modelMapper;
-    private final ProcessApplicationService processApplicationService;
-    private final ExternalConfigMapper externalConfigMapper;
+    // 第九批端口化：五个 Mapper/引擎服务直连换 domain 端口与网关，
+    // PO 消费改域投影（ExternalConfig/Model/ProcInfo/InstInfo/EngineProcessInstance），
+    // 编排/事务/异常文案与顺序逐字保留；processApplicationService 死注入清除
+    // （注入后从未被读写，全仓无手工 new ExternalUseService）。
+    private final ProcInfoRepository procInfoRepository;
+    private final ModelRepository modelRepository;
+    private final ExternalConfigRepository externalConfigRepository;
     /** wfapi1：保存路径落库转换收进适配器（ExternalConfig 其余直连为登记存量） */
     private final org.flowengine.workflow.domain.repository.ExternalConfigSaveRepository externalConfigSaveRepository;
-    private final InstInfoMapper instInfoMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final InstInfoRepository instInfoRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
     // 复用统一的"启动步骤初始化"逻辑，避免与 ProcessInstanceApplicationService.start 双轨实现
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
     // L3 副作用（通知 / 抄送 / WebSocket 推送）异步化 —— 外部启动成功后发事件
@@ -91,14 +95,14 @@ public class ExternalUseService {
         if (configId == null || configId.isBlank()) {
             throw new WorkflowBusinessException("配置ID不能为空");
         }
-        ExternalConfigPO config = externalConfigMapper.selectById(configId);
+        ExternalConfig config = externalConfigRepository.findById(configId);
         if (config == null) {
             throw new WorkflowBusinessException("外部配置不存在");
         }
         config.setEnabled(enabled ? 1 : 0);
         config.setStatus(enabled ? 1 : 0);
         config.setUpdateTime(LocalDateTime.now());
-        externalConfigMapper.updateById(config);
+        externalConfigRepository.updateById(config);
     }
 
     /**
@@ -113,11 +117,11 @@ public class ExternalUseService {
         if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
-        ExternalConfigPO config = validateApiKeyPo(dto.getApiKey());
+        ExternalConfig config = validateApiKey(dto.getApiKey());
         validateProcAccess(config, dto.getProcId());
 
         // 2. 验证流程存在（对接方传的就是 fe_wf_proc_info.proc_id，不做 modelId 兼容解析，保持原语义）
-        ProcInfoPO procInfo = procInfoMapper.selectByProcId(dto.getProcId());
+        ProcInfo procInfo = procInfoRepository.findByProcId(dto.getProcId());
         if (procInfo == null) {
             throw new WorkflowBusinessException("流程不存在");
         }
@@ -149,7 +153,7 @@ public class ExternalUseService {
     public Map<String, Object> startProcessAnonymous(ExternalStartDTO dto) {
         log.info("外部匿名启动流程: procId={}", dto.getProcId());
 
-        ProcInfoPO procInfo = resolveProcInfo(dto.getProcId());
+        ProcInfo procInfo = resolveProcInfo(dto.getProcId());
         assertExternalUseEnabled(procInfo);
 
         // 匿名提交的文本一律收敛长度：这些值要落 inst_info 与 Flowable 变量，
@@ -182,10 +186,10 @@ public class ExternalUseService {
      * @param loginName 发起人账号（匿名通道固定 guest）
      * @param extraVars 允许写入的流程变量；null 表示不接受任何外部变量
      */
-    private Map<String, Object> doStart(ExternalStartDTO dto, ProcInfoPO procInfo,
+    private Map<String, Object> doStart(ExternalStartDTO dto, ProcInfo procInfo,
                                         String loginName, Map<String, Object> extraVars) {
         // 验证模型存在
-        ModelPO model = modelMapper.selectByModelId(procInfo.getModelid());
+        Model model = modelRepository.selectByModelId(procInfo.getModelid());
         if (model == null) {
             throw new WorkflowBusinessException("流程模型不存在");
         }
@@ -198,19 +202,19 @@ public class ExternalUseService {
         variables.put("title", dto.getTitle());
 
         // 5. 启动流程实例
-        ProcessInstance processInstance = null;
+        EngineProcessInstance processInstance = null;
         try {
             // 获取流程定义的key
             String processDefinitionKey = procInfo.getProcKey();
 
             // 使用流程定义Key启动
-            processInstance = flowableEngineService.startProcessInstance(
+            processInstance = flowableEngineGateway.startProcessInstanceWithResult(
                     processDefinitionKey,
                     dto.getBusinessKey(),
                     variables
             );
 
-            log.info("Flowable流程启动成功: instanceId={}", processInstance.getId());
+            log.info("Flowable流程启动成功: instanceId={}", processInstance.id());
 
         } catch (Exception e) {
             log.error("Flowable流程启动失败: {}", e.getMessage(), e);
@@ -218,8 +222,8 @@ public class ExternalUseService {
         }
 
         // 6. 保存流程实例信息
-        InstInfoPO instInfo = new InstInfoPO();
-        instInfo.setInstId(processInstance != null ? processInstance.getId() : UUID.randomUUID().toString());
+        InstInfo instInfo = new InstInfo();
+        instInfo.setInstId(processInstance != null ? processInstance.id() : UUID.randomUUID().toString());
         instInfo.setName(dto.getTitle());
         instInfo.setProcId(procInfo.getProcId());
         instInfo.setProcKey(procInfo.getProcKey());
@@ -236,7 +240,7 @@ public class ExternalUseService {
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
                 String.valueOf(model.getId()), instInfo.getInstId()));
         instInfo.setCreateTime(LocalDateTime.now());
-        instInfoMapper.insert(instInfo);
+        instInfoRepository.insert(instInfo);
 
         // 7. ：复用 WorkflowStartStepApplicationService 初始化第一个步骤的待办
         //    外部发起场景（功能说明 13 行）：第一个步骤的待办人按 step_setting 配置解析，
@@ -309,15 +313,17 @@ public class ExternalUseService {
         // 监听器找不到 active task 时（processInstance == null）会跳过通知，但事件仍然会被记录。
         try {
             // initStartStep 内部 updateInstInfoCurrentStep 写的是数据库，
-            // 本对象的 instInfo PO 没刷新。从数据库再读一次拿到回填后的 currentStepId/currentStepName/taskid，
+            // 本对象的 instInfo 域对象没刷新。从数据库再读一次拿到回填后的 currentStepId/currentStepName/taskid，
             // 否则监听器收到的 firstStepName 是 null，通知标题/内容就空了。
             //
-            // InstInfoPO 字段是 stepid / currentStepId / currentStepName / taskid，
+            // InstInfo 字段是 stepid / currentStepId / currentStepName / taskid，
             // Lombok 生成的方法是 getStepid() / getCurrentStepId() / getCurrentStepName() / getTaskid()，
             // 之前用 getStepId() / getTaskId() 编译都过不了。
-            InstInfoPO refreshed = instInfoMapper.selectByInstId(instInfo.getInstId());
+            // 第九批：原 PO 兼容别名 getStepName() 即 currentStepName（InstInfoPO 别名逐字等价），
+            // 域投影无该别名，此处直读 getCurrentStepName()。
+            InstInfo refreshed = instInfoRepository.findByInstId(instInfo.getInstId()).orElse(null);
             String firstStepId = refreshed != null ? refreshed.getCurrentStepId() : instInfo.getCurrentStepId();
-            String firstStepName = refreshed != null ? refreshed.getStepName() : instInfo.getStepName();
+            String firstStepName = refreshed != null ? refreshed.getCurrentStepName() : instInfo.getCurrentStepName();
             String firstTaskId = refreshed != null ? refreshed.getTaskid() : instInfo.getTaskid();
             org.flowengine.workflow.application.workflow.event.InstanceStartedEvent event =
                     org.flowengine.workflow.application.workflow.event.InstanceStartedEvent.builder()
@@ -343,7 +349,7 @@ public class ExternalUseService {
         result.put("procId", procInfo.getProcId());
         result.put("success", true);
         result.put("message", "流程启动成功");
-        result.put("processInstanceId", processInstance != null ? processInstance.getId() : null);
+        result.put("processInstanceId", processInstance != null ? processInstance.id() : null);
 
         log.info("外部系统启动流程成功: instId={}", instInfo.getInstId());
         return result;
@@ -364,7 +370,7 @@ public class ExternalUseService {
         log.info("获取外部申请步骤: procId={}", procId);
 
         // 验证流程存在（这里是登录态/apiKey 通道，入参就是 proc_id，不做 modelId 兼容解析）
-        ProcInfoPO procInfo = procInfoMapper.selectByProcId(procId);
+        ProcInfo procInfo = procInfoRepository.findByProcId(procId);
         if (procInfo == null) {
             throw new WorkflowBusinessException("流程不存在");
         }
@@ -383,7 +389,7 @@ public class ExternalUseService {
     public ExternalApplyDTO getAnonApplyStep(String id) {
         log.info("获取匿名申请步骤: id={}", id);
 
-        ProcInfoPO procInfo = resolveProcInfo(id);
+        ProcInfo procInfo = resolveProcInfo(id);
         assertExternalUseEnabled(procInfo);
         return buildApplyStep(procInfo);
     }
@@ -403,19 +409,19 @@ public class ExternalUseService {
      *   2. doStart / buildApplyStep 里的 selectByModelId 走主键分支，精确命中，
      *      也不会再把 '-1' 写进 inst_info.modelid。
      */
-    private ProcInfoPO resolveProcInfo(String id) {
+    private ProcInfo resolveProcInfo(String id) {
         if (id == null || id.isBlank()) {
             throw new WorkflowBusinessException("流程ID不能为空");
         }
-        ProcInfoPO procInfo = procInfoMapper.selectByProcId(id);
+        ProcInfo procInfo = procInfoRepository.findByProcId(id);
         if (procInfo == null) {
-            procInfo = procInfoMapper.selectLatestByModelId(id);
+            procInfo = procInfoRepository.findLatestByModelId(id);
         }
         if (procInfo == null) {
             Long modelId = parseModelPrimaryKey(id);
-            String modelKey = modelId == null ? null : modelMapper.selectModelKeyById(modelId);
+            String modelKey = modelId == null ? null : modelRepository.selectModelKeyById(modelId);
             if (modelKey != null && !modelKey.isBlank()) {
-                procInfo = procInfoMapper.selectLatestByKey(modelKey);
+                procInfo = procInfoRepository.findLatestByKey(modelKey);
                 if (procInfo == null) {
                     // 模型存在但从未发布：proc_info 没有行，Flowable 侧也没有定义可启动
                     throw new WorkflowBusinessException("该流程尚未发布，无法外部发起");
@@ -436,12 +442,12 @@ public class ExternalUseService {
      * external_use 校验都能落到确定的一行上；已是正常值（主键数字串或 model_key）时原样返回，
      * 不影响调用方传 proc_id 的既有行为。查不到任何模型行就直接拒绝，不放行。
      */
-    private void normalizeLegacyModelid(ProcInfoPO procInfo) {
+    private void normalizeLegacyModelid(ProcInfo procInfo) {
         String modelid = procInfo.getModelid();
         if (modelid != null && !modelid.isBlank() && !LEGACY_MODEL_ID.equals(modelid)) {
             return;
         }
-        Long preferredId = modelMapper.selectPreferredIdByModelKey(procInfo.getProcKey());
+        Long preferredId = modelRepository.selectPreferredIdByModelKey(procInfo.getProcKey());
         if (preferredId == null) {
             throw new WorkflowBusinessException("流程模型不存在");
         }
@@ -471,10 +477,10 @@ public class ExternalUseService {
      * 读的是该流程定义对应模型行的 fe_wf_model.external_use，非 1（含 NULL）一律拒绝；
      * 查询异常/模型行缺失同样按「未开启」处理，宁可拒绝不可放行。
      */
-    private void assertExternalUseEnabled(ProcInfoPO procInfo) {
+    private void assertExternalUseEnabled(ProcInfo procInfo) {
         String modelRef = procInfo.getModelid();
         Integer externalUse = (modelRef == null || modelRef.isBlank())
-                ? null : modelMapper.selectExternalUseByModelRef(modelRef);
+                ? null : modelRepository.selectExternalUseByModelRef(modelRef);
         if (externalUse == null || externalUse != 1) {
             throw new WorkflowBusinessException("该流程未开启外部使用");
         }
@@ -497,9 +503,9 @@ public class ExternalUseService {
     /**
      * 由 proc_info 行组装申请步骤信息（getApplyStep / getAnonApplyStep 共用）。
      */
-    private ExternalApplyDTO buildApplyStep(ProcInfoPO procInfo) {
+    private ExternalApplyDTO buildApplyStep(ProcInfo procInfo) {
         // 1. 获取模型
-        ModelPO model = modelMapper.selectByModelId(procInfo.getModelid());
+        Model model = modelRepository.selectByModelId(procInfo.getModelid());
         if (model == null) {
             throw new WorkflowBusinessException("流程模型不存在");
         }
@@ -617,21 +623,21 @@ public class ExternalUseService {
         if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
-        validateApiKeyPo(dto.getApiKey());
+        validateApiKey(dto.getApiKey());
 
         // 2. 验证流程存在
-        ProcInfoPO procInfo = procInfoMapper.selectByProcId(dto.getProcId());
+        ProcInfo procInfo = procInfoRepository.findByProcId(dto.getProcId());
         if (procInfo == null) {
             throw new WorkflowBusinessException("流程不存在");
         }
 
         // 3. 查找流程实例
-        InstInfoPO instInfo = null;
+        InstInfo instInfo = null;
         if (dto.getBusinessKey() != null && !dto.getBusinessKey().isEmpty()) {
-            instInfo = instInfoMapper.selectByBusinessKey(dto.getBusinessKey());
+            instInfo = instInfoRepository.findOneByBusinessKey(dto.getBusinessKey()).orElse(null);
         }
         if (instInfo == null && dto.getInstId() != null && !dto.getInstId().isEmpty()) {
-            instInfo = instInfoMapper.selectByInstId(dto.getInstId());
+            instInfo = instInfoRepository.findByInstId(dto.getInstId()).orElse(null);
         }
 
         // 3. 保存表单数据（这里可以扩展为保存到具体的业务表）
@@ -641,7 +647,7 @@ public class ExternalUseService {
             if (dto.getVariables() != null && !dto.getVariables().isEmpty()) {
                 for (Map.Entry<String, Object> entry : dto.getVariables().entrySet()) {
                     try {
-                        flowableEngineService.setVariable(
+                        flowableEngineGateway.setVariable(
                                 instInfo.getInstId(),
                                 entry.getKey(),
                                 entry.getValue()
@@ -653,7 +659,7 @@ public class ExternalUseService {
             }
 
             // 更新流程状态为执行中
-            instInfoMapper.updateStatus(instInfo.getInstId(), 2);
+            instInfoRepository.updateStatus(instInfo.getInstId(), 2);
         }
 
         // 4. 返回结果
@@ -692,11 +698,11 @@ public class ExternalUseService {
      */
     public ExternalConfigVO getConfig(String system) {
         log.info("获取外部系统配置: system={}", system);
-        ExternalConfigPO config = externalConfigMapper.selectBySystem(system);
+        ExternalConfig config = externalConfigRepository.findBySystem(system);
         if (config == null) {
             throw new WorkflowBusinessException("外部系统配置不存在: " + system);
         }
-        ExternalConfigVO vo = WorkflowPOConverter.INSTANCE.toExternalConfigVO(config);
+        ExternalConfigVO vo = WorkflowPOConverter.INSTANCE.toExternalConfigVOFromDomain(config);
         vo.setApiKey(null);
         return vo;
     }
@@ -709,7 +715,7 @@ public class ExternalUseService {
     public void saveConfig(ExternalConfigDTO dto) {
         log.info("保存外部系统配置: system={}", dto.getExternalSystem());
 
-        ExternalConfigPO po = new ExternalConfigPO();
+        ExternalConfig po = new ExternalConfig();
         po.setConfigId(dto.getConfigId() != null && !dto.getConfigId().isEmpty()
                 ? dto.getConfigId() : UUID.randomUUID().toString());
         po.setExternalSystem(dto.getExternalSystem());
@@ -732,9 +738,9 @@ public class ExternalUseService {
 
         // 根据 configId 判断是更新还是插入
         if (dto.getConfigId() != null && !dto.getConfigId().isEmpty()) {
-            externalConfigMapper.updateById(po);
+            externalConfigRepository.updateById(po);
         } else {
-            externalConfigMapper.insert(po);
+            externalConfigRepository.insert(po);
         }
     }
 
@@ -756,7 +762,7 @@ public class ExternalUseService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteConfig(String configId) {
         log.info("删除外部系统配置: configId={}", configId);
-        externalConfigMapper.deleteById(configId);
+        externalConfigRepository.deleteById(configId);
     }
 
     /**
@@ -767,7 +773,7 @@ public class ExternalUseService {
         if (apiKey == null || apiKey.isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
-        ExternalConfigPO config = validateApiKeyPo(apiKey);
+        ExternalConfig config = validateApiKey(apiKey);
 
         if (signature == null || signature.isBlank()) {
             return;
@@ -804,24 +810,21 @@ public class ExternalUseService {
     /**
      * 验证APIKey（void 守卫版，供 api 层调用）。
      *
-     * <p>wfapi1 M3 批次：validateApiKeyPo 返回 ExternalConfigPO，api 层直接调用
-     * 即使丢弃返回值 javac 也需加载 PO 类（infra 已降 test scope）；本包装
-     * 委托同一校验逻辑，校验行为与异常逐字不变。
+     * <p>wfapi1 M3 批次设立：api 层直接调用带出参的校验方法时 javac 需加载
+     * 出参类型（infra 已降 test scope）；本包装委托同一校验逻辑，
+     * 校验行为与异常逐字不变。第九批出参已改域投影 ExternalConfig，守卫保留。
      */
     public void requireValidApiKey(String apiKey) {
-        validateApiKeyPo(apiKey);
+        validateApiKey(apiKey);
     }
 
     /**
-     * 验证APIKey。
-     *
-     * <p>wfapi1 M3 批次：原名 validateApiKey，返回 ExternalConfigPO；api 层
-     * 调用时 javac 需加载返回类型 PO（infra 已降 test scope）导致编译失败，
-     * 改名 validateApiKeyPo 明示 PO 出参仅供应用层内部消费，校验行为逐字不变。
+     * 验证APIKey（第九批：出参由 ExternalConfigPO 改域投影 ExternalConfig，
+     * 仅供应用层内部消费，收敛为 private；校验行为与异常逐字不变）。
      */
-    public ExternalConfigPO validateApiKeyPo(String apiKey) {
+    private ExternalConfig validateApiKey(String apiKey) {
         log.info("验证APIKey: {}", apiKey != null ? "***" : "null");
-        ExternalConfigPO config = externalConfigMapper.selectByApiKey(apiKey);
+        ExternalConfig config = externalConfigRepository.findByApiKey(apiKey);
         if (config == null) {
             throw new WorkflowBusinessException("无效的APIKey");
         }
@@ -839,10 +842,10 @@ public class ExternalUseService {
         log.info("外部查询流程实例: instId={}", instId);
 
         // 1. 验证APIKey
-        ExternalConfigPO config = validateApiKeyPo(apiKey);
+        ExternalConfig config = validateApiKey(apiKey);
 
         // 2. 校验该外部系统是否具备访问当前流程实例所属流程的权限
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -857,7 +860,7 @@ public class ExternalUseService {
      */
     public Map<String, Object> queryInstWithoutApiKey(String instId) {
         // 对齐说明：旧 external 查询不强制 APIKey，此方法用于兼容旧调用路径。
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -871,7 +874,7 @@ public class ExternalUseService {
         if (businessKey == null || businessKey.isBlank()) {
             return null;
         }
-        InstInfoPO instInfo = instInfoMapper.selectByBusinessKey(businessKey);
+        InstInfo instInfo = instInfoRepository.findOneByBusinessKey(businessKey).orElse(null);
         if (instInfo == null) {
             return null;
         }
@@ -902,10 +905,10 @@ public class ExternalUseService {
         log.info("外部查询流程实例列表: apiKey={}, procId={}", "***", procId);
 
         // 1. 验证APIKey
-        ExternalConfigPO config = validateApiKeyPo(apiKey);
+        ExternalConfig config = validateApiKey(apiKey);
 
         // 2. 查询实例列表
-        List<InstInfoPO> list = instInfoMapper.selectByProcIdWithPage(procId, page * size, size);
+        List<InstInfo> list = instInfoRepository.findByProcIdWithPage(procId, page * size, size);
 
         // 3. 仅返回该外部系统允许访问的流程实例，避免越权读取
         return list.stream()
@@ -918,7 +921,7 @@ public class ExternalUseService {
      */
     public List<Map<String, Object>> queryInstListWithoutApiKey(String procId, int page, int size) {
         // 对齐说明：旧 external 列表查询可无 apiKey，兼容模式下不做外部系统授权过滤。
-        List<InstInfoPO> list = instInfoMapper.selectByProcIdWithPage(procId, page * size, size);
+        List<InstInfo> list = instInfoRepository.findByProcIdWithPage(procId, page * size, size);
         return list.stream().map(this::buildInstResult).toList();
     }
 
@@ -926,7 +929,7 @@ public class ExternalUseService {
      * 按配置校验流程访问权限。
      * 约定：allowedProcIds 为空表示不限制；有值时必须命中。
      */
-    private void validateProcAccess(ExternalConfigPO config, String procId) {
+    private void validateProcAccess(ExternalConfig config, String procId) {
         if (!hasProcAccess(config, procId)) {
             throw new WorkflowBusinessException("当前外部系统未授权访问该流程");
         }
@@ -935,7 +938,7 @@ public class ExternalUseService {
     /**
      * 判断外部系统是否具备指定流程访问权限。
      */
-    private boolean hasProcAccess(ExternalConfigPO config, String procId) {
+    private boolean hasProcAccess(ExternalConfig config, String procId) {
         if (config == null) {
             return false;
         }
@@ -977,7 +980,7 @@ public class ExternalUseService {
         };
     }
 
-    private Map<String, Object> buildInstResult(InstInfoPO instInfo) {
+    private Map<String, Object> buildInstResult(InstInfo instInfo) {
         Map<String, Object> result = new HashMap<>();
         result.put("instId", instInfo.getInstId());
         result.put("procId", instInfo.getProcId());

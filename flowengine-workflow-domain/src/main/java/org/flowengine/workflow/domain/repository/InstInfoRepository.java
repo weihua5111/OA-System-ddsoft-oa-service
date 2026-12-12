@@ -697,4 +697,21 @@ public interface InstInfoRepository {
      * @return 实例数
      */
     long countNotDeletedByStatus(Integer status);
+
+    // ==================== AD-002 第九批新增（ExternalUse 注入端口化，薄委托） ====================
+
+    /**
+     * 按 businessKey 查询单条流程实例（自定义 SQL 原样转发）。
+     * <p>口径逐字沿用 {@code InstInfoMapper#selectByBusinessKey}
+     * （COLS_BASE 列清单，WHERE business_key = ? AND del_flag = 0，
+     * 命中多条时由 MyBatis 抛 TooManyResults，与旧代码行为一致）。
+     * <p><b>与 {@link #findByBusinessKey(String)} 刻意不同口径</b>：后者走
+     * MP selectOne + LIMIT 1（多条取首行不抛异常、删除可见性由全局配置决定），
+     * 本方法保持外部提交通道的原语义，不可互换。
+     * <p>第九批：等价替换 ExternalUseService.submitForm/queryInstByBusinessKey 的直连。
+     *
+     * @param businessKey 业务键
+     * @return 实例信息，不存在时返回空
+     */
+    Optional<InstInfo> findOneByBusinessKey(String businessKey);
 }

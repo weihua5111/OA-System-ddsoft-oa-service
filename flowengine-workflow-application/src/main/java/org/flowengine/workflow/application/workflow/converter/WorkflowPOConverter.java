@@ -817,6 +817,28 @@ public interface WorkflowPOConverter {
     ExternalConfigVO toExternalConfigVO(ExternalConfigPO po);
     List<ExternalConfigVO> toExternalConfigVOList(List<ExternalConfigPO> poList);
 
+    /**
+     * 20261212：AD-002 第九批。外部系统配置 领域模型 → VO，
+     * 字段集与上方 MapStruct 生成的 {@code toExternalConfigVO(ExternalConfigPO)}
+     * 逐字一一对应（6 个同名直传 setter；id/secretKey/status/description/delFlag
+     * 在 PO 映射里被 {@code @Mapping(ignore=true)}，此处同样保持 null）。
+     * null 入参返回 null，与 MapStruct 映射口径一致。
+     */
+    default ExternalConfigVO toExternalConfigVOFromDomain(
+            org.flowengine.workflow.domain.model.config.ExternalConfig config) {
+        if (config == null) {
+            return null;
+        }
+        ExternalConfigVO vo = new ExternalConfigVO();
+        vo.setConfigId(config.getConfigId());
+        vo.setExternalSystem(config.getExternalSystem());
+        vo.setApiKey(config.getApiKey());
+        vo.setCallbackUrl(config.getCallbackUrl());
+        vo.setCreateTime(config.getCreateTime());
+        vo.setUpdateTime(config.getUpdateTime());
+        return vo;
+    }
+
     // ========== FlowLedgerColumn PO/VO ==========
     @Mappings({
         @Mapping(target = "visible", ignore = true),

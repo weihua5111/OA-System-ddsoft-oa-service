@@ -234,6 +234,34 @@ public class FlowableEngineService {
         );
     }
 
+    /**
+     * 以指定资源名部署 BPMN 文本（AD-002 第九批：BPMN 编辑器发布通道专用）。
+     * <p>部署链逐字承接原 FlowableModelEditorService.publishModel 的直连块：
+     * name/key/category/addString/deploy，不做任何加工。与 {@link #deployProcess}
+     * （category=key、addInputStream、含诊断日志）刻意不同口径，不可互换。
+     */
+    public org.flowable.engine.repository.Deployment deployEditorResource(
+            String name, String key, String category, String resourceName, String bpmnXml) {
+        return repositoryService.createDeployment()
+                .name(name)
+                .key(key)
+                .category(category)
+                .addString(resourceName, bpmnXml)
+                .deploy();
+    }
+
+    /**
+     * 按部署 ID 查最新版本的流程定义（AD-002 第九批：发布后版本同步用）。
+     * <p>查询链逐字承接原 FlowableModelEditorService.syncVersionAfterDeploy 的直连块：
+     * deploymentId + latestVersion + singleResult，查不到返回 null。
+     */
+    public ProcessDefinition getLatestProcessDefinitionByDeploymentId(String deploymentId) {
+        return repositoryService.createProcessDefinitionQuery()
+                .deploymentId(deploymentId)
+                .latestVersion()
+                .singleResult();
+    }
+
     public void completeTask(String taskId, Map<String, Object> variables) {
         taskService.complete(taskId, variables != null ? variables : new HashMap<>());
     }

@@ -575,4 +575,49 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
                 flowableEngineService.getProcessDefinition(processDefinitionId);
         return pd == null ? null : pd.getDeploymentId();
     }
+
+    // ==================== AD-002 第九批新增（ExternalUse/FlowableModelEditor 注入端口化，薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>三参原样转交；唯一的加工是 {@code ProcessInstance → EngineProcessInstance}
+     * 这一层类型收敛：调用方（ExternalUseService.doStart）只消费 getId() 与
+     * 对象存在性，引擎返回 null 时投影为 null，引擎异常不吞原样上抛。
+     */
+    @Override
+    public org.flowengine.workflow.domain.model.instance.EngineProcessInstance startProcessInstanceWithResult(
+            String processDefinitionKey, String businessKey, Map<String, Object> variables) {
+        org.flowable.engine.runtime.ProcessInstance pi =
+                flowableEngineService.startProcessInstance(processDefinitionKey, businessKey, variables);
+        return pi == null ? null
+                : new org.flowengine.workflow.domain.model.instance.EngineProcessInstance(pi.getId());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>五参原样转交；唯一的加工是 {@code Deployment → String deploymentId}
+     * 这一层类型收敛（与 deployProcess 同口径），调用方只消费 getId()。
+     */
+    @Override
+    public String deployEditorResource(String deploymentName, String deploymentKey, String category,
+                                       String resourceName, String bpmnXml) {
+        return flowableEngineService.deployEditorResource(
+                deploymentName, deploymentKey, category, resourceName, bpmnXml).getId();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>唯一的加工是 {@code ProcessDefinition → EngineDeployedDefinition} 这一层
+     * 类型收敛：调用方（FlowableModelEditorService.syncVersionAfterDeploy）只消费
+     * getKey()/getVersion() 与存在性，查不到返回 null，引擎异常不吞原样上抛。
+     */
+    @Override
+    public org.flowengine.workflow.domain.model.definition.EngineDeployedDefinition findLatestDefinitionByDeploymentId(
+            String deploymentId) {
+        org.flowable.engine.repository.ProcessDefinition pd =
+                flowableEngineService.getLatestProcessDefinitionByDeploymentId(deploymentId);
+        return pd == null ? null
+                : new org.flowengine.workflow.domain.model.definition.EngineDeployedDefinition(
+                        pd.getKey(), pd.getVersion());
+    }
 }

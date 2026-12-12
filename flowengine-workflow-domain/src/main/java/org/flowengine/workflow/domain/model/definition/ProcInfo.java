@@ -73,4 +73,30 @@ public class ProcInfo {
 
     /** 删除标志: 0-正常, 1-已删除 */
     private Integer delFlag;
+
+    // ==================== AD-002 第九批补齐（ProcInfoPO 全 25 字段对齐） ====================
+    // 补齐前 toDomain/toPO 漏这 7 个界面配置列；ExternalUse/ModelEditor 的
+    // 整行读改写路径要求非 null 字段写回口径与旧 PO 直连一致，故平移补齐。
+    // 既有读侧调用方不消费这些字段，写侧调用方从不设置（null 不进 SET），行为零变化。
+
+    /** 发起页流程应用按钮开关 */
+    private Integer startFlowAppButton;
+
+    /** 是否显示 */
+    private Integer isDisplay;
+
+    /** 流程应用按钮 */
+    private String flowAppButton;
+
+    /** 自定义按钮 */
+    private String customButton;
+
+    /** 头部位置 */
+    private String headPosition;
+
+    /** 上下间距 */
+    private String upAndDownSpacing;
+
+    /** 原始角度 */
+    private String originalAngle;
 }

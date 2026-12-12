@@ -3,11 +3,11 @@ package org.flowengine.workflow.application.workflow.service;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ModelPO;
-import org.flowable.engine.RepositoryService;
+import org.flowengine.workflow.domain.repository.ModelRepository;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
+import org.flowengine.workflow.domain.model.definition.Model;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -46,16 +46,16 @@ class FlowableModelEditorServiceWriteAuthTest {
     private static final String MODEL_ID = "2065121192495153153";
 
     @Mock
-    private ModelMapper modelMapper;
+    private ModelRepository modelRepository;
 
     @Mock
-    private ProcInfoMapper procInfoMapper;
+    private ProcInfoRepository procInfoRepository;
 
     @Mock
-    private WorkflowModelMapper workflowModelMapper;
+    private WorkflowModelRepository workflowModelRepository;
 
     @Mock
-    private RepositoryService repositoryService;
+    private FlowableEngineGateway flowableEngineGateway;
 
     @Mock
     private ObjectMapper objectMapper;
@@ -63,8 +63,8 @@ class FlowableModelEditorServiceWriteAuthTest {
     @InjectMocks
     private FlowableModelEditorService service;
 
-    private static ModelPO modelOf(String creator) {
-        ModelPO po = new ModelPO();
+    private static Model modelOf(String creator) {
+        Model po = new Model();
         po.setId(2065121192495153153L);
         po.setName("财务报销");
         po.setKey("finance");
@@ -76,7 +76,7 @@ class FlowableModelEditorServiceWriteAuthTest {
     @Test
     @DisplayName("创建人本人可以保存模型（登录标识形态）")
     void should_allow_owner_to_save() throws Exception {
-        when(modelMapper.selectByModelId(MODEL_ID)).thenReturn(modelOf("sys_user:7"));
+        when(modelRepository.selectByModelId(MODEL_ID)).thenReturn(modelOf("sys_user:7"));
         when(objectMapper.writeValueAsString(any())).thenReturn("{\"stencil\":{}}");
 
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
@@ -86,14 +86,14 @@ class FlowableModelEditorServiceWriteAuthTest {
 
             service.saveModelEditorJsonPut(MODEL_ID, Map.of("a", 1));
 
-            verify(modelMapper).updateById(any(ModelPO.class));
+            verify(modelRepository).updateById(any(Model.class));
         }
     }
 
     @Test
     @DisplayName("创建人本人可以保存模型（裸数字主键形态）")
     void should_allow_owner_saving_when_creator_is_plain_id() throws Exception {
-        when(modelMapper.selectByModelId(MODEL_ID)).thenReturn(modelOf("7"));
+        when(modelRepository.selectByModelId(MODEL_ID)).thenReturn(modelOf("7"));
         when(objectMapper.writeValueAsString(any())).thenReturn("{\"stencil\":{}}");
 
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
@@ -103,14 +103,14 @@ class FlowableModelEditorServiceWriteAuthTest {
 
             service.saveModelEditorJsonPut(MODEL_ID, Map.of("a", 1));
 
-            verify(modelMapper).updateById(any(ModelPO.class));
+            verify(modelRepository).updateById(any(Model.class));
         }
     }
 
     @Test
     @DisplayName("非创建人且非管理员保存他人模型被拒绝，且不产生任何写库")
     void should_reject_non_owner_save() {
-        when(modelMapper.selectByModelId(MODEL_ID)).thenReturn(modelOf("sys_user:99"));
+        when(modelRepository.selectByModelId(MODEL_ID)).thenReturn(modelOf("sys_user:99"));
 
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
@@ -122,14 +122,14 @@ class FlowableModelEditorServiceWriteAuthTest {
                     .isInstanceOf(WorkflowBusinessException.class)
                     .hasMessageContaining("无权");
 
-            verify(modelMapper, never()).updateById(any(ModelPO.class));
+            verify(modelRepository, never()).updateById(any(Model.class));
         }
     }
 
     @Test
     @DisplayName("未登录时写操作被拒绝（fail-closed）")
     void should_reject_anonymous_write() {
-        when(modelMapper.selectByModelId(MODEL_ID)).thenReturn(modelOf("sys_user:99"));
+        when(modelRepository.selectByModelId(MODEL_ID)).thenReturn(modelOf("sys_user:99"));
 
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
@@ -140,14 +140,14 @@ class FlowableModelEditorServiceWriteAuthTest {
                     service.saveModelEditorJsonPut(MODEL_ID, Map.of("a", 1)))
                     .isInstanceOf(WorkflowBusinessException.class);
 
-            verify(modelMapper, never()).updateById(any(ModelPO.class));
+            verify(modelRepository, never()).updateById(any(Model.class));
         }
     }
 
     @Test
     @DisplayName("历史模型创建人为空时仅管理员可写")
     void should_allow_admin_when_creator_missing() throws Exception {
-        when(modelMapper.selectByModelId(MODEL_ID)).thenReturn(modelOf(null));
+        when(modelRepository.selectByModelId(MODEL_ID)).thenReturn(modelOf(null));
         when(objectMapper.writeValueAsString(any())).thenReturn("{\"stencil\":{}}");
 
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
@@ -157,14 +157,14 @@ class FlowableModelEditorServiceWriteAuthTest {
 
             service.saveModelEditorJsonPut(MODEL_ID, Map.of("a", 1));
 
-            verify(modelMapper).updateById(any(ModelPO.class));
+            verify(modelRepository).updateById(any(Model.class));
         }
     }
 
     @Test
     @DisplayName("创建人为 system 这类不可解析值时，非管理员一律被拒")
     void should_reject_non_admin_when_creator_unparsable() {
-        when(modelMapper.selectByModelId(MODEL_ID)).thenReturn(modelOf("system"));
+        when(modelRepository.selectByModelId(MODEL_ID)).thenReturn(modelOf("system"));
 
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class)) {
@@ -176,7 +176,7 @@ class FlowableModelEditorServiceWriteAuthTest {
                     .isInstanceOf(WorkflowBusinessException.class)
                     .hasMessageContaining("无权");
 
-            verify(modelMapper, never()).updateById(any(ModelPO.class));
+            verify(modelRepository, never()).updateById(any(Model.class));
         }
     }
 }

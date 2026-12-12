@@ -2,12 +2,12 @@ package org.flowengine.workflow.application.step;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.step.dto.*;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OaStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OaVStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowWorkNameExpressionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OaStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OaVStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowWorkNameExpressionPO;
+import org.flowengine.workflow.domain.model.definition.WorkNameExpression;
+import org.flowengine.workflow.domain.model.step.OaStep;
+import org.flowengine.workflow.domain.model.step.OaVStep;
+import org.flowengine.workflow.domain.repository.OaStepRepository;
+import org.flowengine.workflow.domain.repository.OaVStepRepository;
+import org.flowengine.workflow.domain.repository.WorkNameExpressionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,9 +35,12 @@ public class StepConfigApplicationService {
 
     // ==================== OA 步骤配置方法 ====================
 
-    private final OaStepMapper oaStepMapper;
-    private final OaVStepMapper oaVStepMapper;
-    private final WorkflowWorkNameExpressionMapper workNameExpressionMapper;
+    // 第九批端口化：三个 Mapper 直连换成 domain 端口（OaStep/OaVStep 复用既有端口，
+    // OaVStepRepository 补 deleteById；WorkNameExpressionRepository.findByProcId
+    // 即原 selectByProcId 的等价转发），DTO 装配字段集逐字不变。
+    private final OaStepRepository oaStepRepository;
+    private final OaVStepRepository oaVStepRepository;
+    private final WorkNameExpressionRepository workNameExpressionRepository;
 
     /**
      * 获取模型OA步骤列表
@@ -46,7 +49,7 @@ public class StepConfigApplicationService {
      * @return OA步骤DTO列表
      */
     public List<OaStepDTO> getOaStepsByModelId(String modelid) {
-        List<OaStepPO> poList = oaStepMapper.selectByModelId(modelid);
+        List<OaStep> poList = oaStepRepository.selectByModelId(modelid);
         return poList.stream()
             .map(po -> new OaStepDTO(
                 po.getId(),
@@ -70,7 +73,7 @@ public class StepConfigApplicationService {
     public void saveOaStep(OaStepSaveRequest request) {
         log.info("保存OA步骤: modelid={}, stepid={}, name={}", request.getModelid(), request.getStepid(), request.getName());
         if (request.getId() != null) {
-            oaStepMapper.updateOaStep(
+            oaStepRepository.updateOaStep(
                 request.getId(),
                 request.getModelid(),
                 request.getStepid(),
@@ -79,7 +82,7 @@ public class StepConfigApplicationService {
                 request.getVstepid()
             );
         } else {
-            oaStepMapper.insertOaStep(
+            oaStepRepository.insertOaStep(
                 request.getModelid(),
                 request.getStepid(),
                 request.getName(),
@@ -97,7 +100,7 @@ public class StepConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOaStep(Long id) {
         log.info("删除OA步骤: id={}", id);
-        oaStepMapper.deleteById(id);
+        oaStepRepository.deleteById(id);
     }
 
     /**
@@ -107,7 +110,7 @@ public class StepConfigApplicationService {
      * @return OA虚拟步骤DTO列表
      */
     public List<OaVStepDTO> getOaVStepsByModelId(String modelid) {
-        List<OaVStepPO> poList = oaVStepMapper.selectByModelId(modelid);
+        List<OaVStep> poList = oaVStepRepository.selectByModelId(modelid);
         return poList.stream()
             .map(po -> new OaVStepDTO(
                 po.getId(),
@@ -135,7 +138,7 @@ public class StepConfigApplicationService {
     public void saveOaVStep(OaVStepSaveRequest request) {
         log.info("保存OA虚拟步骤: modelid={}, stepid={}, vstepid={}", request.getModelid(), request.getStepid(), request.getVstepid());
         if (request.getId() != null) {
-            oaVStepMapper.updateOaVStep(
+            oaVStepRepository.updateOaVStep(
                 request.getId(),
                 request.getVstepname(),
                 request.getType(),
@@ -145,7 +148,7 @@ public class StepConfigApplicationService {
                 request.getStepConfig()
             );
         } else {
-            oaVStepMapper.insertOaVStep(
+            oaVStepRepository.insertOaVStep(
                 request.getModelid(),
                 request.getStepid(),
                 request.getVstepid(),
@@ -167,7 +170,7 @@ public class StepConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOaVStep(Long id) {
         log.info("删除OA虚拟步骤: id={}", id);
-        oaVStepMapper.deleteById(id);
+        oaVStepRepository.deleteById(id);
     }
 
     /**
@@ -177,7 +180,7 @@ public class StepConfigApplicationService {
      * @return 工作名称表达式DTO列表
      */
     public List<WorkflowWorkNameExpressionDTO> getWorkNameExpressions(String procId) {
-        List<WorkflowWorkNameExpressionPO> poList = workNameExpressionMapper.selectByProcId(procId);
+        List<WorkNameExpression> poList = workNameExpressionRepository.findByProcId(procId);
         return poList.stream()
             .map(po -> new WorkflowWorkNameExpressionDTO(
                 po.getId(),
@@ -203,9 +206,9 @@ public class StepConfigApplicationService {
         log.info("保存工作名称表达式: procId={}, expressionName={}", request.getProcId(), request.getExpressionName());
         if (request.getId() != null) {
             if (Boolean.TRUE.equals(request.getIsDefault())) {
-                workNameExpressionMapper.clearDefaultByProcId(request.getProcId());
+                workNameExpressionRepository.clearDefaultByProcId(request.getProcId());
             }
-            workNameExpressionMapper.updateExpression(
+            workNameExpressionRepository.updateExpression(
                 request.getId(),
                 request.getExpressionText(),
                 request.getExpressionName(),
@@ -213,9 +216,9 @@ public class StepConfigApplicationService {
             );
         } else {
             if (Boolean.TRUE.equals(request.getIsDefault())) {
-                workNameExpressionMapper.clearDefaultByProcId(request.getProcId());
+                workNameExpressionRepository.clearDefaultByProcId(request.getProcId());
             }
-            workNameExpressionMapper.insertExpression(
+            workNameExpressionRepository.insertExpression(
                 request.getProcId(),
                 request.getExpressionText(),
                 request.getExpressionName(),
@@ -233,6 +236,6 @@ public class StepConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteWorkNameExpression(Long id) {
         log.info("删除工作名称表达式: id={}", id);
-        workNameExpressionMapper.deleteById(id);
+        workNameExpressionRepository.deleteById(id);
     }
 }

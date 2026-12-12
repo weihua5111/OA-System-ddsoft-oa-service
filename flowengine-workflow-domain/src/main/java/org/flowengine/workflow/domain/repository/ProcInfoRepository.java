@@ -141,4 +141,29 @@ public interface ProcInfoRepository {
     int updateProcInstConfig(String procId, Integer startFlowAppButton, Integer isDisplay,
                              String flowAppButton, String customButton, String headPosition,
                              String upAndDownSpacing, String originalAngle);
+
+    // ==================== AD-002 第九批新增（ExternalUse/FlowableModelEditor 注入端口化，薄委托） ====================
+
+    /**
+     * 按 modelid 查询最新版本流程定义。
+     * <p>口径逐字沿用 {@code ProcInfoMapper#selectLatestByModelId}
+     * （WHERE modelid = ? AND del_flag = 0 ORDER BY version DESC LIMIT 1）。
+     * <p>第九批：等价替换 ExternalUseService.resolveProcInfo 第二级兜底的直连。
+     *
+     * @param modelId 模型ID（modelid 列）
+     * @return 最新版本流程定义；未命中返回 null
+     */
+    ProcInfo findLatestByModelId(String modelId);
+
+    /**
+     * 按主键整条更新流程定义（MyBatis-Plus updateById 语义：仅更新非 null 字段）。
+     * <p>第九批：等价替换 FlowableModelEditorService.syncVersionAfterDeploy 的
+     * {@code procInfoMapper.updateById(整行读改写)} 直连。领域模型已补齐
+     * ProcInfoPO 全 25 字段（含 7 个界面配置列），读改写路径的非 null 字段
+     * 写回口径与旧 PO 直连一致。
+     *
+     * @param procInfo 待更新流程定义（id 必须非空）
+     * @return 受影响行数
+     */
+    int updateById(ProcInfo procInfo);
 }
