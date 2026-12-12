@@ -113,7 +113,11 @@ class ModuleBoundaryRulesTests {
             // 2026-12-12 AD-002 第九批（wf10）ExternalUse/StepConfig/FlowableModelEditor
             // 三服务端口化（ExternalConfig/Model 新端口 + ProcInfo/InstInfo/OaVStep/网关扩展，
             // ProcInfo 补齐 7 界面配置列保整行读改写口径）后实测 2101 → 1861（-240）。
-            Map.entry("workflow", 1861),
+            // 2026-12-12 AD-002 第十批（wf11）Urge/TimingSubmit/ProcessTask 三服务
+            // 端口化（f6d8a9358，TimingSubmit/ProcTask 新端口新模型 + TimingSubmitOpinion
+            // 写入投影 + InstUrge/Opinion/网关扩展，同源 TimingSubmitTask 一并收口）
+            // 后实测 1861 → 1655（-206）。
+            Map.entry("workflow", 1655),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
