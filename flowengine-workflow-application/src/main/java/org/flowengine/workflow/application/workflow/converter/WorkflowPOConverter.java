@@ -128,6 +128,9 @@ public interface WorkflowPOConverter {
     }
 
     // ========== Opinion PO/VO ==========
+    // wfapi1 M3 批次：PO 版原名 toOpinionVO 与领域重载同名，api 层调用领域重载时
+    // javac 需加载 OpinionPO（infra 已降 test scope）导致编译失败；改名 toOpinionVOFromPo
+    // 消解同名重载，@Mappings 映射语义逐字不变（toOpinionVOList 按元素类型自动选用）。
     @Mappings({
         @Mapping(target = "attachmentUrl", ignore = true),
         @Mapping(target = "department", ignore = true),
@@ -138,7 +141,7 @@ public interface WorkflowPOConverter {
         @Mapping(target = "delFlag", ignore = true),
         @Mapping(target = "score", ignore = true)
     })
-    OpinionVO toOpinionVO(OpinionPO po);
+    OpinionVO toOpinionVOFromPo(OpinionPO po);
     List<OpinionVO> toOpinionVOList(List<OpinionPO> poList);
 
     /**

@@ -9,12 +9,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.StampApplicationService;
 import org.flowengine.workflow.application.workflow.vo.StampVO;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
 import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -40,7 +37,8 @@ import java.util.List;
 public class StampController {
 
     private final StampApplicationService stampApplicationService;
-    private final IOssUploadService ossUploadService;
+    // wfapi1：原 IOssUploadService ossUploadService 注入自上传端点删除后从未被读写
+    // （全仓无手工 new StampController），按规范 §2.6 死引用顺手清口径移除。
 
     /**
      * 获取当前用户的印章列表

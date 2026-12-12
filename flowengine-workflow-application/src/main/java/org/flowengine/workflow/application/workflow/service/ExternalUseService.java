@@ -5,6 +5,7 @@ import org.flowengine.workflow.application.definition.SerialNumberApplicationSer
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ExternalApplyDTO;
 import org.flowengine.workflow.application.workflow.dto.ExternalConfigDTO;
+import org.flowengine.workflow.application.workflow.dto.ExternalConfigSaveDTO;
 import org.flowengine.workflow.application.workflow.dto.ExternalStartDTO;
 import org.flowengine.workflow.application.workflow.dto.StartStepInitContext;
 import org.flowengine.workflow.application.workflow.enums.StartMode;
@@ -110,7 +111,7 @@ public class ExternalUseService {
         if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
-        ExternalConfigPO config = validateApiKey(dto.getApiKey());
+        ExternalConfigPO config = validateApiKeyPo(dto.getApiKey());
         validateProcAccess(config, dto.getProcId());
 
         // 2. 验证流程存在（对接方传的就是 fe_wf_proc_info.proc_id，不做 modelId 兼容解析，保持原语义）
@@ -614,7 +615,7 @@ public class ExternalUseService {
         if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
-        validateApiKey(dto.getApiKey());
+        validateApiKeyPo(dto.getApiKey());
 
         // 2. 验证流程存在
         ProcInfoPO procInfo = procInfoMapper.selectByProcId(dto.getProcId());
@@ -736,10 +737,42 @@ public class ExternalUseService {
     }
 
     /**
-     * 保存外部系统配置（保留PO版本，内部使用）
+     * 保存外部系统配置（wfapi1：控制器 @RequestBody 改绑等价 DTO 的入口）。
+     *
+     * <p>全字段显式拷贝为 PO 后委托既有 PO 重载，insert/update 分支、UUID/createTime/
+     * updateTime 回填口径零变化。事务注解与 PO 重载逐字一致：外层代理开启事务后
+     * 自调用 PO 重载在同一事务内执行（REQUIRED 语义等价，回滚行为不变）。
      */
     @Transactional(rollbackFor = Exception.class)
-    public void saveConfig(ExternalConfigPO config) {
+    public void saveConfig(ExternalConfigSaveDTO dto) {
+        ExternalConfigPO config = new ExternalConfigPO();
+        config.setConfigId(dto.getConfigId());
+        config.setExternalSystem(dto.getExternalSystem());
+        config.setApiKey(dto.getApiKey());
+        config.setSecretKey(dto.getSecretKey());
+        config.setCallbackUrl(dto.getCallbackUrl());
+        config.setAuthType(dto.getAuthType());
+        config.setAllowedProcIds(dto.getAllowedProcIds());
+        config.setEnabled(dto.getEnabled());
+        config.setStatus(dto.getStatus());
+        config.setDescription(dto.getDescription());
+        config.setDelFlag(dto.getDelFlag());
+        config.setCreateTime(dto.getCreateTime());
+        config.setUpdateTime(dto.getUpdateTime());
+        config.setCreateBy(dto.getCreateBy());
+        config.setUpdateBy(dto.getUpdateBy());
+        saveConfigPo(config);
+    }
+
+    /**
+     * 保存外部系统配置（保留PO版本，内部使用）。
+     *
+     * <p>wfapi1 M3 批次：原名 saveConfig(ExternalConfigPO) 与 DTO 重载同名，
+     * api 层调用 DTO 重载时 javac 重载解析需加载 PO 类（infra 已降 test scope）
+     * 导致编译失败；改名 saveConfigPo 消解同名重载，行为逐字不变。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveConfigPo(ExternalConfigPO config) {
         log.info("保存外部系统配置: system={}", config.getExternalSystem());
 
         if (config.getConfigId() == null || config.getConfigId().isEmpty()) {
@@ -769,7 +802,7 @@ public class ExternalUseService {
         if (apiKey == null || apiKey.isBlank()) {
             throw new WorkflowBusinessException("APIKey不能为空");
         }
-        ExternalConfigPO config = validateApiKey(apiKey);
+        ExternalConfigPO config = validateApiKeyPo(apiKey);
 
         if (signature == null || signature.isBlank()) {
             return;
@@ -804,9 +837,24 @@ public class ExternalUseService {
     }
 
     /**
-     * 验证APIKey
+     * 验证APIKey（void 守卫版，供 api 层调用）。
+     *
+     * <p>wfapi1 M3 批次：validateApiKeyPo 返回 ExternalConfigPO，api 层直接调用
+     * 即使丢弃返回值 javac 也需加载 PO 类（infra 已降 test scope）；本包装
+     * 委托同一校验逻辑，校验行为与异常逐字不变。
      */
-    public ExternalConfigPO validateApiKey(String apiKey) {
+    public void requireValidApiKey(String apiKey) {
+        validateApiKeyPo(apiKey);
+    }
+
+    /**
+     * 验证APIKey。
+     *
+     * <p>wfapi1 M3 批次：原名 validateApiKey，返回 ExternalConfigPO；api 层
+     * 调用时 javac 需加载返回类型 PO（infra 已降 test scope）导致编译失败，
+     * 改名 validateApiKeyPo 明示 PO 出参仅供应用层内部消费，校验行为逐字不变。
+     */
+    public ExternalConfigPO validateApiKeyPo(String apiKey) {
         log.info("验证APIKey: {}", apiKey != null ? "***" : "null");
         ExternalConfigPO config = externalConfigMapper.selectByApiKey(apiKey);
         if (config == null) {
@@ -826,7 +874,7 @@ public class ExternalUseService {
         log.info("外部查询流程实例: instId={}", instId);
 
         // 1. 验证APIKey
-        ExternalConfigPO config = validateApiKey(apiKey);
+        ExternalConfigPO config = validateApiKeyPo(apiKey);
 
         // 2. 校验该外部系统是否具备访问当前流程实例所属流程的权限
         InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
@@ -889,7 +937,7 @@ public class ExternalUseService {
         log.info("外部查询流程实例列表: apiKey={}, procId={}", "***", procId);
 
         // 1. 验证APIKey
-        ExternalConfigPO config = validateApiKey(apiKey);
+        ExternalConfigPO config = validateApiKeyPo(apiKey);
 
         // 2. 查询实例列表
         List<InstInfoPO> list = instInfoMapper.selectByProcIdWithPage(procId, page * size, size);

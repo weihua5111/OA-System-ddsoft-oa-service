@@ -527,4 +527,52 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
     public void deleteDeployment(String deploymentId) {
         flowableEngineService.deleteDeployment(deploymentId);
     }
+
+    // ==================== wfapi1 新增（M3 workflow api 层瘦身，薄委托） ====================
+
+    /** {@inheritDoc} 单参原样转交，返回值不做加工（键集由引擎侧承载）。 */
+    @Override
+    public List<Map<String, Object>> getPendingTasksByInstanceId(String processInstanceId) {
+        return flowableEngineService.getPendingTasksByInstanceId(processInstanceId);
+    }
+
+    /** {@inheritDoc} 三参原样转交，异常不吞（任务不存在/目标用户为空文案由引擎侧承载）。 */
+    @Override
+    public void forwardTask(String taskId, String targetUserId, String opinion) {
+        flowableEngineService.forwardTask(taskId, targetUserId, opinion);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>逐元素 {@code HistoricActivityInstance → EngineHistoricActivity} 类型收敛
+     * （与 {@link #listAllHistoricActivities} 同口径），过滤（userTask + finished）
+     * 与排序（结束时间倒序）由引擎侧承载，适配器不重排；
+     * 引擎返回 null 时原样返回 null（薄委托，不做兜底替换）。
+     */
+    @Override
+    public List<org.flowengine.workflow.domain.model.instance.EngineHistoricActivity> getHistoricActiveActivities(String processInstanceId) {
+        List<org.flowable.engine.history.HistoricActivityInstance> activities =
+                flowableEngineService.getHistoricActiveActivities(processInstanceId);
+        if (activities == null) {
+            return null;
+        }
+        return activities.stream()
+                .map(a -> new org.flowengine.workflow.domain.model.instance.EngineHistoricActivity(
+                        a.getActivityId(), a.getActivityType(), a.getActivityName(),
+                        toLocalDateTime(a.getStartTime()), toLocalDateTime(a.getEndTime())))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>唯一的加工是 {@code ProcessDefinition → deploymentId} 这一层类型收敛：
+     * 调用方（ModelIdResolver 兜底路径）只消费 getDeploymentId() 与存在性，
+     * 定义不存在返回 null，引擎异常不吞原样上抛。
+     */
+    @Override
+    public String findDeploymentIdByProcessDefinitionId(String processDefinitionId) {
+        org.flowable.engine.repository.ProcessDefinition pd =
+                flowableEngineService.getProcessDefinition(processDefinitionId);
+        return pd == null ? null : pd.getDeploymentId();
+    }
 }

@@ -11,10 +11,11 @@ import java.util.List;
  * infrastructure TempSignUserMapper 的<b>可收敛部分</b>依赖换成领域语义。
  * 按绞杀者范式只放当前真正被调用的方法。
  *
- * <p><b>刻意未收敛的方法</b>：{@code selectByInstId / selectPendingByUserId}
- * 两个读方法的结果以 {@code List<TempSignUserPO>} 经 TaskApplicationService 门面
- * 直达 api 层 JSON，收敛它们必须同时改门面返回类型（本批不碰其他服务），
- * 故读侧暂留 Mapper 直连，待门面端口化批次一并收敛。
+ * <p><b>读侧收敛（wfapi1 M3 批次）</b>：{@code selectByInstId / selectPendingByUserId}
+ * 两个读方法原以 {@code List<TempSignUserPO>} 经 TaskApplicationService 门面直达
+ * api 层 JSON，曾刻意暂留 Mapper 直连；本批门面返回类型同步改为
+ * {@code List<TempSignUser>}（23 字段与 PO 全等，JSON 等价测试锁定），
+ * 收敛为 {@link #listByInstId} / {@link #listPendingByUserId}。
  *
  * <p>AD-002 第三批：{@code selectByInstIdAndStepId} 在 TaskSupportService 内是
  * <b>纯内部消费</b>（isCurrentStepHandler / resolveStepRoleContext / resolveStepAccess
@@ -85,4 +86,24 @@ public interface TempSignUserRepository {
      * @return 删除行数（Mapper 返回值原样透传）
      */
     int deleteByInstId(String instId);
+
+    // ==================== wfapi1 M3 批次新增（门面读侧收敛） ====================
+
+    /**
+     * 按流程实例 ID 查询临时会签人行（门面 /temp-sign/list 无 stepId 分支）。
+     *
+     * <p>口径逐字沿用 {@code TempSignUserMapper#selectByInstId}：
+     * {@code SELECT * WHERE inst_id + del_flag = 0}，无显式排序、
+     * 不含 valid_status / deal_status 过滤。Mapper 返回 null 时原样返回 null。
+     */
+    List<TempSignUser> listByInstId(String instId);
+
+    /**
+     * 按用户 ID 查询待处理临时会签任务（门面 /temp-sign/pending）。
+     *
+     * <p>口径逐字沿用 {@code TempSignUserMapper#selectPendingByUserId}：
+     * {@code SELECT * WHERE user_id + deal_status=0 + valid_status=1 + del_flag=0}。
+     * Mapper 返回 null 时原样返回 null。
+     */
+    List<TempSignUser> listPendingByUserId(String userId);
 }

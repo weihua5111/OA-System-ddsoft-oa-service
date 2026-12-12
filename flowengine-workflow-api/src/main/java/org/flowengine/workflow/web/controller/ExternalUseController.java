@@ -7,10 +7,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ExternalApplyDTO;
+import org.flowengine.workflow.application.workflow.dto.ExternalConfigSaveDTO;
 import org.flowengine.workflow.application.workflow.dto.ExternalStartDTO;
 import org.flowengine.workflow.application.workflow.service.ExternalUseService;
 import org.flowengine.workflow.application.workflow.vo.ExternalConfigVO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ExternalConfigPO;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
@@ -144,7 +144,7 @@ public class ExternalUseController {
 
     @PostMapping("/config")
     @Operation(summary = "保存外部配置", description = "保存外部系统配置")
-    public R<String> saveConfig(@Validated @RequestBody ExternalConfigPO config) {
+    public R<String> saveConfig(@Validated @RequestBody ExternalConfigSaveDTO config) {
         // 外部接入方配置管理属管理动作，无已注册权限点，内联管理员守卫
         assertExternalConfigAdmin();
         log.info("保存外部系统配置: system={}", config.getExternalSystem());

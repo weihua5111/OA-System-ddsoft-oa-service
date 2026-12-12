@@ -711,4 +711,37 @@ public interface FlowableEngineGateway {
      * <p>第八批：薄委托 {@code FlowableEngineService.deleteDeployment}。
      */
     void deleteDeployment(String deploymentId);
+
+    // ==================== wfapi1 新增（M3 workflow api 层瘦身，薄委托） ====================
+
+    /**
+     * 按流程实例取待办任务轻量信息（taskId/taskName/assignee/createTime 键集由引擎侧承载）。
+     * <p>wfapi1：薄委托 {@code FlowableEngineService.getPendingTasksByInstanceId}，
+     * 返回值不做加工（ExternalUseLegacyController getSteps/submit 消费）。
+     */
+    List<Map<String, Object>> getPendingTasksByInstanceId(String processInstanceId);
+
+    /**
+     * 转发任务（保留转发语义变量 __action=forward 与 opinion，再转派办理人）。
+     * <p>wfapi1：薄委托 {@code FlowableEngineService.forwardTask}，三参原样转交，
+     * 任务不存在/目标用户为空的异常文案由引擎侧承载，适配器不吞不改。
+     */
+    void forwardTask(String taskId, String targetUserId, String opinion);
+
+    /**
+     * 取流程实例已完成的历史 userTask 活动（按结束时间倒序，引擎侧过滤与排序）。
+     * <p>wfapi1：薄委托 {@code FlowableEngineService.getHistoricActiveActivities}，
+     * 逐元素 {@code HistoricActivityInstance → EngineHistoricActivity} 类型收敛
+     * （与 {@link #listAllHistoricActivities} 同口径）；调用方只消费 activityId，
+     * 顺序由引擎侧承载，适配器不重排。
+     */
+    List<org.flowengine.workflow.domain.model.instance.EngineHistoricActivity> getHistoricActiveActivities(String processInstanceId);
+
+    /**
+     * 按 Flowable 流程定义 ID 反查部署 ID。
+     * <p>wfapi1：薄委托 {@code FlowableEngineService.getProcessDefinition} 后取
+     * {@code getDeploymentId()} 这一层类型收敛（ModelIdResolver 兜底路径只消费该值），
+     * 定义不存在返回 null，引擎异常不吞原样上抛（调用方自带 try/catch 兜底）。
+     */
+    String findDeploymentIdByProcessDefinitionId(String processDefinitionId);
 }

@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
  * <p><b>insert 刻意委托 BaseMapper.insert</b>（而非自定义 insertTempSignUser）：
  * 迁移前调用点走 MyBatis-Plus 自动 insert，id 按 ASSIGN_ID 生成、update_time 等
  * 非空字段全部落列；自定义 SQL 的列集不同（硬编码 del_flag=0、不落 update_time），
- * 互换会改变落库行为。读侧三个 PO 列表方法本批未收敛（门面返回类型未动），
- * 故本适配器暂只有写入方向转换。
+ * 互换会改变落库行为。读侧三个列表方法已全部收敛为域模型出参
+ * （wfapi1 M3 批次门面返回类型同步改 List&lt;TempSignUser&gt;，JSON 等价测试锁定）。
  */
 @Component
 @RequiredArgsConstructor
@@ -123,5 +123,27 @@ public class TempSignUserRepositoryAdapter implements TempSignUserRepository {
     @Override
     public int deleteByInstId(String instId) {
         return tempSignUserMapper.deleteByInstId(instId);
+    }
+
+    // ==================== wfapi1 M3 批次新增（门面读侧收敛，薄委托） ====================
+
+    /** {@inheritDoc} SELECT * 原样转交，逐字段 PO→领域；null 原样返回 null。 */
+    @Override
+    public java.util.List<TempSignUser> listByInstId(String instId) {
+        java.util.List<TempSignUserPO> pos = tempSignUserMapper.selectByInstId(instId);
+        if (pos == null) {
+            return null;
+        }
+        return pos.stream().map(this::convertToDomain).collect(java.util.stream.Collectors.toList());
+    }
+
+    /** {@inheritDoc} SELECT * 原样转交，逐字段 PO→领域；null 原样返回 null。 */
+    @Override
+    public java.util.List<TempSignUser> listPendingByUserId(String userId) {
+        java.util.List<TempSignUserPO> pos = tempSignUserMapper.selectPendingByUserId(userId);
+        if (pos == null) {
+            return null;
+        }
+        return pos.stream().map(this::convertToDomain).collect(java.util.stream.Collectors.toList());
     }
 }

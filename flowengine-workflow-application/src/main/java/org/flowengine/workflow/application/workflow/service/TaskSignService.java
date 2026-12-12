@@ -18,9 +18,7 @@ import org.flowengine.workflow.domain.repository.TempSignUserRepository;
 import org.flowengine.workflow.domain.service.TaskSignRules;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,11 +58,6 @@ public class TaskSignService {
     private final SysUserRepository sysUserRepository;
     private final TempSignUserRepository tempSignUserRepository;
     private final TaskSupportService taskSupportService;
-    /**
-     * 读侧暂留直连：getTempSignUsers/getPendingTempSignTasks 返回 List&lt;TempSignUserPO&gt;
-     * 经 TaskApplicationService 门面直达 api 层 JSON，收敛需同时改门面（本批不碰）。
-     */
-    private final TempSignUserMapper tempSignUserMapper;
     /** 加签/临时经办人要同步「当前办理人」列（fe_wf_inst_step.deal_user） */
     private final StepInstanceRepository stepInstanceRepository;
 
@@ -362,16 +355,19 @@ public class TaskSignService {
     /**
      * 获取临时会签人列表
      *
+     * <p>wfapi1 M3 批次：读侧收敛走端口，返回领域模型（23 字段与 PO 全等，
+     * 门面 JSON 等价测试锁定）；分支判定与日志逐字保持。
+     *
      * @param instId 流程实例ID
      * @param stepId 步骤ID
      * @return 临时会签人列表
      */
-    public List<TempSignUserPO> getTempSignUsers(String instId, String stepId) {
+    public List<TempSignUser> getTempSignUsers(String instId, String stepId) {
         log.info("获取临时会签人: instId={}, stepId={}", instId, stepId);
         if (stepId != null && !stepId.isEmpty()) {
-            return tempSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            return tempSignUserRepository.listByInstIdAndStepId(instId, stepId);
         }
-        return tempSignUserMapper.selectByInstId(instId);
+        return tempSignUserRepository.listByInstId(instId);
     }
 
     /**
@@ -380,9 +376,9 @@ public class TaskSignService {
      * @param userId 用户ID
      * @return 待处理的临时会签任务列表
      */
-    public List<TempSignUserPO> getPendingTempSignTasks(String userId) {
+    public List<TempSignUser> getPendingTempSignTasks(String userId) {
         log.info("获取临时会签待办: userId={}", userId);
-        return tempSignUserMapper.selectPendingByUserId(userId);
+        return tempSignUserRepository.listPendingByUserId(userId);
     }
 
     /**

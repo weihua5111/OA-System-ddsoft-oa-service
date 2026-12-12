@@ -16,7 +16,7 @@ import org.flowengine.workflow.application.workflow.service.ProcessOperationServ
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicationService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.validation.annotation.Validated;
@@ -38,7 +38,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 public class ExternalUseLegacyController {
 
     private final ExternalUseService externalUseService;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineService;
     private final TaskApplicationService taskApplicationService;
     private final ProcessOperationService processOperationService;
     private final AttachmentService attachmentService;
@@ -296,7 +296,7 @@ public class ExternalUseLegacyController {
         log.info("获取待办任务: userId={}", userId);
         // 对齐说明：兼容旧端弱鉴权场景，apiKey 为空时允许按 userId 查询；有值时执行原校验。
         if (apiKey != null && !apiKey.isBlank()) {
-            externalUseService.validateApiKey(apiKey);
+            externalUseService.requireValidApiKey(apiKey);
         }
         if (userId == null || userId.isBlank()) {
             throw new WorkflowBusinessException("用户ID不能为空");
@@ -328,7 +328,7 @@ public class ExternalUseLegacyController {
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("任务ID不能为空");
         }
-        flowableEngineService.getTaskById(taskId);
+        flowableEngineService.findTaskById(taskId);
         if (result == null || result.isBlank()) {
             // 对齐说明：旧端处理任务未传结果时按失败处理，避免新端默认approve造成语义偏差。
             throw new WorkflowBusinessException("审批结果不能为空");
@@ -525,7 +525,7 @@ public class ExternalUseLegacyController {
         if (targetUserId == null || targetUserId.isBlank()) {
             throw new WorkflowBusinessException("目标用户ID不能为空");
         }
-        flowableEngineService.getTaskById(taskId);
+        flowableEngineService.findTaskById(taskId);
         // 对齐说明：转发使用引擎 forwardTask 保留转发语义变量。
         flowableEngineService.forwardTask(taskId, targetUserId, reason);
         return okSimple(null, "transfer");
@@ -582,7 +582,7 @@ public class ExternalUseLegacyController {
         if (targetUserId == null || targetUserId.isBlank()) {
             throw new WorkflowBusinessException("目标用户ID不能为空");
         }
-        flowableEngineService.getTaskById(taskId);
+        flowableEngineService.findTaskById(taskId);
         // 对齐说明：委托语义复用任务应用服务 delegateTask。
         taskApplicationService.delegateTask(taskId, targetUserId, null);
         return okSimple(null, "delegate");
@@ -615,7 +615,7 @@ public class ExternalUseLegacyController {
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("任务ID不能为空");
         }
-        flowableEngineService.getTaskById(taskId);
+        flowableEngineService.findTaskById(taskId);
         TaskActionDTO dto = new TaskActionDTO();
         dto.setTaskId(taskId);
         dto.setActionType("signPass");
@@ -635,7 +635,7 @@ public class ExternalUseLegacyController {
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("任务ID不能为空");
         }
-        flowableEngineService.getTaskById(taskId);
+        flowableEngineService.findTaskById(taskId);
         taskApplicationService.rejectTask(taskId, reason, null);
         return okSimple(null, "signReject");
     }

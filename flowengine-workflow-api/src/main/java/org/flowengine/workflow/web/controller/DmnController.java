@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
-import org.flowengine.workflow.infrastructure.workflow.engine.DmnEngineService;
+import org.flowengine.workflow.domain.gateway.DmnEngineGateway;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,7 +25,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 @SaCheckLogin
 public class DmnController {
 
-    private final DmnEngineService dmnEngineService;
+    private final DmnEngineGateway dmnEngineService;
 
     @Operation(summary = "获取 DMN 引擎信息（健康检查）")
     @GetMapping("/engine-info")

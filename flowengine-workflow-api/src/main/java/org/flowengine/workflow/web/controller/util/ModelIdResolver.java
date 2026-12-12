@@ -1,9 +1,8 @@
 package org.flowengine.workflow.web.controller.util;
 
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
-import org.flowable.engine.RepositoryService;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -32,20 +31,24 @@ import org.springframework.stereotype.Component;
  * 前端为什么没发标准 modelId 字符串，再决定是否扩展本解析器。
  *
  * 用法：在 controller 里 @Autowired ModelIdResolver，直接调 resolve(modelId)。
+ *
+ * <p>wfapi1（M3 api 层瘦身）：数据/引擎访问改绑 domain 端口——
+ * WorkflowModelMapper.selectById → WorkflowModelRepository.findById（适配器同一 selectById，
+ * 逻辑删除口径不变）、selectByModelKeyIncludeDeleted → findByModelKeyIncludeDeleted（同一 SQL）、
+ * FlowableEngineService.getDeploymentCategory → FlowableEngineGateway.getDeploymentCategory、
+ * RepositoryService procdef 查询 → FlowableEngineGateway.findDeploymentIdByProcessDefinitionId
+ * （同一 processDefinitionId 查询后取 deploymentId 的类型收敛）。分支顺序与 null 语义逐字保持。
  */
 @Component
 public class ModelIdResolver {
 
-    private final FlowableEngineService flowableEngineService;
-    private final WorkflowModelMapper workflowModelMapper;
-    private final RepositoryService repositoryService;
+    private final FlowableEngineGateway flowableEngineService;
+    private final WorkflowModelRepository workflowModelRepository;
 
-    public ModelIdResolver(FlowableEngineService flowableEngineService,
-                           WorkflowModelMapper workflowModelMapper,
-                           RepositoryService repositoryService) {
+    public ModelIdResolver(FlowableEngineGateway flowableEngineService,
+                           WorkflowModelRepository workflowModelRepository) {
         this.flowableEngineService = flowableEngineService;
-        this.workflowModelMapper = workflowModelMapper;
-        this.repositoryService = repositoryService;
+        this.workflowModelRepository = workflowModelRepository;
     }
 
     /**
@@ -67,7 +70,7 @@ public class ModelIdResolver {
             try {
                 Long directId = Long.parseLong(s);
                 // 校验：真的存在这个 modelId 才返回（避免漂移 Number 直接通过）
-                WorkflowModelPO model = workflowModelMapper.selectById(directId);
+                WorkflowModel model = workflowModelRepository.findById(directId).orElse(null);
                 if (model != null) {
                     return directId;
                 }
@@ -75,7 +78,7 @@ public class ModelIdResolver {
                 String deploymentCategory = flowableEngineService.getDeploymentCategory(s);
                 if (deploymentCategory != null && !deploymentCategory.isBlank()
                         && !deploymentCategory.startsWith("http")) {
-                    WorkflowModelPO sameModel = workflowModelMapper.selectByModelKeyIncludeDeleted(deploymentCategory);
+                    WorkflowModel sameModel = workflowModelRepository.findByModelKeyIncludeDeleted(deploymentCategory).orElse(null);
                     if (sameModel != null) {
                         return sameModel.getId();
                     }
@@ -93,16 +96,13 @@ public class ModelIdResolver {
             String[] parts = s.split(":");
             String modelKey = parts[0];
             try {
-                org.flowable.engine.repository.ProcessDefinition def = repositoryService
-                        .createProcessDefinitionQuery()
-                        .processDefinitionId(s)
-                        .singleResult();
-                if (def != null) {
-                    deploymentId = def.getDeploymentId();
+                String defDeploymentId = flowableEngineService.findDeploymentIdByProcessDefinitionId(s);
+                if (defDeploymentId != null) {
+                    deploymentId = defDeploymentId;
                     log.info("[ModelIdResolver] 通过 Flowable procdefId='{}' 查到 deploymentId='{}'", s, deploymentId);
                 } else {
                     log.info("[ModelIdResolver] Flowable 中 procdefId='{}' 不存在，尝试直接用 modelKey='{}' 查", s, modelKey);
-                    WorkflowModelPO byKey = workflowModelMapper.selectByModelKeyIncludeDeleted(modelKey);
+                    WorkflowModel byKey = workflowModelRepository.findByModelKeyIncludeDeleted(modelKey).orElse(null);
                     log.info("[ModelIdResolver] selectByModelKeyIncludeDeleted('{}') 结果={}", modelKey, byKey);
                     if (byKey != null) {
                         log.info("[ModelIdResolver] 命中！返回 modelId={}", byKey.getId());
@@ -111,7 +111,7 @@ public class ModelIdResolver {
                 }
             } catch (Exception e) {
                 log.info("[ModelIdResolver] Flowable 查询 procdefId='{}' 异常 '{}'，尝试直接用 modelKey='{}' 查", s, e.getMessage(), modelKey);
-                WorkflowModelPO byKey = workflowModelMapper.selectByModelKeyIncludeDeleted(modelKey);
+                WorkflowModel byKey = workflowModelRepository.findByModelKeyIncludeDeleted(modelKey).orElse(null);
                 log.info("[ModelIdResolver] selectByModelKeyIncludeDeleted('{}') 结果={}", modelKey, byKey);
                 if (byKey != null) {
                     log.info("[ModelIdResolver] 命中！返回 modelId={}", byKey.getId());
@@ -124,14 +124,14 @@ public class ModelIdResolver {
         String deploymentCategory = flowableEngineService.getDeploymentCategory(deploymentId);
         if (deploymentCategory != null && !deploymentCategory.isBlank()
                 && !deploymentCategory.startsWith("http")) {
-            WorkflowModelPO sameModel = workflowModelMapper.selectByModelKeyIncludeDeleted(deploymentCategory);
+            WorkflowModel sameModel = workflowModelRepository.findByModelKeyIncludeDeleted(deploymentCategory).orElse(null);
             if (sameModel != null) {
                 return sameModel.getId();
             }
         }
 
         // 4) 兜底：可能传进来的是 modelKey（直接拿 modelKey 查 fe_wf_model，含已删除）
-        WorkflowModelPO directModel = workflowModelMapper.selectByModelKeyIncludeDeleted(s);
+        WorkflowModel directModel = workflowModelRepository.findByModelKeyIncludeDeleted(s).orElse(null);
         if (directModel != null) {
             return directModel.getId();
         }

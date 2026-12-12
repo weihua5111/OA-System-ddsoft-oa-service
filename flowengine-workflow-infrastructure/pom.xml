@@ -23,6 +23,16 @@
             <version>6.0.0</version>
         </dependency>
 
+        <!-- FlowEngine System（wfapi1：Sys*FacadeAdapter 四个跨域门面适配器自 api 归位本模块，
+             包名一字不改；其依赖 ISysDeptService/ISysUserService/ISysRoleService 与
+             SysUserRoleMapper/SysUserPostMapper/SysDeptVo/SysUserVo/SysUserPost/SysDeptBo。
+             flowengine-system 只依赖 common 件，不依赖任何 workflow 模块，无循环。） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-system</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- FlowEngine Common -->
         <dependency>
             <groupId>org.flowengine</groupId>

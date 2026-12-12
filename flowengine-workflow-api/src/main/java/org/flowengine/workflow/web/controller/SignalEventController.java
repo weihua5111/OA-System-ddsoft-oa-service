@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.utils.SecurityUtils;
-import org.flowengine.workflow.infrastructure.workflow.engine.SignalEventService;
+import org.flowengine.workflow.domain.gateway.SignalEventGateway;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,7 +25,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 @SaCheckLogin
 public class SignalEventController {
 
-    private final SignalEventService signalEventService;
+    private final SignalEventGateway signalEventService;
 
     @Operation(summary = "发送信号事件（指定执行实例）")
     @PostMapping("/send")

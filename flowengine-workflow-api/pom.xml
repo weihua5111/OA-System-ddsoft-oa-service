@@ -22,10 +22,24 @@
             <artifactId>flowengine-workflow-application</artifactId>
         </dependency>
 
-        <!-- 依赖 Workflow Infrastructure 层（Controller 直接使用 Infrastructure Service 的混合架构模式） -->
+        <!-- Workflow Infrastructure 层（wfapi1 M3 120→0：主源码已零 infra 引用——
+             控制器改绑 domain 端口、Sys*FacadeAdapter 归位 infra、死注入/死方法清除、
+             @RequestBody 改绑等价 DTO。降为 test scope，仅 PO↔DTO JSON 契约等价测试
+             需要对照 PO。运行时 Mapper/仓储 Bean 装配由 flowengine-server 显式声明承担，
+             op1/form 端口化收尾同口径。） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-workflow-infrastructure</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Jackson 3（tools.jackson）：主源码 FlowableModelDebugController/FlowableModelRestController
+             直接使用（原经 infra 传递引入，infra 降 test scope 后显式声明承担）；
+             PO↔DTO JSON 契约等价测试亦用其复刻生产 HTTP 映射语义。
+             版本由 spring-boot-dependencies BOM 统一管理 -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
 
         <!-- Spring Boot Web -->

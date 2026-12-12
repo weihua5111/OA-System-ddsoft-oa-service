@@ -13,10 +13,9 @@ import org.flowengine.workflow.application.model.FlowModelApplicationService;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.ProcessDefinitionVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
-import org.flowable.engine.RepositoryService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
@@ -35,8 +34,7 @@ public class ProcessDefinitionController {
 
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
     private final FlowModelApplicationService flowModelApplicationService;
-    private final FlowableEngineService flowableEngineService;
-    private final RepositoryService processDefinitionRepositoryService;
+    private final FlowableEngineGateway flowableEngineService;
     private final ModelIdResolver modelIdResolver;
 
     @GetMapping("/list")
@@ -239,11 +237,11 @@ public class ProcessDefinitionController {
             return R.fail("流程定义ID为空");
         }
 
-        List<org.flowable.engine.history.HistoricActivityInstance> historicActivitiesList = instId == null || instId.isBlank()
+        List<org.flowengine.workflow.domain.model.instance.EngineHistoricActivity> historicActivitiesList = instId == null || instId.isBlank()
                 ? List.of()
                 : flowableEngineService.getHistoricActiveActivities(instId);
         List<String> historicActivities = historicActivitiesList.stream()
-                .map(org.flowable.engine.history.HistoricActivityInstance::getActivityId)
+                .map(org.flowengine.workflow.domain.model.instance.EngineHistoricActivity::activityId)
                 .toList();
         List<String> runningActivities = instId == null || instId.isBlank()
                 ? List.of()

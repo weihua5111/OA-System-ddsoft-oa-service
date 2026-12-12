@@ -102,7 +102,12 @@ public class OpinionFrontendConverter {
     private record UserProfile(String userName, String photo, String department,
                                String companyName, String postName) {}
 
-    public OpinionFrontendVO toFrontendVO(OpinionPO po) {
+    /**
+     * wfapi1 M3 批次：原名 toFrontendVO(OpinionPO) 与领域重载同名，api 层调用
+     * 领域重载时 javac 需加载 PO 类（infra 已降 test scope）导致编译失败；
+     * 改名 toFrontendVOFromPo 消解同名重载，映射逻辑逐字不变。
+     */
+    public OpinionFrontendVO toFrontendVOFromPo(OpinionPO po) {
         if (po == null) return null;
         return buildVO(po.getOpinionId(), po.getLoginName(), po.getUserName(), po.getDepartment(),
                 po.getContent(), po.getStartTime(), po.getPostTime(), po.getApprovalResult(),
@@ -166,7 +171,7 @@ public class OpinionFrontendConverter {
 
     public List<OpinionFrontendVO> toFrontendVOList(List<OpinionPO> poList) {
         if (poList == null) return Collections.emptyList();
-        return poList.stream().map(this::toFrontendVO).toList();
+        return poList.stream().map(this::toFrontendVOFromPo).toList();
     }
 
     /**

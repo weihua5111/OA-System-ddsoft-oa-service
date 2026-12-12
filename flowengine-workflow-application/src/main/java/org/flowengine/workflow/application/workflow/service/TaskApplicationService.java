@@ -11,7 +11,7 @@ import org.flowengine.workflow.application.workflow.request.task.TaskDelegateReq
 import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.domain.model.instance.ForwardRecord;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
+import org.flowengine.workflow.domain.model.user.TempSignUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -484,7 +484,7 @@ public class TaskApplicationService {
      * @param stepId 步骤ID
      * @return 临时会签人列表
      */
-    public List<TempSignUserPO> getTempSignUsers(String instId, String stepId) {
+    public List<TempSignUser> getTempSignUsers(String instId, String stepId) {
         return taskSignService.getTempSignUsers(instId, stepId);
     }
 
@@ -494,7 +494,7 @@ public class TaskApplicationService {
      * @param userId 用户ID
      * @return 待处理的临时会签任务列表
      */
-    public List<TempSignUserPO> getPendingTempSignTasks(String userId) {
+    public List<TempSignUser> getPendingTempSignTasks(String userId) {
         return taskSignService.getPendingTempSignTasks(userId);
     }
 

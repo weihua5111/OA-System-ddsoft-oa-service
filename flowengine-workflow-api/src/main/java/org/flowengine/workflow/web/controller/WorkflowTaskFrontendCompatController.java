@@ -79,8 +79,8 @@ public class WorkflowTaskFrontendCompatController {
      * 见 FlowCalendarApplicationService —— 起点取实例新建时间，终点取最后办理时间。
      */
     private final org.flowengine.workflow.application.workflow.service.FlowCalendarApplicationService flowCalendarApplicationService;
-    // Flowable 引擎服务用于通过 taskId 反查 instId/stepId（操作日志关联）
-    private final org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService flowableEngineService;
+    // Flowable 引擎网关用于通过 taskId 反查 instId/stepId（操作日志关联）
+    private final org.flowengine.workflow.domain.gateway.FlowableEngineGateway flowableEngineService;
     private final org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService processMonitorApplicationService;
 
     @GetMapping("/todo")
@@ -1973,11 +1973,11 @@ public class WorkflowTaskFrontendCompatController {
             return result;
         }
         try {
-            // flowableEngineService.getTaskById 内部走 act_ru_task，返回 processInstanceId/taskDefinitionKey
-            org.flowable.task.api.Task t = flowableEngineService.getTaskById(taskId);
+            // flowableEngineService.findTaskById 内部走 act_ru_task，EngineTask 投影携带 processInstanceId/stepId（taskDefinitionKey）
+            org.flowengine.workflow.domain.model.task.EngineTask t = flowableEngineService.findTaskById(taskId);
             if (t != null) {
-                if (t.getProcessInstanceId() != null) result[0] = t.getProcessInstanceId();
-                if (t.getTaskDefinitionKey() != null) result[1] = t.getTaskDefinitionKey();
+                if (t.processInstanceId() != null) result[0] = t.processInstanceId();
+                if (t.stepId() != null) result[1] = t.stepId();
             }
         } catch (Exception e) {
             log.warn("20260718-通过 taskId 查 instId 失败: taskId={}, err={}", taskId, e.getMessage());

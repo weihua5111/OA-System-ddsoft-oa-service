@@ -3,6 +3,7 @@ package org.flowengine.workflow.infrastructure.workflow.engine;
 import org.flowable.engine.RuntimeService;
 import org.flowable.eventsubscription.api.EventSubscription;
 import org.flowable.eventsubscription.api.EventSubscriptionQuery;
+import org.flowengine.workflow.domain.gateway.SignalEventGateway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
  * {@code removeEventSubscription(String)} 方法）。</p>
  */
 @Service
-public class SignalEventService {
+public class SignalEventService implements SignalEventGateway {
 
     private static final Logger log = LoggerFactory.getLogger(SignalEventService.class);
 

@@ -10,6 +10,7 @@ import org.flowable.dmn.api.DmnManagementService;
 import org.flowable.dmn.api.DmnRepositoryService;
 import org.flowable.dmn.api.ExecuteDecisionBuilder;
 import org.flowable.dmn.engine.DmnEngine;
+import org.flowengine.workflow.domain.gateway.DmnEngineGateway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,7 @@ import java.util.stream.Collectors;
  * 仅有 {@code decisionKey(String)} 方法（无 decisionDefinitionId）。
  */
 @Service
-public class DmnEngineService {
+public class DmnEngineService implements DmnEngineGateway {
 
     private static final Logger log = LoggerFactory.getLogger(DmnEngineService.class);
 
