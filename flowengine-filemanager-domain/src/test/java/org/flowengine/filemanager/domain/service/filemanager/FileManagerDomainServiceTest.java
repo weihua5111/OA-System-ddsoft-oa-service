@@ -26,18 +26,76 @@ class FileManagerDomainServiceTest {
 
     private final FileRecordRepository recordRepo = mock(FileRecordRepository.class);
     private final FileShareRepository shareRepo = mock(FileShareRepository.class);
-    private final FileManagerDomainService service = new FileManagerDomainService(recordRepo, shareRepo);
+    private final org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository managerRepo =
+            mock(org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository.class);
+    private final FileManagerDomainService service = new FileManagerDomainService(recordRepo, shareRepo, managerRepo);
 
     // ==================== 构造校验 ====================
 
     @Test
     void 构造器_null仓储抛NPE且文案逐字() {
         NullPointerException e1 = assertThrows(NullPointerException.class,
-                () -> new FileManagerDomainService(null, shareRepo));
+                () -> new FileManagerDomainService(null, shareRepo, managerRepo));
         assertEquals("fileRecordRepository不能为null", e1.getMessage());
         NullPointerException e2 = assertThrows(NullPointerException.class,
-                () -> new FileManagerDomainService(recordRepo, null));
+                () -> new FileManagerDomainService(recordRepo, null, managerRepo));
         assertEquals("fileShareRepository不能为null", e2.getMessage());
+        NullPointerException e3 = assertThrows(NullPointerException.class,
+                () -> new FileManagerDomainService(recordRepo, shareRepo, null));
+        assertEquals("fileManagerRepository不能为null", e3.getMessage());
+    }
+
+    // ==================== 移动许可（含子孙环检测） ====================
+
+    @Test
+    void 移动许可_文件不存在或fileId为null返回false() {
+        assertFalse(service.canMoveTo(null, 2L));
+        when(managerRepo.findById(1L)).thenReturn(Optional.empty());
+        assertFalse(service.canMoveTo(1L, 2L));
+        verify(managerRepo, never()).selectDescendantIds(anyLong());
+    }
+
+    @Test
+    void 移动许可_移动到自身返回false() {
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary folder =
+                org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
+                        .id(1L).fileType("folder").build();
+        when(managerRepo.findById(1L)).thenReturn(Optional.of(folder));
+        assertFalse(service.canMoveTo(1L, 1L));
+        verify(managerRepo, never()).selectDescendantIds(anyLong());
+    }
+
+    @Test
+    void 移动许可_文件夹移入子孙目录形成环返回false() {
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary folder =
+                org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
+                        .id(1L).fileType("folder").build();
+        when(managerRepo.findById(1L)).thenReturn(Optional.of(folder));
+        when(managerRepo.selectDescendantIds(1L)).thenReturn(List.of(1L, 2L, 3L));
+        assertFalse(service.canMoveTo(1L, 3L));
+    }
+
+    @Test
+    void 移动许可_文件夹移入无关目录或根目录返回true() {
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary folder =
+                org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
+                        .id(1L).fileType("folder").build();
+        when(managerRepo.findById(1L)).thenReturn(Optional.of(folder));
+        when(managerRepo.selectDescendantIds(1L)).thenReturn(List.of(1L, 2L));
+        assertTrue(service.canMoveTo(1L, 9L));
+        // null 目标=根目录，不做环检测
+        assertTrue(service.canMoveTo(1L, null));
+        verify(managerRepo, times(1)).selectDescendantIds(1L);
+    }
+
+    @Test
+    void 移动许可_普通文件无需环检测() {
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary file =
+                org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
+                        .id(1L).fileType("file").build();
+        when(managerRepo.findById(1L)).thenReturn(Optional.of(file));
+        assertTrue(service.canMoveTo(1L, 9L));
+        verify(managerRepo, never()).selectDescendantIds(anyLong());
     }
 
     // ==================== 操作记录编排 ====================

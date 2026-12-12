@@ -255,17 +255,20 @@ class FileLibraryTest {
         f.setId(1L);
         f.setFileType("folder");
         assertFalse(f.canMoveTo(1L));
-        // 现状：文件夹移动到其它任意目录（含自己的子孙）都放行，无环检测
+        // 聚合内只拦自身；子孙环检测在服务层 FileManagerDomainService.canMoveTo 经仓储完成
         assertTrue(f.canMoveTo(2L));
         f.setFileType("file");
         assertTrue(f.canMoveTo(2L));
+        // null 目标视为回根目录，允许
+        assertTrue(f.canMoveTo(null));
     }
 
     @Test
-    void 可移动判定_id为null时抛NPE_现状锁定() {
-        // 疑似缺陷：this.id.equals(...) 未做 null 防护，未落库实体调用即 NPE。只锁现状不修。
+    void 可移动判定_id为null视为可移动() {
+        // 修复后：未落库实体（id=null）不再 NPE，视为可移动。
         FileLibrary f = new FileLibrary();
-        assertThrows(NullPointerException.class, () -> f.canMoveTo(2L));
+        assertTrue(f.canMoveTo(2L));
+        assertTrue(f.canMoveTo(null));
     }
 
     @Test

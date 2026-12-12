@@ -667,18 +667,16 @@ public class FileLibrary {
     }
 
     /**
+     * 聚合内仅做自身校验：不能移动到自身。
+     * id 为 null（未落库实体）视为可移动；targetParentId 为 null 表示回根目录，允许。
+     * 子孙环检测需要整棵树的父链信息，聚合内不可见，
+     * 由 FileManagerDomainService.canMoveTo(fileId, targetParentId) 经仓储完成。
      *
      * @param targetParentId 目标父目录ID
      * @return true 表示可以移动
      */
     public boolean canMoveTo(Long targetParentId) {
-        if (this.id.equals(targetParentId)) {
-            return false;
-        }
-        if (!isFolder()) {
-            return true;
-        }
-        return true;
+        return this.id == null || !this.id.equals(targetParentId);
     }
 
     /**

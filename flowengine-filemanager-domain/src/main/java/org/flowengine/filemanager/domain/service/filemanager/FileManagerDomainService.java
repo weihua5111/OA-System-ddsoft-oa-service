@@ -3,6 +3,7 @@ package org.flowengine.filemanager.domain.service.filemanager;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
 import org.flowengine.filemanager.domain.model.filemanager.value.FileType;
@@ -22,11 +23,44 @@ public class FileManagerDomainService {
 
     private final FileRecordRepository fileRecordRepository;
     private final FileShareRepository fileShareRepository;
+    private final FileManagerRepository fileManagerRepository;
 
     public FileManagerDomainService(FileRecordRepository fileRecordRepository,
-                                   FileShareRepository fileShareRepository) {
+                                   FileShareRepository fileShareRepository,
+                                   FileManagerRepository fileManagerRepository) {
         this.fileRecordRepository = java.util.Objects.requireNonNull(fileRecordRepository, "fileRecordRepository不能为null");
         this.fileShareRepository = java.util.Objects.requireNonNull(fileShareRepository, "fileShareRepository不能为null");
+        this.fileManagerRepository = java.util.Objects.requireNonNull(fileManagerRepository, "fileManagerRepository不能为null");
+    }
+
+    // ==================== 文件移动领域操作 ====================
+
+    /**
+     * 移动许可判定（含子孙环检测）。
+     * 聚合内只有自身 id，看不到树的父链，环检测放在能经仓储看见整棵树的服务层：
+     * 文件夹不能移动到自身，也不能移动到自己的子孙目录下（否则形成环）。
+     *
+     * @param fileId 待移动文件ID
+     * @param targetParentId 目标父目录ID（null 表示根目录）
+     * @return true 表示可以移动
+     */
+    public boolean canMoveTo(Long fileId, Long targetParentId) {
+        if (fileId == null) {
+            return false;
+        }
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            return false;
+        }
+        FileLibrary file = fileOpt.get();
+        if (!file.canMoveTo(targetParentId)) {
+            return false;
+        }
+        if (!file.isFolder() || targetParentId == null) {
+            return true;
+        }
+        List<Long> descendantIds = fileManagerRepository.selectDescendantIds(fileId);
+        return descendantIds == null || !descendantIds.contains(targetParentId);
     }
 
     // ==================== 文件操作记录领域操作 ====================
