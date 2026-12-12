@@ -69,6 +69,22 @@ class AttendanceGroupMapperBindingTest {
     }
 
     @Test
+    @DisplayName("#26 新增：findByUserId 经 attendance_group_user uuid 关联过滤 user_id，双 del_flag + enable，按 g.id 升序")
+    void findByUserId绑定() {
+        MappedStatement ms = ms("findByUserId");
+        assertThat(ms.getSqlCommandType()).isEqualTo(SqlCommandType.SELECT);
+        assertThat(ms.getResultMaps().get(0).getType()).isEqualTo(AttendanceGroupPO.class);
+        Map<String, Object> params = Map.of("userId", 7L);
+        String sql = ms.getBoundSql(params).getSql();
+        assertThat(sql).contains("SELECT g.* FROM attendance_group g");
+        assertThat(sql).contains("JOIN attendance_group_user gu ON gu.uuid = g.uuid AND gu.del_flag = '0'");
+        assertThat(sql).contains("WHERE g.del_flag = '0' AND g.enable = '1' AND gu.user_id = ?");
+        assertThat(sql).contains("ORDER BY g.id ASC");
+        assertThat(sql).doesNotContain("LIMIT");
+        assertThat(paramNames("findByUserId", params)).containsExactly("userId");
+    }
+
+    @Test
     @DisplayName("existsTimeConflict：绑定存在，区间相交判定 + excludeId IS NULL 兜底，excludeId 双占位，返回 boolean")
     void existsTimeConflict绑定与排除口径() {
         MappedStatement ms = ms("existsTimeConflict");

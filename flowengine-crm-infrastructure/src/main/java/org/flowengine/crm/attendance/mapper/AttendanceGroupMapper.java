@@ -6,11 +6,23 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.flowengine.crm.attendance.infrastructure.persistence.AttendanceGroupPO;
 
+import java.util.List;
+
 /**
  * 考勤组 Mapper
  */
 @Mapper
 public interface AttendanceGroupMapper extends BaseMapper<AttendanceGroupPO> {
+
+    /**
+     * 查询用户所属的启用考勤组：组-用户关系落在 attendance_group_user（uuid 关联组，user_id 关联用户），
+     * 修复原先忽略 userId 返回全部启用组的「简化实现」。ORDER BY g.id ASC 保证取数顺序确定。
+     */
+    @Select("SELECT g.* FROM attendance_group g " +
+            "JOIN attendance_group_user gu ON gu.uuid = g.uuid AND gu.del_flag = '0' " +
+            "WHERE g.del_flag = '0' AND g.enable = '1' AND gu.user_id = #{userId} " +
+            "ORDER BY g.id ASC")
+    List<AttendanceGroupPO> findByUserId(@Param("userId") Long userId);
 
     /**
      * 根据时间段查询考勤组：组时间段须完整覆盖查询区间 [startTime, endTime]。

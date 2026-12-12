@@ -37,11 +37,8 @@ public class AttendanceGroupRepositoryImpl implements AttendanceGroupRepository 
 
     @Override
     public List<AttendanceGroup> findByUserId(Long userId) {
-        // 简化实现，实际应关联 attendance_group_user 表查询
-        LambdaQueryWrapper<AttendanceGroupPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AttendanceGroupPO::getDelFlag, "0")
-               .eq(AttendanceGroupPO::getEnable, "1");
-        List<AttendanceGroupPO> list = groupMapper.selectList(wrapper);
+        // 真正按 userId 过滤：经 attendance_group_user（uuid 关联组）查用户所属的启用组
+        List<AttendanceGroupPO> list = groupMapper.findByUserId(userId);
         return list.stream().map(this::convertToEntity).toList();
     }
 

@@ -31,9 +31,8 @@ import static org.mockito.Mockito.when;
 /**
  * {@link AttendanceGroupRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>#25 裁决后更新：findByTimeRange(startTime, endTime) 双参真正透传（旧 quirk「忽略 endTime」已修）。
- * 现状 quirk 仍锁住（待 #26）：findByUserId(userId) 忽略 userId，
- * 返回全部启用考勤组（源码注释自认「简化实现」）。
+ * <p>#25/#26 裁决后更新为新行为：findByTimeRange 双参真正透传（旧 quirk「忽略 endTime」已修）；
+ * findByUserId 经 attendance_group_user 关联真正按 userId 过滤（旧 quirk「返回全部启用组」已修）。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -113,22 +112,22 @@ class AttendanceGroupRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：findByUserId 忽略 userId，只按 del_flag='0' + enable='1' 查全部启用组")
-    void findByUserId忽略入参() {
+    @DisplayName("#26 修复后：findByUserId 透传 mapper.findByUserId 关联查询，逐条映射保持顺序")
+    void findByUserId按用户过滤() {
         AttendanceGroupPO po = fullPo();
-        when(groupMapper.selectList(any())).thenReturn(List.of(po));
+        when(groupMapper.findByUserId(12345L)).thenReturn(List.of(po));
         List<AttendanceGroup> list = repository.findByUserId(12345L);
         assertThat(list).hasSize(1);
         assertMapped(list.get(0), po);
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<LambdaQueryWrapper<AttendanceGroupPO>> captor =
-                ArgumentCaptor.forClass(LambdaQueryWrapper.class);
-        verify(groupMapper).selectList(captor.capture());
-        LambdaQueryWrapper<AttendanceGroupPO> wrapper = captor.getValue();
-        assertThat(wrapper.getSqlSegment()).contains("del_flag =", "enable =");
-        assertThat(wrapper.getSqlSegment()).doesNotContain("user_id");
-        assertThat(wrapper.getParamNameValuePairs().values()).containsExactlyInAnyOrder("0", "1");
+        verify(groupMapper).findByUserId(12345L);
         verifyNoMoreInteractions(groupMapper);
+    }
+
+    @Test
+    @DisplayName("#26 修复后：findByUserId 无关联组时返回空列表")
+    void findByUserId无组返回空() {
+        when(groupMapper.findByUserId(7L)).thenReturn(List.of());
+        assertThat(repository.findByUserId(7L)).isEmpty();
     }
 
     @Test
