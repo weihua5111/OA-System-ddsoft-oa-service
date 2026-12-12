@@ -37,6 +37,9 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
     private static final String NOT_DELETED = "0";
     private static final String DELETED = "1";
 
+    /** 列表行数上限：对齐兄弟业务单据仓储（Order/Opportunity/Approval）的 200 口径 */
+    private static final int LIST_LIMIT = 200;
+
     /**
      * 可排序字段白名单（BP-02）。
      * key 是前端排序面板传的字段名，value 是真实列引用 —— 用列引用而不是列名字符串，
@@ -107,6 +110,7 @@ public class FeCrmWorkOrderRepositoryImpl implements FeCrmWorkOrderRepository {
         CrmSortSupport.apply(wrapper, query == null ? null : query.getOrderBy(),
                 query == null ? null : query.getOrderDirection(), SORT_WHITELIST,
                 FeCrmWorkOrderPO::getId, FeCrmWorkOrderPO::getCreateTime);
+        wrapper.last("LIMIT " + LIST_LIMIT);
         return FeCrmWorkOrderConverter.toDomainList(mapper.selectList(wrapper));
     }
 

@@ -47,6 +47,9 @@ public class FeCrmTaskRepositoryImpl implements FeCrmTaskRepository {
     private static final Integer COLLAB_NOT_DELETED = 0;
     private static final Integer COLLAB_DELETED = 1;
 
+    /** 列表行数上限：对齐兄弟任务类仓储（EmailTask/SmsTask 等）的 1000 口径 */
+    private static final int LIST_LIMIT = 1000;
+
     private final FeCrmTaskMapper mapper;
     /** 与 MyBatis-Plus 同一套雪花号生成器，保证预取号与 @TableId(ASSIGN_ID) 口径一致 */
     private final IdentifierGenerator identifierGenerator;
@@ -103,6 +106,7 @@ public class FeCrmTaskRepositoryImpl implements FeCrmTaskRepository {
     public List<FeCrmTask> selectList(TaskQuery query) {
         LambdaQueryWrapper<FeCrmTaskPO> wrapper = buildWrapper(query);
         wrapper.orderByAsc(FeCrmTaskPO::getDeadline).orderByDesc(FeCrmTaskPO::getId);
+        wrapper.last("LIMIT " + LIST_LIMIT);
         return FeCrmTaskConverter.toDomainList(mapper.selectList(wrapper));
     }
 

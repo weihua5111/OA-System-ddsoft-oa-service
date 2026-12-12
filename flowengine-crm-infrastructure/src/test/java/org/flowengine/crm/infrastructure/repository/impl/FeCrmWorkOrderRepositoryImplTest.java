@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>钉死：visibleToId 数据范围（creator OR handler 括号包住）与 handlerId 显式筛选分离、
  * create_time 区间次日开区间、排序白名单（默认 create_time DESC + id ASC）、
- * selectList 无 LIMIT（现状）、deleteById null 计 0、updateBatch 布尔口径。
+ * selectList LIMIT 200 兜底、deleteById null 计 0、updateBatch 布尔口径。
  *
  */
 @ExtendWith(MockitoExtension.class)
@@ -185,19 +185,19 @@ class FeCrmWorkOrderRepositoryImplTest {
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(listCaptor.capture());
         assertThat(listCaptor.getValue().getSqlSegment())
-                .contains("del_flag =").contains("create_time DESC").contains("id ASC");
+                .contains("del_flag =").contains("create_time DESC").contains("id ASC").contains("LIMIT 200");
     }
 
     @Test
-    @DisplayName("现状锁定：selectList 无 LIMIT 兜底；异常原样上抛")
+    @DisplayName("selectList：LIMIT 200 兜底；异常原样上抛")
     @SuppressWarnings("unchecked")
-    void selectList无上限现状() {
+    void selectList上限兜底() {
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
         assertThat(repository.selectList(new WorkOrderQuery())).isEmpty();
         ArgumentCaptor<LambdaQueryWrapper<FeCrmWorkOrderPO>> captor =
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(captor.capture());
-        assertThat(captor.getValue().getSqlSegment()).doesNotContain("LIMIT")
+        assertThat(captor.getValue().getSqlSegment()).contains("LIMIT 200")
                 .contains("create_time DESC").contains("id ASC");
 
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenThrow(new RuntimeException("db down"));

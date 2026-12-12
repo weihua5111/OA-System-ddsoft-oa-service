@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
  * <p>钉死：读路径三重过滤（source='CRM' + crm_del_flag='0' + del_flag=0）、
  * insert 预取雪花号 + 总表投影列全量回填（source_id=自身 id）、
  * 状态/紧要程度 → 总表九态/四档映射、updateCrmOnly 只落 CRM 列 + jsonb 显式 cast、
- * deleteById 双删除标记同步置 1、deadline ASC + id DESC、selectList 无 LIMIT（现状）。
+ * deleteById 双删除标记同步置 1、deadline ASC + id DESC、selectList LIMIT 1000 兜底。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("FeCrmTaskRepositoryImpl 适配器契约")
@@ -236,9 +236,9 @@ class FeCrmTaskRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectList 无 LIMIT 兜底；null query 只保留三重过滤 + 排序")
+    @DisplayName("selectList：LIMIT 1000 兜底；null query 只保留三重过滤 + 排序")
     @SuppressWarnings("unchecked")
-    void selectList无上限现状() {
+    void selectList上限兜底() {
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
         assertThat(repository.selectList(null)).isEmpty();
         ArgumentCaptor<LambdaQueryWrapper<FeCrmTaskPO>> captor =
@@ -246,7 +246,7 @@ class FeCrmTaskRepositoryImplTest {
         verify(mapper).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment())
                 .contains("source =").contains("crm_del_flag =").contains("del_flag =")
-                .contains("plan_end ASC").contains("id DESC").doesNotContain("LIMIT");
+                .contains("plan_end ASC").contains("id DESC").contains("LIMIT 1000");
     }
 
     @Test

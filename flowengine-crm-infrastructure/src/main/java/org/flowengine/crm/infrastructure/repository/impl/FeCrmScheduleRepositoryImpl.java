@@ -35,6 +35,9 @@ public class FeCrmScheduleRepositoryImpl implements FeCrmScheduleRepository {
     private static final String NOT_DELETED = "0";
     private static final String DELETED = "1";
 
+    /** 列表行数上限：对齐兄弟记录类仓储（CallRecord/SmsRecord/EmailTask 等）的 1000 口径 */
+    private static final int LIST_LIMIT = 1000;
+
     @Override
     public FeCrmSchedule selectById(Long id) {
         if (id == null) {
@@ -83,6 +86,7 @@ public class FeCrmScheduleRepositoryImpl implements FeCrmScheduleRepository {
     public List<FeCrmSchedule> selectList(ScheduleQuery query) {
         LambdaQueryWrapper<FeCrmSchedulePO> wrapper = buildWrapper(query);
         wrapper.orderByAsc(FeCrmSchedulePO::getStartTime).orderByDesc(FeCrmSchedulePO::getId);
+        wrapper.last("LIMIT " + LIST_LIMIT);
         return FeCrmScheduleConverter.toDomainList(mapper.selectList(wrapper));
     }
 

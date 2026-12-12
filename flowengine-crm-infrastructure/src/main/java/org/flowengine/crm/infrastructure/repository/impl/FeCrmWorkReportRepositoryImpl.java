@@ -35,6 +35,9 @@ public class FeCrmWorkReportRepositoryImpl implements FeCrmWorkReportRepository 
     private static final String NOT_DELETED = "0";
     private static final String DELETED = "1";
 
+    /** 列表行数上限：对齐兄弟记录类仓储（CallRecord/SmsRecord/ImportRecord 等）的 1000 口径 */
+    private static final int LIST_LIMIT = 1000;
+
     @Override
     public FeCrmWorkReport selectById(Long id) {
         if (id == null) {
@@ -83,6 +86,7 @@ public class FeCrmWorkReportRepositoryImpl implements FeCrmWorkReportRepository 
     public List<FeCrmWorkReport> selectList(WorkReportQuery query) {
         LambdaQueryWrapper<FeCrmWorkReportPO> wrapper = buildWrapper(query);
         wrapper.orderByDesc(FeCrmWorkReportPO::getSubmitTime).orderByDesc(FeCrmWorkReportPO::getId);
+        wrapper.last("LIMIT " + LIST_LIMIT);
         return FeCrmWorkReportConverter.toDomainList(mapper.selectList(wrapper));
     }
 

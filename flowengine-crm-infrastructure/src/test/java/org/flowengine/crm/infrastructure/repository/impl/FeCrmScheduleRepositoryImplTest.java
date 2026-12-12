@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
  * {@link FeCrmScheduleRepositoryImpl} 适配器契约锁定。
  *
  * <p>钉死：日历轴 start_time ASC + id DESC、dateEnd 次日开区间、
- * selectList 无 LIMIT（现状，与多数仓储不同）、deleteById null 计 0、
+ * selectList LIMIT 1000 兜底、deleteById null 计 0、
  * updateBatch 走 BaseMapperPlus 布尔口径（成功返回入参条数）。
  */
 @ExtendWith(MockitoExtension.class)
@@ -147,9 +147,9 @@ class FeCrmScheduleRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectList 无 LIMIT 兜底，只有软删 + 排序；异常原样上抛")
+    @DisplayName("selectList：LIMIT 1000 兜底 + 软删 + 排序；异常原样上抛")
     @SuppressWarnings("unchecked")
-    void selectList无上限现状() {
+    void selectList上限兜底() {
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
         assertThat(repository.selectList(null)).isEmpty();
         ArgumentCaptor<LambdaQueryWrapper<FeCrmSchedulePO>> captor =
@@ -157,7 +157,7 @@ class FeCrmScheduleRepositoryImplTest {
         verify(mapper).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment())
                 .contains("del_flag =").contains("start_time ASC").contains("id DESC")
-                .doesNotContain("LIMIT");
+                .contains("LIMIT 1000");
 
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenThrow(new RuntimeException("db down"));
         assertThatThrownBy(() -> repository.selectList(null))

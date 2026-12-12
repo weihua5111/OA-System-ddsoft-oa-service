@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
  *
  * <p>钉死：ownerId 与 submitterId 同落 submitter_id 且 ownerId 优先、
  * recipientId「提交给我的」等值、excludeOwnerId「我下属的」ne、
- * submit_time 区间次日开区间 + 双倒序、selectList 无 LIMIT（现状）、
+ * submit_time 区间次日开区间 + 双倒序、selectList LIMIT 1000 兜底、
  * deleteById null 计 0、updateBatch 布尔口径。
  */
 @ExtendWith(MockitoExtension.class)
@@ -169,15 +169,15 @@ class FeCrmWorkReportRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状锁定：selectList 无 LIMIT 兜底；异常原样上抛")
+    @DisplayName("selectList：LIMIT 1000 兜底；异常原样上抛")
     @SuppressWarnings("unchecked")
-    void selectList无上限现状() {
+    void selectList上限兜底() {
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of());
         assertThat(repository.selectList(null)).isEmpty();
         ArgumentCaptor<LambdaQueryWrapper<FeCrmWorkReportPO>> captor =
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectList(captor.capture());
-        assertThat(captor.getValue().getSqlSegment()).doesNotContain("LIMIT")
+        assertThat(captor.getValue().getSqlSegment()).contains("LIMIT 1000")
                 .contains("submit_time DESC").contains("id DESC");
 
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenThrow(new RuntimeException("db down"));
