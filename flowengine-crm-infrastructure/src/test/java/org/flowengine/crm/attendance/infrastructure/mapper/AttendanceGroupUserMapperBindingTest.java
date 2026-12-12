@@ -61,6 +61,19 @@ class AttendanceGroupUserMapperBindingTest {
     }
 
     @Test
+    @DisplayName("#27 新增：findByUserId 绑定存在，按 user_id 等值过滤，del_flag='0'，无 LIMIT，返回 PO 列表")
+    void findByUserId绑定() {
+        MappedStatement ms = ms("findByUserId");
+        assertThat(ms.getSqlCommandType()).isEqualTo(SqlCommandType.SELECT);
+        assertThat(ms.getResultMaps().get(0).getType()).isEqualTo(AttendanceGroupUserPO.class);
+        Map<String, Object> params = Map.of("userId", 7L);
+        String sql = ms.getBoundSql(params).getSql();
+        assertThat(sql).contains("SELECT * FROM attendance_group_user WHERE del_flag = '0' AND user_id = ?");
+        assertThat(sql).doesNotContain("LIMIT");
+        assertThat(paramNames("findByUserId", params)).containsExactly("userId");
+    }
+
+    @Test
     @DisplayName("existsByUserId：绑定存在，COUNT(1) > 0 按 user_id 统计，返回 boolean")
     void existsByUserId绑定() {
         MappedStatement ms = ms("existsByUserId");

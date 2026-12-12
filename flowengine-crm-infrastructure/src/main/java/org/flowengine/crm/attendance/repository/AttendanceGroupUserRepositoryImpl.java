@@ -32,8 +32,9 @@ public class AttendanceGroupUserRepositoryImpl implements AttendanceGroupUserRep
 
     @Override
     public List<AttendanceGroupUser> findByUserId(Long userId) {
-        // 简化实现
-        return List.of();
+        // 真实查询：按 user_id 过滤未删除的关联记录
+        List<AttendanceGroupUserPO> list = groupUserMapper.findByUserId(userId);
+        return list.stream().map(this::convertToEntity).toList();
     }
 
     @Override

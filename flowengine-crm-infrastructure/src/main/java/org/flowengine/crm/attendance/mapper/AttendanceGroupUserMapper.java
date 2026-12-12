@@ -21,6 +21,12 @@ public interface AttendanceGroupUserMapper extends BaseMapper<AttendanceGroupUse
     List<AttendanceGroupUserPO> findByUuid(@Param("uuid") String uuid);
 
     /**
+     * 根据用户ID查询关联记录（修复仓储层恒返回空列表的「简化实现」）
+     */
+    @Select("SELECT * FROM attendance_group_user WHERE del_flag = '0' AND user_id = #{userId}")
+    List<AttendanceGroupUserPO> findByUserId(@Param("userId") Long userId);
+
+    /**
      * 检查用户是否已关联
      */
     @Select("SELECT COUNT(1) > 0 FROM attendance_group_user WHERE del_flag = '0' AND user_id = #{userId}")

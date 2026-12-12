@@ -19,15 +19,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
  * {@link AttendanceUserRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>现状 quirks 逐字锁住（只报不修）：
- * findByLocationId 恒返回空列表（「简化实现」）；
- * saveAll 逐条 insert 但不像 save 那样回填 id 到领域对象。
+ * <p>#27 裁决后更新：findByLocationId 透传 mapper 真实查询（旧 quirk「恒返回空列表」已修）。
+ * 现状 quirk 仍锁住（待 #29）：saveAll 逐条 insert 但不像 save 那样回填 id 到领域对象。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -93,11 +91,17 @@ class AttendanceUserRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：findByLocationId 恒返回空列表，任何入参都不触发 mapper")
-    void findByLocationId恒空且不触mapper() {
-        assertThat(repository.findByLocationId(2L)).isEmpty();
-        assertThat(repository.findByLocationId(null)).isEmpty();
-        verifyNoInteractions(userMapper);
+    @DisplayName("#27 修复后：findByLocationId 透传 mapper.findByLocationId，逐条映射；无记录返回空列表")
+    void findByLocationId透传真实查询() {
+        AttendanceUserPO po = fullPo();
+        when(userMapper.findByLocationId(2L)).thenReturn(List.of(po));
+        List<AttendanceUser> list = repository.findByLocationId(2L);
+        assertThat(list).hasSize(1);
+        assertMapped(list.get(0), po);
+        verify(userMapper).findByLocationId(2L);
+
+        when(userMapper.findByLocationId(3L)).thenReturn(List.of());
+        assertThat(repository.findByLocationId(3L)).isEmpty();
     }
 
     @Test

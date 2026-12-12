@@ -38,8 +38,9 @@ public class AttendanceUserRepositoryImpl implements AttendanceUserRepository {
 
     @Override
     public List<AttendanceUser> findByLocationId(Long locationId) {
-        // 简化实现
-        return List.of();
+        // 真实查询：按 location_id 过滤未删除的考勤用户
+        List<AttendanceUserPO> list = userMapper.findByLocationId(locationId);
+        return list.stream().map(this::convertToEntity).toList();
     }
 
     @Override

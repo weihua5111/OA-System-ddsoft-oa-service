@@ -27,6 +27,12 @@ public interface AttendanceUserMapper extends BaseMapper<AttendanceUserPO> {
     List<AttendanceUserPO> findByUserType(@Param("userType") String userType);
 
     /**
+     * 根据考勤地点ID查询用户（修复仓储层恒返回空列表的「简化实现」）
+     */
+    @Select("SELECT * FROM attendance_user WHERE del_flag = '0' AND location_id = #{locationId}")
+    List<AttendanceUserPO> findByLocationId(@Param("locationId") Long locationId);
+
+    /**
      * 检查用户是否存在
      */
     @Select("SELECT COUNT(1) > 0 FROM attendance_user WHERE del_flag = '0' AND user_id = #{userId}")

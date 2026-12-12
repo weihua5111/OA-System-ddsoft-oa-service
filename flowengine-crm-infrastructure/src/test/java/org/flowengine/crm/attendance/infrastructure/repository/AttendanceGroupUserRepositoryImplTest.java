@@ -18,14 +18,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
  * {@link AttendanceGroupUserRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>现状 quirk 逐字锁住（只报不修）：findByUserId 恒返回空列表，
- * 不触发任何 mapper 调用（源码注释自认「简化实现」）。
+ * <p>#27 裁决后更新为新行为：findByUserId 透传 mapper 真实查询
+ * （旧 quirk「恒返回空列表不触 mapper」已修）。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -84,11 +83,17 @@ class AttendanceGroupUserRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：findByUserId 恒返回空列表，任何入参都不触发 mapper")
-    void findByUserId恒空且不触mapper() {
-        assertThat(repository.findByUserId(7L)).isEmpty();
-        assertThat(repository.findByUserId(null)).isEmpty();
-        verifyNoInteractions(groupUserMapper);
+    @DisplayName("#27 修复后：findByUserId 透传 mapper.findByUserId，逐条映射；无记录返回空列表")
+    void findByUserId透传真实查询() {
+        AttendanceGroupUserPO po = fullPo();
+        when(groupUserMapper.findByUserId(7L)).thenReturn(List.of(po));
+        List<AttendanceGroupUser> list = repository.findByUserId(7L);
+        assertThat(list).hasSize(1);
+        assertMapped(list.get(0), po);
+        verify(groupUserMapper).findByUserId(7L);
+
+        when(groupUserMapper.findByUserId(8L)).thenReturn(List.of());
+        assertThat(repository.findByUserId(8L)).isEmpty();
     }
 
     @Test
