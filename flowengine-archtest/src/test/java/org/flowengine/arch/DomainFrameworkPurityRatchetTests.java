@@ -88,6 +88,10 @@ class DomainFrameworkPurityRatchetTests {
      * 2026-12-10 删除 community 零调用合同/题库栈后 community 9→8；同日 T5.4 去掉 domain 层
      * 全部 8 处 Spring stereotype（活着的三个改由 infrastructure 侧 @Bean 装配）后
      * community 8→7、note 8→7、studio 22→21，合计 270，基线同步收紧。
+     * 2026-12-13 hr H1 批（M4 ADR-0006）剥离 10 个非考勤独立实体的 MP 注解
+     * （域实体纯 POJO + infra 侧 PO + 全字段转换器，行为锁定测试剥离前后原样复跑全绿），
+     * clean install 后字节码实测 hr 51→41，本批 -10，基线同步收紧；
+     * 剩余 41 = 考勤 10（H5 冻结，T3.4 双主数据裁决未落）+ 非考勤 31（H2–H4 待后续波）。
      * 未列出的域基线为 0，即新增一条依赖即红。
      *
      * <p><b>为什么必须用字节码而不是源码 grep</b>：本表初稿照 {@code grep "@TableName"} 填，
@@ -108,7 +112,7 @@ class DomainFrameworkPurityRatchetTests {
             Map.entry("oaproject", 40),
             Map.entry("studio", 21),
             Map.entry("form", 15),
-            Map.entry("hr", 51),
+            Map.entry("hr", 41),
             Map.entry("exam", 15),
             Map.entry("im", 10),
             Map.entry("avue", 9),
