@@ -4,8 +4,8 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import org.flowengine.database.security.DatabasePasswordEncryptor;
 import org.flowengine.database.service.IDatabaseConnService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -55,7 +55,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     @Mock
     private JdbcTemplate jdbcTemplate;
     @Mock
-    private ProcessOperateLogMapper processOperateLogMapper;
+    private ProcessOperateLogRepository processOperateLogRepository;
     @Mock
     private IDatabaseConnService databaseConnService;
     @Mock
@@ -64,9 +64,9 @@ class AppendFunExecutorServiceBehaviorLockTest {
     @InjectMocks
     private AppendFunExecutorService service;
 
-    private ProcessOperateLogPO captureLog() {
-        ArgumentCaptor<ProcessOperateLogPO> captor = ArgumentCaptor.forClass(ProcessOperateLogPO.class);
-        verify(processOperateLogMapper).insertSafe(captor.capture());
+    private ProcessOperateLog captureLog() {
+        ArgumentCaptor<ProcessOperateLog> captor = ArgumentCaptor.forClass(ProcessOperateLog.class);
+        verify(processOperateLogRepository).insertSafe(captor.capture());
         return captor.getValue();
     }
 
@@ -75,7 +75,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     void recordResult成功日志字段集() {
         service.recordResult("executeSql", INST_ID, STEP_ID, USER_ID, TRIGGER, true, "影响 3 行");
 
-        ProcessOperateLogPO po = captureLog();
+        ProcessOperateLog po = captureLog();
         assertThat(po.getId()).isNotNull();
         assertThat(po.getProcessInstanceId()).isEqualTo(INST_ID);
         assertThat(po.getStepInstanceId()).isEqualTo(STEP_ID);
@@ -95,7 +95,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     void recordResult失败日志前缀() {
         service.recordResult("executeInterface", INST_ID, STEP_ID, USER_ID, TRIGGER, false, "超时");
 
-        ProcessOperateLogPO po = captureLog();
+        ProcessOperateLog po = captureLog();
         assertThat(po.getAction()).isEqualTo("APPEND_EXECUTEINTERFACE");
         assertThat(po.getComment()).isEqualTo("附加操作失败：超时");
         assertThat(JSON.parseObject(po.getExtraData()).getBoolean("success")).isFalse();
@@ -106,7 +106,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     void writeLog实例ID空白短路() {
         service.recordResult("executeSql", null, STEP_ID, USER_ID, TRIGGER, true, "x");
         service.recordResult("executeSql", " ", STEP_ID, USER_ID, TRIGGER, true, "x");
-        verify(processOperateLogMapper, never()).insertSafe(any(ProcessOperateLogPO.class));
+        verify(processOperateLogRepository, never()).insertSafe(any(ProcessOperateLog.class));
     }
 
     @Test
@@ -114,7 +114,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     void writeLog空值兜底口径() {
         service.recordResult("executeSql", INST_ID, null, null, TRIGGER, true, "x");
 
-        ProcessOperateLogPO po = captureLog();
+        ProcessOperateLog po = captureLog();
         assertThat(po.getStepInstanceId()).isEmpty();
         assertThat(po.getOperator()).isEqualTo("system");
     }
@@ -125,7 +125,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
         String detail = "长".repeat(600);
         service.recordResult("executeSql", INST_ID, STEP_ID, USER_ID, TRIGGER, true, detail);
 
-        ProcessOperateLogPO po = captureLog();
+        ProcessOperateLog po = captureLog();
         assertThat(po.getComment()).hasSize(181).endsWith("…");
         assertThat(po.getComment()).startsWith("附加操作成功：");
         String extraDetail = JSON.parseObject(po.getExtraData()).getString("detail");
@@ -137,7 +137,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     void recordUnsupported未上线文案() {
         service.recordUnsupported("startBusiness", INST_ID, STEP_ID, USER_ID, TRIGGER);
 
-        ProcessOperateLogPO po = captureLog();
+        ProcessOperateLog po = captureLog();
         assertThat(po.getAction()).isEqualTo("APPEND_STARTBUSINESS");
         assertThat(po.getComment()).isEqualTo("附加操作失败：该附加操作尚未上线");
     }
@@ -146,7 +146,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     @DisplayName("execute：未知事件直接返回，不落日志不触库")
     void execute未知事件短路() {
         service.execute("unknownEvent", new HashMap<>(), INST_ID, STEP_ID, USER_ID, TRIGGER);
-        verifyNoInteractions(processOperateLogMapper, jdbcTemplate);
+        verifyNoInteractions(processOperateLogRepository, jdbcTemplate);
     }
 
     @Test
@@ -154,7 +154,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     void executeSQL空内容文案() {
         service.execute("executeSql", new HashMap<>(), INST_ID, STEP_ID, USER_ID, TRIGGER);
 
-        ProcessOperateLogPO po = captureLog();
+        ProcessOperateLog po = captureLog();
         assertThat(po.getComment()).isEqualTo("附加操作失败：未配置 SQL 内容");
         verifyNoInteractions(jdbcTemplate);
     }
@@ -167,7 +167,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
         service.execute("executeSql", multi, INST_ID, STEP_ID, USER_ID, TRIGGER);
         assertThat(captureLog().getComment()).isEqualTo("附加操作失败：SQL 必须是一条 DML 语句");
 
-        org.mockito.Mockito.reset(processOperateLogMapper);
+        org.mockito.Mockito.reset(processOperateLogRepository);
         Map<String, Object> select = new HashMap<>();
         select.put("executeSql", "SELECT 1");
         service.execute("executeSql", select, INST_ID, STEP_ID, USER_ID, TRIGGER);
@@ -189,7 +189,7 @@ class AppendFunExecutorServiceBehaviorLockTest {
     @Test
     @DisplayName("writeLog：落库异常吞掉记 error，不中断流程提交")
     void writeLog落库异常不中断() {
-        when(processOperateLogMapper.insertSafe(any(ProcessOperateLogPO.class)))
+        when(processOperateLogRepository.insertSafe(any(ProcessOperateLog.class)))
                 .thenThrow(new RuntimeException("db down"));
 
         assertThatCode(() -> service.recordResult("executeSql", INST_ID, STEP_ID, USER_ID, TRIGGER, true, "x"))

@@ -8,8 +8,8 @@ import org.flowengine.common.core.utils.HttpBodyUtils;
 import org.flowengine.common.core.utils.SsrfGuard;
 import org.flowengine.database.security.DatabasePasswordEncryptor;
 import org.flowengine.database.service.IDatabaseConnService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.stereotype.Service;
@@ -31,11 +31,16 @@ import java.util.Set;
 /**
  * 步骤附加操作执行器：执行 SQL / HTTP 接口并写入流程操作日志。
  *
- * <p>依赖：{@link JdbcTemplate}（主库）、{@link ProcessOperateLogMapper}（流程日志表），
+ * <p>依赖：{@link JdbcTemplate}（主库）、{@link ProcessOperateLogRepository}（流程日志表端口），
  * 由 SubmitPostProcessService 在附加操作分发时调用。
  *
  * <p>约束：20261130-chenweihua —— 配置由流程设计者录入，属于可执行内容，
  * 因此 SQL 只允许 DML、单条且有超时；HTTP 必须过 SSRF 守卫且有连接/读取超时与响应上限。
+ *
+ * <p>20261213-chenweihua：AD-002 第十一批端口化。日志写入由 ProcessOperateLogMapper.insertSafe
+ * 直连换成 ProcessOperateLogRepository.insertSafe 既有端口（同一显式列集自定义 SQL，
+ * operate_time 本就不在该列集内，落库行为逐字不变）；
+ * 行为由 AppendFunExecutorServiceBehaviorLockTest 先行锁定。
  */
 @Slf4j
 @Service
@@ -54,7 +59,7 @@ public class AppendFunExecutorService {
     private static final int MAX_COMMENT_LENGTH = 180;
 
     private final JdbcTemplate jdbcTemplate;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     /** 按 connectionId 取数据源配置；密码由该模块加密保管，流程配置里只存 ID */
     private final IDatabaseConnService databaseConnService;
     private final DatabasePasswordEncryptor databasePasswordEncryptor;
@@ -232,21 +237,22 @@ public class AppendFunExecutorService {
             return;
         }
         try {
-            ProcessOperateLogPO po = new ProcessOperateLogPO();
-            po.setId(IdWorker.getId());
-            po.setProcessInstanceId(instId);
-            po.setStepInstanceId(stepId != null ? stepId : "");
-            po.setOperator(userId != null ? userId : "system");
-            po.setAction("APPEND_" + event.toUpperCase(Locale.ROOT));
-            po.setComment(truncate((success ? "附加操作成功：" : "附加操作失败：") + detail, MAX_COMMENT_LENGTH));
-            po.setOperateTime(LocalDateTime.now());
+            ProcessOperateLog po = ProcessOperateLog.builder()
+                    .id(IdWorker.getId())
+                    .processInstanceId(instId)
+                    .stepInstanceId(stepId != null ? stepId : "")
+                    .operator(userId != null ? userId : "system")
+                    .action("APPEND_" + event.toUpperCase(Locale.ROOT))
+                    .comment(truncate((success ? "附加操作成功：" : "附加操作失败：") + detail, MAX_COMMENT_LENGTH))
+                    .operateTime(LocalDateTime.now())
+                    .build();
             Map<String, Object> extra = new LinkedHashMap<>();
             extra.put("appendFun", event);
             extra.put("trigger", triggerType);
             extra.put("success", success);
             extra.put("detail", truncate(detail));
             po.setExtraData(JSON.toJSONString(extra));
-            processOperateLogMapper.insertSafe(po);
+            processOperateLogRepository.insertSafe(po);
         } catch (Exception e) {
             log.error("[附加操作] 写操作日志失败: instId={}, event={}", instId, event, e);
         }
