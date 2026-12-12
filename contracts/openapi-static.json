@@ -91216,7 +91216,7 @@
         "x-java-method": "downloadDocument",
         "x-permissions": [],
         "x-response-type": "ResponseEntity<Resource>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/office/OfficeFileDownloadController.java:211"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/office/OfficeFileDownloadController.java:206"
       }
     },
     "/fe/file/office-download/download": {
@@ -91266,7 +91266,7 @@
         "x-java-method": "getFileInfo",
         "x-permissions": [],
         "x-response-type": "R<FileInfo>",
-        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/office/OfficeFileDownloadController.java:245"
+        "x-source": "flowengine-filemanager-api/src/main/java/org/flowengine/filemanager/web/office/OfficeFileDownloadController.java:240"
       }
     },
     "/fe/file/office/close": {
