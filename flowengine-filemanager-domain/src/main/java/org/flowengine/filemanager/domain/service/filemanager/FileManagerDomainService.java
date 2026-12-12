@@ -305,13 +305,26 @@ public class FileManagerDomainService {
 
         FileShare share = shareOpt.get();
 
-        if (share.isExpired() || !share.isValid()) {
-            return ShareAccessResult.expired();
+        // 已删除/未生效/已过期按各自状态报错，不再统一吞成 EXPIRED
+        ShareStatus status = ShareStatus.determineStatus(
+                share.getDelFlag(), share.getEffectiveTime(), share.getExpireTime());
+        if (status != ShareStatus.VALID) {
+            switch (status) {
+                case DELETED:
+                    return ShareAccessResult.deleted();
+                case NOT_EFFECTIVE:
+                    return ShareAccessResult.notEffective();
+                default:
+                    return ShareAccessResult.expired();
+            }
         }
 
         if (share.requiresPassword()) {
-            if (!share.verifyPassword(password)) {
+            if (password == null || password.isEmpty()) {
                 return ShareAccessResult.passwordRequired();
+            }
+            if (!share.verifyPassword(password)) {
+                return ShareAccessResult.passwordError();
             }
         }
 
@@ -506,6 +519,14 @@ public class FileManagerDomainService {
 
         public static ShareAccessResult expired() {
             return new ShareAccessResult(false, "EXPIRED", "分享已过期", null);
+        }
+
+        public static ShareAccessResult deleted() {
+            return new ShareAccessResult(false, "DELETED", "分享已删除", null);
+        }
+
+        public static ShareAccessResult notEffective() {
+            return new ShareAccessResult(false, "NOT_EFFECTIVE", "分享未生效", null);
         }
 
         public static ShareAccessResult passwordRequired() {

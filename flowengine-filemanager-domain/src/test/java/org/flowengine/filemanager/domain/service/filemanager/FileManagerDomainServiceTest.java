@@ -237,32 +237,38 @@ class FileManagerDomainServiceTest {
     }
 
     @Test
-    void 访问分享_已删除或未生效也统一报EXPIRED_现状锁定() {
-        // 现状quirk：!isValid（含已删除/未生效）与已过期共用 EXPIRED/"分享已过期" 语义
+    void 访问分享_已删除报DELETED未生效报NOT_EFFECTIVE() {
+        // 修复后：不再与已过期共用 EXPIRED，按 ShareStatus 各自报错。
         FileShare deleted = FileShare.builder().shareCode("c").delFlag("1").build();
         when(shareRepo.findByShareCode("c")).thenReturn(Optional.of(deleted));
-        assertEquals("EXPIRED", service.accessShare("c", null).getErrorCode());
+        FileManagerDomainService.ShareAccessResult rd = service.accessShare("c", null);
+        assertEquals("DELETED", rd.getErrorCode());
+        assertEquals("分享已删除", rd.getErrorMessage());
 
         FileShare notEffective = FileShare.builder().shareCode("c").delFlag("0")
                 .effectiveTime(LocalDateTime.now().plusDays(1)).build();
-        assertEquals("EXPIRED", service.accessShare("c", null).getErrorCode());
+        when(shareRepo.findByShareCode("c")).thenReturn(Optional.of(notEffective));
+        FileManagerDomainService.ShareAccessResult rn = service.accessShare("c", null);
+        assertEquals("NOT_EFFECTIVE", rn.getErrorCode());
+        assertEquals("分享未生效", rn.getErrorMessage());
         verify(shareRepo, never()).save(any());
     }
 
     @Test
-    void 访问分享_密码错误返回PASSWORD_REQUIRED而非PASSWORD_ERROR_现状锁定() {
-        // 现状quirk：verifyPassword 失败走 passwordRequired()，passwordError() 工厂从未被使用
+    void 访问分享_密码错误报PASSWORD_ERROR未输密码报PASSWORD_REQUIRED() {
+        // 修复后：输了但错走 passwordError() 工厂；未输（null/空）才走 passwordRequired()。
         FileShare s = FileShare.builder().shareCode("c").delFlag("0").password("1234").build();
         when(shareRepo.findByShareCode("c")).thenReturn(Optional.of(s));
         FileManagerDomainService.ShareAccessResult r = service.accessShare("c", "wrong");
         assertFalse(r.isSuccess());
-        assertEquals("PASSWORD_REQUIRED", r.getErrorCode());
-        assertEquals("请输入提取密码", r.getErrorMessage());
+        assertEquals("PASSWORD_ERROR", r.getErrorCode());
+        assertEquals("提取密码错误", r.getErrorMessage());
+        FileManagerDomainService.ShareAccessResult rNull = service.accessShare("c", null);
+        assertEquals("PASSWORD_REQUIRED", rNull.getErrorCode());
+        assertEquals("请输入提取密码", rNull.getErrorMessage());
+        FileManagerDomainService.ShareAccessResult rEmpty = service.accessShare("c", "");
+        assertEquals("PASSWORD_REQUIRED", rEmpty.getErrorCode());
         verify(shareRepo, never()).save(any());
-        // passwordError 工厂存在但主流程未用，锁其文案
-        FileManagerDomainService.ShareAccessResult pe = FileManagerDomainService.ShareAccessResult.passwordError();
-        assertEquals("PASSWORD_ERROR", pe.getErrorCode());
-        assertEquals("提取密码错误", pe.getErrorMessage());
     }
 
     @Test
