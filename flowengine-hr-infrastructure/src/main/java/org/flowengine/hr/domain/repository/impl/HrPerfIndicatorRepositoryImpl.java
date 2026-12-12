@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrPerfIndicator;
 import org.flowengine.hr.domain.talent.repository.HrPerfIndicatorRepository;
 import org.flowengine.infrastructure.hr.mapper.HrPerfIndicatorMapper;
+import org.flowengine.infrastructure.hr.persistence.HrPerfIndicatorPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrPerfIndicatorConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -20,6 +22,7 @@ import java.util.List;
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  * 权重区间校验由应用层（PP2 靶）。
+ * M4 H1：Mapper 挂 HrPerfIndicatorPO，经 HrPerfIndicatorConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -35,19 +38,19 @@ public class HrPerfIndicatorRepositoryImpl implements HrPerfIndicatorRepository 
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrPerfIndicator> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrPerfIndicator::getId, id)
-                .eq(HrPerfIndicator::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrPerfIndicatorPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrPerfIndicatorPO::getId, id)
+                .eq(HrPerfIndicatorPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrPerfIndicatorConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrPerfIndicator> selectPage(int pageNum, int pageSize, HrPerfIndicator condition) {
-        LambdaQueryWrapper<HrPerfIndicator> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrPerfIndicator::getCreateTime).orderByDesc(HrPerfIndicator::getId);
-        Page<HrPerfIndicator> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrPerfIndicatorPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrPerfIndicatorPO::getCreateTime).orderByDesc(HrPerfIndicatorPO::getId);
+        Page<HrPerfIndicatorPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrPerfIndicatorConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -61,7 +64,9 @@ public class HrPerfIndicatorRepositoryImpl implements HrPerfIndicatorRepository 
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrPerfIndicatorPO po = HrPerfIndicatorConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -70,20 +75,20 @@ public class HrPerfIndicatorRepositoryImpl implements HrPerfIndicatorRepository 
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrPerfIndicator> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrPerfIndicator::getId, entity.getId())
-                .eq(HrPerfIndicator::getRevision, entity.getRevision())
-                .eq(HrPerfIndicator::getDelFlag, NOT_DELETED)
-                .set(HrPerfIndicator::getRevision, entity.getRevision() + 1)
-                .set(HrPerfIndicator::getUpdateTime, LocalDateTime.now())
-                .set(HrPerfIndicator::getName, entity.getName())
-                .set(HrPerfIndicator::getDefinition, entity.getDefinition())
-                .set(HrPerfIndicator::getDataSource, entity.getDataSource())
-                .set(HrPerfIndicator::getWeightMin, entity.getWeightMin())
-                .set(HrPerfIndicator::getWeightMax, entity.getWeightMax())
-                .set(HrPerfIndicator::getSequence, entity.getSequence())
-                .set(HrPerfIndicator::getRemark, entity.getRemark())
-                .set(HrPerfIndicator::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrPerfIndicatorPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrPerfIndicatorPO::getId, entity.getId())
+                .eq(HrPerfIndicatorPO::getRevision, entity.getRevision())
+                .eq(HrPerfIndicatorPO::getDelFlag, NOT_DELETED)
+                .set(HrPerfIndicatorPO::getRevision, entity.getRevision() + 1)
+                .set(HrPerfIndicatorPO::getUpdateTime, LocalDateTime.now())
+                .set(HrPerfIndicatorPO::getName, entity.getName())
+                .set(HrPerfIndicatorPO::getDefinition, entity.getDefinition())
+                .set(HrPerfIndicatorPO::getDataSource, entity.getDataSource())
+                .set(HrPerfIndicatorPO::getWeightMin, entity.getWeightMin())
+                .set(HrPerfIndicatorPO::getWeightMax, entity.getWeightMax())
+                .set(HrPerfIndicatorPO::getSequence, entity.getSequence())
+                .set(HrPerfIndicatorPO::getRemark, entity.getRemark())
+                .set(HrPerfIndicatorPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -92,25 +97,25 @@ public class HrPerfIndicatorRepositoryImpl implements HrPerfIndicatorRepository 
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrPerfIndicator> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrPerfIndicator::getId, ids)
-                .eq(HrPerfIndicator::getDelFlag, NOT_DELETED)
-                .set(HrPerfIndicator::getDelFlag, DELETED)
-                .set(HrPerfIndicator::getUpdateBy, operator)
-                .set(HrPerfIndicator::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrPerfIndicatorPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrPerfIndicatorPO::getId, ids)
+                .eq(HrPerfIndicatorPO::getDelFlag, NOT_DELETED)
+                .set(HrPerfIndicatorPO::getDelFlag, DELETED)
+                .set(HrPerfIndicatorPO::getUpdateBy, operator)
+                .set(HrPerfIndicatorPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrPerfIndicator> buildWrapper(HrPerfIndicator condition) {
-        LambdaQueryWrapper<HrPerfIndicator> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrPerfIndicator::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrPerfIndicatorPO> buildWrapper(HrPerfIndicator condition) {
+        LambdaQueryWrapper<HrPerfIndicatorPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrPerfIndicatorPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(StringUtils.isNotBlank(condition.getName()), HrPerfIndicator::getName, condition.getName())
-                .eq(StringUtils.isNotBlank(condition.getDataSource()), HrPerfIndicator::getDataSource, condition.getDataSource())
-                .eq(StringUtils.isNotBlank(condition.getSequence()), HrPerfIndicator::getSequence, condition.getSequence());
+                .eq(StringUtils.isNotBlank(condition.getName()), HrPerfIndicatorPO::getName, condition.getName())
+                .eq(StringUtils.isNotBlank(condition.getDataSource()), HrPerfIndicatorPO::getDataSource, condition.getDataSource())
+                .eq(StringUtils.isNotBlank(condition.getSequence()), HrPerfIndicatorPO::getSequence, condition.getSequence());
         return wrapper;
     }
 }

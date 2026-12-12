@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrFamily;
 import org.flowengine.hr.domain.core.repository.HrFamilyRepository;
 import org.flowengine.infrastructure.hr.mapper.HrFamilyMapper;
+import org.flowengine.infrastructure.hr.persistence.HrFamilyPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrFamilyConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrFamilyPO，经 HrFamilyConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrFamily> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrFamily::getId, id)
-                .eq(HrFamily::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrFamilyPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrFamilyPO::getId, id)
+                .eq(HrFamilyPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrFamilyConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrFamily> selectPage(int pageNum, int pageSize, HrFamily condition) {
-        LambdaQueryWrapper<HrFamily> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrFamily::getCreateTime).orderByDesc(HrFamily::getId);
-        Page<HrFamily> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrFamilyPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrFamilyPO::getCreateTime).orderByDesc(HrFamilyPO::getId);
+        Page<HrFamilyPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrFamilyConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrFamilyPO po = HrFamilyConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,19 +74,19 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrFamily> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrFamily::getId, entity.getId())
-                .eq(HrFamily::getRevision, entity.getRevision())
-                .eq(HrFamily::getDelFlag, NOT_DELETED)
-                .set(HrFamily::getRevision, entity.getRevision() + 1)
-                .set(HrFamily::getUpdateTime, LocalDateTime.now())
-                .set(HrFamily::getUserId, entity.getUserId())
-                .set(HrFamily::getName, entity.getName())
-                .set(HrFamily::getRelation, entity.getRelation())
-                .set(HrFamily::getPhone, entity.getPhone())
-                .set(HrFamily::getWorkUnit, entity.getWorkUnit())
-                .set(HrFamily::getRemark, entity.getRemark())
-                .set(HrFamily::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrFamilyPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrFamilyPO::getId, entity.getId())
+                .eq(HrFamilyPO::getRevision, entity.getRevision())
+                .eq(HrFamilyPO::getDelFlag, NOT_DELETED)
+                .set(HrFamilyPO::getRevision, entity.getRevision() + 1)
+                .set(HrFamilyPO::getUpdateTime, LocalDateTime.now())
+                .set(HrFamilyPO::getUserId, entity.getUserId())
+                .set(HrFamilyPO::getName, entity.getName())
+                .set(HrFamilyPO::getRelation, entity.getRelation())
+                .set(HrFamilyPO::getPhone, entity.getPhone())
+                .set(HrFamilyPO::getWorkUnit, entity.getWorkUnit())
+                .set(HrFamilyPO::getRemark, entity.getRemark())
+                .set(HrFamilyPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -90,25 +95,25 @@ public class HrFamilyRepositoryImpl implements HrFamilyRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrFamily> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrFamily::getId, ids)
-                .eq(HrFamily::getDelFlag, NOT_DELETED)
-                .set(HrFamily::getDelFlag, DELETED)
-                .set(HrFamily::getUpdateBy, operator)
-                .set(HrFamily::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrFamilyPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrFamilyPO::getId, ids)
+                .eq(HrFamilyPO::getDelFlag, NOT_DELETED)
+                .set(HrFamilyPO::getDelFlag, DELETED)
+                .set(HrFamilyPO::getUpdateBy, operator)
+                .set(HrFamilyPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrFamily> buildWrapper(HrFamily condition) {
-        LambdaQueryWrapper<HrFamily> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrFamily::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrFamilyPO> buildWrapper(HrFamily condition) {
+        LambdaQueryWrapper<HrFamilyPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrFamilyPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getUserId() != null, HrFamily::getUserId, condition.getUserId())
-                .like(StringUtils.isNotBlank(condition.getName()), HrFamily::getName, condition.getName())
-                .eq(StringUtils.isNotBlank(condition.getRelation()), HrFamily::getRelation, condition.getRelation());
+                .eq(condition.getUserId() != null, HrFamilyPO::getUserId, condition.getUserId())
+                .like(StringUtils.isNotBlank(condition.getName()), HrFamilyPO::getName, condition.getName())
+                .eq(StringUtils.isNotBlank(condition.getRelation()), HrFamilyPO::getRelation, condition.getRelation());
         return wrapper;
     }
 }

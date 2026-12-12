@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrBlacklist;
 import org.flowengine.hr.domain.core.repository.HrBlacklistRepository;
 import org.flowengine.infrastructure.hr.mapper.HrBlacklistMapper;
+import org.flowengine.infrastructure.hr.persistence.HrBlacklistPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrBlacklistConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrBlacklistPO，经 HrBlacklistConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrBlacklist> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrBlacklist::getId, id)
-                .eq(HrBlacklist::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrBlacklistPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrBlacklistPO::getId, id)
+                .eq(HrBlacklistPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrBlacklistConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrBlacklist> selectPage(int pageNum, int pageSize, HrBlacklist condition) {
-        LambdaQueryWrapper<HrBlacklist> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrBlacklist::getCreateTime).orderByDesc(HrBlacklist::getId);
-        Page<HrBlacklist> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrBlacklistPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrBlacklistPO::getCreateTime).orderByDesc(HrBlacklistPO::getId);
+        Page<HrBlacklistPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrBlacklistConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrBlacklistPO po = HrBlacklistConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,18 +74,18 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrBlacklist> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrBlacklist::getId, entity.getId())
-                .eq(HrBlacklist::getRevision, entity.getRevision())
-                .eq(HrBlacklist::getDelFlag, NOT_DELETED)
-                .set(HrBlacklist::getRevision, entity.getRevision() + 1)
-                .set(HrBlacklist::getUpdateTime, LocalDateTime.now())
-                .set(HrBlacklist::getName, entity.getName())
-                .set(HrBlacklist::getPhone, entity.getPhone())
-                .set(HrBlacklist::getReason, entity.getReason())
-                .set(HrBlacklist::getAttachments, entity.getAttachments())
-                .set(HrBlacklist::getRemark, entity.getRemark())
-                .set(HrBlacklist::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrBlacklistPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrBlacklistPO::getId, entity.getId())
+                .eq(HrBlacklistPO::getRevision, entity.getRevision())
+                .eq(HrBlacklistPO::getDelFlag, NOT_DELETED)
+                .set(HrBlacklistPO::getRevision, entity.getRevision() + 1)
+                .set(HrBlacklistPO::getUpdateTime, LocalDateTime.now())
+                .set(HrBlacklistPO::getName, entity.getName())
+                .set(HrBlacklistPO::getPhone, entity.getPhone())
+                .set(HrBlacklistPO::getReason, entity.getReason())
+                .set(HrBlacklistPO::getAttachments, entity.getAttachments())
+                .set(HrBlacklistPO::getRemark, entity.getRemark())
+                .set(HrBlacklistPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -89,24 +94,24 @@ public class HrBlacklistRepositoryImpl implements HrBlacklistRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrBlacklist> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrBlacklist::getId, ids)
-                .eq(HrBlacklist::getDelFlag, NOT_DELETED)
-                .set(HrBlacklist::getDelFlag, DELETED)
-                .set(HrBlacklist::getUpdateBy, operator)
-                .set(HrBlacklist::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrBlacklistPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrBlacklistPO::getId, ids)
+                .eq(HrBlacklistPO::getDelFlag, NOT_DELETED)
+                .set(HrBlacklistPO::getDelFlag, DELETED)
+                .set(HrBlacklistPO::getUpdateBy, operator)
+                .set(HrBlacklistPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrBlacklist> buildWrapper(HrBlacklist condition) {
-        LambdaQueryWrapper<HrBlacklist> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrBlacklist::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrBlacklistPO> buildWrapper(HrBlacklist condition) {
+        LambdaQueryWrapper<HrBlacklistPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrBlacklistPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .like(StringUtils.isNotBlank(condition.getName()), HrBlacklist::getName, condition.getName())
-                .eq(StringUtils.isNotBlank(condition.getPhone()), HrBlacklist::getPhone, condition.getPhone());
+                .like(StringUtils.isNotBlank(condition.getName()), HrBlacklistPO::getName, condition.getName())
+                .eq(StringUtils.isNotBlank(condition.getPhone()), HrBlacklistPO::getPhone, condition.getPhone());
         return wrapper;
     }
 }

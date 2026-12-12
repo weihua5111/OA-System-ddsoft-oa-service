@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrWorkExp;
 import org.flowengine.hr.domain.core.repository.HrWorkExpRepository;
 import org.flowengine.infrastructure.hr.mapper.HrWorkExpMapper;
+import org.flowengine.infrastructure.hr.persistence.HrWorkExpPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrWorkExpConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrWorkExpPO，经 HrWorkExpConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrWorkExpRepositoryImpl implements HrWorkExpRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrWorkExp> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrWorkExp::getId, id)
-                .eq(HrWorkExp::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrWorkExpPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrWorkExpPO::getId, id)
+                .eq(HrWorkExpPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrWorkExpConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrWorkExp> selectPage(int pageNum, int pageSize, HrWorkExp condition) {
-        LambdaQueryWrapper<HrWorkExp> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrWorkExp::getCreateTime).orderByDesc(HrWorkExp::getId);
-        Page<HrWorkExp> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrWorkExpPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrWorkExpPO::getCreateTime).orderByDesc(HrWorkExpPO::getId);
+        Page<HrWorkExpPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrWorkExpConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrWorkExpRepositoryImpl implements HrWorkExpRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrWorkExpPO po = HrWorkExpConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,20 +74,20 @@ public class HrWorkExpRepositoryImpl implements HrWorkExpRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrWorkExp> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrWorkExp::getId, entity.getId())
-                .eq(HrWorkExp::getRevision, entity.getRevision())
-                .eq(HrWorkExp::getDelFlag, NOT_DELETED)
-                .set(HrWorkExp::getRevision, entity.getRevision() + 1)
-                .set(HrWorkExp::getUpdateTime, LocalDateTime.now())
-                .set(HrWorkExp::getUserId, entity.getUserId())
-                .set(HrWorkExp::getCompany, entity.getCompany())
-                .set(HrWorkExp::getPosition, entity.getPosition())
-                .set(HrWorkExp::getStartDate, entity.getStartDate())
-                .set(HrWorkExp::getEndDate, entity.getEndDate())
-                .set(HrWorkExp::getDescription, entity.getDescription())
-                .set(HrWorkExp::getRemark, entity.getRemark())
-                .set(HrWorkExp::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrWorkExpPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrWorkExpPO::getId, entity.getId())
+                .eq(HrWorkExpPO::getRevision, entity.getRevision())
+                .eq(HrWorkExpPO::getDelFlag, NOT_DELETED)
+                .set(HrWorkExpPO::getRevision, entity.getRevision() + 1)
+                .set(HrWorkExpPO::getUpdateTime, LocalDateTime.now())
+                .set(HrWorkExpPO::getUserId, entity.getUserId())
+                .set(HrWorkExpPO::getCompany, entity.getCompany())
+                .set(HrWorkExpPO::getPosition, entity.getPosition())
+                .set(HrWorkExpPO::getStartDate, entity.getStartDate())
+                .set(HrWorkExpPO::getEndDate, entity.getEndDate())
+                .set(HrWorkExpPO::getDescription, entity.getDescription())
+                .set(HrWorkExpPO::getRemark, entity.getRemark())
+                .set(HrWorkExpPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -91,24 +96,24 @@ public class HrWorkExpRepositoryImpl implements HrWorkExpRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrWorkExp> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrWorkExp::getId, ids)
-                .eq(HrWorkExp::getDelFlag, NOT_DELETED)
-                .set(HrWorkExp::getDelFlag, DELETED)
-                .set(HrWorkExp::getUpdateBy, operator)
-                .set(HrWorkExp::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrWorkExpPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrWorkExpPO::getId, ids)
+                .eq(HrWorkExpPO::getDelFlag, NOT_DELETED)
+                .set(HrWorkExpPO::getDelFlag, DELETED)
+                .set(HrWorkExpPO::getUpdateBy, operator)
+                .set(HrWorkExpPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrWorkExp> buildWrapper(HrWorkExp condition) {
-        LambdaQueryWrapper<HrWorkExp> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrWorkExp::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrWorkExpPO> buildWrapper(HrWorkExp condition) {
+        LambdaQueryWrapper<HrWorkExpPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrWorkExpPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getUserId() != null, HrWorkExp::getUserId, condition.getUserId())
-                .like(StringUtils.isNotBlank(condition.getCompany()), HrWorkExp::getCompany, condition.getCompany());
+                .eq(condition.getUserId() != null, HrWorkExpPO::getUserId, condition.getUserId())
+                .like(StringUtils.isNotBlank(condition.getCompany()), HrWorkExpPO::getCompany, condition.getCompany());
         return wrapper;
     }
 }

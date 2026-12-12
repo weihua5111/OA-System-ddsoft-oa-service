@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrReminderRule;
 import org.flowengine.hr.domain.core.repository.HrReminderRuleRepository;
 import org.flowengine.infrastructure.hr.mapper.HrReminderRuleMapper;
+import org.flowengine.infrastructure.hr.persistence.HrReminderRulePO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrReminderRuleConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrReminderRulePO，经 HrReminderRuleConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrReminderRule> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrReminderRule::getId, id)
-                .eq(HrReminderRule::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrReminderRulePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrReminderRulePO::getId, id)
+                .eq(HrReminderRulePO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrReminderRuleConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrReminderRule> selectPage(int pageNum, int pageSize, HrReminderRule condition) {
-        LambdaQueryWrapper<HrReminderRule> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrReminderRule::getCreateTime).orderByDesc(HrReminderRule::getId);
-        Page<HrReminderRule> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrReminderRulePO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrReminderRulePO::getCreateTime).orderByDesc(HrReminderRulePO::getId);
+        Page<HrReminderRulePO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrReminderRuleConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrReminderRulePO po = HrReminderRuleConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,17 +74,17 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrReminderRule> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrReminderRule::getId, entity.getId())
-                .eq(HrReminderRule::getRevision, entity.getRevision())
-                .eq(HrReminderRule::getDelFlag, NOT_DELETED)
-                .set(HrReminderRule::getRevision, entity.getRevision() + 1)
-                .set(HrReminderRule::getUpdateTime, LocalDateTime.now())
-                .set(HrReminderRule::getKind, entity.getKind())
-                .set(HrReminderRule::getAheadDays, entity.getAheadDays())
-                .set(HrReminderRule::getEnabled, entity.getEnabled())
-                .set(HrReminderRule::getRemark, entity.getRemark())
-                .set(HrReminderRule::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrReminderRulePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrReminderRulePO::getId, entity.getId())
+                .eq(HrReminderRulePO::getRevision, entity.getRevision())
+                .eq(HrReminderRulePO::getDelFlag, NOT_DELETED)
+                .set(HrReminderRulePO::getRevision, entity.getRevision() + 1)
+                .set(HrReminderRulePO::getUpdateTime, LocalDateTime.now())
+                .set(HrReminderRulePO::getKind, entity.getKind())
+                .set(HrReminderRulePO::getAheadDays, entity.getAheadDays())
+                .set(HrReminderRulePO::getEnabled, entity.getEnabled())
+                .set(HrReminderRulePO::getRemark, entity.getRemark())
+                .set(HrReminderRulePO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -88,24 +93,24 @@ public class HrReminderRuleRepositoryImpl implements HrReminderRuleRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrReminderRule> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrReminderRule::getId, ids)
-                .eq(HrReminderRule::getDelFlag, NOT_DELETED)
-                .set(HrReminderRule::getDelFlag, DELETED)
-                .set(HrReminderRule::getUpdateBy, operator)
-                .set(HrReminderRule::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrReminderRulePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrReminderRulePO::getId, ids)
+                .eq(HrReminderRulePO::getDelFlag, NOT_DELETED)
+                .set(HrReminderRulePO::getDelFlag, DELETED)
+                .set(HrReminderRulePO::getUpdateBy, operator)
+                .set(HrReminderRulePO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrReminderRule> buildWrapper(HrReminderRule condition) {
-        LambdaQueryWrapper<HrReminderRule> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrReminderRule::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrReminderRulePO> buildWrapper(HrReminderRule condition) {
+        LambdaQueryWrapper<HrReminderRulePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrReminderRulePO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(StringUtils.isNotBlank(condition.getKind()), HrReminderRule::getKind, condition.getKind())
-                .eq(condition.getEnabled() != null, HrReminderRule::getEnabled, condition.getEnabled());
+                .eq(StringUtils.isNotBlank(condition.getKind()), HrReminderRulePO::getKind, condition.getKind())
+                .eq(condition.getEnabled() != null, HrReminderRulePO::getEnabled, condition.getEnabled());
         return wrapper;
     }
 }

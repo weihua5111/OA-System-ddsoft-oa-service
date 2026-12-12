@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrHandoverItem;
 import org.flowengine.hr.domain.core.repository.HrHandoverItemRepository;
 import org.flowengine.infrastructure.hr.mapper.HrHandoverItemMapper;
+import org.flowengine.infrastructure.hr.persistence.HrHandoverItemPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrHandoverItemConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrHandoverItemPO，经 HrHandoverItemConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrHandoverItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrHandoverItem::getId, id)
-                .eq(HrHandoverItem::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrHandoverItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHandoverItemPO::getId, id)
+                .eq(HrHandoverItemPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrHandoverItemConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrHandoverItem> selectPage(int pageNum, int pageSize, HrHandoverItem condition) {
-        LambdaQueryWrapper<HrHandoverItem> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrHandoverItem::getCreateTime).orderByDesc(HrHandoverItem::getId);
-        Page<HrHandoverItem> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrHandoverItemPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrHandoverItemPO::getCreateTime).orderByDesc(HrHandoverItemPO::getId);
+        Page<HrHandoverItemPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrHandoverItemConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrHandoverItemPO po = HrHandoverItemConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,18 +74,18 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrHandoverItem> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrHandoverItem::getId, entity.getId())
-                .eq(HrHandoverItem::getRevision, entity.getRevision())
-                .eq(HrHandoverItem::getDelFlag, NOT_DELETED)
-                .set(HrHandoverItem::getRevision, entity.getRevision() + 1)
-                .set(HrHandoverItem::getUpdateTime, LocalDateTime.now())
-                .set(HrHandoverItem::getOffboardingId, entity.getOffboardingId())
-                .set(HrHandoverItem::getItem, entity.getItem())
-                .set(HrHandoverItem::getOwner, entity.getOwner())
-                .set(HrHandoverItem::getDone, entity.getDone())
-                .set(HrHandoverItem::getRemark, entity.getRemark())
-                .set(HrHandoverItem::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrHandoverItemPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrHandoverItemPO::getId, entity.getId())
+                .eq(HrHandoverItemPO::getRevision, entity.getRevision())
+                .eq(HrHandoverItemPO::getDelFlag, NOT_DELETED)
+                .set(HrHandoverItemPO::getRevision, entity.getRevision() + 1)
+                .set(HrHandoverItemPO::getUpdateTime, LocalDateTime.now())
+                .set(HrHandoverItemPO::getOffboardingId, entity.getOffboardingId())
+                .set(HrHandoverItemPO::getItem, entity.getItem())
+                .set(HrHandoverItemPO::getOwner, entity.getOwner())
+                .set(HrHandoverItemPO::getDone, entity.getDone())
+                .set(HrHandoverItemPO::getRemark, entity.getRemark())
+                .set(HrHandoverItemPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -89,12 +94,12 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrHandoverItem> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrHandoverItem::getId, ids)
-                .eq(HrHandoverItem::getDelFlag, NOT_DELETED)
-                .set(HrHandoverItem::getDelFlag, DELETED)
-                .set(HrHandoverItem::getUpdateBy, operator)
-                .set(HrHandoverItem::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrHandoverItemPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrHandoverItemPO::getId, ids)
+                .eq(HrHandoverItemPO::getDelFlag, NOT_DELETED)
+                .set(HrHandoverItemPO::getDelFlag, DELETED)
+                .set(HrHandoverItemPO::getUpdateBy, operator)
+                .set(HrHandoverItemPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
@@ -103,24 +108,24 @@ public class HrHandoverItemRepositoryImpl implements HrHandoverItemRepository {
         if (offboardingId == null) {
             return List.of();
         }
-        LambdaQueryWrapper<HrHandoverItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrHandoverItem::getOffboardingId, offboardingId)
-                .eq(HrHandoverItem::getDelFlag, NOT_DELETED)
-                .orderByAsc(HrHandoverItem::getId);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<HrHandoverItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHandoverItemPO::getOffboardingId, offboardingId)
+                .eq(HrHandoverItemPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(HrHandoverItemPO::getId);
+        return mapper.selectList(wrapper).stream().map(HrHandoverItemConverter::toDomain).toList();
     }
 
-    private LambdaQueryWrapper<HrHandoverItem> buildWrapper(HrHandoverItem condition) {
-        LambdaQueryWrapper<HrHandoverItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrHandoverItem::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrHandoverItemPO> buildWrapper(HrHandoverItem condition) {
+        LambdaQueryWrapper<HrHandoverItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHandoverItemPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getOffboardingId() != null, HrHandoverItem::getOffboardingId, condition.getOffboardingId())
-                .like(StringUtils.isNotBlank(condition.getItem()), HrHandoverItem::getItem, condition.getItem())
-                .eq(StringUtils.isNotBlank(condition.getOwner()), HrHandoverItem::getOwner, condition.getOwner())
-                .eq(condition.getDone() != null, HrHandoverItem::getDone, condition.getDone());
+                .eq(condition.getOffboardingId() != null, HrHandoverItemPO::getOffboardingId, condition.getOffboardingId())
+                .like(StringUtils.isNotBlank(condition.getItem()), HrHandoverItemPO::getItem, condition.getItem())
+                .eq(StringUtils.isNotBlank(condition.getOwner()), HrHandoverItemPO::getOwner, condition.getOwner())
+                .eq(condition.getDone() != null, HrHandoverItemPO::getDone, condition.getDone());
         return wrapper;
     }
 }

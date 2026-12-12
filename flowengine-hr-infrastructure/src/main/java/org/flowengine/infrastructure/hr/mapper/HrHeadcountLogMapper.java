@@ -2,11 +2,11 @@ package org.flowengine.infrastructure.hr.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.hr.domain.core.entity.HrHeadcountLog;
+import org.flowengine.infrastructure.hr.persistence.HrHeadcountLogPO;
 
 /**
  * 编制调整留痕 Mapper。纯 CRUD，无非平凡 SQL（零 XML、零裸 SQL，条件在仓储实现用 Wrapper 构建）。
  */
 @Mapper
-public interface HrHeadcountLogMapper extends BaseMapper<HrHeadcountLog> {
+public interface HrHeadcountLogMapper extends BaseMapper<HrHeadcountLogPO> {
 }

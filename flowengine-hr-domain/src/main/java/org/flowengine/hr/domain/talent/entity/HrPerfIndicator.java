@@ -1,8 +1,5 @@
 package org.flowengine.hr.domain.talent.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -19,20 +16,18 @@ import java.time.LocalDateTime;
  * 取数口径+权重上下限（百分数 0~100）；方案引用时权重须落区间且合计 100
  * 由应用层校验（PP2 权重 90 校验靶）；适用序列中文枚举照 B0 hr_job_level.sequence 逐字。
  *
- * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
+ * <p>纯 POJO（M4 H1：表映射注解剥离至 infrastructure 侧 HrPerfIndicatorPO，字段与 Jackson 契约键逐字不变）；
  * id 雪花 Long + ToStringSerializer 字符串出参（Long 外键同）；JSON 整块 text 列用 String；
  * date 列 LocalDate、timestamp 列 LocalDateTime、numeric 列 BigDecimal、boolean 列 Boolean。
  */
 @Data
 @Accessors(chain = true)
-@TableName("hr_perf_indicator")
 public class HrPerfIndicator implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 主键（雪花 ID，应用层生成，序列化为字符串避免前端精度丢失） */
-    @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 

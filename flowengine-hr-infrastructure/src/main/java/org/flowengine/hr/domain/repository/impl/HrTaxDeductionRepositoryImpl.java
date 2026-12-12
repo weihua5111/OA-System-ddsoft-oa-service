@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.payroll.entity.HrTaxDeduction;
 import org.flowengine.hr.domain.payroll.repository.HrTaxDeductionRepository;
 import org.flowengine.infrastructure.hr.mapper.HrTaxDeductionMapper;
+import org.flowengine.infrastructure.hr.persistence.HrTaxDeductionPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrTaxDeductionConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -20,6 +22,7 @@ import java.util.List;
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  * 「仅 reviewed=true 且年度匹配参与累计预扣」的过滤由查询条件（reviewed/year）或应用层承接。
+ * M4 H1：Mapper 挂 HrTaxDeductionPO，经 HrTaxDeductionConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -35,19 +38,19 @@ public class HrTaxDeductionRepositoryImpl implements HrTaxDeductionRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrTaxDeduction> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTaxDeduction::getId, id)
-                .eq(HrTaxDeduction::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrTaxDeductionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTaxDeductionPO::getId, id)
+                .eq(HrTaxDeductionPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrTaxDeductionConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrTaxDeduction> selectPage(int pageNum, int pageSize, HrTaxDeduction condition) {
-        LambdaQueryWrapper<HrTaxDeduction> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrTaxDeduction::getCreateTime).orderByDesc(HrTaxDeduction::getId);
-        Page<HrTaxDeduction> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrTaxDeductionPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrTaxDeductionPO::getCreateTime).orderByDesc(HrTaxDeductionPO::getId);
+        Page<HrTaxDeductionPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrTaxDeductionConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -61,7 +64,9 @@ public class HrTaxDeductionRepositoryImpl implements HrTaxDeductionRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrTaxDeductionPO po = HrTaxDeductionConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -70,19 +75,19 @@ public class HrTaxDeductionRepositoryImpl implements HrTaxDeductionRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTaxDeduction> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrTaxDeduction::getId, entity.getId())
-                .eq(HrTaxDeduction::getRevision, entity.getRevision())
-                .eq(HrTaxDeduction::getDelFlag, NOT_DELETED)
-                .set(HrTaxDeduction::getRevision, entity.getRevision() + 1)
-                .set(HrTaxDeduction::getUpdateTime, LocalDateTime.now())
-                .set(HrTaxDeduction::getUserId, entity.getUserId())
-                .set(HrTaxDeduction::getKind, entity.getKind())
-                .set(HrTaxDeduction::getMonthlyAmount, entity.getMonthlyAmount())
-                .set(HrTaxDeduction::getYear, entity.getYear())
-                .set(HrTaxDeduction::getReviewed, entity.getReviewed())
-                .set(HrTaxDeduction::getRemark, entity.getRemark())
-                .set(HrTaxDeduction::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrTaxDeductionPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrTaxDeductionPO::getId, entity.getId())
+                .eq(HrTaxDeductionPO::getRevision, entity.getRevision())
+                .eq(HrTaxDeductionPO::getDelFlag, NOT_DELETED)
+                .set(HrTaxDeductionPO::getRevision, entity.getRevision() + 1)
+                .set(HrTaxDeductionPO::getUpdateTime, LocalDateTime.now())
+                .set(HrTaxDeductionPO::getUserId, entity.getUserId())
+                .set(HrTaxDeductionPO::getKind, entity.getKind())
+                .set(HrTaxDeductionPO::getMonthlyAmount, entity.getMonthlyAmount())
+                .set(HrTaxDeductionPO::getYear, entity.getYear())
+                .set(HrTaxDeductionPO::getReviewed, entity.getReviewed())
+                .set(HrTaxDeductionPO::getRemark, entity.getRemark())
+                .set(HrTaxDeductionPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -91,12 +96,12 @@ public class HrTaxDeductionRepositoryImpl implements HrTaxDeductionRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTaxDeduction> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrTaxDeduction::getId, ids)
-                .eq(HrTaxDeduction::getDelFlag, NOT_DELETED)
-                .set(HrTaxDeduction::getDelFlag, DELETED)
-                .set(HrTaxDeduction::getUpdateBy, operator)
-                .set(HrTaxDeduction::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrTaxDeductionPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrTaxDeductionPO::getId, ids)
+                .eq(HrTaxDeductionPO::getDelFlag, NOT_DELETED)
+                .set(HrTaxDeductionPO::getDelFlag, DELETED)
+                .set(HrTaxDeductionPO::getUpdateBy, operator)
+                .set(HrTaxDeductionPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
@@ -105,25 +110,25 @@ public class HrTaxDeductionRepositoryImpl implements HrTaxDeductionRepository {
         if (userId == null) {
             return List.of();
         }
-        LambdaQueryWrapper<HrTaxDeduction> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTaxDeduction::getUserId, userId)
-                .eq(HrTaxDeduction::getDelFlag, NOT_DELETED)
-                .orderByDesc(HrTaxDeduction::getYear)
-                .orderByAsc(HrTaxDeduction::getId);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<HrTaxDeductionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTaxDeductionPO::getUserId, userId)
+                .eq(HrTaxDeductionPO::getDelFlag, NOT_DELETED)
+                .orderByDesc(HrTaxDeductionPO::getYear)
+                .orderByAsc(HrTaxDeductionPO::getId);
+        return mapper.selectList(wrapper).stream().map(HrTaxDeductionConverter::toDomain).toList();
     }
 
-    private LambdaQueryWrapper<HrTaxDeduction> buildWrapper(HrTaxDeduction condition) {
-        LambdaQueryWrapper<HrTaxDeduction> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTaxDeduction::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrTaxDeductionPO> buildWrapper(HrTaxDeduction condition) {
+        LambdaQueryWrapper<HrTaxDeductionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTaxDeductionPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getUserId() != null, HrTaxDeduction::getUserId, condition.getUserId())
-                .eq(StringUtils.isNotBlank(condition.getKind()), HrTaxDeduction::getKind, condition.getKind())
-                .eq(condition.getYear() != null, HrTaxDeduction::getYear, condition.getYear())
-                .eq(condition.getReviewed() != null, HrTaxDeduction::getReviewed, condition.getReviewed());
+                .eq(condition.getUserId() != null, HrTaxDeductionPO::getUserId, condition.getUserId())
+                .eq(StringUtils.isNotBlank(condition.getKind()), HrTaxDeductionPO::getKind, condition.getKind())
+                .eq(condition.getYear() != null, HrTaxDeductionPO::getYear, condition.getYear())
+                .eq(condition.getReviewed() != null, HrTaxDeductionPO::getReviewed, condition.getReviewed());
         return wrapper;
     }
 }

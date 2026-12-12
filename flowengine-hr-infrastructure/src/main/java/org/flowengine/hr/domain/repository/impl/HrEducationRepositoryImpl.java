@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrEducation;
 import org.flowengine.hr.domain.core.repository.HrEducationRepository;
 import org.flowengine.infrastructure.hr.mapper.HrEducationMapper;
+import org.flowengine.infrastructure.hr.persistence.HrEducationPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrEducationConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrEducationPO，经 HrEducationConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrEducation> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrEducation::getId, id)
-                .eq(HrEducation::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrEducationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrEducationPO::getId, id)
+                .eq(HrEducationPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrEducationConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrEducation> selectPage(int pageNum, int pageSize, HrEducation condition) {
-        LambdaQueryWrapper<HrEducation> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrEducation::getCreateTime).orderByDesc(HrEducation::getId);
-        Page<HrEducation> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrEducationPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrEducationPO::getCreateTime).orderByDesc(HrEducationPO::getId);
+        Page<HrEducationPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrEducationConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrEducationPO po = HrEducationConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,20 +74,20 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrEducation> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrEducation::getId, entity.getId())
-                .eq(HrEducation::getRevision, entity.getRevision())
-                .eq(HrEducation::getDelFlag, NOT_DELETED)
-                .set(HrEducation::getRevision, entity.getRevision() + 1)
-                .set(HrEducation::getUpdateTime, LocalDateTime.now())
-                .set(HrEducation::getUserId, entity.getUserId())
-                .set(HrEducation::getSchool, entity.getSchool())
-                .set(HrEducation::getMajor, entity.getMajor())
-                .set(HrEducation::getDegree, entity.getDegree())
-                .set(HrEducation::getStartDate, entity.getStartDate())
-                .set(HrEducation::getEndDate, entity.getEndDate())
-                .set(HrEducation::getRemark, entity.getRemark())
-                .set(HrEducation::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrEducationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrEducationPO::getId, entity.getId())
+                .eq(HrEducationPO::getRevision, entity.getRevision())
+                .eq(HrEducationPO::getDelFlag, NOT_DELETED)
+                .set(HrEducationPO::getRevision, entity.getRevision() + 1)
+                .set(HrEducationPO::getUpdateTime, LocalDateTime.now())
+                .set(HrEducationPO::getUserId, entity.getUserId())
+                .set(HrEducationPO::getSchool, entity.getSchool())
+                .set(HrEducationPO::getMajor, entity.getMajor())
+                .set(HrEducationPO::getDegree, entity.getDegree())
+                .set(HrEducationPO::getStartDate, entity.getStartDate())
+                .set(HrEducationPO::getEndDate, entity.getEndDate())
+                .set(HrEducationPO::getRemark, entity.getRemark())
+                .set(HrEducationPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -91,25 +96,25 @@ public class HrEducationRepositoryImpl implements HrEducationRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrEducation> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrEducation::getId, ids)
-                .eq(HrEducation::getDelFlag, NOT_DELETED)
-                .set(HrEducation::getDelFlag, DELETED)
-                .set(HrEducation::getUpdateBy, operator)
-                .set(HrEducation::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrEducationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrEducationPO::getId, ids)
+                .eq(HrEducationPO::getDelFlag, NOT_DELETED)
+                .set(HrEducationPO::getDelFlag, DELETED)
+                .set(HrEducationPO::getUpdateBy, operator)
+                .set(HrEducationPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrEducation> buildWrapper(HrEducation condition) {
-        LambdaQueryWrapper<HrEducation> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrEducation::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrEducationPO> buildWrapper(HrEducation condition) {
+        LambdaQueryWrapper<HrEducationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrEducationPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getUserId() != null, HrEducation::getUserId, condition.getUserId())
-                .like(StringUtils.isNotBlank(condition.getSchool()), HrEducation::getSchool, condition.getSchool())
-                .eq(StringUtils.isNotBlank(condition.getDegree()), HrEducation::getDegree, condition.getDegree());
+                .eq(condition.getUserId() != null, HrEducationPO::getUserId, condition.getUserId())
+                .like(StringUtils.isNotBlank(condition.getSchool()), HrEducationPO::getSchool, condition.getSchool())
+                .eq(StringUtils.isNotBlank(condition.getDegree()), HrEducationPO::getDegree, condition.getDegree());
         return wrapper;
     }
 }

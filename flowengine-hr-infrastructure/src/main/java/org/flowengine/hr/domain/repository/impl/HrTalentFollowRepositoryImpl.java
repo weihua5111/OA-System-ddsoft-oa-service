@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTalentFollow;
 import org.flowengine.hr.domain.core.repository.HrTalentFollowRepository;
 import org.flowengine.infrastructure.hr.mapper.HrTalentFollowMapper;
+import org.flowengine.infrastructure.hr.persistence.HrTalentFollowPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrTalentFollowConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H1：Mapper 挂 HrTalentFollowPO，经 HrTalentFollowConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrTalentFollow> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTalentFollow::getId, id)
-                .eq(HrTalentFollow::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrTalentFollowPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTalentFollowPO::getId, id)
+                .eq(HrTalentFollowPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrTalentFollowConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrTalentFollow> selectPage(int pageNum, int pageSize, HrTalentFollow condition) {
-        LambdaQueryWrapper<HrTalentFollow> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrTalentFollow::getCreateTime).orderByDesc(HrTalentFollow::getId);
-        Page<HrTalentFollow> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrTalentFollowPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrTalentFollowPO::getCreateTime).orderByDesc(HrTalentFollowPO::getId);
+        Page<HrTalentFollowPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrTalentFollowConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -55,12 +58,12 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
         if (talentIds == null || talentIds.isEmpty()) {
             return List.of();
         }
-        LambdaQueryWrapper<HrTalentFollow> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(HrTalentFollow::getTalentId, talentIds)
-                .eq(HrTalentFollow::getDelFlag, NOT_DELETED)
-                .orderByAsc(HrTalentFollow::getFollowTime)
-                .orderByAsc(HrTalentFollow::getId);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<HrTalentFollowPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(HrTalentFollowPO::getTalentId, talentIds)
+                .eq(HrTalentFollowPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(HrTalentFollowPO::getFollowTime)
+                .orderByAsc(HrTalentFollowPO::getId);
+        return mapper.selectList(wrapper).stream().map(HrTalentFollowConverter::toDomain).toList();
     }
 
     @Override
@@ -74,7 +77,9 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrTalentFollowPO po = HrTalentFollowConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -83,18 +88,18 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTalentFollow> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrTalentFollow::getId, entity.getId())
-                .eq(HrTalentFollow::getRevision, entity.getRevision())
-                .eq(HrTalentFollow::getDelFlag, NOT_DELETED)
-                .set(HrTalentFollow::getRevision, entity.getRevision() + 1)
-                .set(HrTalentFollow::getUpdateTime, LocalDateTime.now())
-                .set(HrTalentFollow::getTalentId, entity.getTalentId())
-                .set(HrTalentFollow::getFollowTime, entity.getFollowTime())
-                .set(HrTalentFollow::getContent, entity.getContent())
-                .set(HrTalentFollow::getFollowBy, entity.getFollowBy())
-                .set(HrTalentFollow::getRemark, entity.getRemark())
-                .set(HrTalentFollow::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrTalentFollowPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrTalentFollowPO::getId, entity.getId())
+                .eq(HrTalentFollowPO::getRevision, entity.getRevision())
+                .eq(HrTalentFollowPO::getDelFlag, NOT_DELETED)
+                .set(HrTalentFollowPO::getRevision, entity.getRevision() + 1)
+                .set(HrTalentFollowPO::getUpdateTime, LocalDateTime.now())
+                .set(HrTalentFollowPO::getTalentId, entity.getTalentId())
+                .set(HrTalentFollowPO::getFollowTime, entity.getFollowTime())
+                .set(HrTalentFollowPO::getContent, entity.getContent())
+                .set(HrTalentFollowPO::getFollowBy, entity.getFollowBy())
+                .set(HrTalentFollowPO::getRemark, entity.getRemark())
+                .set(HrTalentFollowPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -103,24 +108,24 @@ public class HrTalentFollowRepositoryImpl implements HrTalentFollowRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTalentFollow> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrTalentFollow::getId, ids)
-                .eq(HrTalentFollow::getDelFlag, NOT_DELETED)
-                .set(HrTalentFollow::getDelFlag, DELETED)
-                .set(HrTalentFollow::getUpdateBy, operator)
-                .set(HrTalentFollow::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrTalentFollowPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrTalentFollowPO::getId, ids)
+                .eq(HrTalentFollowPO::getDelFlag, NOT_DELETED)
+                .set(HrTalentFollowPO::getDelFlag, DELETED)
+                .set(HrTalentFollowPO::getUpdateBy, operator)
+                .set(HrTalentFollowPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrTalentFollow> buildWrapper(HrTalentFollow condition) {
-        LambdaQueryWrapper<HrTalentFollow> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTalentFollow::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrTalentFollowPO> buildWrapper(HrTalentFollow condition) {
+        LambdaQueryWrapper<HrTalentFollowPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTalentFollowPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getTalentId() != null, HrTalentFollow::getTalentId, condition.getTalentId())
-                .eq(StringUtils.isNotBlank(condition.getFollowBy()), HrTalentFollow::getFollowBy, condition.getFollowBy());
+                .eq(condition.getTalentId() != null, HrTalentFollowPO::getTalentId, condition.getTalentId())
+                .eq(StringUtils.isNotBlank(condition.getFollowBy()), HrTalentFollowPO::getFollowBy, condition.getFollowBy());
         return wrapper;
     }
 }
