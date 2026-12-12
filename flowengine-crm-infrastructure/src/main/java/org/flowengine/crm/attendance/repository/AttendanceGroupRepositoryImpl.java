@@ -47,7 +47,8 @@ public class AttendanceGroupRepositoryImpl implements AttendanceGroupRepository 
 
     @Override
     public AttendanceGroup findByTimeRange(String startTime, String endTime) {
-        AttendanceGroupPO po = groupMapper.findByTimeRange(startTime);
+        // startTime/endTime 都真正参与过滤：组时间段须覆盖整个查询区间
+        AttendanceGroupPO po = groupMapper.findByTimeRange(startTime, endTime);
         return convertToEntity(po);
     }
 

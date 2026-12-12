@@ -18,10 +18,11 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * {@link AttendanceGroupMapper} 注解 SQL 绑定锁定（冻结区：只锁现状，不修口径）。
+ * {@link AttendanceGroupMapper} 注解 SQL 绑定锁定（#25 裁决后更新为新行为）。
  *
- * <p>钉死 findByTimeRange 的「参数在比较左侧」写法（#{currentTime} >= start_time），
- * 以及 existsTimeConflict 的 excludeId 双占位与 IS NULL 兜底、返回 boolean 的现状。
+ * <p>findByTimeRange 旧口径「#{currentTime} >= start_time 单参、endTime 被忽略」
+ * 已改为双参覆盖判定（start_time <= startTime AND end_time >= endTime）+ ORDER BY id ASC；
+ * existsTimeConflict 的 excludeId 双占位与 IS NULL 兜底、返回 boolean 维持现状。
  */
 @Tag("dev")
 @Tag("local")
@@ -52,19 +53,19 @@ class AttendanceGroupMapperBindingTest {
     }
 
     @Test
-    @DisplayName("findByTimeRange：绑定存在，enable='1'，currentTime 在比较左侧，LIMIT 1，返回 PO")
-    void findByTimeRange绑定与参数位置() {
+    @DisplayName("findByTimeRange：双参覆盖判定（start_time<=startTime AND end_time>=endTime），ORDER BY id ASC + LIMIT 1")
+    void findByTimeRange绑定与双参覆盖() {
         MappedStatement ms = ms("findByTimeRange");
         assertThat(ms.getSqlCommandType()).isEqualTo(SqlCommandType.SELECT);
         assertThat(ms.getResultMaps().get(0).getType()).isEqualTo(AttendanceGroupPO.class);
-        Map<String, Object> params = Map.of("currentTime", "09:30:00");
+        Map<String, Object> params = Map.of("startTime", "09:30:00", "endTime", "17:30:00");
         String sql = ms.getBoundSql(params).getSql();
         assertThat(sql).contains("SELECT * FROM attendance_group WHERE del_flag = '0'");
         assertThat(sql).contains("AND enable = '1'");
-        assertThat(sql).contains("AND ? >= start_time");
-        assertThat(sql).contains("AND ? <= end_time");
-        assertThat(sql).contains("LIMIT 1");
-        assertThat(paramNames("findByTimeRange", params)).containsExactly("currentTime", "currentTime");
+        assertThat(sql).contains("AND start_time <= ?");
+        assertThat(sql).contains("AND end_time >= ?");
+        assertThat(sql).contains("ORDER BY id ASC LIMIT 1");
+        assertThat(paramNames("findByTimeRange", params)).containsExactly("startTime", "endTime");
     }
 
     @Test

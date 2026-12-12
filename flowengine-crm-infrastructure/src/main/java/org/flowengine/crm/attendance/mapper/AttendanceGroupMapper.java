@@ -13,14 +13,18 @@ import org.flowengine.crm.attendance.infrastructure.persistence.AttendanceGroupP
 public interface AttendanceGroupMapper extends BaseMapper<AttendanceGroupPO> {
 
     /**
-     * 根据时间段查询考勤组
+     * 根据时间段查询考勤组：组时间段须完整覆盖查询区间 [startTime, endTime]。
+     * 修复原先只拿 startTime 当 currentTime、endTime 被忽略的缺陷；
+     * 调用方传点查询（startTime == endTime）时语义等价于「该时刻在组时间段内」。
+     * ORDER BY id ASC 保证多组命中时 LIMIT 1 取数确定。
      */
     @Select("SELECT * FROM attendance_group WHERE del_flag = '0' " +
             "AND enable = '1' " +
-            "AND #{currentTime} >= start_time " +
-            "AND #{currentTime} <= end_time " +
-            "LIMIT 1")
-    AttendanceGroupPO findByTimeRange(@Param("currentTime") String currentTime);
+            "AND start_time <= #{startTime} " +
+            "AND end_time >= #{endTime} " +
+            "ORDER BY id ASC LIMIT 1")
+    AttendanceGroupPO findByTimeRange(@Param("startTime") String startTime,
+                                      @Param("endTime") String endTime);
 
     /**
      * 检查时间是否冲突

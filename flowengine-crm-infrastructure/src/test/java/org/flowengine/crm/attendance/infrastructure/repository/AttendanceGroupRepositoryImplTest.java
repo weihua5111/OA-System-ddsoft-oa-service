@@ -31,9 +31,9 @@ import static org.mockito.Mockito.when;
 /**
  * {@link AttendanceGroupRepositoryImpl} 适配器契约锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>现状 quirks 逐字锁住（只报不修）：
- * findByTimeRange(startTime, endTime) 忽略 endTime，只把 startTime 当 currentTime 传 mapper；
- * findByUserId(userId) 忽略 userId，返回全部启用考勤组（源码注释自认「简化实现」）。
+ * <p>#25 裁决后更新：findByTimeRange(startTime, endTime) 双参真正透传（旧 quirk「忽略 endTime」已修）。
+ * 现状 quirk 仍锁住（待 #26）：findByUserId(userId) 忽略 userId，
+ * 返回全部启用考勤组（源码注释自认「简化实现」）。
  */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
@@ -132,12 +132,12 @@ class AttendanceGroupRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("现状 quirk：findByTimeRange(startTime, endTime) 忽略 endTime，只传 startTime 给 mapper")
-    void findByTimeRange忽略endTime() {
+    @DisplayName("#25 修复后：findByTimeRange(startTime, endTime) 双参原样透传 mapper，endTime 真正参与过滤")
+    void findByTimeRange双参透传() {
         AttendanceGroupPO po = fullPo();
-        when(groupMapper.findByTimeRange("09:30:00")).thenReturn(po);
+        when(groupMapper.findByTimeRange("09:30:00", "17:30:00")).thenReturn(po);
         assertMapped(repository.findByTimeRange("09:30:00", "17:30:00"), po);
-        verify(groupMapper).findByTimeRange("09:30:00");
+        verify(groupMapper).findByTimeRange("09:30:00", "17:30:00");
         verifyNoMoreInteractions(groupMapper);
     }
 
