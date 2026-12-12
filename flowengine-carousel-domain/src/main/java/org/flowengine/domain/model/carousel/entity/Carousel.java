@@ -115,6 +115,39 @@ public class Carousel implements Serializable {
     }
 
     /**
+     * 创建期初始化：配置项按入参<b>无条件覆盖</b>工厂缺省（null 同样覆盖，
+     * 沿用 add 用例存量口径），并记录创建人与创建时间。
+     */
+    public void initForCreate(Integer gridColumns, Boolean autoPlay, Integer displayTime,
+                              BigDecimal transitionSpeed, String remark, String createBy) {
+        this.gridColumns = gridColumns;
+        this.autoPlay = autoPlay;
+        this.displayTime = displayTime;
+        this.transitionSpeed = transitionSpeed;
+        this.remark = remark;
+        this.createBy = createBy;
+        this.createTime = LocalDateTime.now();
+    }
+
+    /**
+     * 编辑覆盖：基本信息 patch（null 不改），状态与备注仅非 null 时生效，
+     * 记录更新人与更新时间。判定与赋值全部针对入参新值，而非 this 旧值。
+     */
+    public void applyUpdate(String name, Integer styleId, Integer gridColumns, Boolean autoPlay,
+                            Integer displayTime, BigDecimal transitionSpeed, Integer status,
+                            String remark, String updateBy) {
+        updateBasicInfo(name, styleId, gridColumns, autoPlay, displayTime, transitionSpeed);
+        if (status != null) {
+            updateStatus(status);
+        }
+        if (remark != null) {
+            this.remark = remark;
+        }
+        this.updateBy = updateBy;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /**
      * 标记为已删除
      */
     public void markDeleted() {

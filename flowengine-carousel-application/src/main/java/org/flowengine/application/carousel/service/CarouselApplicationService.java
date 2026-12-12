@@ -9,7 +9,6 @@ import org.flowengine.domain.model.carousel.repository.CarouselRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,13 +59,8 @@ public class CarouselApplicationService {
     @Transactional
     public Long add(CarouselAddDTO dto, String userId) {
         Carousel carousel = Carousel.create(dto.getName(), dto.getStyleId());
-        carousel.setGridColumns(dto.getGridColumns());
-        carousel.setAutoPlay(dto.getAutoPlay());
-        carousel.setDisplayTime(dto.getDisplayTime());
-        carousel.setTransitionSpeed(dto.getTransitionSpeed());
-        carousel.setRemark(dto.getRemark());
-        carousel.setCreateBy(userId);
-        carousel.setCreateTime(LocalDateTime.now());
+        carousel.initForCreate(dto.getGridColumns(), dto.getAutoPlay(), dto.getDisplayTime(),
+                dto.getTransitionSpeed(), dto.getRemark(), userId);
         Carousel saved = repository.save(carousel);
         return saved.getId();
     }
@@ -81,16 +75,9 @@ public class CarouselApplicationService {
             return false;
         }
         Carousel carousel = carouselOpt.get();
-        carousel.updateBasicInfo(dto.getName(), dto.getStyleId(), dto.getGridColumns(),
-                dto.getAutoPlay(), dto.getDisplayTime(), dto.getTransitionSpeed());
-        if (dto.getStatus() != null) {
-            carousel.updateStatus(dto.getStatus());
-        }
-        if (dto.getRemark() != null) {
-            carousel.setRemark(dto.getRemark());
-        }
-        carousel.setUpdateBy(userId);
-        carousel.setUpdateTime(LocalDateTime.now());
+        carousel.applyUpdate(dto.getName(), dto.getStyleId(), dto.getGridColumns(),
+                dto.getAutoPlay(), dto.getDisplayTime(), dto.getTransitionSpeed(),
+                dto.getStatus(), dto.getRemark(), userId);
         repository.update(carousel);
         return true;
     }
@@ -123,13 +110,8 @@ public class CarouselApplicationService {
             throw new IllegalArgumentException("轮播图不存在");
         }
         CarouselImage image = CarouselImage.create(dto.getCarouselId(), dto.getImageUrl());
-        image.setDescription(dto.getDescription());
-        image.setShowDescription(dto.getShowDescription());
-        image.setLinkUrl(dto.getLinkUrl());
-        image.setOpenMode(dto.getOpenMode());
-        image.setSortOrder(dto.getSortOrder());
-        image.setCreateBy(userId);
-        image.setCreateTime(LocalDateTime.now());
+        image.initForCreate(dto.getDescription(), dto.getShowDescription(), dto.getLinkUrl(),
+                dto.getOpenMode(), dto.getSortOrder(), userId);
         CarouselImage saved = repository.saveImage(image);
         return saved.getId();
     }
@@ -144,16 +126,8 @@ public class CarouselApplicationService {
             return false;
         }
         CarouselImage image = imageOpt.get();
-        image.updateInfo(dto.getImageUrl(), dto.getDescription(), dto.getShowDescription(),
-                dto.getLinkUrl(), dto.getOpenMode());
-        if (dto.getSortOrder() != null) {
-            image.updateSortOrder(dto.getSortOrder());
-        }
-        if (dto.getStatus() != null) {
-            image.updateStatus(dto.getStatus());
-        }
-        image.setUpdateBy(userId);
-        image.setUpdateTime(LocalDateTime.now());
+        image.applyUpdate(dto.getImageUrl(), dto.getDescription(), dto.getShowDescription(),
+                dto.getLinkUrl(), dto.getOpenMode(), dto.getSortOrder(), dto.getStatus(), userId);
         repository.updateImage(image);
         return true;
     }
@@ -179,11 +153,8 @@ public class CarouselApplicationService {
             CarouselImage image = repository.findImageById(imageId)
                     .orElseThrow(() -> new IllegalArgumentException("图片不存在: " + imageId));
             // 防止篡改请求把其他轮播图的图片移动到当前轮播图的排序序列中。
-            if (!carouselId.equals(image.getCarouselId())) {
-                throw new IllegalArgumentException("图片不属于当前轮播图: " + imageId);
-            }
-            image.updateSortOrder(i);
-            image.setUpdateTime(LocalDateTime.now());
+            image.requireBelongsTo(carouselId);
+            image.applySortOrder(i);
             repository.updateImage(image);
         }
         return true;

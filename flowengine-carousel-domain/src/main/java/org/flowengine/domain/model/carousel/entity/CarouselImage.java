@@ -115,6 +115,56 @@ public class CarouselImage implements Serializable {
     }
 
     /**
+     * 创建期初始化：展示项按入参<b>无条件覆盖</b>工厂缺省（null 同样覆盖，
+     * 沿用 addImage 用例存量口径），并记录创建人与创建时间。
+     */
+    public void initForCreate(String description, Boolean showDescription, String linkUrl,
+                              String openMode, Integer sortOrder, String createBy) {
+        this.description = description;
+        this.showDescription = showDescription;
+        this.linkUrl = linkUrl;
+        this.openMode = openMode;
+        this.sortOrder = sortOrder;
+        this.createBy = createBy;
+        this.createTime = LocalDateTime.now();
+    }
+
+    /**
+     * 编辑覆盖：图片信息 patch（null 不改），排序号与状态仅非 null 时生效，
+     * 记录更新人与更新时间。判定与赋值全部针对入参新值，而非 this 旧值。
+     */
+    public void applyUpdate(String imageUrl, String description, Boolean showDescription,
+                            String linkUrl, String openMode, Integer sortOrder, Integer status,
+                            String updateBy) {
+        updateInfo(imageUrl, description, showDescription, linkUrl, openMode);
+        if (sortOrder != null) {
+            updateSortOrder(sortOrder);
+        }
+        if (status != null) {
+            updateStatus(status);
+        }
+        this.updateBy = updateBy;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /**
+     * 排序落位：写入排序号并刷新更新时间（批量排序用例专用）。
+     */
+    public void applySortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
+        this.updateTime = LocalDateTime.now();
+    }
+
+    /**
+     * 归属守卫：防止篡改请求把其他轮播图的图片混入当前轮播图的排序序列。
+     */
+    public void requireBelongsTo(Long carouselId) {
+        if (!carouselId.equals(this.carouselId)) {
+            throw new IllegalArgumentException("图片不属于当前轮播图: " + this.id);
+        }
+    }
+
+    /**
      * 标记为已删除
      */
     public void markDeleted() {
