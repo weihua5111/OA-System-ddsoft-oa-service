@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -31,8 +32,8 @@ import static org.mockito.Mockito.when;
 /**
  * {@link FeCrmTemplateCategoryRepositoryImpl} 适配器契约锁定。
  *
- * <p>钉死：selectByName 的 categoryType 可选等值、selectByIds 按「查询返回顺序」
- * 去重返回（List.copyOf(byId.values())，不是入参顺序 —— 与多数仓储不同，按现状锁）、
+ * <p>钉死：selectByName 的 categoryType 可选等值、selectByIds 按入参顺序回填
+ * （多数派口径：缺失 id 跳过、重复 id 取首条）、
  * sort_order ASC + id ASC、LIMIT 500、逻辑删除拼装。
  */
 @ExtendWith(MockitoExtension.class)
@@ -161,7 +162,7 @@ class FeCrmTemplateCategoryRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("selectByIds：null/空返回空集；按查询返回顺序去重（现状口径，非入参顺序）；in + 软删")
+    @DisplayName("selectByIds：null/空返回空集；按入参顺序回填（多数派口径），缺失 id 跳过；in + 软删")
     @SuppressWarnings("unchecked")
     void selectByIds返回顺序口径() {
         assertThat(repository.selectByIds(null)).isEmpty();
@@ -170,10 +171,12 @@ class FeCrmTemplateCategoryRepositoryImplTest {
 
         when(mapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(List.of(po(2L), po(1L), po(2L)));
         assertThat(repository.selectByIds(List.of(1L, 2L)))
+                .extracting(FeCrmTemplateCategory::getId).containsExactly(1L, 2L);
+        assertThat(repository.selectByIds(List.of(2L, 9L, 1L)))
                 .extracting(FeCrmTemplateCategory::getId).containsExactly(2L, 1L);
         ArgumentCaptor<LambdaQueryWrapper<FeCrmTemplateCategoryPO>> captor =
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
-        verify(mapper).selectList(captor.capture());
+        verify(mapper, times(2)).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment()).contains("id IN").contains("del_flag =");
     }
 

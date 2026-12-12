@@ -15,6 +15,7 @@ import org.flowengine.crm.infrastructure.persistence.converter.FeCrmTemplateCate
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -92,9 +93,17 @@ public class FeCrmTemplateCategoryRepositoryImpl implements FeCrmTemplateCategor
                 .eq(FeCrmTemplateCategoryPO::getDelFlag, NOT_DELETED);
         Map<Long, FeCrmTemplateCategory> byId = new LinkedHashMap<>();
         for (FeCrmTemplateCategoryPO po : mapper.selectList(wrapper)) {
-            byId.put(po.getId(), FeCrmTemplateCategoryConverter.toDomain(po));
+            byId.putIfAbsent(po.getId(), FeCrmTemplateCategoryConverter.toDomain(po));
         }
-        return List.copyOf(byId.values());
+        // 保持入参顺序：批量接口的调用方按入参下标取结果，顺序变了就会张冠李戴
+        List<FeCrmTemplateCategory> ordered = new ArrayList<>(ids.size());
+        for (Long id : ids) {
+            FeCrmTemplateCategory found = byId.get(id);
+            if (found != null) {
+                ordered.add(found);
+            }
+        }
+        return ordered;
     }
 
     @Override

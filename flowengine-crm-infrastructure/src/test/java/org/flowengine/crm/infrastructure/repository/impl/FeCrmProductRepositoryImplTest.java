@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -35,7 +36,7 @@ import static org.mockito.Mockito.when;
  * {@link FeCrmProductRepositoryImpl} 适配器契约锁定。
  *
  * <p>钉死：双 Mapper 分工（产品 / 分类）、categoryIds 优先于 categoryId、
- * 分类树三升序 + LIMIT 500、selectCategoriesByIds 按查询返回顺序去重、
+ * 分类树三升序 + LIMIT 500、selectCategoriesByIds 按入参顺序回填（多数派口径）、
  * product_no 升序、selectByProductNo 不 trim（与联系人/客户判重不同，按现状锁）。
  */
 @ExtendWith(MockitoExtension.class)
@@ -198,7 +199,7 @@ class FeCrmProductRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("selectCategoriesByIds：null/空返回空集；按查询返回顺序去重（现状口径）；in + 软删")
+    @DisplayName("selectCategoriesByIds：null/空返回空集；按入参顺序回填（多数派口径），缺失 id 跳过；in + 软删")
     @SuppressWarnings("unchecked")
     void selectCategoriesByIds顺序口径() {
         assertThat(repository.selectCategoriesByIds(null)).isEmpty();
@@ -208,10 +209,12 @@ class FeCrmProductRepositoryImplTest {
         when(categoryMapper.selectList(any(LambdaQueryWrapper.class)))
                 .thenReturn(List.of(categoryPo(2L), categoryPo(1L), categoryPo(2L)));
         assertThat(repository.selectCategoriesByIds(List.of(1L, 2L)))
+                .extracting(FeCrmProductCategory::getId).containsExactly(1L, 2L);
+        assertThat(repository.selectCategoriesByIds(List.of(2L, 9L, 1L)))
                 .extracting(FeCrmProductCategory::getId).containsExactly(2L, 1L);
         ArgumentCaptor<LambdaQueryWrapper<FeCrmProductCategoryPO>> captor =
                 ArgumentCaptor.forClass(LambdaQueryWrapper.class);
-        verify(categoryMapper).selectList(captor.capture());
+        verify(categoryMapper, times(2)).selectList(captor.capture());
         assertThat(captor.getValue().getSqlSegment()).contains("id IN").contains("del_flag =");
     }
 
