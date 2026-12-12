@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>失效流程：{@code evict/delete/evictPattern} 同时清 L1 + 清 Redis，保证多实例一致性。
  *
  * <p>兼容性：所有现有 API 签名保持不变，调用方（ImGroupQuickAppService、
- * ImHotspotCacheService、ImMonitoringSessionService、ImReplyEvaluationService）
+ * ImHotspotCacheService、ImMonitoringSessionService）
  * 无需任何改动。
  *
  */
