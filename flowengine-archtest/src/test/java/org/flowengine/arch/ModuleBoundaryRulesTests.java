@@ -149,7 +149,10 @@ class ModuleBoundaryRulesTests {
             // 实测 401 → 336（-65），按只减不增同步收紧。
             // 2026-12-12 R6-8（753bbd44e）：核实无新可安全端口化项，删除死代码 ImCustomService
             // 及 2 个仅被其引用的 DTO（全仓零消费方核验），实测 336 → 251（-85）。
-            Map.entry("im", 251));
+            // 2026-12-12 裁决修复批（cb187e3b6）：用户裁决 #8 全仓 FQN 闭包核验零消费方后
+            // 删除 ImReplyEvaluationService 及其独占闭包（application 版 MessageRatingRequestDTO、
+            // ImReplyContentMapper/XML/PO），纯删除无新增边，实测 251 → 208（-43）。
+            Map.entry("im", 208));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
