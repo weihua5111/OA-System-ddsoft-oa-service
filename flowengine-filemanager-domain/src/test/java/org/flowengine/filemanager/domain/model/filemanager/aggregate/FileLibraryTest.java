@@ -58,21 +58,21 @@ class FileLibraryTest {
     }
 
     @Test
-    void 全参构造器不含fileMd5_现状锁定() {
-        // 现状：43 个字段但全参构造器只有 42 参，fileMd5 被遗漏，只能靠 builder/setter 赋值
+    void 全参构造器43参含fileMd5() {
+        // 修复后：43 字段对 43 参，fileMd5 按字段声明顺序位于 fileSuffix 之后，可直接构造赋值。
         LocalDateTime t = LocalDateTime.of(2026, 1, 1, 0, 0);
-        FileLibrary f = new FileLibrary(1L, "n", 2L, "file", "docx",
+        FileLibrary f = new FileLibrary(1L, "n", 2L, "file", "docx", "md5",
                 "href", "path", 3L, 1, "/p", "orig", 5, "0",
                 "0", "num", "1", 8L, "lt", "1", "desc", "[]", 7,
                 "cb", t, "ub", t, "tc", "rm", "cover", "title", 12,
                 "tb", "bc", "bi", "layout", 2, "cat", "icon", "color", "st",
                 1, t);
-        assertNull(f.getFileMd5());
+        assertEquals("md5", f.getFileMd5());
         assertEquals("href", f.getFileHref());
         assertEquals("orig", f.getFileOrigUrl());
         assertEquals("num", f.getFileNum());
         assertEquals(1, f.getFileExists());
-        // builder 支持 fileMd5
+        // builder 路径不受影响
         assertEquals("md5", FileLibrary.builder().fileMd5("md5").build().getFileMd5());
     }
 

@@ -324,7 +324,7 @@ public class FileLibrary {
     public FileLibrary() {}
 
     public FileLibrary(Long id, String fileName, Long fileSize, String fileType, String fileSuffix,
-                      String fileHref, String filePath, Long fileParentId, Integer fileFloor,
+                      String fileMd5, String fileHref, String filePath, Long fileParentId, Integer fileFloor,
                       String fileParentPath, String fileOrigUrl, Integer versionNum, String delFlag,
                       String recycleFlag, String fileNum, String libraryFlag, Long libraryId,
                       String libraryType, String isPublic, String description, String tags, Integer sortOrder,
@@ -338,6 +338,7 @@ public class FileLibrary {
         this.fileSize = fileSize;
         this.fileType = fileType;
         this.fileSuffix = fileSuffix;
+        this.fileMd5 = fileMd5;
         this.fileHref = fileHref;
         this.filePath = filePath;
         this.fileParentId = fileParentId;
