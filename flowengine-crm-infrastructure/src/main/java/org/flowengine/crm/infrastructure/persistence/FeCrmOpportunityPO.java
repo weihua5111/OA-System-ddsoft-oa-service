@@ -29,7 +29,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_opportunity")
+@TableName(value = "fe_crm_opportunity", autoResultMap = true)
 public class FeCrmOpportunityPO {
 
     @TableId(type = IdType.ASSIGN_ID)

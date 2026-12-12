@@ -25,7 +25,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("collab_task")
+@TableName(value = "collab_task", autoResultMap = true)
 public class FeCrmTaskPO {
 
     @TableId(type = IdType.ASSIGN_ID)

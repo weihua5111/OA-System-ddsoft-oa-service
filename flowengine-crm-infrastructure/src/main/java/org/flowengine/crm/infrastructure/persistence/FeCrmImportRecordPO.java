@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_import_record")
+@TableName(value = "fe_crm_import_record", autoResultMap = true)
 public class FeCrmImportRecordPO {
 
     @TableId(type = IdType.ASSIGN_ID)

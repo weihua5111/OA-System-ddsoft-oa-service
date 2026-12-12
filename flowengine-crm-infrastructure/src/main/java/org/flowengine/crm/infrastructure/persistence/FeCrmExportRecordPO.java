@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_export_record")
+@TableName(value = "fe_crm_export_record", autoResultMap = true)
 public class FeCrmExportRecordPO {
 
     @TableId(type = IdType.ASSIGN_ID)

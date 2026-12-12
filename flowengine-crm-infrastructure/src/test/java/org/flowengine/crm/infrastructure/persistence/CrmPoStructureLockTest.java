@@ -94,8 +94,8 @@ class CrmPoStructureLockTest {
         TableName tableName = c.getAnnotation(TableName.class);
         assertThat(tableName).as("%s 必须标注 @TableName", spec).isNotNull();
         assertThat(tableName.value()).as("%s 表名", spec).isEqualTo(spec.table());
-        // 现状：全部 PO 均未开启 autoResultMap（jsonb typeHandler 只作用于写参数），按现状锁
-        assertThat(tableName.autoResultMap()).as("%s autoResultMap 现状", spec).isFalse();
+        // #14：全部 PO 开启 autoResultMap=true，jsonb typeHandler 读写对称（查询结果映射也走声明的 handler）
+        assertThat(tableName.autoResultMap()).as("%s autoResultMap 应开启", spec).isTrue();
 
         Map<String, Field> actual = declaredInstanceFields(c);
         Map<String, Map<String, String>> expected = parseFields(spec);

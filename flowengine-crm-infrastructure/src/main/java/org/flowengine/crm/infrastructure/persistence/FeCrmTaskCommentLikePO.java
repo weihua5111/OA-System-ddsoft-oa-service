@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_task_comment_like")
+@TableName(value = "fe_crm_task_comment_like", autoResultMap = true)
 public class FeCrmTaskCommentLikePO {
 
     @TableId(type = IdType.ASSIGN_ID)

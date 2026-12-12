@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_blessing_holiday")
+@TableName(value = "fe_crm_blessing_holiday", autoResultMap = true)
 public class FeCrmBlessingHolidayPO {
 
     @TableId(type = IdType.ASSIGN_ID)

@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_sms_record")
+@TableName(value = "fe_crm_sms_record", autoResultMap = true)
 public class FeCrmSmsRecordPO {
 
     @TableId(type = IdType.ASSIGN_ID)

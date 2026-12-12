@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_email_task")
+@TableName(value = "fe_crm_email_task", autoResultMap = true)
 public class FeCrmEmailTaskPO {
 
     @TableId(type = IdType.ASSIGN_ID)

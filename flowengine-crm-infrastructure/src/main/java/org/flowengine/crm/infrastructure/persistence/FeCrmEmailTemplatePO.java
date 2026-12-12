@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_crm_email_template")
+@TableName(value = "fe_crm_email_template", autoResultMap = true)
 public class FeCrmEmailTemplatePO {
 
     @TableId(type = IdType.ASSIGN_ID)
