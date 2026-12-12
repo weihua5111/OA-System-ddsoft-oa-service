@@ -19,8 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * {@link CheckInRecordMapper} 注解 SQL 绑定锁定（冻结区：只锁现状，不修口径）。
  *
- * <p>现状 quirks 一并锁住：findTodayCheckIn / findTodayCheckInByType 是 LIMIT 1 但无 ORDER BY
- * （同一天多条时取哪条由存储顺序决定）；findByUserIdAndDate 无 LIMIT。
+ * <p>#31 裁决后更新：findTodayCheckIn 补「今日最新」确定性排序（check_in_time DESC, id DESC），
+ * findTodayCheckInByType 补「该类型今日最早」排序（check_in_time ASC, id ASC），
+ * 旧 quirk「LIMIT 1 无 ORDER BY 取哪条由存储顺序决定」已修；findByUserIdAndDate 无 LIMIT 维持现状。
  */
 @Tag("dev")
 @Tag("local")
@@ -66,24 +67,24 @@ class CheckInRecordMapperBindingTest {
     }
 
     @Test
-    @DisplayName("findTodayCheckIn：绑定存在，LIMIT 1 但无 ORDER BY（现状 quirk：取哪条由存储顺序决定）")
-    void findTodayCheckIn绑定与无排序quirk() {
+    @DisplayName("#31 修复后：findTodayCheckIn 取今日最新，ORDER BY check_in_time DESC, id DESC + LIMIT 1")
+    void findTodayCheckIn绑定与最新排序() {
         Map<String, Object> params = Map.of("userId", 1L, "checkDate", "2026-12-01");
         String sql = ms("findTodayCheckIn").getBoundSql(params).getSql();
         assertThat(sql).contains("SELECT * FROM attendance_checkin_record WHERE del_flag = '0'");
-        assertThat(sql).contains("AND user_id = ? AND check_in_date = ? LIMIT 1");
-        assertThat(sql).doesNotContain("ORDER BY");
+        assertThat(sql).contains("AND user_id = ? AND check_in_date = ?");
+        assertThat(sql).contains("ORDER BY check_in_time DESC, id DESC LIMIT 1");
         assertThat(ms("findTodayCheckIn").getResultMaps().get(0).getType()).isEqualTo(CheckInRecordPO.class);
     }
 
     @Test
-    @DisplayName("findTodayCheckInByType：绑定存在，追加 check_in_type 等值，LIMIT 1 无 ORDER BY")
+    @DisplayName("#31 修复后：findTodayCheckInByType 取该类型今日最早，ORDER BY check_in_time ASC, id ASC + LIMIT 1")
     void findTodayCheckInByType绑定() {
         Map<String, Object> params = Map.of("userId", 1L, "checkDate", "2026-12-01", "checkInType", "1");
         String sql = ms("findTodayCheckInByType").getBoundSql(params).getSql();
         assertThat(sql).contains("AND user_id = ? AND check_in_date = ?");
-        assertThat(sql).contains("AND check_in_type = ? LIMIT 1");
-        assertThat(sql).doesNotContain("ORDER BY");
+        assertThat(sql).contains("AND check_in_type = ?");
+        assertThat(sql).contains("ORDER BY check_in_time ASC, id ASC LIMIT 1");
         assertThat(paramNames("findTodayCheckInByType", params))
                 .containsExactly("userId", "checkDate", "checkInType");
     }
