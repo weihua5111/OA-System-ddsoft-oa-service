@@ -32,7 +32,7 @@ public interface InstBackRepository {
      *
      * <p>口径逐字沿用 {@code InstBackMapper#deleteByInstId}
      * （DELETE FROM fe_wf_inst_back WHERE inst_id = ?），本端口不做加工。
-     * 注意：同 Mapper 的 selectByInstId 无 SQL 绑定属已知存量隐患，本端口刻意不收录。
+     * 注：同 Mapper 的 selectByInstId 原无 SQL 绑定（存量隐患），现已补 @Select 注解修复。
      *
      * @param instId 流程实例ID
      * @return 删除行数（Mapper 返回值原样透传）
