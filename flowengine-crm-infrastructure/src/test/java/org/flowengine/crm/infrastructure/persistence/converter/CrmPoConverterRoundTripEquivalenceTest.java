@@ -28,15 +28,20 @@ import static org.flowengine.crm.infrastructure.persistence.converter.CrmConvert
  *   <li>null 入参两侧同返回 null。</li>
  * </ul>
  *
- * <p>现状锁定的已知不对称（疑似 bug，只报不修）：
+ * <p>字段集不对称说明（有意设计）：
  * <ul>
- *   <li>ApprovalFlow/BizChangeLog/CustomerOwnership 的 PO 有 updateTime 列而域模型没有，往返必丢；</li>
  *   <li>FeCrmTaskPO 的 10 个 collab 投影列 + participantIds 不进域模型（仓储层派生写入，属有意设计）。</li>
  * </ul>
  *
- * <p>已修复（用户裁决 fix/b3-crm-conv #12）：Customer/Lead/Opportunity/Order/Payment 五个转换器
- * toPO 原不回写 isTop（置顶标记在「读→改→写」链路静默丢失），现补回写，isTop 双向往返差分=0，
- * 故移除这五个用例的 lostBoth("isTop") 锁定。
+ * <p>已修复（用户裁决 fix/b3-crm-conv）：
+ * <ul>
+ *   <li>#12 Customer/Lead/Opportunity/Order/Payment 五个转换器 toPO 原不回写 isTop
+ *       （置顶标记在「读→改→写」链路静默丢失），现补回写，isTop 双向往返差分=0，
+ *       移除这五个用例的 lostBoth("isTop") 锁定；</li>
+ *   <li>#13 ApprovalFlow/BizChangeLog/CustomerOwnership 域模型原缺 updateTime（PO 有该列，
+ *       往返必丢），现三个域模型补 updateTime 字段 + 转换器双向映射，移除这三个用例的
+ *       poOnly("updateTime") 锁定，updateTime 双向往返相等。</li>
+ * </ul>
  */
 @DisplayName("CRM 39 转换器 PO↔域往返等价与字段集差分锁定")
 @Tag("dev")
@@ -144,8 +149,8 @@ class CrmPoConverterRoundTripEquivalenceTest {
     static Stream<Case> converters() {
         return Stream.of(
                 c("FeCrmApprovalConverter"),
-                c("FeCrmApprovalFlowConverter").poOnly("updateTime"),
-                c("FeCrmBizChangeLogConverter").poOnly("updateTime"),
+                c("FeCrmApprovalFlowConverter"),
+                c("FeCrmBizChangeLogConverter"),
                 c("FeCrmBlessingConfigConverter"),
                 c("FeCrmBlessingHolidayConverter"),
                 c("FeCrmCallRecordConverter"),
@@ -155,7 +160,7 @@ class CrmPoConverterRoundTripEquivalenceTest {
                 c("FeCrmContactConverter"),
                 c("FeCrmCustomerCareConverter"),
                 c("FeCrmCustomerConverter"),
-                c("FeCrmCustomerOwnershipConverter").poOnly("updateTime"),
+                c("FeCrmCustomerOwnershipConverter"),
                 c("FeCrmEmailTaskConverter"),
                 c("FeCrmEmailTemplateConverter").domOnly("categoryName"),
                 c("FeCrmExpenseConverter"),

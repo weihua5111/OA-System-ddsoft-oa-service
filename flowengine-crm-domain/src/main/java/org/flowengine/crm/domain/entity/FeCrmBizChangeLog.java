@@ -80,4 +80,7 @@ public class FeCrmBizChangeLog implements Serializable {
 
     /** 变更时间 */
     private LocalDateTime createTime;
+
+    /** 更新时间 */
+    private LocalDateTime updateTime;
 }

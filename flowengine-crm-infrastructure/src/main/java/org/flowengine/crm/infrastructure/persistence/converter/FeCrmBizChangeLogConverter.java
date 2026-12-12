@@ -34,6 +34,7 @@ public final class FeCrmBizChangeLogConverter {
         entity.setDelFlag(po.getDelFlag());
         entity.setTenantId(po.getTenantId());
         entity.setCreateTime(po.getCreateTime());
+        entity.setUpdateTime(po.getUpdateTime());
         return entity;
     }
 
@@ -57,6 +58,7 @@ public final class FeCrmBizChangeLogConverter {
         po.setDelFlag(entity.getDelFlag());
         po.setTenantId(entity.getTenantId());
         po.setCreateTime(entity.getCreateTime());
+        po.setUpdateTime(entity.getUpdateTime());
         return po;
     }
 }
