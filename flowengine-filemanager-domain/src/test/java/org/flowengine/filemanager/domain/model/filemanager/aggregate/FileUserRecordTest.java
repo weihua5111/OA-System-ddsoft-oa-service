@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * FileUserRecord 聚合行为锁定测试（只锁现状，含 type 为 null 时 NPE 的拆箱 quirk）。
+ * FileUserRecord 聚合行为锁定测试（type 为 null 的拆箱 NPE quirk 已按裁决修复，锁 null 视为 false 新行为）。
  */
 @Tag("dev")
 @Tag("local")
@@ -33,12 +33,12 @@ class FileUserRecordTest {
     }
 
     @Test
-    void 类型判定_type为null时抛NPE_现状锁定() {
-        // 疑似缺陷：TYPE_RECENT == type 对 Integer 拆箱，type 未赋值即 NPE。只锁现状不修。
+    void 类型判定_type为null视为false不抛NPE() {
+        // 修复后：null 安全比较（Boolean.TRUE.equals 同口径），type 未赋值不再拆箱 NPE。
         FileUserRecord r = new FileUserRecord();
-        assertThrows(NullPointerException.class, r::isRecent);
-        assertThrows(NullPointerException.class, r::isCommon);
-        assertThrows(NullPointerException.class, r::isFavorite);
+        assertFalse(r.isRecent());
+        assertFalse(r.isCommon());
+        assertFalse(r.isFavorite());
     }
 
     @Test

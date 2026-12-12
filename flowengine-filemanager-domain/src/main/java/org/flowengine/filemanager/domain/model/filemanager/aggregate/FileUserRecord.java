@@ -47,23 +47,23 @@ public class FileUserRecord {
 
     
     /**
-     * 判断是否为最近访问记录
+     * 判断是否为最近访问记录（type 为 null 视为 false，不拆箱 NPE）
      */
     public boolean isRecent() {
-        return TYPE_RECENT == type;
+        return type != null && TYPE_RECENT == type;
     }
     
     /**
-     * 判断是否为常用文件记录
+     * 判断是否为常用文件记录（type 为 null 视为 false，不拆箱 NPE）
      */
     public boolean isCommon() {
-        return TYPE_COMMON == type;
+        return type != null && TYPE_COMMON == type;
     }
     
     /**
-     * 判断是否为收藏记录
+     * 判断是否为收藏记录（type 为 null 视为 false，不拆箱 NPE）
      */
     public boolean isFavorite() {
-        return TYPE_FAVORITE == type;
+        return type != null && TYPE_FAVORITE == type;
     }
 }
