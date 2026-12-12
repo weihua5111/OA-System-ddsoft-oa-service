@@ -117,7 +117,12 @@ class ModuleBoundaryRulesTests {
             // 端口化（f6d8a9358，TimingSubmit/ProcTask 新端口新模型 + TimingSubmitOpinion
             // 写入投影 + InstUrge/Opinion/网关扩展，同源 TimingSubmitTask 一并收口）
             // 后实测 1861 → 1655（-206）。
-            Map.entry("workflow", 1655),
+            // 2026-12-13 AD-002 第十一批（wf12）收藏双服务/自由流审批/两条发布链路/
+            // 附加操作执行器六服务端口化（2cd2beb11..669809f51，全部复用既有端口：
+            // InstFavorite/InstInfo/ProcessOperateLog 仓储 + FlowableEngineGateway，
+            // 收藏 VO 换字段集差分=0 的 Full 版映射，toDomain updateTime 已修复解锁）
+            // 后实测 1655 → 1592（-63）。
+            Map.entry("workflow", 1592),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
