@@ -79,14 +79,14 @@ class CrmReportCatalogTest {
     }
 
     @Test
-    @DisplayName("domain-office 文案表多一项「异常考勤」但定义无对应摘要组：考勤表已建（BP-05），报表引擎尚未接入考勤取数源（前端显示 —）")
-    void 异常考勤文案无摘要组quirk() {
+    @DisplayName("domain-office 摘要四项与文案表对齐：#33② 异常考勤已接考勤日汇总取数（原 quirk「文案有、取数无」已修复）")
+    void 异常考勤摘要已接线() {
         CrmReportDefinition def = CrmReportCatalog.find("domain-office");
         List<String> labels = def.getSummaryGroups().stream()
                 .flatMap(g -> g.getItems().stream())
                 .map(CrmReportDefinition.SummaryItem::getLabel)
                 .toList();
-        assertThat(labels).containsExactly("审批处理", "完成任务", "工作报告");
+        assertThat(labels).containsExactly("审批处理", "完成任务", "工作报告", "异常考勤");
         assertThat(CrmReportColumnTitles.summaries("domain-office")).containsKey("异常考勤");
     }
 }

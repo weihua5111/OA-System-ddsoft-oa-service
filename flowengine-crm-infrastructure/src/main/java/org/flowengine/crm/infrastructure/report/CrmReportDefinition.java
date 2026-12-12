@@ -383,6 +383,16 @@ public final class CrmReportDefinition {
         /** 时间过滤列 */
         private String dateColumn;
 
+        /**
+         * 时间过滤列是否 yyyy-MM-dd 文本日期列。
+         *
+         * <p>考勤日汇总的 check_date 是 varchar 日期，
+         * 不能绑 LocalDateTime（varchar 与 timestamp 无法直接比较）——
+         * 文本日期按日期字符串绑定，字典序与时间序一致
+         * （同 CheckInRecordRepositoryImpl 对 check_in_date 的口径）。
+         */
+        private boolean textDate;
+
         /** 固定条件 */
         private final List<Condition> conditions = new ArrayList<>();
 
@@ -438,6 +448,13 @@ public final class CrmReportDefinition {
 
         public Segment dateColumn(String value) {
             this.dateColumn = value;
+            return this;
+        }
+
+        /** 时间过滤列（yyyy-MM-dd 文本日期列，按日期字符串比较） */
+        public Segment textDateColumn(String value) {
+            this.dateColumn = value;
+            this.textDate = true;
             return this;
         }
 
@@ -508,6 +525,10 @@ public final class CrmReportDefinition {
 
         public String getDateColumn() {
             return dateColumn;
+        }
+
+        public boolean isTextDate() {
+            return textDate;
         }
 
         public List<Condition> getConditions() {
@@ -725,6 +746,9 @@ public final class CrmReportDefinition {
         /** 时间过滤列 */
         private String dateColumn;
 
+        /** 时间过滤列是否 yyyy-MM-dd 文本日期列（口径同 {@link Segment#textDateColumn(String)}） */
+        private boolean textDate;
+
         /** 固定条件 */
         private final List<Condition> conditions = new ArrayList<>();
 
@@ -754,6 +778,13 @@ public final class CrmReportDefinition {
 
         public SummaryGroup dateColumn(String value) {
             this.dateColumn = value;
+            return this;
+        }
+
+        /** 时间过滤列（yyyy-MM-dd 文本日期列，按日期字符串比较） */
+        public SummaryGroup textDateColumn(String value) {
+            this.dateColumn = value;
+            this.textDate = true;
             return this;
         }
 
@@ -797,6 +828,10 @@ public final class CrmReportDefinition {
 
         public String getDateColumn() {
             return dateColumn;
+        }
+
+        public boolean isTextDate() {
+            return textDate;
         }
 
         public List<Condition> getConditions() {

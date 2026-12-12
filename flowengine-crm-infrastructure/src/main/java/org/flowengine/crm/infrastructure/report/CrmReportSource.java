@@ -60,5 +60,8 @@ public enum CrmReportSource {
     TARGET,
 
     /** 联系人 */
-    CONTACT
+    CONTACT,
+
+    /** 每日考勤汇总（BP-05 落地 attendance_daily_summary，办公数据统计的「异常考勤」取数源） */
+    ATTENDANCE
 }

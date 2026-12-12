@@ -6,6 +6,7 @@ import org.flowengine.crm.infrastructure.report.CrmReportDefinition.DerivationKi
 import org.flowengine.crm.infrastructure.report.CrmReportDefinition.MergeMode;
 import org.flowengine.crm.infrastructure.report.CrmReportDefinition.ReportField;
 import org.flowengine.crm.infrastructure.report.CrmReportDefinition.Segment;
+import org.flowengine.crm.infrastructure.report.CrmReportDefinition.SummaryGroup;
 import org.flowengine.crm.infrastructure.report.CrmReportDefinition.SummaryItem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -29,6 +30,12 @@ class CrmReportDomainCatalogTest {
     private static final String TARGET_PERIOD =
             "CASE WHEN year IS NULL OR month IS NULL THEN '未知' "
                     + "ELSE TO_CHAR(make_date(year, month, 1), 'YYYY-MM') END";
+
+    /** 异常考勤按日计数口径：旷工 / 迟到 / 早退任一命中记 1（absent 带引号躲 jsqlparser 保留字） */
+    private static final String ABNORMAL_ATTENDANCE_COUNT =
+            "COALESCE(SUM(CASE WHEN \"absent\" = '1' "
+                    + "OR check_in_status IN ('迟到', '早退') OR check_out_status IN ('迟到', '早退') "
+                    + "OR late_minutes > 0 OR early_leave_minutes > 0 THEN 1 ELSE 0 END), 0)";
 
     private static CrmReportDefinition def(String key) {
         CrmReportDefinition def = CrmReportCatalog.find(key);
@@ -141,10 +148,10 @@ class CrmReportDomainCatalogTest {
     }
 
     @Test
-    @DisplayName("办公数据统计：任务段只算 CRM 来源（source=CRM + crm_del_flag=0 + crm_status=finished），异常考勤无取数")
-    void 办公统计任务口径与异常考勤quirk() {
+    @DisplayName("办公数据统计：任务段只算 CRM 来源（source=CRM + crm_del_flag=0 + crm_status=finished），异常考勤接考勤日汇总取数")
+    void 办公统计任务口径与异常考勤取数() {
         CrmReportDefinition def = def("domain-office");
-        assertThat(def.getSegments()).hasSize(3);
+        assertThat(def.getSegments()).hasSize(4);
         Segment approval = def.getSegments().get(0);
         assertThat(approval.getSource()).isEqualTo(CrmReportSource.APPROVAL);
         assertThat(approval.getDateColumn()).isEqualTo("apply_time");
@@ -169,15 +176,43 @@ class CrmReportDomainCatalogTest {
         assertThat(workReport.getOwnerColumn()).isEqualTo("submitter_id");
         assertThat(workReport.getGroupExpression()).isEqualTo("submitter_name");
 
+        // #33②：异常考勤段接考勤日汇总（BP-05）——check_date 是 yyyy-MM-dd 的 varchar，
+        // 必须走 textDateColumn 按日期字符串过滤；姓名走 sys_user 关联子查询、GROUP BY 落回 user_id；
+        // 表没有 dept_id 列，部门筛选显式置空
+        Segment attendance = def.getSegments().get(3);
+        assertThat(attendance.getSource()).isEqualTo(CrmReportSource.ATTENDANCE);
+        assertThat(attendance.getDateColumn()).isEqualTo("check_date");
+        assertThat(attendance.isTextDate()).isTrue();
+        assertThat(attendance.getOwnerColumn()).isEqualTo("user_id");
+        assertThat(attendance.getDeptColumn()).isNull();
+        assertThat(attendance.getGroupExpression()).isEqualTo(
+                "(SELECT u.nick_name FROM sys_user u WHERE u.del_flag = '0' "
+                        + "AND u.user_id = attendance_daily_summary.user_id)");
+        assertThat(attendance.getGroupKey()).isEqualTo("employeeName");
+        assertThat(attendance.getGroupByExpression()).isEqualTo("user_id");
+        assertThat(field(attendance, "abnormalAttendance").getExpression())
+                .isEqualTo(ABNORMAL_ATTENDANCE_COUNT);
+        // absent 是 jsqlparser 5.2 保留字，表达式里必须带引号（租户拦截器逐条解析 SQL）
+        assertThat(field(attendance, "abnormalAttendance").getExpression()).contains("\"absent\"");
+
         assertThat(def.getMergeMode()).isEqualTo(MergeMode.BY_GROUP);
         assertThat(def.getMergeKey()).isEqualTo("employeeName");
-        // 异常考勤列在文案表里，但任何段都不提供取值（前端显示 — 而不是 0）：
-        // 考勤表已建（BP-05，attendance_daily_summary），缺的是报表引擎侧的取数源接入
-        // （CrmReportSource 无考勤枚举、mapperOf 无分支），接入需与仓储批协同，见定义注释。
-        assertThat(def.getSegments()).allSatisfy(s -> assertThat(s.getFields())
-                .extracting(ReportField::getKey).doesNotContain("abnormalAttendance"));
         assertThat(def.getChartSeries()).extracting(ChartSeries::getName)
                 .containsExactly("审批处理", "完成任务", "工作报告");
+
+        // 摘要组第四组补「异常考勤」，与段共用同一份计数表达式（口径不许漂移）
+        assertThat(def.getSummaryGroups()).hasSize(4);
+        SummaryGroup attendanceSummary = def.getSummaryGroups().get(3);
+        assertThat(attendanceSummary.getSource()).isEqualTo(CrmReportSource.ATTENDANCE);
+        assertThat(attendanceSummary.getDateColumn()).isEqualTo("check_date");
+        assertThat(attendanceSummary.isTextDate()).isTrue();
+        assertThat(attendanceSummary.getOwnerColumn()).isEqualTo("user_id");
+        assertThat(attendanceSummary.getDeptColumn()).isNull();
+        assertThat(attendanceSummary.getItems()).singleElement().satisfies(item -> {
+            assertThat(item.getLabel()).isEqualTo("异常考勤");
+            assertThat(item.getExpression()).isEqualTo(ABNORMAL_ATTENDANCE_COUNT);
+            assertThat(item.getUnit()).isNull();
+        });
     }
 
     @Test

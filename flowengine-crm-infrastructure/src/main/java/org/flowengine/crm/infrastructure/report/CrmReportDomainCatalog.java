@@ -19,7 +19,7 @@ import org.flowengine.crm.infrastructure.report.CrmReportSource;
  * 业务域型报表的定义（9 张）。
  *
  * <p>：这一组报表的共同点是「跨业务域取数」——
- * 成交金额要把目标表和订单表并起来，办公数据统计要把审批、任务、工作报告三张表并起来。
+ * 成交金额要把目标表和订单表并起来，办公数据统计要把审批、任务、工作报告、考勤日汇总四张表并起来。
  */
 final class CrmReportDomainCatalog {
 
@@ -183,26 +183,16 @@ final class CrmReportDomainCatalog {
     /**
      * 办公数据统计。
      *
-     * <p>「异常考勤」一列仍不提供取值，缺这一项时前端显示「—」而不是 0 ——
-     * 填 0 等于对外宣称「本期没有人异常考勤」，与「本期没有考勤数据」是两回事。
+     * <p>「异常考勤」取考勤日汇总表（BP-05 落地 attendance_daily_summary）：
+     * 一天里旷工 / 迟到 / 早退任一命中记 1，口径对齐考勤域
+     * {@code AttendanceApplicationServiceImpl#buildDayAggregate} 的日汇总判定
+     * （报表只有日汇总表、没有打卡明细，走的就是该方法「无明细时以日汇总为准」的分支）。
      *
-     * <p><b>取证结论（20261212 复核）</b>：考勤数据本身已经有了 ——
-     * BP-05 落地后 CRM 有 {@code attendance_daily_summary} 表
-     * （attendance/persistence/AttendanceDailySummaryPO：absent 旷工 / late_minutes 迟到 /
-     * early_leave_minutes 早退 / complete_check 是否完整打卡），
-     * 但<b>报表引擎还没有接入考勤取数源</b>：{@code CrmReportSource} 没有考勤枚举值，
-     * {@code CrmReportRepositoryImpl#mapperOf} 的 switch 也没有对应分支（default 直接抛
-     * 「暂不支持的报表取数源」）。只在定义里加段会让整张报表取数即抛错，比缺列更糟。
-     *
-     * <p><b>可达的正确实现</b>（需与仓储批协同，超出本目录范围）：
-     * ① {@code CrmReportSource} 加 ATTENDANCE；
-     * ② {@code CrmReportRepositoryImpl} 注入 AttendanceDailySummaryMapper 并在 mapperOf 加分支；
-     * ③ 本定义加第四段：按 user_id 分组、姓名走 sys_user 关联子查询（同 creatorName 写法）、
-     * 异常计数按日汇总的旷工 / 迟到 / 早退口径（如 {@code SUM(CASE WHEN absent='1'
-     * OR late_minutes>0 OR early_leave_minutes>0 THEN 1 ELSE 0 END)}，
-     * 落地时与考勤域「迟到 &gt; 早退 &gt; 其它异常」的判定对齐），并补「异常考勤」摘要项。
-     * 注意 check_date 是 varchar 日期，引擎 applyDateRange 绑定的是 LocalDateTime，
-     * 接入时要按日期口径适配，不能直接套用现有时间过滤。
+     * <p>考勤表只冗余 user_id 没有姓名，分组值走 sys_user 关联子查询（同 creatorName 写法），
+     * GROUP BY 落回 user_id —— 分组表达式是关联子查询时 PostgreSQL 不允许直接 GROUP BY 它。
+     * check_date 是 yyyy-MM-dd 的 varchar 日期列，时间过滤走 textDateColumn
+     * 按日期字符串绑定，不能绑 LocalDateTime（varchar 与 timestamp 无法直接比较）。
+     * 表没有 dept_id 列，部门筛选显式置空，否则带 deptId 的查询会报「列不存在」。
      */
     private static CrmReportDefinition domainOffice() {
         return CrmReportDefinition.of("domain-office", "办公数据统计")
@@ -224,6 +214,14 @@ final class CrmReportDomainCatalog {
                         .ownerColumn("submitter_id")
                         .group("submitter_name", "employeeName")
                         .field(n("workReportCount", "COUNT(1)")))
+                .segment(seg(CrmReportSource.ATTENDANCE)
+                        .textDateColumn("check_date")
+                        .ownerColumn("user_id")
+                        .deptColumn(null)
+                        .group("(SELECT u.nick_name FROM sys_user u WHERE u.del_flag = '0' "
+                                + "AND u.user_id = attendance_daily_summary.user_id)", "employeeName")
+                        .groupBy("user_id")
+                        .field(n("abnormalAttendance", abnormalAttendanceCount())))
                 .merge(MergeMode.BY_GROUP, "employeeName")
                 .chart(new ChartSeries("审批处理", "employeeName", "approvalCount"))
                 .chart(new ChartSeries("完成任务", "employeeName", "taskCount"))
@@ -240,7 +238,12 @@ final class CrmReportDomainCatalog {
                                 "COALESCE(SUM(CASE WHEN crm_status = 'finished' THEN 1 ELSE 0 END), 0)", null)))
                 .summary(new SummaryGroup(CrmReportSource.WORK_REPORT)
                         .dateColumn("submit_time")
-                        .item(cnt("c", "工作报告")));
+                        .item(cnt("c", "工作报告")))
+                .summary(new SummaryGroup(CrmReportSource.ATTENDANCE)
+                        .textDateColumn("check_date")
+                        .ownerColumn("user_id")
+                        .deptColumn(null)
+                        .item(SummaryItem.of("abnormalAttendance", "异常考勤", abnormalAttendanceCount(), null)));
     }
 
     /** 工单数据统计 */
@@ -373,5 +376,23 @@ final class CrmReportDomainCatalog {
     /** 通话记录按方向的计数表达式 */
     private static String directionCount(String direction) {
         return "COALESCE(SUM(CASE WHEN direction = '" + direction + "' THEN 1 ELSE 0 END), 0)";
+    }
+
+    /**
+     * 异常考勤按日计数表达式（段与摘要共用，口径不许漂移）。
+     *
+     * <p>对齐考勤域日汇总判定：旷工（absent='1'）、迟到 / 早退
+     * （上下班状态任一命中，或分钟数 &gt; 0 —— 状态与分钟数是「或」的关系，
+     * 迟到记录也可能写 0 分钟）任一命中，该天记 1。
+     *
+     * <p>absent 必须带双引号：它是 jsqlparser 5.2 的保留字，
+     * 租户拦截器逐条解析 SQL，裸列名解析即失败（接口 500）——
+     * 同 AttendanceDailySummaryMapper 用 SELECT * 规避的是同一个坑，
+     * 这里是聚合表达式躲不开列名，用 PostgreSQL 引号标识符。
+     */
+    private static String abnormalAttendanceCount() {
+        return "COALESCE(SUM(CASE WHEN \"absent\" = '1' "
+                + "OR check_in_status IN ('迟到', '早退') OR check_out_status IN ('迟到', '早退') "
+                + "OR late_minutes > 0 OR early_leave_minutes > 0 THEN 1 ELSE 0 END), 0)";
     }
 }

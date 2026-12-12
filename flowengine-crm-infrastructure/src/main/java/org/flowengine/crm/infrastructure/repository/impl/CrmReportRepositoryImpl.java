@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.crm.attendance.infrastructure.mapper.AttendanceDailySummaryMapper;
 import org.flowengine.crm.domain.query.CrmReportQuery;
 import org.flowengine.crm.domain.report.CrmReportChart;
 import org.flowengine.crm.domain.report.CrmReportColumn;
@@ -99,6 +100,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
     private static final int RATE_SCALE = 2;
 
     private final FeCrmApprovalMapper approvalMapper;
+    private final AttendanceDailySummaryMapper attendanceMapper;
     private final FeCrmCallRecordMapper callRecordMapper;
     private final FeCrmCustomerMapper customerMapper;
     private final FeCrmEmailTaskMapper emailTaskMapper;
@@ -200,7 +202,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
         }
 
         QueryWrapper<Object> wrapper = filtered(scopeOf(segment), segment.getConditions(), segment.getDateColumn(),
-                query);
+                segment.isTextDate(), query);
         wrapper.select(selectItems.toArray(new String[0]));
         if (grouped) {
             wrapper.groupBy(segment.getGroupByExpression() != null
@@ -230,7 +232,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
     private long countRows(CrmReportDefinition definition, CrmReportQuery query) {
         Segment segment = definition.getSegments().get(0);
         QueryWrapper<Object> wrapper = filtered(scopeOf(segment), segment.getConditions(), segment.getDateColumn(),
-                query);
+                segment.isTextDate(), query);
         wrapper.select("COUNT(1) AS cnt");
         wrapper.last("LIMIT 1");
         List<Map<String, Object>> raw = selectMaps(segment.getSource(), wrapper);
@@ -518,7 +520,8 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
             if (selectItems.isEmpty()) {
                 continue;
             }
-            QueryWrapper<Object> wrapper = filtered(scopeOf(group), group.getConditions(), group.getDateColumn(), query);
+            QueryWrapper<Object> wrapper = filtered(scopeOf(group), group.getConditions(), group.getDateColumn(),
+                    group.isTextDate(), query);
             wrapper.select(selectItems.toArray(new String[0]));
             wrapper.last("LIMIT 1");
             List<Map<String, Object>> raw = selectMaps(group.getSource(), wrapper);
@@ -596,7 +599,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
      * <p>：条件一律走参数占位，请求参数不拼进 SQL 字符串。
      */
     private QueryWrapper<Object> filtered(Scope scope, List<Condition> conditions, String dateColumn,
-            CrmReportQuery query) {
+            boolean textDate, CrmReportQuery query) {
         QueryWrapper<Object> wrapper = new QueryWrapper<>();
         wrapper.eq("del_flag", NOT_DELETED);
         for (Condition condition : conditions) {
@@ -617,7 +620,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
         if (query.getStage() != null && scope.stageColumn() != null) {
             wrapper.eq(scope.stageColumn(), query.getStage());
         }
-        applyDateRange(wrapper, dateColumn, query);
+        applyDateRange(wrapper, dateColumn, textDate, query);
         return wrapper;
     }
 
@@ -627,8 +630,13 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
      * <p>给了起止日期就用起止日期；只给年份就用那一整年；
      * 年份与月份都给就用那一个月。
      * 上界补到当天 23:59:59 —— 只补日期的话，当天零点之后的数据会被漏掉。
+     *
+     * <p>文本日期列（yyyy-MM-dd 的 varchar，如考勤日汇总的 check_date）按日期字符串绑定：
+     * 字典序与时间序一致（同 CheckInRecordRepositoryImpl 对 check_in_date 的口径），
+     * 上界即当天、无需补 23:59:59；绑 LocalDateTime 会让 varchar 与 timestamp 比较直接报错。
      */
-    private void applyDateRange(QueryWrapper<Object> wrapper, String dateColumn, CrmReportQuery query) {
+    private void applyDateRange(QueryWrapper<Object> wrapper, String dateColumn, boolean textDate,
+            CrmReportQuery query) {
         if (dateColumn == null) {
             return;
         }
@@ -645,10 +653,10 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
             }
         }
         if (start != null) {
-            wrapper.ge(dateColumn, start.atStartOfDay());
+            wrapper.ge(dateColumn, textDate ? start.toString() : start.atStartOfDay());
         }
         if (end != null) {
-            wrapper.le(dateColumn, end.atTime(23, 59, 59));
+            wrapper.le(dateColumn, textDate ? end.toString() : end.atTime(23, 59, 59));
         }
     }
 
@@ -660,6 +668,7 @@ public class CrmReportRepositoryImpl implements CrmReportRepository {
     private BaseMapper<?> mapperOf(CrmReportSource source) {
         return switch (source) {
             case APPROVAL -> approvalMapper;
+            case ATTENDANCE -> attendanceMapper;
             case CALL_RECORD -> callRecordMapper;
             case CUSTOMER -> customerMapper;
             case EMAIL_TASK -> emailTaskMapper;

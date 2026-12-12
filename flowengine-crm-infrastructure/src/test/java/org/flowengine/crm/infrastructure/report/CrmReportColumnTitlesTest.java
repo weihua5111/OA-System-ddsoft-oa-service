@@ -143,7 +143,7 @@ class CrmReportColumnTitlesTest {
     }
 
     @Test
-    @DisplayName("业务域型 9 张列文案逐字锁定（异常考勤列存在但无取数，前端显示 —）")
+    @DisplayName("业务域型 9 张列文案逐字锁定（异常考勤列已接考勤日汇总取数，#33②）")
     void 业务域型列文案() {
         assertColumns("money-deal",
                 "time|时间|false", "targetAmount|目标金额|true", "dealAmount|成交金额|true",

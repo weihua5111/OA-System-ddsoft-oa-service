@@ -59,6 +59,7 @@ class CrmReportDefinitionTest {
         assertThat(segment.getGroupByExpression()).isNull();
         assertThat(segment.getGroupKey()).isNull();
         assertThat(segment.getDateColumn()).isNull();
+        assertThat(segment.isTextDate()).isFalse();
         assertThat(segment.getStatusColumn()).isNull();
         assertThat(segment.getSourceColumn()).isNull();
         assertThat(segment.getStageColumn()).isNull();
@@ -125,6 +126,28 @@ class CrmReportDefinitionTest {
         assertThat(byCategory.getProductTimeKey()).isNull();
         assertThat(byCategory.getProductQtyKey()).isEqualTo("qty");
         assertThat(byCategory.getProductAmountKey()).isEqualTo("amount");
+    }
+
+    @Test
+    @DisplayName("textDateColumn：段与摘要组置 yyyy-MM-dd 文本日期列并标记 textDate；普通 dateColumn 不标记")
+    void 文本日期列装配() {
+        Segment segment = new Segment(CrmReportSource.ATTENDANCE);
+        assertThat(segment.textDateColumn("check_date")).isSameAs(segment);
+        assertThat(segment.getDateColumn()).isEqualTo("check_date");
+        assertThat(segment.isTextDate()).isTrue();
+
+        Segment timestamp = new Segment(CrmReportSource.ORDER).dateColumn("order_date");
+        assertThat(timestamp.getDateColumn()).isEqualTo("order_date");
+        assertThat(timestamp.isTextDate()).isFalse();
+
+        SummaryGroup group = new SummaryGroup(CrmReportSource.ATTENDANCE);
+        assertThat(group.isTextDate()).isFalse();
+        assertThat(group.textDateColumn("check_date")).isSameAs(group);
+        assertThat(group.getDateColumn()).isEqualTo("check_date");
+        assertThat(group.isTextDate()).isTrue();
+
+        SummaryGroup plain = new SummaryGroup(CrmReportSource.PAYMENT).dateColumn("payment_date");
+        assertThat(plain.isTextDate()).isFalse();
     }
 
     @Test

@@ -1,7 +1,9 @@
 package org.flowengine.crm.infrastructure.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.crm.attendance.infrastructure.mapper.AttendanceDailySummaryMapper;
 import org.flowengine.crm.domain.query.CrmReportQuery;
 import org.flowengine.crm.domain.report.CrmReportData;
 import org.flowengine.crm.domain.report.CrmReportSummary;
@@ -33,10 +35,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
@@ -49,7 +53,9 @@ import static org.mockito.Mockito.when;
  * <p>钉死：未知报表抛 ServiceException、明细报表三段查询（行 LIMIT+OFFSET /
  * COUNT 总数 / 摘要 LIMIT 1）、别名前缀 g_/v_/s_ 还原为字段 key、
  * 页量上限 200 与页码下限 1、年份+月份窗口补 23:59:59、
- * 分组报表的占比/名次派生、BY_GROUP 多段合并与比率/差值派生、异常不吞。
+ * 分组报表的占比/名次派生、BY_GROUP 多段合并与比率/差值派生、异常不吞；
+ * #33② 新增：ATTENDANCE 取数源接线、check_date 文本日期按字符串绑定、
+ * 异常考勤 SQL 必须过 jsqlparser（absent 保留字带引号）。
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CrmReportRepositoryImpl 报表引擎契约")
@@ -58,6 +64,7 @@ import static org.mockito.Mockito.when;
 class CrmReportRepositoryImplTest {
 
     @Mock private FeCrmApprovalMapper approvalMapper;
+    @Mock private AttendanceDailySummaryMapper attendanceMapper;
     @Mock private FeCrmCallRecordMapper callRecordMapper;
     @Mock private FeCrmCustomerMapper customerMapper;
     @Mock private FeCrmEmailTaskMapper emailTaskMapper;
@@ -251,6 +258,111 @@ class CrmReportRepositoryImplTest {
         CrmReportSummary unfinished = data.getSummary().stream()
                 .filter(s -> "未成交金额".equals(s.getLabel())).findFirst().orElseThrow();
         assertThat((BigDecimal) unfinished.getValue()).isEqualByComparingTo("600");
+    }
+
+    @Test
+    @DisplayName("办公数据统计（domain-office）：mapperOf 接 ATTENDANCE，异常考勤列/摘要取真实统计；check_date 文本日期按字符串绑定，其余段仍绑 LocalDateTime")
+    @SuppressWarnings("unchecked")
+    void 办公统计异常考勤取数() {
+        when(approvalMapper.selectMaps(any(QueryWrapper.class))).thenReturn(
+                List.of(Map.of("g_employee_name", "张三", "v_approval_count", new BigDecimal("2"))),
+                List.of(Map.of("s_c", 5L)));
+        when(taskMapper.selectMaps(any(QueryWrapper.class))).thenReturn(
+                List.of(Map.of("g_employee_name", "张三", "v_task_count", new BigDecimal("3"))),
+                List.of(Map.of("s_task_count", 6L)));
+        when(workReportMapper.selectMaps(any(QueryWrapper.class))).thenReturn(
+                List.of(Map.of("g_employee_name", "张三", "v_work_report_count", new BigDecimal("1"))),
+                List.of(Map.of("s_c", 1L)));
+        when(attendanceMapper.selectMaps(any(QueryWrapper.class))).thenReturn(
+                List.of(Map.of("g_employee_name", "张三", "v_abnormal_attendance", new BigDecimal("4"))),
+                List.of(Map.of("s_abnormal_attendance", 4L)));
+
+        CrmReportQuery query = new CrmReportQuery();
+        query.setReport("domain-office");
+        query.setYear(2026);
+        query.setMonth(12);
+        query.setOwnerId(7L);
+        query.setDeptId(9L);
+        CrmReportData data = repository.selectReport(query);
+
+        assertThat(data.getRows()).hasSize(1);
+        Map<String, Object> row = data.getRows().get(0);
+        assertThat(row.get("employeeName")).isEqualTo("张三");
+        assertThat((BigDecimal) row.get("approvalCount")).isEqualByComparingTo("2");
+        assertThat((BigDecimal) row.get("taskCount")).isEqualByComparingTo("3");
+        assertThat((BigDecimal) row.get("workReportCount")).isEqualByComparingTo("1");
+        assertThat((BigDecimal) row.get("abnormalAttendance")).isEqualByComparingTo("4");
+        assertThat(data.getSummary()).extracting(CrmReportSummary::getLabel)
+                .containsExactly("审批处理", "完成任务", "工作报告", "异常考勤");
+        CrmReportSummary abnormal = data.getSummary().get(3);
+        assertThat((BigDecimal) abnormal.getValue()).isEqualByComparingTo("4");
+
+        ArgumentCaptor<QueryWrapper> captor = ArgumentCaptor.forClass(QueryWrapper.class);
+        verify(attendanceMapper, times(2)).selectMaps(captor.capture());
+        QueryWrapper rowsWrapper = captor.getAllValues().get(0);
+        assertThat(rowsWrapper.getSqlSelect())
+                .contains("attendance_daily_summary.user_id")
+                .contains("AS g_employee_name")
+                .contains("\"absent\"")
+                .contains("AS v_abnormal_attendance");
+        assertThat(rowsWrapper.getSqlSegment())
+                .contains("check_date >=").contains("check_date <=")
+                .contains("user_id =").contains("GROUP BY user_id").contains("LIMIT 500")
+                // 考勤表没有 dept_id 列，部门筛选必须被置空跳过
+                .doesNotContain("dept_id");
+        // varchar 日期按 yyyy-MM-dd 字符串绑定（字典序=时间序），不绑 LocalDateTime
+        assertThat(rowsWrapper.getParamNameValuePairs().values())
+                .contains("2026-12-01", "2026-12-31", 7L)
+                .noneMatch(LocalDateTime.class::isInstance);
+
+        QueryWrapper summaryWrapper = captor.getAllValues().get(1);
+        assertThat(summaryWrapper.getSqlSelect()).contains("AS s_abnormal_attendance");
+        assertThat(summaryWrapper.getSqlSegment())
+                .contains("check_date >=").contains("check_date <=").contains("LIMIT 1");
+        assertThat(summaryWrapper.getParamNameValuePairs().values())
+                .contains("2026-12-01", "2026-12-31")
+                .noneMatch(LocalDateTime.class::isInstance);
+
+        // 其余段的时间过滤口径不变：apply_time 仍绑 LocalDateTime
+        ArgumentCaptor<QueryWrapper> approvalCaptor = ArgumentCaptor.forClass(QueryWrapper.class);
+        verify(approvalMapper, times(2)).selectMaps(approvalCaptor.capture());
+        QueryWrapper approvalRows = approvalCaptor.getAllValues().get(0);
+        assertThat(approvalRows.getSqlSegment()).contains("apply_time >=").contains("apply_time <=");
+        assertThat(approvalRows.getParamNameValuePairs().values())
+                .contains(LocalDate.of(2026, 12, 1).atStartOfDay(),
+                        LocalDate.of(2026, 12, 31).atTime(23, 59, 59));
+    }
+
+    @Test
+    @DisplayName("异常考勤 SQL 过 jsqlparser（租户拦截器逐条解析）：absent 带引号可解析，裸列名解析即失败")
+    @SuppressWarnings("unchecked")
+    void 异常考勤SQL过jsqlparser() {
+        when(approvalMapper.selectMaps(any(QueryWrapper.class))).thenReturn(List.of(), List.of());
+        when(taskMapper.selectMaps(any(QueryWrapper.class))).thenReturn(List.of(), List.of());
+        when(workReportMapper.selectMaps(any(QueryWrapper.class))).thenReturn(List.of(), List.of());
+        when(attendanceMapper.selectMaps(any(QueryWrapper.class))).thenReturn(List.of(), List.of());
+
+        CrmReportQuery query = new CrmReportQuery();
+        query.setReport("domain-office");
+        query.setYear(2026);
+        repository.selectReport(query);
+
+        ArgumentCaptor<QueryWrapper> captor = ArgumentCaptor.forClass(QueryWrapper.class);
+        verify(attendanceMapper, times(2)).selectMaps(captor.capture());
+        for (QueryWrapper wrapper : captor.getAllValues()) {
+            String sql = plainSql(wrapper);
+            assertThatCode(() -> CCJSqlParserUtil.parse(sql))
+                    .as("租户拦截器要能解析: " + sql).doesNotThrowAnyException();
+            // 钉死引号的必要性：absent 是 jsqlparser 5.2 保留字，去掉引号就是接口 500 的根因
+            assertThatThrownBy(() -> CCJSqlParserUtil.parse(sql.replace("\"absent\"", "absent")))
+                    .as("裸 absent 必须解析失败（保留字）").isInstanceOf(Exception.class);
+        }
+    }
+
+    /** 把条件构造器的产出还原成可解析 SQL（#{ew...} 占位还原成 JDBC ?） */
+    private static String plainSql(QueryWrapper<?> wrapper) {
+        return "SELECT " + wrapper.getSqlSelect() + " FROM attendance_daily_summary WHERE "
+                + wrapper.getSqlSegment().replaceAll("#\\{[^}]+}", "?");
     }
 
     @Test
