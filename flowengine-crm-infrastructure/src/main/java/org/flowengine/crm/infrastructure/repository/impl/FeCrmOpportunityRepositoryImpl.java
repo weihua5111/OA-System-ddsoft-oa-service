@@ -13,13 +13,14 @@ import org.flowengine.crm.domain.repository.FeCrmOpportunityRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmOpportunityMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmOpportunityPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmOpportunityConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Arrays;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -142,9 +143,7 @@ public class FeCrmOpportunityRepositoryImpl implements FeCrmOpportunityRepositor
             return 0;
         }
         List<FeCrmOpportunityPO> poList = entities.stream().map(FeCrmOpportunityConverter::toPO).toList();
-        return mapper.updateById(poList).stream()
-                .mapToInt(result -> result.getUpdateCounts() == null ? 0 : Arrays.stream(result.getUpdateCounts()).sum())
-                .sum();
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override

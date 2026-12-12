@@ -13,12 +13,13 @@ import org.flowengine.crm.domain.repository.FeCrmOrderRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmOrderMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmOrderPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmOrderConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.flowengine.crm.infrastructure.repository.support.CrmSortSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,9 +142,7 @@ public class FeCrmOrderRepositoryImpl implements FeCrmOrderRepository {
             return 0;
         }
         List<FeCrmOrderPO> poList = entities.stream().map(FeCrmOrderConverter::toPO).toList();
-        return mapper.updateById(poList).stream()
-                .mapToInt(result -> result.getUpdateCounts() == null ? 0 : Arrays.stream(result.getUpdateCounts()).sum())
-                .sum();
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override

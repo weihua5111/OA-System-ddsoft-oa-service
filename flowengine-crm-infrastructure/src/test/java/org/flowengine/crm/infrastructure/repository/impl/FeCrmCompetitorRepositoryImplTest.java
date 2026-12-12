@@ -201,6 +201,11 @@ class FeCrmCompetitorRepositoryImplTest {
         FeCrmCompetitor e1 = new FeCrmCompetitor();
         e1.setId(1L);
         assertThat(repository.updateBatch(List.of(e1))).isEqualTo(4);
+
+        BatchResult noInfo = new BatchResult(null, null);
+        noInfo.setUpdateCounts(new int[]{-2, 2, -2});
+        when(mapper.updateById(anyList())).thenReturn(List.of(noInfo));
+        assertThat(repository.updateBatch(List.of(e1))).isEqualTo(4);
     }
 
     @Test

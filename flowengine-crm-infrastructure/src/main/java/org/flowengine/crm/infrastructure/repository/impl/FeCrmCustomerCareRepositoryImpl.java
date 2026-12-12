@@ -14,12 +14,13 @@ import org.flowengine.crm.domain.repository.FeCrmCustomerCareRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmCustomerCareMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmCustomerCarePO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmCustomerCareConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -119,9 +120,7 @@ public class FeCrmCustomerCareRepositoryImpl implements FeCrmCustomerCareReposit
         List<FeCrmCustomerCarePO> poList = entities.stream()
                 .map(FeCrmCustomerCareConverter::toPO)
                 .toList();
-        return mapper.updateById(poList).stream()
-                .mapToInt(result -> result.getUpdateCounts() == null ? 0 : Arrays.stream(result.getUpdateCounts()).sum())
-                .sum();
+        return CrmBatchSupport.sumAffected(mapper.updateById(poList));
     }
 
     @Override

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.apache.ibatis.executor.BatchResult;
+
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.crm.domain.entity.FeCrmFollowup;
@@ -13,6 +13,7 @@ import org.flowengine.crm.domain.repository.FeCrmFollowupRepository;
 import org.flowengine.crm.infrastructure.mapper.FeCrmFollowupMapper;
 import org.flowengine.crm.infrastructure.persistence.FeCrmFollowupPO;
 import org.flowengine.crm.infrastructure.persistence.converter.FeCrmFollowupConverter;
+import org.flowengine.crm.infrastructure.repository.support.CrmBatchSupport;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -130,25 +131,7 @@ public class FeCrmFollowupRepositoryImpl implements FeCrmFollowupRepository {
             return 0;
         }
         List<FeCrmFollowupPO> records = entities.stream().map(FeCrmFollowupConverter::toPO).toList();
-        return sumAffected(mapper.updateById(records));
-    }
-
-    /**
-     * 汇总批量更新的影响行数。
-     * 驱动不逐行回报时 MP 给出 SUCCESS_NO_INFO(-2)，
-     * 直接求和会把一次成功的批量更新算成 0 行，调用方会误判为「没改到」。
-     */
-    private int sumAffected(List<BatchResult> results) {
-        if (results == null) {
-            return 0;
-        }
-        int affected = 0;
-        for (BatchResult result : results) {
-            for (int count : result.getUpdateCounts()) {
-                affected += count >= 0 ? count : 1;
-            }
-        }
-        return affected;
+        return CrmBatchSupport.sumAffected(mapper.updateById(records));
     }
 
     @Override
