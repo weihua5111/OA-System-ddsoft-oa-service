@@ -459,9 +459,9 @@ public interface FlowableEngineGateway {
      * 驳回任务（引擎侧按变量驱动回退）。
      *
      * <p><b>参数顺序逐字沿用引擎签名</b> {@code (taskId, reason, targetStepId)}。
-     * 注意：既有调用点（TaskExecutionService.rejectTaskToStep / handleBackTask /
-     * handleRejectTask）传参为 {@code (taskId, 目标步骤, 意见)}，与引擎参数名语义疑似错位
-     * ——这是迁移前的既有行为，本批只做类型替换，调用点实参位置逐字保留，不修正。
+     * 调用点（TaskExecutionService.rejectTaskToStep / handleBackTask / handleRejectTask）
+     * 历史上曾传 {@code (taskId, 目标步骤, 意见)}，与引擎参数名语义错位，致回退目标错乱；
+     * 现已修正为 {@code (taskId, 意见/reason, 目标步骤)}，与本签名一致。
      *
      * @param taskId       任务 ID
      * @param reason       驳回原因（引擎侧写入 {@code __reject_reason} 变量）

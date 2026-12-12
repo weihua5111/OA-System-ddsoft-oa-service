@@ -119,8 +119,10 @@ public class TaskSignService {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
-        // 执行减签
-        flowableEngineGateway.removeSign(taskId, targetUserId, opinion);
+        // 执行减签：引擎签名 removeSign(instId, stepId, targetUserId)，
+        // 按任务反查实例/步骤定位候选用户。旧实参 (taskId, targetUserId, opinion)
+        // 把任务ID当实例ID、目标用户当步骤ID，引擎查无任务必抛异常，减签从未可用。
+        flowableEngineGateway.removeSign(task.getInstid(), task.getStepid(), targetUserId);
 
         // 记录减签意见
         OpinionPO opinionRecord = new OpinionPO();

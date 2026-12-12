@@ -787,8 +787,10 @@ public class TaskExecutionService {
         String starterUserId = task.getUserId();
         String procKey = task.getProcKey();
 
-        // 执行驳回到指定步骤
-        flowableEngineGateway.rejectTask(taskId, targetStepId, opinion);
+        // 执行驳回到指定步骤：引擎签名 rejectTask(taskId, reason, targetStepId)，
+        // reason 写 __reject_reason 变量、targetStepId 写 __reject_target_step。
+        // 旧实参 (taskId, targetStepId, opinion) 把步骤当原因、意见当目标步骤，回退目标错乱。
+        flowableEngineGateway.rejectTask(taskId, opinion, targetStepId);
 
         // 记录驳回意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -1285,8 +1287,8 @@ public class TaskExecutionService {
                 taskId, request.getTargetStepKey(), request.getReason());
 
         if (request.getTargetStepKey() != null && !request.getTargetStepKey().isEmpty()) {
-            // 驳回到指定步骤
-            flowableEngineGateway.rejectTask(taskId, request.getTargetStepKey(), request.getReason());
+            // 驳回到指定步骤：引擎签名 (taskId, reason, targetStepId)，reason 在前、目标步骤在后
+            flowableEngineGateway.rejectTask(taskId, request.getReason(), request.getTargetStepKey());
         } else {
             // 退回上一步
             flowableEngineGateway.rejectToPreviousStep(taskId, request.getReason());
@@ -1320,8 +1322,8 @@ public class TaskExecutionService {
         log.info("驳回任务: taskId={}, opinion={}", taskId, request.getOpinion());
 
         if (request.getTargetStepId() != null && !request.getTargetStepId().isEmpty()) {
-            // 驳回到指定步骤
-            flowableEngineGateway.rejectTask(taskId, request.getTargetStepId(), request.getOpinion());
+            // 驳回到指定步骤：引擎签名 (taskId, reason, targetStepId)，reason 在前、目标步骤在后
+            flowableEngineGateway.rejectTask(taskId, request.getOpinion(), request.getTargetStepId());
         } else {
             // 驳回到发起人
             flowableEngineGateway.rejectToPreviousStep(taskId, request.getOpinion());
