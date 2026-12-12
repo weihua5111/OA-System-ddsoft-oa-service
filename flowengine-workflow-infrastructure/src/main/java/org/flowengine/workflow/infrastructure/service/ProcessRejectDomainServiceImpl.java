@@ -288,8 +288,11 @@ public class ProcessRejectDomainServiceImpl implements IProcessRejectDomainServi
     public List<BackableStep> getBackableSteps(String instId, String stepId) {
         List<OpinionPO> opinions = opinionMapper.selectByInstId(instId);
 
+        // opinionType 是 Integer 码（OpinionPO.TYPE_CODE_TO_INT：approve=3），
+        // 旧写法拿字符串 "approve"/"pass" 与 Integer 比较恒 false，可退回步骤恒空。
+        // "pass" 属 approvalResult 码表而非 opinionType 码表（全仓无任何写入方），只比 approve=3。
         return opinions.stream()
-                .filter(o -> "approve".equals(o.getOpinionType()) || "pass".equals(o.getOpinionType()))
+                .filter(o -> Integer.valueOf(3).equals(o.getOpinionType()))
                 .collect(Collectors.groupingBy(OpinionPO::getStepId))
                 .entrySet().stream()
                 .filter(e -> !e.getKey().equals(stepId))
@@ -327,8 +330,9 @@ public class ProcessRejectDomainServiceImpl implements IProcessRejectDomainServi
     private BackableStep findPrevApprovedStep(String instId, String currentStepId) {
         List<OpinionPO> opinions = opinionMapper.selectByInstId(instId);
 
+        // 同 getBackableSteps：opinionType 为 Integer 码，approve=3；字符串比较恒 false 已修正
         return opinions.stream()
-                .filter(o -> ("approve".equals(o.getOpinionType()) || "pass".equals(o.getOpinionType())))
+                .filter(o -> Integer.valueOf(3).equals(o.getOpinionType()))
                 .filter(o -> !currentStepId.equals(o.getStepId()))
                 .max(Comparator.comparing(OpinionPO::getCreateTime))
                 .map(o -> new BackableStep(
