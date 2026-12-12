@@ -176,7 +176,8 @@ class InstInfoRepositoryAdapterBatch6Test {
         // 钉死：服务触及的每个字段都进 UPDATE；toDomain 映射的其余字段原值回写；
         // 与旧 PO 直连的 SET 列集差分仅为 5 个「原值回写」列（work_name_expression/
         // step_form_info/excel_total_address/excel_month_address/tenant_id，写回值=读到的值，
-        // 行终态逐字相同）与 update_time（toDomain 既有漏映射，服务写前显式 setUpdateTime 兜住）。
+        // 行终态逐字相同）。update_time 现已被 toDomain 映射（漏映射已修复），本测试服务写前
+        // 显式 setUpdateTime(12:00) 覆盖读到的值，故写回值=12:00（与修复前一致，显式设置兜住）。
         InstInfoPO loaded = new InstInfoPO();
         loaded.setId(1L);
         loaded.setInstId("inst-001");

@@ -824,19 +824,13 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
-     * PO 转领域模型（搜索场景）——在 {@link #toDomain(InstInfoPO)} 之上补齐发起/更新时间。
+     * PO 转领域模型（搜索场景）。
      * <p>
-     * 2：全局搜索结果项要展示 start_time 与 update_time，而这两个字段此前只有
-     * 搜索路径需要，故不改动既有 toDomain 的字段集合，只在这里补两个字段，避免影响其它调用方。
+     * 历史上 toDomain 漏映射 startime/updateTime，搜索路径需在此补齐；现 toDomain 已映射
+     * 这两个字段（updateTime 漏映射已修复），本方法与 toDomain 完全等价，保留仅为搜索路径命名清晰。
      */
     private InstInfo toSearchDomain(InstInfoPO po) {
-        InstInfo domain = toDomain(po);
-        if (domain == null) {
-            return null;
-        }
-        domain.setStartime(po.getStartime());
-        domain.setUpdateTime(po.getUpdateTime());
-        return domain;
+        return toDomain(po);
     }
 
     /**
@@ -849,6 +843,12 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
      *       （FreeFlow/草稿/监控列表路径需要，字段名与 PO 逐字一致）
      * 更新： 第 6 批 追加 workNameExpression/stepFormInfo/excel 地址字段/stepid/tenantId 映射
      *       （ProcessInstanceQueryService 的 VO 字段集与旧 PO→VO 映射逐字对齐）
+     * 更新：补齐 updateTime 映射——原 toDomain 漏映射致 ProcessInstanceQueryService:440
+     *       vo.updateTime 恒 null。写回侧无漂移：InstInfoPO 无 FieldFill 且不继承 BaseEntity，
+     *       MP 自动填充不生效；updateByInstId 的 COALESCE(updateTime,CURRENT_TIMESTAMP) 唯一
+     *       经本适配器的调用方 cancelFreeFlow 写前显式 setUpdateTime(now)；updateById 读改写
+     *       调用方要么显式 setUpdateTime(now)，要么（UrgencyApplicationService）原值回写
+     *       （写回值=读到的值，行终态不变）；insert 路径均为新建对象不经 toDomain。
      * 说明：将 InstInfoPO 转换为 InstInfo 领域模型，包含所有业务字段
      */
     private InstInfo toDomain(InstInfoPO po) {
@@ -872,6 +872,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
                 .currentStepId(po.getCurrentStepId())
                 .currentStepName(po.getCurrentStepName())
                 .createTime(po.getCreateTime())
+                .updateTime(po.getUpdateTime())
                 .urgency(po.getUrgency())
                 .urgencyName(po.getUrgencyName())
                 .num(po.getNum())
