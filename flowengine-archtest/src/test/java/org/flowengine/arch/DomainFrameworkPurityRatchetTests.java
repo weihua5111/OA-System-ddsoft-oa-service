@@ -119,7 +119,12 @@ class DomainFrameworkPurityRatchetTests {
      * 有行为的拆成领域类 + PO + 转换器。
      */
     private static final Map<String, Integer> BASELINE_FORBIDDEN_CLASSES = Map.ofEntries(
-            Map.entry("pm", 44),
+            // 2026-12-13 AD-0006 P2a/P2b 批（bed1f646d/9a65f0214）再剥 13 实体
+            // （Comment/Attachment/Rule/Calendar/DailySnapshot + Activity/Baseline/
+            // BaselineItem/BudgetItem/Document/Iteration/Notification/Recycle）后
+            // measure 实测 44 → 18。余 18 = P3 六实体 + P4 Project/Member + P5 Task
+            // 及配套仓储泄漏，按批次计划续做。
+            Map.entry("pm", 18),
             Map.entry("oaproject", 40),
             Map.entry("studio", 21),
             Map.entry("form", 15),
