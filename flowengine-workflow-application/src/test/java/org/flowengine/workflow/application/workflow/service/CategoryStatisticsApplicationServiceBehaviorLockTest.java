@@ -1,8 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -46,9 +45,9 @@ import static org.mockito.Mockito.when;
 class CategoryStatisticsApplicationServiceBehaviorLockTest {
 
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
     @Mock
-    private CategoryMapper categoryMapper;
+    private CategoryRepository categoryRepository;
     @Mock
     private RedisTemplate<String, Object> redisTemplate;
 
@@ -56,7 +55,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
 
     private CategoryStatisticsApplicationService service() {
         if (service == null) {
-            service = new CategoryStatisticsApplicationService(instInfoMapper, categoryMapper, redisTemplate);
+            service = new CategoryStatisticsApplicationService(instInfoRepository, categoryRepository, redisTemplate);
         }
         return service;
     }
@@ -72,7 +71,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("柱状图：行键名逐字映射；limit 固定 20")
     void 柱状图键名映射() {
-        when(instInfoMapper.countGroupByProcDefForHistogram(any(), any(), eq(20)))
+        when(instInfoRepository.countGroupByProcDefForHistogram(any(), any(), eq(20)))
                 .thenReturn(List.of(row("procdefid", "leave:1", "procdefname", "请假", "count", 5L)));
 
         List<Map<String, Object>> result = service().getHistogramData("u1");
@@ -86,7 +85,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("柱状图：空结果回退三条占位（procDefId 空串、count=0）")
     void 柱状图空结果回退() {
-        when(instInfoMapper.countGroupByProcDefForHistogram(any(), any(), eq(20)))
+        when(instInfoRepository.countGroupByProcDefForHistogram(any(), any(), eq(20)))
                 .thenReturn(List.of());
 
         List<Map<String, Object>> result = service().getHistogramData("u1");
@@ -102,7 +101,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("柱状图：查询异常被吞掉并回退三条占位")
     void 柱状图异常回退() {
-        when(instInfoMapper.countGroupByProcDefForHistogram(any(), any(), eq(20)))
+        when(instInfoRepository.countGroupByProcDefForHistogram(any(), any(), eq(20)))
                 .thenThrow(new RuntimeException("db down"));
 
         assertThat(service().getHistogramData("u1")).hasSize(3);
@@ -111,14 +110,14 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("柱状图带日期：非法日期回退默认窗口——起点=上月1日零点、终点=当前时刻附近")
     void 柱状图非法日期回退窗口() {
-        when(instInfoMapper.countGroupByProcDefForHistogram(any(), any(), eq(20)))
+        when(instInfoRepository.countGroupByProcDefForHistogram(any(), any(), eq(20)))
                 .thenReturn(List.of(row("procdefid", "x", "procdefname", "y", "count", 1L)));
 
         service().getHistogramDataWithDate("u1", "不是日期", "");
 
         ArgumentCaptor<LocalDateTime> start = ArgumentCaptor.forClass(LocalDateTime.class);
         ArgumentCaptor<LocalDateTime> end = ArgumentCaptor.forClass(LocalDateTime.class);
-        verify(instInfoMapper).countGroupByProcDefForHistogram(start.capture(), end.capture(), eq(20));
+        verify(instInfoRepository).countGroupByProcDefForHistogram(start.capture(), end.capture(), eq(20));
         // 默认起点 = now 回退一月再归 1 日（时刻保留），允许秒级漂移
         LocalDateTime approx = LocalDateTime.now().minusMonths(1).withDayOfMonth(1);
         assertThat(start.getValue()).isBetween(approx.minusMinutes(5), approx.plusMinutes(5));
@@ -128,7 +127,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("饼图：状态名映射与 percentage 保留两位；总数为 0 时 percentage=0")
     void 饼图口径() {
-        when(instInfoMapper.countGroupByStatusForPieChart(any(), any())).thenReturn(List.of(
+        when(instInfoRepository.countGroupByStatusForPieChart(any(), any())).thenReturn(List.of(
                 row("status", 2, "count", 1L),
                 row("status", 3, "count", 2L),
                 row("status", 9, "count", 0L)));
@@ -149,10 +148,10 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("饼图：空结果与异常均回退进行中/已完成/已撤回三条占位")
     void 饼图回退占位() {
-        when(instInfoMapper.countGroupByStatusForPieChart(any(), any())).thenReturn(List.of());
+        when(instInfoRepository.countGroupByStatusForPieChart(any(), any())).thenReturn(List.of());
         assertThat(service().getPieChartData("u1")).hasSize(3);
 
-        when(instInfoMapper.countGroupByStatusForPieChart(any(), any()))
+        when(instInfoRepository.countGroupByStatusForPieChart(any(), any()))
                 .thenThrow(new RuntimeException("boom"));
         List<Map<String, Object>> fallback = service().getPieChartData("u1");
         assertThat(fallback.get(0).get("name")).isEqualTo("进行中");
@@ -163,7 +162,8 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("表单设计统计：totalForms/publishedForms/draftForms=差值、totalFields=0、success=true")
     void 表单设计统计() {
-        when(categoryMapper.selectCount(any(Wrapper.class))).thenReturn(5L, 2L);
+        when(categoryRepository.countNotDeleted()).thenReturn(5L);
+        when(categoryRepository.countNotDeletedAndPublished()).thenReturn(2L);
 
         Map<String, Object> result = service().getFormDesignStats();
 
@@ -172,13 +172,14 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
                 .containsEntry("draftForms", 3L)
                 .containsEntry("totalFields", 0)
                 .containsEntry("success", true);
-        verify(categoryMapper, times(2)).selectCount(any(Wrapper.class));
+        verify(categoryRepository, times(1)).countNotDeleted();
+        verify(categoryRepository, times(1)).countNotDeletedAndPublished();
     }
 
     @Test
     @DisplayName("表单设计统计：异常时全 0 且 success=false、error=异常消息")
     void 表单设计统计异常() {
-        when(categoryMapper.selectCount(any(Wrapper.class))).thenThrow(new RuntimeException("no table"));
+        when(categoryRepository.countNotDeleted()).thenThrow(new RuntimeException("no table"));
 
         Map<String, Object> result = service().getFormDesignStats();
 
@@ -192,7 +193,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("月度工作数据：命中当月行取 started/completed，avgPerDay=started/当月天数，dailyData 逐日")
     void 月度数据命中() {
-        when(instInfoMapper.countMonthlyWorkData(any(), any()))
+        when(instInfoRepository.countMonthlyWorkData(any(), any()))
                 .thenReturn(List.of(row("month", "2026-02", "started", 30L, "completed", 10L)));
 
         Map<String, Object> result = service().getMonthlyWorkData(2026, 2);
@@ -213,7 +214,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("月度工作数据：缺省年月取当前；无命中行保持三项 0")
     void 月度数据缺省与未命中() {
-        when(instInfoMapper.countMonthlyWorkData(any(), any())).thenReturn(List.of());
+        when(instInfoRepository.countMonthlyWorkData(any(), any())).thenReturn(List.of());
 
         Map<String, Object> result = service().getMonthlyWorkData(null, null);
 
@@ -229,7 +230,7 @@ class CategoryStatisticsApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("月度工作数据：异常回退空 dailyData、success=false、error=异常消息")
     void 月度数据异常回退() {
-        when(instInfoMapper.countMonthlyWorkData(any(), any()))
+        when(instInfoRepository.countMonthlyWorkData(any(), any()))
                 .thenThrow(new RuntimeException("db err"));
 
         Map<String, Object> result = service().getMonthlyWorkData(2026, 1);

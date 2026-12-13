@@ -3,11 +3,11 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceCreateDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -43,9 +43,9 @@ public class AppendFunStartFlowService {
 
     private final ProcessInstanceApplicationService processInstanceApplicationService;
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
-    private final WorkflowModelMapper workflowModelMapper;
-    private final ProcInfoMapper procInfoMapper;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final WorkflowModelRepository workflowModelRepository;
+    private final ProcInfoRepository procInfoRepository;
+    private final StepSignUserRepository stepSignUserRepository;
     private final AppendFunExecutorService appendFunExecutorService;
 
     public void start(Map<?, ?> config, String instId, String stepId,
@@ -101,7 +101,7 @@ public class AppendFunStartFlowService {
             return users.isEmpty() ? List.of(operator) : users;
         }
         if ("3".equals(example)) {
-            ProcInfoPO latest = procInfoMapper.selectLatestByKey(procKey);
+            ProcInfo latest = procInfoRepository.findLatestByKey(procKey);
             String procId = latest != null ? latest.getProcId() : null;
             Integer version = latest != null ? latest.getVersion() : null;
             String modelId = latest != null ? latest.getModelid() : null;
@@ -117,11 +117,11 @@ public class AppendFunStartFlowService {
         List<String> participants = new ArrayList<>();
         List<String> sponsors = new ArrayList<>();
         try {
-            List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
+            List<StepSignUser> rows = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
             if (rows == null) {
                 return List.of();
             }
-            for (StepSignUserPO row : rows) {
+            for (StepSignUser row : rows) {
                 if (row == null || row.getUserId() == null || row.getUserId().isBlank()) {
                     continue;
                 }
@@ -171,7 +171,7 @@ public class AppendFunStartFlowService {
         String value = target.strip();
         if (value.matches("\\d+")) {
             try {
-                var model = workflowModelMapper.selectById(Long.valueOf(value));
+                var model = workflowModelRepository.findById(Long.valueOf(value)).orElse(null);
                 return model != null ? model.getModelKey() : null;
             } catch (Exception e) {
                 log.warn("[启动业务] 模型ID反查procKey失败: target={}, err={}", value, e.getMessage());

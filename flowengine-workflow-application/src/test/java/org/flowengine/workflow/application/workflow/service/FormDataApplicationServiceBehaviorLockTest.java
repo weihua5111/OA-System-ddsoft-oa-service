@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.domain.repository.FlowLedgerColumnRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessInstanceDraftMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessInstanceDraftPO;
+import org.flowengine.workflow.domain.model.instance.ProcessInstanceDraft;
+import org.flowengine.workflow.domain.repository.ProcessInstanceDraftRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -43,7 +43,7 @@ class FormDataApplicationServiceBehaviorLockTest {
     @Mock
     private InstStepQueryRepository instStepQueryRepository;
     @Mock
-    private ProcessInstanceDraftMapper processInstanceDraftMapper;
+    private ProcessInstanceDraftRepository processInstanceDraftRepository;
     @Mock
     private FlowLedgerColumnRepository flowLedgerColumnRepository;
     @Mock
@@ -54,16 +54,14 @@ class FormDataApplicationServiceBehaviorLockTest {
     private FormDataApplicationService service() {
         if (service == null) {
             service = new FormDataApplicationService(instStepQueryRepository,
-                    processInstanceDraftMapper, flowLedgerColumnRepository,
+                    processInstanceDraftRepository, flowLedgerColumnRepository,
                     stepFormDataSourceService, new ObjectMapper());
         }
         return service;
     }
 
-    private static ProcessInstanceDraftPO draft(String formData) {
-        ProcessInstanceDraftPO po = new ProcessInstanceDraftPO();
-        po.setFormData(formData);
-        return po;
+    private static ProcessInstanceDraft draft(String formData) {
+        return ProcessInstanceDraft.builder().formData(formData).build();
     }
 
     @Test
@@ -71,19 +69,19 @@ class FormDataApplicationServiceBehaviorLockTest {
     void 参数空不触库() {
         assertThat(service().getFormFieldValue(null, "s", "f", "x")).isNull();
         assertThat(service().getFormFieldValue("i", "s", "f", null)).isNull();
-        verifyNoInteractions(processInstanceDraftMapper);
+        verifyNoInteractions(processInstanceDraftRepository);
     }
 
     @Test
     @DisplayName("草稿行 null/空列表 → null；空白 form_data 与非对象 JSON 跳过")
     void 草稿行跳过语义() {
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(null);
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(null);
         assertThat(service().getFormFieldValue("i", "s", "f", "x")).isNull();
 
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(List.of());
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(List.of());
         assertThat(service().getFormFieldValue("i", "s", "f", "x")).isNull();
 
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(Arrays.asList(
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(Arrays.asList(
                 draft(null), draft("  "), draft("[1,2]"), draft("{\"x\":\"v\"}")));
         assertThat(service().getFormFieldValue("i", "s", "f", "x")).isEqualTo("v");
     }
@@ -91,7 +89,7 @@ class FormDataApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("前行缺字段继续向后行查找；JSON null 值不命中")
     void 跨行查找与null值() {
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(Arrays.asList(
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(Arrays.asList(
                 draft("{\"other\":1}"), draft("{\"x\":null}"), draft("{\"x\":\"second\"}")));
         assertThat(service().getFormFieldValue("i", "s", "f", "x")).isEqualTo("second");
     }
@@ -99,13 +97,13 @@ class FormDataApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("解析异常被吞掉返回 null；数字/对象值原样 convertValue")
     void 异常吞掉与值形态() {
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(List.of(draft("{bad json")));
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(List.of(draft("{bad json")));
         assertThat(service().getFormFieldValue("i", "s", "f", "x")).isNull();
 
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(List.of(draft("{\"n\":12}")));
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(List.of(draft("{\"n\":12}")));
         assertThat(service().getFormFieldValue("i", "s", "f", "n")).isEqualTo(12);
 
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(List.of(draft("{\"o\":{\"a\":1}}")));
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(List.of(draft("{\"o\":{\"a\":1}}")));
         assertThat(service().getFormFieldValue("i", "s", "f", "o"))
                 .isInstanceOf(Map.class);
     }
@@ -113,7 +111,7 @@ class FormDataApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getFormFieldValueAsString：null → 空串；集合按逗号拼接")
     void 字符串形态() {
-        when(processInstanceDraftMapper.selectList(any()))
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any()))
                 .thenReturn(List.of(draft("{\"arr\":[\"a\",\"b\"]}")));
         assertThat(service().getFormFieldValueAsString("i", "s", "f", "arr")).isEqualTo("a,b");
         assertThat(service().getFormFieldValueAsString("i", "s", "f", "none")).isEmpty();
@@ -123,7 +121,7 @@ class FormDataApplicationServiceBehaviorLockTest {
     @DisplayName("批量获取：fieldIds 空 → emptyMap；逐字段取值")
     void 批量获取() {
         assertThat(service().getFormFieldValues("i", "s", "f", null)).isEmpty();
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(List.of(draft("{\"a\":1}")));
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(List.of(draft("{\"a\":1}")));
         Map<String, Object> got = service().getFormFieldValues("i", "s", "f", List.of("a", "b"));
         assertThat(got).containsEntry("a", 1).containsKey("b");
         assertThat(got.get("b")).isNull();

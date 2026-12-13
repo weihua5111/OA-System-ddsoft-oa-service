@@ -1,17 +1,16 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.definition.FlowLedgerColumn;
 import org.flowengine.workflow.domain.repository.FlowLedgerColumnRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessInstanceDraftMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessInstanceDraftPO;
+import org.flowengine.workflow.domain.model.instance.ProcessInstanceDraft;
+import org.flowengine.workflow.domain.repository.ProcessInstanceDraftRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -52,7 +51,7 @@ public class FormDataApplicationService {
 
     private final InstStepQueryRepository instStepQueryRepository;
     /** 表单值真实落点：fe_wf_instance_draft（business_key=instId，form_data 为扁平 fieldId→value） */
-    private final ProcessInstanceDraftMapper processInstanceDraftMapper;
+    private final ProcessInstanceDraftRepository processInstanceDraftRepository;
     private final FlowLedgerColumnRepository flowLedgerColumnRepository;
     private final StepFormDataSourceService stepFormDataSourceService;
     private final ObjectMapper objectMapper;
@@ -83,13 +82,11 @@ public class FormDataApplicationService {
         // 表单值真实落点为 fe_wf_instance_draft（business_key=instId，每表单一行，
         // form_data 为扁平 fieldId→value）；该表无步骤维度，stepId 仅保留契约参数。
         try {
-            List<ProcessInstanceDraftPO> rows = TenantHelper.ignore(() ->
-                    processInstanceDraftMapper.selectList(
-                            new QueryWrapper<ProcessInstanceDraftPO>().eq("business_key", instId)));
+            List<ProcessInstanceDraft> rows = processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(instId);
             if (rows == null || rows.isEmpty()) {
                 return null;
             }
-            for (ProcessInstanceDraftPO row : rows) {
+            for (ProcessInstanceDraft row : rows) {
                 String formDataStr = row.getFormData();
                 if (formDataStr == null || formDataStr.isBlank()) {
                     continue;

@@ -1,8 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.*;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -16,11 +19,11 @@ import java.util.*;
 public class AdvancedStatisticsService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AdvancedStatisticsService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final OpinionMapper opinionMapper;
-    private final InstCCMapper instCCMapper;
-    private final WorkflowModelMapper workflowModelMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final StepSignUserRepository stepSignUserRepository;
+
+
+    private final WorkflowModelRepository workflowModelRepository;
     private final WorkflowStatsCounterService statsCounterService;
 
     /**
@@ -60,7 +63,7 @@ public class AdvancedStatisticsService {
      */
     public List<Map<String, Object>> countByProcess(String userId) {
         List<Map<String, Object>> result = new ArrayList<>();
-        List<WorkflowModelPO> models = workflowModelMapper.selectAllModels();
+        List<WorkflowModel> models = workflowModelRepository.findAllModels();
         if (models == null || models.isEmpty()) {
             return result;
         }
@@ -70,7 +73,7 @@ public class AdvancedStatisticsService {
 
         // 待办类计数：Redis 批处理，两次往返取回全部流程
         List<String> procKeys = new ArrayList<>(models.size());
-        for (WorkflowModelPO model : models) {
+        for (WorkflowModel model : models) {
             procKeys.add(model.getModelKey());
         }
         Map<String, Long> todoCountByProcKey = statsCounterService.getTodoCountByProcs(userId, procKeys);
@@ -79,7 +82,7 @@ public class AdvancedStatisticsService {
         // 已办总数与该流程无关，循环内重复读取没有意义
         long doneCount = statsCounterService.getDoneCount(userId);
 
-        for (WorkflowModelPO model : models) {
+        for (WorkflowModel model : models) {
             String procKey = model.getModelKey();
             Map<String, Object> item = new HashMap<>();
             item.put("procKey", procKey);
@@ -103,7 +106,7 @@ public class AdvancedStatisticsService {
      */
     private Map<String, Long> loadStartCountByProcId() {
         Map<String, Long> startCountByProcId = new HashMap<>();
-        for (Map<String, Object> row : instInfoMapper.countGroupByProcId()) {
+        for (Map<String, Object> row : instInfoRepository.countGroupByProcId()) {
             Object procId = row.get("procId");
             if (procId == null) {
                 continue;
@@ -137,9 +140,9 @@ public class AdvancedStatisticsService {
         Map<String, Object> item = new HashMap<>();
         item.put("deptId", 0);
         item.put("deptName", "默认部门");
-        item.put("startCount", instInfoMapper.countByStarter(userId));
-        item.put("todoCount", stepSignUserMapper.countTodoByUserId(userId));
-        item.put("doneCount", stepSignUserMapper.countDoneByUserId(userId));
+        item.put("startCount", instInfoRepository.countByStarter(userId));
+        item.put("todoCount", stepSignUserRepository.countTodoByUserId(userId));
+        item.put("doneCount", stepSignUserRepository.countDoneByUserId(userId));
         result.add(item);
         return result;
     }
@@ -151,13 +154,13 @@ public class AdvancedStatisticsService {
         Map<String, Object> result = new HashMap<>();
         
         // 进行中
-        long running = instInfoMapper.countByStarterAndStatus(userId, 2);
+        long running = instInfoRepository.countByStarterAndStatus(userId, 2);
         // 已完成
-        long completed = instInfoMapper.countByStarterAndStatus(userId, 3);
+        long completed = instInfoRepository.countByStarterAndStatus(userId, 3);
         // 已撤销
-        long cancelled = instInfoMapper.countByStarterAndStatus(userId, 4);
+        long cancelled = instInfoRepository.countByStarterAndStatus(userId, 4);
         // 全部
-        long total = instInfoMapper.countByStarter(userId);
+        long total = instInfoRepository.countByStarter(userId);
         
         result.put("running", running);
         result.put("completed", completed);

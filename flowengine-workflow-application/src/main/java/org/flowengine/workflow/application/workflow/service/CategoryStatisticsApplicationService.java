@@ -1,10 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -25,8 +25,8 @@ import java.util.concurrent.TimeUnit;
 public class CategoryStatisticsApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CategoryStatisticsApplicationService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final CategoryMapper categoryMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final CategoryRepository categoryRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
     private static final String CACHE_KEY_HISTOGRAM = "flowengine:stats:histogram:";
@@ -80,7 +80,7 @@ public class CategoryStatisticsApplicationService {
             LocalDateTime start = parseStartDate(startDate);
             LocalDateTime end = parseEndDate(endDate);
 
-            List<Map<String, Object>> rawData = instInfoMapper.countGroupByProcDefForHistogram(start, end, 20);
+            List<Map<String, Object>> rawData = instInfoRepository.countGroupByProcDefForHistogram(start, end, 20);
 
             for (Map<String, Object> row : rawData) {
                 Map<String, Object> item = new HashMap<>();
@@ -155,7 +155,7 @@ public class CategoryStatisticsApplicationService {
             LocalDateTime start = parseStartDate(startDate);
             LocalDateTime end = parseEndDate(endDate);
 
-            List<Map<String, Object>> rawData = instInfoMapper.countGroupByStatusForPieChart(start, end);
+            List<Map<String, Object>> rawData = instInfoRepository.countGroupByStatusForPieChart(start, end);
 
             Map<Integer, String> statusNames = Map.of(
                     0, "草稿",
@@ -225,16 +225,10 @@ public class CategoryStatisticsApplicationService {
         Map<String, Object> result = new HashMap<>();
 
         try {
-            long totalForms = categoryMapper.selectCount(
-                    Wrappers.<CategoryPO>lambdaQuery()
-                            .eq(CategoryPO::getDelFlag, 0)
-            );
+            // Wrapper 条件与顺序已随端口化下沉 CategoryRepositoryAdapter（delFlag=0 / +status=1），逐字等价
+            long totalForms = categoryRepository.countNotDeleted();
 
-            long publishedForms = categoryMapper.selectCount(
-                    Wrappers.<CategoryPO>lambdaQuery()
-                            .eq(CategoryPO::getDelFlag, 0)
-                            .eq(CategoryPO::getStatus, 1)
-            );
+            long publishedForms = categoryRepository.countNotDeletedAndPublished();
 
             long draftForms = totalForms - publishedForms;
 
@@ -285,7 +279,7 @@ public class CategoryStatisticsApplicationService {
             LocalDateTime startDateTime = startDate.atStartOfDay();
             LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
 
-            List<Map<String, Object>> monthlyData = instInfoMapper.countMonthlyWorkData(startDateTime, endDateTime);
+            List<Map<String, Object>> monthlyData = instInfoRepository.countMonthlyWorkData(startDateTime, endDateTime);
 
             List<Map<String, Object>> dailyData = new ArrayList<>();
             for (int day = 1; day <= endDate.getDayOfMonth(); day++) {

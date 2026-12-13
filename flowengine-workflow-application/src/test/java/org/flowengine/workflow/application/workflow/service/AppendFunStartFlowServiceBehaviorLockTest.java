@@ -1,12 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceCreateDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -62,11 +61,11 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Mock
     private WorkflowStartStepApplicationService workflowStartStepApplicationService;
     @Mock
-    private WorkflowModelMapper workflowModelMapper;
+    private WorkflowModelRepository workflowModelRepository;
     @Mock
-    private ProcInfoMapper procInfoMapper;
+    private ProcInfoRepository procInfoRepository;
     @Mock
-    private StepSignUserMapper stepSignUserMapper;
+    private StepSignUserRepository stepSignUserRepository;
     @Mock
     private AppendFunExecutorService appendFunExecutorService;
 
@@ -75,8 +74,8 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     private AppendFunStartFlowService service() {
         if (service == null) {
             service = new AppendFunStartFlowService(processInstanceApplicationService,
-                    workflowStartStepApplicationService, workflowModelMapper, procInfoMapper,
-                    stepSignUserMapper, appendFunExecutorService);
+                    workflowStartStepApplicationService, workflowModelRepository, procInfoRepository,
+                    stepSignUserRepository, appendFunExecutorService);
         }
         return service;
     }
@@ -102,14 +101,14 @@ class AppendFunStartFlowServiceBehaviorLockTest {
         service().start(config(), INST_ID, STEP_ID, USER_ID, TRIGGER);
 
         recordCaptorAssert("未配置要启动的业务流程", false);
-        verifyNoInteractions(workflowModelMapper, procInfoMapper, stepSignUserMapper,
+        verifyNoInteractions(workflowModelRepository, procInfoRepository, stepSignUserRepository,
                 processInstanceApplicationService);
     }
 
     @Test
     @DisplayName("数字ID反查不到模型：失败文案「无法解析流程定义Key: 123」")
     void 模型ID反查失败() {
-        when(workflowModelMapper.selectById(123L)).thenReturn(null);
+        when(workflowModelRepository.findById(123L)).thenReturn(java.util.Optional.empty());
 
         service().start(config("value", "123"), INST_ID, STEP_ID, USER_ID, TRIGGER);
 
@@ -120,7 +119,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("数字ID反查异常被吞掉后按解析失败处理")
     void 模型ID反查异常按失败处理() {
-        when(workflowModelMapper.selectById(123L)).thenThrow(new RuntimeException("db down"));
+        when(workflowModelRepository.findById(123L)).thenThrow(new RuntimeException("db down"));
 
         assertThatCode(() -> service().start(config("value", "123"), INST_ID, STEP_ID, USER_ID, TRIGGER))
                 .doesNotThrowAnyException();
@@ -131,7 +130,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("key:version 形态截断为冒号前 procKey；key 无冒号原样")
     void key版本截断() {
-        when(stepSignUserMapper.selectByInstIdAndStepId(INST_ID, "s2")).thenReturn(List.of());
+        when(stepSignUserRepository.listByInstIdAndStepId(INST_ID, "s2")).thenReturn(List.of());
 
         service().start(config("value", "leave:3:deploy1", "example", "2",
                 "addStepId", "s2"), INST_ID, STEP_ID, USER_ID, TRIGGER);
@@ -185,7 +184,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("模式2：经办人(userType=2)优先于主办人(userType=1)，逐人启动")
     void 模式二经办人优先() {
-        when(stepSignUserMapper.selectByInstIdAndStepId(INST_ID, "s2"))
+        when(stepSignUserRepository.listByInstIdAndStepId(INST_ID, "s2"))
                 .thenReturn(List.of(signUser("u2", 2), signUser("u1", 1), signUser("u3", 2)));
 
         service().start(config("value", "leave", "example", "2", "addStepId", "s2"),
@@ -204,10 +203,10 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("模式2：无经办人回退主办人；null/空白 userId 与 null 行跳过")
     void 模式二回退主办人并跳过脏行() {
-        StepSignUserPO blank = new StepSignUserPO();
+        StepSignUser blank = new StepSignUser();
         blank.setUserId("  ");
         blank.setUserType(2);
-        when(stepSignUserMapper.selectByInstIdAndStepId(INST_ID, "s2"))
+        when(stepSignUserRepository.listByInstIdAndStepId(INST_ID, "s2"))
                 .thenReturn(java.util.Arrays.asList(signUser("s1", 1), null, blank,
                         signUser("s2", 1)));
 
@@ -223,7 +222,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     void 模式二未指定步骤() {
         service().start(config("value", "leave", "example", "2"), INST_ID, STEP_ID, USER_ID, TRIGGER);
 
-        verifyNoInteractions(stepSignUserMapper);
+        verifyNoInteractions(stepSignUserRepository);
         verify(processInstanceApplicationService).start(any(), eq(USER_ID));
         recordCaptorAssert("启动业务(2)：计划 1 份，成功 1 份，procKey=leave", true);
     }
@@ -231,7 +230,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("模式2：查询签署表异常被吞掉，按模式1处理")
     void 模式二查询异常回退() {
-        when(stepSignUserMapper.selectByInstIdAndStepId(INST_ID, "s2"))
+        when(stepSignUserRepository.listByInstIdAndStepId(INST_ID, "s2"))
                 .thenThrow(new RuntimeException("db down"));
 
         service().start(config("value", "leave", "example", "2", "addStepId", "s2"),
@@ -244,11 +243,11 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("模式3：按最新 procInfo(procId/version/modelid) 解析首步人员；空回退操作人")
     void 模式三按首步解析() {
-        ProcInfoPO latest = new ProcInfoPO();
+        ProcInfo latest = new ProcInfo();
         latest.setProcId("p-9");
         latest.setVersion(4);
         latest.setModelid("m-9");
-        when(procInfoMapper.selectLatestByKey("leave")).thenReturn(latest);
+        when(procInfoRepository.findLatestByKey("leave")).thenReturn(latest);
         when(workflowStartStepApplicationService.resolveStartStepUsers("leave", "p-9", 4, "m-9", USER_ID))
                 .thenReturn(List.of());
 
@@ -266,7 +265,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("模式3：procInfo 不存在时按 null 三参解析；解析异常按原样向外抛出（不记结果）")
     void 模式三procInfo缺失解析异常外抛() {
-        when(procInfoMapper.selectLatestByKey("leave")).thenReturn(null);
+        when(procInfoRepository.findLatestByKey("leave")).thenReturn(null);
         when(workflowStartStepApplicationService.resolveStartStepUsers(eq("leave"), isNull(), isNull(), isNull(), eq(USER_ID)))
                 .thenThrow(new RuntimeException("resolve fail"));
 
@@ -283,7 +282,7 @@ class AppendFunStartFlowServiceBehaviorLockTest {
     @Test
     @DisplayName("模式3：解析出多人时逐人启动，成功数按实际统计")
     void 模式三多人启动() {
-        when(procInfoMapper.selectLatestByKey(anyString())).thenReturn(new ProcInfoPO());
+        when(procInfoRepository.findLatestByKey(anyString())).thenReturn(new ProcInfo());
         when(workflowStartStepApplicationService.resolveStartStepUsers(any(), any(), any(), any(), any()))
                 .thenReturn(List.of("a", "b"));
         doThrow(new RuntimeException("fail")).when(processInstanceApplicationService)
@@ -295,8 +294,8 @@ class AppendFunStartFlowServiceBehaviorLockTest {
         recordCaptorAssert("启动业务(3)：计划 2 份，成功 0 份，procKey=leave", false);
     }
 
-    private static StepSignUserPO signUser(String userId, Integer userType) {
-        StepSignUserPO po = new StepSignUserPO();
+    private static StepSignUser signUser(String userId, Integer userType) {
+        StepSignUser po = new StepSignUser();
         po.setUserId(userId);
         po.setUserType(userType);
         return po;

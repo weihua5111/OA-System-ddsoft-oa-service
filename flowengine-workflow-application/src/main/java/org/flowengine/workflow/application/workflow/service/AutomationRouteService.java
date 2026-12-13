@@ -1,6 +1,6 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -10,11 +10,13 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessInstanceDraftMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessInstanceDraftPO;
+
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.model.instance.ProcessInstanceDraft;
+import org.flowengine.workflow.domain.repository.ProcessInstanceDraftRepository;
+
+
 import org.springframework.stereotype.Service;
 
 /**
@@ -55,8 +57,8 @@ public class AutomationRouteService {
 
     private final StepSettingDocLocator stepSettingDocLocator;
     private final ObjectMapper objectMapper;
-    private final ProcessInstanceDraftMapper processInstanceDraftMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final ProcessInstanceDraftRepository processInstanceDraftRepository;
+    private final InstInfoRepository instInfoRepository;
     private final NotificationApplicationService notificationApplicationService;
 
     /** 路由决策结果（字段为 null 表示无对应动作） */
@@ -259,13 +261,11 @@ public class AutomationRouteService {
         JsonNode merged = cache.computeIfAbsent(instId, iid -> {
             try {
                 // 表单模块用原生 JDBC 写草稿表（tenant_id 落列默认值 '0'），与登录租户不一致，
-                // 读取须跳过租户过滤才能与写入侧对齐（与 saveDraftRow 同口径）
-                List<ProcessInstanceDraftPO> rows = TenantHelper.ignore(() ->
-                        processInstanceDraftMapper.selectList(
-                                new QueryWrapper<ProcessInstanceDraftPO>().eq("business_key", iid)));
+                // 读取须跳过租户过滤才能与写入侧对齐（与 saveDraftRow 同口径，随端口下沉适配器）
+                List<ProcessInstanceDraft> rows = processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(iid);
                 ObjectNode mergedNode = objectMapper.createObjectNode();
                 if (rows != null) {
-                    for (ProcessInstanceDraftPO row : rows) {
+                    for (ProcessInstanceDraft row : rows) {
                         if (row.getFormData() == null || row.getFormData().isBlank()) {
                             continue;
                         }
@@ -294,9 +294,9 @@ public class AutomationRouteService {
                 || instId == null) {
             return;
         }
-        InstInfoPO inst = instInfoMapper.selectByInstId(instId);
-        String title = inst != null && inst.getTitle() != null && !inst.getTitle().isBlank()
-                ? inst.getTitle() : instId;
+        InstInfo inst = instInfoRepository.findByInstId(instId).orElse(null);
+        String title = inst != null && inst.getName() != null && !inst.getName().isBlank()
+                ? inst.getName() : instId;
         String content = "流程「" + title + "」触发自动化通知，请关注。";
         for (String userId : decision.noticeUserIds.split(",")) {
             if (userId.isBlank()) {

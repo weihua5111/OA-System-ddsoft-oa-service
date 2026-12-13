@@ -1,10 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessInstanceDraftMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessInstanceDraftPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.ProcessInstanceDraft;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.ProcessInstanceDraftRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -18,6 +18,7 @@ import org.mockito.quality.Strictness;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,9 +55,9 @@ class AutomationRouteServiceBehaviorLockTest {
     @Mock
     private StepSettingDocLocator stepSettingDocLocator;
     @Mock
-    private ProcessInstanceDraftMapper processInstanceDraftMapper;
+    private ProcessInstanceDraftRepository processInstanceDraftRepository;
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
     @Mock
     private NotificationApplicationService notificationApplicationService;
 
@@ -65,7 +66,7 @@ class AutomationRouteServiceBehaviorLockTest {
     private AutomationRouteService service() {
         if (service == null) {
             service = new AutomationRouteService(stepSettingDocLocator, new ObjectMapper(),
-                    processInstanceDraftMapper, instInfoMapper, notificationApplicationService);
+                    processInstanceDraftRepository, instInfoRepository, notificationApplicationService);
         }
         return service;
     }
@@ -76,11 +77,11 @@ class AutomationRouteServiceBehaviorLockTest {
     }
 
     private void stubForm(String fieldId, String value) {
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(List.of(draftWith(fieldId, value)));
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(List.of(draftWith(fieldId, value)));
     }
 
-    private static ProcessInstanceDraftPO draftWith(String fieldId, String value) {
-        ProcessInstanceDraftPO po = new ProcessInstanceDraftPO();
+    private static ProcessInstanceDraft draftWith(String fieldId, String value) {
+        ProcessInstanceDraft po = ProcessInstanceDraft.builder().build();
         StringBuilder json = new StringBuilder("{");
         json.append('"').append(fieldId).append("\":\"").append(value).append("\"}");
         po.setFormData(json.toString());
@@ -98,13 +99,13 @@ class AutomationRouteServiceBehaviorLockTest {
     void 空入参按默认流程() {
         assertThat(service().decide(null, STEP_ID)).isNull();
         assertThat(service().decide(INST_ID, null)).isNull();
-        verifyNoInteractions(stepSettingDocLocator, processInstanceDraftMapper);
+        verifyNoInteractions(stepSettingDocLocator, processInstanceDraftRepository);
 
         stubConfig(null);
         assertThat(service().decide(INST_ID, STEP_ID)).isNull();
         stubConfig("{\"other\":1}");
         assertThat(service().decide(INST_ID, STEP_ID)).isNull();
-        verifyNoInteractions(processInstanceDraftMapper);
+        verifyNoInteractions(processInstanceDraftRepository);
     }
 
     @Test
@@ -127,7 +128,7 @@ class AutomationRouteServiceBehaviorLockTest {
         assertThat(d).isNotNull();
         assertThat(d.nextStepId).isEqualTo("n2");
         assertThat(d.blockSubmit).isFalse();
-        verify(processInstanceDraftMapper, times(1)).selectList(any());
+        verify(processInstanceDraftRepository, times(1)).findByBusinessKeyIgnoreTenant(any());
     }
 
     @Test
@@ -162,7 +163,7 @@ class AutomationRouteServiceBehaviorLockTest {
     @Test
     @DisplayName("valType=formComponent：右值取另一字段；未知 valType（cellVal）按不满足处理")
     void 右侧取字段与未知valType() {
-        when(processInstanceDraftMapper.selectList(any())).thenReturn(Arrays.asList(
+        when(processInstanceDraftRepository.findByBusinessKeyIgnoreTenant(any())).thenReturn(Arrays.asList(
                 draftWith("amt", "5"), draftWith("cap", "10")));
         stubConfig(router("{\"formFieldId\":\"amt\",\"operator\":\"LTE\",\"valType\":\"formComponent\",\"stepIdOne\":\"step-001\",\"formFieldIdOne\":\"cap\"}",
                 "{\"submitType\":\"ccUser\",\"ccUserId\":\" u9 \"}", "{\"isErrorMsg\":false}"));
@@ -202,9 +203,9 @@ class AutomationRouteServiceBehaviorLockTest {
     void 发送通知口径() {
         var d = new AutomationRouteService.RouteDecision();
         d.noticeUserIds = "u1,,u2";
-        InstInfoPO inst = new InstInfoPO();
+        InstInfo inst = new InstInfo();
         inst.setName("请假流程");
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst));
         doThrow(new RuntimeException("im down")).when(notificationApplicationService)
                 .sendNotification(eq("u1"), anyString(), anyString(), eq("automation"));
 
@@ -224,10 +225,10 @@ class AutomationRouteServiceBehaviorLockTest {
         var d = new AutomationRouteService.RouteDecision();
         service().sendNotice(d, INST_ID);
         service().sendNotice(d, null);
-        verifyNoInteractions(instInfoMapper, notificationApplicationService);
+        verifyNoInteractions(instInfoRepository, notificationApplicationService);
 
         d.noticeUserIds = "u1";
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.empty());
         service().sendNotice(d, INST_ID);
         verify(notificationApplicationService).sendNotification(eq("u1"), eq("流程自动化通知"),
                 eq("流程「" + INST_ID + "」触发自动化通知，请关注。"), eq("automation"));
