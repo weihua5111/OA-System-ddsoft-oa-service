@@ -2,6 +2,8 @@ package org.flowengine.notice.domain.repository.sys.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.infrastructure.notice.mapper.SysNoticeOptionsMapper;
+import org.flowengine.infrastructure.notice.persistence.SysNoticeOptionsPO;
+import org.flowengine.infrastructure.notice.persistence.converter.SysNoticeOptionsConverter;
 import org.flowengine.notice.domain.model.entity.SysNoticeOptions;
 import org.flowengine.notice.domain.repository.sys.SysOptionsRepository;
 import org.slf4j.Logger;
@@ -44,14 +46,19 @@ public class SysOptionsRepositoryImpl implements SysOptionsRepository {
 
     @Override
     public boolean insert(SysNoticeOptions options) {
-        int rows = optionsMapper.insert(options);
+        SysNoticeOptionsPO po = SysNoticeOptionsConverter.toPO(options);
+        int rows = optionsMapper.insert(po);
+        // 主键回填与审计填充原先直接作用于实体实例，重挂钩 PO 后逐字段回填保持「insert 后即读」语义
+        SysNoticeOptionsConverter.copyBackToDomain(po, options);
         log.debug("用户消息选项已保存: id={}, userId={}, rows={}", options.getId(), options.getUserId(), rows);
         return rows > 0;
     }
 
     @Override
     public boolean updateById(SysNoticeOptions options) {
-        int rows = optionsMapper.updateById(options);
+        SysNoticeOptionsPO po = SysNoticeOptionsConverter.toPO(options);
+        int rows = optionsMapper.updateById(po);
+        SysNoticeOptionsConverter.copyBackToDomain(po, options);
         log.debug("用户消息选项已更新: id={}, rows={}", options.getId(), rows);
         return rows > 0;
     }
@@ -65,11 +72,11 @@ public class SysOptionsRepositoryImpl implements SysOptionsRepository {
 
     @Override
     public List<SysNoticeOptions> selectList() {
-        return optionsMapper.selectList(null);
+        return SysNoticeOptionsConverter.toDomainList(optionsMapper.selectList(null));
     }
 
     @Override
     public SysNoticeOptions selectById(String id) {
-        return optionsMapper.selectById(id);
+        return SysNoticeOptionsConverter.toDomain(optionsMapper.selectById(id));
     }
 }

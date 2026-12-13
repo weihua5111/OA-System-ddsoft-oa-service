@@ -1,6 +1,5 @@
 package org.flowengine.notice.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -13,7 +12,6 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_oa_notice_options")
 public class SysNoticeOptions implements Serializable {
 
     @Serial

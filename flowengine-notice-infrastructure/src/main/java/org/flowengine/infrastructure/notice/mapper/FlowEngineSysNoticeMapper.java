@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.flowengine.infrastructure.notice.persistence.FlowEngineSysNoticePO;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
 
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.Map;
 /**
  */
 @Mapper
-public interface FlowEngineSysNoticeMapper extends BaseMapper<FlowEngineSysNotice> {
+public interface FlowEngineSysNoticeMapper extends BaseMapper<FlowEngineSysNoticePO> {
 
     /** 按用户+已读状态统计未读数 */
     int countUnread(@Param("toUserId") String toUserId);

@@ -2,6 +2,7 @@ package org.flowengine.infrastructure.notice.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.flowengine.infrastructure.notice.persistence.SysUserChannelConfigPO;
 import org.flowengine.notice.domain.model.entity.SysUserChannelConfig;
 
 /**
@@ -13,5 +14,5 @@ import org.flowengine.notice.domain.model.entity.SysUserChannelConfig;
  *
  */
 @Mapper
-public interface SysUserChannelConfigMapper extends BaseMapper<SysUserChannelConfig> {
+public interface SysUserChannelConfigMapper extends BaseMapper<SysUserChannelConfigPO> {
 }

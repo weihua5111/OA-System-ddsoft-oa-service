@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.infrastructure.notice.mapper.SysUserChannelConfigMapper;
+import org.flowengine.infrastructure.notice.persistence.SysUserChannelConfigPO;
+import org.flowengine.infrastructure.notice.persistence.converter.SysUserChannelConfigConverter;
 import org.flowengine.notice.domain.model.entity.SysUserChannelConfig;
 import org.flowengine.notice.domain.repository.sys.SysNoticeChannelRepository;
 import org.springframework.stereotype.Repository;
@@ -45,11 +47,12 @@ public class SysNoticeChannelRepositoryImpl implements SysNoticeChannelRepositor
             log.debug("[SysNoticeChannel] 用户ID非数字，跳过渠道开关读取: {}", userId);
             return result;
         }
-        LambdaQueryWrapper<SysUserChannelConfig> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SysUserChannelConfig::getUserId, uid);
-        wrapper.eq(SysUserChannelConfig::getConfigType, CONFIG_TYPE_NOTIFICATION);
+        LambdaQueryWrapper<SysUserChannelConfigPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysUserChannelConfigPO::getUserId, uid);
+        wrapper.eq(SysUserChannelConfigPO::getConfigType, CONFIG_TYPE_NOTIFICATION);
         wrapper.last("LIMIT 1");
-        SysUserChannelConfig entity = mapper.selectOne(wrapper);
+        SysUserChannelConfigPO po = mapper.selectOne(wrapper);
+        SysUserChannelConfig entity = SysUserChannelConfigConverter.toDomain(po);
         if (entity == null || entity.getConfigContent() == null || entity.getConfigContent().isBlank()) {
             return result;
         }

@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.infrastructure.notice.mapper.FlowEngineSysNoticeMapper;
+import org.flowengine.infrastructure.notice.persistence.FlowEngineSysNoticePO;
+import org.flowengine.infrastructure.notice.persistence.converter.FlowEngineSysNoticeConverter;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.slf4j.Logger;
@@ -30,7 +32,7 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
 
     @Override
     public FlowEngineSysNotice findById(Long id) {
-        return noticeMapper.selectById(id);
+        return FlowEngineSysNoticeConverter.toDomain(noticeMapper.selectById(id));
     }
 
     @Override
@@ -101,14 +103,15 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
         // IM 助手会话已读 → 镜像读掉对应的 OA 流程通知（待办 201 / 抄送 204）。
         // 单条 UPDATE 直达数据库（不逐行 selectById/updateById），只命中该发送人发给该接收人的未读未删行；
         // read_date 一并写入，与 markAllAsRead（XML 的 NOW()）口径一致。
-        int rows = noticeMapper.update(null, new LambdaUpdateWrapper<FlowEngineSysNotice>()
-                .set(FlowEngineSysNotice::getReadFlag, "1")
-                .set(FlowEngineSysNotice::getReadDate, java.time.LocalDateTime.now())
-                .eq(FlowEngineSysNotice::getToUserId, toUserId)
-                .eq(FlowEngineSysNotice::getUserId, fromUserId)
-                .in(FlowEngineSysNotice::getFunctionCode, "201", "204")
-                .eq(FlowEngineSysNotice::getReadFlag, "0")
-                .eq(FlowEngineSysNotice::getDelFlag, "0"));
+        // M4 notice 批：CRUD 改挂 PO，列解析走 FlowEngineSysNoticePO（注解与纯化前实体逐字一致，SQL 不变）。
+        int rows = noticeMapper.update(null, new LambdaUpdateWrapper<FlowEngineSysNoticePO>()
+                .set(FlowEngineSysNoticePO::getReadFlag, "1")
+                .set(FlowEngineSysNoticePO::getReadDate, java.time.LocalDateTime.now())
+                .eq(FlowEngineSysNoticePO::getToUserId, toUserId)
+                .eq(FlowEngineSysNoticePO::getUserId, fromUserId)
+                .in(FlowEngineSysNoticePO::getFunctionCode, "201", "204")
+                .eq(FlowEngineSysNoticePO::getReadFlag, "0")
+                .eq(FlowEngineSysNoticePO::getDelFlag, "0"));
         if (rows > 0) {
             log.debug("助手会话已读联动 OA 流程通知已读: toUserId={}, fromUserId={}, rows={}", toUserId, fromUserId, rows);
         }
@@ -122,13 +125,18 @@ public class SysNoticeRepositoryImpl implements SysNoticeRepository {
 
     @Override
     public void insert(FlowEngineSysNotice notice) {
-        noticeMapper.insert(notice);
+        FlowEngineSysNoticePO po = FlowEngineSysNoticeConverter.toPO(notice);
+        noticeMapper.insert(po);
+        // 主键回填与审计填充策略原先直接作用于实体实例，重挂钩 PO 后逐字段回填保持「insert 后即读」语义
+        FlowEngineSysNoticeConverter.copyBackToDomain(po, notice);
         log.debug("系统通知已保存: id={}", notice.getId());
     }
 
     @Override
     public void updateById(FlowEngineSysNotice notice) {
-        noticeMapper.updateById(notice);
+        FlowEngineSysNoticePO po = FlowEngineSysNoticeConverter.toPO(notice);
+        noticeMapper.updateById(po);
+        FlowEngineSysNoticeConverter.copyBackToDomain(po, notice);
         log.debug("系统通知已更新: id={}", notice.getId());
     }
 

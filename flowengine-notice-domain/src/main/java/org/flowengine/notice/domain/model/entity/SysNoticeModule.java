@@ -1,6 +1,5 @@
 package org.flowengine.notice.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -23,7 +22,6 @@ import java.util.UUID;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_oa_notice_module")
 public class SysNoticeModule implements Serializable {
 
     @Serial

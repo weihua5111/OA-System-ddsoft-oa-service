@@ -1,6 +1,5 @@
 package org.flowengine.notice.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -18,7 +17,6 @@ import java.util.Map;
  */
 @Data
 @Accessors(chain = true)
-@TableName("system_user_config")
 public class SysUserChannelConfig implements Serializable {
 
     @Serial

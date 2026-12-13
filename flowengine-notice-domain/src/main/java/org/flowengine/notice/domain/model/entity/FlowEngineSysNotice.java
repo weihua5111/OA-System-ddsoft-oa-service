@@ -1,6 +1,5 @@
 package org.flowengine.notice.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -15,7 +14,6 @@ import java.util.Map;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_oa_notice")
 public class FlowEngineSysNotice implements Serializable {
 
     @Serial
