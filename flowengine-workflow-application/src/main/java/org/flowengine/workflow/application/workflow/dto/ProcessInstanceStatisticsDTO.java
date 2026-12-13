@@ -1,16 +1,16 @@
 package org.flowengine.workflow.application.workflow.dto;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 
 /**
  * 流程实例统计信息DTO
  * 用于返回实例数量统计结果
  *
+ * <p>2026-12-13 AD-002 第十六批：原 {@code @AutoMapper(target = InstInfoPO.class)}
+ * 生成的 PO↔DTO 转换器经全仓引用闭包取证零消费方（统计服务全部手工 set 字段，
+ * 无任何按类型转换入口），随收口删除，本 DTO 自此不再引用 infrastructure 类型。
  */
 @Data
-@AutoMapper(target = InstInfoPO.class)
 public class ProcessInstanceStatisticsDTO {
 
     /**
