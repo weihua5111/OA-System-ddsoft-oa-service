@@ -5,6 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.configuration.domain.model.configuration.entity.*;
 import org.flowengine.configuration.domain.model.configuration.repository.SystemConfigRepository;
 import org.flowengine.configuration.infrastructure.configuration.mapper.*;
+import org.flowengine.configuration.infrastructure.configuration.persistence.converter.AppIconConverter;
+import org.flowengine.configuration.infrastructure.configuration.persistence.converter.CssSettingConverter;
+import org.flowengine.configuration.infrastructure.configuration.persistence.converter.IndexSettingConverter;
+import org.flowengine.configuration.infrastructure.configuration.persistence.converter.PersonalInformationConverter;
+import org.flowengine.configuration.infrastructure.configuration.persistence.converter.SystemConfigConverter;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -28,24 +33,30 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public SystemConfig save(SystemConfig config) {
-        systemConfigMapper.insert(config);
+        SystemConfigPO po = SystemConfigConverter.toPO(config);
+        systemConfigMapper.insert(po);
+        // 主键回填与审计填充原先直接作用于实体实例，重挂钩 PO 后逐字段回填保持「save 后即读」语义
+        SystemConfigConverter.copyBackToDomain(po, config);
         return config;
     }
 
     @Override
     public Optional<SystemConfig> findById(Long id) {
-        SystemConfig config = systemConfigMapper.selectById(id);
+        SystemConfig config = SystemConfigConverter.toDomain(systemConfigMapper.selectById(id));
         return Optional.ofNullable(config);
     }
 
     @Override
     public List<SystemConfig> findAll(SystemConfig query) {
-        return systemConfigMapper.selectList(null);
+        return SystemConfigConverter.toDomainList(systemConfigMapper.selectList(null));
     }
 
     @Override
     public int update(SystemConfig config) {
-        return systemConfigMapper.updateById(config);
+        SystemConfigPO po = SystemConfigConverter.toPO(config);
+        int rows = systemConfigMapper.updateById(po);
+        SystemConfigConverter.copyBackToDomain(po, config);
+        return rows;
     }
 
     @Override
@@ -58,7 +69,9 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public IndexSetting saveIndexSetting(IndexSetting setting) {
-        indexSettingMapper.insert(setting);
+        IndexSettingPO po = IndexSettingConverter.toPO(setting);
+        indexSettingMapper.insert(po);
+        IndexSettingConverter.copyBackToDomain(po, setting);
         return setting;
     }
 
@@ -69,7 +82,9 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public IndexSetting updateIndexSetting(IndexSetting setting) {
-        indexSettingMapper.updateById(setting);
+        IndexSettingPO po = IndexSettingConverter.toPO(setting);
+        indexSettingMapper.updateById(po);
+        IndexSettingConverter.copyBackToDomain(po, setting);
         return setting;
     }
 
@@ -83,7 +98,9 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public PersonalInformation savePersonalInfo(PersonalInformation info) {
-        personalInformationMapper.insert(info);
+        PersonalInformationPO po = PersonalInformationConverter.toPO(info);
+        personalInformationMapper.insert(po);
+        PersonalInformationConverter.copyBackToDomain(po, info);
         return info;
     }
 
@@ -95,7 +112,9 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public PersonalInformation updatePersonalInfo(PersonalInformation info) {
-        personalInformationMapper.updateById(info);
+        PersonalInformationPO po = PersonalInformationConverter.toPO(info);
+        personalInformationMapper.updateById(po);
+        PersonalInformationConverter.copyBackToDomain(po, info);
         return info;
     }
 
@@ -103,7 +122,9 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public AppIcon saveAppIcon(AppIcon icon) {
-        appIconMapper.insert(icon);
+        AppIconPO po = AppIconConverter.toPO(icon);
+        appIconMapper.insert(po);
+        AppIconConverter.copyBackToDomain(po, icon);
         return icon;
     }
 
@@ -114,7 +135,9 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public AppIcon updateAppIcon(AppIcon icon) {
-        appIconMapper.updateById(icon);
+        AppIconPO po = AppIconConverter.toPO(icon);
+        appIconMapper.updateById(po);
+        AppIconConverter.copyBackToDomain(po, icon);
         return icon;
     }
 
@@ -128,17 +151,19 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
     @Override
     public CssSetting saveCssSetting(CssSetting setting) {
+        CssSettingPO po = CssSettingConverter.toPO(setting);
         if (setting.getId() != null) {
-            cssSettingMapper.updateById(setting);
+            cssSettingMapper.updateById(po);
         } else {
-            cssSettingMapper.insert(setting);
+            cssSettingMapper.insert(po);
         }
+        CssSettingConverter.copyBackToDomain(po, setting);
         return setting;
     }
 
     @Override
     public List<CssSetting> findCssSettings() {
-        return cssSettingMapper.selectList(null);
+        return CssSettingConverter.toDomainList(cssSettingMapper.selectList(null));
     }
 
     @Override

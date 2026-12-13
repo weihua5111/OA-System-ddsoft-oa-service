@@ -3,6 +3,7 @@ package org.flowengine.monitor.infrastructure.service;
 import org.flowengine.monitor.domain.model.aggregate.MonitorWebSocketLog;
 import org.flowengine.monitor.domain.vo.WebSocketLogStatsVO;
 import org.flowengine.monitor.infrastructure.persistence.mapper.MonitorWebSocketLogMapper;
+import org.flowengine.monitor.infrastructure.persistence.po.MonitorWebSocketLogPO;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,9 +53,10 @@ class MonitorWebSocketLogDomainServiceImplTest {
                 "Chrome", "Windows", "web", "web-key", "NOTIFICATION", "t1");
         long after = System.currentTimeMillis();
 
-        ArgumentCaptor<MonitorWebSocketLog> captor = ArgumentCaptor.forClass(MonitorWebSocketLog.class);
+        // M4 monitor 批：insert 已改挂 PO（列集与填充策略逐字承接），捕获对象换成 PO，断言字段值逐字不动
+        ArgumentCaptor<MonitorWebSocketLogPO> captor = ArgumentCaptor.forClass(MonitorWebSocketLogPO.class);
         verify(webSocketLogMapper).insert(captor.capture());
-        MonitorWebSocketLog saved = captor.getValue();
+        MonitorWebSocketLogPO saved = captor.getValue();
         assertEquals("s1", saved.getSessionId());
         assertEquals(9L, saved.getUserId());
         assertEquals("张三", saved.getUserName());
@@ -74,7 +76,7 @@ class MonitorWebSocketLogDomainServiceImplTest {
 
     @Test
     void 记录连接_落库异常静默吞掉不上抛() {
-        doThrow(new RuntimeException("db down")).when(webSocketLogMapper).insert(any(MonitorWebSocketLog.class));
+        doThrow(new RuntimeException("db down")).when(webSocketLogMapper).insert(any(MonitorWebSocketLogPO.class));
         assertDoesNotThrow(() -> service.recordConnection("s1", 9L, "张三", "研发部", "1.2.3.4", "本地",
                 "Chrome", "Windows", "web", "web-key", "NOTIFICATION", "t1"));
     }

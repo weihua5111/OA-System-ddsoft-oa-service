@@ -5,7 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.monitor.domain.model.aggregate.MonitorWebSocketLog;
 import org.flowengine.monitor.domain.service.IMonitorWebSocketLogDomainService;
 import org.flowengine.monitor.domain.vo.WebSocketLogStatsVO;
+import org.flowengine.monitor.infrastructure.persistence.converter.MonitorWebSocketLogConverter;
 import org.flowengine.monitor.infrastructure.persistence.mapper.MonitorWebSocketLogMapper;
+import org.flowengine.monitor.infrastructure.persistence.po.MonitorWebSocketLogPO;
 import org.springframework.stereotype.Service;
 
 import java.util.Calendar;
@@ -44,7 +46,10 @@ public class MonitorWebSocketLogDomainServiceImpl implements IMonitorWebSocketLo
             wsLog.markConnected();
             wsLog.setTenantId(tenantId);
 
-            webSocketLogMapper.insert(wsLog);
+            // M4 monitor 批：CRUD 改挂 PO，实体经转换器出入（列集与填充策略逐字一致，SQL 不变）
+            MonitorWebSocketLogPO po = MonitorWebSocketLogConverter.toPO(wsLog);
+            webSocketLogMapper.insert(po);
+            MonitorWebSocketLogConverter.copyBackToDomain(po, wsLog);
             log.debug("[WS-LOG] Record connection: sessionId={}, userId={}, userName={}", sessionId, userId, userName);
         } catch (Exception e) {
             log.error("[WS-LOG] Failed to record connection: sessionId={}, error={}", sessionId, e.getMessage());

@@ -1,11 +1,5 @@
 package org.flowengine.configuration.domain.model.configuration.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -19,18 +13,15 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("sys_index_setting")
 public class IndexSetting implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 设置ID */
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 首页背景类型（列名 layout_type，避免 PostgreSQL 保留字 type） */
-    @TableField("layout_type")
     private String layoutType;
 
     /** 首页背景值 */
@@ -49,23 +40,18 @@ public class IndexSetting implements Serializable {
     private String thematic;
 
     /** 创建者 */
-    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     /** 创建时间 */
-    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /** 更新者 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /** 更新时间 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /** 删除标志 */
-    @TableLogic
     private String delFlag;
 
     /** 租户编号 */

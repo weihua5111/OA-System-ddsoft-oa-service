@@ -1,6 +1,5 @@
 package org.flowengine.monitor.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -14,7 +13,6 @@ import java.util.Date;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("sys_websocket_connection_log")
 public class MonitorWebSocketLog implements Serializable {
 
     @Serial
@@ -23,7 +21,6 @@ public class MonitorWebSocketLog implements Serializable {
     /**
      * 主键ID
      */
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /**
@@ -114,13 +111,11 @@ public class MonitorWebSocketLog implements Serializable {
     /**
      * 创建时间
      */
-    @TableField(fill = FieldFill.INSERT)
     private Date createTime;
 
     /**
      * 更新时间
      */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 
     // 20261212-chenweihua 连接上线缺省与在线时长派生收进实体，判定单一真源；落库编排仍留领域服务

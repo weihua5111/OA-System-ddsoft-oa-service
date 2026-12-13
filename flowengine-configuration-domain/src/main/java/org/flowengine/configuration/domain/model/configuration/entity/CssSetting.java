@@ -1,6 +1,5 @@
 package org.flowengine.configuration.domain.model.configuration.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -15,14 +14,12 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("sys_css_setting")
 public class CssSetting implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 皮肤ID */
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 皮肤名称 */
@@ -35,23 +32,18 @@ public class CssSetting implements Serializable {
     private String departmentList;
 
     /** 创建者 */
-    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     /** 创建时间 */
-    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /** 更新者 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /** 更新时间 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /** 删除标志 */
-    @TableLogic
     private Integer delFlag;
 
     /** 租户编号 */

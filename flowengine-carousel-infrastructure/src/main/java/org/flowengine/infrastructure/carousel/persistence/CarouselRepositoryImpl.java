@@ -8,6 +8,8 @@ import org.flowengine.domain.model.carousel.entity.CarouselImage;
 import org.flowengine.domain.model.carousel.repository.CarouselRepository;
 import org.flowengine.infrastructure.carousel.mapper.CarouselImageMapper;
 import org.flowengine.infrastructure.carousel.mapper.CarouselMapper;
+import org.flowengine.infrastructure.carousel.persistence.converter.CarouselConverter;
+import org.flowengine.infrastructure.carousel.persistence.converter.CarouselImageConverter;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,13 +28,16 @@ public class CarouselRepositoryImpl implements CarouselRepository {
 
     @Override
     public Carousel save(Carousel carousel) {
-        carouselMapper.insert(carousel);
+        CarouselPO po = CarouselConverter.toPO(carousel);
+        carouselMapper.insert(po);
+        // AUTO 主键回填与审计填充原先直接作用于实体实例，重挂钩 PO 后逐字段回填保持「save 后即读 id」语义
+        CarouselConverter.copyBackToDomain(po, carousel);
         return carousel;
     }
 
     @Override
     public Optional<Carousel> findById(Long id) {
-        Carousel carousel = carouselMapper.selectById(id);
+        Carousel carousel = CarouselConverter.toDomain(carouselMapper.selectById(id));
         return Optional.ofNullable(carousel);
     }
 
@@ -48,7 +53,9 @@ public class CarouselRepositoryImpl implements CarouselRepository {
 
     @Override
     public Carousel update(Carousel carousel) {
-        carouselMapper.updateById(carousel);
+        CarouselPO po = CarouselConverter.toPO(carousel);
+        carouselMapper.updateById(po);
+        CarouselConverter.copyBackToDomain(po, carousel);
         return carousel;
     }
 
@@ -59,7 +66,8 @@ public class CarouselRepositoryImpl implements CarouselRepository {
             return false;
         }
         // 主子表均采用逻辑删除；先隐藏子项，再隐藏主记录，事务异常时由应用服务整体回滚。
-        carouselImageMapper.delete(new LambdaQueryWrapper<CarouselImage>().eq(CarouselImage::getCarouselId, id));
+        // M4 carousel 批：wrapper 换挂 CarouselImagePO（注解逐字承接，列解析与 SQL 不变）。
+        carouselImageMapper.delete(new LambdaQueryWrapper<CarouselImagePO>().eq(CarouselImagePO::getCarouselId, id));
         return carouselMapper.deleteById(id) > 0;
     }
 
@@ -73,10 +81,10 @@ public class CarouselRepositoryImpl implements CarouselRepository {
 
     @Override
     public int updateStatus(Long id, Integer status) {
-        Carousel carousel = new Carousel();
-        carousel.setId(id);
-        carousel.setStatus(status);
-        return carouselMapper.updateById(carousel);
+        CarouselPO po = new CarouselPO();
+        po.setId(id);
+        po.setStatus(status);
+        return carouselMapper.updateById(po);
     }
 
     @Override
@@ -89,13 +97,16 @@ public class CarouselRepositoryImpl implements CarouselRepository {
 
     @Override
     public CarouselImage saveImage(CarouselImage image) {
-        carouselImageMapper.insert(image);
+        CarouselImagePO po = CarouselImageConverter.toPO(image);
+        carouselImageMapper.insert(po);
+        // AUTO 主键回填与审计填充原先直接作用于实体实例，重挂钩 PO 后逐字段回填保持「saveImage 后即读 id」语义
+        CarouselImageConverter.copyBackToDomain(po, image);
         return image;
     }
 
     @Override
     public Optional<CarouselImage> findImageById(Long id) {
-        CarouselImage image = carouselImageMapper.selectById(id);
+        CarouselImage image = CarouselImageConverter.toDomain(carouselImageMapper.selectById(id));
         return Optional.ofNullable(image);
     }
 
@@ -106,7 +117,9 @@ public class CarouselRepositoryImpl implements CarouselRepository {
 
     @Override
     public CarouselImage updateImage(CarouselImage image) {
-        carouselImageMapper.updateById(image);
+        CarouselImagePO po = CarouselImageConverter.toPO(image);
+        carouselImageMapper.updateById(po);
+        CarouselImageConverter.copyBackToDomain(po, image);
         return image;
     }
 

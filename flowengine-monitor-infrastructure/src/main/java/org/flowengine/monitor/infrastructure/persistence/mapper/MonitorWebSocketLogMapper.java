@@ -7,16 +7,19 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.flowengine.monitor.domain.model.aggregate.MonitorWebSocketLog;
+import org.flowengine.monitor.infrastructure.persistence.po.MonitorWebSocketLogPO;
 
 import java.util.Date;
 import java.util.List;
 
 /**
  * WebSocket连接日志Mapper
+ * <p>M4 monitor 批：BaseMapper 改挂 PO（表映射注解只在基础设施侧），
+ * 自定义 SQL 仍直接返回领域聚合（列名→属性映射与 MP 注解无关，行为不变）。
  *
  */
 @Mapper
-public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLog> {
+public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLogPO> {
 
     /**
      * 根据sessionId查询日志

@@ -1,6 +1,5 @@
 package org.flowengine.monitor.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -14,7 +13,6 @@ import java.util.Date;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("sys_user_online")
 public class MonitorOnlineUser implements Serializable {
 
     @Serial
@@ -23,7 +21,6 @@ public class MonitorOnlineUser implements Serializable {
     /**
      * 会话ID
      */
-    @TableId(type = IdType.INPUT)
     private String sessionId;
 
     /**
@@ -69,7 +66,6 @@ public class MonitorOnlineUser implements Serializable {
     /**
      * 登录时间
      */
-    @TableField(fill = FieldFill.INSERT)
     private Date loginTime;
 
     /**

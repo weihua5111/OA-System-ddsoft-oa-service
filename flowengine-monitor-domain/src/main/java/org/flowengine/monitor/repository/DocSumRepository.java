@@ -1,7 +1,5 @@
 package org.flowengine.monitor.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +7,7 @@ import java.util.Map;
 /**
  * 文档统计仓储接口
  * <p>领域层通过此接口访问文档统计数据，隔离 Infrastructure 实现细节。
- * <p>方法参数/返回值全部使用 Map、基本类型或 IPage，不直接引用 Infrastructure 的 PO 类型，
+ * <p>方法参数/返回值全部使用 Map、基本类型，不直接引用 Infrastructure 的 PO 类型，
  * 确保 Domain 层不依赖 Infrastructure 层。
  */
 public interface DocSumRepository {

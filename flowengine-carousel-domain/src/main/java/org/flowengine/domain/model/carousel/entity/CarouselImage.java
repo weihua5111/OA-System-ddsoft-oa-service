@@ -1,6 +1,5 @@
 package org.flowengine.domain.model.carousel.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -14,14 +13,12 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("sys_carousel_image")
 public class CarouselImage implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 图片ID */
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 轮播图ID */
@@ -52,23 +49,18 @@ public class CarouselImage implements Serializable {
     private String remark;
 
     /** 创建者 */
-    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     /** 创建时间 */
-    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /** 更新者 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /** 更新时间 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /** 删除标志（数据库 char(1)：0存在，1删除） */
-    @TableLogic(value = "0", delval = "1")
     private String delFlag;
 
     /** 租户编号 */
@@ -91,7 +83,7 @@ public class CarouselImage implements Serializable {
     /**
      * 更新图片信息
      */
-    public void updateInfo(String imageUrl, String description, Boolean showDescription, 
+    public void updateInfo(String imageUrl, String description, Boolean showDescription,
                           String linkUrl, String openMode) {
         if (imageUrl != null) this.imageUrl = imageUrl;
         if (description != null) this.description = description;

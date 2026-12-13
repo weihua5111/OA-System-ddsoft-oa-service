@@ -1,6 +1,5 @@
 package org.flowengine.monitor.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -15,7 +14,6 @@ import java.util.Date;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("monitor_alert_history")
 public class MonitorAlertHistory implements Serializable {
 
     @Serial
@@ -24,7 +22,6 @@ public class MonitorAlertHistory implements Serializable {
     /**
      * 历史ID
      */
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /**
@@ -70,7 +67,6 @@ public class MonitorAlertHistory implements Serializable {
     /**
      * 触发时间
      */
-    @TableField(fill = FieldFill.INSERT)
     private Date triggerTime;
 
     /**

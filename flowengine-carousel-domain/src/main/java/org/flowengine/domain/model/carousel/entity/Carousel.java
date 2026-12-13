@@ -1,6 +1,5 @@
 package org.flowengine.domain.model.carousel.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -15,14 +14,12 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("sys_carousel")
 public class Carousel implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 轮播图ID */
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 轮播图名称 */
@@ -53,27 +50,21 @@ public class Carousel implements Serializable {
     private String remark;
 
     /** 图片数量（列表查询统计字段，不持久化） */
-    @TableField(exist = false)
     private Integer imageCount;
 
     /** 创建者 */
-    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     /** 创建时间 */
-    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /** 更新者 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /** 更新时间 */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /** 删除标志（数据库 char(1)：0存在，1删除） */
-    @TableLogic(value = "0", delval = "1")
     private String delFlag;
 
     /** 租户编号 */
@@ -97,7 +88,7 @@ public class Carousel implements Serializable {
     /**
      * 更新基本信息
      */
-    public void updateBasicInfo(String name, Integer styleId, Integer gridColumns, 
+    public void updateBasicInfo(String name, Integer styleId, Integer gridColumns,
                                Boolean autoPlay, Integer displayTime, BigDecimal transitionSpeed) {
         if (name != null) this.name = name;
         if (styleId != null) this.styleId = styleId;
