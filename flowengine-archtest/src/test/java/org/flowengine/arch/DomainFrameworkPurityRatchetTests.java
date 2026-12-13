@@ -103,6 +103,14 @@ class DomainFrameworkPurityRatchetTests {
      * （域实体纯 POJO + infra 侧 PO + 全字段转换器 + 13 仓储接口纯化，行为锁定测试原样复跑全绿），
      * clean install 后字节码实测 pm 70→44，本批 -26，基线同步收紧；
      * 剩余 44 = 实体注解 22 + 仓储接口 Wrapper/IPage 泄漏 22。
+     * 2026-12-13 studio B1–B3 批（M4 ADR-0006，第二十四波）剥离全部 21 类：
+     * B1 长尾 10 实体（03b45c1ad）、B2 协作簇 6 实体（6ccc115b1）、
+     * B3 Page/Project/Event/Variable 4 实体 + StudioProjectRepository.selectPage
+     * 端口 IPage→PageResult 纯化（e6cd6b652）。三件套口径同 pm P1（域纯 POJO +
+     * infra PO 注解逐字承接 + 转换器字段差分=0，100 例往返等价测试锁定），
+     * clean install 后字节码实测 studio 21→0，登记项移除转严格守护；
+     * domain 侧 CollabEditLock 的 @Slf4j 为 Lombok 源保留注解，字节码仅生成
+     * org.slf4j.Logger 字段依赖，不计入本表判据（与建立基线时同口径）。
      * 未列出的域基线为 0，即新增一条依赖即红。
      *
      * <p><b>为什么必须用字节码而不是源码 grep</b>：本表初稿照 {@code grep "@TableName"} 填，
@@ -130,7 +138,6 @@ class DomainFrameworkPurityRatchetTests {
             // 实体及配套仓储接口泄漏，按批次计划续做。
             Map.entry("pm", 6),
             Map.entry("oaproject", 40),
-            Map.entry("studio", 21),
             Map.entry("form", 15),
             Map.entry("hr", 31),
             Map.entry("exam", 15),
