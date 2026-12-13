@@ -8,7 +8,6 @@ import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
 import org.flowengine.workflow.domain.gateway.SysUserProfileGateway;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +21,7 @@ import java.util.Map;
 /**
  * 审批意见 → 前端 VO 转换器
  *
- * 把 OpinionPO 转成 ruoyi-plus-soybean-master FlowOpinionItem 要求的字段名格式。
+ * 把审批意见领域模型 Opinion 转成 ruoyi-plus-soybean-master FlowOpinionItem 要求的字段名格式。
  * 用 MapStruct 的话需要建 PO↔VO 的同名字段；这里手写更直观（字段名映射关系复杂）。
  *
  * 补齐头像 photo 字段
@@ -103,19 +102,11 @@ public class OpinionFrontendConverter {
                                String companyName, String postName) {}
 
     /**
-     * wfapi1 M3 批次：原名 toFrontendVO(OpinionPO) 与领域重载同名，api 层调用
-     * 领域重载时 javac 需加载 PO 类（infra 已降 test scope）导致编译失败；
-     * 改名 toFrontendVOFromPo 消解同名重载，映射逻辑逐字不变。
-     */
-    public OpinionFrontendVO toFrontendVOFromPo(OpinionPO po) {
-        if (po == null) return null;
-        return buildVO(po.getOpinionId(), po.getLoginName(), po.getUserName(), po.getDepartment(),
-                po.getContent(), po.getStartTime(), po.getPostTime(), po.getApprovalResult(),
-                po.getForceStatus(), po.getOpinionType(), po.getAttachments(), po.getScore());
-    }
-
-    /**
      * 2 第 6 批新增：接收领域模型 Opinion（OpinionRepository 端口出参）。
+     * <p>
+     * AD-002 第十六批：原 PO 版 toFrontendVOFromPo(OpinionPO)、toFrontendVOList(List&lt;OpinionPO&gt;)
+     * 及 @Deprecated 静态兜底 toFrontendVOStatic/toFrontendVOListStatic 经全仓引用闭包取证
+     * （main/test 均零调用）后随死代码删除，本类自此不再引用任何 infrastructure 类型。
      */
     public OpinionFrontendVO toFrontendVO(Opinion o) {
         if (o == null) return null;
@@ -169,14 +160,9 @@ public class OpinionFrontendConverter {
         return vo;
     }
 
-    public List<OpinionFrontendVO> toFrontendVOList(List<OpinionPO> poList) {
-        if (poList == null) return Collections.emptyList();
-        return poList.stream().map(this::toFrontendVOFromPo).toList();
-    }
-
     /**
      * 2 第 6 批新增：领域模型列表 → 前端 VO 列表。
-     * 因泛型擦除无法与 PO 版本重载，方法名加 FromDomain 后缀（与 WorkflowPOConverter 命名一致）。
+     * 因泛型擦除无法与原 PO 版本重载，方法名保留 FromDomain 后缀（与 WorkflowPOConverter 命名一致）。
      */
     public List<OpinionFrontendVO> toFrontendVOListFromDomain(List<Opinion> list) {
         if (list == null) return Collections.emptyList();
@@ -292,26 +278,5 @@ public class OpinionFrontendConverter {
                     System.currentTimeMillis() + USER_PROFILE_CACHE_TTL_MILLIS));
         }
         return profile;
-    }
-
-    // ============================================================
-    // 兼容旧调用：保留静态方法作为兜底（已不被 Spring 注入路径使用）
-    // ============================================================
-    @Deprecated
-    public static OpinionFrontendVO toFrontendVOStatic(OpinionPO po) {
-        // 静态方法无依赖注入，返回简化版本的VO
-        if (po == null) return null;
-        OpinionFrontendVO vo = new OpinionFrontendVO();
-        vo.setId(po.getId() != null ? po.getId().toString() : null);
-        vo.setUsername(po.getUserId());
-        vo.setContent(po.getContent());
-        vo.setPostime(po.getCreateTime());
-        return vo;
-    }
-
-    @Deprecated
-    public static List<OpinionFrontendVO> toFrontendVOListStatic(List<OpinionPO> poList) {
-        if (poList == null) return Collections.emptyList();
-        return poList.stream().map(OpinionFrontendConverter::toFrontendVOStatic).toList();
     }
 }
