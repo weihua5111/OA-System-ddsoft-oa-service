@@ -2,12 +2,12 @@ package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.repository.TempSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -33,14 +33,14 @@ class TaskSignServiceRemoveSignArgOrderTest {
     private static final String TARGET_USER_ID = "2002";
 
     private final FlowableEngineGateway engine = mock(FlowableEngineGateway.class);
-    private final OpinionMapper opinionMapper = mock(OpinionMapper.class);
+    private final OpinionRepository opinionRepository = mock(OpinionRepository.class);
     private final StepSignUserRepository stepSignUserRepository = mock(StepSignUserRepository.class);
     private final SysUserRepository sysUserRepository = mock(SysUserRepository.class);
     private final TempSignUserRepository tempSignUserRepository = mock(TempSignUserRepository.class);
     private final TaskSupportService taskSupportService = mock(TaskSupportService.class);
     private final StepInstanceRepository stepInstanceRepository = mock(StepInstanceRepository.class);
 
-    private final TaskSignService service = new TaskSignService(engine, opinionMapper,
+    private final TaskSignService service = new TaskSignService(engine, opinionRepository,
             stepSignUserRepository, sysUserRepository, tempSignUserRepository,
             taskSupportService, stepInstanceRepository);
 

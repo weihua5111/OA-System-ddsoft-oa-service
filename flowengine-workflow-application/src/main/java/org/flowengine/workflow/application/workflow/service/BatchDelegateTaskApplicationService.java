@@ -3,11 +3,11 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.opinion.OpinionWrite;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.application.workflow.dto.BatchDelegateResultDTO;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
 import org.flowengine.common.monitor.trace.TraceContext;
@@ -31,7 +31,8 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>AD-002 第二批（注入端口化）：FlowableEngineService / StepSignUserMapper 直连
  * 已换成 domain 端口（FlowableEngineGateway / StepSignUserRepository）。
- * 刻意保留的一处直连（原因见字段注释）：OpinionMapper（意见写入，列集不可互换）。
+ * 第十五批：OpinionMapper 直连收敛到 OpinionRepository#insertSelective
+ * （BaseMapper.insert null 列省略、opinionId 不 set 则该列不进 INSERT，与迁移前逐字等价）。
  * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
@@ -53,11 +54,10 @@ public class BatchDelegateTaskApplicationService {
     private final FlowableEngineGateway flowableEngineGateway;
     private final StepSignUserRepository stepSignUserRepository;
     /**
-     * 意见写入暂留直连：转交链路走 BaseMapper.insert（null 列省略、opinionId 保持 null），
-     * 与 OpinionRepository.save（insertOpinion 显式列集 + UUID 兜底）列集不同，不可互换。
-     * 待意见链路整体端口化批次收敛。
+     * 意见写入端口（第十五批收编）：转交链路走 insertSelective
+     * （BaseMapper.insert null 列省略、opinionId 保持 null），列集口径与迁移前逐字一致。
      */
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
     private final WorkflowStatsCounterService statsCounterService;
     private final FlowMetrics flowMetrics;
     private final TraceContext traceContext;
@@ -187,7 +187,7 @@ public class BatchDelegateTaskApplicationService {
 
         flowableEngineGateway.delegateTask(request.getTaskId(), request.getUserId());
 
-        OpinionPO opinion = new OpinionPO();
+        OpinionWrite opinion = new OpinionWrite();
         opinion.setStepId(task.getStepid());
         opinion.setInstId(task.getInstid());
         opinion.setUserId(operatorId);
@@ -195,7 +195,7 @@ public class BatchDelegateTaskApplicationService {
                 .opinionContent(request.getUserId(), request.getReason(), operatorId));
         opinion.setOpinionTypeStr("delegate");
         opinion.setCreateTime(LocalDateTime.now());
-        opinionMapper.insert(opinion);
+        opinionRepository.insertSelective(opinion);
 
         // N3-03：Redis 计数挂到事务提交后，事务回滚不再泄漏计数；
         // 批量线程池自调用无活动事务时，helper 同步执行，保持原行为。

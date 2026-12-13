@@ -11,6 +11,7 @@ import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstCc;
 import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.model.opinion.OpinionWrite;
 import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.SysUser;
@@ -20,7 +21,6 @@ import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.repository.TempSignUserRepository;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -43,9 +43,9 @@ import org.springframework.stereotype.Service;
  * <p>20261212-chenweihua：AD-002 第三批注入端口化——FlowableEngineService→FlowableEngineGateway、
  * ProcessOperateLogMapper/StepSignUserMapper/SysUserMapper/TempSignUserMapper→对应 domain 端口，
  * PO 类型换成领域模型，方法体逻辑/异常顺序/文案逐字不变。
- * {@link #fillOpinionOperator(OpinionPO, String)} 的 OpinionPO 入参刻意保留：
- * 三个调用方（CollaborationGateService/TaskExecutionService/TaskSignService）仍持 OpinionPO，
- * OpinionMapper 列集与 OpinionRepository 不可互换（见第二批说明），改签名会牵连其他服务，本批不碰。</p>
+ * {@link #fillOpinionOperator(OpinionWrite, String)}：AD-002 第十五批（意见链路重构裁决）
+ * 解除原「OpinionPO 入参」红线，入参换为领域写入投影 OpinionWrite，
+ * setter 语义（opinionId null→UUID 兜底、五列补齐）逐字保留。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -613,8 +613,11 @@ public class TaskSupportService {
     /**
      * 填充意见操作人真实列（login_name / user_name / approver）。
      * 开发时间：2026-09-11
+     * <p>AD-002 第十五批：入参 OpinionPO → 领域写入投影 {@link OpinionWrite}，
+     * 「opinionId 空白时 setOpinionId(null) 触发 UUID 兜底」语义由 OpinionWrite
+     * 的同名 setter 逐字承载；方法体逻辑、取号顺序与列补齐口径逐字不变。
      */
-    void fillOpinionOperator(OpinionPO opinion, String preferredUserId) {
+    void fillOpinionOperator(OpinionWrite opinion, String preferredUserId) {
         if (opinion.getOpinionId() == null || opinion.getOpinionId().isBlank()) {
             opinion.setOpinionId(null); // 触发 PO 内 UUID 兜底
         }

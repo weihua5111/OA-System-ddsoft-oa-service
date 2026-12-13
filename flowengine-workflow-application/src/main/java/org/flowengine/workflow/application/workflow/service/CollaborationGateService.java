@@ -12,18 +12,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepUserConfigResolveService;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
+import org.flowengine.workflow.domain.model.opinion.OpinionWrite;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -55,18 +54,25 @@ import org.springframework.stereotype.Service;
  * <p>事务：本类方法全部加入调用方（completeTask / getNextSteps）的既有事务，不另开事务。
  *
  * <p>AD-002 第二批：checkAndMaybeRecord / writeOpinion 的 task 参数类型由 StepSignUserPO
- * 换为领域模型 StepSignUser（唯一调用方 TaskExecutionService 已端口化，纯类型替换、逻辑零改动）；
- * 本类自身的 Mapper 直连不在本批范围，留待后续批次收敛。
+ * 换为领域模型 StepSignUser（唯一调用方 TaskExecutionService 已端口化，纯类型替换、逻辑零改动）。
+ * <p>AD-002 第十五批：本类剩余的 InstInfoMapper / StepSignUserMapper / OpinionMapper /
+ * ProcessOperateLogMapper 直连全部收敛到对应 domain 端口——
+ * 办理人行读写走 StepSignUserRepository（listAllByTaskId / updateByTaskIdAndUserId /
+ * listByInstIdAndStepId / listByInstId，均为同 Mapper 方法薄委托）；
+ * 实例读取走 InstInfoRepository#findByInstId；会签意见写入走
+ * OpinionRepository#insertSelective（BaseMapper.insert null 列省略口径，
+ * NOT NULL 列显式赋值集逐字保留）；操作日志走 ProcessOperateLogRepository#insertSafe
+ * （同 Mapper insertSafe 显式列集）。判定顺序、短路条件与异常语义逐字不变。
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class CollaborationGateService {
 
-    private final InstInfoMapper instInfoMapper;
-    private final StepSignUserMapper stepSignUserMapper;
-    private final OpinionMapper opinionMapper;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final StepSignUserRepository stepSignUserRepository;
+    private final OpinionRepository opinionRepository;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     private final NotificationApplicationService notificationApplicationService;
     private final TaskSupportService taskSupportService;
     private final ObjectMapper objectMapper;
@@ -236,7 +242,7 @@ public class CollaborationGateService {
         if (task == null || userId == null || task.getTaskId() == null) {
             return null;
         }
-        List<StepSignUserPO> rows = stepSignUserMapper.selectAllByTaskId(task.getTaskId());
+        List<StepSignUser> rows = stepSignUserRepository.listAllByTaskId(task.getTaskId());
         // 单人办理（含历史数据无行）没有会签语义，直接放行
         if (rows == null || rows.size() <= 1) {
             return null;
@@ -245,11 +251,11 @@ public class CollaborationGateService {
 
         boolean isSponsor = hasRole(rows, userId, USER_TYPE_SPONSOR);
         boolean hasSponsor = rows.stream().anyMatch(r -> Integer.valueOf(USER_TYPE_SPONSOR).equals(r.getUserType()));
-        List<StepSignUserPO> participants = filterParticipants(rows);
+        List<StepSignUser> participants = filterParticipants(rows);
 
         // ---- 顺序/逆序审批：未轮到的经办人禁止审批（主办人不受顺序限制） ----
         if (!isSponsor && isOrdered(cfg)) {
-            StepSignUserPO current = firstPendingParticipant(participants, cfg.signOrder);
+            StepSignUser current = firstPendingParticipant(participants, cfg.signOrder);
             if (current != null && !userId.equals(current.getUserId())) {
                 throw new WorkflowBusinessException("当前步骤为" + orderName(cfg.signOrder)
                         + "，请等待前序经办人审批后再提交");
@@ -305,7 +311,7 @@ public class CollaborationGateService {
         String starterId = null;
         if (instId != null) {
             try {
-                InstInfoPO inst = instInfoMapper.selectByInstId(instId);
+                InstInfo inst = instInfoRepository.findByInstId(instId).orElse(null);
                 if (inst != null) {
                     starterId = inst.getStarter();
                 }
@@ -322,7 +328,7 @@ public class CollaborationGateService {
     }
 
     /** 无主办人时按 notSponsorSubmitRule 判定当前经办人本次提交是否推进流程 */
-    private boolean decideWithoutSponsor(CollabConfig cfg, List<StepSignUserPO> participants, String userId,
+    private boolean decideWithoutSponsor(CollabConfig cfg, List<StepSignUser> participants, String userId,
                                          UserResolveContext ctx) {
         switch (cfg.notSponsorType) {
             case "allUser":
@@ -375,7 +381,7 @@ public class CollaborationGateService {
     }
 
     /** 最后提交者推进：其他经办人都已办才推进（also 用作 userRule 异常降级） */
-    private boolean advanceAsLastUser(List<StepSignUserPO> participants, String userId) {
+    private boolean advanceAsLastUser(List<StepSignUser> participants, String userId) {
         long othersPending = participants.stream()
                 .filter(r -> !userId.equals(r.getUserId())
                         && !Integer.valueOf(DEAL_STATUS_DONE).equals(r.getDealStatus()))
@@ -390,12 +396,12 @@ public class CollaborationGateService {
     private void recordOnly(StepSignUser task, String userId, TaskActionDTO dto, CollabConfig cfg) {
         String taskId = task.getTaskId();
         // 1. 标记自己已办（兼办两行时一并更新）
-        stepSignUserMapper.updateByTaskIdAndUserId(taskId, userId, DEAL_STATUS_DONE);
+        stepSignUserRepository.updateByTaskIdAndUserId(taskId, userId, DEAL_STATUS_DONE);
         // 2. 持久化会签意见（此前审批意见仅靠前端暂存落库，提交即丢失）
         writeOpinion(task, userId, dto.getOpinion(), dto.getApprovalResult());
         // 3. 操作日志：会签记录（字段口径对齐 TaskExecutionService 驳回分支的 fe_wf_operate_log 写法）
         try {
-            ProcessOperateLogPO logPO = new ProcessOperateLogPO();
+            ProcessOperateLog logPO = new ProcessOperateLog();
             logPO.setId(com.baomidou.mybatisplus.core.toolkit.IdWorker.getId());
             logPO.setLogId(java.util.UUID.randomUUID().toString().replace("-", ""));
             logPO.setProcessInstanceId(task.getInstid());
@@ -408,22 +414,22 @@ public class CollaborationGateService {
             logPO.setApprovalResult(dto.getApprovalResult() != null ? String.valueOf(dto.getApprovalResult()) : "1");
             logPO.setOperateTime(LocalDateTime.now());
             logPO.setDelFlag(0);
-            processOperateLogMapper.insertSafe(logPO);
+            processOperateLogRepository.insertSafe(logPO);
         } catch (Exception e) {
             log.warn("[协同工作] 写会签操作日志失败（不阻断）: taskId={}, err={}", taskId, e.getMessage());
         }
         // 4. 顺序通知规则：记录完成后通知顺序上的下一位待办经办人
         if ("order".equals(cfg.signNoticeRule) && isOrdered(cfg)) {
             try {
-                List<StepSignUserPO> latest = stepSignUserMapper.selectAllByTaskId(taskId);
-                StepSignUserPO next = firstPendingParticipant(filterParticipants(latest), cfg.signOrder);
+                List<StepSignUser> latest = stepSignUserRepository.listAllByTaskId(taskId);
+                StepSignUser next = firstPendingParticipant(filterParticipants(latest), cfg.signOrder);
                 if (next != null) {
                     // 必须按业务列 inst_id 查询。fe_wf_inst_info 主键 id 是 bigint，
                     // 用 selectById(instId) 会把 32 位 UUID 传给 bigint 主键，PostgreSQL 直接报
                     // "operator does not exist: bigint = character varying"；该异常被本方法的
                     // try/catch 吞掉后事务仍处于 aborted 状态，后续任何 SQL 都会报 25P02，
                     // 表现为提交接口 500（且污染连接池，后续请求继续失败）。
-                    InstInfoPO instInfo = instInfoMapper.selectByInstId(task.getInstid());
+                    InstInfo instInfo = instInfoRepository.findByInstId(task.getInstid()).orElse(null);
                     String processName = instInfo != null && instInfo.getProcessName() != null
                             ? instInfo.getProcessName() : task.getStepid();
                     String stepName = instInfo != null && instInfo.getCurrentStepName() != null
@@ -447,11 +453,11 @@ public class CollaborationGateService {
         if (task == null || opinion == null || opinion.isBlank()) {
             return;
         }
-        OpinionPO po = new OpinionPO();
+        OpinionWrite po = new OpinionWrite();
         // opinion_id 带唯一约束且库默认值为空串，不显式赋值时
         // 多条意见会撞空串唯一键（表内已存在历史空串记录，第二次写入即报
         // duplicate key "fe_wf_opinion_opinion_id_key" 致整个提交事务回滚）。
-        // 这里生成 32 位无横线 UUID，口径与 OpinionPO.setOpinionId 的兜底格式一致。
+        // 这里生成 32 位无横线 UUID，口径与 OpinionWrite/OpinionPO 的兜底格式一致。
         po.setOpinionId(java.util.UUID.randomUUID().toString().replace("-", ""));
         po.setStepId(task.getStepid());
         po.setInstId(task.getInstid());
@@ -472,7 +478,7 @@ public class CollaborationGateService {
         po.setForceStatus(0);
         po.setDelFlag(0);
         po.setType("host");
-        opinionMapper.insert(po);
+        opinionRepository.insertSelective(po);
     }
 
     // ====================================================================================
@@ -487,11 +493,11 @@ public class CollaborationGateService {
         if (taskId == null || userId == null) {
             return false;
         }
-        List<StepSignUserPO> rows = stepSignUserMapper.selectAllByTaskId(taskId);
+        List<StepSignUser> rows = stepSignUserRepository.listAllByTaskId(taskId);
         if (rows == null || rows.size() <= 1) {
             return false;
         }
-        StepSignUserPO any = rows.get(0);
+        StepSignUser any = rows.get(0);
         CollabConfig cfg = loadConfig(any.getInstid(), any.getStepid());
         boolean isSponsor = hasRole(rows, userId, USER_TYPE_SPONSOR);
         boolean hasSponsor = rows.stream().anyMatch(r -> Integer.valueOf(USER_TYPE_SPONSOR).equals(r.getUserType()));
@@ -517,8 +523,8 @@ public class CollaborationGateService {
             if (!"order".equals(cfg.signNoticeRule) || !isOrdered(cfg)) {
                 return defaults;
             }
-            List<StepSignUserPO> rows = stepSignUserMapper.selectByInstIdAndStepId(instId, stepId);
-            StepSignUserPO first = firstPendingParticipant(filterParticipants(rows), cfg.signOrder);
+            List<StepSignUser> rows = stepSignUserRepository.listByInstIdAndStepId(instId, stepId);
+            StepSignUser first = firstPendingParticipant(filterParticipants(rows), cfg.signOrder);
             if (first != null && first.getUserId() != null) {
                 return List.of(first.getUserId());
             }
@@ -552,13 +558,13 @@ public class CollaborationGateService {
             if (userId == null) {
                 return opinions;
             }
-            List<StepSignUserPO> allRows = stepSignUserMapper.selectByInstId(instId);
+            List<StepSignUser> allRows = stepSignUserRepository.listByInstId(instId);
             if (allRows == null || allRows.isEmpty()) {
                 return opinions;
             }
             // 按步骤分组，避免每条意见重复查库
-            Map<String, List<StepSignUserPO>> rowsByStep = new HashMap<>();
-            for (StepSignUserPO r : allRows) {
+            Map<String, List<StepSignUser>> rowsByStep = new HashMap<>();
+            for (StepSignUser r : allRows) {
                 if (r.getStepid() != null) {
                     rowsByStep.computeIfAbsent(r.getStepid(), k -> new ArrayList<>()).add(r);
                 }
@@ -566,7 +572,7 @@ public class CollaborationGateService {
             Map<String, CollabConfig> cfgCache = new HashMap<>();
             List<Opinion> result = new ArrayList<>(opinions.size());
             for (Opinion op : opinions) {
-                List<StepSignUserPO> stepRows = op.getStepId() != null ? rowsByStep.get(op.getStepId()) : null;
+                List<StepSignUser> stepRows = op.getStepId() != null ? rowsByStep.get(op.getStepId()) : null;
                 // 无该步骤办理记录 / 当前用户不是该步经办人 / 当前用户兼主办 → 不限制
                 if (stepRows == null || !hasRole(stepRows, userId, USER_TYPE_PARTICIPANT)
                         || hasRole(stepRows, userId, USER_TYPE_SPONSOR)) {
@@ -609,7 +615,7 @@ public class CollaborationGateService {
     // 工具方法
     // ====================================================================================
 
-    private static boolean hasRole(List<StepSignUserPO> rows, String userId, int userType) {
+    private static boolean hasRole(List<StepSignUser> rows, String userId, int userType) {
         if (userId == null) {
             return false;
         }
@@ -617,10 +623,10 @@ public class CollaborationGateService {
                 && Integer.valueOf(userType).equals(r.getUserType()));
     }
 
-    private static List<StepSignUserPO> filterParticipants(List<StepSignUserPO> rows) {
-        List<StepSignUserPO> list = new ArrayList<>();
+    private static List<StepSignUser> filterParticipants(List<StepSignUser> rows) {
+        List<StepSignUser> list = new ArrayList<>();
         if (rows != null) {
-            for (StepSignUserPO r : rows) {
+            for (StepSignUser r : rows) {
                 if (Integer.valueOf(USER_TYPE_PARTICIPANT).equals(r.getUserType())) {
                     list.add(r);
                 }
@@ -641,15 +647,15 @@ public class CollaborationGateService {
      * 顺序上的第一位待办经办人：queue 按 sort_no 升序，reverse 按 sort_no 降序；
      * sort_no 相同按 id 升序保证稳定。
      */
-    private static StepSignUserPO firstPendingParticipant(List<StepSignUserPO> participants, String signOrder) {
-        Comparator<StepSignUserPO> bySort = Comparator.comparing(
-                (StepSignUserPO r) -> r.getSortNo() != null ? r.getSortNo() : Integer.MAX_VALUE);
+    private static StepSignUser firstPendingParticipant(List<StepSignUser> participants, String signOrder) {
+        Comparator<StepSignUser> bySort = Comparator.comparing(
+                (StepSignUser r) -> r.getSortNo() != null ? r.getSortNo() : Integer.MAX_VALUE);
         if ("reverse".equals(signOrder)) {
             bySort = bySort.reversed();
         }
         return participants.stream()
                 .filter(r -> !Integer.valueOf(DEAL_STATUS_DONE).equals(r.getDealStatus()))
-                .sorted(bySort.thenComparing((StepSignUserPO r) -> r.getId() != null ? r.getId() : Long.MAX_VALUE))
+                .sorted(bySort.thenComparing((StepSignUser r) -> r.getId() != null ? r.getId() : Long.MAX_VALUE))
                 .findFirst()
                 .orElse(null);
     }

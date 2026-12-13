@@ -24,16 +24,10 @@ import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstRelatedDataRepository;
 import org.flowengine.workflow.domain.repository.InstTimingSubmitRepository;
 import org.flowengine.workflow.domain.repository.InstUrgeRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.repository.WfSubscribeRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstBackPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -74,9 +68,11 @@ import static org.mockito.Mockito.when;
  * （兼容 getter 恒 null 的口径也一并钉住）；收藏/订阅/联动的幂等与校验顺序；
  * 评分的异常文案与取值回退顺序；相关数据的载荷 JSON 与零行抛错；定时提交的双写行数分支。
  *
- * <p>本批只换 mock 边界、不改任何断言：改接后同一批断言平移到端口边界上。
- * 未收口而保留 Mapper 直连的四条读侧/写侧（退回历史、抄送三查询、会签人 insert、
- * 意见评分）仍在 Mapper 边界断言，与本批端口化范围一一对应。
+ * <p>第十五批（意见链路重构解除红线后）：本批只换 mock 边界、不改任何断言——
+ * 原保留的四条 Mapper 直连（退回历史、抄送三查询、会签人 insert、意见评分）
+ * 平移到 InstBackRepository#findByInstId / InstCcRepository#findByUserId /
+ * findUnreadByUserId / findByInstId / StepSignUserRepository#insertWithoutStepSignUserId /
+ * OpinionRepository#updateScore 端口边界，VO 断言逐字不变。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -91,13 +87,9 @@ class ProcessOperationServiceBehaviorLockTest {
     @Mock
     private InstBackRepository instBackRepository;
     @Mock
-    private InstBackMapper instBackMapper;
-    @Mock
     private InstUrgeRepository instUrgeRepository;
     @Mock
     private InstCcRepository instCcRepository;
-    @Mock
-    private InstCCMapper instCCMapper;
     @Mock
     private FlowableEngineGateway flowableEngineGateway;
     @Mock
@@ -107,8 +99,6 @@ class ProcessOperationServiceBehaviorLockTest {
     @Mock
     private StepSignUserRepository stepSignUserRepository;
     @Mock
-    private StepSignUserMapper stepSignUserMapper;
-    @Mock
     private InstFavoriteRepository instFavoriteRepository;
     @Mock
     private WfSubscribeRepository wfSubscribeRepository;
@@ -117,7 +107,7 @@ class ProcessOperationServiceBehaviorLockTest {
     @Mock
     private InstTimingSubmitRepository instTimingSubmitRepository;
     @Mock
-    private OpinionMapper opinionMapper;
+    private OpinionRepository opinionRepository;
 
     private ProcessOperationService service;
 
@@ -125,10 +115,10 @@ class ProcessOperationServiceBehaviorLockTest {
     @BeforeEach
     void setUp() {
         service = new ProcessOperationService(
-                instBackRepository, instBackMapper, instUrgeRepository, instCcRepository, instCCMapper,
+                instBackRepository, instUrgeRepository, instCcRepository,
                 flowableEngineGateway, taskSupportService, instInfoRepository, stepSignUserRepository,
-                stepSignUserMapper, instFavoriteRepository, wfSubscribeRepository, instRelatedDataRepository,
-                instTimingSubmitRepository, opinionMapper);
+                instFavoriteRepository, wfSubscribeRepository, instRelatedDataRepository,
+                instTimingSubmitRepository, opinionRepository);
     }
 
     // ==================== 夹具 ====================
@@ -271,14 +261,16 @@ class ProcessOperationServiceBehaviorLockTest {
 
         verify(instInfoRepository).updateStatus(INST_ID, 5);
 
-        ArgumentCaptor<StepSignUserPO> signUser = ArgumentCaptor.forClass(StepSignUserPO.class);
-        verify(stepSignUserMapper).insert(signUser.capture());
+        ArgumentCaptor<StepSignUser> signUser = ArgumentCaptor.forClass(StepSignUser.class);
+        verify(stepSignUserRepository).insertWithoutStepSignUserId(signUser.capture());
         assertThat(signUser.getValue().getStepid()).isEqualTo("step-prev");
         assertThat(signUser.getValue().getInstid()).isEqualTo(INST_ID);
         assertThat(signUser.getValue().getUserId()).isEqualTo("u-2");
         assertThat(signUser.getValue().getUserType()).isEqualTo(1);
         assertThat(signUser.getValue().getDealStatus()).isZero();
         assertThat(signUser.getValue().getCreateTime()).isNotNull();
+        // 锁定「不调 stepSignUserId setter」口径：适配器据此跳过 UUID 兜底，列不进 INSERT
+        assertThat(signUser.getValue().getStepSignUserId()).isNull();
     }
 
     @Test
@@ -292,7 +284,7 @@ class ProcessOperationServiceBehaviorLockTest {
 
         verify(instBackRepository).insert(any(InstBack.class));
         verify(instInfoRepository).updateStatus(INST_ID, 5);
-        verify(stepSignUserMapper, never()).insert(any(StepSignUserPO.class));
+        verify(stepSignUserRepository, never()).insertWithoutStepSignUserId(any(StepSignUser.class));
     }
 
     @Test
@@ -364,7 +356,7 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("退回记录查询：PO→VO 按同名字段平移，七个 ignore 目标（含 createTime）保持 null")
     void 退回记录转VO() {
-        InstBackPO po = new InstBackPO();
+        InstBack po = new InstBack();
         po.setId(7L);
         po.setInstId(INST_ID);
         po.setFromStepId("step-cur");
@@ -372,7 +364,7 @@ class ProcessOperationServiceBehaviorLockTest {
         po.setOpinion("ok");
         po.setBackTime(LocalDateTime.of(2026, 12, 3, 8, 0, 0));
         po.setCreateTime(LocalDateTime.of(2026, 12, 3, 8, 0, 1));
-        when(instBackMapper.selectByInstId(INST_ID)).thenReturn(List.of(po));
+        when(instBackRepository.findByInstId(INST_ID)).thenReturn(List.of(po));
 
         List<InstBackVO> list = service.getBackHistory(INST_ID);
 
@@ -504,17 +496,18 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("抄送三查询与标记已读：selectByUserId / selectUnreadByUserId / selectByInstId 口径与 VO 映射")
     void 抄送查询与标记已读() {
-        InstCCPO po = new InstCCPO();
-        po.setId(11L);
-        po.setInstId(INST_ID);
-        po.setStepId("step-1");
-        po.setCcUserId("u-2");
-        po.setOpinion("抄送说明");
-        po.setCcTime(LocalDateTime.of(2026, 12, 5, 9, 0, 0));
-        po.setReadTime(LocalDateTime.of(2026, 12, 5, 10, 0, 0));
-        when(instCCMapper.selectByUserId(OPERATOR)).thenReturn(List.of(po));
-        when(instCCMapper.selectUnreadByUserId(OPERATOR)).thenReturn(List.of());
-        when(instCCMapper.selectByInstId(INST_ID)).thenReturn(List.of(po));
+        InstCc po = InstCc.builder()
+                .id(11L)
+                .instId(INST_ID)
+                .stepId("step-1")
+                .ccUserId("u-2")
+                .opinion("抄送说明")
+                .ccTime(LocalDateTime.of(2026, 12, 5, 9, 0, 0))
+                .readTime(LocalDateTime.of(2026, 12, 5, 10, 0, 0))
+                .build();
+        when(instCcRepository.findByUserId(OPERATOR)).thenReturn(List.of(po));
+        when(instCcRepository.findUnreadByUserId(OPERATOR)).thenReturn(List.of());
+        when(instCcRepository.findByInstId(INST_ID)).thenReturn(List.of(po));
 
         List<InstCCVO> mine = service.getMyCC(OPERATOR);
         assertThat(service.getUnreadCC(OPERATOR)).isEmpty();
@@ -817,17 +810,17 @@ class ProcessOperationServiceBehaviorLockTest {
         data.put("id", "op-1");
         data.put("score", 4);
         data.put("userId", "u-1");
-        when(opinionMapper.updateScore("op-1", 4, "u-1")).thenReturn(1);
+        when(opinionRepository.updateScore("op-1", 4, "u-1")).thenReturn(1);
         service.addOpinionScore(data);
-        verify(opinionMapper).updateScore("op-1", 4, "u-1");
+        verify(opinionRepository).updateScore("op-1", 4, "u-1");
 
         Map<String, Object> direct = new HashMap<>();
         direct.put("opinionId", "op-2");
         direct.put("score", "5");
         direct.put("scoreUserId", "u-2");
-        when(opinionMapper.updateScore("op-2", 5, "u-2")).thenReturn(1);
+        when(opinionRepository.updateScore("op-2", 5, "u-2")).thenReturn(1);
         service.addOpinionScore(direct);
-        verify(opinionMapper).updateScore("op-2", 5, "u-2");
+        verify(opinionRepository).updateScore("op-2", 5, "u-2");
     }
 
     @Test
@@ -851,13 +844,13 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.addOpinionScore(Map.of("score", "abc")))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("数值参数格式错误");
-        verify(opinionMapper, never()).updateScore(anyString(), any(), anyString());
+        verify(opinionRepository, never()).updateScore(anyString(), any(), anyString());
     }
 
     @Test
     @DisplayName("评分：更新行数 0 抛「意见不存在或评分更新失败」")
     void 评分零行抛错() {
-        when(opinionMapper.updateScore("op-1", 3, "u-1")).thenReturn(0);
+        when(opinionRepository.updateScore("op-1", 3, "u-1")).thenReturn(0);
         Map<String, Object> data = new HashMap<>();
         data.put("opinionId", "op-1");
         data.put("score", 3);

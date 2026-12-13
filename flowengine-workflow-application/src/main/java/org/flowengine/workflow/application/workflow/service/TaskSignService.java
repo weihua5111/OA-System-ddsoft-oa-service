@@ -6,19 +6,19 @@ import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.opinion.OpinionWrite;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.StepSignUserRow;
 import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.model.user.TempSignUser;
 import org.flowengine.workflow.domain.model.user.UserIds;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.repository.TempSignUserRepository;
 import org.flowengine.workflow.domain.service.TaskSignRules;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +38,10 @@ import org.springframework.transaction.annotation.Transactional;
  * TempSignUserMapper 的写入与计数收敛到 TempSignUserRepository。
  * 刻意保留的两处直连（原因见各字段注释）：OpinionMapper（意见写入）、
  * TempSignUserMapper（两个 PO 列表读方法，返回类型经门面直达 api）。
- * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
+ * 202612-第十五批：OpinionMapper 直连已收敛到 OpinionRepository 端口——
+ * addSign/removeSign 走 insertSelective（BaseMapper.insert null 列省略口径），
+ * addTempSignUser 走 insertFullColumns（insertOpinion 显式全列集口径），
+ * 两套列集在适配器侧逐字重建迁移前 PO setter 集，落库行为零变化。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -48,12 +51,11 @@ public class TaskSignService {
 
     private final FlowableEngineGateway flowableEngineGateway;
     /**
-     * 意见写入暂留直连：addSign/removeSign 走 BaseMapper.insert（null 列省略、
-     * opinionId 保持 null），与 OpinionRepository.save（insertOpinion 显式列集 +
-     * UUID 兜底）列集不同，不可互换；addTempSignUser 的 fillOpinionOperator(OpinionPO)
-     * 签名钉在 TaskSupportService（本批不碰其他服务）。待意见链路整体端口化批次收敛。
+     * 意见写入端口（第十五批收编）：addSign/removeSign 走 insertSelective
+     * （BaseMapper.insert null 列省略、opinionId 保持 null），addTempSignUser 走
+     * insertFullColumns（insertOpinion 显式全列集 + UUID 兜底），两口径分立不可互换。
      */
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
     private final StepSignUserRepository stepSignUserRepository;
     private final SysUserRepository sysUserRepository;
     private final TempSignUserRepository tempSignUserRepository;
@@ -79,14 +81,14 @@ public class TaskSignService {
         flowableEngineGateway.addSign(instId, stepId, targetUserId, signType);
 
         // 记录加签意见
-        OpinionPO opinionRecord = new OpinionPO();
+        OpinionWrite opinionRecord = new OpinionWrite();
         opinionRecord.setInstId(instId);
         opinionRecord.setStepId(stepId);
         opinionRecord.setUserId(userId);
         opinionRecord.setContent("加签: " + targetUserId);
         opinionRecord.setOpinionTypeStr("addSign");
         opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
+        opinionRepository.insertSelective(opinionRecord);
 
         log.info("加签成功: instId={}, targetUserId={}", instId, targetUserId);
     }
@@ -125,14 +127,14 @@ public class TaskSignService {
         flowableEngineGateway.removeSign(task.getInstid(), task.getStepid(), targetUserId);
 
         // 记录减签意见
-        OpinionPO opinionRecord = new OpinionPO();
+        OpinionWrite opinionRecord = new OpinionWrite();
         opinionRecord.setInstId(task.getInstid());
         opinionRecord.setStepId(task.getStepid());
         opinionRecord.setUserId(userId);
         opinionRecord.setContent(opinion != null ? opinion : "减签: " + targetUserId);
         opinionRecord.setOpinionTypeStr("removeSign");
         opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
+        opinionRepository.insertSelective(opinionRecord);
 
         log.info("减签成功: taskId={}, targetUserId={}", taskId, targetUserId);
     }
@@ -265,7 +267,7 @@ public class TaskSignService {
         flowableEngineGateway.addCandidateUser(taskId, targetUserId);
 
         // 记录意见
-        OpinionPO opinionRecord = new OpinionPO();
+        OpinionWrite opinionRecord = new OpinionWrite();
         opinionRecord.setInstId(task.getInstid());
         opinionRecord.setStepId(task.getStepid());
         taskSupportService.fillOpinionOperator(opinionRecord, operatorId);
@@ -273,7 +275,7 @@ public class TaskSignService {
                 (opinion != null ? "，" + opinion : ""));
         opinionRecord.setOpinionTypeStr("addTempSign");
         opinionRecord.setCreateTime(LocalDateTime.now());
-        opinionMapper.insertOpinion(opinionRecord);
+        opinionRepository.insertFullColumns(opinionRecord);
 
         // 记录操作日志
         taskSupportService.logTaskAction(task.getInstid(), taskId, operatorId, operatorUser != null ? operatorUser.getUserName() : operatorId,

@@ -619,6 +619,73 @@ public interface WorkflowPOConverter {
     InstCCVO toInstCCVO(InstCCPO po);
     List<InstCCVO> toInstCCVOList(List<InstCCPO> poList);
 
+    /**
+     * AD-002 第十五批：领域模型 InstBack（InstBackRepository 端口出参）转 VO。
+     * 字段映射与上方 {@code toInstBackVO(InstBackPO)} 生成结果逐字对齐
+     * （7 个 ignore 目标保持 null：backId/procId/stepId/backUserId/backUserName/createTime/delFlag；
+     * PO 独有 fromStepName/toStepName/toTaskId/backType/fromUserName/toUserName 不在 VO 字段集内）。
+     * null 入参返回 null，与 MapStruct 列表映射口径一致。
+     */
+    default InstBackVO toInstBackVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.InstBack domain) {
+        if (domain == null) {
+            return null;
+        }
+        InstBackVO vo = new InstBackVO();
+        vo.setId(domain.getId());
+        vo.setInstId(domain.getInstId());
+        vo.setFromStepId(domain.getFromStepId());
+        vo.setToStepId(domain.getToStepId());
+        vo.setOpinion(domain.getOpinion());
+        vo.setBackTime(domain.getBackTime());
+        return vo;
+    }
+
+    default List<InstBackVO> toInstBackVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.InstBack> domainList) {
+        if (domainList == null) {
+            return null;
+        }
+        return domainList.stream()
+                .map(this::toInstBackVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * AD-002 第十五批：领域模型 InstCc（InstCcRepository 端口出参）转 VO。
+     * 字段映射与上方 {@code toInstCCVO(InstCCPO)} 生成结果逐字对齐
+     * （4 个 ignore 目标保持 null：ccId/procId/ccUserName/isRead；
+     * PO 独有 stepName/taskId/ccFormUserId/ccToUserId/operator/readStatus 不在 VO 字段集内）。
+     * null 入参返回 null，与 MapStruct 列表映射口径一致。
+     */
+    default InstCCVO toInstCCVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.InstCc domain) {
+        if (domain == null) {
+            return null;
+        }
+        InstCCVO vo = new InstCCVO();
+        vo.setId(domain.getId());
+        vo.setInstId(domain.getInstId());
+        vo.setStepId(domain.getStepId());
+        vo.setCcUserId(domain.getCcUserId());
+        vo.setOpinion(domain.getOpinion());
+        vo.setReadTime(domain.getReadTime());
+        vo.setCcTime(domain.getCcTime());
+        vo.setCreateTime(domain.getCreateTime());
+        vo.setDelFlag(domain.getDelFlag());
+        return vo;
+    }
+
+    default List<InstCCVO> toInstCCVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.InstCc> domainList) {
+        if (domainList == null) {
+            return null;
+        }
+        return domainList.stream()
+                .map(this::toInstCCVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== InstUrge PO/VO ==========
     @Mappings({
         @Mapping(target = "urgeId", ignore = true),

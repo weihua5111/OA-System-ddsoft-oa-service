@@ -1,11 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,9 +26,9 @@ public class OperationApplicationService {
     private final TaskApplicationService taskApplicationService;
     private final SendMsgApplicationService sendMsgApplicationService;
     private final StepSignUserRepository stepSignUserRepository;
-    // OpinionMapper/OpinionPO 刻意保留（AD-002 前批红线）：意见表列集与既有 Opinion 端口
-    // 投影不可互换，本批不碰 Opinion 端口化。
-    private final OpinionMapper opinionMapper;
+    // 第十五批：审批历史读取收敛到 OpinionRepository#findByInstId
+    // （SQL 同 OpinionMapper.selectByInstId，出参 Opinion 字段集与 PO 全等，toLegacyOpinion 取值不变）。
+    private final OpinionRepository opinionRepository;
 
     /**
      * 退回上一步（与oa-jees…系统 backPrevStep 对齐）
@@ -99,11 +99,11 @@ public class OperationApplicationService {
      * 审批历史（意见列表）
      */
     public List<Map<String, Object>> getApprovalHistory(String instId) {
-        List<OpinionPO> list = opinionMapper.selectByInstId(instId);
+        List<Opinion> list = opinionRepository.findByInstId(instId);
         return list.stream().map(this::toLegacyOpinion).collect(Collectors.toList());
     }
 
-    private Map<String, Object> toLegacyOpinion(OpinionPO o) {
+    private Map<String, Object> toLegacyOpinion(Opinion o) {
         Map<String, Object> m = new HashMap<>();
         m.put("opinionId", o.getOpinionId());
         m.put("instId", o.getInstId());

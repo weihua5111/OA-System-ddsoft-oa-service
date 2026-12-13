@@ -9,15 +9,15 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.ForwardRecord;
+import org.flowengine.workflow.domain.model.opinion.OpinionWrite;
 import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.ForwardRecordRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -36,7 +36,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * <p>AD-002 第二批（注入端口化）：FlowableEngineService / StepSignUserMapper /
  * SysUserMapper / ForwardRecordMapper 直连已换成 domain 端口（FlowableEngineGateway /
  * StepSignUserRepository / SysUserRepository / ForwardRecordRepository，后者与既有读侧注入合并）。
- * 刻意保留的一处直连（原因见字段注释）：OpinionMapper（意见写入，列集不可互换）。
+ * 第十五批：OpinionMapper 直连收敛到 OpinionRepository#insertSelective
+ * （BaseMapper.insert null 列省略、opinionId 不 set 则该列不进 INSERT，与迁移前逐字等价）。
  * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
@@ -48,11 +49,10 @@ public class TaskForwardService {
     private final FlowableEngineGateway flowableEngineGateway;
     private final ForwardRecordRepository forwardRecordRepository;
     /**
-     * 意见写入暂留直连：转发链路走 BaseMapper.insert（null 列省略、opinionId 保持 null），
-     * 与 OpinionRepository.save（insertOpinion 显式列集 + UUID 兜底）列集不同，不可互换。
-     * 待意见链路整体端口化批次收敛。
+     * 意见写入端口（第十五批收编）：转发链路走 insertSelective
+     * （BaseMapper.insert null 列省略、opinionId 保持 null），列集口径与迁移前逐字一致。
      */
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
     private final WorkflowStatsCounterService statsCounterService;
     private final StepSignUserRepository stepSignUserRepository;
     private final SysUserRepository sysUserRepository;
@@ -95,7 +95,7 @@ public class TaskForwardService {
         flowableEngineGateway.delegateTask(taskId, targetUserId);
 
         // 记录转发意见
-        OpinionPO opinionRecord = new OpinionPO();
+        OpinionWrite opinionRecord = new OpinionWrite();
         opinionRecord.setStepId(task.getStepid());
         opinionRecord.setInstId(task.getInstid());
         opinionRecord.setUserId(userId);
@@ -103,7 +103,7 @@ public class TaskForwardService {
                 (opinion != null ? "，" + opinion : ""));
         opinionRecord.setOpinionTypeStr("forward");
         opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
+        opinionRepository.insertSelective(opinionRecord);
 
         // 更新统计计数器：转发任务，原用户待办-1，新用户待办+1。
         // N3-03：Redis 计数挂到事务提交后，事务回滚不再泄漏计数。
@@ -197,7 +197,7 @@ public class TaskForwardService {
         }
 
         // 记录意见
-        OpinionPO opinionRecord = new OpinionPO();
+        OpinionWrite opinionRecord = new OpinionWrite();
         opinionRecord.setInstId(task.getInstid());
         opinionRecord.setStepId(task.getStepid());
         opinionRecord.setUserId(userId);
@@ -206,7 +206,7 @@ public class TaskForwardService {
                 (opinion != null ? "，" + opinion : ""));
         opinionRecord.setOpinionTypeStr("forward");
         opinionRecord.setCreateTime(LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
+        opinionRepository.insertSelective(opinionRecord);
 
         // 记录操作日志
         taskSupportService.logTaskAction(task.getInstid(), taskId, userId,

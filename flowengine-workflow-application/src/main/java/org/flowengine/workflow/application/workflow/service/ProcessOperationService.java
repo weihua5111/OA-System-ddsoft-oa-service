@@ -29,19 +29,15 @@ import org.flowengine.workflow.domain.repository.InstUrgeRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.repository.WfSubscribeRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-// AD-002 第十三批未收口项（口径与端口不等价，逐条说明见字段处注释）：
-// - instBackMapper / instCCMapper：出参直接进 WorkflowPOConverter 的 PO 重载，
-//   该转换器是本波红线文件（不得新增 FromDomain 重载），改端口即等于改出参结构；
-// - stepSignUserMapper：仅 insert 保留，端口 StepSignUserRepository#insert 会经
-//   convertToPO 触发 StepSignUserPO#setStepSignUserId 的 UUID 兜底，
-//   与现网「不调 setter → 该列不进 INSERT」的落库列集不等价；
-// - opinionMapper：意见写入敏感区，按红线原样保留。
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+// AD-002 第十三批未收口项已于第十五批全部收编（意见红线解除 + WorkflowPOConverter
+// 允许增量添加 FromDomain 方法）：
+// - instBackMapper.selectByInstId / instCCMapper.selectByUserId / selectUnreadByUserId /
+//   selectByInstId：端口出参逐字段转领域模型，WorkflowPOConverter 新增
+//   toInstBackVOListFromDomain / toInstCCVOListFromDomain 与 MapStruct 生成映射逐字对齐；
+// - stepSignUserMapper.insert：端口新增 insertWithoutStepSignUserId，
+//   复刻「不调 setStepSignUserId → UUID 兜底不触发 → 列不进 INSERT」的现网列集；
+// - opinionMapper.updateScore：端口 OpinionRepository#updateScore 本就是同方法薄委托。
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,22 +58,19 @@ public class ProcessOperationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessOperationService.class);
 
     private final InstBackRepository instBackRepository;
-    private final InstBackMapper instBackMapper;
     private final InstUrgeRepository instUrgeRepository;
     private final InstCcRepository instCcRepository;
-    private final InstCCMapper instCCMapper;
     private final FlowableEngineGateway flowableEngineGateway;
     // 办理人归属校验 + 登录态解析
     private final TaskSupportService taskSupportService;
     private final InstInfoRepository instInfoRepository;
     private final StepSignUserRepository stepSignUserRepository;
-    private final StepSignUserMapper stepSignUserMapper;
     private final InstFavoriteRepository instFavoriteRepository;
     private final WfSubscribeRepository wfSubscribeRepository;
     private final InstRelatedDataRepository instRelatedDataRepository;
     private final InstTimingSubmitRepository instTimingSubmitRepository;
-    // 红线保留：意见写入（评分）直连 OpinionMapper，列集与写入语义不在本波收口范围
-    private final OpinionMapper opinionMapper;
+    // 第十五批：意见评分写入收敛到 OpinionRepository#updateScore（同 Mapper 方法薄委托）
+    private final OpinionRepository opinionRepository;
 
     /**
      * 退回流程
@@ -147,16 +140,16 @@ public class ProcessOperationService {
 
         // 7. 如果有目标办理人，添加到会签用户
         if (dto.getToUserId() != null && !dto.getToUserId().isEmpty()) {
-            // 红线/未收口：端口 insert 会经 convertToPO 触发 step_sign_user_id 的 UUID 兜底，
-            // 与本处「不调该 setter → 列不进 INSERT」的现网列集不等价，保留 Mapper 直连。
-            StepSignUserPO signUser = new StepSignUserPO();
+            // 第十五批收口：端口 insertWithoutStepSignUserId 复刻迁移前
+            // 「new PO + 六个 setter、不调 stepSignUser 兜底 setter」的列集口径。
+            StepSignUser signUser = new StepSignUser();
             signUser.setStepid(dto.getToStepId());
             signUser.setInstid(dto.getInstId());
             signUser.setUserId(dto.getToUserId());
             signUser.setUserType(1); // 主办理人
             signUser.setDealStatus(0); // 未处理
             signUser.setCreateTime(LocalDateTime.now());
-            stepSignUserMapper.insert(signUser);
+            stepSignUserRepository.insertWithoutStepSignUserId(signUser);
         }
 
         log.info("流程退回成功: instId={}, fromStep={}, toStep={}",
@@ -216,9 +209,9 @@ public class ProcessOperationService {
      * 获取退回记录
      */
     public List<InstBackVO> getBackHistory(String instId) {
-        // 未收口：WorkflowPOConverter#toInstBackVOList 只吃 InstBackPO，本波禁改该转换器，
-        // 端口出参 InstBack 无对应 FromDomain 重载，改接会丢/变 VO 字段口径。
-        return WorkflowPOConverter.INSTANCE.toInstBackVOList(instBackMapper.selectByInstId(instId));
+        // 第十五批收口：端口 findByInstId 与 WorkflowPOConverter#toInstBackVOListFromDomain
+        // 与原 Mapper/PO 链路逐字段等价（VO 六列映射与 MapStruct 生成结果对齐，7 个 ignore 保持 null）。
+        return WorkflowPOConverter.INSTANCE.toInstBackVOListFromDomain(instBackRepository.findByInstId(instId));
     }
 
     /**
@@ -293,13 +286,13 @@ public class ProcessOperationService {
      * 获取我的抄送
      */
     public List<InstCCVO> getMyCC(String userId) {
-        // 未收口：WorkflowPOConverter#toInstCCVOList 只吃 InstCCPO（红线文件，禁改），
-        // InstCc 端口出参无 FromDomain 重载；selectUnreadByUserId 同因保留，见 getUnreadCC。
-        return WorkflowPOConverter.INSTANCE.toInstCCVOList(instCCMapper.selectByUserId(userId));
+        // 第十五批收口：端口 findByUserId 与 Mapper selectByUserId 同一条 SQL（SELECT *），
+        // FromDomain 转换器与 MapStruct 生成映射逐字对齐（4 个 ignore 目标保持 null）。
+        return WorkflowPOConverter.INSTANCE.toInstCCVOListFromDomain(instCcRepository.findByUserId(userId));
     }
 
     public List<InstCCVO> getUnreadCC(String userId) {
-        return WorkflowPOConverter.INSTANCE.toInstCCVOList(instCCMapper.selectUnreadByUserId(userId));
+        return WorkflowPOConverter.INSTANCE.toInstCCVOListFromDomain(instCcRepository.findUnreadByUserId(userId));
     }
 
     /**
@@ -314,7 +307,7 @@ public class ProcessOperationService {
      * 获取抄送记录
      */
     public List<InstCCVO> getCCHistory(String instId) {
-        return WorkflowPOConverter.INSTANCE.toInstCCVOList(instCCMapper.selectByInstId(instId));
+        return WorkflowPOConverter.INSTANCE.toInstCCVOListFromDomain(instCcRepository.findByInstId(instId));
     }
 
     // ==================== 流程概况与步骤处理信息 ====================
@@ -555,9 +548,9 @@ public class ProcessOperationService {
             throw new WorkflowBusinessException("评分范围必须在0-5之间");
         }
 
-        // 红线保留：意见评分写入直连 OpinionMapper#updateScore（意见写入敏感区，
-        // 列集与更新语义不在本波收口范围），不改端口、不改参数顺序。
-        int updated = opinionMapper.updateScore(opinionId, score, scoreUserId);
+        // 第十五批收口：端口 updateScore 与迁移前直连同为 OpinionMapper#updateScore
+        // 薄委托（同一条 UPDATE SQL、同参数顺序），不改端口、不改参数顺序。
+        int updated = opinionRepository.updateScore(opinionId, score, scoreUserId);
         if (updated <= 0) {
             throw new WorkflowBusinessException("意见不存在或评分更新失败");
         }

@@ -61,16 +61,10 @@ class ProcessOperationServiceCcProcessTest {
     private org.flowengine.workflow.domain.repository.InstBackRepository instBackRepository;
 
     @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper instBackMapper;
-
-    @Mock
     private org.flowengine.workflow.domain.repository.InstUrgeRepository instUrgeRepository;
 
     @Mock
     private InstCcRepository instCcRepository;
-
-    @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper instCCMapper;
 
     @Mock
     private org.flowengine.workflow.domain.gateway.FlowableEngineGateway flowableEngineGateway;
@@ -85,9 +79,6 @@ class ProcessOperationServiceCcProcessTest {
     private org.flowengine.workflow.domain.repository.StepSignUserRepository stepSignUserRepository;
 
     @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper stepSignUserMapper;
-
-    @Mock
     private org.flowengine.workflow.domain.repository.InstFavoriteRepository instFavoriteRepository;
 
     @Mock
@@ -100,7 +91,7 @@ class ProcessOperationServiceCcProcessTest {
     private org.flowengine.workflow.domain.repository.InstTimingSubmitRepository instTimingSubmitRepository;
 
     @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper opinionMapper;
+    private org.flowengine.workflow.domain.repository.OpinionRepository opinionRepository;
 
     private ProcessOperationService service;
 
@@ -108,10 +99,10 @@ class ProcessOperationServiceCcProcessTest {
     void setUp() {
         // 显式按声明顺序构造：端口化换边界时编译期即暴露漏改，不靠 @InjectMocks 静默注入 null
         service = new ProcessOperationService(
-                instBackRepository, instBackMapper, instUrgeRepository, instCcRepository, instCCMapper,
+                instBackRepository, instUrgeRepository, instCcRepository,
                 flowableEngineGateway, taskSupportService, instInfoRepository, stepSignUserRepository,
-                stepSignUserMapper, instFavoriteRepository, wfSubscribeRepository, instRelatedDataRepository,
-                instTimingSubmitRepository, opinionMapper);
+                instFavoriteRepository, wfSubscribeRepository, instRelatedDataRepository,
+                instTimingSubmitRepository, opinionRepository);
         // 抄送发起人取登录态而非 DTO.fromUserId，
         // 这里让登录态与 DTO 一致，字段对齐断言继续有效
         org.mockito.Mockito.lenient().when(taskSupportService.resolveLoginUserId()).thenReturn(FROM_USER);
@@ -201,7 +192,7 @@ class ProcessOperationServiceCcProcessTest {
         service.ccProcess(dto(users(5)));
 
         verify(instCcRepository, times(1)).insertBatch(anyList());
-        // 批量语义由端口唯一承载：本链路不得再出现任何 Mapper 直连写
-        verifyNoInteractions(instCCMapper, instBackMapper, stepSignUserMapper, opinionMapper);
+        // 第十五批：Mapper 直连已全部收口，批量语义由端口唯一承载，其余端口在本链路零交互
+        verifyNoInteractions(instBackRepository, stepSignUserRepository, opinionRepository);
     }
 }

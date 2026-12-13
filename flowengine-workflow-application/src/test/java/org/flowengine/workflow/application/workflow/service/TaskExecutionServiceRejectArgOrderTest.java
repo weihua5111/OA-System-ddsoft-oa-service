@@ -12,10 +12,10 @@ import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -64,7 +64,7 @@ class TaskExecutionServiceRejectArgOrderTest {
     @Mock
     private InstStepQueryRepository instStepQueryRepository;
     @Mock
-    private OpinionMapper opinionMapper;
+    private OpinionRepository opinionRepository;
     @Mock
     private ProcessOperateLogRepository processOperateLogRepository;
     @Mock

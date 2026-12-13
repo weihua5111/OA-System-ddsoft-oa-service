@@ -24,16 +24,16 @@ import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.model.opinion.OpinionWrite;
 import org.flowengine.workflow.domain.model.task.EngineTask;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -67,7 +67,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * InstInfoMapper / InstStepMapper / ProcessOperateLogMapper 直连已换成 domain 端口
  * （FlowableEngineGateway / StepSignUserRepository / InstInfoRepository /
  * StepInstanceRepository + InstStepQueryRepository / ProcessOperateLogRepository）。
- * 刻意保留的一处直连（原因见字段注释）：OpinionMapper（意见写入，列集不可互换）。
+ * 第十五批：OpinionMapper 直连收敛到 OpinionRepository——reject/withdraw 链路走
+ * insertSelective（BaseMapper.insert null 列省略口径），handle* 链路走
+ * insertFullColumns（insertOpinion 显式全列集口径），两口径分立不可互换。
  * 本次只做类型替换，事务边界、异常顺序与文案、调用顺序逐字不变。</p>
  */
 @Service
@@ -85,13 +87,12 @@ public class TaskExecutionService {
     /** 步骤行存在性检查与缺行补插（InstStep 全字段模型） */
     private final InstStepQueryRepository instStepQueryRepository;
     /**
-     * 意见写入暂留直连：reject/withdraw 链路走 BaseMapper.insert（null 列省略、
-     * opinionId 保持 null），handle* 链路走 insertOpinion（显式列集、opinionId 不兜底），
-     * 与 OpinionRepository.save（insertOpinion + opinionId UUID 兜底）列集/兜底口径不同，
-     * 不可互换；fillOpinionOperator(OpinionPO) 签名钉在 TaskSupportService（本批不碰其他服务）。
-     * 待意见链路整体端口化批次收敛。
+     * 意见写入端口（第十五批收编）：reject/withdraw 链路走 insertSelective
+     * （BaseMapper.insert null 列省略、opinionId 保持 null），handle* 链路走
+     * insertFullColumns（insertOpinion 显式列集，opinionId 经 fillOpinionOperator
+     * 的 setter 做 UUID 兜底），两套列集口径与迁移前逐字一致。
      */
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
     private final ProcessOperateLogRepository processOperateLogRepository;
     private final WorkflowStatsCounterService statsCounterService;
     private final StepSignUserRepository stepSignUserRepository;
@@ -716,14 +717,14 @@ public class TaskExecutionService {
             flowableEngineGateway.rejectToPreviousStep(taskId, opinion);
 
             // 记录驳回意见
-            OpinionPO opinionRecord = new OpinionPO();
+            OpinionWrite opinionRecord = new OpinionWrite();
             opinionRecord.setStepId(task.getStepid());
             opinionRecord.setInstId(task.getInstid());
             opinionRecord.setUserId(userId);
             opinionRecord.setContent(opinion);
             opinionRecord.setOpinionTypeStr("reject");
             opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insert(opinionRecord);
+            opinionRepository.insertSelective(opinionRecord);
 
             // 写驳回操作日志到 fe_wf_operate_log（之前一直漏写，导致日志面板看不到驳回记录）
             try {
@@ -793,14 +794,14 @@ public class TaskExecutionService {
         flowableEngineGateway.rejectTask(taskId, opinion, targetStepId);
 
         // 记录驳回意见
-        OpinionPO opinionRecord = new OpinionPO();
+        OpinionWrite opinionRecord = new OpinionWrite();
         opinionRecord.setStepId(task.getStepid());
         opinionRecord.setInstId(task.getInstid());
         opinionRecord.setUserId(userId);
         opinionRecord.setContent(opinion);
         opinionRecord.setOpinionTypeStr("reject");
         opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
+        opinionRepository.insertSelective(opinionRecord);
 
         // 更新统计计数器：任务退回，发起人待办+1
         runAfterCommit(() -> statsCounterService.onTaskReturned(starterUserId, procKey));
@@ -954,13 +955,13 @@ public class TaskExecutionService {
             flowableEngineGateway.withdrawProcess(instId, userId, opinion);
 
             // 记录撤回意见
-            OpinionPO opinionRecord = new OpinionPO();
+            OpinionWrite opinionRecord = new OpinionWrite();
             opinionRecord.setInstId(instId);
             opinionRecord.setUserId(userId);
             opinionRecord.setContent("撤回流程: " + (opinion != null ? opinion : ""));
             opinionRecord.setOpinionTypeStr("withdraw");
             opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insert(opinionRecord);
+            opinionRepository.insertSelective(opinionRecord);
 
             // 更新统计计数器（userId 上方被重赋值为登录态，lambda 需捕获 final 副本）
             final String operatorId = userId;
@@ -1230,14 +1231,14 @@ public class TaskExecutionService {
         // 记录审批意见
         StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null && request.getComment() != null) {
-            OpinionPO opinion = new OpinionPO();
+            OpinionWrite opinion = new OpinionWrite();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
             taskSupportService.fillOpinionOperator(opinion, null);
             opinion.setContent(request.getComment());
             opinion.setOpinionTypeStr("approve");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insertOpinion(opinion);
+            opinionRepository.insertFullColumns(opinion);
         }
 
         log.info("任务办理完成: taskId={}", taskId);
@@ -1260,7 +1261,7 @@ public class TaskExecutionService {
         // 记录转交意见
         StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null) {
-            OpinionPO opinion = new OpinionPO();
+            OpinionWrite opinion = new OpinionWrite();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
             taskSupportService.fillOpinionOperator(opinion, null);
@@ -1268,7 +1269,7 @@ public class TaskExecutionService {
                     (request.getReason() != null ? "，原因: " + request.getReason() : ""));
             opinion.setOpinionTypeStr("delegate");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insertOpinion(opinion);
+            opinionRepository.insertFullColumns(opinion);
         }
 
         log.info("任务转交成功: taskId={}", taskId);
@@ -1297,14 +1298,14 @@ public class TaskExecutionService {
         // 记录退回意见
         StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null) {
-            OpinionPO opinion = new OpinionPO();
+            OpinionWrite opinion = new OpinionWrite();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
             taskSupportService.fillOpinionOperator(opinion, null);
             opinion.setContent("任务退回" + (request.getReason() != null ? "，原因: " + request.getReason() : ""));
             opinion.setOpinionTypeStr("back");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insertOpinion(opinion);
+            opinionRepository.insertFullColumns(opinion);
         }
 
         log.info("任务退回成功: taskId={}", taskId);
@@ -1332,14 +1333,14 @@ public class TaskExecutionService {
         // 记录驳回意见
         StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task != null) {
-            OpinionPO opinion = new OpinionPO();
+            OpinionWrite opinion = new OpinionWrite();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
             taskSupportService.fillOpinionOperator(opinion, null);
             opinion.setContent(request.getOpinion() != null ? request.getOpinion() : "任务驳回");
             opinion.setOpinionTypeStr("reject");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insertOpinion(opinion);
+            opinionRepository.insertFullColumns(opinion);
         }
 
         log.info("任务驳回成功: taskId={}", taskId);

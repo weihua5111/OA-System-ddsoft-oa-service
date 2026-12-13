@@ -1,10 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.workflow.domain.repository.StepSignUserRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -50,7 +50,7 @@ class OperationApplicationServiceTest {
     @Mock
     private StepSignUserRepository stepSignUserRepository;
     @Mock
-    private OpinionMapper opinionMapper;
+    private OpinionRepository opinionRepository;
 
     @InjectMocks
     private OperationApplicationService service;
@@ -192,7 +192,7 @@ class OperationApplicationServiceTest {
     @Test
     @DisplayName("getApprovalHistory：字段逐个映射；opinionType Integer 原样；createTime.toString()，null 保持 null")
     void getApprovalHistory_should_map_legacy_fields() {
-        OpinionPO o = new OpinionPO();
+        Opinion o = new Opinion();
         o.setOpinionId("op-001");
         o.setInstId(INST_ID);
         o.setStepId(STEP_ID);
@@ -200,9 +200,9 @@ class OperationApplicationServiceTest {
         o.setOpinionType(1);
         o.setUserId("1001");
         o.setCreateTime(LocalDateTime.of(2026, 12, 12, 10, 0));
-        OpinionPO noTime = new OpinionPO();
+        Opinion noTime = new Opinion();
         noTime.setOpinionId("op-002");
-        when(opinionMapper.selectByInstId(INST_ID)).thenReturn(List.of(o, noTime));
+        when(opinionRepository.findByInstId(INST_ID)).thenReturn(List.of(o, noTime));
 
         List<Map<String, Object>> rows = service.getApprovalHistory(INST_ID);
 
