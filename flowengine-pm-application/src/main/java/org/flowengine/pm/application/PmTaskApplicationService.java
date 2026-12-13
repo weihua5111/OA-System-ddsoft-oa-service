@@ -270,14 +270,10 @@ public class PmTaskApplicationService {
         checkSecurityView(t);
         List<PmTask> projectTasks = taskRepository.selectByProjectId(t.getProjectId());
         Map<String, Object> m = toMap(t, progressRollup.rollup(projectTasks));
-        LambdaQueryWrapper<PmTaskUser> uw = new LambdaQueryWrapper<>();
-        uw.eq(PmTaskUser::getTaskId, id);
-        List<PmTaskUser> users = taskUserRepository.selectList(uw);
+        List<PmTaskUser> users = taskUserRepository.selectByTaskId(id);
         m.put("participants", users.stream().filter(u -> "participant".equals(u.getKind())).map(u -> Map.of("userId", String.valueOf(u.getUserId()), "userName", u.getUserName() == null ? "" : u.getUserName())).toList());
         m.put("watchers", users.stream().filter(u -> "watcher".equals(u.getKind())).map(u -> Map.of("userId", String.valueOf(u.getUserId()), "userName", u.getUserName() == null ? "" : u.getUserName())).toList());
-        LambdaQueryWrapper<PmTaskDep> dw = new LambdaQueryWrapper<>();
-        dw.eq(PmTaskDep::getPredId, id).or().eq(PmTaskDep::getSuccId, id);
-        m.put("deps", depRepository.selectList(dw));
+        m.put("deps", depRepository.selectByPredIdOrSuccId(id));
         LambdaQueryWrapper<PmTask> cw = new LambdaQueryWrapper<>();
         cw.eq(PmTask::getParentId, id);
         m.put("children", taskRepository.selectList(cw));
@@ -412,9 +408,7 @@ public class PmTaskApplicationService {
     }
 
     private void insertTaskUser(Long taskId, Long uid, String kind) {
-        LambdaQueryWrapper<PmTaskUser> w = new LambdaQueryWrapper<>();
-        w.eq(PmTaskUser::getTaskId, taskId).eq(PmTaskUser::getUserId, uid).eq(PmTaskUser::getKind, kind);
-        if (taskUserRepository.selectCount(w) > 0) {
+        if (taskUserRepository.countByTaskIdAndUserIdAndKind(taskId, uid, kind) > 0) {
             return;
         }
         PmTaskUser u = new PmTaskUser();
@@ -669,14 +663,10 @@ public class PmTaskApplicationService {
             List<PmTask> all = taskRepository.selectByProjectId(t.getProjectId());
             List<Long> subtree = new ArrayList<>();
             collectSubtree(id, all, subtree);
-            LambdaQueryWrapper<PmTaskDep> dw = new LambdaQueryWrapper<>();
-            dw.eq(PmTaskDep::getProjectId, t.getProjectId());
-            List<Long> depIds = depRepository.selectList(dw).stream()
+            List<Long> depIds = depRepository.selectByProjectId(t.getProjectId()).stream()
                     .filter(d -> subtree.contains(d.getPredId()) || subtree.contains(d.getSuccId()))
                     .map(PmTaskDep::getId).toList();
-            LambdaQueryWrapper<PmTaskUser> uw = new LambdaQueryWrapper<>();
-            uw.in(PmTaskUser::getTaskId, subtree);
-            List<Long> userIds = taskUserRepository.selectList(uw).stream().map(PmTaskUser::getId).toList();
+            List<Long> userIds = taskUserRepository.selectByTaskIds(subtree).stream().map(PmTaskUser::getId).toList();
             // 任务下的评论/附件/工时随任务同批进回收站，恢复任务时一并还原
             LambdaQueryWrapper<PmComment> cw = new LambdaQueryWrapper<>();
             cw.eq(PmComment::getProjectId, t.getProjectId())
@@ -855,9 +845,7 @@ public class PmTaskApplicationService {
     public List<PmTaskDep> deps(Long taskId) {
         PmTask t = requireTask(taskId);
         permission.requireView(t.getProjectId());
-        LambdaQueryWrapper<PmTaskDep> w = new LambdaQueryWrapper<>();
-        w.eq(PmTaskDep::getPredId, taskId).or().eq(PmTaskDep::getSuccId, taskId);
-        return depRepository.selectList(w);
+        return depRepository.selectByPredIdOrSuccId(taskId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -870,9 +858,7 @@ public class PmTaskApplicationService {
             throw new ServiceException("依赖双方必须属于同一项目");
         }
         String type = PmTaskDep.normalizeType(depType);
-        LambdaQueryWrapper<PmTaskDep> dw = new LambdaQueryWrapper<>();
-        dw.eq(PmTaskDep::getPredId, predId).eq(PmTaskDep::getSuccId, succId);
-        if (depRepository.selectCount(dw) > 0) {
+        if (depRepository.countByPredIdAndSuccId(predId, succId) > 0) {
             throw new ServiceException("依赖关系已存在");
         }
         // 环检测：把新边加入全量依赖跑拓扑

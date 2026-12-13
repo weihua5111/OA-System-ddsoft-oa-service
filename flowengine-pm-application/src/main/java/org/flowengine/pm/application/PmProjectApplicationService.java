@@ -428,9 +428,7 @@ public class PmProjectApplicationService {
             cascade.put("pm_task", collectIds(taskRepository.selectByProjectId(id), PmTask::getId));
             List<Long> taskIds = cascade.get("pm_task");
             if (!taskIds.isEmpty()) {
-                LambdaQueryWrapper<PmTaskUser> tuw = new LambdaQueryWrapper<>();
-                tuw.in(PmTaskUser::getTaskId, taskIds);
-                cascade.put("pm_task_user", collectIds(taskUserRepository.selectList(tuw), PmTaskUser::getId));
+                cascade.put("pm_task_user", collectIds(taskUserRepository.selectByTaskIds(taskIds), PmTaskUser::getId));
                 taskUserRepository.deleteByIds(cascade.get("pm_task_user"));
             }
             cascade.put("pm_task_dep", collectIds(taskDepRepository.selectByProjectId(id), PmTaskDep::getId));
@@ -448,9 +446,7 @@ public class PmProjectApplicationService {
             List<Long> docIds = collectIds(documentRepository.selectByProjectId(id), PmDocument::getId);
             cascade.put("pm_document", docIds);
             if (!docIds.isEmpty()) {
-                LambdaQueryWrapper<PmDocVersion> dvw = new LambdaQueryWrapper<>();
-                dvw.in(PmDocVersion::getDocumentId, docIds);
-                cascade.put("pm_doc_version", collectIds(docVersionRepository.selectList(dvw), PmDocVersion::getId));
+                cascade.put("pm_doc_version", collectIds(docVersionRepository.selectByDocumentIds(docIds), PmDocVersion::getId));
                 docVersionRepository.deleteByIds(cascade.get("pm_doc_version"));
             }
             cascade.put("pm_comment", collectIds(commentRepository.selectByProjectId(id), PmComment::getId));

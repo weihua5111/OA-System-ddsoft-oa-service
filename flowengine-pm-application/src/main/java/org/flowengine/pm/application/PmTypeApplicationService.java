@@ -1,8 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
@@ -32,15 +29,8 @@ public class PmTypeApplicationService {
     private final PmActivityRecorder activityRecorder;
 
     public List<PmProjectType> list(String name, String status) {
-        LambdaQueryWrapper<PmProjectType> w = new LambdaQueryWrapper<>();
-        // 列表不带 config_json 大字段
-        w.select(PmProjectType::getId, PmProjectType::getTypeCode, PmProjectType::getName,
-                PmProjectType::getIcon, PmProjectType::getDescription, PmProjectType::getVersion,
-                PmProjectType::getStatus, PmProjectType::getIsBuiltin, PmProjectType::getCreateTime);
-        w.like(StringUtils.isNotBlank(name), PmProjectType::getName, name);
-        w.eq(StringUtils.isNotBlank(status), PmProjectType::getStatus, status);
-        w.orderByDesc(PmProjectType::getIsBuiltin).orderByAsc(PmProjectType::getCreateTime);
-        return typeRepository.selectList(w);
+        // M4 P1：9 列摘要投影与排序拼装下沉适配器，列表不带 config_json 大字段
+        return typeRepository.selectSummaryList(name, status);
     }
 
     public PmProjectType get(Long id) {
@@ -59,9 +49,7 @@ public class PmTypeApplicationService {
         if (entity.getTypeCode().length() > 8) {
             throw new ServiceException("类型编码最多 8 个字符");
         }
-        LambdaQueryWrapper<PmProjectType> w = new LambdaQueryWrapper<>();
-        w.eq(PmProjectType::getTypeCode, entity.getTypeCode());
-        if (typeRepository.selectCount(w) > 0) {
+        if (typeRepository.countByTypeCode(entity.getTypeCode()) > 0) {
             throw new ServiceException("类型编码已存在：" + entity.getTypeCode());
         }
         PmConfigs.parse(entity.getConfigJson());

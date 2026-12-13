@@ -2,10 +2,11 @@ package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmTaskUserMapper;
+import org.flowengine.infrastructure.pm.persistence.PmTaskUserPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmTaskUserConverter;
 import org.flowengine.pm.domain.model.entity.PmTaskUser;
 import org.flowengine.pm.domain.repository.PmTaskUserRepository;
 import org.springframework.stereotype.Repository;
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-/** pm_task_user 仓储实现（：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE） */
+/** pm_task_user 仓储实现（：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE。M4 pm P1：Mapper 挂钩 PO，域实体经转换器出入）。 */
 @Slf4j
 @RequiredArgsConstructor
 @Repository
@@ -26,10 +27,10 @@ public class PmTaskUserRepositoryImpl implements PmTaskUserRepository {
 
     @Override
     public PmTaskUser selectById(Long id) {
-        LambdaQueryWrapper<PmTaskUser> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmTaskUser::getId, id);
-        wrapper.eq(PmTaskUser::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmTaskUserPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmTaskUserPO::getId, id);
+        wrapper.eq(PmTaskUserPO::getDelFlag, NOT_DELETED);
+        return PmTaskUserConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,47 +38,57 @@ public class PmTaskUserRepositoryImpl implements PmTaskUserRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmTaskUser> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmTaskUser::getId, ids);
-        wrapper.eq(PmTaskUser::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmTaskUserPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmTaskUserPO::getId, ids);
+        wrapper.eq(PmTaskUserPO::getDelFlag, NOT_DELETED);
+        return PmTaskUserConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmTaskUser> selectList(LambdaQueryWrapper<PmTaskUser> wrapper) {
-        wrapper.eq(PmTaskUser::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmTaskUser> selectByTaskId(Long taskId) {
+        LambdaQueryWrapper<PmTaskUserPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmTaskUserPO::getTaskId, taskId);
+        wrapper.eq(PmTaskUserPO::getDelFlag, NOT_DELETED);
+        return PmTaskUserConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmTaskUser> selectPage(IPage<PmTaskUser> page, LambdaQueryWrapper<PmTaskUser> wrapper) {
-        wrapper.eq(PmTaskUser::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
+    public List<PmTaskUser> selectByTaskIds(List<Long> taskIds) {
+        LambdaQueryWrapper<PmTaskUserPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmTaskUserPO::getTaskId, taskIds);
+        wrapper.eq(PmTaskUserPO::getDelFlag, NOT_DELETED);
+        return PmTaskUserConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmTaskUser> wrapper) {
-        wrapper.eq(PmTaskUser::getDelFlag, NOT_DELETED);
+    public long countByTaskIdAndUserIdAndKind(Long taskId, Long userId, String kind) {
+        LambdaQueryWrapper<PmTaskUserPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmTaskUserPO::getTaskId, taskId).eq(PmTaskUserPO::getUserId, userId).eq(PmTaskUserPO::getKind, kind);
+        wrapper.eq(PmTaskUserPO::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmTaskUser entity) {
-        return mapper.insert(entity);
+        PmTaskUserPO po = PmTaskUserConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmTaskUser patch) {
-        LambdaUpdateWrapper<PmTaskUser> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmTaskUser::getId, patch.getId());
-        wrapper.eq(PmTaskUser::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmTaskUserPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmTaskUserPO::getId, patch.getId());
+        wrapper.eq(PmTaskUserPO::getDelFlag, NOT_DELETED);
         wrapper
-               .set(patch.getTaskId() != null, PmTaskUser::getTaskId, patch.getTaskId())
-               .set(patch.getUserId() != null, PmTaskUser::getUserId, patch.getUserId())
-               .set(patch.getUserName() != null, PmTaskUser::getUserName, patch.getUserName())
-               .set(patch.getKind() != null, PmTaskUser::getKind, patch.getKind())
-               .set(PmTaskUser::getUpdateBy, patch.getUpdateBy())
-               .set(PmTaskUser::getUpdateTime, patch.getUpdateTime());
+               .set(patch.getTaskId() != null, PmTaskUserPO::getTaskId, patch.getTaskId())
+               .set(patch.getUserId() != null, PmTaskUserPO::getUserId, patch.getUserId())
+               .set(patch.getUserName() != null, PmTaskUserPO::getUserName, patch.getUserName())
+               .set(patch.getKind() != null, PmTaskUserPO::getKind, patch.getKind())
+               .set(PmTaskUserPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmTaskUserPO::getUpdateTime, patch.getUpdateTime());
         return mapper.update(null, wrapper);
     }
 
@@ -86,11 +97,11 @@ public class PmTaskUserRepositoryImpl implements PmTaskUserRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmTaskUser> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmTaskUser::getId, ids)
-               .eq(PmTaskUser::getDelFlag, NOT_DELETED)
-               .set(PmTaskUser::getDelFlag, DELETED)
-               .set(PmTaskUser::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmTaskUserPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmTaskUserPO::getId, ids)
+               .eq(PmTaskUserPO::getDelFlag, NOT_DELETED)
+               .set(PmTaskUserPO::getDelFlag, DELETED)
+               .set(PmTaskUserPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 }

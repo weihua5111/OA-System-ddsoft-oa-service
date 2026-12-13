@@ -2,10 +2,14 @@ package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmProgramMapper;
+import org.flowengine.infrastructure.pm.persistence.PmProgramPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmProgramConverter;
 import org.flowengine.pm.domain.model.entity.PmProgram;
 import org.flowengine.pm.domain.repository.PmProgramRepository;
 import org.springframework.stereotype.Repository;
@@ -14,7 +18,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
-/** pm_program 仓储实现（：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE） */
+/** pm_program 仓储实现（：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE。M4 pm P1：Mapper 挂钩 PO，域实体经转换器出入）。 */
 @Slf4j
 @RequiredArgsConstructor
 @Repository
@@ -26,10 +30,10 @@ public class PmProgramRepositoryImpl implements PmProgramRepository {
 
     @Override
     public PmProgram selectById(Long id) {
-        LambdaQueryWrapper<PmProgram> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmProgram::getId, id);
-        wrapper.eq(PmProgram::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmProgramPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmProgramPO::getId, id);
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
+        return PmProgramConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,54 +41,74 @@ public class PmProgramRepositoryImpl implements PmProgramRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmProgram> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmProgram::getId, ids);
-        wrapper.eq(PmProgram::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmProgramPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmProgramPO::getId, ids);
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
+        return PmProgramConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmProgram> selectList(LambdaQueryWrapper<PmProgram> wrapper) {
-        wrapper.eq(PmProgram::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public PageResult<PmProgram> selectPage(int pageNum, int pageSize, String name, String status) {
+        LambdaQueryWrapper<PmProgramPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.isNotBlank(name), PmProgramPO::getName, name);
+        wrapper.eq(StringUtils.isNotBlank(status), PmProgramPO::getStatus, status);
+        wrapper.orderByAsc(PmProgramPO::getSortNo).orderByDesc(PmProgramPO::getCreateTime);
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
+        Page<PmProgramPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(PmProgramConverter.toDomainList(page.getRecords()), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
-    public IPage<PmProgram> selectPage(IPage<PmProgram> page, LambdaQueryWrapper<PmProgram> wrapper) {
-        wrapper.eq(PmProgram::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
+    public List<PmProgram> selectAllOrderBySortNo() {
+        LambdaQueryWrapper<PmProgramPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(PmProgramPO::getSortNo);
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
+        return PmProgramConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmProgram> wrapper) {
-        wrapper.eq(PmProgram::getDelFlag, NOT_DELETED);
+    public List<PmProgram> selectAll() {
+        LambdaQueryWrapper<PmProgramPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
+        return PmProgramConverter.toDomainList(mapper.selectList(wrapper));
+    }
+
+    @Override
+    public long countByProgramCode(String programCode) {
+        LambdaQueryWrapper<PmProgramPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmProgramPO::getProgramCode, programCode);
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmProgram entity) {
-        return mapper.insert(entity);
+        PmProgramPO po = PmProgramConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmProgram patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmProgram> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmProgram::getId, patch.getId());
-        wrapper.eq(PmProgram::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmProgramPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmProgramPO::getId, patch.getId());
+        wrapper.eq(PmProgramPO::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmProgram::getVersion, expectedVersion);
+            wrapper.eq(PmProgramPO::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProgramCode() != null, PmProgram::getProgramCode, patch.getProgramCode())
-               .set(patch.getName() != null, PmProgram::getName, patch.getName())
-               .set(patch.getParentId() != null, PmProgram::getParentId, patch.getParentId())
-               .set(patch.getOwnerId() != null, PmProgram::getOwnerId, patch.getOwnerId())
-               .set(patch.getOwnerName() != null, PmProgram::getOwnerName, patch.getOwnerName())
-               .set(patch.getDescription() != null, PmProgram::getDescription, patch.getDescription())
-               .set(patch.getStatus() != null, PmProgram::getStatus, patch.getStatus())
-               .set(patch.getSortNo() != null, PmProgram::getSortNo, patch.getSortNo())
-               .set(PmProgram::getUpdateBy, patch.getUpdateBy())
-               .set(PmProgram::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProgramCode() != null, PmProgramPO::getProgramCode, patch.getProgramCode())
+               .set(patch.getName() != null, PmProgramPO::getName, patch.getName())
+               .set(patch.getParentId() != null, PmProgramPO::getParentId, patch.getParentId())
+               .set(patch.getOwnerId() != null, PmProgramPO::getOwnerId, patch.getOwnerId())
+               .set(patch.getOwnerName() != null, PmProgramPO::getOwnerName, patch.getOwnerName())
+               .set(patch.getDescription() != null, PmProgramPO::getDescription, patch.getDescription())
+               .set(patch.getStatus() != null, PmProgramPO::getStatus, patch.getStatus())
+               .set(patch.getSortNo() != null, PmProgramPO::getSortNo, patch.getSortNo())
+               .set(PmProgramPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmProgramPO::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -94,11 +118,11 @@ public class PmProgramRepositoryImpl implements PmProgramRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmProgram> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmProgram::getId, ids)
-               .eq(PmProgram::getDelFlag, NOT_DELETED)
-               .set(PmProgram::getDelFlag, DELETED)
-               .set(PmProgram::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmProgramPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmProgramPO::getId, ids)
+               .eq(PmProgramPO::getDelFlag, NOT_DELETED)
+               .set(PmProgramPO::getDelFlag, DELETED)
+               .set(PmProgramPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 }

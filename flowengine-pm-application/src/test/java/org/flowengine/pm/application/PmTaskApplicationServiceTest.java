@@ -243,10 +243,21 @@ class PmTaskApplicationServiceTest extends PmApplicationTestSupport {
     }
 
     @Test
+    void 依赖_已存在时拒绝且文案逐字不变() {
+        when(taskRepository.selectById(1L)).thenReturn(depTask(1L));
+        when(taskRepository.selectById(2L)).thenReturn(depTask(2L));
+        when(depRepository.countByPredIdAndSuccId(1L, 2L)).thenReturn(1L);
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.addDep(PROJECT_ID, 1L, 2L, "FS", 0));
+        assertEquals("依赖关系已存在", ex.getMessage());
+        verify(depRepository, never()).insert(any(PmTaskDep.class));
+    }
+
+    @Test
     void 依赖_缺省FS且lag缺省0() {
         when(taskRepository.selectById(1L)).thenReturn(depTask(1L));
         when(taskRepository.selectById(2L)).thenReturn(depTask(2L));
-        when(depRepository.selectCount(any())).thenReturn(0L);
+        when(depRepository.countByPredIdAndSuccId(any(), any())).thenReturn(0L);
         when(depRepository.selectByProjectId(PROJECT_ID)).thenReturn(List.of());
         when(taskRepository.selectByProjectId(PROJECT_ID)).thenReturn(List.of(depTask(1L), depTask(2L)));
         when(depRepository.insert(any(PmTaskDep.class))).thenAnswer(inv -> {

@@ -558,16 +558,11 @@ public class PmReportApplicationService {
             return Map.of();
         }
         Map<Long, BigDecimal> weeklyHours = new HashMap<>();
-        LambdaQueryWrapper<PmCapacity> cw = new LambdaQueryWrapper<>();
-        cw.in(PmCapacity::getUserId, userIds);
-        for (PmCapacity c : capacityRepository.selectList(cw)) {
+        for (PmCapacity c : capacityRepository.selectByUserIds(userIds)) {
             weeklyHours.put(c.getUserId(), c.getWeeklyHours());
         }
         Map<Long, Map<LocalDate, BigDecimal>> leave = new HashMap<>();
-        LambdaQueryWrapper<PmLeave> lw = new LambdaQueryWrapper<>();
-        lw.in(PmLeave::getUserId, userIds);
-        lw.ge(PmLeave::getLeaveDate, from).le(PmLeave::getLeaveDate, to);
-        for (PmLeave l : leaveRepository.selectList(lw)) {
+        for (PmLeave l : leaveRepository.selectByUserIdsAndDateRange(userIds, from, to)) {
             leave.computeIfAbsent(l.getUserId(), k -> new HashMap<>())
                     .merge(l.getLeaveDate(), l.getHours() == null ? BigDecimal.ZERO : l.getHours(), BigDecimal::add);
         }

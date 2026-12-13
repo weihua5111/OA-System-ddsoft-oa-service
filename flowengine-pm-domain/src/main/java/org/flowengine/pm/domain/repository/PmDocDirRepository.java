@@ -1,23 +1,18 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmDocDir;
 
 import java.util.List;
 
-/** pm_doc_dir 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_doc_dir 仓储端口（M4 pm P1 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmDocDirRepository {
 
     PmDocDir selectById(Long id);
 
     List<PmDocDir> selectByIds(List<Long> ids);
 
-    List<PmDocDir> selectList(LambdaQueryWrapper<PmDocDir> wrapper);
-
-    IPage<PmDocDir> selectPage(IPage<PmDocDir> page, LambdaQueryWrapper<PmDocDir> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmDocDir> wrapper);
+    /** 按上级目录清单计数子目录（删除前门禁） */
+    long countByParentIds(List<Long> parentIds);
 
     int insert(PmDocDir entity);
 

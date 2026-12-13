@@ -1,23 +1,18 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmStage;
 
 import java.util.List;
 
-/** pm_stage 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_stage 仓储端口（M4 pm P1 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmStageRepository {
 
     PmStage selectById(Long id);
 
     List<PmStage> selectByIds(List<Long> ids);
 
-    List<PmStage> selectList(LambdaQueryWrapper<PmStage> wrapper);
-
-    IPage<PmStage> selectPage(IPage<PmStage> page, LambdaQueryWrapper<PmStage> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmStage> wrapper);
+    /** 按项目查阶段，sort_no ASC（列表用） */
+    List<PmStage> selectByProjectIdOrderBySortNo(Long projectId);
 
     int insert(PmStage entity);
 

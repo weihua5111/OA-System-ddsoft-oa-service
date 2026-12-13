@@ -1,23 +1,18 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmStakeholder;
 
 import java.util.List;
 
-/** pm_stakeholder 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_stakeholder 仓储端口（M4 pm P1 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmStakeholderRepository {
 
     PmStakeholder selectById(Long id);
 
     List<PmStakeholder> selectByIds(List<Long> ids);
 
-    List<PmStakeholder> selectList(LambdaQueryWrapper<PmStakeholder> wrapper);
-
-    IPage<PmStakeholder> selectPage(IPage<PmStakeholder> page, LambdaQueryWrapper<PmStakeholder> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmStakeholder> wrapper);
+    /** 按项目查干系人，influence DESC + interest DESC（方格列表用） */
+    List<PmStakeholder> selectByProjectIdOrderByInfluenceDesc(Long projectId);
 
     int insert(PmStakeholder entity);
 

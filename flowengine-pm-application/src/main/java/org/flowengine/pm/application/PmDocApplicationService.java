@@ -202,9 +202,7 @@ public class PmDocApplicationService {
             permission.requireWritable(dir.getProjectId());
             permission.require(dir.getProjectId(), "doc:manage");
         }
-        LambdaQueryWrapper<PmDocDir> cw = new LambdaQueryWrapper<>();
-        cw.in(PmDocDir::getParentId, ids);
-        if (dirRepository.selectCount(cw) > 0) {
+        if (dirRepository.countByParentIds(ids) > 0) {
             throw new ServiceException("目录下存在子目录，请先清空后再删除");
         }
         LambdaQueryWrapper<PmDocument> dw = new LambdaQueryWrapper<>();
@@ -240,11 +238,8 @@ public class PmDocApplicationService {
     public Map<String, Object> get(Long id) {
         PmDocument doc = requireDoc(id);
         permission.requireView(doc.getProjectId());
-        LambdaQueryWrapper<PmDocVersion> w = new LambdaQueryWrapper<>();
-        w.eq(PmDocVersion::getDocumentId, id);
-        w.orderByAsc(PmDocVersion::getVersionNo);
         List<Map<String, Object>> versions = new ArrayList<>();
-        for (PmDocVersion v : docVersionRepository.selectList(w)) {
+        for (PmDocVersion v : docVersionRepository.selectByDocumentIdOrderByVersionNo(id)) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", String.valueOf(v.getId()));
             m.put("versionNo", v.getVersionNo());
@@ -441,9 +436,7 @@ public class PmDocApplicationService {
             checkDirWritable(doc.getProjectId(), doc.getDirId());
         }
         documentRepository.deleteByIds(ids);
-        LambdaQueryWrapper<PmDocVersion> vw = new LambdaQueryWrapper<>();
-        vw.in(PmDocVersion::getDocumentId, ids);
-        List<PmDocVersion> versions = docVersionRepository.selectList(vw);
+        List<PmDocVersion> versions = docVersionRepository.selectByDocumentIds(ids);
         List<Long> versionIds = versions.stream().map(PmDocVersion::getId).toList();
         if (!versionIds.isEmpty()) {
             docVersionRepository.deleteByIds(versionIds);

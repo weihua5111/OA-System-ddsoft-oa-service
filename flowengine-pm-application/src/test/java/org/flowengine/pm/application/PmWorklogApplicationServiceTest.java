@@ -332,7 +332,7 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
         PmWorklog w = submitted(2L, new BigDecimal("4"));
         when(worklogRepository.selectByIds(any())).thenReturn(List.of(w));
         when(worklogRepository.updateWithVersion(any(), anyInt())).thenReturn(1);
-        when(rateRepository.selectList(any())).thenReturn(List.of(userRate(2L, "100")));
+        when(rateRepository.selectAll()).thenReturn(List.of(userRate(2L, "100")));
         when(memberRepository.selectList(any())).thenReturn(List.of());
 
         service.approve(List.of(LOG_ID), true, null);
@@ -358,7 +358,7 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
         PmRate roleRate = new PmRate();
         roleRate.setRoleCode("dev");
         roleRate.setRate(new BigDecimal("50"));
-        when(rateRepository.selectList(any())).thenReturn(List.of(roleRate));
+        when(rateRepository.selectAll()).thenReturn(List.of(roleRate));
         PmMember member = new PmMember();
         member.setProjectId(PROJECT_ID);
         member.setUserId(2L);
@@ -378,7 +378,7 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
         w.setRedFlushOf(900L);
         when(worklogRepository.selectByIds(any())).thenReturn(List.of(w));
         when(worklogRepository.updateWithVersion(any(), anyInt())).thenReturn(1);
-        when(rateRepository.selectList(any())).thenReturn(List.of(userRate(2L, "100")));
+        when(rateRepository.selectAll()).thenReturn(List.of(userRate(2L, "100")));
         when(memberRepository.selectList(any())).thenReturn(List.of());
 
         service.approve(List.of(LOG_ID), true, null);

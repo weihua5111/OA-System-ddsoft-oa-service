@@ -1,6 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
@@ -33,10 +32,7 @@ public class PmStakeholderApplicationService {
 
     public List<PmStakeholder> list(Long projectId) {
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmStakeholder> w = new LambdaQueryWrapper<>();
-        w.eq(PmStakeholder::getProjectId, projectId)
-                .orderByDesc(PmStakeholder::getInfluence).orderByDesc(PmStakeholder::getInterest);
-        return stakeholderRepository.selectList(w);
+        return stakeholderRepository.selectByProjectIdOrderByInfluenceDesc(projectId);
     }
 
     @Transactional(rollbackFor = Exception.class)

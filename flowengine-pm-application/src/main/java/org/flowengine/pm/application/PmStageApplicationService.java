@@ -1,6 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -43,9 +42,7 @@ public class PmStageApplicationService {
 
     public List<PmStage> list(Long projectId) {
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmStage> w = new LambdaQueryWrapper<>();
-        w.eq(PmStage::getProjectId, projectId).orderByAsc(PmStage::getSortNo);
-        return stageRepository.selectList(w);
+        return stageRepository.selectByProjectIdOrderBySortNo(projectId);
     }
 
     /** 关口评审：go/kill/hold/recycle；note 无独立列，落活动留痕 */

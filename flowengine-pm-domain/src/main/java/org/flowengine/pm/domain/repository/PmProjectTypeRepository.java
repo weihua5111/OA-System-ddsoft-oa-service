@@ -1,23 +1,21 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmProjectType;
 
 import java.util.List;
 
-/** pm_project_type 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_project_type 仓储端口（M4 pm P1 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmProjectTypeRepository {
 
     PmProjectType selectById(Long id);
 
     List<PmProjectType> selectByIds(List<Long> ids);
 
-    List<PmProjectType> selectList(LambdaQueryWrapper<PmProjectType> wrapper);
+    /** 列表摘要：不带 config_json 大字段（9 列投影），name 模糊 / status 等值可选，is_builtin DESC + create_time ASC */
+    List<PmProjectType> selectSummaryList(String name, String status);
 
-    IPage<PmProjectType> selectPage(IPage<PmProjectType> page, LambdaQueryWrapper<PmProjectType> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmProjectType> wrapper);
+    /** 按类型编码计数（新增判重） */
+    long countByTypeCode(String typeCode);
 
     int insert(PmProjectType entity);
 

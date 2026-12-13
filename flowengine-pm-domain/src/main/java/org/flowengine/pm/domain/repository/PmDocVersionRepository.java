@@ -1,23 +1,21 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmDocVersion;
 
 import java.util.List;
 
-/** pm_doc_version 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_doc_version 仓储端口（M4 pm P1 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmDocVersionRepository {
 
     PmDocVersion selectById(Long id);
 
     List<PmDocVersion> selectByIds(List<Long> ids);
 
-    List<PmDocVersion> selectList(LambdaQueryWrapper<PmDocVersion> wrapper);
+    /** 按文档查版本链，version_no ASC（详情版本链用） */
+    List<PmDocVersion> selectByDocumentIdOrderByVersionNo(Long documentId);
 
-    IPage<PmDocVersion> selectPage(IPage<PmDocVersion> page, LambdaQueryWrapper<PmDocVersion> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmDocVersion> wrapper);
+    /** 按文档清单批量查版本行（级联删除用；in 拼装口径与纯化前一致） */
+    List<PmDocVersion> selectByDocumentIds(List<Long> documentIds);
 
     int insert(PmDocVersion entity);
 

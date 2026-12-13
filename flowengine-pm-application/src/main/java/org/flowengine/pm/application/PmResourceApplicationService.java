@@ -128,9 +128,7 @@ public class PmResourceApplicationService {
 
     public PmCapacity capacityGet(Long userId) {
         resourceScope.requireUser(userId);
-        LambdaQueryWrapper<PmCapacity> w = new LambdaQueryWrapper<>();
-        w.eq(PmCapacity::getUserId, userId);
-        PmCapacity existing = capacityRepository.selectList(w).stream().findFirst().orElse(null);
+        PmCapacity existing = capacityRepository.selectByUserId(userId).stream().findFirst().orElse(null);
         if (existing != null) {
             return existing;
         }
@@ -151,9 +149,7 @@ public class PmResourceApplicationService {
                 || cmd.getWeeklyHours().compareTo(BigDecimal.valueOf(80)) > 0) {
             throw new ServiceException("周工时必须在 1–80 之间");
         }
-        LambdaQueryWrapper<PmCapacity> w = new LambdaQueryWrapper<>();
-        w.eq(PmCapacity::getUserId, cmd.getUserId());
-        PmCapacity existing = capacityRepository.selectList(w).stream().findFirst().orElse(null);
+        PmCapacity existing = capacityRepository.selectByUserId(cmd.getUserId()).stream().findFirst().orElse(null);
         if (existing != null) {
             PmCapacity patch = new PmCapacity();
             patch.setId(existing.getId());
@@ -184,20 +180,12 @@ public class PmResourceApplicationService {
         if (userId != null) {
             resourceScope.requireUser(userId);
         }
-        LambdaQueryWrapper<PmLeave> w = new LambdaQueryWrapper<>();
-        w.eq(userId != null, PmLeave::getUserId, userId);
         Set<Long> allowed = userId == null ? resourceScope.visibleUserIds() : null;
-        if (allowed != null) {
+        if (allowed != null && allowed.isEmpty()) {
             // 未指定成员时按数据范围收敛；空集表示看不到任何人的请假，返回空而不是全量
-            if (allowed.isEmpty()) {
-                return List.of();
-            }
-            w.in(PmLeave::getUserId, allowed);
+            return List.of();
         }
-        w.ge(from != null, PmLeave::getLeaveDate, from);
-        w.le(to != null, PmLeave::getLeaveDate, to);
-        w.orderByAsc(PmLeave::getLeaveDate);
-        return leaveRepository.selectList(w);
+        return leaveRepository.selectByCondition(userId, allowed, from, to);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -210,9 +198,7 @@ public class PmResourceApplicationService {
                 || cmd.getHours().compareTo(BigDecimal.valueOf(24)) > 0) {
             throw new ServiceException("请假小时数必须在 0–24 之间");
         }
-        LambdaQueryWrapper<PmLeave> w = new LambdaQueryWrapper<>();
-        w.eq(PmLeave::getUserId, cmd.getUserId()).eq(PmLeave::getLeaveDate, cmd.getLeaveDate());
-        if (leaveRepository.selectCount(w) > 0) {
+        if (leaveRepository.countByUserIdAndLeaveDate(cmd.getUserId(), cmd.getLeaveDate()) > 0) {
             throw new ServiceException("该成员当日已有请假记录，请先删除后再登记");
         }
         PmLeave entity = new PmLeave();
@@ -233,9 +219,8 @@ public class PmResourceApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的请假记录");
         }
-        LambdaQueryWrapper<PmLeave> w = new LambdaQueryWrapper<>();
-        w.in(PmLeave::getId, ids);
-        List<Long> owners = leaveRepository.selectList(w).stream()
+        // M4 P1：in(id, ids)+del_flag 口径与 selectByIds 逐字一致，直接复用
+        List<Long> owners = leaveRepository.selectByIds(ids).stream()
                 .map(PmLeave::getUserId).filter(java.util.Objects::nonNull).distinct().toList();
         if (owners.size() != ids.size()) {
             throw new ServiceException("请假记录不存在或已被删除，请刷新后重试");
@@ -363,7 +348,7 @@ public class PmResourceApplicationService {
     /** 全员名单：有容量设置的人 ∪ 区间内有在办任务的负责人（去重保序） */
     private List<Long> trackedUsers(LocalDate from, LocalDate to) {
         Set<Long> out = new java.util.LinkedHashSet<>();
-        for (PmCapacity c : capacityRepository.selectList(new LambdaQueryWrapper<>())) {
+        for (PmCapacity c : capacityRepository.selectAll()) {
             if (c.getUserId() != null) {
                 out.add(c.getUserId());
             }
@@ -406,9 +391,7 @@ public class PmResourceApplicationService {
     }
 
     private List<PmCapacity> capacities(List<Long> users) {
-        LambdaQueryWrapper<PmCapacity> w = new LambdaQueryWrapper<>();
-        w.in(PmCapacity::getUserId, users);
-        return capacityRepository.selectList(w);
+        return capacityRepository.selectByUserIds(users);
     }
 
     private Map<Long, BigDecimal> weeklyHours(List<Long> users) {
@@ -422,11 +405,8 @@ public class PmResourceApplicationService {
     }
 
     private Map<Long, Map<LocalDate, BigDecimal>> leaveMap(List<Long> users, LocalDate from, LocalDate to) {
-        LambdaQueryWrapper<PmLeave> w = new LambdaQueryWrapper<>();
-        w.in(PmLeave::getUserId, users);
-        w.ge(PmLeave::getLeaveDate, from).le(PmLeave::getLeaveDate, to);
         Map<Long, Map<LocalDate, BigDecimal>> out = new HashMap<>();
-        for (PmLeave l : leaveRepository.selectList(w)) {
+        for (PmLeave l : leaveRepository.selectByUserIdsAndDateRange(users, from, to)) {
             out.computeIfAbsent(l.getUserId(), k -> new HashMap<>())
                     .merge(l.getLeaveDate(), l.getHours() == null ? BigDecimal.ZERO : l.getHours(), BigDecimal::add);
         }

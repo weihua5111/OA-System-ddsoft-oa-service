@@ -234,7 +234,7 @@ public class PmWorklogApplicationService {
             }
         }
         // 费率价目表为系统级小表，一次取回内存匹配，避免逐条查库
-        List<PmRate> rates = approved ? rateRepository.selectList(new LambdaQueryWrapper<>()) : List.<PmRate>of();
+        List<PmRate> rates = approved ? rateRepository.selectAll() : List.<PmRate>of();
         Map<String, String> roleByProjectUser = approved ? loadMemberRoles(logs) : Map.<String, String>of();
         String next = approved ? "approved" : "rejected";
         Map<String, List<PmWorklog>> notifyGroups = new LinkedHashMap<>();

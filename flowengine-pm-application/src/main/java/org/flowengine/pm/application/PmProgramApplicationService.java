@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmProgram;
 import org.flowengine.pm.domain.model.entity.PmProject;
 import org.flowengine.pm.domain.repository.PmProgramRepository;
@@ -40,16 +41,16 @@ public class PmProgramApplicationService {
     public IPage<PmProgram> page(Integer pageNum, Integer pageSize, String name, String status) {
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 1000);
-        LambdaQueryWrapper<PmProgram> w = new LambdaQueryWrapper<>();
-        w.like(StringUtils.isNotBlank(name), PmProgram::getName, name);
-        w.eq(StringUtils.isNotBlank(status), PmProgram::getStatus, status);
-        w.orderByAsc(PmProgram::getSortNo).orderByDesc(PmProgram::getCreateTime);
-        return programRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 P1：查询拼装下沉基础设施适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmProgram> pr = programRepository.selectPage(pn, ps, name, status);
+        Page<PmProgram> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     public List<Map<String, Object>> tree() {
-        List<PmProgram> all = programRepository.selectList(new LambdaQueryWrapper<PmProgram>()
-                .orderByAsc(PmProgram::getSortNo));
+        List<PmProgram> all = programRepository.selectAllOrderBySortNo();
         // 树节点直接带项目数（含子组合，口径同 overview 的 projectCount）。
         // 一次查全部项目的所属组合再自底向上累加，避免前端为每个节点各调一次 overview。
         Map<Long, Integer> projectCounts = countProjectsByProgram(all);
@@ -172,7 +173,7 @@ public class PmProgramApplicationService {
     private List<Long> collectDescendants(Long id) {
         List<Long> out = new ArrayList<>();
         out.add(id);
-        List<PmProgram> all = programRepository.selectList(new LambdaQueryWrapper<>());
+        List<PmProgram> all = programRepository.selectAll();
         for (int depth = 0; depth < 3; depth++) {
             List<Long> next = new ArrayList<>();
             for (PmProgram p : all) {
@@ -196,9 +197,7 @@ public class PmProgramApplicationService {
         if (StringUtils.isBlank(entity.getProgramCode())) {
             entity.setProgramCode("PRO-" + System.currentTimeMillis() % 100000000);
         }
-        LambdaQueryWrapper<PmProgram> w = new LambdaQueryWrapper<>();
-        w.eq(PmProgram::getProgramCode, entity.getProgramCode());
-        if (programRepository.selectCount(w) > 0) {
+        if (programRepository.countByProgramCode(entity.getProgramCode()) > 0) {
             throw new ServiceException("项目集编号已存在");
         }
         if (entity.getParentId() != null) {

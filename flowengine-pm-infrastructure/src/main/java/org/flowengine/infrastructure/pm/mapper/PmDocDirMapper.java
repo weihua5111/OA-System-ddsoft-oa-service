@@ -1,10 +1,10 @@
 package org.flowengine.infrastructure.pm.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.flowengine.pm.domain.model.entity.PmDocDir;
+import org.flowengine.infrastructure.pm.persistence.PmDocDirPO;
 import org.apache.ibatis.annotations.Mapper;
 
 /** pm_doc_dir Mapper（ */
 @Mapper
-public interface PmDocDirMapper extends BaseMapper<PmDocDir> {
+public interface PmDocDirMapper extends BaseMapper<PmDocDirPO> {
 }

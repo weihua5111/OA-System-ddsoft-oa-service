@@ -1,6 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
@@ -25,9 +24,7 @@ public class PmRateApplicationService {
     private final PmRateRepository rateRepository;
 
     public List<PmRate> list() {
-        LambdaQueryWrapper<PmRate> w = new LambdaQueryWrapper<>();
-        w.orderByDesc(PmRate::getEffectiveFrom).orderByDesc(PmRate::getCreateTime);
-        return rateRepository.selectList(w);
+        return rateRepository.selectAllOrderByEffectiveFromDesc();
     }
 
     @Transactional(rollbackFor = Exception.class)
