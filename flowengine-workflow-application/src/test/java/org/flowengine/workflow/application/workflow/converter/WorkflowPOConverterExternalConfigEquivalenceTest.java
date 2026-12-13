@@ -71,7 +71,7 @@ class WorkflowPOConverterExternalConfigEquivalenceTest {
     @Test
     @DisplayName("全字段输入：域版与 PO 版 VO 逐字段一致（ignore 字段两侧同 null）")
     void 全字段映射等价() {
-        ExternalConfigVO poVo = WorkflowPOConverter.INSTANCE.toExternalConfigVO(fullPo());
+        ExternalConfigVO poVo = WorkflowPoBaselineConverter.INSTANCE.toExternalConfigVO(fullPo());
         ExternalConfigVO domainVo = WorkflowPOConverter.INSTANCE.toExternalConfigVOFromDomain(fullDomain());
         assertVoEquals(poVo, domainVo);
         // ignore 清单显式钉死：两侧都不得映射这些字段
@@ -86,8 +86,8 @@ class WorkflowPOConverterExternalConfigEquivalenceTest {
     @DisplayName("null 入参：两侧同返回 null；空对象两侧 VO 全 null")
     void null与空对象等价() {
         assertThat(WorkflowPOConverter.INSTANCE.toExternalConfigVOFromDomain(null)).isNull();
-        assertThat(WorkflowPOConverter.INSTANCE.toExternalConfigVO(null)).isNull();
-        assertVoEquals(WorkflowPOConverter.INSTANCE.toExternalConfigVO(new ExternalConfigPO()),
+        assertThat(WorkflowPoBaselineConverter.INSTANCE.toExternalConfigVO(null)).isNull();
+        assertVoEquals(WorkflowPoBaselineConverter.INSTANCE.toExternalConfigVO(new ExternalConfigPO()),
                 WorkflowPOConverter.INSTANCE.toExternalConfigVOFromDomain(new ExternalConfig()));
     }
 }

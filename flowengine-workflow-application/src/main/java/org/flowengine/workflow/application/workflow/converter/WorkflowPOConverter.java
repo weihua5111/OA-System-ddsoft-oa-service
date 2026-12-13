@@ -3,7 +3,6 @@ package org.flowengine.workflow.application.workflow.converter;
 import org.flowengine.workflow.application.workflow.vo.*;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
-import org.flowengine.workflow.infrastructure.workflow.persistence.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -12,50 +11,96 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * PO到VO的转换器接口 - 使用MapStruct高性能转换
+ * 领域模型到VO的转换器接口 - 使用MapStruct高性能转换
+ * <p>
+ * 2026-12-13 AD-002 第十六批（B 段收官）：本接口的全部 PO 版方法按引用闭包取证收口——
+ * 生产代码零调用方的（MonitorStat/InstTimingSubmit/ShareStepConfig/Bookmark/Attachment/Opinion/
+ * ProcOpinion/RelatedData/InstRelatedData/Stamp/Subscribe/Favorite/UrgencyChangeLog/ProcSetting/
+ * ProcDef/InstBack 单条/InstCC 单条/Comment/WorkflowBadge/ProcessDefinitionVO/ProcessDefinitionDTO/
+ * FlowLedgerColumn/InstinfoUeditor 三件套/StepsettingUeditor/UserStampPng/InstInfo 列表等）随死代码删除；
+ * 仅被等价性锁定测试消费的 8 组方法逐字迁移到测试作用域的
+ * {@code WorkflowPoBaselineConverter}（test 源码树，不进生产 jar）。
+ * 自此 application 生产代码不再引用任何基础设施模块（workflow 域 infra）类型。
  */
 @Mapper(componentModel = "spring")
 public interface WorkflowPOConverter {
 
     WorkflowPOConverter INSTANCE = Mappers.getMapper(WorkflowPOConverter.class);
 
-    // ========== MonitorStat PO/VO ==========
-    MonitorStatVO toMonitorStatVO(MonitorStatPO po);
-    List<MonitorStatVO> toMonitorStatVOList(List<MonitorStatPO> poList);
+    // ========== MonitorStat 领域模型/VO 转换 ==========
+    // 第 6 批 DDD 分层整改：接收领域模型 MonitorStat（MonitorStatRepository 端口出参）。
+    // 原 toMonitorStatVO(MonitorStatPO)/List PO 版生产零调用，第十六批随死代码删除。
+    default MonitorStatVO toMonitorStatVOFromDomain(org.flowengine.workflow.domain.model.definition.MonitorStat po) {
+        if (po == null) {
+            return null;
+        }
+        MonitorStatVO vo = new MonitorStatVO();
+        vo.setId(po.getId());
+        vo.setStatDate(po.getStatDate());
+        vo.setProcDefKey(po.getProcDefKey());
+        vo.setProcDefName(po.getProcDefName());
+        vo.setStartCount(po.getStartCount());
+        vo.setCompleteCount(po.getCompleteCount());
+        vo.setRunningCount(po.getRunningCount());
+        vo.setRejectCount(po.getRejectCount());
+        vo.setCancelCount(po.getCancelCount());
+        vo.setAvgDuration(po.getAvgDuration());
+        vo.setTotalDuration(po.getTotalDuration());
+        vo.setHandleCount(po.getHandleCount());
+        vo.setTenantId(po.getTenantId());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        return vo;
+    }
 
-    // ========== InstTimingSubmit PO/VO ==========
-    @Mappings({
-        @Mapping(target = "procKey", ignore = true),
-        @Mapping(target = "stepName", ignore = true),
-        @Mapping(target = "targetUserId", ignore = true),
-        @Mapping(target = "targetUserName", ignore = true),
-        @Mapping(target = "submitType", ignore = true),
-        @Mapping(target = "reason", source = "remark")
-    })
-    InstTimingSubmitVO toInstTimingSubmitVO(InstTimingSubmitPO po);
-    List<InstTimingSubmitVO> toInstTimingSubmitVOList(List<InstTimingSubmitPO> poList);
+    default List<MonitorStatVO> toMonitorStatVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.definition.MonitorStat> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toMonitorStatVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
-    // ========== ShareStepConfig PO/VO ==========
-    @Mappings({
-        @Mapping(target = "configData", source = "stepConfig"),
-        @Mapping(target = "configName", ignore = true),
-        @Mapping(target = "status", ignore = true),
-        @Mapping(target = "shareType", ignore = true)
-    })
-    ShareStepConfigVO toShareStepConfigVO(ShareStepConfigPO po);
-    List<ShareStepConfigVO> toShareStepConfigVOList(List<ShareStepConfigPO> poList);
+    // ========== InstTimingSubmit 领域模型/VO 转换 ==========
+    // 第 6 批 DDD 分层整改：接收领域模型 InstTimingSubmit（InstTimingSubmitRepository 端口出参）。
+    // 字段映射与已删除的 toInstTimingSubmitVO(InstTimingSubmitPO) MapStruct 生成结果逐字对齐
+    // （procKey/stepName/targetUserId/targetUserName/submitType 无来源保持 null，reason 取 remark）。
+    default InstTimingSubmitVO toInstTimingSubmitVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.InstTimingSubmit po) {
+        if (po == null) {
+            return null;
+        }
+        InstTimingSubmitVO vo = new InstTimingSubmitVO();
+        vo.setId(po.getId());
+        vo.setInstId(po.getInstId());
+        vo.setProcId(po.getProcId());
+        vo.setStepId(po.getStepId());
+        vo.setSubmitTime(po.getSubmitTime());
+        vo.setStatus(po.getStatus());
+        vo.setReason(po.getRemark());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
 
-    // ========== Bookmark PO/VO ==========
-    @Mappings({
-        @Mapping(target = "userName", ignore = true),
-        @Mapping(target = "procName", ignore = true)
-    })
-    BookmarkVO toBookmarkVO(WorkflowBookmarkPO po);
-    List<BookmarkVO> toBookmarkVOList(List<WorkflowBookmarkPO> poList);
+    default List<InstTimingSubmitVO> toInstTimingSubmitVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.InstTimingSubmit> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toInstTimingSubmitVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
+    // ========== Bookmark 领域模型/VO ==========
     /**
      * 2 第 6 批 DDD 分层整改：接收领域模型 WorkflowBookmark（WorkflowBookmarkRepository 端口出参）。
-     * 字段映射与上方 toBookmarkVO(WorkflowBookmarkPO) 逐字对齐（userName/procName 无来源保持 null）。
+     * 字段映射与已删除的 toBookmarkVO(WorkflowBookmarkPO) 生成结果逐字对齐
+     * （userName/procName 无来源保持 null）。
      */
     default BookmarkVO toBookmarkVOFromDomain(
             org.flowengine.workflow.domain.model.workflow.WorkflowBookmark po) {
@@ -87,22 +132,13 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== Attachment PO/VO ==========
-    @Mappings({
-        @Mapping(target = "attachmentId", source = "fileId"),
-        @Mapping(target = "fileType", ignore = true)
-    })
-    AttachmentVO toAttachmentVO(AttachmentPO po);
-    List<AttachmentVO> toAttachmentVOList(List<AttachmentPO> poList);
-
+    // ========== Attachment 领域模型/VO ==========
     /**
      * 2 第 6 批新增：接收领域模型 Attachment（AttachmentRepository 端口出参）。
      * <p>
-     * 字段映射与上方 MapStruct 生成的 {@code toAttachmentVO(AttachmentPO)} 逐项对齐
+     * 字段映射与已删除的 {@code toAttachmentVO(AttachmentPO)} MapStruct 生成结果逐项对齐
      * （attachmentId←fileId，其余同名直传，fileType 不设值），
      * 让 AttachmentService 换用领域端口后前端拿到的 JSON 契约保持不变。
-     * <p>
-     * 上方旧的 PO 重载按约定保留，不删。
      */
     default AttachmentVO toAttachmentVOFromDomain(
             org.flowengine.workflow.domain.model.attachment.Attachment attachment) {
@@ -127,25 +163,11 @@ public interface WorkflowPOConverter {
         return vo;
     }
 
-    // ========== Opinion PO/VO ==========
-    // wfapi1 M3 批次：PO 版原名 toOpinionVO 与领域重载同名，api 层调用领域重载时
-    // javac 需加载 OpinionPO（infra 已降 test scope）导致编译失败；改名 toOpinionVOFromPo
-    // 消解同名重载，@Mappings 映射语义逐字不变（toOpinionVOList 按元素类型自动选用）。
-    @Mappings({
-        @Mapping(target = "attachmentUrl", ignore = true),
-        @Mapping(target = "department", ignore = true),
-        @Mapping(target = "startTime", ignore = true),
-        @Mapping(target = "postTime", source = "createTime"),
-        @Mapping(target = "progress", ignore = true),
-        @Mapping(target = "efficiency", ignore = true),
-        @Mapping(target = "delFlag", ignore = true),
-        @Mapping(target = "score", ignore = true)
-    })
-    OpinionVO toOpinionVOFromPo(OpinionPO po);
-    List<OpinionVO> toOpinionVOList(List<OpinionPO> poList);
-
+    // ========== Opinion 领域模型/VO ==========
     /**
      * 2 第 6 批新增：接收领域模型 Opinion（OpinionRepository 端口出参）。
+     * 原 PO 版 toOpinionVOFromPo(OpinionPO)/toOpinionVOList(List&lt;OpinionPO&gt;)
+     * 生产零调用，第十六批随死代码删除。
      */
     @Mappings({
         @Mapping(target = "attachmentUrl", ignore = true),
@@ -160,26 +182,11 @@ public interface WorkflowPOConverter {
     OpinionVO toOpinionVO(org.flowengine.workflow.domain.model.opinion.Opinion opinion);
     List<OpinionVO> toOpinionVOListFromDomain(List<org.flowengine.workflow.domain.model.opinion.Opinion> opinionList);
 
-    // ========== ProcOpinion PO/VO ==========
-    @Mappings({
-        @Mapping(target = "opinionId", ignore = true),
-        @Mapping(target = "content", ignore = true),
-        @Mapping(target = "opinionType", ignore = true),
-        @Mapping(target = "loginName", ignore = true),
-        @Mapping(target = "department", ignore = true),
-        @Mapping(target = "startTime", ignore = true),
-        @Mapping(target = "postTime", ignore = true),
-        @Mapping(target = "progress", ignore = true),
-        @Mapping(target = "efficiency", ignore = true),
-        @Mapping(target = "delFlag", ignore = true),
-        @Mapping(target = "score", ignore = true)
-    })
-    ProcOpinionVO toProcOpinionVO(ProcOpinionPO po);
-    List<ProcOpinionVO> toProcOpinionVOList(List<ProcOpinionPO> poList);
-
+    // ========== ProcOpinion 领域模型/VO ==========
     /**
      * 领域意见（已按协同工作配置过滤/脱敏）转旧流程任务 VO。
      * opinionType 在领域模型里是 Integer，需走字符串代码转换而不是直接 String.valueOf。
+     * 原 PO 版 toProcOpinionVO(ProcOpinionPO)/toProcOpinionVOList 生产零调用，第十六批随死代码删除。
      */
     @Mappings({
         @Mapping(target = "opinionType", source = "opinionTypeStr"),
@@ -188,18 +195,10 @@ public interface WorkflowPOConverter {
     ProcOpinionVO toProcOpinionVO(org.flowengine.workflow.domain.model.opinion.Opinion opinion);
     List<ProcOpinionVO> toProcOpinionVOListFromDomain(List<org.flowengine.workflow.domain.model.opinion.Opinion> opinionList);
 
-    // ========== RelatedData PO/VO ==========
-    @Mappings({
-        @Mapping(target = "dataId", ignore = true),
-        @Mapping(target = "updateTime", ignore = true),
-        @Mapping(target = "delFlag", ignore = true)
-    })
-    RelatedDataVO toRelatedDataVO(WorkflowRelatedDataPO po);
-    List<RelatedDataVO> toRelatedDataVOList(List<WorkflowRelatedDataPO> poList);
-
+    // ========== RelatedData 领域模型/VO ==========
     /**
      * 2 第 6 批新增：接收领域模型 WorkflowRelatedData（WorkflowRelatedDataRepository 端口出参）。
-     * 字段映射与上方 toRelatedDataVO(WorkflowRelatedDataPO) 逐字对齐。
+     * 字段映射与已删除的 toRelatedDataVO(WorkflowRelatedDataPO) 生成结果逐字对齐。
      */
     @Mappings({
         @Mapping(target = "dataId", ignore = true),
@@ -211,23 +210,10 @@ public interface WorkflowPOConverter {
     List<RelatedDataVO> toRelatedDataVOListFromDomain(
             List<org.flowengine.workflow.domain.model.instance.WorkflowRelatedData> dataList);
 
-    // ========== InstRelatedData PO/VO (兼容oa-jees…系统) ==========
-    @Mappings({
-        @Mapping(target = "id", ignore = true),
-        @Mapping(target = "dataId", ignore = true),
-        @Mapping(target = "dataType", ignore = true),
-        @Mapping(target = "dataKey", ignore = true),
-        @Mapping(target = "dataValue", source = "dataContent"),
-        @Mapping(target = "createUser", ignore = true),
-        @Mapping(target = "updateTime", ignore = true),
-        @Mapping(target = "delFlag", ignore = true)
-    })
-    RelatedDataVO toRelatedDataVOFromInst(InstRelatedDataPO po);
-    List<RelatedDataVO> toRelatedDataVOListFromInst(List<InstRelatedDataPO> poList);
-
+    // ========== InstRelatedData 领域模型/VO (兼容oa-jees…系统) ==========
     /**
      * 2 第 6 批新增：接收领域模型 InstRelatedData（InstRelatedDataRepository 端口出参）。
-     * 字段映射与上方 toRelatedDataVOFromInst(InstRelatedDataPO) 逐字对齐（dataValue 取 dataContent）。
+     * 字段映射与已删除的 toRelatedDataVOFromInst(InstRelatedDataPO) 生成结果逐字对齐（dataValue 取 dataContent）。
      */
     @Mappings({
         @Mapping(target = "id", ignore = true),
@@ -244,18 +230,10 @@ public interface WorkflowPOConverter {
     List<RelatedDataVO> toRelatedDataVOListFromInstDomain(
             List<org.flowengine.workflow.domain.model.instance.InstRelatedData> dataList);
 
-    // ========== Stamp PO/VO ==========
-    @Mappings({
-        @Mapping(target = "isDefault", expression = "java(booleanToInteger(po.getIsDefault()))"),
-        @Mapping(target = "userName", ignore = true),
-        @Mapping(target = "status", ignore = true)
-    })
-    StampVO toStampVO(WorkflowStampPO po);
-    List<StampVO> toStampVOList(List<WorkflowStampPO> poList);
-
+    // ========== Stamp 领域模型/VO ==========
     /**
      * 2 第 6 批 DDD 分层整改：接收领域模型 WorkflowStamp（WorkflowStampRepository 端口出参）。
-     * 字段映射与上方 toStampVO(WorkflowStampPO) 逐字对齐（isDefault 走 booleanToInteger）。
+     * 字段映射与已删除的 toStampVO(WorkflowStampPO) 生成结果逐字对齐（isDefault 走 booleanToInteger）。
      */
     default StampVO toStampVOFromDomain(
             org.flowengine.workflow.domain.model.workflow.WorkflowStamp po) {
@@ -287,36 +265,15 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== Subscribe PO/VO ==========
-    @Mappings({
-        @Mapping(target = "subscribeUserId", source = "userId"),
-        @Mapping(target = "subscribeUserName", source = "userName")
-    })
-    SubscribeVO toSubscribeVO(WfSubscribePO po);
-    List<SubscribeVO> toSubscribeVOList(List<WfSubscribePO> poList);
+    // ========== Subscribe/Favorite PO/VO ==========
+    // 原 toSubscribeVO(WfSubscribePO)/toFavoriteVO(WfFavoritePO) 及 List 版生产零调用
+    // （SubscriptionApplicationService 已内置领域私有映射方法），第十六批随死代码删除。
 
-    // ========== Favorite PO/VO ==========
-    @Mappings({
-        @Mapping(target = "favoriteUserId", source = "userId"),
-        @Mapping(target = "favoriteUserName", source = "userName"),
-        @Mapping(target = "sortOrder", ignore = true),
-        @Mapping(target = "updateTime", source = "removeTime")
-    })
-    FavoriteVO toFavoriteVO(WfFavoritePO po);
-    List<FavoriteVO> toFavoriteVOList(List<WfFavoritePO> poList);
-
-    // ========== UrgeRecord PO/VO ==========
-    @Mappings({
-        @Mapping(target = "urgeId", ignore = true),
-        @Mapping(target = "message", ignore = true),
-        @Mapping(target = "updateTime", ignore = true)
-    })
-    UrgeRecordVO toUrgeRecordVO(WfUrgeRecordPO po);
-    List<UrgeRecordVO> toUrgeRecordVOList(List<WfUrgeRecordPO> poList);
-
+    // ========== UrgeRecord 领域模型/VO ==========
     /**
      * 20261212：AD-002 第七批。催办记录 领域模型 → VO，
-     * 字段集与上方 MapStruct 生成的 {@code toUrgeRecordVO(WfUrgeRecordPO)}
+     * 字段集与已删除的 MapStruct 生成的 {@code toUrgeRecordVO(WfUrgeRecordPO)}
+     * （基线已平移至测试作用域 WorkflowPoBaselineConverter）
      * 逐字一一对应（12 个 setter；urgeId/message/updateTime 在 PO 映射里被
      * {@code @Mapping(ignore=true)}，此处同样保持 null；urgeType 走同一个
      * {@link #stringStatusToInteger}，非数字码（SINGLE/ALL）两侧都收敛为 null；
@@ -354,16 +311,10 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== UrgencyChangeLog PO/VO ==========
-    @Mappings({
-        @Mapping(target = "updateTime", ignore = true)
-    })
-    UrgencyChangeLogVO toUrgencyChangeLogVO(WfUrgencyChangeLogPO po);
-    List<UrgencyChangeLogVO> toUrgencyChangeLogVOList(List<WfUrgencyChangeLogPO> poList);
-
+    // ========== UrgencyChangeLog 领域模型/VO ==========
     /**
      * 20261212-chenweihua：AD-002 第三批。紧急程度变更日志 领域模型 → VO，
-     * 字段集与上方 MapStruct 生成的 {@code toUrgencyChangeLogVO(WfUrgencyChangeLogPO)}
+     * 字段集与已删除的 MapStruct 生成的 {@code toUrgencyChangeLogVO(WfUrgencyChangeLogPO)}
      * 逐字一一对应（updateTime 在 PO 映射里被 {@code @Mapping(ignore=true)}，此处同样保持 null；
      * tenantId 不在 VO 字段集内，不映射）。null 入参返回 null，与 MapStruct 列表映射口径一致。
      */
@@ -401,25 +352,11 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== ProcTask PO/VO ==========
-    @Mappings({
-        @Mapping(target = "instId", ignore = true),
-        @Mapping(target = "procId", ignore = true),
-        @Mapping(target = "procKey", ignore = true),
-        @Mapping(target = "stepId", ignore = true),
-        @Mapping(target = "stepName", ignore = true),
-        @Mapping(target = "assigneeName", ignore = true),
-        @Mapping(target = "startTime", ignore = true),
-        @Mapping(target = "taskStatus", ignore = true),
-        @Mapping(target = "delegationStatus", ignore = true),
-        @Mapping(target = "description", ignore = true)
-    })
-    ProcTaskVO toProcTaskVO(ProcTaskPO po);
-    List<ProcTaskVO> toProcTaskVOList(List<ProcTaskPO> poList);
-
+    // ========== ProcTask 领域模型/VO ==========
     /**
      * AD-002 第十批：领域模型 ProcTask（ProcTaskRepository 端口出参）转 VO。
-     * 字段映射与上方 toProcTaskVO(ProcTaskPO) 逐字对齐（10 个 ignore 保持，
+     * 字段映射与基线 toProcTaskVO(ProcTaskPO)（第十六批起仅存于测试作用域
+     * WorkflowPoBaselineConverter）逐字对齐（10 个 ignore 保持，
      * priority String→Integer 转换口径不变）。
      */
     @Mappings({
@@ -437,21 +374,10 @@ public interface WorkflowPOConverter {
     ProcTaskVO toProcTaskVOFromDomain(org.flowengine.workflow.domain.model.task.ProcTask task);
     List<ProcTaskVO> toProcTaskVOListFromDomain(List<org.flowengine.workflow.domain.model.task.ProcTask> taskList);
 
-    // ========== ProcSetting PO/VO ==========
-    @Mappings({
-        @Mapping(target = "description", ignore = true),
-        // 【修复20260724】createBy 字段为 SaToken 风格字符串（如 "sys_user:1"），
-        // 直接 Long.parseLong 抛 NumberFormatException；用 expression 走 default 方法解析。
-        // 注：ProcSettingVO 没有 updateBy 字段，故不需要 ignore。
-        @Mapping(target = "createBy", expression = "java(parseSaTokenUserId(po.getCreateBy()))")
-    })
-    ProcSettingVO toProcSettingVO(ProcSettingPO po);
-    List<ProcSettingVO> toProcSettingVOList(List<ProcSettingPO> poList);
-
     // ========== ProcSetting 领域模型/VO 转换 ==========
     // 第6批 DDD 分层整改：将 ProcSettingPO 替换为 ProcSetting 领域模型，
-    // 字段映射与上方 toProcSettingVO(ProcSettingPO) 逐字对齐（description 无来源保持 null，
-    // createBy 走 parseSaTokenUserId 解析 SaToken 风格字符串）。
+    // 字段映射与已删除的 toProcSettingVO(ProcSettingPO) 生成结果逐字对齐
+    // （description 无来源保持 null，createBy 走 parseSaTokenUserId 解析 SaToken 风格字符串）。
     default ProcSettingVO toProcSettingVOFromDomain(org.flowengine.workflow.domain.model.definition.ProcSetting po) {
         if (po == null) {
             return null;
@@ -481,23 +407,10 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== ProcDef PO/VO ==========
-    @Mappings({
-        @Mapping(target = "procDefId", ignore = true),
-        @Mapping(target = "category", ignore = true),
-        @Mapping(target = "diagramResource", ignore = true),
-        @Mapping(target = "xmlResource", ignore = true),
-        @Mapping(target = "deploymentId", ignore = true),
-        @Mapping(target = "deploymentTime", ignore = true),
-        @Mapping(target = "isLatest", ignore = true),
-        @Mapping(target = "isSuspended", ignore = true)
-    })
-    ProcDefVO toProcDefVO(ProcDefPO po);
-    List<ProcDefVO> toProcDefVOList(List<ProcDefPO> poList);
-
+    // ========== ProcDef 领域模型/VO ==========
     /**
      * 2 第 6 批 DDD 分层整改：接收领域模型 ProcDef（ProcDefRepository 端口出参）。
-     * 字段映射与上方 toProcDefVO(ProcDefPO) 逐字对齐
+     * 字段映射与已删除的 toProcDefVO(ProcDefPO) 生成结果逐字对齐
      * （procDefId/category/diagramResource/xmlResource/deploymentId/deploymentTime/isLatest/isSuspended 无来源保持 null）。
      */
     default ProcDefVO toProcDefVOFromDomain(org.flowengine.workflow.domain.model.definition.ProcDef po) {
@@ -527,101 +440,11 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== MonitorStat 领域模型/VO 转换 ==========
-    // 第 6 批 DDD 分层整改：接收领域模型 MonitorStat（MonitorStatRepository 端口出参）。
-    // 字段映射与上方 toMonitorStatVO(MonitorStatPO) 逐字对齐。
-    default MonitorStatVO toMonitorStatVOFromDomain(org.flowengine.workflow.domain.model.definition.MonitorStat po) {
-        if (po == null) {
-            return null;
-        }
-        MonitorStatVO vo = new MonitorStatVO();
-        vo.setId(po.getId());
-        vo.setStatDate(po.getStatDate());
-        vo.setProcDefKey(po.getProcDefKey());
-        vo.setProcDefName(po.getProcDefName());
-        vo.setStartCount(po.getStartCount());
-        vo.setCompleteCount(po.getCompleteCount());
-        vo.setRunningCount(po.getRunningCount());
-        vo.setRejectCount(po.getRejectCount());
-        vo.setCancelCount(po.getCancelCount());
-        vo.setAvgDuration(po.getAvgDuration());
-        vo.setTotalDuration(po.getTotalDuration());
-        vo.setHandleCount(po.getHandleCount());
-        vo.setTenantId(po.getTenantId());
-        vo.setCreateTime(po.getCreateTime());
-        vo.setUpdateTime(po.getUpdateTime());
-        return vo;
-    }
-
-    default List<MonitorStatVO> toMonitorStatVOListFromDomain(
-            List<org.flowengine.workflow.domain.model.definition.MonitorStat> poList) {
-        if (poList == null) {
-            return java.util.Collections.emptyList();
-        }
-        return poList.stream()
-                .map(this::toMonitorStatVOFromDomain)
-                .collect(java.util.stream.Collectors.toList());
-    }
-
-    // ========== InstTimingSubmit 领域模型/VO 转换 ==========
-    // 第 6 批 DDD 分层整改：接收领域模型 InstTimingSubmit（InstTimingSubmitRepository 端口出参）。
-    // 字段映射与上方 toInstTimingSubmitVO(InstTimingSubmitPO) 逐字对齐
-    // （procKey/stepName/targetUserId/targetUserName/submitType 无来源保持 null，reason 取 remark）。
-    default InstTimingSubmitVO toInstTimingSubmitVOFromDomain(
-            org.flowengine.workflow.domain.model.instance.InstTimingSubmit po) {
-        if (po == null) {
-            return null;
-        }
-        InstTimingSubmitVO vo = new InstTimingSubmitVO();
-        vo.setId(po.getId());
-        vo.setInstId(po.getInstId());
-        vo.setProcId(po.getProcId());
-        vo.setStepId(po.getStepId());
-        vo.setSubmitTime(po.getSubmitTime());
-        vo.setStatus(po.getStatus());
-        vo.setReason(po.getRemark());
-        vo.setCreateTime(po.getCreateTime());
-        vo.setUpdateTime(po.getUpdateTime());
-        vo.setDelFlag(po.getDelFlag());
-        return vo;
-    }
-
-    default List<InstTimingSubmitVO> toInstTimingSubmitVOListFromDomain(
-            List<org.flowengine.workflow.domain.model.instance.InstTimingSubmit> poList) {
-        if (poList == null) {
-            return java.util.Collections.emptyList();
-        }
-        return poList.stream()
-                .map(this::toInstTimingSubmitVOFromDomain)
-                .collect(java.util.stream.Collectors.toList());
-    }
-
-    // ========== InstBack PO/VO ==========
-    @Mappings({
-        @Mapping(target = "backId", ignore = true),
-        @Mapping(target = "procId", ignore = true),
-        @Mapping(target = "stepId", ignore = true),
-        @Mapping(target = "backUserId", ignore = true),
-        @Mapping(target = "backUserName", ignore = true),
-        @Mapping(target = "createTime", ignore = true),
-        @Mapping(target = "delFlag", ignore = true)
-    })
-    InstBackVO toInstBackVO(InstBackPO po);
-    List<InstBackVO> toInstBackVOList(List<InstBackPO> poList);
-
-    // ========== InstCC PO/VO ==========
-    @Mappings({
-        @Mapping(target = "ccId", ignore = true),
-        @Mapping(target = "procId", ignore = true),
-        @Mapping(target = "ccUserName", ignore = true),
-        @Mapping(target = "isRead", ignore = true)
-    })
-    InstCCVO toInstCCVO(InstCCPO po);
-    List<InstCCVO> toInstCCVOList(List<InstCCPO> poList);
-
+    // ========== InstBack 领域模型/VO ==========
     /**
      * AD-002 第十五批：领域模型 InstBack（InstBackRepository 端口出参）转 VO。
-     * 字段映射与上方 {@code toInstBackVO(InstBackPO)} 生成结果逐字对齐
+     * 字段映射与基线 {@code toInstBackVO(InstBackPO)}（第十六批起仅存于测试作用域
+     * WorkflowPoBaselineConverter）生成结果逐字对齐
      * （7 个 ignore 目标保持 null：backId/procId/stepId/backUserId/backUserName/createTime/delFlag；
      * PO 独有 fromStepName/toStepName/toTaskId/backType/fromUserName/toUserName 不在 VO 字段集内）。
      * null 入参返回 null，与 MapStruct 列表映射口径一致。
@@ -651,9 +474,11 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
+    // ========== InstCC 领域模型/VO ==========
     /**
      * AD-002 第十五批：领域模型 InstCc（InstCcRepository 端口出参）转 VO。
-     * 字段映射与上方 {@code toInstCCVO(InstCCPO)} 生成结果逐字对齐
+     * 字段映射与基线 {@code toInstCCVO(InstCCPO)}（第十六批起仅存于测试作用域
+     * WorkflowPoBaselineConverter）生成结果逐字对齐
      * （4 个 ignore 目标保持 null：ccId/procId/ccUserName/isRead；
      * PO 独有 stepName/taskId/ccFormUserId/ccToUserId/operator/readStatus 不在 VO 字段集内）。
      * null 入参返回 null，与 MapStruct 列表映射口径一致。
@@ -686,21 +511,11 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== InstUrge PO/VO ==========
-    @Mappings({
-        @Mapping(target = "urgeId", ignore = true),
-        @Mapping(target = "procId", ignore = true),
-        @Mapping(target = "urgeUserId", ignore = true),
-        @Mapping(target = "urgeUserName", ignore = true),
-        @Mapping(target = "targetUserId", ignore = true),
-        @Mapping(target = "targetUserName", ignore = true)
-    })
-    InstUrgeVO toInstUrgeVO(InstUrgePO po);
-    List<InstUrgeVO> toInstUrgeVOList(List<InstUrgePO> poList);
-
+    // ========== InstUrge 领域模型/VO ==========
     /**
      * AD-002 第十批：领域模型 InstUrge（InstUrgeRepository 端口出参）转 VO。
-     * 字段映射与上方 toInstUrgeVO(InstUrgePO) 逐字对齐（6 个 ignore 保持）。
+     * 字段映射与基线 toInstUrgeVO(InstUrgePO)（第十六批起仅存于测试作用域
+     * WorkflowPoBaselineConverter）逐字对齐（6 个 ignore 保持）。
      */
     @Mappings({
         @Mapping(target = "urgeId", ignore = true),
@@ -727,26 +542,13 @@ public interface WorkflowPOConverter {
     List<org.flowengine.workflow.domain.model.definition.Category> toCategoryList(List<CategoryVO> voList);
 
     // ========== Comment PO/VO ==========
-    @Mappings({
-        @Mapping(target = "userId", ignore = true)
-    })
-    CommentVO toCommentVO(CommentPO po);
-    List<CommentVO> toCommentVOList(List<CommentPO> poList);
+    // 原 toCommentVO(CommentPO)/toCommentVOList 生产零调用
+    // （CommentService 已内置领域私有映射方法），第十六批随死代码删除。
 
-    // ========== WorkflowBadge PO/VO ==========
-    @Mappings({
-        @Mapping(target = "userName", ignore = true),
-        @Mapping(target = "procKey", ignore = true),
-        @Mapping(target = "procName", ignore = true),
-        @Mapping(target = "totalBadge", ignore = true),
-        @Mapping(target = "delFlag", ignore = true)
-    })
-    WorkflowBadgeVO toWorkflowBadgeVO(WorkflowBadgePO po);
-    List<WorkflowBadgeVO> toWorkflowBadgeVOList(List<WorkflowBadgePO> poList);
-
+    // ========== WorkflowBadge 领域模型/VO ==========
     /**
      * 2 第 6 批 DDD 分层整改：接收领域模型 WorkflowBadge（WorkflowBadgeRepository 端口出参）。
-     * 字段映射与上方 toWorkflowBadgeVO(WorkflowBadgePO) 逐字对齐
+     * 字段映射与已删除的 toWorkflowBadgeVO(WorkflowBadgePO) 生成结果逐字对齐
      * （userName/procKey/procName/totalBadge/delFlag 无来源保持 null）。
      */
     default WorkflowBadgeVO toWorkflowBadgeVOFromDomain(
@@ -775,47 +577,10 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== ProcessDefinition (ProcInfo) PO/VO ==========
-    @Mappings({
-        @Mapping(target = "procName", ignore = true),
-        @Mapping(target = "category", ignore = true),
-        @Mapping(target = "formId", ignore = true),
-        @Mapping(target = "formName", ignore = true),
-        @Mapping(target = "tableName", ignore = true),
-        @Mapping(target = "createTime", ignore = true),
-        @Mapping(target = "updateTime", ignore = true)
-    })
-    ProcessDefinitionVO toProcessDefinitionVO(ProcInfoPO po);
-    List<ProcessDefinitionVO> toProcessDefinitionVOList(List<ProcInfoPO> poList);
-
-    // ========== ProcessDefinition (ProcInfo) PO/DTO ==========
-    @Mappings({
-        @Mapping(target = "instanceCount", ignore = true),
-        @Mapping(target = "categoryName", ignore = true),
-        @Mapping(target = "key", ignore = true),
-        @Mapping(target = "category", ignore = true),
-        @Mapping(target = "deptId", ignore = true),
-        @Mapping(target = "deptName", ignore = true),
-        @Mapping(target = "deploymentId", ignore = true),
-        @Mapping(target = "suspended", ignore = true),
-        @Mapping(target = "resourceName", ignore = true),
-        @Mapping(target = "diagramResourceName", ignore = true),
-        @Mapping(target = "createTime", ignore = true),
-        @Mapping(target = "isDeleted", ignore = true),
-        @Mapping(target = "collection", ignore = true),
-        @Mapping(target = "source", ignore = true),
-        // ProcInfoPO（fe_wf_proc_info）没有这三列，
-        // 它们属于 fe_wf_model，由 ProcessDefinitionApplicationService 的 buildDrafts /
-        // buildPublished 从 WorkflowModelPO 透传，MapStruct 这里无从取值。
-        @Mapping(target = "createBy", ignore = true),
-        @Mapping(target = "creatorName", ignore = true),
-        @Mapping(target = "externalUse", ignore = true)
-    })
-    ProcessDefinitionDTO toProcessDefinitionDTO(ProcInfoPO po);
-    List<ProcessDefinitionDTO> toProcessDefinitionDTOList(List<ProcInfoPO> poList);
-
     // ========== ProcessDefinition (ProcInfo) 领域模型/DTO（AD-002 第五批端口化） ==========
-    // ignore 清单与上方 ProcInfoPO 版本逐字一致；domain ProcInfo 与 PO 的
+    // 原 toProcessDefinitionVO(ProcInfoPO)/List 与 toProcessDefinitionDTO(ProcInfoPO)/List
+    // 生产零调用，第十六批随死代码删除；ignore 清单如下逐字保留于 FromDomain 版。
+    // ignore 清单与已删除的 ProcInfoPO 版本逐字一致；domain ProcInfo 与 PO 的
     // id/name/version/description/status 字段同名同型，MapStruct 生成映射等价
     // （id Long→String、status Integer→String 均走同一 null 安全转换）。
     @Mappings({
@@ -854,31 +619,9 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== WorkflowModel PO/VO ==========
-    @Mappings({
-        @Mapping(target = "modelId", ignore = true),
-        @Mapping(target = "name", source = "modelName"),
-        @Mapping(target = "category", source = "categoryId"),
-        @Mapping(target = "modelType", ignore = true),
-        @Mapping(target = "modelContent", ignore = true),
-        @Mapping(target = "diagramData", ignore = true),
-        @Mapping(target = "deptName", ignore = true),
-        @Mapping(target = "catename", ignore = true),
-        @Mapping(target = "creatorName", ignore = true),
-        @Mapping(target = "creatime", ignore = true),
-        // 【修复20250622】将 id 转为字符串，避免 JavaScript 精度丢失
-        @Mapping(target = "id", expression = "java(String.valueOf(po.getId()))"),
-        // 【修复20260724】createBy 字段为 SaToken 风格字符串（如 "sys_user:1"），
-        // 直接 Long.parseLong 抛 NumberFormatException；用 expression 走 default 方法解析。
-        // 注：WorkflowModelVO 没有 updateBy 字段，故不需要 ignore。
-        @Mapping(target = "createBy", expression = "java(parseSaTokenUserId(po.getCreateBy()))")
-    })
-    WorkflowModelVO toWorkflowModelVO(WorkflowModelPO po);
-    List<WorkflowModelVO> toWorkflowModelVOList(List<WorkflowModelPO> poList);
-
     // ========== WorkflowModel 领域模型/VO（AD-002 第八批端口化） ==========
-    // ignore/显式映射清单与上方 WorkflowModelPO 版本逐字一致；domain WorkflowModel 与 PO
-    // 字段同名同型（52 字段平移），MapStruct 生成映射等价。
+    // ignore/显式映射清单与测试作用域基线 WorkflowPoBaselineConverter#toWorkflowModelVO
+    // 逐字一致；domain WorkflowModel 与 PO 字段同名同型（52 字段平移），MapStruct 生成映射等价。
     // id 表达式保持 String.valueOf（null id 两侧同样得到 "null" 字面量，不得"顺手"改 null 安全）。
     @Mappings({
         @Mapping(target = "modelId", ignore = true),
@@ -908,20 +651,11 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    // ========== ExternalConfig PO/VO ==========
-    @Mappings({
-        @Mapping(target = "id", ignore = true),
-        @Mapping(target = "secretKey", ignore = true),
-        @Mapping(target = "status", ignore = true),
-        @Mapping(target = "description", ignore = true),
-        @Mapping(target = "delFlag", ignore = true)
-    })
-    ExternalConfigVO toExternalConfigVO(ExternalConfigPO po);
-    List<ExternalConfigVO> toExternalConfigVOList(List<ExternalConfigPO> poList);
-
+    // ========== ExternalConfig 领域模型/VO ==========
     /**
      * 20261212：AD-002 第九批。外部系统配置 领域模型 → VO，
-     * 字段集与上方 MapStruct 生成的 {@code toExternalConfigVO(ExternalConfigPO)}
+     * 字段集与基线 MapStruct 生成的 {@code toExternalConfigVO(ExternalConfigPO)}
+     * （第十六批起仅存于测试作用域 WorkflowPoBaselineConverter）
      * 逐字一一对应（6 个同名直传 setter；id/secretKey/status/description/delFlag
      * 在 PO 映射里被 {@code @Mapping(ignore=true)}，此处同样保持 null）。
      * null 入参返回 null，与 MapStruct 映射口径一致。
@@ -942,105 +676,10 @@ public interface WorkflowPOConverter {
     }
 
     // ========== FlowLedgerColumn PO/VO ==========
-    @Mappings({
-        @Mapping(target = "visible", ignore = true),
-        @Mapping(target = "sortOrder", ignore = true),
-        @Mapping(target = "createTime", ignore = true),
-        @Mapping(target = "updateTime", ignore = true)
-    })
-    FlowLedgerColumnVO toFlowLedgerColumnVO(FlowLedgerColumnPO po);
-    List<FlowLedgerColumnVO> toFlowLedgerColumnVOList(List<FlowLedgerColumnPO> poList);
-
-    // ========== InstinfoUeditor PO/VO ==========
-    @Mappings({
-        @Mapping(target = "editorId", ignore = true),
-        @Mapping(target = "stepId", ignore = true),
-        @Mapping(target = "userId", ignore = true),
-        @Mapping(target = "userName", ignore = true)
-    })
-    InstinfoUeditorVO toInstinfoUeditorVO(InstinfoUeditorPO po);
-    List<InstinfoUeditorVO> toInstinfoUeditorVOList(List<InstinfoUeditorPO> poList);
-
-    // ========== InstinfoUeditorStamp PO/VO ==========
-    @Mappings({
-        @Mapping(target = "stampId", ignore = true),
-        @Mapping(target = "editorId", ignore = true),
-        @Mapping(target = "stampName", ignore = true),
-        @Mapping(target = "stampPath", ignore = true),
-        @Mapping(target = "userId", ignore = true),
-        @Mapping(target = "userName", ignore = true),
-        @Mapping(target = "stampTime", ignore = true)
-    })
-    InstinfoUeditorStampVO toInstinfoUeditorStampVO(InstinfoUeditorStampPO po);
-    List<InstinfoUeditorStampVO> toInstinfoUeditorStampVOList(List<InstinfoUeditorStampPO> poList);
-
-    // ========== InstinfoUeditorLog PO/VO ==========
-    @Mappings({
-        @Mapping(target = "logId", ignore = true),
-        @Mapping(target = "editorId", ignore = true),
-        @Mapping(target = "userId", ignore = true),
-        @Mapping(target = "userName", ignore = true),
-        @Mapping(target = "actionType", ignore = true),
-        @Mapping(target = "description", ignore = true),
-        @Mapping(target = "actionTime", ignore = true),
-        @Mapping(target = "createTime", ignore = true)
-    })
-    InstinfoUeditorLogVO toInstinfoUeditorLogVO(InstinfoUeditorLogPO po);
-    List<InstinfoUeditorLogVO> toInstinfoUeditorLogVOList(List<InstinfoUeditorLogPO> poList);
-
-    // ========== StepsettingUeditor PO/VO ==========
-    @Mappings({
-        @Mapping(target = "settingId", ignore = true),
-        @Mapping(target = "editorConfig", ignore = true),
-        @Mapping(target = "conditions", ignore = true),
-        @Mapping(target = "description", ignore = true),
-        @Mapping(target = "status", ignore = true),
-        @Mapping(target = "updateTime", ignore = true)
-    })
-    StepsettingUeditorVO toStepsettingUeditorVO(StepsettingUeditorPO po);
-    List<StepsettingUeditorVO> toStepsettingUeditorVOList(List<StepsettingUeditorPO> poList);
-
-    // ========== UserStampPng PO/VO ==========
-    @Mappings({
-        @Mapping(target = "stampId", ignore = true),
-        @Mapping(target = "stampPath", ignore = true),
-        @Mapping(target = "stampType", ignore = true),
-        @Mapping(target = "width", ignore = true),
-        @Mapping(target = "height", ignore = true),
-        @Mapping(target = "status", ignore = true),
-        @Mapping(target = "updateTime", ignore = true)
-    })
-    UserStampPngVO toUserStampPngVO(UserStampPngPO po);
-    List<UserStampPngVO> toUserStampPngVOList(List<UserStampPngPO> poList);
-
-    /**
-     * 2 第 6 批 DDD 分层整改：接收领域模型 UserStampPng（UserStampPngRepository 端口出参）。
-     * <p>
-     * 字段映射与上方 {@code toUserStampPngVO(UserStampPngPO)} 逐字对齐：
-     * VO 上 {@code stampId / stampPath / stampType / width / height / status / updateTime}
-     * 七个字段在 PO 侧本就无来源（PO 侧被 @Mapping ignore），这里同样保持 null，
-     * 保证给前端的 JSON 契约不变；PO 侧的 {@code stampName / stampUrl} 在 VO 上无对应字段，同样丢弃。
-     * <p>
-     * 旧 PO 重载保留不动，供尚未迁移的调用点继续使用。
-     */
-    default UserStampPngVO toUserStampPngVOFromDomain(
-            org.flowengine.workflow.domain.model.workflow.UserStampPng po) {
-        if (po == null) {
-            return null;
-        }
-        UserStampPngVO vo = new UserStampPngVO();
-        vo.setId(po.getId());
-        vo.setUserId(po.getUserId());
-        vo.setUserName(po.getUserName());
-        vo.setIsDefault(po.getIsDefault());
-        vo.setCreateTime(po.getCreateTime());
-        vo.setDelFlag(po.getDelFlag());
-        return vo;
-    }
+    // 原 toFlowLedgerColumnVO(FlowLedgerColumnPO)/List 生产零调用，第十六批随死代码删除。
 
     // ========== InstinfoUeditor 领域模型/VO（ 第 6 批）============
-    // 领域模型字段与 PO 逐字同名同序，故 @Mappings 的 ignore 清单与上方 PO 版本完全一致；
-    // 旧 PO 重载保留不动，供尚未迁移的调用点继续使用。
+    // 领域模型字段与 PO 逐字同名同序，故 @Mappings 的 ignore 清单与已删除的 PO 版本完全一致。
     @Mappings({
         @Mapping(target = "editorId", ignore = true),
         @Mapping(target = "stepId", ignore = true),
@@ -1097,16 +736,31 @@ public interface WorkflowPOConverter {
     List<StepsettingUeditorVO> toStepsettingUeditorVOListFromDomain(
             List<org.flowengine.workflow.domain.model.workflow.StepsettingUeditor> domainList);
 
-    // ========== InstInfo PO/VO ==========
-    @Mappings({
-            @Mapping(target = "userId", ignore = true),
-            @Mapping(target = "userName", ignore = true),
-            @Mapping(target = "deptName", ignore = true),
-            @Mapping(target = "curhandler", ignore = true)
-    })
-    InstInfoVO toInstInfoVO(InstInfoPO po);
-    List<InstInfoVO> toInstInfoVOList(List<InstInfoPO> poList);
-    
+    // ========== UserStampPng 领域模型/VO ==========
+    /**
+     * 2 第 6 批 DDD 分层整改：接收领域模型 UserStampPng（UserStampPngRepository 端口出参）。
+     * <p>
+     * 字段映射与已删除的 {@code toUserStampPngVO(UserStampPngPO)} MapStruct 生成结果逐字对齐：
+     * VO 上 {@code stampId / stampPath / stampType / width / height / status / updateTime}
+     * 七个字段在 PO 侧本就无来源（PO 侧被 @Mapping ignore），这里同样保持 null，
+     * 保证给前端的 JSON 契约不变；PO 侧的 {@code stampName / stampUrl} 在 VO 上无对应字段，同样丢弃。
+     */
+    default UserStampPngVO toUserStampPngVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.UserStampPng po) {
+        if (po == null) {
+            return null;
+        }
+        UserStampPngVO vo = new UserStampPngVO();
+        vo.setId(po.getId());
+        vo.setUserId(po.getUserId());
+        vo.setUserName(po.getUserName());
+        vo.setIsDefault(po.getIsDefault());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
+    // ========== InstInfo VO（领域模型） ==========
     // 领域模型转换方法（手动调用）
     default InstInfoVO toInstInfoVOFromDomain(ProcessInstance processInstance) {
         if (processInstance == null) {
@@ -1129,7 +783,7 @@ public interface WorkflowPOConverter {
         // 忽略的复杂字段：deptName, curhandler, userId, userName, num, processName, excelTotalAddress, excelMonthAddress, formId, frmVer, taskid, sn
         return vo;
     }
-    
+
     default List<InstInfoVO> toInstInfoVOListFromDomain(List<ProcessInstance> processInstances) {
         if (processInstances == null) {
             return List.of();
@@ -1183,8 +837,9 @@ public interface WorkflowPOConverter {
     }
 
     /**
-     * 2 第 6 批新增：InstInfo 领域模型 → InstInfoVO，字段集与上方 MapStruct
-     * 生成的 {@code toInstInfoVO(InstInfoPO)} <b>逐字一一对应</b>（含 userId / userName /
+     * 2 第 6 批新增：InstInfo 领域模型 → InstInfoVO，字段集与基线 MapStruct
+     * 生成的 {@code toInstInfoVO(InstInfoPO)}（第十六批起仅存于测试作用域
+     * WorkflowPoBaselineConverter）<b>逐字一一对应</b>（含 userId / userName /
      * deptName / curhandler 四个被 ignore 的字段保持 null）。
      * <p>
      * <b>为什么不直接用 {@link #toInstInfoVOFromInstInfo(org.flowengine.workflow.domain.model.instance.InstInfo)}</b>：
@@ -1193,8 +848,6 @@ public interface WorkflowPOConverter {
      * currentStepName / stepid / excel 地址 / tenantId / createTime / updateTime /
      * holdUpStatus / timeOutStatus / workNameExpression。
      * 收藏列表等直接返回给前端的场景依赖完整字段集，换过去会静默丢字段，故另起本方法。
-     * <p>
-     * 上方两个旧方法按约定均保留，不删。
      */
     default InstInfoVO toInstInfoVOFromInstInfoFull(
             org.flowengine.workflow.domain.model.instance.InstInfo instInfo) {

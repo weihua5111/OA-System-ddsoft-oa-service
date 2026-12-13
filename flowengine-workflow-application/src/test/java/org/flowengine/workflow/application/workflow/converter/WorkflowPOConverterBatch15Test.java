@@ -124,7 +124,7 @@ class WorkflowPOConverterBatch15Test {
     @Test
     @DisplayName("退回历史：FromDomain 版与 MapStruct PO 版产出 VO 全字段相等（含 7 个 ignore 目标）")
     void 退回历史VO等价() {
-        List<InstBackVO> viaPo = WorkflowPOConverter.INSTANCE.toInstBackVOList(List.of(backPo()));
+        List<InstBackVO> viaPo = WorkflowPoBaselineConverter.INSTANCE.toInstBackVOList(List.of(backPo()));
         List<InstBackVO> viaDomain = WorkflowPOConverter.INSTANCE.toInstBackVOListFromDomain(List.of(backDomain()));
 
         assertThat(viaDomain).isEqualTo(viaPo);
@@ -136,7 +136,7 @@ class WorkflowPOConverterBatch15Test {
     @Test
     @DisplayName("抄送三查询共用转换：FromDomain 版与 PO 版产出 VO 全字段相等（含 4 个 ignore 目标）")
     void 抄送VO等价() {
-        List<InstCCVO> viaPo = WorkflowPOConverter.INSTANCE.toInstCCVOList(List.of(ccPo()));
+        List<InstCCVO> viaPo = WorkflowPoBaselineConverter.INSTANCE.toInstCCVOList(List.of(ccPo()));
         List<InstCCVO> viaDomain = WorkflowPOConverter.INSTANCE.toInstCCVOListFromDomain(List.of(ccDomain()));
 
         assertThat(viaDomain).isEqualTo(viaPo);
@@ -149,10 +149,10 @@ class WorkflowPOConverterBatch15Test {
     @Test
     @DisplayName("null 入参口径：列表版 null→null、单条版 null→null（与 MapStruct 生成一致）")
     void null口径一致() {
-        assertThat(WorkflowPOConverter.INSTANCE.toInstBackVOList(null)).isNull();
+        assertThat(WorkflowPoBaselineConverter.INSTANCE.toInstBackVOList(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toInstBackVOListFromDomain(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toInstBackVOFromDomain(null)).isNull();
-        assertThat(WorkflowPOConverter.INSTANCE.toInstCCVOList(null)).isNull();
+        assertThat(WorkflowPoBaselineConverter.INSTANCE.toInstCCVOList(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toInstCCVOListFromDomain(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toInstCCVOFromDomain(null)).isNull();
     }

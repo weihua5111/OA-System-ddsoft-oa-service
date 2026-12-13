@@ -83,7 +83,7 @@ class WorkflowPOConverterBatch10EquivalenceTest {
     @Test
     @DisplayName("InstUrge：域版与 PO 版全 13 字段逐字一致，ignore 集两侧同为 null")
     void instUrge域映射等价() {
-        InstUrgeVO fromPo = WorkflowPOConverter.INSTANCE.toInstUrgeVO(fullUrgePo());
+        InstUrgeVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toInstUrgeVO(fullUrgePo());
         InstUrgeVO fromDomain = WorkflowPOConverter.INSTANCE.toInstUrgeVOFromDomain(fullUrgeDomain());
 
         assertUrgeVoEquals(fromPo, fromDomain);
@@ -98,7 +98,7 @@ class WorkflowPOConverterBatch10EquivalenceTest {
     @Test
     @DisplayName("InstUrge：列表版与 null 入参两侧口径一致")
     void instUrge列表与null等价() {
-        List<InstUrgeVO> fromPo = WorkflowPOConverter.INSTANCE.toInstUrgeVOList(List.of(fullUrgePo()));
+        List<InstUrgeVO> fromPo = WorkflowPoBaselineConverter.INSTANCE.toInstUrgeVOList(List.of(fullUrgePo()));
         List<InstUrgeVO> fromDomain = WorkflowPOConverter.INSTANCE.toInstUrgeVOListFromDomain(List.of(fullUrgeDomain()));
         assertThat(fromDomain).hasSize(1);
         assertUrgeVoEquals(fromPo.get(0), fromDomain.get(0));
@@ -179,7 +179,7 @@ class WorkflowPOConverterBatch10EquivalenceTest {
     @Test
     @DisplayName("ProcTask：域版与 PO 版全 18 字段逐字一致（priority String→Integer），ignore 集两侧同为 null")
     void procTask域映射等价() {
-        ProcTaskVO fromPo = WorkflowPOConverter.INSTANCE.toProcTaskVO(fullTaskPo());
+        ProcTaskVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toProcTaskVO(fullTaskPo());
         ProcTaskVO fromDomain = WorkflowPOConverter.INSTANCE.toProcTaskVOFromDomain(fullTaskDomain());
 
         assertTaskVoEquals(fromPo, fromDomain);
@@ -203,11 +203,11 @@ class WorkflowPOConverterBatch10EquivalenceTest {
         po.setPriority(null);
         ProcTask d = fullTaskDomain();
         d.setPriority(null);
-        assertTaskVoEquals(WorkflowPOConverter.INSTANCE.toProcTaskVO(po),
+        assertTaskVoEquals(WorkflowPoBaselineConverter.INSTANCE.toProcTaskVO(po),
                 WorkflowPOConverter.INSTANCE.toProcTaskVOFromDomain(d));
         assertThat(WorkflowPOConverter.INSTANCE.toProcTaskVOFromDomain(d).getPriority()).isNull();
 
-        List<ProcTaskVO> fromPo = WorkflowPOConverter.INSTANCE.toProcTaskVOList(List.of(fullTaskPo()));
+        List<ProcTaskVO> fromPo = WorkflowPoBaselineConverter.INSTANCE.toProcTaskVOList(List.of(fullTaskPo()));
         List<ProcTaskVO> fromDomain = WorkflowPOConverter.INSTANCE.toProcTaskVOListFromDomain(List.of(fullTaskDomain()));
         assertThat(fromDomain).hasSize(1);
         assertTaskVoEquals(fromPo.get(0), fromDomain.get(0));

@@ -102,7 +102,7 @@ class WorkflowPOConverterUrgeRecordEquivalenceTest {
     @Test
     @DisplayName("全字段等价：非数字 urgeType（SINGLE）两侧同收敛为 null，忽略字段两侧恒 null")
     void 全字段等价非数字类型() {
-        UrgeRecordVO fromPo = WorkflowPOConverter.INSTANCE.toUrgeRecordVO(po("SINGLE"));
+        UrgeRecordVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toUrgeRecordVO(po("SINGLE"));
         UrgeRecordVO fromDomain = WorkflowPOConverter.INSTANCE.toUrgeRecordVOFromDomain(domain("SINGLE"));
 
         assertAllFieldsEqual(fromPo, fromDomain);
@@ -118,7 +118,7 @@ class WorkflowPOConverterUrgeRecordEquivalenceTest {
     @Test
     @DisplayName("数字 urgeType 两侧同值转换（stringStatusToInteger 同一口径）")
     void 数字类型同值转换() {
-        UrgeRecordVO fromPo = WorkflowPOConverter.INSTANCE.toUrgeRecordVO(po("3"));
+        UrgeRecordVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toUrgeRecordVO(po("3"));
         UrgeRecordVO fromDomain = WorkflowPOConverter.INSTANCE.toUrgeRecordVOFromDomain(domain("3"));
 
         assertAllFieldsEqual(fromPo, fromDomain);
@@ -128,12 +128,12 @@ class WorkflowPOConverterUrgeRecordEquivalenceTest {
     @Test
     @DisplayName("null urgeType 两侧都为 null；全 null 字段行两侧等价")
     void null字段等价() {
-        UrgeRecordVO fromPo = WorkflowPOConverter.INSTANCE.toUrgeRecordVO(po(null));
+        UrgeRecordVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toUrgeRecordVO(po(null));
         UrgeRecordVO fromDomain = WorkflowPOConverter.INSTANCE.toUrgeRecordVOFromDomain(domain(null));
         assertAllFieldsEqual(fromPo, fromDomain);
         assertThat(fromDomain.getUrgeType()).isNull();
 
-        UrgeRecordVO emptyPo = WorkflowPOConverter.INSTANCE.toUrgeRecordVO(new WfUrgeRecordPO());
+        UrgeRecordVO emptyPo = WorkflowPoBaselineConverter.INSTANCE.toUrgeRecordVO(new WfUrgeRecordPO());
         UrgeRecordVO emptyDomain = WorkflowPOConverter.INSTANCE.toUrgeRecordVOFromDomain(new WfUrgeRecord());
         assertAllFieldsEqual(emptyPo, emptyDomain);
     }
@@ -144,7 +144,7 @@ class WorkflowPOConverterUrgeRecordEquivalenceTest {
         assertThat(WorkflowPOConverter.INSTANCE.toUrgeRecordVOFromDomain(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toUrgeRecordVOListFromDomain(null)).isNull();
 
-        List<UrgeRecordVO> fromPo = WorkflowPOConverter.INSTANCE.toUrgeRecordVOList(
+        List<UrgeRecordVO> fromPo = WorkflowPoBaselineConverter.INSTANCE.toUrgeRecordVOList(
                 Arrays.asList(po("ALL"), null));
         List<UrgeRecordVO> fromDomain = WorkflowPOConverter.INSTANCE.toUrgeRecordVOListFromDomain(
                 Arrays.asList(domain("ALL"), null));

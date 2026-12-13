@@ -110,7 +110,7 @@ class InstInfoVoFullMappingEquivalenceTest {
     @Test
     @DisplayName("全字段赋值：PO→VO 与 InstInfo→VO 逐字段相等（含 updateTime），差分=0")
     void 全字段映射差分应为零() throws Exception {
-        InstInfoVO fromPo = WorkflowPOConverter.INSTANCE.toInstInfoVO(fullPo());
+        InstInfoVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toInstInfoVO(fullPo());
         InstInfoVO fromDomain = WorkflowPOConverter.INSTANCE.toInstInfoVOFromInstInfoFull(fullDomain());
 
         assertThat(fromPo).isNotNull();
@@ -129,7 +129,7 @@ class InstInfoVoFullMappingEquivalenceTest {
     @Test
     @DisplayName("ignore 的四字段两侧均保持 null：userId/userName/deptName/curhandler")
     void 忽略字段两侧均为null() {
-        InstInfoVO fromPo = WorkflowPOConverter.INSTANCE.toInstInfoVO(fullPo());
+        InstInfoVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toInstInfoVO(fullPo());
         InstInfoVO fromDomain = WorkflowPOConverter.INSTANCE.toInstInfoVOFromInstInfoFull(fullDomain());
 
         assertThat(fromPo.getUserId()).isNull();
@@ -145,14 +145,14 @@ class InstInfoVoFullMappingEquivalenceTest {
     @Test
     @DisplayName("null 入参：两条映射均返回 null")
     void null入参两侧均返回null() {
-        assertThat(WorkflowPOConverter.INSTANCE.toInstInfoVO(null)).isNull();
+        assertThat(WorkflowPoBaselineConverter.INSTANCE.toInstInfoVO(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toInstInfoVOFromInstInfoFull(null)).isNull();
     }
 
     @Test
     @DisplayName("全 null 字段：两条映射输出仍逐字段相等（null 语义一致）")
     void 全null字段映射差分应为零() throws Exception {
-        InstInfoVO fromPo = WorkflowPOConverter.INSTANCE.toInstInfoVO(new InstInfoPO());
+        InstInfoVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toInstInfoVO(new InstInfoPO());
         InstInfoVO fromDomain = WorkflowPOConverter.INSTANCE.toInstInfoVOFromInstInfoFull(new InstInfo());
 
         for (Field field : InstInfoVO.class.getDeclaredFields()) {

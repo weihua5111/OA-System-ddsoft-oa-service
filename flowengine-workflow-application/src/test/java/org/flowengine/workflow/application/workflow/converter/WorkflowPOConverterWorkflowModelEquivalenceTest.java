@@ -101,7 +101,7 @@ class WorkflowPOConverterWorkflowModelEquivalenceTest {
     @Test
     @DisplayName("全字段差分: 35 个 VO 字段逐一相等（含 ignore 清单两侧恒 null）")
     void 全字段差分为零() {
-        WorkflowModelVO fromPo = WorkflowPOConverter.INSTANCE.toWorkflowModelVO(fullPo());
+        WorkflowModelVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toWorkflowModelVO(fullPo());
         WorkflowModelVO fromDomain = WorkflowPOConverter.INSTANCE.toWorkflowModelVOFromDomain(fullDomain());
 
         assertThat(fromDomain).usingRecursiveComparison().isEqualTo(fromPo);
@@ -125,7 +125,7 @@ class WorkflowPOConverterWorkflowModelEquivalenceTest {
         WorkflowModelPO po = new WorkflowModelPO();
         WorkflowModel m = new WorkflowModel();
 
-        WorkflowModelVO fromPo = WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+        WorkflowModelVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toWorkflowModelVO(po);
         WorkflowModelVO fromDomain = WorkflowPOConverter.INSTANCE.toWorkflowModelVOFromDomain(m);
 
         assertThat(fromPo.getId()).isEqualTo("null");
@@ -142,7 +142,7 @@ class WorkflowPOConverterWorkflowModelEquivalenceTest {
             WorkflowModel m = new WorkflowModel();
             m.setCreateBy(raw);
 
-            WorkflowModelVO fromPo = WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+            WorkflowModelVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toWorkflowModelVO(po);
             WorkflowModelVO fromDomain = WorkflowPOConverter.INSTANCE.toWorkflowModelVOFromDomain(m);
             assertThat(fromDomain.getCreateBy()).isEqualTo(fromPo.getCreateBy());
         }
@@ -154,7 +154,7 @@ class WorkflowPOConverterWorkflowModelEquivalenceTest {
         assertThat(WorkflowPOConverter.INSTANCE.toWorkflowModelVOListFromDomain(null)).isNull();
         assertThat(WorkflowPOConverter.INSTANCE.toWorkflowModelVOListFromDomain(List.of())).isEmpty();
 
-        List<WorkflowModelVO> fromPo = WorkflowPOConverter.INSTANCE.toWorkflowModelVOList(List.of(fullPo()));
+        List<WorkflowModelVO> fromPo = WorkflowPoBaselineConverter.INSTANCE.toWorkflowModelVOList(List.of(fullPo()));
         List<WorkflowModelVO> fromDomain =
                 WorkflowPOConverter.INSTANCE.toWorkflowModelVOListFromDomain(List.of(fullDomain()));
         assertThat(fromDomain).usingRecursiveComparison().isEqualTo(fromPo);
@@ -172,7 +172,7 @@ class WorkflowPOConverterWorkflowModelEquivalenceTest {
         m.setModelKey("k");
         m.setStatus("draft");
 
-        WorkflowModelVO fromPo = WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+        WorkflowModelVO fromPo = WorkflowPoBaselineConverter.INSTANCE.toWorkflowModelVO(po);
         WorkflowModelVO fromDomain = WorkflowPOConverter.INSTANCE.toWorkflowModelVOFromDomain(m);
 
         assertThat(fromDomain).usingRecursiveComparison().isEqualTo(fromPo);
