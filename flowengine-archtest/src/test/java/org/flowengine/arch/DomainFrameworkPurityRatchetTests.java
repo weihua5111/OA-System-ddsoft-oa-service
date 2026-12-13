@@ -92,6 +92,12 @@ class DomainFrameworkPurityRatchetTests {
      * （域实体纯 POJO + infra 侧 PO + 全字段转换器，行为锁定测试剥离前后原样复跑全绿），
      * clean install 后字节码实测 hr 51→41，本批 -10，基线同步收紧；
      * 剩余 41 = 考勤 10（H5 冻结，T3.4 双主数据裁决未落）+ 非考勤 31（H2–H4 待后续波）。
+     * 2026-12-13 hr H2 批（M4 ADR-0006，第二十波）再剥离 10 个非考勤独立实体的 MP 注解
+     * （HrReminder/HrCertificate/HrChangeLog/HrCourse/HrTrainingPlan/HrHeadcount/
+     * HrSocialEnrollment/HrTalent/HrRegularization/HrOffboarding，同 H1 三件套：
+     * 域实体纯 POJO + infra 侧 PO + 全字段转换器，70 例行为锁定测试剥离前后原样复跑全绿），
+     * clean install 后字节码实测 hr 41→31，本批 -10，基线同步收紧；
+     * 剩余 31 = 考勤 10（H5 冻结，T3.4 双主数据裁决未落）+ 非考勤 21（H3–H4 待后续波）。
      * 2026-12-12 pm P1 批（M4 ADR-0006）剥离长尾 13 实体（Capacity/DocDir/DocVersion/Leave/
      * Program/ProjectType/Rate/Stage/Stakeholder/Tag/TaskDep/TaskUser/ViewConfig）的 MP 注解
      * （域实体纯 POJO + infra 侧 PO + 全字段转换器 + 13 仓储接口纯化，行为锁定测试原样复跑全绿），
@@ -117,7 +123,7 @@ class DomainFrameworkPurityRatchetTests {
             Map.entry("oaproject", 40),
             Map.entry("studio", 21),
             Map.entry("form", 15),
-            Map.entry("hr", 41),
+            Map.entry("hr", 31),
             Map.entry("exam", 15),
             Map.entry("im", 10),
             Map.entry("avue", 9),
