@@ -138,7 +138,10 @@ class DomainFrameworkPurityRatchetTests {
             // 实体及配套仓储接口泄漏，按批次计划续做。
             Map.entry("pm", 6),
             Map.entry("oaproject", 40),
-            Map.entry("form", 15),
+            // 2026-12-13 form F2/F3 批（796e3957c/a83e1a5cb）：死链簇删除 7 聚合 +
+            // 三仓储端口 Wrapper 纯化，实测 15 → 5。余 5 = App 族五实体（F1 剥离已就绪
+            // 于分支快照，因另一工作线正在重构 AppQuickly 字段而暂缓合入，待其提交后续收）。
+            Map.entry("form", 5),
             Map.entry("hr", 31),
             Map.entry("exam", 15),
             Map.entry("im", 10),
