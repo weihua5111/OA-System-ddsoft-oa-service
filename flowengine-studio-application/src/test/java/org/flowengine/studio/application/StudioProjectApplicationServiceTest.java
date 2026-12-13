@@ -2,8 +2,8 @@ package org.flowengine.studio.application;
 
 import org.flowengine.common.core.exception.ServiceException;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
@@ -103,12 +104,11 @@ class StudioProjectApplicationServiceTest {
     }
 
     @Test
-    void selectPageFillsPageCountInOneBatchQuery() {
+    void 列表分页一次批量回填页数() {
         StudioProject first = new StudioProject().setId(55L);
         StudioProject second = new StudioProject().setId(66L);
-        Page<StudioProject> page = new Page<>(1, 24);
-        page.setRecords(List.of(first, second));
-        when(studioProjectRepository.selectPage(any(), any(), any(), any(), any())).thenReturn(page);
+        when(studioProjectRepository.selectPage(anyInt(), anyInt(), any(), any(), any(), any()))
+                .thenReturn(PageResult.of(List.of(first, second), 2L, 1, 24));
         // 66 号项目一个页面都没有，GROUP BY 结果里就不会有它
         when(studioProjectRepository.countPagesByProjectIds(any())).thenReturn(Map.of(55L, 3L));
 
@@ -116,15 +116,16 @@ class StudioProjectApplicationServiceTest {
 
         assertEquals(3L, result.getRecords().get(0).getPageCount());
         assertEquals(0L, result.getRecords().get(1).getPageCount());
+        // M4 B3 端口纯化后重建 IPage：total 口径必须原样透传
+        assertEquals(2L, result.getTotal());
         // 关键：整页只查一次，不回到「每行一次 count」
         verify(studioProjectRepository, times(1)).countPagesByProjectIds(any());
     }
 
     @Test
-    void selectPageSkipsCountQueryWhenEmpty() {
-        Page<StudioProject> page = new Page<>(1, 24);
-        page.setRecords(List.of());
-        when(studioProjectRepository.selectPage(any(), any(), any(), any(), any())).thenReturn(page);
+    void 列表空页不补查页数() {
+        when(studioProjectRepository.selectPage(anyInt(), anyInt(), any(), any(), any(), any()))
+                .thenReturn(PageResult.of(List.of(), 0L, 1, 24));
 
         IPage<StudioProject> result = service.selectPage(1, 24, null, null, null);
 

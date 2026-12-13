@@ -1,9 +1,5 @@
 package org.flowengine.studio.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
@@ -23,14 +19,12 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("studio_event")
 public class StudioEvent implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 主键（雪花） */
-    @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
@@ -52,7 +46,6 @@ public class StudioEvent implements Serializable {
      * 触发器枚举。
      * PG 列名 trigger 需引用标识符，否则 SQL 会把 TRIGGER 当关键字。
      */
-    @TableField("\"trigger\"")
     private String trigger;
 
     /** delay 毫秒 / 键码等，可空 */
@@ -80,6 +73,5 @@ public class StudioEvent implements Serializable {
      * 前端临时 ID（不落库）。
      * 新增时客户端带 nextId，保存后用雪花 id 回写内存模型。
      */
-    @TableField(exist = false)
     private String tempId;
 }

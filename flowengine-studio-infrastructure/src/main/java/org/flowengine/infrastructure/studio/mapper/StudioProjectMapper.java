@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.studio.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.studio.domain.model.entity.StudioProject;
+import org.flowengine.infrastructure.studio.persistence.StudioProjectPO;
 
 /**
  * Studio 项目 Mapper
@@ -11,5 +11,5 @@ import org.flowengine.studio.domain.model.entity.StudioProject;
  *
  */
 @Mapper
-public interface StudioProjectMapper extends BaseMapper<StudioProject> {
+public interface StudioProjectMapper extends BaseMapper<StudioProjectPO> {
 }

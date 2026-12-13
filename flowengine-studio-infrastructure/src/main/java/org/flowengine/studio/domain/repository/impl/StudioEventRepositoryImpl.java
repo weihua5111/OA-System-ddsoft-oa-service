@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.studio.mapper.StudioEventMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioEventPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioEventConverter;
 import org.flowengine.studio.domain.model.entity.StudioEvent;
 import org.flowengine.studio.domain.repository.StudioEventRepository;
 import org.springframework.stereotype.Repository;
@@ -29,31 +31,31 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
 
     @Override
     public List<StudioEvent> selectByPageId(Long pageId) {
-        LambdaQueryWrapper<StudioEvent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioEvent::getPageId, pageId)
-               .eq(StudioEvent::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioEvent::getSortNo)
-               .orderByAsc(StudioEvent::getId);
-        return studioEventMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioEventPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioEventPO::getPageId, pageId)
+               .eq(StudioEventPO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioEventPO::getSortNo)
+               .orderByAsc(StudioEventPO::getId);
+        return StudioEventConverter.toDomainList(studioEventMapper.selectList(wrapper));
     }
 
     @Override
     public List<StudioEvent> selectByPageAndNode(Long pageId, String nodeId) {
         String nid = nodeId == null ? "" : nodeId;
-        LambdaQueryWrapper<StudioEvent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioEvent::getPageId, pageId)
-               .eq(StudioEvent::getNodeId, nid)
-               .eq(StudioEvent::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioEvent::getSortNo)
-               .orderByAsc(StudioEvent::getId);
-        return studioEventMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioEventPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioEventPO::getPageId, pageId)
+               .eq(StudioEventPO::getNodeId, nid)
+               .eq(StudioEventPO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioEventPO::getSortNo)
+               .orderByAsc(StudioEventPO::getId);
+        return StudioEventConverter.toDomainList(studioEventMapper.selectList(wrapper));
     }
 
     @Override
     public StudioEvent selectById(Long id) {
-        LambdaQueryWrapper<StudioEvent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioEvent::getId, id).eq(StudioEvent::getDelFlag, NOT_DELETED);
-        return studioEventMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioEventPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioEventPO::getId, id).eq(StudioEventPO::getDelFlag, NOT_DELETED);
+        return StudioEventConverter.toDomain(studioEventMapper.selectOne(wrapper));
     }
 
     @Override
@@ -61,14 +63,18 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        LambdaQueryWrapper<StudioEvent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(StudioEvent::getId, ids).eq(StudioEvent::getDelFlag, NOT_DELETED);
-        return studioEventMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioEventPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(StudioEventPO::getId, ids).eq(StudioEventPO::getDelFlag, NOT_DELETED);
+        return StudioEventConverter.toDomainList(studioEventMapper.selectList(wrapper));
     }
 
     @Override
     public int insert(StudioEvent entity) {
-        return studioEventMapper.insert(entity);
+        StudioEventPO po = StudioEventConverter.toPO(entity);
+        int rows = studioEventMapper.insert(po);
+        // 主键由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     /**
@@ -80,20 +86,20 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         if (entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioEvent::getId, entity.getId())
-               .eq(StudioEvent::getRevision, entity.getRevision())
-               .eq(StudioEvent::getDelFlag, NOT_DELETED)
-               .set(StudioEvent::getRevision, entity.getRevision() + 1)
-               .set(StudioEvent::getUpdateTime, LocalDateTime.now())
-               .set(entity.getUpdateBy() != null, StudioEvent::getUpdateBy, entity.getUpdateBy())
-               .set(entity.getNodeId() != null, StudioEvent::getNodeId, entity.getNodeId())
-               .set(entity.getScope() != null, StudioEvent::getScope, entity.getScope())
-               .set(entity.getTrigger() != null, StudioEvent::getTrigger, entity.getTrigger())
-               .set(entity.getTriggerParam() != null, StudioEvent::getTriggerParam, entity.getTriggerParam())
-               .set(entity.getActions() != null, StudioEvent::getActions, entity.getActions())
-               .set(entity.getSortNo() != null, StudioEvent::getSortNo, entity.getSortNo())
-               .set(entity.getEnabled() != null, StudioEvent::getEnabled, entity.getEnabled());
+        LambdaUpdateWrapper<StudioEventPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioEventPO::getId, entity.getId())
+               .eq(StudioEventPO::getRevision, entity.getRevision())
+               .eq(StudioEventPO::getDelFlag, NOT_DELETED)
+               .set(StudioEventPO::getRevision, entity.getRevision() + 1)
+               .set(StudioEventPO::getUpdateTime, LocalDateTime.now())
+               .set(entity.getUpdateBy() != null, StudioEventPO::getUpdateBy, entity.getUpdateBy())
+               .set(entity.getNodeId() != null, StudioEventPO::getNodeId, entity.getNodeId())
+               .set(entity.getScope() != null, StudioEventPO::getScope, entity.getScope())
+               .set(entity.getTrigger() != null, StudioEventPO::getTrigger, entity.getTrigger())
+               .set(entity.getTriggerParam() != null, StudioEventPO::getTriggerParam, entity.getTriggerParam())
+               .set(entity.getActions() != null, StudioEventPO::getActions, entity.getActions())
+               .set(entity.getSortNo() != null, StudioEventPO::getSortNo, entity.getSortNo())
+               .set(entity.getEnabled() != null, StudioEventPO::getEnabled, entity.getEnabled());
         return studioEventMapper.update(null, wrapper);
     }
 
@@ -102,11 +108,11 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioEvent::getId, ids)
-               .eq(StudioEvent::getDelFlag, NOT_DELETED)
-               .set(StudioEvent::getDelFlag, DELETED)
-               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioEventPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioEventPO::getId, ids)
+               .eq(StudioEventPO::getDelFlag, NOT_DELETED)
+               .set(StudioEventPO::getDelFlag, DELETED)
+               .set(StudioEventPO::getUpdateTime, LocalDateTime.now());
         int rows = studioEventMapper.update(null, wrapper);
         log.debug("[StudioEvent] 逻辑删除 {} 条, IDs={}", rows, ids);
         return rows;
@@ -117,11 +123,11 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         if (pageIds == null || pageIds.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioEvent::getPageId, pageIds)
-               .eq(StudioEvent::getDelFlag, NOT_DELETED)
-               .set(StudioEvent::getDelFlag, DELETED)
-               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioEventPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioEventPO::getPageId, pageIds)
+               .eq(StudioEventPO::getDelFlag, NOT_DELETED)
+               .set(StudioEventPO::getDelFlag, DELETED)
+               .set(StudioEventPO::getUpdateTime, LocalDateTime.now());
         int rows = studioEventMapper.update(null, wrapper);
         log.debug("[StudioEvent] 按页级联软删 {} 条, pageIds={}", rows, pageIds);
         return rows;
@@ -133,11 +139,11 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
             return 0;
         }
         // 与页恢复配套：把该页已软删事件一并恢复。进站前用户自删的也会回来，可接受。
-        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioEvent::getPageId, pageIds)
-               .eq(StudioEvent::getDelFlag, DELETED)
-               .set(StudioEvent::getDelFlag, NOT_DELETED)
-               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioEventPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioEventPO::getPageId, pageIds)
+               .eq(StudioEventPO::getDelFlag, DELETED)
+               .set(StudioEventPO::getDelFlag, NOT_DELETED)
+               .set(StudioEventPO::getUpdateTime, LocalDateTime.now());
         int rows = studioEventMapper.update(null, wrapper);
         log.debug("[StudioEvent] 按页恢复 {} 条, pageIds={}", rows, pageIds);
         return rows;
@@ -148,11 +154,11 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioEvent::getProjectId, projectId)
-               .eq(StudioEvent::getDelFlag, NOT_DELETED)
-               .set(StudioEvent::getDelFlag, DELETED)
-               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioEventPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioEventPO::getProjectId, projectId)
+               .eq(StudioEventPO::getDelFlag, NOT_DELETED)
+               .set(StudioEventPO::getDelFlag, DELETED)
+               .set(StudioEventPO::getUpdateTime, LocalDateTime.now());
         return studioEventMapper.update(null, wrapper);
     }
 }

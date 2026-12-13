@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.application.dto.StudioPreviewFingerprint;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
@@ -76,10 +77,14 @@ public class StudioProjectApplicationService {
      */
     public IPage<StudioProject> selectPage(Integer pageNum, Integer pageSize,
                                            String projectName, String projectType, String starred) {
-        Page<StudioProject> page = new Page<>(pageNum, pageSize);
         // 非管理员只返回本人项目；管理员传 null 不过滤
         Long userId = LoginHelper.isAdmin() ? null : LoginHelper.getUserId();
-        IPage<StudioProject> result = studioProjectRepository.selectPage(page, projectName, projectType, starred, userId);
+        // M4 B3：端口纯化后此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<StudioProject> pr = studioProjectRepository.selectPage(
+                pageNum, pageSize, projectName, projectType, starred, userId);
+        Page<StudioProject> result = new Page<>(pageNum, pageSize);
+        result.setTotal(pr.getTotal());
+        result.setRecords(pr.getRows());
         fillPageCount(result.getRecords());
         return result;
     }

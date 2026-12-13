@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.studio.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.studio.domain.model.entity.StudioVariable;
+import org.flowengine.infrastructure.studio.persistence.StudioVariablePO;
 
 /**
  * Studio 变量 Mapper
@@ -10,5 +10,5 @@ import org.flowengine.studio.domain.model.entity.StudioVariable;
  *
  */
 @Mapper
-public interface StudioVariableMapper extends BaseMapper<StudioVariable> {
+public interface StudioVariableMapper extends BaseMapper<StudioVariablePO> {
 }

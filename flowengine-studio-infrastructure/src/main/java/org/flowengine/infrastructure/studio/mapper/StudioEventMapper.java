@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.studio.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.studio.domain.model.entity.StudioEvent;
+import org.flowengine.infrastructure.studio.persistence.StudioEventPO;
 
 /**
  * Studio 事件 Mapper
@@ -10,5 +10,5 @@ import org.flowengine.studio.domain.model.entity.StudioEvent;
  *
  */
 @Mapper
-public interface StudioEventMapper extends BaseMapper<StudioEvent> {
+public interface StudioEventMapper extends BaseMapper<StudioEventPO> {
 }

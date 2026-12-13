@@ -1,6 +1,6 @@
 package org.flowengine.studio.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 
 import java.util.Collection;
@@ -11,7 +11,7 @@ import java.util.Map;
  * Studio 项目仓储接口（DDD Domain 层）
  * <p>
  * 定义持久化契约，由 Infrastructure 层实现。
- *
+ * M4 studio B3 纯化：Wrapper/IPage 不再进 domain，分页拼装下沉基础设施适配器。
  */
 public interface StudioProjectRepository {
 
@@ -19,8 +19,8 @@ public interface StudioProjectRepository {
      * 分页查询（名称模糊 + 类型 + 收藏过滤）。
      * userId 非空时仅返回该用户创建的项目（G4-4）；为空表示不按用户过滤（管理员入口）。
      */
-    IPage<StudioProject> selectPage(IPage<StudioProject> page, String projectName,
-                                    String projectType, String starred, Long userId);
+    PageResult<StudioProject> selectPage(int pageNum, int pageSize, String projectName,
+                                         String projectType, String starred, Long userId);
 
     /** 根据ID查询（已过滤逻辑删除） */
     StudioProject selectById(Long id);

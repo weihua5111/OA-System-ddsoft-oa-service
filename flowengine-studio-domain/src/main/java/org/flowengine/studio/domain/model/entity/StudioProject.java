@@ -1,9 +1,5 @@
 package org.flowengine.studio.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
@@ -31,7 +27,6 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("studio_project")
 public class StudioProject implements Serializable {
 
     @Serial
@@ -44,7 +39,6 @@ public class StudioProject implements Serializable {
     private static final String PROJECT_TYPE_DESIGN = "design";
 
     /** 主键ID（雪花ID，序列化为字符串避免前端精度丢失） */
-    @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
@@ -108,7 +102,6 @@ public class StudioProject implements Serializable {
      * 整批累计约 300ms 的 DB 往返）。改成列表查完一次 GROUP BY 把页数批量带回来，
      * 请求数降到 1。{@code exist = false} 保证它不参与 insert / update。
      */
-    @TableField(exist = false)
     private Long pageCount;
 
     /**

@@ -4,10 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.infrastructure.studio.mapper.StudioPageMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioProjectMapper;
-import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.infrastructure.studio.persistence.StudioPagePO;
+import org.flowengine.infrastructure.studio.persistence.StudioProjectPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioProjectConverter;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +29,7 @@ import java.util.Map;
  * <p>
  * 委托 StudioProjectMapper 操作数据库，所有 SQL 由 LambdaQueryWrapper / LambdaUpdateWrapper 参数化构建。
  * 删除统一走显式逻辑删除（UPDATE SET del_flag='1'），不依赖 MyBatis-Plus 的 @TableLogic 自动拦截。
+ * M4 studio B3：Mapper 挂钩 PO，端口经 PageResult/转换器出入，查询条件逐字不变。
  *
  */
 @Slf4j
@@ -42,40 +47,46 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
     private static final String NOT_DELETED = "0";
 
     @Override
-    public IPage<StudioProject> selectPage(IPage<StudioProject> page, String projectName,
-                                           String projectType, String starred, Long userId) {
-        LambdaQueryWrapper<StudioProject> wrapper = new LambdaQueryWrapper<>();
+    public PageResult<StudioProject> selectPage(int pageNum, int pageSize, String projectName,
+                                                String projectType, String starred, Long userId) {
+        LambdaQueryWrapper<StudioProjectPO> wrapper = new LambdaQueryWrapper<>();
         // 列表页排除 description 等长文本，减少网络传输；
         // 节点快照在 studio_page 表，本表无大字段
-        wrapper.eq(StudioProject::getDelFlag, NOT_DELETED);
-        wrapper.like(StringUtils.isNotBlank(projectName), StudioProject::getProjectName, projectName);
-        wrapper.eq(StringUtils.isNotBlank(projectType), StudioProject::getProjectType, projectType);
-        wrapper.eq(StringUtils.isNotBlank(starred), StudioProject::getStarred, starred);
+        wrapper.eq(StudioProjectPO::getDelFlag, NOT_DELETED);
+        wrapper.like(StringUtils.isNotBlank(projectName), StudioProjectPO::getProjectName, projectName);
+        wrapper.eq(StringUtils.isNotBlank(projectType), StudioProjectPO::getProjectType, projectType);
+        wrapper.eq(StringUtils.isNotBlank(starred), StudioProjectPO::getStarred, starred);
         // 非管理员列表只返回本人创建的项目，防止跨用户越权枚举
-        wrapper.eq(userId != null, StudioProject::getCreateBy, userId);
-        wrapper.orderByDesc(StudioProject::getUpdateTime);
-        return studioProjectMapper.selectPage(page, wrapper);
+        wrapper.eq(userId != null, StudioProjectPO::getCreateBy, userId);
+        wrapper.orderByDesc(StudioProjectPO::getUpdateTime);
+        IPage<StudioProjectPO> result = studioProjectMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(StudioProjectConverter.toDomainList(result.getRecords()),
+                result.getTotal(), pageNum, pageSize);
     }
 
     @Override
     public StudioProject selectById(Long id) {
-        LambdaQueryWrapper<StudioProject> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioProject::getId, id).eq(StudioProject::getDelFlag, NOT_DELETED);
-        return studioProjectMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioProjectPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioProjectPO::getId, id).eq(StudioProjectPO::getDelFlag, NOT_DELETED);
+        return StudioProjectConverter.toDomain(studioProjectMapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(StudioProject entity) {
-        return studioProjectMapper.insert(entity);
+        StudioProjectPO po = StudioProjectConverter.toPO(entity);
+        int rows = studioProjectMapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(StudioProject entity) {
-        return studioProjectMapper.updateById(entity);
+        return studioProjectMapper.updateById(StudioProjectConverter.toPO(entity));
     }
 
     /**
-     * 乐观锁更新。WHERE 带 revision，SET 里 revision+1。
+     * 带版本号的乐观锁更新。
      * 不用 MyBatis-Plus 的 @Version 插件，因为那需要在 MybatisPlusConfig 注册
      * OptimisticLockerInnerInterceptor —— 那是全局配置，会影响全部 134 个模块，风险不可控。
      * 这里用显式 WHERE revision = ? 实现同等语义，作用域仅限本模块。
@@ -85,22 +96,22 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         if (entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioProject> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioProject::getId, entity.getId())
-               .eq(StudioProject::getRevision, entity.getRevision())
-               .eq(StudioProject::getDelFlag, NOT_DELETED)
-               .set(StudioProject::getRevision, entity.getRevision() + 1)
-               .set(StudioProject::getUpdateTime, LocalDateTime.now())
+        LambdaUpdateWrapper<StudioProjectPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioProjectPO::getId, entity.getId())
+               .eq(StudioProjectPO::getRevision, entity.getRevision())
+               .eq(StudioProjectPO::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPO::getRevision, entity.getRevision() + 1)
+               .set(StudioProjectPO::getUpdateTime, LocalDateTime.now())
                // 仅覆盖调用方显式传入的字段，未传的保持数据库原值
-               .set(entity.getUpdateBy() != null, StudioProject::getUpdateBy, entity.getUpdateBy())
-               .set(entity.getProjectName() != null, StudioProject::getProjectName, entity.getProjectName())
-               .set(entity.getProjectType() != null, StudioProject::getProjectType, entity.getProjectType())
-               .set(entity.getDescription() != null, StudioProject::getDescription, entity.getDescription())
-               .set(entity.getCanvasWidth() != null, StudioProject::getCanvasWidth, entity.getCanvasWidth())
-               .set(entity.getCanvasHeight() != null, StudioProject::getCanvasHeight, entity.getCanvasHeight())
-               .set(entity.getCoverUrl() != null, StudioProject::getCoverUrl, entity.getCoverUrl())
-               .set(entity.getStatus() != null, StudioProject::getStatus, entity.getStatus())
-               .set(entity.getLibraryJson() != null, StudioProject::getLibraryJson, entity.getLibraryJson());
+               .set(entity.getUpdateBy() != null, StudioProjectPO::getUpdateBy, entity.getUpdateBy())
+               .set(entity.getProjectName() != null, StudioProjectPO::getProjectName, entity.getProjectName())
+               .set(entity.getProjectType() != null, StudioProjectPO::getProjectType, entity.getProjectType())
+               .set(entity.getDescription() != null, StudioProjectPO::getDescription, entity.getDescription())
+               .set(entity.getCanvasWidth() != null, StudioProjectPO::getCanvasWidth, entity.getCanvasWidth())
+               .set(entity.getCanvasHeight() != null, StudioProjectPO::getCanvasHeight, entity.getCanvasHeight())
+               .set(entity.getCoverUrl() != null, StudioProjectPO::getCoverUrl, entity.getCoverUrl())
+               .set(entity.getStatus() != null, StudioProjectPO::getStatus, entity.getStatus())
+               .set(entity.getLibraryJson() != null, StudioProjectPO::getLibraryJson, entity.getLibraryJson());
         return studioProjectMapper.update(null, wrapper);
     }
 
@@ -110,12 +121,12 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
      */
     @Override
     public int updateStarred(Long id, String starred, String updateBy) {
-        LambdaUpdateWrapper<StudioProject> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioProject::getId, id)
-               .eq(StudioProject::getDelFlag, NOT_DELETED)
-               .set(StudioProject::getStarred, starred)
-               .set(StudioProject::getUpdateBy, updateBy)
-               .set(StudioProject::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioProjectPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioProjectPO::getId, id)
+               .eq(StudioProjectPO::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPO::getStarred, starred)
+               .set(StudioProjectPO::getUpdateBy, updateBy)
+               .set(StudioProjectPO::getUpdateTime, LocalDateTime.now());
         return studioProjectMapper.update(null, wrapper);
     }
 
@@ -124,11 +135,11 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioProject> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioProject::getId, ids)
-               .eq(StudioProject::getDelFlag, NOT_DELETED)
-               .set(StudioProject::getDelFlag, DELETED)
-               .set(StudioProject::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioProjectPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioProjectPO::getId, ids)
+               .eq(StudioProjectPO::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPO::getDelFlag, DELETED)
+               .set(StudioProjectPO::getUpdateTime, LocalDateTime.now());
         int rows = studioProjectMapper.update(null, wrapper);
         log.debug("[StudioProject] 逻辑删除 {} 条记录, IDs={}", rows, ids);
         return rows;
@@ -139,9 +150,9 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         if (projectId == null) {
             return 0L;
         }
-        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioPage::getProjectId, projectId)
-               .eq(StudioPage::getDelFlag, NOT_DELETED);
+        LambdaQueryWrapper<StudioPagePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioPagePO::getProjectId, projectId)
+               .eq(StudioPagePO::getDelFlag, NOT_DELETED);
         return studioPageMapper.selectCount(wrapper);
     }
 
@@ -160,7 +171,7 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
             return Map.of();
         }
         List<Map<String, Object>> rows = studioPageMapper.selectMaps(
-                new QueryWrapper<StudioPage>()
+                new QueryWrapper<StudioPagePO>()
                         .select("project_id", "COUNT(*) AS cnt")
                         .in("project_id", projectIds)
                         .eq("del_flag", NOT_DELETED)
