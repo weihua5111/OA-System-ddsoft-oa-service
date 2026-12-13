@@ -95302,7 +95302,7 @@
         "x-java-method": "getAssistantConfig",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:110"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:111"
       }
     },
     "/fe/im/assistant/configurable": {
@@ -95331,7 +95331,7 @@
         "x-java-method": "getConfigurableAssistants",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:73"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:74"
       }
     },
     "/fe/im/assistant/detail": {
@@ -95360,7 +95360,7 @@
         "x-java-method": "getAssistantDetail",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:92"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:93"
       }
     },
     "/fe/im/assistant/endConsult": {
@@ -95389,7 +95389,7 @@
         "x-java-method": "endConsult",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:204"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:205"
       }
     },
     "/fe/im/assistant/feedback": {
@@ -95418,7 +95418,7 @@
         "x-java-method": "feedback",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:224"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:225"
       }
     },
     "/fe/im/assistant/list": {
@@ -95447,7 +95447,7 @@
         "x-java-method": "getAssistantList",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:54"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:55"
       }
     },
     "/fe/im/assistant/receivers": {
@@ -95476,7 +95476,7 @@
         "x-java-method": "getReceivers",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:128"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:129"
       }
     },
     "/fe/im/assistant/reply": {
@@ -95505,7 +95505,7 @@
         "x-java-method": "getAutoReply",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:164"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:165"
       }
     },
     "/fe/im/assistant/setting": {
@@ -95534,7 +95534,7 @@
         "x-java-method": "getSetting",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:246"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:247"
       },
       "post": {
         "responses": {
@@ -95561,7 +95561,7 @@
         "x-java-method": "saveSetting",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:264"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:265"
       }
     },
     "/fe/im/assistant/tips": {
@@ -95590,7 +95590,7 @@
         "x-java-method": "getTips",
         "x-permissions": [],
         "x-response-type": "R<List<Map<String, Object>>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:146"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:147"
       }
     },
     "/fe/im/assistant/transfer": {
@@ -95619,7 +95619,7 @@
         "x-java-method": "transferToHuman",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:182"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImAssistantController.java:183"
       }
     },
     "/fe/im/attention/add": {
@@ -95852,7 +95852,7 @@
         "x-java-method": "deleteSyncRecord",
         "x-permissions": [],
         "x-response-type": "R<Void>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:145"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:148"
       }
     },
     "/fe/im/cloudSync/publicKey": {
@@ -95882,7 +95882,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "UserPublicKeyDTO",
         "x-response-type": "R<UserPublicKeyDTO>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:91"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:94"
       },
       "post": {
         "responses": {
@@ -95910,7 +95910,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "UserPublicKeyDTO",
         "x-response-type": "R<UserPublicKeyDTO>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:69"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:72"
       }
     },
     "/fe/im/cloudSync/publicKeys": {
@@ -95940,7 +95940,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "UserPublicKeyDTO",
         "x-response-type": "R<List<UserPublicKeyDTO>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:111"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:114"
       }
     },
     "/fe/im/cloudSync/sessions": {
@@ -95970,7 +95970,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "ImSyncRecordPO",
         "x-response-type": "R<List<ImSyncRecordPO>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:126"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:129"
       }
     },
     "/fe/im/cloudSync/sync": {
@@ -96000,7 +96000,7 @@
         "x-permissions": [],
         "x-response-schema-ref": "CloudSyncResponseDTO",
         "x-response-type": "R<CloudSyncResponseDTO>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:47"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImCloudSyncController.java:50"
       }
     },
     "/fe/im/corner/active": {
@@ -96544,7 +96544,7 @@
         "x-java-method": "heartbeatDevice",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:78"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:77"
       }
     },
     "/fe/im/devices/kick": {
@@ -96573,7 +96573,7 @@
         "x-java-method": "kickDevice",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:89"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:88"
       }
     },
     "/fe/im/devices/list": {
@@ -96602,7 +96602,7 @@
         "x-java-method": "listDevices",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:35"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:34"
       }
     },
     "/fe/im/devices/register": {
@@ -96631,7 +96631,7 @@
         "x-java-method": "registerDevice",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:55"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImDeviceController.java:54"
       }
     },
     "/fe/im/dynamic-config/adjustment-lag": {
@@ -99459,7 +99459,7 @@
         "x-java-method": "updateStatus",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:30"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:29"
       }
     },
     "/fe/im/status/user/{userId}": {
@@ -99488,7 +99488,7 @@
         "x-java-method": "getUserStatus",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:46"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImStatusController.java:45"
       }
     },
     "/fe/im/sync/device": {
@@ -99857,7 +99857,7 @@
         "x-java-method": "detectBrowserSupport",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:218"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:224"
       }
     },
     "/fe/im/transport/degradation-chain": {
@@ -99882,7 +99882,7 @@
         "x-java-method": "getDegradationChain",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:247"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:253"
       }
     },
     "/fe/im/transport/diagnostics": {
@@ -99907,7 +99907,7 @@
         "x-java-method": "getDiagnostics",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:213"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:219"
       }
     },
     "/fe/im/transport/health": {
@@ -99932,7 +99932,7 @@
         "x-java-method": "healthCheck",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:111"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:117"
       }
     },
     "/fe/im/transport/long-poll": {
@@ -99957,7 +99957,7 @@
         "x-java-method": "longPoll",
         "x-permissions": [],
         "x-response-type": "List<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:286"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:292"
       }
     },
     "/fe/im/transport/poll": {
@@ -99982,7 +99982,7 @@
         "x-java-method": "poll",
         "x-permissions": [],
         "x-response-type": "List<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:276"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:282"
       }
     },
     "/fe/im/transport/recommend": {
@@ -100007,7 +100007,7 @@
         "x-java-method": "getRecommendedChannels",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:66"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:72"
       }
     },
     "/fe/im/transport/reliability/stats": {
@@ -100032,7 +100032,7 @@
         "x-java-method": "getReliabilityStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:262"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:268"
       }
     },
     "/fe/im/transport/sse/connect": {
@@ -100057,7 +100057,7 @@
         "x-java-method": "sseConnect",
         "x-permissions": [],
         "x-response-type": "ResponseEntity<SseEmitter>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:310"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:316"
       }
     },
     "/fe/im/transport/stats": {
@@ -100082,7 +100082,7 @@
         "x-java-method": "getChannelStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:88"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:94"
       }
     },
     "/fe/im/transport/test": {
@@ -100107,7 +100107,7 @@
         "x-java-method": "testAllChannels",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:207"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:213"
       }
     },
     "/fe/im/transport/webtransport/info": {
@@ -100132,7 +100132,7 @@
         "x-java-method": "getWebTransportInfo",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:99"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:105"
       }
     },
     "/fe/im/transport/webtransport/stats": {
@@ -100157,7 +100157,7 @@
         "x-java-method": "getWebTransportStats",
         "x-permissions": [],
         "x-response-type": "R<Map<String, Object>>",
-        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:105"
+        "x-source": "flowengine-im-application/src/main/java/org/flowengine/application/im/web/ImTransportController.java:111"
       }
     },
     "/fe/im/typing/query": {
