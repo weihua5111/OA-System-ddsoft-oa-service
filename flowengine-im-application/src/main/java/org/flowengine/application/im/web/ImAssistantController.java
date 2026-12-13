@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImAssistantApplicationService;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.im.domain.model.aggregate.ImAssistantSetting;
 import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -267,7 +268,11 @@ public class ImAssistantController {
             @Parameter(description = "小助手ID") @RequestParam(required = false) String assistantId,
             @RequestBody JSONObject setting) {
         try {
-            var po = new org.flowengine.infrastructure.im.po.ImAssistantSettingPO();
+            // 第二十波 im9：原新建 infrastructure 的 ImAssistantSettingPO 再交给
+            // saveAssistantSetting(Object)——该入口实现只记一行日志、从不读入参字段，
+            // 故把载体换成同字段的 domain 聚合 ImAssistantSetting（setter 名/类型逐字相同），
+            // 响应与日志口径零变化，application 也不再跨模块引用 PO。
+            var po = new ImAssistantSetting();
             if (assistantId != null) {
                 po.setImAssistantSettingId(assistantId);
             }

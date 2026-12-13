@@ -3,6 +3,7 @@ package org.flowengine.infrastructure.im.config;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.repository.ImWebTransportAppBridge;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -26,7 +27,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @Slf4j
 @Component
-public class ImWebTransportServerBootstrap {
+public class ImWebTransportServerBootstrap implements org.flowengine.im.domain.repository.ImWebTransportRuntimePort {
 
     public enum RuntimeStatus {
         DISABLED,
@@ -169,6 +170,12 @@ public class ImWebTransportServerBootstrap {
 
     public RuntimeStatus getStatus() {
         return status.get();
+    }
+
+    /** 第二十波 im9：运行态按枚举名透出给应用层端口（status 原子引用恒非 null）。 */
+    @Override
+    public String getStatusName() {
+        return status.get().name();
     }
 
     public boolean isLibraryPresent() {

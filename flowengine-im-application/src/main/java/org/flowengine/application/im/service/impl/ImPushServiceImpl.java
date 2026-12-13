@@ -8,7 +8,7 @@ import org.flowengine.application.im.service.ImPushService;
 import org.flowengine.application.im.service.ImRealtimePayloadBuilder;
 import org.flowengine.im.domain.model.value.ImGroupPushResult;
 import org.flowengine.im.domain.repository.ImRealtimePushPort;
-import org.flowengine.infrastructure.im.service.ImStreamProducerService;
+import org.flowengine.im.domain.repository.ImStreamProducerPort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.lang.Nullable;
@@ -32,8 +32,15 @@ import java.util.Map;
 @Service
 public class ImPushServiceImpl implements ImPushService {
 
+    /**
+     * 第二十波 im9 端口化：原注入实现类 {@code ImStreamProducerService} 只为调用
+     * {@code pushMessage}，其返回的 Spring Data Redis {@code RecordId} 在本类从未被使用，
+     * 故按 §2.6 把 RecordId 留在 infra 侧、端口只暴露 void 写入口径。
+     * {@code @Nullable} 必须保留：Redis 版本不足时该 Bean 整体不注册（@ConditionalOnProperty），
+     * 端口与实现类同一 Bean，缺席语义逐字不变。
+     */
     @Nullable
-    private final ImStreamProducerService streamProducerService;
+    private final ImStreamProducerPort streamProducerService;
     private final ImOfflineQueueService offlineQueueService;
     private final ImRealtimePushPort realtimePushService;
     private final ImGroupApplicationService groupApplicationService;
@@ -42,7 +49,7 @@ public class ImPushServiceImpl implements ImPushService {
 
     @Autowired
     public ImPushServiceImpl(
-            @Nullable ImStreamProducerService streamProducerService,
+            @Nullable ImStreamProducerPort streamProducerService,
             ImOfflineQueueService offlineQueueService,
             ImRealtimePushPort realtimePushService,
             @Lazy ImGroupApplicationService groupApplicationService) {
@@ -76,7 +83,7 @@ public class ImPushServiceImpl implements ImPushService {
         // 可选：仍写 Stream（Redis 5+），与实时推送并行，不作为送达判定
         if (streamProducerService != null) {
             try {
-                streamProducerService.pushMessage(toUserId, message.getMsgId(), message.getContent());
+                streamProducerService.pushMessageToStream(toUserId, message.getMsgId(), message.getContent());
             } catch (Exception e) {
                 log.warn("[Push] Stream推送失败（不影响实时通道）: toUserId={}, msgId={}, err={}",
                         toUserId, message.getMsgId(), e.getMessage());

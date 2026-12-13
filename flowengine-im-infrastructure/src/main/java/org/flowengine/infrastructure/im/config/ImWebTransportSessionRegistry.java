@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  */
 @Slf4j
 @Component
-public class ImWebTransportSessionRegistry {
+public class ImWebTransportSessionRegistry implements org.flowengine.im.domain.repository.ImWebTransportSessionPort {
 
     private static final int MAX_SESSIONS_PER_USER = 16;
 
@@ -97,6 +97,12 @@ public class ImWebTransportSessionRegistry {
         } else if (removed) {
             log.info("[WT-Registry] 移除一端: userId={}, remain={}", userId, set.size());
         }
+    }
+
+    /** 第二十波 im9：应用层原直调 unregister(userId, null)，端口收敛为语义化入口，语义逐字不变。 */
+    @Override
+    public void dropAllSessions(String userId) {
+        unregister(userId, null);
     }
 
     public boolean isOnline(String userId) {

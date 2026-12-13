@@ -15,7 +15,6 @@ import org.flowengine.application.im.service.ImTypingService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.im.domain.repository.ImDevicePresencePort;
 import org.flowengine.im.domain.repository.ImRealtimePushPort;
-import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.im.domain.repository.ImSsePort;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
@@ -65,6 +64,13 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     private final ImGroupApplicationService groupService;
     private final ImSsePort sseService;
     private final ImRealtimePushPort realtimePushService;
+    /**
+     * 红线保留（第二十波 im9 复核，前提未变）：WS 运行时装配必需类。
+     * 本处理器必须调用 {@code register/unregister(userId, WebSocketSession)} 维护连接集合，
+     * 入参是 Spring 的 {@code WebSocketSession}，按 §2.6 框架类型不得上端口；
+     * 同类的同步发送需求已由 {@code ImWebSocketSessionPort#sendTextViaFirstOpenSession} 收口，
+     * 只剩此处依赖会话对象本身，故仍注入实现类。
+     */
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImReadRecordService readRecordService;
     private final ImSecurityPort securityUtil;
@@ -143,7 +149,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         // 同步用户所在的群组成员列表（需登录上下文）
         log.info(">>>> [WS] Step9: 开始同步群组成员");
         try {
-            ImSaTokenBinder.runWithToken(extractToken(session), () -> syncUserGroups(userId));
+            securityUtil.runWithToken(extractToken(session), () -> syncUserGroups(userId));
             log.info(">>>> [WS] Step10: 群组成员同步完成");
         } catch (Exception e) {
             log.error("[WS] 同步群组成员失败: userId={}, err={}", userId, e.getMessage());
@@ -280,10 +286,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             // 上行业务依赖 LoginHelper，临时绑定握手时的 token
             String token = extractToken(session);
             switch (type) {
-                case ImPushTypeConstants.FRIEND -> ImSaTokenBinder.runWithToken(token, () -> handleFriendMessage(userId, data, session));
-                case ImPushTypeConstants.GROUP -> ImSaTokenBinder.runWithToken(token, () -> handleGroupMessage(userId, data, session));
-                case ImPushTypeConstants.MSG_STATE -> ImSaTokenBinder.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
-                case ImPushTypeConstants.TYPING -> ImSaTokenBinder.runWithToken(token, () -> handleTypingMessage(userId, data));
+                case ImPushTypeConstants.FRIEND -> securityUtil.runWithToken(token, () -> handleFriendMessage(userId, data, session));
+                case ImPushTypeConstants.GROUP -> securityUtil.runWithToken(token, () -> handleGroupMessage(userId, data, session));
+                case ImPushTypeConstants.MSG_STATE -> securityUtil.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
+                case ImPushTypeConstants.TYPING -> securityUtil.runWithToken(token, () -> handleTypingMessage(userId, data));
                 case ImPushTypeConstants.HEARTBEAT -> handleHeartbeat(userId, session);
                 // 未知 type 原来只 log.debug 后静默丢弃。
                 // 客户端发完就等回执，收不到任何东西就永远挂着，既不知道失败也不知道原因，

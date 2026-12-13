@@ -8,9 +8,10 @@ import java.util.Set;
  *
  * <p>应用层此前直接注入 {@code org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry}。
  * 这里只抽应用层实际调用、且签名不含框架类型的方法；
- * {@code register} / {@code unregister} / {@code get} 的入参与返回值是 Spring 的
- * {@code WebSocketSession}，不进端口——调用方 {@code ImWebSocketHandler} /
- * {@code ImMessageReliabilityService} / {@code ImMqttService} 仍注入实现类，属后续批次。
+ * {@code register} / {@code unregister} 的入参是 Spring 的 {@code WebSocketSession}，不进端口——
+ * 唯一需要它们的调用方 {@code ImWebSocketHandler} 仍注入实现类（红线，先例保留）。
+ * 第二十波 im9：{@code ImMessageReliabilityService} / {@code ImMqttService} 原来注入实现类只为
+ * 拿 {@code get()} 后同步发送，改走本端口 {@link #sendTextViaFirstOpenSession}。
  */
 public interface ImWebSocketSessionPort {
 
@@ -32,6 +33,18 @@ public interface ImWebSocketSessionPort {
      * @return 是否至少投递到一条连接
      */
     boolean send(String userId, String json);
+
+    /**
+     * 同步「取任一仍打开的连接并直接发送」——逐字复刻应用层
+     * {@code get(userId) -> isOpen -> sendMessage(TextMessage)} 的旧三段式
+     * （第二十波 im9 端口化：WebSocketSession 本身不上端口，只把动作整体下沉）。
+     *
+     * <p>与 {@link #send} 的区别必须保留：本方法只投递到第一条打开的连接、
+     * 同步写且异常原样上抛（由调用方 catch），send 则是全连接异步扇出。</p>
+     *
+     * @return true=已发送；false=无打开连接（与旧代码 if 不成立分支等价）
+     */
+    boolean sendTextViaFirstOpenSession(String userId, String json) throws java.io.IOException;
 
     /** 本机 WebSocket 运行统计（键值口径与实现类一致）。 */
     Map<String, Object> getStats();

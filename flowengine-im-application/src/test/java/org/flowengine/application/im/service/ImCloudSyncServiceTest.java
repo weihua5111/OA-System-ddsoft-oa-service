@@ -41,13 +41,15 @@ class ImCloudSyncServiceTest {
     @Mock
     private ImSyncRecordMapper syncRecordMapper;
     @Mock
+    private org.flowengine.im.domain.repository.ImSyncRecordRepository syncRecordRepository;
+    @Mock
     private ImUserPublicKeyRepository publicKeyRepository;
 
     private ImCloudSyncService service;
 
     @BeforeEach
     void setUp() {
-        service = new ImCloudSyncService(syncRecordMapper, publicKeyRepository);
+        service = new ImCloudSyncService(syncRecordMapper, syncRecordRepository, publicKeyRepository);
     }
 
     private static UserPublicKeyDTO dto(String userId, String publicKey, Boolean enabled) {
@@ -142,6 +144,7 @@ class ImCloudSyncServiceTest {
     @Test
     void deleteSyncRecordDelegates() {
         service.deleteSyncRecord("123", "d1");
-        verify(syncRecordMapper).deleteByUserIdAndDeviceId("123", "d1");
+        // 第二十波 im9：删除侧改走端口，委托口径逐字不变（只换 mock 目标，同 R6-7 处理方式）
+        verify(syncRecordRepository).deleteByUserIdAndDeviceId("123", "d1");
     }
 }

@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.im.domain.repository.ImUserStatusPort;
-import org.flowengine.infrastructure.im.config.ImUserStatusService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -37,7 +36,7 @@ public class ImStatusController {
         return R.ok(Map.of(
                 "success", true,
                 "userId", currentUserId,
-                "status", ImUserStatusService.normalize(status),
+                "status", ImUserStatusPort.normalize(status),
                 "timestamp", System.currentTimeMillis()
         ));
     }

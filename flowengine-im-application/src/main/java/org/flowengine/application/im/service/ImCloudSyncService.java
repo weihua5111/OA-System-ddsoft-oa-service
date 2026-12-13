@@ -7,6 +7,7 @@ import org.flowengine.im.application.dto.CloudSyncResponseDTO;
 import org.flowengine.im.application.dto.UserPublicKeyDTO;
 import org.flowengine.im.domain.model.value.ImUserPublicKey;
 import org.flowengine.im.domain.repository.ImUserPublicKeyRepository;
+import org.flowengine.im.domain.repository.ImSyncRecordRepository;
 import org.flowengine.infrastructure.im.mapper.ImSyncRecordMapper;
 import org.flowengine.infrastructure.im.po.ImSyncRecordPO;
 import org.springframework.stereotype.Service;
@@ -18,9 +19,9 @@ import java.util.List;
  *
  * <p>20261212 R6-7：公钥读写改注入 domain 端口 ImUserPublicKeyRepository，
  * 租户口径与 upsert 语义原样平移至 ImUserPublicKeyRepositoryImpl，零改动。
- * 同步记录侧保留 Mapper 直连：getSyncSessions 把 ImSyncRecordPO 直接作为 REST
+ * 同步记录侧的读取仍保留 Mapper 直连：getSyncSessions 把 ImSyncRecordPO 直接作为 REST
  * 响应返回给 api 面，domain 无 api 依赖、PO 不得进端口（§2.6），留待后续批次
- * 连同 PO 响应面一起处理；deleteSyncRecord 与其同数据区一并保留。</p>
+ * 连同 PO 响应面一起处理；删除侧已于第二十波 im9 改走 ImSyncRecordRepository 端口。</p>
  */
 @Slf4j
 @Service
@@ -28,6 +29,12 @@ import java.util.List;
 public class ImCloudSyncService {
 
     private final ImSyncRecordMapper syncRecordMapper;
+
+    /**
+     * 第二十波 im9：删除路径改注入 domain 端口（适配器逐字委托同一 Mapper 方法），
+     * Mapper 仅保留 getSyncSessions 的 PO 响应面读取（红线，见类注释）。
+     */
+    private final ImSyncRecordRepository syncRecordRepository;
 
     private final ImUserPublicKeyRepository publicKeyRepository;
 
@@ -99,10 +106,11 @@ public class ImCloudSyncService {
     /**
      * 删除同步记录
      *
-     * <p>20261212 R6-7 保留 Mapper 直连：与 getSyncSessions 同数据区，
-     * 留待 PO 响应面处理时一并端口化。</p>
+     * <p>第二十波 im9：改走 domain 端口 ImSyncRecordRepository#deleteByUserIdAndDeviceId，
+     * 适配器逐字委托原 Mapper 同一方法（userId 仍为字符串口径，与 selectByUserId 的 Long
+     * 解析刻意不同），行为与 SQL 零改动。</p>
      */
     public void deleteSyncRecord(String userId, String deviceId) {
-        syncRecordMapper.deleteByUserIdAndDeviceId(userId, deviceId);
+        syncRecordRepository.deleteByUserIdAndDeviceId(userId, deviceId);
     }
 }

@@ -22,7 +22,7 @@ public class ImUserStatusService implements ImUserStatusPort {
 
     public static final String STATUS_KEY_PREFIX = "im:user_status:";
     private static final long STATUS_TTL_SECONDS = 7L * 24 * 3600;
-    private static final Set<String> ALLOWED = Set.of("online", "busy", "away", "offline");
+    // 第二十波 im9：ALLOWED 码表随 normalize 上收至 ImUserStatusPort（唯一真源）。
 
     private final StringRedisTemplate stringRedisTemplate;
     private final ImRealtimePushService realtimePushService;
@@ -90,10 +90,8 @@ public class ImUserStatusService implements ImUserStatusPort {
         return result;
     }
 
+    /** 第二十波 im9：真源迁至 {@link ImUserStatusPort#normalize(String)}，此处仅保留委托入口。 */
     public static String normalize(String status) {
-        if (status == null || status.isBlank()) return "online";
-        String s = status.trim().toLowerCase();
-        if (ALLOWED.contains(s)) return s;
-        return "online";
+        return ImUserStatusPort.normalize(status);
     }
 }

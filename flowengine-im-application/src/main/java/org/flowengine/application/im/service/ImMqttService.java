@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.config.ImMqttProperties;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.im.domain.repository.ImSsePort;
-import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.mqtt.support.MqttHeaders;
@@ -14,8 +13,6 @@ import org.springframework.integration.support.MessageBuilder;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.stereotype.Service;
-import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketSession;
 
 import java.util.Map;
 
@@ -56,7 +53,7 @@ public class ImMqttService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     
     // 注入WebSocket和SSE服务用于消息转发
-    private final ImWebSocketSessionRegistry wsRegistry;
+    private final org.flowengine.im.domain.repository.ImWebSocketSessionPort wsRegistry;
     private final ImSsePort sseService;
 
     // ========== 消息发布 ==========
@@ -177,10 +174,11 @@ public class ImMqttService {
         
         try {
             // 转发到 WebSocket 通道
-            WebSocketSession wsSession = wsRegistry.get(userId);
-            if (wsSession != null && wsSession.isOpen()) {
-                String messageJson = objectMapper.writeValueAsString(data);
-                wsSession.sendMessage(new TextMessage(messageJson));
+            // 第二十波 im9：原「wsRegistry.get -> isOpen -> sendMessage(TextMessage)」三段式
+            // 逐字下沉到端口实现（ImWebSocketSessionRegistry），WebSocketSession 本身不上端口；
+            // 无打开连接时仍静默跳过，序列化时机前移不改变异常归属（同一 catch 同一日志）。
+            String messageJson = objectMapper.writeValueAsString(data);
+            if (wsRegistry.sendTextViaFirstOpenSession(userId, messageJson)) {
                 log.debug("[MQTT] 消息已转发到WebSocket: userId={}", userId);
             }
             

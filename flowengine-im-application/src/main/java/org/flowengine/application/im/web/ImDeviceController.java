@@ -4,7 +4,6 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.im.domain.repository.ImDeviceKickPort;
 import org.flowengine.im.domain.repository.ImDevicePresencePort;
 import org.flowengine.im.domain.repository.ImSecurityPort;
@@ -69,7 +68,7 @@ public class ImDeviceController {
                 "success", true,
                 "userId", currentUserId,
                 "deviceId", deviceId,
-                "deviceType", ImDevicePresenceService.normalizeType(deviceType),
+                "deviceType", ImDevicePresencePort.normalizeType(deviceType),
                 "timestamp", System.currentTimeMillis()
         ));
     }

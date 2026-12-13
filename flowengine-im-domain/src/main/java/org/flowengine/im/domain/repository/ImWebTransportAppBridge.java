@@ -1,9 +1,12 @@
-package org.flowengine.infrastructure.im.config;
+package org.flowengine.im.domain.repository;
 
 /**
  * WebTransport 应用层桥接（鉴权 + 上行业务）。
  * <p>
- * 放在 infrastructure 供 Bootstrap 回调；实现在 application，避免循环依赖。
+ * 契约归 domain：实现住在 application（{@code ImWebTransportAppBridgeImpl}），
+ * 消费方住在 infrastructure（{@code ImWebTransportServerBootstrap} 回调）。
+ * 第二十波 im9 自 {@code org.flowengine.infrastructure.im.config} 归位至此——
+ * 接口住 infrastructure 而实现在 application，属反向依赖（M1）的错置源头。
  */
 public interface ImWebTransportAppBridge {
 

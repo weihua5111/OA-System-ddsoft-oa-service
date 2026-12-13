@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ImMonitoringOperationDomainService {
+public class ImMonitoringOperationDomainService implements org.flowengine.im.domain.repository.ImMonitoringOperationPort {
 
     private static final String STATUS_ACTIVE = "1";
     private static final String STATUS_INACTIVE = "0";
@@ -99,6 +99,29 @@ public class ImMonitoringOperationDomainService {
         LocalDateTime expireTime = LocalDateTime.now();
         int deleted = monitoringOperationMapper.deleteExpiredMonitors(expireTime);
         log.info("清理过期监控记录: deleted={}", deleted);
+    }
+
+    // ========== 第二十波 im9：按 ImMonitoringOperationPort 暴露给应用层 ==========
+    // DTO 住在 flowengine-im-api（domain 反向引用会成环），故端口只暴露纯 JDK 口径：
+    // 写入两法丢弃 DTO 返回值（应用层本就丢弃）、列表法只做 targetUserId 视图，
+    // 三个入口均逐字委托本类既有公开方法，SQL、日志、异常口径一字未改。
+
+    @Override
+    public void persistMonitoring(String userId, String targetUserId) {
+        addMonitoring(userId, targetUserId);
+    }
+
+    @Override
+    public void deleteMonitoring(String userId, String targetUserId) {
+        removeMonitoring(userId, targetUserId);
+    }
+
+    @Override
+    public List<String> listMonitoredTargetUserIds(String userId) {
+        return getMonitoringList(userId).stream()
+                .map(session -> session.getTargetUserId())
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 
     private MonitoringSessionDTO toSessionDTO(ImMonitoringOperationPO po) {

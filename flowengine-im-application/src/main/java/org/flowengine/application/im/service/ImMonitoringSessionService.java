@@ -13,7 +13,7 @@ import org.flowengine.im.domain.repository.ImMultiLevelCachePort;
 import org.flowengine.infrastructure.im.config.ImRedisConfig;
 import org.flowengine.im.domain.repository.ImIdempotencyPort;
 import org.flowengine.im.domain.repository.ImSecurityPort;
-import org.flowengine.infrastructure.im.service.ImMonitoringOperationDomainService;
+import org.flowengine.im.domain.repository.ImMonitoringOperationPort;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SetOperations;
@@ -58,7 +58,7 @@ public class ImMonitoringSessionService {
      * Redis 一过期（下面固定 30 天）或被清掉，用户监控关系就整体消失且无法恢复。
      * 这里注入领域服务补上持久化，Redis 继续承担热路径，DB 作为兜底。
      */
-    private final ImMonitoringOperationDomainService monitoringOperationDomainService;
+    private final ImMonitoringOperationPort monitoringOperationPort;
 
     private final Counter monitoringListCounter;
     private final Counter monitoringAddCounter;
@@ -70,14 +70,14 @@ public class ImMonitoringSessionService {
             ImMultiLevelCachePort cacheService,
             ImSecurityPort securityUtil,
             ImIdempotencyPort idempotencyService,
-            ImMonitoringOperationDomainService monitoringOperationDomainService,
+            ImMonitoringOperationPort monitoringOperationPort,
             MeterRegistry meterRegistry) {
         this.redisTemplate = redisTemplate;
         this.setOps = redisTemplate.opsForSet();
         this.cacheService = cacheService;
         this.securityUtil = securityUtil;
         this.idempotencyService = idempotencyService;
-        this.monitoringOperationDomainService = monitoringOperationDomainService;
+        this.monitoringOperationPort = monitoringOperationPort;
 
         this.monitoringListCounter = Counter.builder("im.monitoring.list")
                 .tag("module", "monitoring")
@@ -321,7 +321,7 @@ public class ImMonitoringSessionService {
      */
     private void persistAdd(String userId, String targetUserId) {
         try {
-            monitoringOperationDomainService.addMonitoring(userId, targetUserId);
+            monitoringOperationPort.persistMonitoring(userId, targetUserId);
         } catch (Exception e) {
             log.error("[IM-Monitoring] 监控关系持久化失败(Redis 已写入): userId={}, targetUserId={}",
                     userId, targetUserId, e);
@@ -330,7 +330,7 @@ public class ImMonitoringSessionService {
 
     private void persistRemove(String userId, String targetUserId) {
         try {
-            monitoringOperationDomainService.removeMonitoring(userId, targetUserId);
+            monitoringOperationPort.deleteMonitoring(userId, targetUserId);
         } catch (Exception e) {
             log.error("[IM-Monitoring] 监控关系持久化删除失败(Redis 已删除): userId={}, targetUserId={}",
                     userId, targetUserId, e);
@@ -342,13 +342,14 @@ public class ImMonitoringSessionService {
      * <p>
      * 这里用 lambda 取 targetUserId 而不直接引用领域层的 MonitoringSessionDTO：
      * 同名 DTO 在 application 和 im-api 两个包里各有一份，写全限定名会很啰嗦，直接写类型则撞名。
+     * <p>
+     * 第二十波 im9：该 lambda 连同 null 过滤逐字下沉到
+     * {@code ImMonitoringOperationPort#listMonitoredTargetUserIds}（适配器内实现同一串流操作），
+     * 本类由此不再引用 infrastructure 类型，返回顺序与过滤口径完全一致。
      */
     private List<String> loadPersistedMonitoredUserIds(String userId) {
         try {
-            List<String> ids = monitoringOperationDomainService.getMonitoringList(userId).stream()
-                    .map(session -> session.getTargetUserId())
-                    .filter(Objects::nonNull)
-                    .toList();
+            List<String> ids = monitoringOperationPort.listMonitoredTargetUserIds(userId);
             // 兜底读到后必须回写 Redis，否则 key 一过期就每次都打 DB，
             // 而 Redis 永远补不回来 —— 监控会话的 Redis 热路径等于白建，且列表接口退化成纯 DB 查询。
             // 回写 TTL 与写入路径保持同一个 30 天口径，避免兜底写出与正常写入两套过期语义。

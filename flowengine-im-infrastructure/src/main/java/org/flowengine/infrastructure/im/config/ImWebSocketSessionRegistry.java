@@ -297,6 +297,21 @@ public class ImWebSocketSessionRegistry implements ImWebSocketSessionPort {
     }
 
     /**
+     * 第二十波 im9 端口实现：逐字复刻应用层旧「get -> isOpen -> sendMessage(TextMessage)」三段式，
+     * 供 {@code ImMessageReliabilityService} / {@code ImMqttService} 经端口同步投递，
+     * 与全连接异步扇出的 {@link #send} 刻意不同。
+     */
+    @Override
+    public boolean sendTextViaFirstOpenSession(String userId, String json) throws java.io.IOException {
+        WebSocketSession session = get(userId);
+        if (session != null && session.isOpen()) {
+            session.sendMessage(new org.springframework.web.socket.TextMessage(json));
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * P1-12新增：带详细状态的发送方法
      * 区分提交状态和实际送达状态
      */

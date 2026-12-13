@@ -6,7 +6,6 @@ import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.im.domain.repository.ImSsePort;
 import org.flowengine.im.domain.repository.ImTransportPort;
-import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Async;
@@ -127,7 +126,7 @@ public class ImMessageReliabilityService {
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ImSmartChannelSelector channelSelector;
-    private final ImWebSocketSessionRegistry wsRegistry;
+    private final org.flowengine.im.domain.repository.ImWebSocketSessionPort wsRegistry;
     private final ImSsePort sseService;
     private final ImTransportPort transportService;
     private final ImOfflineQueueService offlineQueueService;
@@ -144,7 +143,7 @@ public class ImMessageReliabilityService {
     public ImMessageReliabilityService(
             RedisTemplate<String, Object> redisTemplate,
             ImSmartChannelSelector channelSelector,
-            ImWebSocketSessionRegistry wsRegistry,
+            org.flowengine.im.domain.repository.ImWebSocketSessionPort wsRegistry,
             ImSsePort sseService,
             ImTransportPort transportService,
             ImBrowserSupportDetector browserDetector,
@@ -356,20 +355,17 @@ public class ImMessageReliabilityService {
      */
     private boolean sendViaWebSocket(ReliableMessage message) {
         try {
-            var session = wsRegistry.get(message.getToUserId());
-            if (session != null && session.isOpen()) {
-                String payload = objectMapper.writeValueAsString(Map.of(
-                        "type", ImPushTypeConstants.FRIEND,
-                        "msgId", message.getMessageId(),
-                        "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
-                        "content", message.getContent() != null ? message.getContent() : "",
-                        "contentType", "TEXT",
-                        "timestamp", System.currentTimeMillis()
-                ));
-                session.sendMessage(new org.springframework.web.socket.TextMessage(payload));
-                return true;
-            }
-            return false;
+            String payload = objectMapper.writeValueAsString(Map.of(
+                    "type", ImPushTypeConstants.FRIEND,
+                    "msgId", message.getMessageId(),
+                    "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
+                    "content", message.getContent() != null ? message.getContent() : "",
+                    "contentType", "TEXT",
+                    "timestamp", System.currentTimeMillis()
+            ));
+            // 第二十波 im9：原「wsRegistry.get -> isOpen -> sendMessage」三段式逐字下沉到端口实现，
+            // 无打开连接仍返回 false，异常仍由本 catch 记同一日志。
+            return wsRegistry.sendTextViaFirstOpenSession(message.getToUserId(), payload);
         } catch (Exception e) {
             log.error("[Reliability] WebSocket发送失败: {}", e.getMessage());
             return false;

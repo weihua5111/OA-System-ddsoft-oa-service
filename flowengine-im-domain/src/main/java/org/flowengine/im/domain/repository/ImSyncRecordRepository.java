@@ -49,6 +49,16 @@ public interface ImSyncRecordRepository {
     void deleteById(Long syncId);
 
     /**
+     * Delete sync records by user ID (string form as stored) and device ID.
+     *
+     * <p>第二十波 im9 新增：ImCloudSyncService.deleteSyncRecord 原直连
+     * infrastructure 的 ImSyncRecordMapper.deleteByUserIdAndDeviceId
+     * （userId 为字符串入参，口径与 selectByUserId 的 Long 解析刻意不同），
+     * 端口化后由 ImSyncRecordRepositoryImpl 原样委托同一 Mapper 方法。</p>
+     */
+    void deleteByUserIdAndDeviceId(String userId, String deviceId);
+
+    /**
      * Delete old sync records (retention policy)
      */
     int deleteOldRecords(int retentionDays);

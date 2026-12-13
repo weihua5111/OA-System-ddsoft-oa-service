@@ -191,6 +191,15 @@ public class ImStreamProducerService implements ImStreamProducerPort {
     }
 
     /**
+     * 第二十波 im9 端口实现：应用层（ImPushServiceImpl）调用 pushMessage 但从不读返回的
+     * RecordId，故端口只暴露 void 入口，本方法逐字委托，异常与日志口径一字未改。
+     */
+    @Override
+    public void pushMessageToStream(String userId, String msgId, String content) {
+        pushMessage(userId, msgId, content);
+    }
+
+    /**
      * 发送高优先级消息
      */
     public RecordId sendHighPriorityMessage(String userId, String msgId, String content) {

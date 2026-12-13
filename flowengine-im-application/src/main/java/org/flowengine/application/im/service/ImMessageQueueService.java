@@ -29,6 +29,12 @@ import java.util.concurrent.CompletableFuture;
 public class ImMessageQueueService {
     private static final Logger log = LoggerFactory.getLogger(ImMessageQueueService.class);
 
+    /**
+     * 红线保留（第二十波 im9 复核，前提未变）：MQTT/Redis Stream 运行时装配必需类。
+     * 本服务的 public 签名已挂 Spring Data Redis 的 {@code RecordId}（sendMessageToQueue 等
+     * 五个方法返回值），端口按 §2.6 不得透出框架类型；改端口需先动对外接口面（属功能变更）。
+     * R6-6 已把无框架类型的两个读删方法收进 {@code ImStreamProducerPort}，此处仍为实现类。
+     */
     private final ImStreamProducerService streamProducer;
     private final RedisTemplate<String, Object> redisTemplate;
 

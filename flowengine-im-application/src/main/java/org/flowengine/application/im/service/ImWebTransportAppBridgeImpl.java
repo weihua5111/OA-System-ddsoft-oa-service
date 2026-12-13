@@ -7,8 +7,8 @@ import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.im.domain.repository.ImClusterPushPort;
 import org.flowengine.im.domain.repository.ImRealtimePushPort;
-import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
-import org.flowengine.infrastructure.im.config.ImWebTransportAppBridge;
+import org.flowengine.im.domain.repository.ImSecurityPort;
+import org.flowengine.im.domain.repository.ImWebTransportAppBridge;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -28,6 +28,8 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageReliabilityService reliabilityService;
     private final ImClusterPushPort clusterPushBridge;
+    /** 第二十波 im9：原直用 ImSaTokenBinder 静态类（infrastructure），改走领域端口。 */
+    private final ImSecurityPort securityPort;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** userId → 最近一次鉴权成功的 token，供上行绑定登录上下文 */
@@ -35,7 +37,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
 
     @Override
     public String authenticate(String token, String claimedUserId) {
-        String userId = ImSaTokenBinder.authenticate(token, claimedUserId);
+        String userId = securityPort.authenticate(token, claimedUserId);
         if (userId != null) {
             userTokens.put(userId, token);
         }
@@ -62,7 +64,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
             return "heartCheck";
         }
         String token = userId != null ? userTokens.get(userId) : null;
-        return ImSaTokenBinder.callWithToken(token, () -> {
+        return securityPort.callWithToken(token, () -> {
             try {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> data = objectMapper.readValue(payloadJson, Map.class);

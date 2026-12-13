@@ -8,9 +8,23 @@ import java.util.Map;
  *
  * <p>应用层此前直接注入 {@code org.flowengine.infrastructure.im.config.ImDevicePresenceService}。
  * 这里只抽应用层实际调用、且签名不含框架类型的方法子集；
- * 静态工具 {@code normalizeType} 仍留在实现类（{@code ImDeviceController} 的静态调用暂保留实现类引用）。
+ * 静态工具 {@code normalizeType} 于第二十波 im9 迁至本接口（真源上收），
+ * {@code ImDevicePresenceService.normalizeType} 改为委托，行为零改动。
  */
 public interface ImDevicePresencePort {
+
+    /** 设备类型归一码表（自实现类逐字平移：PC/MOBILE/TABLET/WEB，空与未知回落 WEB）。 */
+    static String normalizeType(String deviceType) {
+        if (deviceType == null || deviceType.isBlank()) return "WEB";
+        String t = deviceType.trim().toUpperCase();
+        return switch (t) {
+            case "PC", "DESKTOP" -> "PC";
+            case "MOBILE", "PHONE", "ANDROID", "IOS" -> "MOBILE";
+            case "TABLET", "PAD", "IPAD" -> "TABLET";
+            case "WEB", "BROWSER" -> "WEB";
+            default -> "WEB";
+        };
+    }
 
     /** 建连后登记设备元数据（Redis Hash，长 TTL）。 */
     void register(String userId, String deviceId, String deviceType, String deviceName);

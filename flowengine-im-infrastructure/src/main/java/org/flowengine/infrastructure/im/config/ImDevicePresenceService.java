@@ -109,16 +109,9 @@ public class ImDevicePresenceService implements ImDevicePresencePort {
         return result;
     }
 
+    /** 第二十波 im9：真源迁至 {@link ImDevicePresencePort#normalizeType(String)}，此处仅保留委托入口。 */
     public static String normalizeType(String deviceType) {
-        if (deviceType == null || deviceType.isBlank()) return "WEB";
-        String t = deviceType.trim().toUpperCase();
-        return switch (t) {
-            case "PC", "DESKTOP" -> "PC";
-            case "MOBILE", "PHONE", "ANDROID", "IOS" -> "MOBILE";
-            case "TABLET", "PAD", "IPAD" -> "TABLET";
-            case "WEB", "BROWSER" -> "WEB";
-            default -> "WEB";
-        };
+        return ImDevicePresencePort.normalizeType(deviceType);
     }
 
     private static String defaultName(String type) {

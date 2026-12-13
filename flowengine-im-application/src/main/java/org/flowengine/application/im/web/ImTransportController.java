@@ -50,6 +50,12 @@ public class ImTransportController {
     private final ImBrowserSupportDetector browserDetector;
     private final ImMessageReliabilityService reliabilityService;
     private final ImWebSocketSessionPort wsRegistry;
+    /**
+     * 红线保留（第二十波 im9 复核，前提未变）：SSE 运行时装配必需类。
+     * {@code GET /fe/im/transport/sse} 必须把 Spring 的 {@code SseEmitter} 直接回写给响应，
+     * {@code createConnection} 按 §2.6 框架类型不得上端口；端口 {@code ImSsePort} 已覆盖
+     * 统计/在线判据等纯 JDK 方法，本类只因 createConnection 依赖实现类。
+     */
     private final ImSseService sseService;
     private final ImClusterPushPort clusterPushBridge;
     private final ImTransportPort transportService;

@@ -416,4 +416,23 @@ public class ImSecurityUtil implements ImSecurityPort {
                 "storage", "memory"
         );
     }
+
+    // ========== 第二十波 im9：ImSaTokenBinder 三个静态入口按端口暴露 ==========
+    // 真源仍是 ImSaTokenBinder（infrastructure 内部与 WebTransport 回调仍在直用），
+    // 这里只做同义转发，令应用层经 ImSecurityPort 调用，不再跨模块引用 infra 静态类。
+
+    @Override
+    public String authenticate(String token, String claimedUserId) {
+        return ImSaTokenBinder.authenticate(token, claimedUserId);
+    }
+
+    @Override
+    public void runWithToken(String token, Runnable action) {
+        ImSaTokenBinder.runWithToken(token, action);
+    }
+
+    @Override
+    public <T> T callWithToken(String token, java.util.function.Supplier<T> action) {
+        return ImSaTokenBinder.callWithToken(token, action);
+    }
 }

@@ -50,4 +50,27 @@ public interface ImSecurityPort {
      * @param lockValue {@link #tryLock} 返回的锁值
      */
     void unlock(String lockValue);
+
+    /**
+     * 用 Sa-Token 校验 token，返回绑定的业务 userId（第二十波 im9 端口化）。
+     *
+     * <p>逐字委托 {@code ImSaTokenBinder.authenticate}（真源不动，供握手回调复用），
+     * 应用层不再直连 infrastructure 静态类。签名为纯 JDK 类型，符合 §2.6。</p>
+     *
+     * @param token         访问令牌（必填）
+     * @param claimedUserId 客户端声称的 userId（可选；若提供必须与 token 一致）
+     * @return 校验通过的 userId；失败返回 null
+     */
+    String authenticate(String token, String claimedUserId);
+
+    /**
+     * 在无 HTTP 请求上下文的通道里临时绑定 token 后执行动作
+     * （第二十波 im9 端口化，逐字委托 {@code ImSaTokenBinder.runWithToken}）。
+     */
+    void runWithToken(String token, Runnable action);
+
+    /**
+     * {@link #runWithToken} 的有返回值版本（逐字委托 {@code ImSaTokenBinder.callWithToken}）。
+     */
+    <T> T callWithToken(String token, java.util.function.Supplier<T> action);
 }

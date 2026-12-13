@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.web.ImWebSocketHandler;
 import org.flowengine.common.satoken.ticket.ConnectionTicketService;
+import org.flowengine.im.domain.repository.ImSecurityPort;
 import org.flowengine.infrastructure.im.config.ImRequireTokenPolicy;
-import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -45,6 +45,9 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
     private final ImWebSocketHandler imWebSocketHandler;
 
     private final ConnectionTicketService connectionTicketService;
+
+    /** 第二十波 im9：握手鉴权经领域端口，真源仍是 ImSaTokenBinder（infra 侧委托）。 */
+    private final ImSecurityPort securityPort;
 
     /**
      * 仅保留给启动守卫与启动日志。
@@ -94,7 +97,7 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                     return false;
                 }
                 String granted = connectionTicketService.resolve(ticket, "im");
-                String userId = granted == null ? null : ImSaTokenBinder.authenticate(granted, claimed);
+                String userId = granted == null ? null : securityPort.authenticate(granted, claimed);
                 if (userId == null || userId.isBlank()) {
                     log.warn("[IM-WS] 握手拒绝：票据无效或已过期, uri={}", request.getURI());
                     return false;

@@ -2,8 +2,6 @@ package org.flowengine.application.im.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.infrastructure.im.config.ImWebTransportServerBootstrap;
-import org.flowengine.infrastructure.im.config.ImWebTransportSessionRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
  *   <li>{@code webtransport-enabled=true} + PEM 证书；</li>
  *   <li>客户端 Chrome/Edge：{@code new WebTransport(https://host:port/path?userId=)}</li>
  * </ol>
- * 服务端由 {@link ImWebTransportServerBootstrap} 拉起独立 UDP/QUIC 端口（与 Tomcat WS 并行）。
+ * 服务端由 ImWebTransportServerBootstrap（infrastructure）拉起独立 UDP/QUIC 端口（与 Tomcat WS 并行）。
  * 推送已接入 {@code ImRealtimePushService}（WT 优先于 WS/SSE）。
  */
 @Slf4j
@@ -30,8 +28,8 @@ import java.util.concurrent.CompletableFuture;
 public class ImWebTransportService {
 
     private final ImBrowserSupportDetector browserDetector;
-    private final ImWebTransportServerBootstrap bootstrap;
-    private final ImWebTransportSessionRegistry sessionRegistry;
+    private final org.flowengine.im.domain.repository.ImWebTransportRuntimePort bootstrap;
+    private final org.flowengine.im.domain.repository.ImWebTransportSessionPort sessionRegistry;
 
     @Value("${flowengine.im.webtransport-enabled:false}")
     private boolean enabled;
@@ -70,12 +68,14 @@ public class ImWebTransportService {
         if (!enabled) {
             return CompletableFuture.completedFuture(ConnectionState.DISABLED);
         }
-        return CompletableFuture.completedFuture(switch (bootstrap.getStatus()) {
-            case RUNNING -> ConnectionState.CONNECTED;
-            case LIBRARY_MISSING -> ConnectionState.LIBRARY_MISSING;
-            case CERT_MISSING -> ConnectionState.CERT_MISSING;
-            case STARTING -> ConnectionState.CONNECTING;
-            case FAILED -> ConnectionState.ERROR;
+        // 第二十波 im9：原 switch(枚举) 改按同名字符串分支，分支集与原枚举常量一一对应，
+        // default 兜底口径不变（DISABLED 或未来新增态一律落 DISABLED 语义）。
+        return CompletableFuture.completedFuture(switch (bootstrap.getStatusName()) {
+            case "RUNNING" -> ConnectionState.CONNECTED;
+            case "LIBRARY_MISSING" -> ConnectionState.LIBRARY_MISSING;
+            case "CERT_MISSING" -> ConnectionState.CERT_MISSING;
+            case "STARTING" -> ConnectionState.CONNECTING;
+            case "FAILED" -> ConnectionState.ERROR;
             default -> ConnectionState.DISABLED;
         });
     }
@@ -94,7 +94,7 @@ public class ImWebTransportService {
     }
 
     public void disconnect(String userId) {
-        sessionRegistry.unregister(userId, null);
+        sessionRegistry.dropAllSessions(userId);
     }
 
     public Map<String, Object> getStats(String userAgent) {
@@ -128,7 +128,7 @@ public class ImWebTransportService {
                 "description", "基于 HTTP/3/QUIC 的实时通道；可与 WS 并行，推送优先 WT",
                 "serverReady", bootstrap.isRuntimeReady(),
                 "clientReady", true,
-                "status", bootstrap.getStatus().name(),
+                "status", bootstrap.getStatusName(),
                 "whyBest", List.of(
                         "多路复用，无 TCP 队头阻塞",
                         "可靠流 + 不可靠数据报",
