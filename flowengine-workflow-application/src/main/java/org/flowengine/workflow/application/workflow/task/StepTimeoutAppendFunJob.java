@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.task;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.SubmitPostProcessService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepTimeoutFiredMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepTimeoutFiredPO;
+import org.flowengine.workflow.domain.model.step.StepTimeoutFired;
+import org.flowengine.workflow.domain.repository.StepTimeoutFiredRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -27,21 +27,21 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StepTimeoutAppendFunJob {
 
-    private final StepTimeoutFiredMapper stepTimeoutFiredMapper;
+    private final StepTimeoutFiredRepository stepTimeoutFiredRepository;
     private final SubmitPostProcessService submitPostProcessService;
 
     @Scheduled(fixedDelayString = "${workflow.step-timeout.scan-ms:60000}", initialDelay = 60000)
     public void scanTimeoutSteps() {
         try {
-            List<StepTimeoutFiredPO> candidates = stepTimeoutFiredMapper.selectTimeoutCandidates();
+            List<StepTimeoutFired> candidates = stepTimeoutFiredRepository.findTimeoutCandidates();
             if (candidates == null || candidates.isEmpty()) {
                 return;
             }
             int fired = 0;
             int skipped = 0;
-            for (StepTimeoutFiredPO candidate : candidates) {
+            for (StepTimeoutFired candidate : candidates) {
                 try {
-                    if (stepTimeoutFiredMapper.insertIfAbsent(
+                    if (stepTimeoutFiredRepository.insertIfAbsent(
                             candidate.getInstId(), candidate.getStepId()) == 0) {
                         skipped++;
                         continue;

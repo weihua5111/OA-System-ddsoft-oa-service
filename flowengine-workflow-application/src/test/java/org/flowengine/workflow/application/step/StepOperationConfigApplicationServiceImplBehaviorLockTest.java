@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.application.step.dto.ButtonConfigItemDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepOperationConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepOperationConfigPO;
+import org.flowengine.workflow.domain.model.step.StepOperationConfig;
+import org.flowengine.workflow.domain.repository.StepOperationConfigRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -50,19 +50,19 @@ import static org.mockito.Mockito.when;
 class StepOperationConfigApplicationServiceImplBehaviorLockTest {
 
     @Mock
-    private StepOperationConfigMapper stepOperationConfigMapper;
+    private StepOperationConfigRepository stepOperationConfigRepository;
 
     private StepOperationConfigApplicationServiceImpl service;
 
     private StepOperationConfigApplicationServiceImpl service() {
         if (service == null) {
-            service = new StepOperationConfigApplicationServiceImpl(stepOperationConfigMapper, new ObjectMapper());
+            service = new StepOperationConfigApplicationServiceImpl(stepOperationConfigRepository, new ObjectMapper());
         }
         return service;
     }
 
-    private static StepOperationConfigPO po(String defId, String stepId, String params) {
-        StepOperationConfigPO po = new StepOperationConfigPO();
+    private static StepOperationConfig po(String defId, String stepId, String params) {
+        StepOperationConfig po = new StepOperationConfig();
         po.setDefinitionId(defId);
         po.setStepId(stepId);
         po.setOperationName("提交");
@@ -78,30 +78,30 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
     void getConfig空定义不触库() {
         assertThat(service().getConfig(null, "s").getButtonConfig()).isNull();
         assertThat(service().getConfig(" ", "s").getButtonConfig()).isNull();
-        verifyNoInteractions(stepOperationConfigMapper);
+        verifyNoInteractions(stepOperationConfigRepository);
     }
 
     @Test
     @DisplayName("getConfig：stepId 有/无分别走两条查询；flowName 从 configParams 提取，缺键置 null")
     void getConfig两条查询与flowName() {
-        when(stepOperationConfigMapper.selectByDefinitionIdAndStepId("d1", "s1"))
+        when(stepOperationConfigRepository.findByDefinitionIdAndStepId("d1", "s1"))
                 .thenReturn(List.of(po("d1", "s1", "{\"flowName\":\"出差\"}")));
         StepOperationConfigDTO dto = service().getConfig("d1", "s1");
         assertThat(dto.getButtonConfig()).hasSize(1);
         ButtonConfigItemDTO item = dto.getButtonConfig().get(0);
         assertThat(item.getFlowName()).isEqualTo("出差");
 
-        when(stepOperationConfigMapper.selectByDefinitionId("d1"))
+        when(stepOperationConfigRepository.findByDefinitionId("d1"))
                 .thenReturn(List.of(po("d1", "s2", "{}")));
         StepOperationConfigDTO dto2 = service().getConfig("d1", "");
         assertThat(dto2.getButtonConfig().get(0).getFlowName()).isNull();
-        verify(stepOperationConfigMapper).selectByDefinitionId("d1");
+        verify(stepOperationConfigRepository).findByDefinitionId("d1");
     }
 
     @Test
     @DisplayName("getConfig：configParams 非法 JSON 吞掉异常，其余字段照常返回")
     void getConfig非法JSON吞掉() {
-        when(stepOperationConfigMapper.selectByDefinitionId(eq("d1")))
+        when(stepOperationConfigRepository.findByDefinitionId(eq("d1")))
                 .thenReturn(List.of(po("d1", null, "not-json")));
         StepOperationConfigDTO dto = service().getConfig("d1", null);
         assertThat(dto.getButtonConfig()).hasSize(1);
@@ -111,7 +111,7 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
     @Test
     @DisplayName("getConfig：空配置列表 → 空 DTO（buttonConfig 为 null 未 set）")
     void getConfig空列表() {
-        when(stepOperationConfigMapper.selectByDefinitionId("d1")).thenReturn(List.of());
+        when(stepOperationConfigRepository.findByDefinitionId("d1")).thenReturn(List.of());
         assertThat(service().getConfig("d1", null).getButtonConfig()).isNull();
     }
 
@@ -121,7 +121,7 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
         assertThat(service().getConfigsByDefinitionIds(null)).isEmpty();
         assertThat(service().getConfigsByDefinitionIds(List.of())).isEmpty();
 
-        when(stepOperationConfigMapper.selectByDefinitionIds(anyList())).thenReturn(Arrays.asList(
+        when(stepOperationConfigRepository.findByDefinitionIds(anyList())).thenReturn(Arrays.asList(
                 po("d1", "s1", "{}"), po("d1", "s2", "{\"flowName\":\"n\"}"),
                 po("d2", "s1", "{}"), null, po(null, "sx", "{}"), po("dy", null, "{}")));
 
@@ -142,7 +142,7 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
         assertThatThrownBy(() -> service().saveConfig(req))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("流程定义ID不能为空");
-        verifyNoInteractions(stepOperationConfigMapper);
+        verifyNoInteractions(stepOperationConfigRepository);
     }
 
     @Test
@@ -157,8 +157,8 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
 
         service().saveConfig(req);
 
-        verify(stepOperationConfigMapper).deleteByDefinitionIdAndStepId("d1", "s1");
-        verify(stepOperationConfigMapper, never()).batchInsert(anyList());
+        verify(stepOperationConfigRepository).deleteByDefinitionIdAndStepId("d1", "s1");
+        verify(stepOperationConfigRepository, never()).batchInsert(anyList());
     }
 
     @Test
@@ -171,8 +171,8 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
 
         service().saveConfig(req);
         // config==null 命中「没有需要保存的操作配置」早退分支：既不删除也不插入
-        verify(stepOperationConfigMapper, never()).deleteByDefinitionIdAndStepId(any(), any());
-        verify(stepOperationConfigMapper, never()).batchInsert(anyList());
+        verify(stepOperationConfigRepository, never()).deleteByDefinitionIdAndStepId(any(), any());
+        verify(stepOperationConfigRepository, never()).batchInsert(anyList());
     }
 
     @Test
@@ -196,13 +196,13 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
 
         service().saveConfig(req);
 
-        verify(stepOperationConfigMapper, never()).deleteByDefinitionIdAndStepId(any(), any());
+        verify(stepOperationConfigRepository, never()).deleteByDefinitionIdAndStepId(any(), any());
         @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<StepOperationConfigPO>> captor = ArgumentCaptor.forClass(List.class);
-        verify(stepOperationConfigMapper).batchInsert(captor.capture());
-        List<StepOperationConfigPO> pos = captor.getValue();
+        ArgumentCaptor<List<StepOperationConfig>> captor = ArgumentCaptor.forClass(List.class);
+        verify(stepOperationConfigRepository).batchInsert(captor.capture());
+        List<StepOperationConfig> pos = captor.getValue();
         assertThat(pos).hasSize(3);
-        StepOperationConfigPO first = pos.get(0);
+        StepOperationConfig first = pos.get(0);
         assertThat(first.getConfigId()).isGreaterThan(0L);
         assertThat(first.getDefinitionId()).isEqualTo("d1");
         assertThat(first.getStepId()).isNull();
@@ -231,11 +231,11 @@ class StepOperationConfigApplicationServiceImplBehaviorLockTest {
     void 步骤查询透传() {
         assertThat(service().listByStepId(" ")).isEmpty();
         assertThat(service().getEnabledOperations(null)).isEmpty();
-        verifyNoInteractions(stepOperationConfigMapper);
+        verifyNoInteractions(stepOperationConfigRepository);
 
-        StepOperationConfigPO one = po("d1", "s1", "{}");
-        when(stepOperationConfigMapper.selectByStepId("s1")).thenReturn(List.of(one));
-        when(stepOperationConfigMapper.selectEnabledByStepId("s1")).thenReturn(List.of(one));
+        StepOperationConfig one = po("d1", "s1", "{}");
+        when(stepOperationConfigRepository.findByStepId("s1")).thenReturn(List.of(one));
+        when(stepOperationConfigRepository.findEnabledByStepId("s1")).thenReturn(List.of(one));
         assertThat(service().listByStepId("s1")).containsExactly(one);
         assertThat(service().getEnabledOperations("s1")).containsExactly(one);
     }

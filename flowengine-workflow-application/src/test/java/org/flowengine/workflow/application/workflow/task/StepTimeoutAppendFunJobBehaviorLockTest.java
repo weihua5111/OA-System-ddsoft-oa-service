@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.task;
 
 import org.flowengine.workflow.application.workflow.service.SubmitPostProcessService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepTimeoutFiredMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepTimeoutFiredPO;
+import org.flowengine.workflow.domain.model.step.StepTimeoutFired;
+import org.flowengine.workflow.domain.repository.StepTimeoutFiredRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 class StepTimeoutAppendFunJobBehaviorLockTest {
 
     @Mock
-    private StepTimeoutFiredMapper stepTimeoutFiredMapper;
+    private StepTimeoutFiredRepository stepTimeoutFiredRepository;
     @Mock
     private SubmitPostProcessService submitPostProcessService;
 
@@ -49,13 +49,13 @@ class StepTimeoutAppendFunJobBehaviorLockTest {
 
     private StepTimeoutAppendFunJob job() {
         if (job == null) {
-            job = new StepTimeoutAppendFunJob(stepTimeoutFiredMapper, submitPostProcessService);
+            job = new StepTimeoutAppendFunJob(stepTimeoutFiredRepository, submitPostProcessService);
         }
         return job;
     }
 
-    private static StepTimeoutFiredPO candidate(String instId, String stepId) {
-        StepTimeoutFiredPO po = new StepTimeoutFiredPO();
+    private static StepTimeoutFired candidate(String instId, String stepId) {
+        StepTimeoutFired po = new StepTimeoutFired();
         po.setInstId(instId);
         po.setStepId(stepId);
         return po;
@@ -64,22 +64,22 @@ class StepTimeoutAppendFunJobBehaviorLockTest {
     @Test
     @DisplayName("候选为 null 或空列表：直接返回，不触发也不占位")
     void 候选为空直接返回() {
-        when(stepTimeoutFiredMapper.selectTimeoutCandidates()).thenReturn(null);
+        when(stepTimeoutFiredRepository.findTimeoutCandidates()).thenReturn(null);
         assertThatCode(() -> job().scanTimeoutSteps()).doesNotThrowAnyException();
 
-        when(stepTimeoutFiredMapper.selectTimeoutCandidates()).thenReturn(List.of());
+        when(stepTimeoutFiredRepository.findTimeoutCandidates()).thenReturn(List.of());
         job().scanTimeoutSteps();
 
-        verify(stepTimeoutFiredMapper, never()).insertIfAbsent(anyString(), anyString());
+        verify(stepTimeoutFiredRepository, never()).insertIfAbsent(anyString(), anyString());
         verifyNoInteractions(submitPostProcessService);
     }
 
     @Test
     @DisplayName("抢占成功逐字触发：instId/stepId/stepTimeOut/null/system")
     void 抢占成功逐字触发附加操作() {
-        when(stepTimeoutFiredMapper.selectTimeoutCandidates())
+        when(stepTimeoutFiredRepository.findTimeoutCandidates())
                 .thenReturn(List.of(candidate("i-1", "s-1")));
-        when(stepTimeoutFiredMapper.insertIfAbsent("i-1", "s-1")).thenReturn(1);
+        when(stepTimeoutFiredRepository.insertIfAbsent("i-1", "s-1")).thenReturn(1);
 
         job().scanTimeoutSteps();
 
@@ -91,9 +91,9 @@ class StepTimeoutAppendFunJobBehaviorLockTest {
     @Test
     @DisplayName("insertIfAbsent 返回 0：跳过该条，不触发")
     void 抢占失败跳过() {
-        when(stepTimeoutFiredMapper.selectTimeoutCandidates())
+        when(stepTimeoutFiredRepository.findTimeoutCandidates())
                 .thenReturn(List.of(candidate("i-1", "s-1")));
-        when(stepTimeoutFiredMapper.insertIfAbsent("i-1", "s-1")).thenReturn(0);
+        when(stepTimeoutFiredRepository.insertIfAbsent("i-1", "s-1")).thenReturn(0);
 
         job().scanTimeoutSteps();
 
@@ -103,9 +103,9 @@ class StepTimeoutAppendFunJobBehaviorLockTest {
     @Test
     @DisplayName("单条触发异常被吞掉并继续处理下一条")
     void 单条异常不中断整轮() {
-        when(stepTimeoutFiredMapper.selectTimeoutCandidates())
+        when(stepTimeoutFiredRepository.findTimeoutCandidates())
                 .thenReturn(List.of(candidate("i-1", "s-1"), candidate("i-2", "s-2")));
-        when(stepTimeoutFiredMapper.insertIfAbsent(anyString(), anyString())).thenReturn(1);
+        when(stepTimeoutFiredRepository.insertIfAbsent(anyString(), anyString())).thenReturn(1);
         org.mockito.Mockito.doThrow(new RuntimeException("boom"))
                 .when(submitPostProcessService)
                 .triggerAppendFun(eq("i-1"), eq("s-1"), anyString(), any(), anyString());
@@ -119,7 +119,7 @@ class StepTimeoutAppendFunJobBehaviorLockTest {
     @Test
     @DisplayName("候选扫描抛异常：整轮被吞掉，任务不向外抛出")
     void 扫描异常被吞掉() {
-        when(stepTimeoutFiredMapper.selectTimeoutCandidates())
+        when(stepTimeoutFiredRepository.findTimeoutCandidates())
                 .thenThrow(new RuntimeException("db down"));
 
         assertThatCode(() -> job().scanTimeoutSteps()).doesNotThrowAnyException();

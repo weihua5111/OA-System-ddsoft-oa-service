@@ -4,8 +4,8 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.step.dto.OaVStepDTO;
 import org.flowengine.workflow.application.step.dto.OaVStepSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OaVStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OaVStepPO;
+import org.flowengine.workflow.domain.model.step.OaVStep;
+import org.flowengine.workflow.domain.repository.OaVStepRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +27,7 @@ public class OaVStepApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OaVStepApplicationService.class);
 
-    private final OaVStepMapper oaVStepMapper;
+    private final OaVStepRepository oaVStepRepository;
 
     /**
      * 根据模型ID查询虚拟步骤列表
@@ -37,7 +37,7 @@ public class OaVStepApplicationService {
     @Transactional(readOnly = true)
     public List<OaVStepDTO> getByModelId(String modelid) {
         log.info("查询模型虚拟步骤: modelid={}", modelid);
-        List<OaVStepPO> list = oaVStepMapper.selectByModelId(modelid);
+        List<OaVStep> list = oaVStepRepository.selectByModelId(modelid);
         return convertToDTOList(list);
     }
 
@@ -48,9 +48,9 @@ public class OaVStepApplicationService {
      */
     public List<Map<String, Object>> getOavSteps(String modelid) {
         log.info("获取OA步骤版本列表: modelid={}", modelid);
-        List<OaVStepPO> list = oaVStepMapper.selectByModelId(modelid);
+        List<OaVStep> list = oaVStepRepository.selectByModelId(modelid);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (OaVStepPO po : list) {
+        for (OaVStep po : list) {
             if (po.getDelFlag() == null || po.getDelFlag() == 0) {
                 result.add(convertToMap(po));
             }
@@ -70,7 +70,7 @@ public class OaVStepApplicationService {
     /**
      * 将PO转换为Map
      */
-    private Map<String, Object> convertToMap(OaVStepPO po) {
+    private Map<String, Object> convertToMap(OaVStep po) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", po.getId());
         map.put("modelid", po.getModelid());
@@ -95,7 +95,7 @@ public class OaVStepApplicationService {
     @Transactional(readOnly = true)
     public OaVStepDTO getById(Long id) {
         log.info("查询虚拟步骤: id={}", id);
-        OaVStepPO po = oaVStepMapper.selectById(id);
+        OaVStep po = oaVStepRepository.selectById(id);
         return po != null ? convertToDTO(po) : null;
     }
 
@@ -114,7 +114,7 @@ public class OaVStepApplicationService {
             return update(request) ? request.getId() : null;
         }
 
-        int result = oaVStepMapper.insertOaVStep(
+        int result = oaVStepRepository.insertOaVStep(
                 request.getModelid(),
                 request.getStepid(),
                 request.getVstepid(),
@@ -128,13 +128,13 @@ public class OaVStepApplicationService {
 
         if (result > 0) {
             // 查询刚刚插入的记录获取ID
-            List<OaVStepPO> list = oaVStepMapper.selectByModelId(request.getModelid());
+            List<OaVStep> list = oaVStepRepository.selectByModelId(request.getModelid());
             if (list != null && !list.isEmpty()) {
                 return list.stream()
                         .filter(po -> po.getStepid().equals(request.getStepid())
                                 && po.getVstepid().equals(request.getVstepid()))
                         .findFirst()
-                        .map(OaVStepPO::getId)
+                        .map(OaVStep::getId)
                         .orElse(null);
             }
         }
@@ -155,7 +155,7 @@ public class OaVStepApplicationService {
 
         log.info("更新虚拟步骤: id={}", request.getId());
 
-        int result = oaVStepMapper.updateOaVStep(
+        int result = oaVStepRepository.updateOaVStep(
                 request.getId(),
                 request.getVstepname(),
                 request.getType(),
@@ -176,7 +176,7 @@ public class OaVStepApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
         log.info("删除虚拟步骤: id={}", id);
-        int result = oaVStepMapper.deleteById(id);
+        int result = oaVStepRepository.deleteById(id);
         return result > 0;
     }
 
@@ -188,7 +188,7 @@ public class OaVStepApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteByVStepId(Integer vstepid) {
         log.info("根据虚拟步骤ID删除: vstepid={}", vstepid);
-        int result = oaVStepMapper.deleteByVStepId(vstepid);
+        int result = oaVStepRepository.deleteByVStepId(vstepid);
         return result > 0;
     }
 
@@ -225,12 +225,12 @@ public class OaVStepApplicationService {
                 sourceStepid, targetStepid, targetModelid);
 
         // 查询源步骤的所有虚拟步骤
-        List<OaVStepPO> sourceList = oaVStepMapper.selectByModelId(targetModelid).stream()
+        List<OaVStep> sourceList = oaVStepRepository.selectByModelId(targetModelid).stream()
                 .filter(po -> po.getStepid().equals(sourceStepid))
                 .collect(Collectors.toList());
 
         int count = 0;
-        for (OaVStepPO source : sourceList) {
+        for (OaVStep source : sourceList) {
             OaVStepSaveRequest request = new OaVStepSaveRequest(
                     null,
                     targetModelid,
@@ -253,7 +253,7 @@ public class OaVStepApplicationService {
     /**
      * 将PO转换为DTO
      */
-    private OaVStepDTO convertToDTO(OaVStepPO po) {
+    private OaVStepDTO convertToDTO(OaVStep po) {
         return new OaVStepDTO(
                 po.getId(),
                 po.getModelid(),
@@ -273,7 +273,7 @@ public class OaVStepApplicationService {
     /**
      * 将PO列表转换为DTO列表
      */
-    private List<OaVStepDTO> convertToDTOList(List<OaVStepPO> list) {
+    private List<OaVStepDTO> convertToDTOList(List<OaVStep> list) {
         if (list == null || list.isEmpty()) {
             return new ArrayList<>();
         }

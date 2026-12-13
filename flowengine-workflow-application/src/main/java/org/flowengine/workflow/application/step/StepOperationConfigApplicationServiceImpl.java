@@ -6,8 +6,8 @@ import org.flowengine.workflow.application.step.dto.ButtonConfigItemDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigSaveRequest;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
-import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepOperationConfigPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepOperationConfigMapper;
+import org.flowengine.workflow.domain.model.step.StepOperationConfig;
+import org.flowengine.workflow.domain.repository.StepOperationConfigRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -34,7 +34,7 @@ public class StepOperationConfigApplicationServiceImpl {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StepOperationConfigApplicationServiceImpl.class);
 
-    private final StepOperationConfigMapper stepOperationConfigMapper;
+    private final StepOperationConfigRepository stepOperationConfigRepository;
     private final ObjectMapper objectMapper;
 
     public StepOperationConfigDTO getConfig(String definitionId, String stepId) {
@@ -45,11 +45,11 @@ public class StepOperationConfigApplicationServiceImpl {
             return new StepOperationConfigDTO();
         }
 
-        List<StepOperationConfigPO> configList;
+        List<StepOperationConfig> configList;
         if (StringUtils.hasText(stepId)) {
-            configList = stepOperationConfigMapper.selectByDefinitionIdAndStepId(definitionId, stepId);
+            configList = stepOperationConfigRepository.findByDefinitionIdAndStepId(definitionId, stepId);
         } else {
-            configList = stepOperationConfigMapper.selectByDefinitionId(definitionId);
+            configList = stepOperationConfigRepository.findByDefinitionId(definitionId);
         }
 
         return convertToDTO(configList);
@@ -72,10 +72,10 @@ public class StepOperationConfigApplicationServiceImpl {
         if (definitionIds == null || definitionIds.isEmpty()) {
             return Map.of();
         }
-        List<StepOperationConfigPO> rows = BatchQueryUtil.queryInBatches(
-                definitionIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, stepOperationConfigMapper::selectByDefinitionIds);
-        Map<String, Map<String, List<StepOperationConfigPO>>> grouped = new HashMap<>();
-        for (StepOperationConfigPO po : rows) {
+        List<StepOperationConfig> rows = BatchQueryUtil.queryInBatches(
+                definitionIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, stepOperationConfigRepository::findByDefinitionIds);
+        Map<String, Map<String, List<StepOperationConfig>>> grouped = new HashMap<>();
+        for (StepOperationConfig po : rows) {
             if (po == null || po.getDefinitionId() == null || po.getStepId() == null) {
                 continue;
             }
@@ -102,7 +102,7 @@ public class StepOperationConfigApplicationServiceImpl {
         }
 
         if (StringUtils.hasText(request.getStepId())) {
-            stepOperationConfigMapper.deleteByDefinitionIdAndStepId(
+            stepOperationConfigRepository.deleteByDefinitionIdAndStepId(
                     request.getDefinitionId(), request.getStepId());
         }
 
@@ -112,14 +112,14 @@ public class StepOperationConfigApplicationServiceImpl {
             return;
         }
 
-        List<StepOperationConfigPO> configList = convertToPOList(request);
+        List<StepOperationConfig> configList = convertToConfigList(request);
         if (!configList.isEmpty()) {
-            stepOperationConfigMapper.batchInsert(configList);
+            stepOperationConfigRepository.batchInsert(configList);
             log.info("成功保存{}条操作配置", configList.size());
         }
     }
 
-    public List<StepOperationConfigPO> listByStepId(String stepId) {
+    public List<StepOperationConfig> listByStepId(String stepId) {
         log.info("查询步骤下的所有操作配置: stepId={}", stepId);
 
         if (!StringUtils.hasText(stepId)) {
@@ -127,10 +127,10 @@ public class StepOperationConfigApplicationServiceImpl {
             return List.of();
         }
 
-        return stepOperationConfigMapper.selectByStepId(stepId);
+        return stepOperationConfigRepository.findByStepId(stepId);
     }
 
-    public List<StepOperationConfigPO> getEnabledOperations(String stepId) {
+    public List<StepOperationConfig> getEnabledOperations(String stepId) {
         log.info("获取启用的操作列表: stepId={}", stepId);
 
         if (!StringUtils.hasText(stepId)) {
@@ -138,10 +138,10 @@ public class StepOperationConfigApplicationServiceImpl {
             return List.of();
         }
 
-        return stepOperationConfigMapper.selectEnabledByStepId(stepId);
+        return stepOperationConfigRepository.findEnabledByStepId(stepId);
     }
 
-    private StepOperationConfigDTO convertToDTO(List<StepOperationConfigPO> configList) {
+    private StepOperationConfigDTO convertToDTO(List<StepOperationConfig> configList) {
         StepOperationConfigDTO dto = new StepOperationConfigDTO();
 
         if (configList == null || configList.isEmpty()) {
@@ -150,7 +150,7 @@ public class StepOperationConfigApplicationServiceImpl {
 
         List<ButtonConfigItemDTO> buttonConfig = new ArrayList<>();
 
-        for (StepOperationConfigPO po : configList) {
+        for (StepOperationConfig po : configList) {
             ButtonConfigItemDTO item = BeanUtil.toBean(po, ButtonConfigItemDTO.class);
             if (item == null) {
                 item = new ButtonConfigItemDTO();
@@ -176,13 +176,13 @@ public class StepOperationConfigApplicationServiceImpl {
         return dto;
     }
 
-    private List<StepOperationConfigPO> convertToPOList(StepOperationConfigSaveRequest request) {
-        List<StepOperationConfigPO> configList = new ArrayList<>();
+    private List<StepOperationConfig> convertToConfigList(StepOperationConfigSaveRequest request) {
+        List<StepOperationConfig> configList = new ArrayList<>();
 
         var buttonConfigs = request.getConfig().getButtonConfig();
         for (int i = 0; i < buttonConfigs.size(); i++) {
             var buttonConfig = buttonConfigs.get(i);
-            StepOperationConfigPO po = new StepOperationConfigPO();
+            StepOperationConfig po = new StepOperationConfig();
             po.setConfigId(generateId());
             po.setDefinitionId(request.getDefinitionId());
             po.setStepId(request.getStepId());

@@ -2,8 +2,8 @@ package org.flowengine.workflow.application.step.service;
 
 import org.flowengine.workflow.application.step.dto.OaVStepDTO;
 import org.flowengine.workflow.application.step.dto.OaVStepSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OaVStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OaVStepPO;
+import org.flowengine.workflow.domain.model.step.OaVStep;
+import org.flowengine.workflow.domain.repository.OaVStepRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -46,19 +46,19 @@ class OaVStepApplicationServiceBehaviorLockTest {
     private static final LocalDateTime T1 = LocalDateTime.of(2026, 12, 1, 10, 0, 0);
 
     @Mock
-    private OaVStepMapper oaVStepMapper;
+    private OaVStepRepository oaVStepRepository;
 
     private OaVStepApplicationService service;
 
     private OaVStepApplicationService service() {
         if (service == null) {
-            service = new OaVStepApplicationService(oaVStepMapper);
+            service = new OaVStepApplicationService(oaVStepRepository);
         }
         return service;
     }
 
-    private static OaVStepPO po(Long id, String modelid, String stepid, Integer vstepid, Integer delFlag) {
-        OaVStepPO po = new OaVStepPO();
+    private static OaVStep po(Long id, String modelid, String stepid, Integer vstepid, Integer delFlag) {
+        OaVStep po = new OaVStep();
         po.setId(id);
         po.setModelid(modelid);
         po.setStepid(stepid);
@@ -78,10 +78,10 @@ class OaVStepApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getByModelId：mapper 返回 null → 空列表；有行 → 12 字段逐位映射")
     void getByModelId空与安全映射() {
-        when(oaVStepMapper.selectByModelId("m-1")).thenReturn(null);
+        when(oaVStepRepository.selectByModelId("m-1")).thenReturn(null);
         assertThat(service().getByModelId("m-1")).isEmpty();
 
-        when(oaVStepMapper.selectByModelId("m-1")).thenReturn(List.of(po(7L, "m-1", "s-1", 3, 0)));
+        when(oaVStepRepository.selectByModelId("m-1")).thenReturn(List.of(po(7L, "m-1", "s-1", 3, 0)));
         List<OaVStepDTO> dtos = service().getByModelId("m-1");
         assertThat(dtos).hasSize(1);
         OaVStepDTO dto = dtos.get(0);
@@ -102,7 +102,7 @@ class OaVStepApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getOavSteps：仅 delFlag null 或 0 的行透出，Map 键名逐字（12 键）")
     void getOavSteps过滤软删并锁定键名() {
-        when(oaVStepMapper.selectByModelId("m-1")).thenReturn(Arrays.asList(
+        when(oaVStepRepository.selectByModelId("m-1")).thenReturn(Arrays.asList(
                 po(1L, "m-1", "s-1", 1, null), po(2L, "m-1", "s-1", 2, 0),
                 po(3L, "m-1", "s-1", 3, 1)));
 
@@ -120,10 +120,10 @@ class OaVStepApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getById：查无返回 null；命中透出全 12 字段")
     void getById空值语义() {
-        when(oaVStepMapper.selectById(9L)).thenReturn(null);
+        when(oaVStepRepository.selectById(9L)).thenReturn(null);
         assertThat(service().getById(9L)).isNull();
 
-        when(oaVStepMapper.selectById(7L)).thenReturn(po(7L, "m-1", "s-1", 3, 0));
+        when(oaVStepRepository.selectById(7L)).thenReturn(po(7L, "m-1", "s-1", 3, 0));
         OaVStepDTO dto = service().getById(7L);
         assertThat(dto.getId()).isEqualTo(7L);
         assertThat(dto.getStepid()).isEqualTo("s-1");
@@ -134,11 +134,11 @@ class OaVStepApplicationServiceBehaviorLockTest {
     void save带id转更新() {
         OaVStepSaveRequest req = new OaVStepSaveRequest(5L, "m-1", "s-1", 2,
                 "改名", "condition", "c", "u", "v", "{}");
-        when(oaVStepMapper.updateOaVStep(eq(5L), eq("改名"), eq("condition"), eq("c"),
+        when(oaVStepRepository.updateOaVStep(eq(5L), eq("改名"), eq("condition"), eq("c"),
                 eq("u"), eq("v"), eq("{}"))).thenReturn(1);
         assertThat(service().save(req)).isEqualTo(5L);
 
-        when(oaVStepMapper.updateOaVStep(eq(6L), any(), any(), any(), any(), any(), any()))
+        when(oaVStepRepository.updateOaVStep(eq(6L), any(), any(), any(), any(), any(), any()))
                 .thenReturn(0);
         OaVStepSaveRequest fail = new OaVStepSaveRequest(6L, "m-1", "s-1", 2,
                 "x", "t", "c", "u", "v", "{}");
@@ -150,9 +150,9 @@ class OaVStepApplicationServiceBehaviorLockTest {
     void save新增反查ID() {
         OaVStepSaveRequest req = new OaVStepSaveRequest(null, "m-1", "s-1", 2,
                 "v", "t", "c", "u", "a", "cfg");
-        when(oaVStepMapper.insertOaVStep("m-1", "s-1", 2, "v", "t", "c", "u", "a", "cfg"))
+        when(oaVStepRepository.insertOaVStep("m-1", "s-1", 2, "v", "t", "c", "u", "a", "cfg"))
                 .thenReturn(1);
-        when(oaVStepMapper.selectByModelId("m-1")).thenReturn(List.of(
+        when(oaVStepRepository.selectByModelId("m-1")).thenReturn(List.of(
                 po(8L, "m-1", "s-1", 9, 0), po(9L, "m-1", "s-1", 2, 0)));
 
         assertThat(service().save(req)).isEqualTo(9L);
@@ -163,12 +163,12 @@ class OaVStepApplicationServiceBehaviorLockTest {
     void save新增未命中返回null() {
         OaVStepSaveRequest req = new OaVStepSaveRequest(null, "m-1", "s-1", 2,
                 "v", "t", "c", "u", "a", "cfg");
-        when(oaVStepMapper.insertOaVStep(any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(oaVStepRepository.insertOaVStep(any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(1);
-        when(oaVStepMapper.selectByModelId("m-1")).thenReturn(List.of());
+        when(oaVStepRepository.selectByModelId("m-1")).thenReturn(List.of());
         assertThat(service().save(req)).isNull();
 
-        when(oaVStepMapper.insertOaVStep(any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(oaVStepRepository.insertOaVStep(any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(0);
         assertThat(service().save(req)).isNull();
     }
@@ -179,27 +179,27 @@ class OaVStepApplicationServiceBehaviorLockTest {
         OaVStepSaveRequest req = new OaVStepSaveRequest(null, "m-1", "s-1", 2,
                 "v", "t", "c", "u", "a", "cfg");
         assertThat(service().update(req)).isFalse();
-        verify(oaVStepMapper, never()).updateOaVStep(anyLong(), any(), any(), any(), any(), any(), any());
+        verify(oaVStepRepository, never()).updateOaVStep(anyLong(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
     @DisplayName("delete/deleteByVStepId：影响行数>0 为真，=0 为假")
     void 删除按影响行数() {
-        when(oaVStepMapper.deleteById(4L)).thenReturn(1);
+        when(oaVStepRepository.deleteById(4L)).thenReturn(1);
         assertThat(service().delete(4L)).isTrue();
-        when(oaVStepMapper.deleteByVStepId(3)).thenReturn(0);
+        when(oaVStepRepository.deleteByVStepId(3)).thenReturn(0);
         assertThat(service().deleteByVStepId(3)).isFalse();
     }
 
     @Test
     @DisplayName("batchSave：仅统计 save 返回非 null 的条数")
     void batchSave计数() {
-        when(oaVStepMapper.insertOaVStep(isNull(), isNull(), isNull(), isNull(), isNull(),
+        when(oaVStepRepository.insertOaVStep(isNull(), isNull(), isNull(), isNull(), isNull(),
                 isNull(), isNull(), isNull(), isNull())).thenReturn(0);
         OaVStepSaveRequest ok = new OaVStepSaveRequest(1L, "m", "s", 1, "n", "t", "c", "u", "a", "cfg");
         OaVStepSaveRequest bad = new OaVStepSaveRequest(null, "m", "s", 2, "n", "t", "c", "u", "a", "cfg");
-        when(oaVStepMapper.updateOaVStep(eq(1L), any(), any(), any(), any(), any(), any())).thenReturn(1);
-        when(oaVStepMapper.insertOaVStep(eq("m"), eq("s"), eq(2), any(), any(), any(), any(), any(), any()))
+        when(oaVStepRepository.updateOaVStep(eq(1L), any(), any(), any(), any(), any(), any())).thenReturn(1);
+        when(oaVStepRepository.insertOaVStep(eq("m"), eq("s"), eq(2), any(), any(), any(), any(), any(), any()))
                 .thenReturn(0);
 
         assertThat(service().batchSave("m", "s", List.of(ok, bad))).isEqualTo(1);
@@ -209,18 +209,18 @@ class OaVStepApplicationServiceBehaviorLockTest {
     @DisplayName("copyToStep：按目标模型查询、以 stepid==源步骤过滤，逐条以目标步骤落库并计入反查命中的份数")
     void copyToStep按目标模型过滤复制() {
         // 第一次返回源数据（src + other 两行，仅 src 参与复制），第二次为 save 内的反查（命中 dst 行）
-        when(oaVStepMapper.selectByModelId("m2")).thenReturn(
+        when(oaVStepRepository.selectByModelId("m2")).thenReturn(
                 Arrays.asList(po(1L, "m2", "src", 1, 0), po(2L, "m2", "other", 2, 0)),
                 List.of(po(3L, "m2", "dst", 1, 0)));
-        when(oaVStepMapper.insertOaVStep("m2", "dst", 1, "V1", "condition", "amt>100", "user", "u1", "{}"))
+        when(oaVStepRepository.insertOaVStep("m2", "dst", 1, "V1", "condition", "amt>100", "user", "u1", "{}"))
                 .thenReturn(1);
 
         int copied = service().copyToStep("src", "dst", "m2");
 
         assertThat(copied).isEqualTo(1);
-        verify(oaVStepMapper).insertOaVStep(eq("m2"), eq("dst"), eq(1), eq("V1"), eq("condition"),
+        verify(oaVStepRepository).insertOaVStep(eq("m2"), eq("dst"), eq(1), eq("V1"), eq("condition"),
                 eq("amt>100"), eq("user"), eq("u1"), eq("{}"));
-        verify(oaVStepMapper, never()).insertOaVStep(eq("m2"), eq("dst"), eq(2), any(), any(),
+        verify(oaVStepRepository, never()).insertOaVStep(eq("m2"), eq("dst"), eq(2), any(), any(),
                 any(), any(), any(), any());
     }
 }
