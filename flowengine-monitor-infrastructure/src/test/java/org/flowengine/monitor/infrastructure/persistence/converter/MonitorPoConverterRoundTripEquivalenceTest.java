@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.flowengine.monitor.domain.model.aggregate.MonitorWebSocketLog;
+import org.flowengine.monitor.infrastructure.persistence.po.MonitorWebSocketLogPO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -96,16 +98,16 @@ class MonitorPoConverterRoundTripEquivalenceTest {
 
         Object poInstance = PO.getDeclaredConstructor().newInstance();
         fillAllFields(poInstance);
-        Object domain = MonitorWebSocketLogConverter.toDomain(PO.cast(poInstance));
-        Object backToPo = MonitorWebSocketLogConverter.toPO(DOM.cast(domain));
+        Object domain = MonitorWebSocketLogConverter.toDomain((MonitorWebSocketLogPO) (poInstance));
+        Object backToPo = MonitorWebSocketLogConverter.toPO((MonitorWebSocketLog) (domain));
         for (Field f : poFields) {
             assertThat(get(f, backToPo)).as("PO→域→PO 字段 " + f.getName()).isEqualTo(get(f, poInstance));
         }
 
         Object domInstance = DOM.getDeclaredConstructor().newInstance();
         fillAllFields(domInstance);
-        Object po2 = MonitorWebSocketLogConverter.toPO(DOM.cast(domInstance));
-        Object backToDom = MonitorWebSocketLogConverter.toDomain(PO.cast(po2));
+        Object po2 = MonitorWebSocketLogConverter.toPO((MonitorWebSocketLog) (domInstance));
+        Object backToDom = MonitorWebSocketLogConverter.toDomain((MonitorWebSocketLogPO) (po2));
         for (Field f : domFields) {
             assertThat(get(f, backToDom)).as("域→PO→域 字段 " + f.getName()).isEqualTo(get(f, domInstance));
         }
@@ -117,12 +119,12 @@ class MonitorPoConverterRoundTripEquivalenceTest {
         assertThat(MonitorWebSocketLogConverter.toPO(null)).isNull();
 
         Object emptyPo = PO.getDeclaredConstructor().newInstance();
-        Object domain = MonitorWebSocketLogConverter.toDomain(PO.cast(emptyPo));
+        Object domain = MonitorWebSocketLogConverter.toDomain((MonitorWebSocketLogPO) (emptyPo));
         for (Field f : instanceFields(DOM)) {
             assertThat(get(f, domain)).as("全 null PO 转域后字段 " + f.getName() + " 必须仍为 null").isNull();
         }
         Object emptyDom = DOM.getDeclaredConstructor().newInstance();
-        Object po = MonitorWebSocketLogConverter.toPO(DOM.cast(emptyDom));
+        Object po = MonitorWebSocketLogConverter.toPO((MonitorWebSocketLog) (emptyDom));
         for (Field f : instanceFields(PO)) {
             assertThat(get(f, po)).as("全 null 域转 PO 后字段 " + f.getName() + " 必须仍为 null").isNull();
         }
@@ -133,7 +135,7 @@ class MonitorPoConverterRoundTripEquivalenceTest {
         Object poInstance = PO.getDeclaredConstructor().newInstance();
         fillAllFields(poInstance);
         Object domInstance = DOM.getDeclaredConstructor().newInstance();
-        MonitorWebSocketLogConverter.copyBackToDomain(PO.cast(poInstance), DOM.cast(domInstance));
+        MonitorWebSocketLogConverter.copyBackToDomain((MonitorWebSocketLogPO) (poInstance), (MonitorWebSocketLog) (domInstance));
         for (Field pf : instanceFields(PO)) {
             Field df = instanceFields(DOM).stream()
                     .filter(f -> f.getName().equals(pf.getName()))
