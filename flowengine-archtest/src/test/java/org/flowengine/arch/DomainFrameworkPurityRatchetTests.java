@@ -92,6 +92,11 @@ class DomainFrameworkPurityRatchetTests {
      * （域实体纯 POJO + infra 侧 PO + 全字段转换器，行为锁定测试剥离前后原样复跑全绿），
      * clean install 后字节码实测 hr 51→41，本批 -10，基线同步收紧；
      * 剩余 41 = 考勤 10（H5 冻结，T3.4 双主数据裁决未落）+ 非考勤 31（H2–H4 待后续波）。
+     * 2026-12-12 pm P1 批（M4 ADR-0006）剥离长尾 13 实体（Capacity/DocDir/DocVersion/Leave/
+     * Program/ProjectType/Rate/Stage/Stakeholder/Tag/TaskDep/TaskUser/ViewConfig）的 MP 注解
+     * （域实体纯 POJO + infra 侧 PO + 全字段转换器 + 13 仓储接口纯化，行为锁定测试原样复跑全绿），
+     * clean install 后字节码实测 pm 70→44，本批 -26，基线同步收紧；
+     * 剩余 44 = 实体注解 22 + 仓储接口 Wrapper/IPage 泄漏 22。
      * 未列出的域基线为 0，即新增一条依赖即红。
      *
      * <p><b>为什么必须用字节码而不是源码 grep</b>：本表初稿照 {@code grep "@TableName"} 填，
@@ -108,7 +113,7 @@ class DomainFrameworkPurityRatchetTests {
      * 有行为的拆成领域类 + PO + 转换器。
      */
     private static final Map<String, Integer> BASELINE_FORBIDDEN_CLASSES = Map.ofEntries(
-            Map.entry("pm", 70),
+            Map.entry("pm", 44),
             Map.entry("oaproject", 40),
             Map.entry("studio", 21),
             Map.entry("form", 15),
