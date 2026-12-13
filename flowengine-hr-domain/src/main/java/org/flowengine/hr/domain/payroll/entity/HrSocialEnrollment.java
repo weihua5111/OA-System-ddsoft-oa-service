@@ -1,8 +1,5 @@
 package org.flowengine.hr.domain.payroll.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -19,20 +16,18 @@ import java.time.LocalDateTime;
  * 方案/基数/起缴月/停缴月；基数=当前定薪基本工资按方案 base_min/base_max 钳位；
  * 基数年度调整批量操作；月份 yyyy-MM varchar(7)；endMonth 空串=在缴，原样存取不转 null。
  *
- * <p>实体直映（@TableName/@TableId ASSIGN_ID，照模块脚手架口径）；
+ * <p>纯 POJO（M4 H2：表映射注解剥离至 infrastructure 侧 HrSocialEnrollmentPO，字段与 Jackson 契约键逐字不变）；
  * id 雪花 Long + ToStringSerializer 字符串出参（Long 外键同）；JSON 整块 text 列用 String；
  * date 列 LocalDate、timestamp 列 LocalDateTime、numeric 列 BigDecimal、boolean 列 Boolean。
  */
 @Data
 @Accessors(chain = true)
-@TableName("hr_social_enrollment")
 public class HrSocialEnrollment implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 主键（雪花 ID，应用层生成，序列化为字符串避免前端精度丢失） */
-    @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 

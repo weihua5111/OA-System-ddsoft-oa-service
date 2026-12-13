@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrOffboarding;
 import org.flowengine.hr.domain.core.repository.HrOffboardingRepository;
 import org.flowengine.infrastructure.hr.mapper.HrOffboardingMapper;
+import org.flowengine.infrastructure.hr.persistence.HrOffboardingPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrOffboardingConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H2：Mapper 挂 HrOffboardingPO，经 HrOffboardingConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrOffboardingRepositoryImpl implements HrOffboardingRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrOffboarding> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrOffboarding::getId, id)
-                .eq(HrOffboarding::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrOffboardingPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrOffboardingPO::getId, id)
+                .eq(HrOffboardingPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrOffboardingConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrOffboarding> selectPage(int pageNum, int pageSize, HrOffboarding condition) {
-        LambdaQueryWrapper<HrOffboarding> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrOffboarding::getCreateTime).orderByDesc(HrOffboarding::getId);
-        Page<HrOffboarding> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrOffboardingPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrOffboardingPO::getCreateTime).orderByDesc(HrOffboardingPO::getId);
+        Page<HrOffboardingPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrOffboardingConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrOffboardingRepositoryImpl implements HrOffboardingRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrOffboardingPO po = HrOffboardingConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,26 +74,26 @@ public class HrOffboardingRepositoryImpl implements HrOffboardingRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrOffboarding> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrOffboarding::getId, entity.getId())
-                .eq(HrOffboarding::getRevision, entity.getRevision())
-                .eq(HrOffboarding::getDelFlag, NOT_DELETED)
-                .set(HrOffboarding::getRevision, entity.getRevision() + 1)
-                .set(HrOffboarding::getUpdateTime, LocalDateTime.now())
-                .set(HrOffboarding::getUserId, entity.getUserId())
-                .set(HrOffboarding::getType, entity.getType())
-                .set(HrOffboarding::getLastWorkDate, entity.getLastWorkDate())
-                .set(HrOffboarding::getReason, entity.getReason())
-                .set(HrOffboarding::getHandover, entity.getHandover())
-                .set(HrOffboarding::getSettlementDays, entity.getSettlementDays())
-                .set(HrOffboarding::getAttachments, entity.getAttachments())
-                .set(HrOffboarding::getApprovalStatus, entity.getApprovalStatus())
-                .set(HrOffboarding::getProcessInstanceId, entity.getProcessInstanceId())
-                .set(HrOffboarding::getApprovedBy, entity.getApprovedBy())
-                .set(HrOffboarding::getApprovedTime, entity.getApprovedTime())
-                .set(HrOffboarding::getApprovalComment, entity.getApprovalComment())
-                .set(HrOffboarding::getRemark, entity.getRemark())
-                .set(HrOffboarding::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrOffboardingPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrOffboardingPO::getId, entity.getId())
+                .eq(HrOffboardingPO::getRevision, entity.getRevision())
+                .eq(HrOffboardingPO::getDelFlag, NOT_DELETED)
+                .set(HrOffboardingPO::getRevision, entity.getRevision() + 1)
+                .set(HrOffboardingPO::getUpdateTime, LocalDateTime.now())
+                .set(HrOffboardingPO::getUserId, entity.getUserId())
+                .set(HrOffboardingPO::getType, entity.getType())
+                .set(HrOffboardingPO::getLastWorkDate, entity.getLastWorkDate())
+                .set(HrOffboardingPO::getReason, entity.getReason())
+                .set(HrOffboardingPO::getHandover, entity.getHandover())
+                .set(HrOffboardingPO::getSettlementDays, entity.getSettlementDays())
+                .set(HrOffboardingPO::getAttachments, entity.getAttachments())
+                .set(HrOffboardingPO::getApprovalStatus, entity.getApprovalStatus())
+                .set(HrOffboardingPO::getProcessInstanceId, entity.getProcessInstanceId())
+                .set(HrOffboardingPO::getApprovedBy, entity.getApprovedBy())
+                .set(HrOffboardingPO::getApprovedTime, entity.getApprovedTime())
+                .set(HrOffboardingPO::getApprovalComment, entity.getApprovalComment())
+                .set(HrOffboardingPO::getRemark, entity.getRemark())
+                .set(HrOffboardingPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -97,26 +102,26 @@ public class HrOffboardingRepositoryImpl implements HrOffboardingRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrOffboarding> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrOffboarding::getId, ids)
-                .eq(HrOffboarding::getDelFlag, NOT_DELETED)
-                .set(HrOffboarding::getDelFlag, DELETED)
-                .set(HrOffboarding::getUpdateBy, operator)
-                .set(HrOffboarding::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrOffboardingPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrOffboardingPO::getId, ids)
+                .eq(HrOffboardingPO::getDelFlag, NOT_DELETED)
+                .set(HrOffboardingPO::getDelFlag, DELETED)
+                .set(HrOffboardingPO::getUpdateBy, operator)
+                .set(HrOffboardingPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrOffboarding> buildWrapper(HrOffboarding condition) {
-        LambdaQueryWrapper<HrOffboarding> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrOffboarding::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrOffboardingPO> buildWrapper(HrOffboarding condition) {
+        LambdaQueryWrapper<HrOffboardingPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrOffboardingPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getUserId() != null, HrOffboarding::getUserId, condition.getUserId())
-                .eq(StringUtils.isNotBlank(condition.getType()), HrOffboarding::getType, condition.getType())
-                .eq(condition.getLastWorkDate() != null, HrOffboarding::getLastWorkDate, condition.getLastWorkDate())
-                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrOffboarding::getApprovalStatus, condition.getApprovalStatus());
+                .eq(condition.getUserId() != null, HrOffboardingPO::getUserId, condition.getUserId())
+                .eq(StringUtils.isNotBlank(condition.getType()), HrOffboardingPO::getType, condition.getType())
+                .eq(condition.getLastWorkDate() != null, HrOffboardingPO::getLastWorkDate, condition.getLastWorkDate())
+                .eq(StringUtils.isNotBlank(condition.getApprovalStatus()), HrOffboardingPO::getApprovalStatus, condition.getApprovalStatus());
         return wrapper;
     }
 }

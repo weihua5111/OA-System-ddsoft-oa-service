@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrTalent;
 import org.flowengine.hr.domain.core.repository.HrTalentRepository;
 import org.flowengine.infrastructure.hr.mapper.HrTalentMapper;
+import org.flowengine.infrastructure.hr.persistence.HrTalentPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrTalentConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H2：Mapper 挂 HrTalentPO，经 HrTalentConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrTalent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTalent::getId, id)
-                .eq(HrTalent::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrTalentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTalentPO::getId, id)
+                .eq(HrTalentPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrTalentConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrTalent> selectPage(int pageNum, int pageSize, HrTalent condition) {
-        LambdaQueryWrapper<HrTalent> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrTalent::getCreateTime).orderByDesc(HrTalent::getId);
-        Page<HrTalent> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrTalentPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrTalentPO::getCreateTime).orderByDesc(HrTalentPO::getId);
+        Page<HrTalentPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrTalentConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrTalentPO po = HrTalentConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,20 +74,20 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTalent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrTalent::getId, entity.getId())
-                .eq(HrTalent::getRevision, entity.getRevision())
-                .eq(HrTalent::getDelFlag, NOT_DELETED)
-                .set(HrTalent::getRevision, entity.getRevision() + 1)
-                .set(HrTalent::getUpdateTime, LocalDateTime.now())
-                .set(HrTalent::getName, entity.getName())
-                .set(HrTalent::getSource, entity.getSource())
-                .set(HrTalent::getUserId, entity.getUserId())
-                .set(HrTalent::getTags, entity.getTags())
-                .set(HrTalent::getPerformance, entity.getPerformance())
-                .set(HrTalent::getPotential, entity.getPotential())
-                .set(HrTalent::getRemark, entity.getRemark())
-                .set(HrTalent::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrTalentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrTalentPO::getId, entity.getId())
+                .eq(HrTalentPO::getRevision, entity.getRevision())
+                .eq(HrTalentPO::getDelFlag, NOT_DELETED)
+                .set(HrTalentPO::getRevision, entity.getRevision() + 1)
+                .set(HrTalentPO::getUpdateTime, LocalDateTime.now())
+                .set(HrTalentPO::getName, entity.getName())
+                .set(HrTalentPO::getSource, entity.getSource())
+                .set(HrTalentPO::getUserId, entity.getUserId())
+                .set(HrTalentPO::getTags, entity.getTags())
+                .set(HrTalentPO::getPerformance, entity.getPerformance())
+                .set(HrTalentPO::getPotential, entity.getPotential())
+                .set(HrTalentPO::getRemark, entity.getRemark())
+                .set(HrTalentPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -91,27 +96,27 @@ public class HrTalentRepositoryImpl implements HrTalentRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTalent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrTalent::getId, ids)
-                .eq(HrTalent::getDelFlag, NOT_DELETED)
-                .set(HrTalent::getDelFlag, DELETED)
-                .set(HrTalent::getUpdateBy, operator)
-                .set(HrTalent::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrTalentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrTalentPO::getId, ids)
+                .eq(HrTalentPO::getDelFlag, NOT_DELETED)
+                .set(HrTalentPO::getDelFlag, DELETED)
+                .set(HrTalentPO::getUpdateBy, operator)
+                .set(HrTalentPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrTalent> buildWrapper(HrTalent condition) {
-        LambdaQueryWrapper<HrTalent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTalent::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrTalentPO> buildWrapper(HrTalent condition) {
+        LambdaQueryWrapper<HrTalentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTalentPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .like(StringUtils.isNotBlank(condition.getName()), HrTalent::getName, condition.getName())
-                .eq(StringUtils.isNotBlank(condition.getSource()), HrTalent::getSource, condition.getSource())
-                .eq(condition.getUserId() != null, HrTalent::getUserId, condition.getUserId())
-                .eq(StringUtils.isNotBlank(condition.getPerformance()), HrTalent::getPerformance, condition.getPerformance())
-                .eq(StringUtils.isNotBlank(condition.getPotential()), HrTalent::getPotential, condition.getPotential());
+                .like(StringUtils.isNotBlank(condition.getName()), HrTalentPO::getName, condition.getName())
+                .eq(StringUtils.isNotBlank(condition.getSource()), HrTalentPO::getSource, condition.getSource())
+                .eq(condition.getUserId() != null, HrTalentPO::getUserId, condition.getUserId())
+                .eq(StringUtils.isNotBlank(condition.getPerformance()), HrTalentPO::getPerformance, condition.getPerformance())
+                .eq(StringUtils.isNotBlank(condition.getPotential()), HrTalentPO::getPotential, condition.getPotential());
         return wrapper;
     }
 }

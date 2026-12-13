@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.talent.entity.HrTrainingPlan;
 import org.flowengine.hr.domain.talent.repository.HrTrainingPlanRepository;
 import org.flowengine.infrastructure.hr.mapper.HrTrainingPlanMapper;
+import org.flowengine.infrastructure.hr.persistence.HrTrainingPlanPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrTrainingPlanConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -22,6 +24,7 @@ import java.util.List;
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
  * courseIds/scopeDeptIds 为 JSON 整块 text，整块读写不作查询过滤；
  * active 才可报名、报名课程须在清单内由应用层保证。
+ * M4 H2：Mapper 挂 HrTrainingPlanPO，经 HrTrainingPlanConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -37,19 +40,19 @@ public class HrTrainingPlanRepositoryImpl implements HrTrainingPlanRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrTrainingPlan> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTrainingPlan::getId, id)
-                .eq(HrTrainingPlan::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrTrainingPlanPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTrainingPlanPO::getId, id)
+                .eq(HrTrainingPlanPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrTrainingPlanConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrTrainingPlan> selectPage(int pageNum, int pageSize, HrTrainingPlan condition) {
-        LambdaQueryWrapper<HrTrainingPlan> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrTrainingPlan::getCreateTime).orderByDesc(HrTrainingPlan::getId);
-        Page<HrTrainingPlan> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrTrainingPlanPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrTrainingPlanPO::getCreateTime).orderByDesc(HrTrainingPlanPO::getId);
+        Page<HrTrainingPlanPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrTrainingPlanConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -63,7 +66,9 @@ public class HrTrainingPlanRepositoryImpl implements HrTrainingPlanRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrTrainingPlanPO po = HrTrainingPlanConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -72,21 +77,21 @@ public class HrTrainingPlanRepositoryImpl implements HrTrainingPlanRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTrainingPlan> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrTrainingPlan::getId, entity.getId())
-                .eq(HrTrainingPlan::getRevision, entity.getRevision())
-                .eq(HrTrainingPlan::getDelFlag, NOT_DELETED)
-                .set(HrTrainingPlan::getRevision, entity.getRevision() + 1)
-                .set(HrTrainingPlan::getUpdateTime, LocalDateTime.now())
-                .set(HrTrainingPlan::getName, entity.getName())
-                .set(HrTrainingPlan::getYear, entity.getYear())
-                .set(HrTrainingPlan::getCourseIds, entity.getCourseIds())
-                .set(HrTrainingPlan::getBudget, entity.getBudget())
-                .set(HrTrainingPlan::getScopeDeptIds, entity.getScopeDeptIds())
-                .set(HrTrainingPlan::getStatus, entity.getStatus())
-                .set(HrTrainingPlan::getProcessInstanceId, entity.getProcessInstanceId())
-                .set(HrTrainingPlan::getRemark, entity.getRemark())
-                .set(HrTrainingPlan::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrTrainingPlanPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrTrainingPlanPO::getId, entity.getId())
+                .eq(HrTrainingPlanPO::getRevision, entity.getRevision())
+                .eq(HrTrainingPlanPO::getDelFlag, NOT_DELETED)
+                .set(HrTrainingPlanPO::getRevision, entity.getRevision() + 1)
+                .set(HrTrainingPlanPO::getUpdateTime, LocalDateTime.now())
+                .set(HrTrainingPlanPO::getName, entity.getName())
+                .set(HrTrainingPlanPO::getYear, entity.getYear())
+                .set(HrTrainingPlanPO::getCourseIds, entity.getCourseIds())
+                .set(HrTrainingPlanPO::getBudget, entity.getBudget())
+                .set(HrTrainingPlanPO::getScopeDeptIds, entity.getScopeDeptIds())
+                .set(HrTrainingPlanPO::getStatus, entity.getStatus())
+                .set(HrTrainingPlanPO::getProcessInstanceId, entity.getProcessInstanceId())
+                .set(HrTrainingPlanPO::getRemark, entity.getRemark())
+                .set(HrTrainingPlanPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -95,26 +100,26 @@ public class HrTrainingPlanRepositoryImpl implements HrTrainingPlanRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrTrainingPlan> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrTrainingPlan::getId, ids)
-                .eq(HrTrainingPlan::getDelFlag, NOT_DELETED)
-                .set(HrTrainingPlan::getDelFlag, DELETED)
-                .set(HrTrainingPlan::getUpdateBy, operator)
-                .set(HrTrainingPlan::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrTrainingPlanPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrTrainingPlanPO::getId, ids)
+                .eq(HrTrainingPlanPO::getDelFlag, NOT_DELETED)
+                .set(HrTrainingPlanPO::getDelFlag, DELETED)
+                .set(HrTrainingPlanPO::getUpdateBy, operator)
+                .set(HrTrainingPlanPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrTrainingPlan> buildWrapper(HrTrainingPlan condition) {
-        LambdaQueryWrapper<HrTrainingPlan> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrTrainingPlan::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrTrainingPlanPO> buildWrapper(HrTrainingPlan condition) {
+        LambdaQueryWrapper<HrTrainingPlanPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrTrainingPlanPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getYear() != null, HrTrainingPlan::getYear, condition.getYear())
-                .eq(StringUtils.isNotBlank(condition.getName()), HrTrainingPlan::getName, condition.getName())
-                .eq(StringUtils.isNotBlank(condition.getStatus()), HrTrainingPlan::getStatus, condition.getStatus())
-                .eq(StringUtils.isNotBlank(condition.getProcessInstanceId()), HrTrainingPlan::getProcessInstanceId, condition.getProcessInstanceId());
+                .eq(condition.getYear() != null, HrTrainingPlanPO::getYear, condition.getYear())
+                .eq(StringUtils.isNotBlank(condition.getName()), HrTrainingPlanPO::getName, condition.getName())
+                .eq(StringUtils.isNotBlank(condition.getStatus()), HrTrainingPlanPO::getStatus, condition.getStatus())
+                .eq(StringUtils.isNotBlank(condition.getProcessInstanceId()), HrTrainingPlanPO::getProcessInstanceId, condition.getProcessInstanceId());
         return wrapper;
     }
 }

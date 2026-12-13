@@ -8,6 +8,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrChangeLog;
 import org.flowengine.hr.domain.core.repository.HrChangeLogRepository;
 import org.flowengine.infrastructure.hr.mapper.HrChangeLogMapper;
+import org.flowengine.infrastructure.hr.persistence.HrChangeLogPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrChangeLogConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -15,6 +17,7 @@ import java.time.LocalDateTime;
 /**
  * 人事变更留痕仓储实现。
  * 显式 del_flag 条件（不加 @TableLogic）。<b>只写不改</b>：不提供 update/deleteByIds。
+ * M4 H2：Mapper 挂 HrChangeLogPO，经 HrChangeLogConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -29,19 +32,19 @@ public class HrChangeLogRepositoryImpl implements HrChangeLogRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrChangeLog> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrChangeLog::getId, id)
-                .eq(HrChangeLog::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrChangeLogPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrChangeLogPO::getId, id)
+                .eq(HrChangeLogPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrChangeLogConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrChangeLog> selectPage(int pageNum, int pageSize, HrChangeLog condition) {
-        LambdaQueryWrapper<HrChangeLog> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrChangeLog::getCreateTime).orderByDesc(HrChangeLog::getId);
-        Page<HrChangeLog> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrChangeLogPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrChangeLogPO::getCreateTime).orderByDesc(HrChangeLogPO::getId);
+        Page<HrChangeLogPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrChangeLogConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -55,23 +58,25 @@ public class HrChangeLogRepositoryImpl implements HrChangeLogRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrChangeLogPO po = HrChangeLogConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
-    private LambdaQueryWrapper<HrChangeLog> buildWrapper(HrChangeLog condition) {
-        LambdaQueryWrapper<HrChangeLog> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrChangeLog::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrChangeLogPO> buildWrapper(HrChangeLog condition) {
+        LambdaQueryWrapper<HrChangeLogPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrChangeLogPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(StringUtils.isNotBlank(condition.getEntity()), HrChangeLog::getEntity, condition.getEntity())
-                .eq(condition.getEntityId() != null, HrChangeLog::getEntityId, condition.getEntityId())
-                .like(StringUtils.isNotBlank(condition.getEntityName()), HrChangeLog::getEntityName, condition.getEntityName())
-                .eq(StringUtils.isNotBlank(condition.getField()), HrChangeLog::getField, condition.getField())
-                .eq(StringUtils.isNotBlank(condition.getSourceDoc()), HrChangeLog::getSourceDoc, condition.getSourceDoc())
-                .eq(StringUtils.isNotBlank(condition.getOperator()), HrChangeLog::getOperator, condition.getOperator());
+                .eq(StringUtils.isNotBlank(condition.getEntity()), HrChangeLogPO::getEntity, condition.getEntity())
+                .eq(condition.getEntityId() != null, HrChangeLogPO::getEntityId, condition.getEntityId())
+                .like(StringUtils.isNotBlank(condition.getEntityName()), HrChangeLogPO::getEntityName, condition.getEntityName())
+                .eq(StringUtils.isNotBlank(condition.getField()), HrChangeLogPO::getField, condition.getField())
+                .eq(StringUtils.isNotBlank(condition.getSourceDoc()), HrChangeLogPO::getSourceDoc, condition.getSourceDoc())
+                .eq(StringUtils.isNotBlank(condition.getOperator()), HrChangeLogPO::getOperator, condition.getOperator());
         return wrapper;
     }
 }

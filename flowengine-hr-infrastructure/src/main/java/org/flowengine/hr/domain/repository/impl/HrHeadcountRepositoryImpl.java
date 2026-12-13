@@ -8,6 +8,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrHeadcount;
 import org.flowengine.hr.domain.core.repository.HrHeadcountRepository;
 import org.flowengine.infrastructure.hr.mapper.HrHeadcountMapper;
+import org.flowengine.infrastructure.hr.persistence.HrHeadcountPO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrHeadcountConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -18,6 +20,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H2：Mapper 挂 HrHeadcountPO，经 HrHeadcountConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -33,19 +36,19 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrHeadcount> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrHeadcount::getId, id)
-                .eq(HrHeadcount::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrHeadcountPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHeadcountPO::getId, id)
+                .eq(HrHeadcountPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrHeadcountConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrHeadcount> selectPage(int pageNum, int pageSize, HrHeadcount condition) {
-        LambdaQueryWrapper<HrHeadcount> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrHeadcount::getCreateTime).orderByDesc(HrHeadcount::getId);
-        Page<HrHeadcount> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrHeadcountPO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrHeadcountPO::getCreateTime).orderByDesc(HrHeadcountPO::getId);
+        Page<HrHeadcountPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrHeadcountConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -59,7 +62,9 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrHeadcountPO po = HrHeadcountConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -68,19 +73,19 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrHeadcount> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrHeadcount::getId, entity.getId())
-                .eq(HrHeadcount::getRevision, entity.getRevision())
-                .eq(HrHeadcount::getDelFlag, NOT_DELETED)
-                .set(HrHeadcount::getRevision, entity.getRevision() + 1)
-                .set(HrHeadcount::getUpdateTime, LocalDateTime.now())
-                .set(HrHeadcount::getDeptId, entity.getDeptId())
-                .set(HrHeadcount::getPostId, entity.getPostId())
-                .set(HrHeadcount::getYear, entity.getYear())
-                .set(HrHeadcount::getCount, entity.getCount())
-                .set(HrHeadcount::getReason, entity.getReason())
-                .set(HrHeadcount::getRemark, entity.getRemark())
-                .set(HrHeadcount::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrHeadcountPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrHeadcountPO::getId, entity.getId())
+                .eq(HrHeadcountPO::getRevision, entity.getRevision())
+                .eq(HrHeadcountPO::getDelFlag, NOT_DELETED)
+                .set(HrHeadcountPO::getRevision, entity.getRevision() + 1)
+                .set(HrHeadcountPO::getUpdateTime, LocalDateTime.now())
+                .set(HrHeadcountPO::getDeptId, entity.getDeptId())
+                .set(HrHeadcountPO::getPostId, entity.getPostId())
+                .set(HrHeadcountPO::getYear, entity.getYear())
+                .set(HrHeadcountPO::getCount, entity.getCount())
+                .set(HrHeadcountPO::getReason, entity.getReason())
+                .set(HrHeadcountPO::getRemark, entity.getRemark())
+                .set(HrHeadcountPO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -89,12 +94,12 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrHeadcount> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrHeadcount::getId, ids)
-                .eq(HrHeadcount::getDelFlag, NOT_DELETED)
-                .set(HrHeadcount::getDelFlag, DELETED)
-                .set(HrHeadcount::getUpdateBy, operator)
-                .set(HrHeadcount::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrHeadcountPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrHeadcountPO::getId, ids)
+                .eq(HrHeadcountPO::getDelFlag, NOT_DELETED)
+                .set(HrHeadcountPO::getDelFlag, DELETED)
+                .set(HrHeadcountPO::getUpdateBy, operator)
+                .set(HrHeadcountPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
@@ -103,25 +108,25 @@ public class HrHeadcountRepositoryImpl implements HrHeadcountRepository {
         if (deptId == null || postId == null || year == null) {
             return null;
         }
-        LambdaQueryWrapper<HrHeadcount> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrHeadcount::getDeptId, deptId)
-                .eq(HrHeadcount::getPostId, postId)
-                .eq(HrHeadcount::getYear, year)
-                .eq(HrHeadcount::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrHeadcountPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHeadcountPO::getDeptId, deptId)
+                .eq(HrHeadcountPO::getPostId, postId)
+                .eq(HrHeadcountPO::getYear, year)
+                .eq(HrHeadcountPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrHeadcountConverter.toDomain(mapper.selectOne(wrapper));
     }
 
-    private LambdaQueryWrapper<HrHeadcount> buildWrapper(HrHeadcount condition) {
-        LambdaQueryWrapper<HrHeadcount> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrHeadcount::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrHeadcountPO> buildWrapper(HrHeadcount condition) {
+        LambdaQueryWrapper<HrHeadcountPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrHeadcountPO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getDeptId() != null, HrHeadcount::getDeptId, condition.getDeptId())
-                .eq(condition.getPostId() != null, HrHeadcount::getPostId, condition.getPostId())
-                .eq(condition.getYear() != null, HrHeadcount::getYear, condition.getYear());
+                .eq(condition.getDeptId() != null, HrHeadcountPO::getDeptId, condition.getDeptId())
+                .eq(condition.getPostId() != null, HrHeadcountPO::getPostId, condition.getPostId())
+                .eq(condition.getYear() != null, HrHeadcountPO::getYear, condition.getYear());
         return wrapper;
     }
 }

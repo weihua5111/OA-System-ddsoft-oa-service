@@ -9,6 +9,8 @@ import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.hr.domain.core.entity.HrCertificate;
 import org.flowengine.hr.domain.core.repository.HrCertificateRepository;
 import org.flowengine.infrastructure.hr.mapper.HrCertificateMapper;
+import org.flowengine.infrastructure.hr.persistence.HrCertificatePO;
+import org.flowengine.infrastructure.hr.persistence.converter.HrCertificateConverter;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.List;
  * 显式 del_flag 条件与显式逻辑删除（不加 @TableLogic）；
  * 乐观锁显式 WHERE revision=? 且 SET revision+1（不加 @Version），返回 0 即版本冲突或已删除。
  * updateById 是整行更新（业务列全量 SET，null 覆盖），调用方必须先读后改。
+ * M4 H2：Mapper 挂 HrCertificatePO，经 HrCertificateConverter 出入；端口签名与 SQL 口径不变。
  */
 @RequiredArgsConstructor
 @Repository
@@ -34,19 +37,19 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
         if (id == null) {
             return null;
         }
-        LambdaQueryWrapper<HrCertificate> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrCertificate::getId, id)
-                .eq(HrCertificate::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<HrCertificatePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrCertificatePO::getId, id)
+                .eq(HrCertificatePO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return HrCertificateConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public PageResult<HrCertificate> selectPage(int pageNum, int pageSize, HrCertificate condition) {
-        LambdaQueryWrapper<HrCertificate> wrapper = buildWrapper(condition);
-        wrapper.orderByDesc(HrCertificate::getCreateTime).orderByDesc(HrCertificate::getId);
-        Page<HrCertificate> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize);
+        LambdaQueryWrapper<HrCertificatePO> wrapper = buildWrapper(condition);
+        wrapper.orderByDesc(HrCertificatePO::getCreateTime).orderByDesc(HrCertificatePO::getId);
+        Page<HrCertificatePO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(page.getRecords().stream().map(HrCertificateConverter::toDomain).toList(), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(LocalDateTime.now());
         }
-        mapper.insert(entity);
+        HrCertificatePO po = HrCertificateConverter.toPO(entity);
+        mapper.insert(po);
+        entity.setId(po.getId());
         return entity.getId();
     }
 
@@ -69,21 +74,21 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
         if (entity == null || entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<HrCertificate> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(HrCertificate::getId, entity.getId())
-                .eq(HrCertificate::getRevision, entity.getRevision())
-                .eq(HrCertificate::getDelFlag, NOT_DELETED)
-                .set(HrCertificate::getRevision, entity.getRevision() + 1)
-                .set(HrCertificate::getUpdateTime, LocalDateTime.now())
-                .set(HrCertificate::getUserId, entity.getUserId())
-                .set(HrCertificate::getType, entity.getType())
-                .set(HrCertificate::getCertNo, entity.getCertNo())
-                .set(HrCertificate::getIssuer, entity.getIssuer())
-                .set(HrCertificate::getIssueDate, entity.getIssueDate())
-                .set(HrCertificate::getExpireDate, entity.getExpireDate())
-                .set(HrCertificate::getAttachments, entity.getAttachments())
-                .set(HrCertificate::getRemark, entity.getRemark())
-                .set(HrCertificate::getUpdateBy, entity.getUpdateBy());
+        LambdaUpdateWrapper<HrCertificatePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(HrCertificatePO::getId, entity.getId())
+                .eq(HrCertificatePO::getRevision, entity.getRevision())
+                .eq(HrCertificatePO::getDelFlag, NOT_DELETED)
+                .set(HrCertificatePO::getRevision, entity.getRevision() + 1)
+                .set(HrCertificatePO::getUpdateTime, LocalDateTime.now())
+                .set(HrCertificatePO::getUserId, entity.getUserId())
+                .set(HrCertificatePO::getType, entity.getType())
+                .set(HrCertificatePO::getCertNo, entity.getCertNo())
+                .set(HrCertificatePO::getIssuer, entity.getIssuer())
+                .set(HrCertificatePO::getIssueDate, entity.getIssueDate())
+                .set(HrCertificatePO::getExpireDate, entity.getExpireDate())
+                .set(HrCertificatePO::getAttachments, entity.getAttachments())
+                .set(HrCertificatePO::getRemark, entity.getRemark())
+                .set(HrCertificatePO::getUpdateBy, entity.getUpdateBy());
         return mapper.update(null, wrapper);
     }
 
@@ -92,25 +97,25 @@ public class HrCertificateRepositoryImpl implements HrCertificateRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<HrCertificate> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(HrCertificate::getId, ids)
-                .eq(HrCertificate::getDelFlag, NOT_DELETED)
-                .set(HrCertificate::getDelFlag, DELETED)
-                .set(HrCertificate::getUpdateBy, operator)
-                .set(HrCertificate::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<HrCertificatePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(HrCertificatePO::getId, ids)
+                .eq(HrCertificatePO::getDelFlag, NOT_DELETED)
+                .set(HrCertificatePO::getDelFlag, DELETED)
+                .set(HrCertificatePO::getUpdateBy, operator)
+                .set(HrCertificatePO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
-    private LambdaQueryWrapper<HrCertificate> buildWrapper(HrCertificate condition) {
-        LambdaQueryWrapper<HrCertificate> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(HrCertificate::getDelFlag, NOT_DELETED);
+    private LambdaQueryWrapper<HrCertificatePO> buildWrapper(HrCertificate condition) {
+        LambdaQueryWrapper<HrCertificatePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(HrCertificatePO::getDelFlag, NOT_DELETED);
         if (condition == null) {
             return wrapper;
         }
         wrapper
-                .eq(condition.getUserId() != null, HrCertificate::getUserId, condition.getUserId())
-                .eq(StringUtils.isNotBlank(condition.getType()), HrCertificate::getType, condition.getType())
-                .eq(StringUtils.isNotBlank(condition.getCertNo()), HrCertificate::getCertNo, condition.getCertNo());
+                .eq(condition.getUserId() != null, HrCertificatePO::getUserId, condition.getUserId())
+                .eq(StringUtils.isNotBlank(condition.getType()), HrCertificatePO::getType, condition.getType())
+                .eq(StringUtils.isNotBlank(condition.getCertNo()), HrCertificatePO::getCertNo, condition.getCertNo());
         return wrapper;
     }
 }
