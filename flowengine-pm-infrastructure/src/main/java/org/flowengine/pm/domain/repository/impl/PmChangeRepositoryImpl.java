@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmChangeMapper;
+import org.flowengine.infrastructure.pm.persistence.PmChangePO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmChangeConverter;
 import org.flowengine.pm.domain.model.entity.PmChange;
 import org.flowengine.pm.domain.repository.PmChangeRepository;
 import org.springframework.stereotype.Repository;
@@ -26,10 +28,10 @@ public class PmChangeRepositoryImpl implements PmChangeRepository {
 
     @Override
     public PmChange selectById(Long id) {
-        LambdaQueryWrapper<PmChange> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmChange::getId, id);
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmChangePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getId, id);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmChangeConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,64 +39,68 @@ public class PmChangeRepositoryImpl implements PmChangeRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmChange> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmChange::getId, ids);
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmChangePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(::getId, ids);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmChangeConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmChange> selectList(LambdaQueryWrapper<PmChange> wrapper) {
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmChange> selectList(LambdaQueryWrapper<PmChangePO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmChangeConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmChange> selectPage(IPage<PmChange> page, LambdaQueryWrapper<PmChange> wrapper) {
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
+    public IPage<PmChange> selectPage(IPage<PmChange> page, LambdaQueryWrapper<PmChangePO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectPage(page, wrapper);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmChange> wrapper) {
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
+    public long selectCount(LambdaQueryWrapper<PmChangePO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmChange entity) {
-        return mapper.insert(entity);
+        PmChangePO po = PmChangeConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmChange patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmChange> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmChange::getId, patch.getId());
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmChangePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(::getId, patch.getId());
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmChange::getVersion, expectedVersion);
+            wrapper.eq(::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmChange::getProjectId, patch.getProjectId())
-               .set(patch.getChangeCode() != null, PmChange::getChangeCode, patch.getChangeCode())
-               .set(patch.getTitle() != null, PmChange::getTitle, patch.getTitle())
-               .set(patch.getSource() != null, PmChange::getSource, patch.getSource())
-               .set(patch.getDescription() != null, PmChange::getDescription, patch.getDescription())
-               .set(patch.getReason() != null, PmChange::getReason, patch.getReason())
-               .set(patch.getImpactScope() != null, PmChange::getImpactScope, patch.getImpactScope())
-               .set(patch.getImpactDays() != null, PmChange::getImpactDays, patch.getImpactDays())
-               .set(patch.getImpactCost() != null, PmChange::getImpactCost, patch.getImpactCost())
-               .set(patch.getImpactResource() != null, PmChange::getImpactResource, patch.getImpactResource())
-               .set(patch.getImpactRisk() != null, PmChange::getImpactRisk, patch.getImpactRisk())
-               .set(patch.getStatus() != null, PmChange::getStatus, patch.getStatus())
-               .set(patch.getDecidedId() != null, PmChange::getDecidedId, patch.getDecidedId())
-               .set(patch.getDecidedName() != null, PmChange::getDecidedName, patch.getDecidedName())
-               .set(patch.getDecidedAt() != null, PmChange::getDecidedAt, patch.getDecidedAt())
-               .set(patch.getDecisionNote() != null, PmChange::getDecisionNote, patch.getDecisionNote())
-               .set(patch.getImplementTaskId() != null, PmChange::getImplementTaskId, patch.getImplementTaskId())
-               .set(patch.getBaselineId() != null, PmChange::getBaselineId, patch.getBaselineId())
-               .set(PmChange::getUpdateBy, patch.getUpdateBy())
-               .set(PmChange::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, ::getProjectId, patch.getProjectId())
+               .set(patch.getChangeCode() != null, ::getChangeCode, patch.getChangeCode())
+               .set(patch.getTitle() != null, ::getTitle, patch.getTitle())
+               .set(patch.getSource() != null, ::getSource, patch.getSource())
+               .set(patch.getDescription() != null, ::getDescription, patch.getDescription())
+               .set(patch.getReason() != null, ::getReason, patch.getReason())
+               .set(patch.getImpactScope() != null, ::getImpactScope, patch.getImpactScope())
+               .set(patch.getImpactDays() != null, ::getImpactDays, patch.getImpactDays())
+               .set(patch.getImpactCost() != null, ::getImpactCost, patch.getImpactCost())
+               .set(patch.getImpactResource() != null, ::getImpactResource, patch.getImpactResource())
+               .set(patch.getImpactRisk() != null, ::getImpactRisk, patch.getImpactRisk())
+               .set(patch.getStatus() != null, ::getStatus, patch.getStatus())
+               .set(patch.getDecidedId() != null, ::getDecidedId, patch.getDecidedId())
+               .set(patch.getDecidedName() != null, ::getDecidedName, patch.getDecidedName())
+               .set(patch.getDecidedAt() != null, ::getDecidedAt, patch.getDecidedAt())
+               .set(patch.getDecisionNote() != null, ::getDecisionNote, patch.getDecisionNote())
+               .set(patch.getImplementTaskId() != null, ::getImplementTaskId, patch.getImplementTaskId())
+               .set(patch.getBaselineId() != null, ::getBaselineId, patch.getBaselineId())
+               .set(::getUpdateBy, patch.getUpdateBy())
+               .set(::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -104,19 +110,19 @@ public class PmChangeRepositoryImpl implements PmChangeRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmChange> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmChange::getId, ids)
-               .eq(PmChange::getDelFlag, NOT_DELETED)
-               .set(PmChange::getDelFlag, DELETED)
-               .set(PmChange::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmChangePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(::getId, ids)
+               .eq(::getDelFlag, NOT_DELETED)
+               .set(::getDelFlag, DELETED)
+               .set(::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmChange> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmChange> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmChange::getProjectId, projectId);
-        wrapper.eq(PmChange::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmChangePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getProjectId, projectId);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmChangeConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

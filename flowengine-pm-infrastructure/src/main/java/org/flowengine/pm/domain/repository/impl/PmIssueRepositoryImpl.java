@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmIssueMapper;
+import org.flowengine.infrastructure.pm.persistence.PmIssuePO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmIssueConverter;
 import org.flowengine.pm.domain.model.entity.PmIssue;
 import org.flowengine.pm.domain.repository.PmIssueRepository;
 import org.springframework.stereotype.Repository;
@@ -26,10 +28,10 @@ public class PmIssueRepositoryImpl implements PmIssueRepository {
 
     @Override
     public PmIssue selectById(Long id) {
-        LambdaQueryWrapper<PmIssue> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmIssue::getId, id);
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmIssuePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getId, id);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmIssueConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,60 +39,64 @@ public class PmIssueRepositoryImpl implements PmIssueRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmIssue> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmIssue::getId, ids);
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmIssuePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(::getId, ids);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmIssueConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmIssue> selectList(LambdaQueryWrapper<PmIssue> wrapper) {
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmIssue> selectList(LambdaQueryWrapper<PmIssuePO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmIssueConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmIssue> selectPage(IPage<PmIssue> page, LambdaQueryWrapper<PmIssue> wrapper) {
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
+    public IPage<PmIssue> selectPage(IPage<PmIssue> page, LambdaQueryWrapper<PmIssuePO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectPage(page, wrapper);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmIssue> wrapper) {
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
+    public long selectCount(LambdaQueryWrapper<PmIssuePO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmIssue entity) {
-        return mapper.insert(entity);
+        PmIssuePO po = PmIssueConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmIssue patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmIssue> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmIssue::getId, patch.getId());
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmIssuePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(::getId, patch.getId());
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmIssue::getVersion, expectedVersion);
+            wrapper.eq(::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmIssue::getProjectId, patch.getProjectId())
-               .set(patch.getIssueCode() != null, PmIssue::getIssueCode, patch.getIssueCode())
-               .set(patch.getTitle() != null, PmIssue::getTitle, patch.getTitle())
-               .set(patch.getDescription() != null, PmIssue::getDescription, patch.getDescription())
-               .set(patch.getIssueType() != null, PmIssue::getIssueType, patch.getIssueType())
-               .set(patch.getPriority() != null, PmIssue::getPriority, patch.getPriority())
-               .set(patch.getReporterId() != null, PmIssue::getReporterId, patch.getReporterId())
-               .set(patch.getReporterName() != null, PmIssue::getReporterName, patch.getReporterName())
-               .set(patch.getOwnerId() != null, PmIssue::getOwnerId, patch.getOwnerId())
-               .set(patch.getOwnerName() != null, PmIssue::getOwnerName, patch.getOwnerName())
-               .set(patch.getTargetDate() != null, PmIssue::getTargetDate, patch.getTargetDate())
-               .set(patch.getEscalationPath() != null, PmIssue::getEscalationPath, patch.getEscalationPath())
-               .set(patch.getStatus() != null, PmIssue::getStatus, patch.getStatus())
-               .set(patch.getRiskId() != null, PmIssue::getRiskId, patch.getRiskId())
-               .set(PmIssue::getUpdateBy, patch.getUpdateBy())
-               .set(PmIssue::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, ::getProjectId, patch.getProjectId())
+               .set(patch.getIssueCode() != null, ::getIssueCode, patch.getIssueCode())
+               .set(patch.getTitle() != null, ::getTitle, patch.getTitle())
+               .set(patch.getDescription() != null, ::getDescription, patch.getDescription())
+               .set(patch.getIssueType() != null, ::getIssueType, patch.getIssueType())
+               .set(patch.getPriority() != null, ::getPriority, patch.getPriority())
+               .set(patch.getReporterId() != null, ::getReporterId, patch.getReporterId())
+               .set(patch.getReporterName() != null, ::getReporterName, patch.getReporterName())
+               .set(patch.getOwnerId() != null, ::getOwnerId, patch.getOwnerId())
+               .set(patch.getOwnerName() != null, ::getOwnerName, patch.getOwnerName())
+               .set(patch.getTargetDate() != null, ::getTargetDate, patch.getTargetDate())
+               .set(patch.getEscalationPath() != null, ::getEscalationPath, patch.getEscalationPath())
+               .set(patch.getStatus() != null, ::getStatus, patch.getStatus())
+               .set(patch.getRiskId() != null, ::getRiskId, patch.getRiskId())
+               .set(::getUpdateBy, patch.getUpdateBy())
+               .set(::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -100,19 +106,19 @@ public class PmIssueRepositoryImpl implements PmIssueRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmIssue> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmIssue::getId, ids)
-               .eq(PmIssue::getDelFlag, NOT_DELETED)
-               .set(PmIssue::getDelFlag, DELETED)
-               .set(PmIssue::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmIssuePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(::getId, ids)
+               .eq(::getDelFlag, NOT_DELETED)
+               .set(::getDelFlag, DELETED)
+               .set(::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmIssue> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmIssue> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmIssue::getProjectId, projectId);
-        wrapper.eq(PmIssue::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmIssuePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getProjectId, projectId);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmIssueConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

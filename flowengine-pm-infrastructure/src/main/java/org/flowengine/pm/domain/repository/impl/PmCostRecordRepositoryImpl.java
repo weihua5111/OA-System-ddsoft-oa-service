@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmCostRecordMapper;
+import org.flowengine.infrastructure.pm.persistence.PmCostRecordPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmCostRecordConverter;
 import org.flowengine.pm.domain.model.entity.PmCostRecord;
 import org.flowengine.pm.domain.repository.PmCostRecordRepository;
 import org.springframework.stereotype.Repository;
@@ -26,10 +28,10 @@ public class PmCostRecordRepositoryImpl implements PmCostRecordRepository {
 
     @Override
     public PmCostRecord selectById(Long id) {
-        LambdaQueryWrapper<PmCostRecord> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmCostRecord::getId, id);
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmCostRecordPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getId, id);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmCostRecordConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,51 +39,55 @@ public class PmCostRecordRepositoryImpl implements PmCostRecordRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmCostRecord> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmCostRecord::getId, ids);
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmCostRecordPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(::getId, ids);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmCostRecordConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmCostRecord> selectList(LambdaQueryWrapper<PmCostRecord> wrapper) {
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmCostRecord> selectList(LambdaQueryWrapper<PmCostRecordPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmCostRecordConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmCostRecord> selectPage(IPage<PmCostRecord> page, LambdaQueryWrapper<PmCostRecord> wrapper) {
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
+    public IPage<PmCostRecord> selectPage(IPage<PmCostRecord> page, LambdaQueryWrapper<PmCostRecordPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectPage(page, wrapper);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmCostRecord> wrapper) {
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
+    public long selectCount(LambdaQueryWrapper<PmCostRecordPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmCostRecord entity) {
-        return mapper.insert(entity);
+        PmCostRecordPO po = PmCostRecordConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmCostRecord patch) {
-        LambdaUpdateWrapper<PmCostRecord> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmCostRecord::getId, patch.getId());
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmCostRecordPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(::getId, patch.getId());
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         wrapper
-               .set(patch.getProjectId() != null, PmCostRecord::getProjectId, patch.getProjectId())
-               .set(patch.getCostDate() != null, PmCostRecord::getCostDate, patch.getCostDate())
-               .set(patch.getSubject() != null, PmCostRecord::getSubject, patch.getSubject())
-               .set(patch.getAmount() != null, PmCostRecord::getAmount, patch.getAmount())
-               .set(patch.getVoucherOssId() != null, PmCostRecord::getVoucherOssId, patch.getVoucherOssId())
-               .set(patch.getRemark() != null, PmCostRecord::getRemark, patch.getRemark())
-               .set(patch.getSource() != null, PmCostRecord::getSource, patch.getSource())
-               .set(patch.getSourceId() != null, PmCostRecord::getSourceId, patch.getSourceId())
-               .set(PmCostRecord::getUpdateBy, patch.getUpdateBy())
-               .set(PmCostRecord::getUpdateTime, patch.getUpdateTime());
+               .set(patch.getProjectId() != null, ::getProjectId, patch.getProjectId())
+               .set(patch.getCostDate() != null, ::getCostDate, patch.getCostDate())
+               .set(patch.getSubject() != null, ::getSubject, patch.getSubject())
+               .set(patch.getAmount() != null, ::getAmount, patch.getAmount())
+               .set(patch.getVoucherOssId() != null, ::getVoucherOssId, patch.getVoucherOssId())
+               .set(patch.getRemark() != null, ::getRemark, patch.getRemark())
+               .set(patch.getSource() != null, ::getSource, patch.getSource())
+               .set(patch.getSourceId() != null, ::getSourceId, patch.getSourceId())
+               .set(::getUpdateBy, patch.getUpdateBy())
+               .set(::getUpdateTime, patch.getUpdateTime());
         return mapper.update(null, wrapper);
     }
 
@@ -90,19 +96,19 @@ public class PmCostRecordRepositoryImpl implements PmCostRecordRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmCostRecord> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmCostRecord::getId, ids)
-               .eq(PmCostRecord::getDelFlag, NOT_DELETED)
-               .set(PmCostRecord::getDelFlag, DELETED)
-               .set(PmCostRecord::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmCostRecordPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(::getId, ids)
+               .eq(::getDelFlag, NOT_DELETED)
+               .set(::getDelFlag, DELETED)
+               .set(::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmCostRecord> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmCostRecord> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmCostRecord::getProjectId, projectId);
-        wrapper.eq(PmCostRecord::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmCostRecordPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getProjectId, projectId);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmCostRecordConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

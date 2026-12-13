@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmWorklogMapper;
+import org.flowengine.infrastructure.pm.persistence.PmWorklogPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmWorklogConverter;
 import org.flowengine.pm.domain.model.entity.PmWorklog;
 import org.flowengine.pm.domain.repository.PmWorklogRepository;
 import org.springframework.stereotype.Repository;
@@ -26,10 +28,10 @@ public class PmWorklogRepositoryImpl implements PmWorklogRepository {
 
     @Override
     public PmWorklog selectById(Long id) {
-        LambdaQueryWrapper<PmWorklog> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmWorklog::getId, id);
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmWorklogPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getId, id);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmWorklogConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,60 +39,64 @@ public class PmWorklogRepositoryImpl implements PmWorklogRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmWorklog> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmWorklog::getId, ids);
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmWorklogPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(::getId, ids);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmWorklogConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmWorklog> selectList(LambdaQueryWrapper<PmWorklog> wrapper) {
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmWorklog> selectList(LambdaQueryWrapper<PmWorklogPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmWorklogConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmWorklog> selectPage(IPage<PmWorklog> page, LambdaQueryWrapper<PmWorklog> wrapper) {
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
+    public IPage<PmWorklog> selectPage(IPage<PmWorklog> page, LambdaQueryWrapper<PmWorklogPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectPage(page, wrapper);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmWorklog> wrapper) {
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
+    public long selectCount(LambdaQueryWrapper<PmWorklogPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmWorklog entity) {
-        return mapper.insert(entity);
+        PmWorklogPO po = PmWorklogConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmWorklog patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmWorklog> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmWorklog::getId, patch.getId());
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmWorklogPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(::getId, patch.getId());
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmWorklog::getVersion, expectedVersion);
+            wrapper.eq(::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmWorklog::getProjectId, patch.getProjectId())
-               .set(patch.getTaskId() != null, PmWorklog::getTaskId, patch.getTaskId())
-               .set(patch.getUserId() != null, PmWorklog::getUserId, patch.getUserId())
-               .set(patch.getUserName() != null, PmWorklog::getUserName, patch.getUserName())
-               .set(patch.getWorkDate() != null, PmWorklog::getWorkDate, patch.getWorkDate())
-               .set(patch.getHours() != null, PmWorklog::getHours, patch.getHours())
-               .set(patch.getWorkType() != null, PmWorklog::getWorkType, patch.getWorkType())
-               .set(patch.getRemark() != null, PmWorklog::getRemark, patch.getRemark())
-               .set(patch.getStatus() != null, PmWorklog::getStatus, patch.getStatus())
-               .set(patch.getApproverId() != null, PmWorklog::getApproverId, patch.getApproverId())
-               .set(patch.getApproverName() != null, PmWorklog::getApproverName, patch.getApproverName())
-               .set(patch.getApprovedAt() != null, PmWorklog::getApprovedAt, patch.getApprovedAt())
-               .set(patch.getRejectReason() != null, PmWorklog::getRejectReason, patch.getRejectReason())
-               .set(patch.getRedFlushOf() != null, PmWorklog::getRedFlushOf, patch.getRedFlushOf())
-               .set(PmWorklog::getUpdateBy, patch.getUpdateBy())
-               .set(PmWorklog::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, ::getProjectId, patch.getProjectId())
+               .set(patch.getTaskId() != null, ::getTaskId, patch.getTaskId())
+               .set(patch.getUserId() != null, ::getUserId, patch.getUserId())
+               .set(patch.getUserName() != null, ::getUserName, patch.getUserName())
+               .set(patch.getWorkDate() != null, ::getWorkDate, patch.getWorkDate())
+               .set(patch.getHours() != null, ::getHours, patch.getHours())
+               .set(patch.getWorkType() != null, ::getWorkType, patch.getWorkType())
+               .set(patch.getRemark() != null, ::getRemark, patch.getRemark())
+               .set(patch.getStatus() != null, ::getStatus, patch.getStatus())
+               .set(patch.getApproverId() != null, ::getApproverId, patch.getApproverId())
+               .set(patch.getApproverName() != null, ::getApproverName, patch.getApproverName())
+               .set(patch.getApprovedAt() != null, ::getApprovedAt, patch.getApprovedAt())
+               .set(patch.getRejectReason() != null, ::getRejectReason, patch.getRejectReason())
+               .set(patch.getRedFlushOf() != null, ::getRedFlushOf, patch.getRedFlushOf())
+               .set(::getUpdateBy, patch.getUpdateBy())
+               .set(::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -100,19 +106,19 @@ public class PmWorklogRepositoryImpl implements PmWorklogRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmWorklog> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmWorklog::getId, ids)
-               .eq(PmWorklog::getDelFlag, NOT_DELETED)
-               .set(PmWorklog::getDelFlag, DELETED)
-               .set(PmWorklog::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmWorklogPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(::getId, ids)
+               .eq(::getDelFlag, NOT_DELETED)
+               .set(::getDelFlag, DELETED)
+               .set(::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmWorklog> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmWorklog> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmWorklog::getProjectId, projectId);
-        wrapper.eq(PmWorklog::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmWorklogPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getProjectId, projectId);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmWorklogConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

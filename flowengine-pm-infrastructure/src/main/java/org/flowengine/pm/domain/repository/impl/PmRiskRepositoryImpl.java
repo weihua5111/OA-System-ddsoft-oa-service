@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmRiskMapper;
+import org.flowengine.infrastructure.pm.persistence.PmRiskPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmRiskConverter;
 import org.flowengine.pm.domain.model.entity.PmRisk;
 import org.flowengine.pm.domain.repository.PmRiskRepository;
 import org.springframework.stereotype.Repository;
@@ -26,10 +28,10 @@ public class PmRiskRepositoryImpl implements PmRiskRepository {
 
     @Override
     public PmRisk selectById(Long id) {
-        LambdaQueryWrapper<PmRisk> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmRisk::getId, id);
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmRiskPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getId, id);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmRiskConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,61 +39,65 @@ public class PmRiskRepositoryImpl implements PmRiskRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmRisk> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmRisk::getId, ids);
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmRiskPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(::getId, ids);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmRiskConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmRisk> selectList(LambdaQueryWrapper<PmRisk> wrapper) {
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmRisk> selectList(LambdaQueryWrapper<PmRiskPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmRiskConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmRisk> selectPage(IPage<PmRisk> page, LambdaQueryWrapper<PmRisk> wrapper) {
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
+    public IPage<PmRisk> selectPage(IPage<PmRisk> page, LambdaQueryWrapper<PmRiskPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectPage(page, wrapper);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmRisk> wrapper) {
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
+    public long selectCount(LambdaQueryWrapper<PmRiskPO> wrapper) {
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmRisk entity) {
-        return mapper.insert(entity);
+        PmRiskPO po = PmRiskConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmRisk patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmRisk> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmRisk::getId, patch.getId());
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmRiskPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(::getId, patch.getId());
+        wrapper.eq(::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmRisk::getVersion, expectedVersion);
+            wrapper.eq(::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmRisk::getProjectId, patch.getProjectId())
-               .set(patch.getRiskCode() != null, PmRisk::getRiskCode, patch.getRiskCode())
-               .set(patch.getDescription() != null, PmRisk::getDescription, patch.getDescription())
-               .set(patch.getCategory() != null, PmRisk::getCategory, patch.getCategory())
-               .set(patch.getProbability() != null, PmRisk::getProbability, patch.getProbability())
-               .set(patch.getImpact() != null, PmRisk::getImpact, patch.getImpact())
-               .set(patch.getScore() != null, PmRisk::getScore, patch.getScore())
-               .set(patch.getLevel() != null, PmRisk::getLevel, patch.getLevel())
-               .set(patch.getStrategy() != null, PmRisk::getStrategy, patch.getStrategy())
-               .set(patch.getOwnerId() != null, PmRisk::getOwnerId, patch.getOwnerId())
-               .set(patch.getOwnerName() != null, PmRisk::getOwnerName, patch.getOwnerName())
-               .set(patch.getTriggerCondition() != null, PmRisk::getTriggerCondition, patch.getTriggerCondition())
-               .set(patch.getResponseTaskId() != null, PmRisk::getResponseTaskId, patch.getResponseTaskId())
-               .set(patch.getStatus() != null, PmRisk::getStatus, patch.getStatus())
-               .set(patch.getIssueId() != null, PmRisk::getIssueId, patch.getIssueId())
-               .set(PmRisk::getUpdateBy, patch.getUpdateBy())
-               .set(PmRisk::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, ::getProjectId, patch.getProjectId())
+               .set(patch.getRiskCode() != null, ::getRiskCode, patch.getRiskCode())
+               .set(patch.getDescription() != null, ::getDescription, patch.getDescription())
+               .set(patch.getCategory() != null, ::getCategory, patch.getCategory())
+               .set(patch.getProbability() != null, ::getProbability, patch.getProbability())
+               .set(patch.getImpact() != null, ::getImpact, patch.getImpact())
+               .set(patch.getScore() != null, ::getScore, patch.getScore())
+               .set(patch.getLevel() != null, ::getLevel, patch.getLevel())
+               .set(patch.getStrategy() != null, ::getStrategy, patch.getStrategy())
+               .set(patch.getOwnerId() != null, ::getOwnerId, patch.getOwnerId())
+               .set(patch.getOwnerName() != null, ::getOwnerName, patch.getOwnerName())
+               .set(patch.getTriggerCondition() != null, ::getTriggerCondition, patch.getTriggerCondition())
+               .set(patch.getResponseTaskId() != null, ::getResponseTaskId, patch.getResponseTaskId())
+               .set(patch.getStatus() != null, ::getStatus, patch.getStatus())
+               .set(patch.getIssueId() != null, ::getIssueId, patch.getIssueId())
+               .set(::getUpdateBy, patch.getUpdateBy())
+               .set(::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -101,19 +107,19 @@ public class PmRiskRepositoryImpl implements PmRiskRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmRisk> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmRisk::getId, ids)
-               .eq(PmRisk::getDelFlag, NOT_DELETED)
-               .set(PmRisk::getDelFlag, DELETED)
-               .set(PmRisk::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmRiskPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(::getId, ids)
+               .eq(::getDelFlag, NOT_DELETED)
+               .set(::getDelFlag, DELETED)
+               .set(::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmRisk> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmRisk> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmRisk::getProjectId, projectId);
-        wrapper.eq(PmRisk::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmRiskPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(::getProjectId, projectId);
+        wrapper.eq(::getDelFlag, NOT_DELETED);
+        return PmRiskConverter.toDomainList(mapper.selectList(wrapper));
     }
 }
