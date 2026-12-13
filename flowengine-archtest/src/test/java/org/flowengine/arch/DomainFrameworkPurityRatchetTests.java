@@ -122,9 +122,13 @@ class DomainFrameworkPurityRatchetTests {
             // 2026-12-13 AD-0006 P2a/P2b 批（bed1f646d/9a65f0214）再剥 13 实体
             // （Comment/Attachment/Rule/Calendar/DailySnapshot + Activity/Baseline/
             // BaselineItem/BudgetItem/Document/Iteration/Notification/Recycle）后
-            // measure 实测 44 → 18。余 18 = P3 六实体 + P4 Project/Member + P5 Task
-            // 及配套仓储泄漏，按批次计划续做。
-            Map.entry("pm", 18),
+            // measure 实测 44 → 18。
+            // 2026-12-13 AD-0006 P3 批（本分支 ae0f4edde/8366b82cf）剥离六实体
+            // （Change/CostRecord/Issue/Milestone/Risk/Worklog）MP 注解 + 配套
+            // 仓储接口纯化（Wrapper/IPage 下沉适配器），四模块 clean test 566 例
+            // 全绿后 measure 实测 18 → 6。余 6 = P4 Project/Member + P5 Task
+            // 实体及配套仓储接口泄漏，按批次计划续做。
+            Map.entry("pm", 6),
             Map.entry("oaproject", 40),
             Map.entry("studio", 21),
             Map.entry("form", 15),
