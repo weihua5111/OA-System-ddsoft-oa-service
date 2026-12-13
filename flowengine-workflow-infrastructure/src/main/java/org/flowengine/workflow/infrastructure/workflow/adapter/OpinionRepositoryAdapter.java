@@ -93,6 +93,66 @@ public class OpinionRepositoryAdapter implements OpinionRepository {
         return opinionMapper.insert(po);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>AD-002 第十五批：按写入投影逐字重建 PO 后转交 BaseMapper.insert
+     * （null 列省略、id 由 ASSIGN_ID 生成），与迁移前各调用点
+     * {@code new OpinionPO() + setter 集 + opinionMapper.insert} 等价。
+     */
+    @Override
+    public int insertSelective(org.flowengine.workflow.domain.model.opinion.OpinionWrite opinion) {
+        return opinionMapper.insert(toWritePO(opinion));
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>AD-002 第十五批：按写入投影逐字重建 PO 后转交 insertOpinion 自定义 SQL
+     * （显式列集，未赋值列以 NULL 落库），与迁移前
+     * {@code new OpinionPO() + setter 集（含 fillOpinionOperator）+ opinionMapper.insertOpinion} 等价。
+     */
+    @Override
+    public int insertFullColumns(org.flowengine.workflow.domain.model.opinion.OpinionWrite opinion) {
+        return opinionMapper.insertOpinion(toWritePO(opinion));
+    }
+
+    /**
+     * 写入投影 → PO 逐字重建（AD-002 第十五批）。
+     *
+     * <p>两处 setter 语义与迁移前调用点对齐：
+     * setOpinionTypeStr 仅在投影「被调用过」时执行（传 null 也执行→落 0；
+     * 未调用则整列保持 null）；setOpinionId 仅在投影已携带非 null 值时转交
+     * （域模型侧已按 PO 口径完成 null/空串→UUID 兜底，此处不会再触发二次兜底）。
+     * 其余均为无副作用的普通 setter，null 入参与「不调用」终态一致。
+     */
+    private static OpinionPO toWritePO(org.flowengine.workflow.domain.model.opinion.OpinionWrite w) {
+        OpinionPO po = new OpinionPO();
+        if (w.isOpinionTypeStrInvoked()) {
+            po.setOpinionTypeStr(w.getOpinionTypeCode());
+        }
+        if (w.getOpinionId() != null) {
+            po.setOpinionId(w.getOpinionId());
+        }
+        po.setInstId(w.getInstId());
+        po.setStepId(w.getStepId());
+        po.setUserId(w.getUserId());
+        po.setContent(w.getContent());
+        po.setCreateTime(w.getCreateTime());
+        po.setLoginName(w.getLoginName());
+        po.setUserName(w.getUserName());
+        po.setDepartment(w.getDepartment());
+        po.setStartTime(w.getStartTime());
+        po.setPostTime(w.getPostTime());
+        po.setProgress(w.getProgress());
+        po.setEfficiency(w.getEfficiency());
+        po.setForceStatus(w.getForceStatus());
+        po.setApprovalResult(w.getApprovalResult());
+        po.setDelFlag(w.getDelFlag());
+        po.setApprover(w.getApprover());
+        po.setApproverName(w.getApproverName());
+        po.setType(w.getType());
+        return po;
+    }
+
     private List<Opinion> convertToDomainList(List<OpinionPO> pos) {
         if (pos == null) {
             return List.of();

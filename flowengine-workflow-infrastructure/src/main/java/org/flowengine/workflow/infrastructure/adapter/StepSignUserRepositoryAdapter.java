@@ -270,4 +270,43 @@ public class StepSignUserRepositoryAdapter implements StepSignUserRepository {
     public int updateById(StepSignUser row) {
         return stepSignUserMapper.updateById(convertToPO(row));
     }
+
+    // ==================== AD-002 第十五批新增（ProcessOperationService 退回目标办理人注入端口化） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>与 {@link #insert} 的唯一差异：stepSignUserId 为 null 时<b>不调用</b>
+     * {@code StepSignUserPO#setStepSignUserId}，避免 PO 的「null→UUID」兜底 setter
+     * 把该列写进 INSERT——迁移前 backProcess 调用点正是「new PO + 六个 setter、
+     * 从不触碰该 setter」的列集口径。其余字段仍全量转交（调用点行上其余字段本就为
+     * null，PO 普通 setter 传 null 与不调用终态一致）。
+     */
+    @Override
+    public int insertWithoutStepSignUserId(StepSignUser row) {
+        StepSignUserPO po = new StepSignUserPO();
+        if (row.getStepSignUserId() != null) {
+            po.setStepSignUserId(row.getStepSignUserId());
+        }
+        po.setId(row.getId());
+        po.setInstid(row.getInstid());
+        po.setProcKey(row.getProcKey());
+        po.setStepid(row.getStepid());
+        po.setUserId(row.getUserId());
+        po.setUserType(row.getUserType());
+        po.setSortNo(row.getSortNo());
+        po.setDealStatus(row.getDealStatus());
+        po.setCreateTime(row.getCreateTime());
+        po.setReadTime(row.getReadTime());
+        po.setDealTime(row.getDealTime());
+        po.setShowStatus(row.getShowStatus());
+        po.setJumpStatus(row.getJumpStatus());
+        po.setTempStatus(row.getTempStatus());
+        po.setTransferStatus(row.getTransferStatus());
+        po.setTaskId(row.getTaskId());
+        po.setUrgeNum(row.getUrgeNum());
+        po.setDelFlag(row.getDelFlag());
+        po.setProcVersion(row.getProcVersion());
+        po.setModelId(row.getModelId());
+        return stepSignUserMapper.insert(po);
+    }
 }

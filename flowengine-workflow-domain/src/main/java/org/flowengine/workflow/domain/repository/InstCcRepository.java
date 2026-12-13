@@ -278,4 +278,18 @@ public interface InstCcRepository {
      * 是 Mapper 上两个不同方法，口径刻意不同源，不合并。
      */
     int markAsReadByCcId(Long ccId);
+
+    /**
+     * 查某用户全部「未读且未删除、实例未软删」抄送记录（抄送时间倒序）。
+     *
+     * <p>AD-002 第十五批：等价替换 ProcessOperationService.getUnreadCC 的
+     * {@code instCCMapper.selectUnreadByUserId} 直连。与 {@link #findByUserId(String)}
+     * 是 Mapper 上两条不同 SQL（本方法多 read_status 未读条件），口径刻意不同源，不合并；
+     * SELECT 同为 {@code SELECT *}（含 exist=false 的联表兼容列），
+     * 适配器逐字段转领域模型，SQL 原样转发。
+     *
+     * @param userId 被抄送人ID
+     * @return 未读抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findUnreadByUserId(String userId);
 }

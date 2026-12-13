@@ -172,6 +172,16 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
     }
 
     /**
+     * {@inheritDoc}
+     * <p>AD-002 第十五批：单参原样转交 {@code selectUnreadByUserId} 既有 SQL
+     * （未读 + 未删 + 实例未软删 + cc_time 倒序），逐字段转领域模型，不追加加工。
+     */
+    @Override
+    public List<InstCc> findUnreadByUserId(String userId) {
+        return toDomainList(instCCMapper.selectUnreadByUserId(userId));
+    }
+
+    /**
      * PO 列表转领域模型列表。
      */
     private List<InstCc> toDomainList(List<InstCCPO> poList) {

@@ -363,4 +363,20 @@ public interface StepSignUserRepository {
      * @return 受影响行数
      */
     int updateById(StepSignUser row);
+
+    /**
+     * 插入一条签字人行（MyBatis-Plus BaseMapper.insert 语义，<b>跳过 step_sign_user_id setter</b>）。
+     *
+     * <p>AD-002 第十五批：等价替换 ProcessOperationService.backProcess「退回后追加目标办理人」的
+     * {@code stepSignUserMapper.insert(new StepSignUserPO())} 直连。迁移前调用点
+     * <b>不调用 setStepSignUserId</b>，该列保持 null、经 MP null 列省略后不进 INSERT
+     * （由库表默认值/生成策略接管）；而 {@link #insert} 经 convertToPO 无条件调用
+     * {@code StepSignUserPO#setStepSignUserId}，触发「null→UUID」兜底 setter，列集不等价。
+     * 故本方法在适配器侧逐字复刻调用点 setter 集：仅当领域值非 null 时才转交 setter。
+     * 两个口径刻意分立，不得合并。
+     *
+     * @param row 待插入行（stepSignUserId 为 null 时该列省略，不做 UUID 兜底）
+     * @return 影响行数（Mapper 返回值原样透传）
+     */
+    int insertWithoutStepSignUserId(StepSignUser row);
 }
