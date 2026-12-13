@@ -126,7 +126,13 @@ class ModuleBoundaryRulesTests {
             // 统计与表单五服务 + ProcessApplicationService，三新端口草稿/步骤操作配置/
             // 超时标记 + Category/InstInfo 既有端口扩展；ProcessApplicationService 的
             // TimingSubmitMapper 死注入经闭包核验删除）后实测 1592 → 1299（-293）。
-            Map.entry("workflow", 1299),
+            // 2026-12-13 AD-002 第十三批（wf14）三服务端口化（Lifecycle/Management/
+            // ProcessOperation，c82c550d7：网关 EngineTask 投影 + InstInfo/InstBack/
+            // InstUrge/InstCc/InstFavorite/WfSubscribe/InstRelatedData/InstTimingSubmit/
+            // StepSignUser 九端口扩展）后实测 1299 → 969（-330）。ProcessOperationService
+            // 的四段红线保留（意见评分写入、退回历史与抄送三查询走 WorkflowPOConverter
+            // 的 PO 重载、会签人 insert 的 UUID 兜底不等价）不在本批收口。
+            Map.entry("workflow", 969),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
