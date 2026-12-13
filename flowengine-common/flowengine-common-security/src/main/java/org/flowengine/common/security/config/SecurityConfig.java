@@ -4,7 +4,6 @@ import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.filter.SaServletFilter;
 import cn.dev33.satoken.httpauth.basic.SaHttpBasicUtil;
 import cn.dev33.satoken.interceptor.SaInterceptor;
-import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.util.SaResult;
 import cn.dev33.satoken.util.SaTokenConsts;
@@ -20,13 +19,13 @@ import org.flowengine.common.satoken.service.UserPresenceService;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.satoken.whitelist.LoginEntryWhitelist;
 import org.flowengine.common.security.config.properties.SecurityProperties;
-import org.flowengine.common.security.handler.AllUrlHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -92,65 +91,68 @@ public class SecurityConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         // 注册路由拦截器，自定义验证规则
         registry.addInterceptor(new SaInterceptor(handler -> {
-                AllUrlHandler allUrlHandler = SpringUtils.getBean(AllUrlHandler.class);
-                // 登录验证 -- 排除多个路径
-                SaRouter
-                    // 获取所有的
-                    .match(allUrlHandler.getUrls())
-                    // 对未排除的路径进行检查
-                    .check(() -> {
-                        HttpServletRequest request = ServletUtils.getRequest();
-                        HttpServletResponse response = ServletUtils.getResponse();
-                        response.setContentType(SaTokenConsts.CONTENT_TYPE_APPLICATION_JSON);
-                        // 未登录时先问「自定义登录入口」动态白名单。
-                        // 管理员把登录风格配成「全自定义」并指向某个站内页面（典型：Studio 预览页）
-                        // 时，该页面要拉的只读接口对匿名用户必须可达，否则用户被送到一个 401 白屏页。
-                        // 已登录请求不走这一问（isLogin 为真直接跳过），行为与原来完全一致。
-                        if (!StpUtil.isLogin() && loginEntryWhitelist != null && loginEntryWhitelist.allows(request)) {
-                            return;
-                        }
-                        // 检查是否登录 是否有token
-                        StpUtil.checkLogin();
+                // 20261213-chenweihua-性能优化（JFR 采样定位）：原实现在此对 AllUrlHandler 收集的
+                // 「全部接口 URL」（本项目上千条）执行 SaRouter.match，每个请求都要把当前 URI
+                // 与上千条 pattern 逐条编译比较，是单次请求里占比最大的固定开销
+                // （实测约占 20%~40%），且与业务完全无关。
+                //
+                // handler 是 Spring MVC 路由命中的产物：Controller 方法恒为 HandlerMethod；
+                // 静态资源（ResourceHttpRequestHandler）、未匹配路径、WebSocket 握手都不是。
+                // 因此「handler 是否为 HandlerMethod」与原来「URL 是否属于某接口清单」判定等价，
+                // 且是 O(1)，无需再遍历全量 URL 清单。
+                if (!(handler instanceof HandlerMethod)) {
+                    return;
+                }
+                HttpServletRequest request = ServletUtils.getRequest();
+                HttpServletResponse response = ServletUtils.getResponse();
+                response.setContentType(SaTokenConsts.CONTENT_TYPE_APPLICATION_JSON);
+                // 未登录时先问「自定义登录入口」动态白名单。
+                // 管理员把登录风格配成「全自定义」并指向某个站内页面（典型：Studio 预览页）
+                // 时，该页面要拉的只读接口对匿名用户必须可达，否则用户被送到一个 401 白屏页。
+                // 已登录请求不走这一问（isLogin 为真直接跳过），行为与原来完全一致。
+                if (!StpUtil.isLogin() && loginEntryWhitelist != null && loginEntryWhitelist.allows(request)) {
+                    return;
+                }
+                // 检查是否登录 是否有token
+                StpUtil.checkLogin();
 
-                        // 检查 header 与 param 里的 clientid 与 token 里的是否一致。
-                        // 2026-10-05-chenweihua 修正两处：
-                        // 1) 原来 try 块把「比较并抛异常」也包了进去，catch(Exception) 会把
-                        //    刚抛出的 NotLoginException 一并吞掉（它是 RuntimeException），
-                        //    这条校验因此从未真正生效，属于假防线；现在 try 只包 extra 读取。
-                        // 2) 不再把 token 传给 NotLoginException：它会被拼进 message，
-                        //    而 message 会进日志与错误响应，等于泄露完整 access token。
-                        // 校验本身受 enforceClientId 开关控制（默认关闭），
-                        // 避免修正后立刻打断尚未携带 clientid 的存量调用方。
-                        if (enforceClientId) {
-                            String headerCid = request.getHeader(LoginHelper.CLIENT_KEY);
-                            String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
-                            String clientId;
-                            try {
-                                Object clientIdExtra = StpUtil.getExtra(LoginHelper.CLIENT_KEY);
-                                clientId = clientIdExtra == null ? null : clientIdExtra.toString();
-                            } catch (Exception e) {
-                                // extra 功能不可用时跳过客户端ID验证，避免影响正常请求
-                                log.trace("[SecurityConfig] 获取token extra失败，跳过客户端ID验证: {}", e.getMessage());
-                                clientId = null;
-                            }
-                            if (clientId != null && !StringUtils.equalsAny(clientId, headerCid, paramCid)) {
-                                // token 无效
-                                throw NotLoginException.newInstance(StpUtil.getLoginType(),
-                                    "-100", "客户端ID与Token不匹配",
-                                    null);
-                            }
-                        }
+                // 检查 header 与 param 里的 clientid 与 token 里的是否一致。
+                // 2026-10-05-chenweihua 修正两处：
+                // 1) 原来 try 块把「比较并抛异常」也包了进去，catch(Exception) 会把
+                //    刚抛出的 NotLoginException 一并吞掉（它是 RuntimeException），
+                //    这条校验因此从未真正生效，属于假防线；现在 try 只包 extra 读取。
+                // 2) 不再把 token 传给 NotLoginException：它会被拼进 message，
+                //    而 message 会进日志与错误响应，等于泄露完整 access token。
+                // 校验本身受 enforceClientId 开关控制（默认关闭），
+                // 避免修正后立刻打断尚未携带 clientid 的存量调用方。
+                if (enforceClientId) {
+                    String headerCid = request.getHeader(LoginHelper.CLIENT_KEY);
+                    String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
+                    String clientId;
+                    try {
+                        Object clientIdExtra = StpUtil.getExtra(LoginHelper.CLIENT_KEY);
+                        clientId = clientIdExtra == null ? null : clientIdExtra.toString();
+                    } catch (Exception e) {
+                        // extra 功能不可用时跳过客户端ID验证，避免影响正常请求
+                        log.trace("[SecurityConfig] 获取token extra失败，跳过客户端ID验证: {}", e.getMessage());
+                        clientId = null;
+                    }
+                    if (clientId != null && !StringUtils.equalsAny(clientId, headerCid, paramCid)) {
+                        // token 无效
+                        throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                            "-100", "客户端ID与Token不匹配",
+                            null);
+                    }
+                }
 
-                        // 框架的 active-timeout 按 token
-                        // 各算各的，桌面/webview/浏览器各持一张 token，任一端的活跃操作不能续签
-                        // 另一端的空闲窗口，用户「一直在用却被判过期」。这里在鉴权通过后改由后台
-                        // 统一计算：同一账号所有设备共享一条活跃时间线，窗口由
-                        // flowengine.auth.idle-timeout 配置（默认 30 天；sa-token.active-timeout
-                        // 默认 -1 关闭框架侧计时）。异常按 NotLoginException 抛，与既有 401 →
-                        // 静默续期链路自然衔接。
-                        userPresenceService.checkAndRenew();
-
-                    });
+                // 框架的 active-timeout 按 token
+                // 各算各的，桌面/webview/浏览器各持一张 token，任一端的活跃操作不能续签
+                // 另一端的空闲窗口，用户「一直在用却被判过期」。这里在鉴权通过后改由后台
+                // 统一计算：同一账号所有设备共享一条活跃时间线，窗口由
+                // flowengine.auth.idle-timeout 配置（默认 30 天；sa-token.active-timeout
+                // 默认 -1 关闭框架侧计时）。异常按 NotLoginException 抛，与既有 401 →
+                // 静默续期链路自然衔接。
+                userPresenceService.checkAndRenew();
             })).addPathPatterns("/**")
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes())
