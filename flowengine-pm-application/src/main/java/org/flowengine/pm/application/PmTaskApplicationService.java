@@ -676,9 +676,8 @@ public class PmTaskApplicationService {
             List<Long> attachmentIds = attachmentRepository
                     .selectByProjectIdAndTargetTypeAndTargetIds(t.getProjectId(), "task", subtree)
                     .stream().map(PmAttachment::getId).toList();
-            LambdaQueryWrapper<PmWorklog> ww = new LambdaQueryWrapper<>();
-            ww.in(PmWorklog::getTaskId, subtree);
-            List<Long> worklogIds = worklogRepository.selectList(ww).stream().map(PmWorklog::getId).toList();
+            // M4 pm P3：任务子树工时取数下沉仓储适配器
+            List<Long> worklogIds = worklogRepository.selectByTaskIds(subtree).stream().map(PmWorklog::getId).toList();
             taskRepository.deleteByIds(subtree);
             // 删除树即删总表同批行（deleteByIds 已同时置总表 del_flag，任务中心不再展示）
             depRepository.deleteByIds(depIds);

@@ -428,11 +428,8 @@ public class PmSnapshotJob {
                 return;
             }
             LocalDate today = LocalDate.now();
-            LambdaQueryWrapper<PmIssue> w = new LambdaQueryWrapper<>();
-            w.in(PmIssue::getStatus, List.of("open", "in_progress"))
-             .isNotNull(PmIssue::getTargetDate)
-             .lt(PmIssue::getTargetDate, today);
-            List<PmIssue> issues = issueRepository.selectList(w);
+            // M4 pm P3：逾期未结缺陷扫描下沉仓储适配器（status IN + target_date 非空且早于今日）
+            List<PmIssue> issues = issueRepository.selectOverdueUnfinished(today);
             if (issues.isEmpty()) {
                 return;
             }

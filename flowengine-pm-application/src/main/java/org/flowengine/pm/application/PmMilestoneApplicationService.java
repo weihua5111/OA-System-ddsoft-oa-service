@@ -1,8 +1,8 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
@@ -44,15 +44,12 @@ public class PmMilestoneApplicationService {
         permission.requireView(projectId);
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 1000);
-        LambdaQueryWrapper<PmMilestone> w = new LambdaQueryWrapper<>();
-        // 列表不带 description 大字段
-        w.select(PmMilestone::getId, PmMilestone::getProjectId, PmMilestone::getName,
-                PmMilestone::getPlannedDate, PmMilestone::getActualDate, PmMilestone::getOwnerId,
-                PmMilestone::getOwnerName, PmMilestone::getDeliverable, PmMilestone::getAcceptorId,
-                PmMilestone::getAcceptorName, PmMilestone::getAcceptanceStatus, PmMilestone::getTaskId,
-                PmMilestone::getVersion, PmMilestone::getCreateTime);
-        w.eq(PmMilestone::getProjectId, projectId).orderByAsc(PmMilestone::getPlannedDate);
-        return milestoneRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P3：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmMilestone> pr = milestoneRepository.selectPageByProject(pn, ps, projectId);
+        Page<PmMilestone> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     public PmMilestone get(Long id) {

@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
@@ -86,15 +87,12 @@ public class PmWorklogApplicationService {
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
         LocalDate from = parseDate(dateFrom);
         LocalDate to = parseDate(dateTo);
-        LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-        w.eq(projectId != null, PmWorklog::getProjectId, projectId);
-        w.eq(taskId != null, PmWorklog::getTaskId, taskId);
-        w.eq(userId != null, PmWorklog::getUserId, userId);
-        w.eq(StringUtils.isNotBlank(status), PmWorklog::getStatus, status);
-        w.ge(from != null, PmWorklog::getWorkDate, from);
-        w.le(to != null, PmWorklog::getWorkDate, to);
-        w.orderByDesc(PmWorklog::getWorkDate).orderByDesc(PmWorklog::getCreateTime);
-        return worklogRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P3：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmWorklog> pr = worklogRepository.selectPageByFilter(pn, ps, projectId, taskId, userId, status, from, to);
+        Page<PmWorklog> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     /** 返回 {id, message?}：message 仅在当日合计超 8h 软限时携带，由前端提示 */
@@ -283,9 +281,8 @@ public class PmWorklogApplicationService {
             permission.require(original.getProjectId(), "worklog:approve");
         }
         original.requireRedFlushable();
-        LambdaQueryWrapper<PmWorklog> dw = new LambdaQueryWrapper<>();
-        dw.eq(PmWorklog::getRedFlushOf, id).ne(PmWorklog::getStatus, "rejected");
-        if (worklogRepository.selectCount(dw) > 0) {
+        // M4 pm P3：红冲单计数下沉仓储适配器
+        if (worklogRepository.countRedFlushOf(id, "rejected") > 0) {
             throw new ServiceException("该工时已存在红冲单，不可重复红冲");
         }
         PmWorklog flush = original.redFlushCopy();
@@ -321,12 +318,8 @@ public class PmWorklogApplicationService {
         permission.requireView(projectId);
         LocalDate from = parseDate(dateFrom);
         LocalDate to = parseDate(dateTo);
-        LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-        w.select(PmWorklog::getUserId, PmWorklog::getUserName, PmWorklog::getWorkType, PmWorklog::getHours);
-        w.eq(PmWorklog::getProjectId, projectId).eq(PmWorklog::getStatus, "approved");
-        w.ge(from != null, PmWorklog::getWorkDate, from);
-        w.le(to != null, PmWorklog::getWorkDate, to);
-        List<PmWorklog> logs = worklogRepository.selectList(w);
+        // M4 pm P3：统计四列取数下沉仓储适配器（project_id/status 等值 + 区间可选）
+        List<PmWorklog> logs = worklogRepository.selectStatsRows(projectId, from, to);
         Map<Long, BigDecimal> byUser = new LinkedHashMap<>();
         Map<Long, String> userNames = new HashMap<>();
         Map<String, BigDecimal> byType = new LinkedHashMap<>();
@@ -417,12 +410,8 @@ public class PmWorklogApplicationService {
     }
 
     private BigDecimal sumDayHours(Long userId, LocalDate workDate, Long excludeId) {
-        LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-        w.select(PmWorklog::getHours);
-        w.eq(PmWorklog::getUserId, userId).eq(PmWorklog::getWorkDate, workDate);
-        w.in(PmWorklog::getStatus, DAY_COUNT_STATUSES);
-        w.ne(excludeId != null, PmWorklog::getId, excludeId);
-        return worklogRepository.selectList(w).stream()
+        // M4 pm P3：当日 hours 列取数下沉仓储适配器（excludeId 可选排除自身）
+        return worklogRepository.selectDayCountHours(userId, workDate, DAY_COUNT_STATUSES, excludeId).stream()
                 .map(PmWorklog::getHours).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

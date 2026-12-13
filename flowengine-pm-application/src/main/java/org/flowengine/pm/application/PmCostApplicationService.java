@@ -1,11 +1,11 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.domain.model.entity.PmCostRecord;
@@ -44,10 +44,12 @@ public class PmCostApplicationService {
         permission.require(projectId, "budget:manage");
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmCostRecord> w = new LambdaQueryWrapper<>();
-        w.eq(PmCostRecord::getProjectId, projectId);
-        w.orderByDesc(PmCostRecord::getCostDate).orderByDesc(PmCostRecord::getCreateTime);
-        return costRecordRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P3：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmCostRecord> pr = costRecordRepository.selectPageByProject(pn, ps, projectId);
+        Page<PmCostRecord> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     @Transactional(rollbackFor = Exception.class)

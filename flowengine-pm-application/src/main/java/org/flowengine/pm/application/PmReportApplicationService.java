@@ -101,9 +101,7 @@ public class PmReportApplicationService {
                 overdue++;
             }
         }
-        LambdaQueryWrapper<PmRisk> rw = new LambdaQueryWrapper<>();
-        rw.eq(PmRisk::getProjectId, projectId).eq(PmRisk::getStatus, "open");
-        long openRisks = riskRepository.selectCount(rw);
+        long openRisks = riskRepository.countOpenByProject(projectId);
         LocalDate weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         BigDecimal weekHours = approvedHours(projectId, weekStart, today);
 
@@ -150,10 +148,8 @@ public class PmReportApplicationService {
                 bacByProject.merge(item.getProjectId(),
                         item.getPlannedAmount() == null ? BigDecimal.ZERO : item.getPlannedAmount(), BigDecimal::add);
             }
-            LambdaQueryWrapper<PmCostRecord> cw = new LambdaQueryWrapper<>();
-            cw.select(PmCostRecord::getProjectId, PmCostRecord::getAmount);
-            cw.in(PmCostRecord::getProjectId, projectIds);
-            for (PmCostRecord cost : costRecordRepository.selectList(cw)) {
+            // M4 pm P3：多项目 AC 两列汇总下沉仓储适配器
+            for (PmCostRecord cost : costRecordRepository.selectProjectAmountsByProjectIds(projectIds)) {
                 acByProject.merge(cost.getProjectId(),
                         cost.getAmount() == null ? BigDecimal.ZERO : cost.getAmount(), BigDecimal::add);
             }
@@ -342,12 +338,9 @@ public class PmReportApplicationService {
                 nextWeekDue.add(t);
             }
         }
-        LambdaQueryWrapper<PmRisk> rw = new LambdaQueryWrapper<>();
-        rw.eq(PmRisk::getProjectId, projectId).ge(PmRisk::getCreateTime, weekFrom).lt(PmRisk::getCreateTime, weekTo);
-        List<PmRisk> newRisks = riskRepository.selectList(rw);
-        LambdaQueryWrapper<PmIssue> iw = new LambdaQueryWrapper<>();
-        iw.eq(PmIssue::getProjectId, projectId).ge(PmIssue::getCreateTime, weekFrom).lt(PmIssue::getCreateTime, weekTo);
-        List<PmIssue> newIssues = issueRepository.selectList(iw);
+        // M4 pm P3：区间新增风险/缺陷下沉仓储适配器
+        List<PmRisk> newRisks = riskRepository.selectCreatedBetweenByProject(projectId, weekFrom, weekTo);
+        List<PmIssue> newIssues = issueRepository.selectCreatedBetweenByProject(projectId, weekFrom, weekTo);
         BigDecimal totalHours = approvedHours(projectId, monday, sunday);
 
         StringBuilder md = new StringBuilder();
@@ -396,11 +389,8 @@ public class PmReportApplicationService {
     }
 
     private BigDecimal approvedHours(Long projectId, LocalDate from, LocalDate to) {
-        LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-        w.select(PmWorklog::getHours);
-        w.eq(PmWorklog::getProjectId, projectId).eq(PmWorklog::getStatus, "approved");
-        w.ge(PmWorklog::getWorkDate, from).le(PmWorklog::getWorkDate, to);
-        return worklogRepository.selectList(w).stream()
+        // M4 pm P3：已审批 hours 列汇总下沉仓储适配器
+        return worklogRepository.selectApprovedHours(projectId, from, to).stream()
                 .map(l -> l.getHours() == null ? BigDecimal.ZERO : l.getHours())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -467,13 +457,9 @@ public class PmReportApplicationService {
             return List.of();
         }
         LocalDate today = LocalDate.now();
-        LambdaQueryWrapper<PmMilestone> w = new LambdaQueryWrapper<>();
-        w.in(PmMilestone::getProjectId, projectIds);
-        w.ge(PmMilestone::getPlannedDate, today).le(PmMilestone::getPlannedDate, today.plusDays(30));
-        w.isNull(PmMilestone::getActualDate);
-        w.orderByAsc(PmMilestone::getPlannedDate);
+        // M4 pm P3：30 天到期窗口下沉仓储适配器
         List<Map<String, Object>> out = new ArrayList<>();
-        for (PmMilestone m : milestoneRepository.selectList(w)) {
+        for (PmMilestone m : milestoneRepository.selectUpcomingWithin(projectIds, today, today.plusDays(30))) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", String.valueOf(m.getId()));
             row.put("projectId", String.valueOf(m.getProjectId()));

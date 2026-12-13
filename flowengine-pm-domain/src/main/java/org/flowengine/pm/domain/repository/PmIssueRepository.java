@@ -1,23 +1,34 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmIssue;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
-/** pm_issue 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_issue 仓储端口（M4 pm P3 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmIssueRepository {
 
     PmIssue selectById(Long id);
 
     List<PmIssue> selectByIds(List<Long> ids);
 
-    List<PmIssue> selectList(LambdaQueryWrapper<PmIssue> wrapper);
+    /** 项目缺陷分页：列表排除 description 大字段，status/priority 可选，create_time DESC */
+    PageResult<PmIssue> selectPageByProject(int pageNum, int pageSize, Long projectId, String status, String priority);
 
-    IPage<PmIssue> selectPage(IPage<PmIssue> page, LambdaQueryWrapper<PmIssue> wrapper);
+    /** 区间新增缺陷：project_id 等值 + create_time [from, to) */
+    List<PmIssue> selectCreatedBetweenByProject(Long projectId, LocalDateTime from, LocalDateTime to);
 
-    long selectCount(LambdaQueryWrapper<PmIssue> wrapper);
+    /** 升级扫描：status IN(open,in_progress) + target_date 非空且早于 today */
+    List<PmIssue> selectOverdueUnfinished(LocalDate today);
+
+    /** 全文检索命中（只取摘要列）：project_id IN + (title LIKE OR description LIKE)，update_time DESC，limit 条且不查 count */
+    List<PmIssue> searchTopByKeywords(Collection<Long> projectIds, String keyword, int limit);
+
+    /** facet 计数：project_id IN + (title LIKE OR description LIKE) */
+    long countByKeywords(Collection<Long> projectIds, String keyword);
 
     int insert(PmIssue entity);
 

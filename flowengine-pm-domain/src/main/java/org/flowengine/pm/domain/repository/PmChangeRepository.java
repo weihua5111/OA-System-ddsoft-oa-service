@@ -1,23 +1,23 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmChange;
 
+import java.util.Collection;
 import java.util.List;
 
-/** pm_change 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_change 仓储端口（M4 pm P3 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmChangeRepository {
 
     PmChange selectById(Long id);
 
     List<PmChange> selectByIds(List<Long> ids);
 
-    List<PmChange> selectList(LambdaQueryWrapper<PmChange> wrapper);
+    /** 项目变更分页：列表排除 description/reason 大字段（列集逐字保留），status 可选，create_time DESC */
+    PageResult<PmChange> selectPageByProject(int pageNum, int pageSize, Long projectId, String status);
 
-    IPage<PmChange> selectPage(IPage<PmChange> page, LambdaQueryWrapper<PmChange> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmChange> wrapper);
+    /** 待决议置顶列表：status='pending' + create_time DESC + LIMIT；projectIds=null 不限范围（超管） */
+    List<PmChange> selectPendingTop(int limit, Collection<Long> projectIds);
 
     int insert(PmChange entity);
 

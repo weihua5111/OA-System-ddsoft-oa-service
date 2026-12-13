@@ -1,8 +1,8 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
@@ -53,17 +53,12 @@ public class PmIssueApplicationService {
         permission.requireView(projectId);
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmIssue> w = new LambdaQueryWrapper<>();
-        // 列表排除 description 大字段，详情再取全文
-        w.select(PmIssue::getId, PmIssue::getProjectId, PmIssue::getIssueCode, PmIssue::getTitle,
-                PmIssue::getIssueType, PmIssue::getPriority, PmIssue::getReporterId, PmIssue::getReporterName,
-                PmIssue::getOwnerId, PmIssue::getOwnerName, PmIssue::getTargetDate, PmIssue::getEscalationPath,
-                PmIssue::getStatus, PmIssue::getRiskId, PmIssue::getVersion, PmIssue::getCreateTime);
-        w.eq(PmIssue::getProjectId, projectId);
-        w.eq(StringUtils.isNotBlank(status), PmIssue::getStatus, status);
-        w.eq(StringUtils.isNotBlank(priority), PmIssue::getPriority, priority);
-        w.orderByDesc(PmIssue::getCreateTime);
-        return issueRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P3：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmIssue> pr = issueRepository.selectPageByProject(pn, ps, projectId, status, priority);
+        Page<PmIssue> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     public PmIssue get(Long id) {

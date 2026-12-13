@@ -58,7 +58,14 @@ class PmPoStructureLockTest {
             Map.entry("PmDocument", "pm_document"),
             Map.entry("PmIteration", "pm_iteration"),
             Map.entry("PmNotification", "pm_notification"),
-            Map.entry("PmRecycle", "pm_recycle"));
+            Map.entry("PmRecycle", "pm_recycle"),
+            // M4 pm P3 批（Change/CostRecord/Issue/Milestone/Risk/Worklog）
+            Map.entry("PmChange", "pm_change"),
+            Map.entry("PmCostRecord", "pm_cost_record"),
+            Map.entry("PmIssue", "pm_issue"),
+            Map.entry("PmMilestone", "pm_milestone"),
+            Map.entry("PmRisk", "pm_risk"),
+            Map.entry("PmWorklog", "pm_worklog"));
 
     static Stream<String> names() {
         return TABLES.keySet().stream().sorted();

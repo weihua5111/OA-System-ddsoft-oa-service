@@ -183,14 +183,9 @@ public class PmSearchApplicationService {
     }
 
     private List<Hit> searchRisks(String kw, Set<Long> visibleIds, int topK) {
-        LambdaQueryWrapper<PmRisk> w = new LambdaQueryWrapper<>();
-        w.select(PmRisk::getId, PmRisk::getProjectId, PmRisk::getRiskCode, PmRisk::getDescription,
-                PmRisk::getLevel, PmRisk::getStatus, PmRisk::getUpdateTime);
-        w.in(PmRisk::getProjectId, visibleIds);
-        w.like(PmRisk::getDescription, kw);
-        w.orderByDesc(PmRisk::getUpdateTime);
+        // M4 pm P3：摘要列检索下沉仓储适配器（Page(1, topK, false) 不查 count，列集/排序逐字保留）
         List<Hit> out = new ArrayList<>();
-        for (PmRisk r : riskRepository.selectPage(new Page<>(1, topK, false), w).getRecords()) {
+        for (PmRisk r : riskRepository.searchTopByProjectIds(visibleIds, kw, topK)) {
             out.add(new Hit("risk", r.getId(), r.getProjectId(), truncate(r.getDescription()),
                     r.getRiskCode() + " · " + r.getLevel() + " · " + r.getStatus(), r.getUpdateTime(), null));
         }
@@ -198,14 +193,9 @@ public class PmSearchApplicationService {
     }
 
     private List<Hit> searchIssues(String kw, Set<Long> visibleIds, int topK) {
-        LambdaQueryWrapper<PmIssue> w = new LambdaQueryWrapper<>();
-        w.select(PmIssue::getId, PmIssue::getProjectId, PmIssue::getIssueCode, PmIssue::getTitle,
-                PmIssue::getStatus, PmIssue::getDescription, PmIssue::getUpdateTime);
-        w.in(PmIssue::getProjectId, visibleIds);
-        w.and(k -> k.like(PmIssue::getTitle, kw).or().like(PmIssue::getDescription, kw));
-        w.orderByDesc(PmIssue::getUpdateTime);
+        // M4 pm P3：标题/描述并列检索下沉仓储适配器（and(or) 括组结构逐字保留）
         List<Hit> out = new ArrayList<>();
-        for (PmIssue i : issueRepository.selectPage(new Page<>(1, topK, false), w).getRecords()) {
+        for (PmIssue i : issueRepository.searchTopByKeywords(visibleIds, kw, topK)) {
             out.add(new Hit("issue", i.getId(), i.getProjectId(), i.getTitle(),
                     i.getIssueCode() + " · " + i.getStatus(), i.getUpdateTime(), i.getTitle()));
         }
@@ -239,16 +229,13 @@ public class PmSearchApplicationService {
     }
 
     private int countRisks(String kw, Set<Long> visibleIds) {
-        LambdaQueryWrapper<PmRisk> w = new LambdaQueryWrapper<>();
-        w.in(PmRisk::getProjectId, visibleIds).like(PmRisk::getDescription, kw);
-        return Math.toIntExact(riskRepository.selectCount(w));
+        // M4 pm P3：facet 计数下沉仓储适配器（project_id IN + description LIKE）
+        return Math.toIntExact(riskRepository.countByProjectIdsLikeDescription(visibleIds, kw));
     }
 
     private int countIssues(String kw, Set<Long> visibleIds) {
-        LambdaQueryWrapper<PmIssue> w = new LambdaQueryWrapper<>();
-        w.in(PmIssue::getProjectId, visibleIds);
-        w.and(k -> k.like(PmIssue::getTitle, kw).or().like(PmIssue::getDescription, kw));
-        return Math.toIntExact(issueRepository.selectCount(w));
+        // M4 pm P3：facet 计数下沉仓储适配器（project_id IN + title/description 并列 LIKE）
+        return Math.toIntExact(issueRepository.countByKeywords(visibleIds, kw));
     }
 
     private int countDocuments(String kw, Set<Long> visibleIds) {

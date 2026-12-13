@@ -139,9 +139,8 @@ public class PmProjectApplicationService {
                 overdue++;
             }
         }
-        LambdaQueryWrapper<PmRisk> rw = new LambdaQueryWrapper<>();
-        rw.eq(PmRisk::getProjectId, id).eq(PmRisk::getStatus, "open");
-        long openRisks = riskRepository.selectCount(rw);
+        // M4 pm P3：未关闭风险计数下沉仓储适配器
+        long openRisks = riskRepository.countOpenByProject(id);
         List<PmMilestone> milestones = milestoneRepository.selectByProjectId(id);
         List<PmMember> members = memberRepository.selectByProjectId(id);
         // M4 pm P2b：概览最近 10 条活动下沉仓储适配器（create_time DESC LIMIT 10）

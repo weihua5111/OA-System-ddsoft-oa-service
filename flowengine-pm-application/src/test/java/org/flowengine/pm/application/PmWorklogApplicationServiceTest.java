@@ -92,14 +92,14 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
         return task;
     }
 
-    /** 当日已计额度（selectList 供 sumDayHours 聚合） */
+    /** 当日已计额度（selectDayCountHours 供 sumDayHours 聚合，P3 纯化后改桩命名端口） */
     private void stubDayHours(String... hours) {
         List<PmWorklog> logs = java.util.Arrays.stream(hours).map(h -> {
             PmWorklog w = new PmWorklog();
             w.setHours(new BigDecimal(h));
             return w;
         }).toList();
-        when(worklogRepository.selectList(any())).thenReturn(logs);
+        when(worklogRepository.selectDayCountHours(any(), any(), any(), any())).thenReturn(logs);
     }
 
     private PmWorklog existing(String status, BigDecimal hours) {
@@ -425,7 +425,7 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
         PmWorklog original = existing("approved", new BigDecimal("4"));
         original.setId(900L);
         when(worklogRepository.selectById(900L)).thenReturn(original);
-        when(worklogRepository.selectCount(any())).thenReturn(0L);
+        when(worklogRepository.countRedFlushOf(any(), any())).thenReturn(0L);
         stubTask();
         stubInsertAssignId();
 
@@ -454,7 +454,7 @@ class PmWorklogApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void redFlush_duplicateRejected() {
         when(worklogRepository.selectById(LOG_ID)).thenReturn(existing("approved", new BigDecimal("4")));
-        when(worklogRepository.selectCount(any())).thenReturn(1L);
+        when(worklogRepository.countRedFlushOf(any(), any())).thenReturn(1L);
         ServiceException ex = assertThrows(ServiceException.class, () -> service.redFlush(LOG_ID));
         assertTrue(ex.getMessage().contains("不可重复红冲"));
         verify(worklogRepository, never()).insert(any(PmWorklog.class));

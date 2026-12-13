@@ -1,6 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmBizSeqAllocator;
 import org.flowengine.pm.application.support.PmRecycleRecorder;
@@ -54,17 +54,12 @@ public class PmChangeApplicationService {
         permission.requireView(projectId);
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmChange> w = new LambdaQueryWrapper<>();
-        // 列表排除 description/reason 大字段，详情再取全文
-        w.select(PmChange::getId, PmChange::getProjectId, PmChange::getChangeCode, PmChange::getTitle,
-                PmChange::getSource, PmChange::getImpactScope, PmChange::getImpactDays, PmChange::getImpactCost,
-                PmChange::getImpactResource, PmChange::getImpactRisk, PmChange::getStatus,
-                PmChange::getDecidedId, PmChange::getDecidedName, PmChange::getDecidedAt,
-                PmChange::getImplementTaskId, PmChange::getBaselineId, PmChange::getVersion, PmChange::getCreateTime);
-        w.eq(PmChange::getProjectId, projectId);
-        w.eq(StringUtils.isNotBlank(status), PmChange::getStatus, status);
-        w.orderByDesc(PmChange::getCreateTime);
-        return changeRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P3：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmChange> pr = changeRepository.selectPageByProject(pn, ps, projectId, status);
+        Page<PmChange> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     public PmChange get(Long id) {

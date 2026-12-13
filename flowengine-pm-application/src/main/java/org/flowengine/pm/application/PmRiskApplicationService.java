@@ -1,12 +1,12 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmBizSeqAllocator;
 import org.flowengine.pm.application.support.PmRecycleRecorder;
@@ -65,18 +65,12 @@ public class PmRiskApplicationService {
         permission.requireView(projectId);
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmRisk> w = new LambdaQueryWrapper<>();
-        // 风险无 title 列，description 即列表主展示字段，保留；排除触发条件长文本
-        w.select(PmRisk::getId, PmRisk::getProjectId, PmRisk::getRiskCode, PmRisk::getDescription,
-                PmRisk::getCategory, PmRisk::getProbability, PmRisk::getImpact, PmRisk::getScore,
-                PmRisk::getLevel, PmRisk::getStrategy, PmRisk::getOwnerId, PmRisk::getOwnerName,
-                PmRisk::getResponseTaskId, PmRisk::getStatus, PmRisk::getIssueId, PmRisk::getVersion,
-                PmRisk::getCreateTime);
-        w.eq(PmRisk::getProjectId, projectId);
-        w.eq(StringUtils.isNotBlank(status), PmRisk::getStatus, status);
-        w.eq(StringUtils.isNotBlank(level), PmRisk::getLevel, level);
-        w.orderByDesc(PmRisk::getCreateTime);
-        return riskRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P3：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmRisk> pr = riskRepository.selectPageByProject(pn, ps, projectId, status, level);
+        Page<PmRisk> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     /**
@@ -86,15 +80,9 @@ public class PmRiskApplicationService {
     public List<PmRisk> topRed(int limit) {
         int size = Math.max(1, Math.min(limit, 20));
         int scan = Math.min(size * 5, 100);
-        LambdaQueryWrapper<PmRisk> w = new LambdaQueryWrapper<>();
-        w.select(PmRisk::getId, PmRisk::getProjectId, PmRisk::getRiskCode, PmRisk::getDescription,
-                PmRisk::getLevel, PmRisk::getScore, PmRisk::getStatus, PmRisk::getOwnerName,
-                PmRisk::getCreateTime);
-        w.eq(PmRisk::getLevel, "red").eq(PmRisk::getStatus, "open")
-                .orderByDesc(PmRisk::getScore).orderByDesc(PmRisk::getCreateTime)
-                .last("LIMIT " + scan);
+        // M4 pm P3：高分风险摘要列扫描下沉仓储适配器
         List<PmRisk> out = new ArrayList<>();
-        for (PmRisk risk : riskRepository.selectList(w)) {
+        for (PmRisk risk : riskRepository.selectTopRed(scan)) {
             if (!permission.canReadContent(risk.getProjectId())) {
                 continue;
             }

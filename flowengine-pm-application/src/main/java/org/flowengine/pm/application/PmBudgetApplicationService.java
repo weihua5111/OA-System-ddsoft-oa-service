@@ -196,11 +196,8 @@ public class PmBudgetApplicationService {
         }
         BigDecimal committed = budgetItems.stream().map(i -> nz(i.getCommittedAmount()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        // AC 只取金额与科目两列，含红冲负数
-        LambdaQueryWrapper<PmCostRecord> cw = new LambdaQueryWrapper<>();
-        cw.select(PmCostRecord::getSubject, PmCostRecord::getAmount);
-        cw.eq(PmCostRecord::getProjectId, projectId);
-        List<PmCostRecord> costs = costRecordRepository.selectList(cw);
+        // M4 pm P3：AC 两列汇总下沉仓储适配器
+        List<PmCostRecord> costs = costRecordRepository.selectSubjectAmountsByProjectId(projectId);
         BigDecimal ac = costs.stream().map(c -> nz(c.getAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // 任务只取权重/进度所需列，避免拖回 description 大字段

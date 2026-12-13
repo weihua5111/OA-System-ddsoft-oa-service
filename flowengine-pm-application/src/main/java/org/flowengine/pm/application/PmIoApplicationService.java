@@ -218,13 +218,9 @@ public class PmIoApplicationService {
     }
 
     private void exportRisks(Long projectId, Map<String, String> p, HttpServletResponse response) {
-        LambdaQueryWrapper<PmRisk> w = new LambdaQueryWrapper<>();
-        w.eq(PmRisk::getProjectId, projectId);
-        w.eq(StringUtils.isNotBlank(p.get("status")), PmRisk::getStatus, p.get("status"));
-        w.eq(StringUtils.isNotBlank(p.get("level")), PmRisk::getLevel, p.get("level"));
-        w.orderByDesc(PmRisk::getCreateTime);
+        // M4 pm P3：导出列表查询下沉仓储适配器（status/level 可选，create_time DESC）
         List<RiskExportRow> rows = new ArrayList<>();
-        for (PmRisk risk : riskRepository.selectList(w)) {
+        for (PmRisk risk : riskRepository.selectListByProject(projectId, p.get("status"), p.get("level"))) {
             RiskExportRow r = new RiskExportRow();
             r.setRiskCode(risk.getRiskCode());
             r.setDescription(risk.getDescription());
@@ -247,23 +243,16 @@ public class PmIoApplicationService {
         if (!permission.hasPerm(projectId, "worklog:approve")) {
             userId = LoginHelper.getUserId();
         }
-        LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-        w.eq(PmWorklog::getProjectId, projectId);
         Long taskId = longParam(p.get("taskId"));
-        w.eq(taskId != null, PmWorklog::getTaskId, taskId);
-        w.eq(userId != null, PmWorklog::getUserId, userId);
-        w.eq(StringUtils.isNotBlank(p.get("status")), PmWorklog::getStatus, p.get("status"));
         LocalDate from = parseDateQuiet(p.get("dateFrom"));
         LocalDate to = parseDateQuiet(p.get("dateTo"));
-        w.ge(from != null, PmWorklog::getWorkDate, from);
-        w.le(to != null, PmWorklog::getWorkDate, to);
-        w.orderByDesc(PmWorklog::getWorkDate).orderByDesc(PmWorklog::getCreateTime);
+        // M4 pm P3：导出列表查询下沉仓储适配器（与 page 同谓词同排序，不分页）
         Map<Long, String> codeById = new HashMap<>();
         for (PmTask t : taskRepository.selectByProjectId(projectId)) {
             codeById.put(t.getId(), t.getTaskCode());
         }
         List<WorklogExportRow> rows = new ArrayList<>();
-        for (PmWorklog log : worklogRepository.selectList(w)) {
+        for (PmWorklog log : worklogRepository.selectListByFilter(projectId, taskId, userId, p.get("status"), from, to)) {
             WorklogExportRow r = new WorklogExportRow();
             r.setTaskCode(codeById.getOrDefault(log.getTaskId(), ""));
             r.setWorkDate(str(log.getWorkDate()));
@@ -660,11 +649,8 @@ public class PmIoApplicationService {
     }
 
     private BigDecimal sumDayHours(Long userId, LocalDate workDate) {
-        LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-        w.select(PmWorklog::getHours);
-        w.eq(PmWorklog::getUserId, userId).eq(PmWorklog::getWorkDate, workDate);
-        w.in(PmWorklog::getStatus, DAY_COUNT_STATUSES);
-        return worklogRepository.selectList(w).stream()
+        // M4 pm P3：当日 hours 列取数下沉仓储适配器
+        return worklogRepository.selectDayCountHours(userId, workDate, DAY_COUNT_STATUSES, null).stream()
                 .map(PmWorklog::getHours).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

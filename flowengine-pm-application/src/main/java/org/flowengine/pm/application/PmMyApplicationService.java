@@ -89,25 +89,15 @@ public class PmMyApplicationService {
         if (!superAdmin && adminProjects.isEmpty()) {
             worklogs = List.of();
         } else {
-            LambdaQueryWrapper<PmWorklog> w = new LambdaQueryWrapper<>();
-            w.eq(PmWorklog::getStatus, "submitted").orderByDesc(PmWorklog::getCreateTime)
-                    .last("LIMIT " + MAX_PAGE_SIZE);
-            if (!superAdmin) {
-                w.in(PmWorklog::getProjectId, adminProjects);
-            }
-            worklogs = worklogRepository.selectList(w);
+            // M4 pm P3：submitted 置顶查询下沉仓储适配器；超管不限项目（projectIds=null）
+            worklogs = worklogRepository.selectSubmittedTop(MAX_PAGE_SIZE, superAdmin ? null : adminProjects);
         }
         List<PmChange> changes;
         if (!superAdmin && ownerProjects.isEmpty()) {
             changes = List.of();
         } else {
-            LambdaQueryWrapper<PmChange> w = new LambdaQueryWrapper<>();
-            w.eq(PmChange::getStatus, "pending").orderByDesc(PmChange::getCreateTime)
-                    .last("LIMIT " + MAX_PAGE_SIZE);
-            if (!superAdmin) {
-                w.in(PmChange::getProjectId, ownerProjects);
-            }
-            changes = changeRepository.selectList(w);
+            // M4 pm P3：pending 置顶查询下沉仓储适配器；超管不限项目（projectIds=null）
+            changes = changeRepository.selectPendingTop(MAX_PAGE_SIZE, superAdmin ? null : ownerProjects);
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("worklogs", worklogs);

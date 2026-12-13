@@ -1,23 +1,24 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmMilestone;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
-/** pm_milestone 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_milestone 仓储端口（M4 pm P3 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmMilestoneRepository {
 
     PmMilestone selectById(Long id);
 
     List<PmMilestone> selectByIds(List<Long> ids);
 
-    List<PmMilestone> selectList(LambdaQueryWrapper<PmMilestone> wrapper);
+    /** 项目里程碑分页：列表不带 description 大字段，planned_date ASC */
+    PageResult<PmMilestone> selectPageByProject(int pageNum, int pageSize, Long projectId);
 
-    IPage<PmMilestone> selectPage(IPage<PmMilestone> page, LambdaQueryWrapper<PmMilestone> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmMilestone> wrapper);
+    /** 到期窗口内未完成里程碑：project_id IN + planned_date [from,to] + actual_date IS NULL，planned_date ASC */
+    List<PmMilestone> selectUpcomingWithin(Collection<Long> projectIds, LocalDate from, LocalDate to);
 
     int insert(PmMilestone entity);
 
