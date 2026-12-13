@@ -132,7 +132,11 @@ class ModuleBoundaryRulesTests {
             // StepSignUser 九端口扩展）后实测 1299 → 969（-330）。ProcessOperationService
             // 的四段红线保留（意见评分写入、退回历史与抄送三查询走 WorkflowPOConverter
             // 的 PO 重载、会签人 insert 的 UUID 兜底不等价）不在本批收口。
-            Map.entry("workflow", 969),
+            // 2026-12-13 AD-002 第十四批（wf15）StepDefinitionApplicationService 端口化
+            // （WfStepDefinition 行模型 + WfStepDefinitionRepository 新端口，Mapper 注解 SQL
+            // 线 10 调用点收口，既有 StepDefinitionRepository 绑另一映射线不可复用）后
+            // 实测 969 → 878（-91）。
+            Map.entry("workflow", 878),
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
