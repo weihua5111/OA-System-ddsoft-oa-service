@@ -52,7 +52,7 @@ class ProcessInstanceDraftServiceTest {
     private org.flowengine.workflow.application.definition.SerialNumberApplicationService serialNumberApplicationService;
 
     @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
+    private org.flowengine.workflow.domain.repository.WorkflowModelRepository workflowModelRepository;
 
     @InjectMocks
     private ProcessInstanceDraftService draftService;

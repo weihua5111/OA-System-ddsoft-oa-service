@@ -10,6 +10,7 @@ import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +38,9 @@ public class ProcessInstanceDraftService {
     private final InstInfoRepository instInfoRepository;
     private final ProcessOperateLogService processOperateLogService;
     private final org.flowengine.workflow.application.definition.SerialNumberApplicationService serialNumberApplicationService;
-    /** 流水号配置统一以模型主键为键，需按 procKey 反查模型 */
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
+    /** 流水号配置统一以模型主键为键，需按 procKey 反查模型（AD-002 第十六批：直连 WorkflowModelMapper 换领域端口，
+     *  WorkflowModelRepositoryAdapter#findByModelKey 内部即原 selectByModelKey + toDomain，口径不变） */
+    private final WorkflowModelRepository workflowModelRepository;
 
     /**
      * 保存草稿回调
@@ -170,7 +172,7 @@ public class ProcessInstanceDraftService {
         instInfo.setNum("NUM" + System.currentTimeMillis());
         // 流水号键统一为模型主键（与编号配置弹窗保存键一致、不随部署版本变化）；
         // 原取 selectByProcKey 任意旧实例行的 proc_id，键不确定导致编号配置命中混乱
-        var serialModel = workflowModelMapper.selectByModelKey(dto.getProcKey());
+        var serialModel = workflowModelRepository.findByModelKey(dto.getProcKey()).orElse(null);
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
                 serialModel != null && serialModel.getId() != null ? String.valueOf(serialModel.getId()) : processInstance.getProcId(),
                 draftInstId));
