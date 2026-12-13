@@ -170,7 +170,8 @@ class CleanModulesLayeredRulesTests {
     //   已标记:ProcessInstanceStatisticsService、ProcessInstanceQueryService、GlobalSearchApplicationService
     // 2026-09-05 Phase 8 完成（进一步CQRS标记）:为更多复杂查询服务添加@CQRSQueryService注解
     //   已标记:ProcessInstanceDisplayService（跨表查询）、ProcessMonitorApplicationService（9个Mapper统计查询）
-    @Disabled("workflow 应用层整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // 2026-12-13 总灯点亮：AD-002 第十五/十六批收口后 application→infrastructure
+    // 模块级反向边实测归零（历史链 4415→…→878→0），按 :186 纪律解除 @Disabled。
     @Test
     @Tag("dev")
     @Tag("ci")
@@ -259,7 +260,8 @@ class CleanModulesLayeredRulesTests {
      * 34 个调用方先完成切端口（= 第 6/7 批）。20261014 已定改期：第 5 批随各 Service
      * 迁移收尾，故本测试暂挂 {@code @Disabled}，不计入门禁；第 6/7 批完成后重新启用。
      */
-    @Disabled("A0-2 第5批 converter 改期:523 条边全是转换器签名里的 PO 类型引用,正解(换领域模型签名)以第 6/7 批 Service 切端口为前置,20261014 已定随迁收尾")
+    // 2026-12-13 点亮：AD-002 第十六批转换器/DTO 收口，converter 包 PO 签名清零
+    // （8 组测试基准逐字平移 WorkflowPoBaselineConverter 等 test 作用域，生产签名全领域模型）。
     @Test
     @Tag("dev")
     @Tag("ci")
@@ -288,8 +290,8 @@ class CleanModulesLayeredRulesTests {
      * 实测数（20261015）为 <b>5574 处违规</b>，较 第一轮 的 4919 未见下降，
      * 说明该批自开灯起实际处于停滞状态，建议下一轮按子包再切细批次而不是整包硬啃。
      */
-    @Disabled("A0-2 第6批 workflow.service 余 5574 处违规（20261015 实测，wave1 时为 4919，未见下降）；"
-            + "长期红灯会使整条分层门禁失去意义，按本文件惯例显式挂账，待该批归零后解除")
+    // 2026-12-13 点亮：AD-002 第十二~十五批 workflow.service 扁平包逐服务端口化完成，
+    // 20261015 实测的 5574 处违规（含注释文本误计的虚高）已随各批归零，解除挂账。
     @Test
     @Tag("dev")
     @Tag("ci")
