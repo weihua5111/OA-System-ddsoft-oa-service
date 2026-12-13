@@ -2,11 +2,11 @@ package org.flowengine.application.im.service;
 
 import org.flowengine.application.im.dto.GroupQuickAppCommand;
 import org.flowengine.application.im.dto.GroupQuickAppDTO;
+import org.flowengine.im.domain.model.row.ImGroupQuickApp;
+import org.flowengine.im.domain.repository.ImGroupQuickAppRepository;
 import org.flowengine.im.domain.repository.ImMultiLevelCachePort;
 import org.flowengine.infrastructure.im.config.ImCaffeineCacheConfig;
 import org.flowengine.infrastructure.im.config.ImRedisConfig;
-import org.flowengine.infrastructure.im.mapper.ImGroupQuickAppMapper;
-import org.flowengine.infrastructure.im.po.ImGroupQuickAppPO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -29,15 +29,16 @@ import java.util.concurrent.CompletableFuture;
 public class ImGroupQuickAppService {
     private static final Logger log = LoggerFactory.getLogger(ImGroupQuickAppService.class);
 
-    private final ImGroupQuickAppMapper quickAppMapper;
+    /** 第二十波 im9 R6-9：数据访问改走 domain 端口，适配器逐字委托原 Mapper。 */
+    private final ImGroupQuickAppRepository quickAppRepository;
     private final ImMultiLevelCachePort cacheService;
     private final Executor cacheRefreshExecutor;
 
     public ImGroupQuickAppService(
-            ImGroupQuickAppMapper quickAppMapper,
+            ImGroupQuickAppRepository quickAppRepository,
             ImMultiLevelCachePort cacheService,
             @Qualifier("imCacheRefreshVirtualThreadPool") Executor cacheRefreshExecutor) {
-        this.quickAppMapper = quickAppMapper;
+        this.quickAppRepository = quickAppRepository;
         this.cacheService = cacheService;
         this.cacheRefreshExecutor = cacheRefreshExecutor;
     }
@@ -70,7 +71,7 @@ public class ImGroupQuickAppService {
      * 从数据库加载群组快速应用
      */
     private List<GroupQuickAppDTO> loadGroupQuickApps(String groupId) {
-        List<ImGroupQuickAppPO> apps = quickAppMapper.selectEnabledByGroupId(groupId);
+        List<ImGroupQuickApp> apps = quickAppRepository.selectEnabledByGroupId(groupId);
         return apps.stream()
                 .map(this::convertToDTO)
                 .toList();
@@ -81,12 +82,14 @@ public class ImGroupQuickAppService {
      */
     @Transactional
     public GroupQuickAppDTO createQuickApp(GroupQuickAppCommand command, String userId) {
-        int count = quickAppMapper.checkAppExists(command.groupId(), command.appName());
+        int count = quickAppRepository.checkAppExists(command.groupId(), command.appName());
         if (count > 0) {
             throw new IllegalStateException("该应用已存在: " + command.appName());
         }
 
-        ImGroupQuickAppPO app = new ImGroupQuickAppPO();
+        // 第二十波 im9 R6-9：实体经端口 create() 工厂构造（第十四批同口径），
+        // 应用层不再引用 infra PO 类型，MyBatis-Plus 映射语义由适配器返回的同一实例保留。
+        ImGroupQuickApp app = quickAppRepository.create();
         app.setQuickAppId(java.util.UUID.randomUUID().toString());
         app.setGroupId(command.groupId());
         app.setAppName(command.appName());
@@ -98,7 +101,7 @@ public class ImGroupQuickAppService {
         app.setIsEnabled(1);
         app.setCreateBy(userId);
 
-        quickAppMapper.insert(app);
+        quickAppRepository.insert(app);
 
         clearGroupQuickAppCache(command.groupId());
 
@@ -113,7 +116,7 @@ public class ImGroupQuickAppService {
      */
     @Transactional
     public GroupQuickAppDTO updateQuickApp(String quickAppId, GroupQuickAppCommand command, String userId) {
-        ImGroupQuickAppPO app = quickAppMapper.selectById(quickAppId);
+        ImGroupQuickApp app = quickAppRepository.selectById(quickAppId);
         if (app == null) {
             throw new IllegalArgumentException("快速应用不存在: " + quickAppId);
         }
@@ -126,7 +129,7 @@ public class ImGroupQuickAppService {
         app.setDisplayOrder(command.displayOrder());
         app.setUpdateBy(userId);
 
-        quickAppMapper.updateById(app);
+        quickAppRepository.updateById(app);
 
         clearGroupQuickAppCache(app.getGroupId());
 
@@ -141,12 +144,12 @@ public class ImGroupQuickAppService {
      */
     @Transactional
     public void deleteQuickApp(String quickAppId, String userId) {
-        ImGroupQuickAppPO app = quickAppMapper.selectById(quickAppId);
+        ImGroupQuickApp app = quickAppRepository.selectById(quickAppId);
         if (app == null) {
             throw new IllegalArgumentException("快速应用不存在: " + quickAppId);
         }
 
-        quickAppMapper.deleteById(quickAppId);
+        quickAppRepository.deleteById(quickAppId);
 
         clearGroupQuickAppCache(app.getGroupId());
 
@@ -158,7 +161,7 @@ public class ImGroupQuickAppService {
      */
     @Transactional
     public GroupQuickAppDTO toggleQuickApp(String quickAppId, boolean enabled, String userId) {
-        ImGroupQuickAppPO app = quickAppMapper.selectById(quickAppId);
+        ImGroupQuickApp app = quickAppRepository.selectById(quickAppId);
         if (app == null) {
             throw new IllegalArgumentException("快速应用不存在: " + quickAppId);
         }
@@ -166,7 +169,7 @@ public class ImGroupQuickAppService {
         app.setIsEnabled(enabled ? 1 : 0);
         app.setUpdateBy(userId);
 
-        quickAppMapper.updateById(app);
+        quickAppRepository.updateById(app);
 
         clearGroupQuickAppCache(app.getGroupId());
 
@@ -192,11 +195,11 @@ public class ImGroupQuickAppService {
                 appIds.add(parsed);
             }
         }
-        Map<Long, ImGroupQuickAppPO> appById = new HashMap<>();
+        Map<Long, ImGroupQuickApp> appById = new HashMap<>();
         if (!appIds.isEmpty()) {
-            List<ImGroupQuickAppPO> apps = quickAppMapper.selectBatchIds(appIds);
+            List<ImGroupQuickApp> apps = quickAppRepository.selectBatchIds(appIds);
             if (apps != null) {
-                for (ImGroupQuickAppPO app : apps) {
+                for (ImGroupQuickApp app : apps) {
                     if (app != null && app.getId() != null) {
                         appById.put(app.getId(), app);
                     }
@@ -206,11 +209,11 @@ public class ImGroupQuickAppService {
 
         for (int i = 0; i < quickAppIds.size(); i++) {
             Long appId = parseQuickAppId(quickAppIds.get(i));
-            ImGroupQuickAppPO app = appId == null ? null : appById.get(appId);
+            ImGroupQuickApp app = appId == null ? null : appById.get(appId);
             if (app != null && app.getGroupId().equals(groupId)) {
                 app.setDisplayOrder(i);
                 app.setUpdateBy(userId);
-                quickAppMapper.updateById(app);
+                quickAppRepository.updateById(app);
             }
         }
 
@@ -254,7 +257,7 @@ public class ImGroupQuickAppService {
     /**
      * 转换为DTO
      */
-    private GroupQuickAppDTO convertToDTO(ImGroupQuickAppPO po) {
+    private GroupQuickAppDTO convertToDTO(ImGroupQuickApp po) {
         return new GroupQuickAppDTO(
                 po.getQuickAppId(),
                 po.getGroupId(),

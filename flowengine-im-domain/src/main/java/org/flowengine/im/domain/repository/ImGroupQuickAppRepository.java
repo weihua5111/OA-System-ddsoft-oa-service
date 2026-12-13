@@ -1,61 +1,43 @@
 package org.flowengine.im.domain.repository;
 
-import org.flowengine.im.domain.model.aggregate.ImGroupQuickApp;
+import org.flowengine.im.domain.model.row.ImGroupQuickApp;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
- * ImGroupQuickApp Repository
+ * 群组快速应用仓储端口（第二十波 im9 R6-9 端口化）。
  *
+ * <p>方法集取 {@code ImGroupQuickAppService} 实际调用到的 Mapper 入口最小子集，
+ * 适配器 {@code ImGroupQuickAppRepositoryImpl} 逐字委托同一 {@code ImGroupQuickAppMapper}
+ * （含 BaseMapper 的 insert/updateById/selectById/deleteById/selectBatchIds 与 XML 里的
+ * selectEnabledByGroupId/checkAppExists），SQL 与异常语义零改动。</p>
  */
 public interface ImGroupQuickAppRepository {
 
     /**
-     * Find all enabled quick apps by group id.
-     *
-     * @param groupId the group id
-     * @return list of enabled quick apps
+     * 工厂方法（第十四批 {@code create()} 同口径）：返回可被 MyBatis-Plus 映射的
+     * PO 实例但只透出 {@link ImGroupQuickApp} 行接口，应用层不再引用 infra PO 类型。
      */
-    List<ImGroupQuickApp> findByGroupIdAndIsEnabled(String groupId);
+    ImGroupQuickApp create();
 
-    /**
-     * Find quick app by id.
-     *
-     * @param id the app id
-     * @return optional containing the quick app
-     */
-    Optional<ImGroupQuickApp> findById(String id);
+    /** 逐字委托 {@code selectEnabledByGroupId}（XML，含 enabled 过滤）。 */
+    List<ImGroupQuickApp> selectEnabledByGroupId(String groupId);
 
-    /**
-     * Check if a quick app with given groupId and appName exists.
-     *
-     * @param groupId the group id
-     * @param appName the app name
-     * @return true if exists
-     */
-    boolean existsByGroupIdAndAppName(String groupId, String appName);
+    /** 逐字委托 {@code checkAppExists}（同名应用计数的注解/XML SQL 原样）。 */
+    int checkAppExists(String groupId, String appName);
 
-    /**
-     * Save a new quick app.
-     *
-     * @param app the quick app to save
-     * @return the saved quick app
-     */
-    ImGroupQuickApp save(ImGroupQuickApp app);
+    /** 逐字委托 {@code insert}，主键回填等 MyBatis-Plus 行为原样保留。 */
+    int insert(ImGroupQuickApp app);
 
-    /**
-     * Update an existing quick app.
-     *
-     * @param app the quick app to update
-     * @return the updated quick app
-     */
-    ImGroupQuickApp update(ImGroupQuickApp app);
+    /** 逐字委托 {@code selectById}；未命中返回 null（与原调用口径一致）。 */
+    ImGroupQuickApp selectById(String quickAppId);
 
-    /**
-     * Delete quick app by id.
-     *
-     * @param id the app id
-     */
-    void deleteById(String id);
+    /** 逐字委托 {@code updateById}（全字段更新语义不变）。 */
+    int updateById(ImGroupQuickApp app);
+
+    /** 逐字委托 {@code deleteById}。 */
+    int deleteById(String quickAppId);
+
+    /** 逐字委托 {@code selectBatchIds}（null 入参/空集合行为由适配器原样透传）。 */
+    List<ImGroupQuickApp> selectBatchIds(List<Long> ids);
 }

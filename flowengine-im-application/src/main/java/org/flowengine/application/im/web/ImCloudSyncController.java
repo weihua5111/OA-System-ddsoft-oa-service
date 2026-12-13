@@ -12,6 +12,9 @@ import org.flowengine.im.application.dto.CloudSyncResponseDTO;
 import org.flowengine.im.application.dto.UserPublicKeyDTO;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.im.domain.repository.ImSecurityPort;
+// 红线保留（20261212 R6-7 裁决，第二十三波 im9e 复核前提未变）：同步记录列表接口
+// R<List<ImSyncRecordPO>> 的响应面即 infra PO 本体，动声明类型即动对外接口形态，
+// 属「接口/响应逐字不变」红线，与 ImCloudSyncService.getSyncSessions 的 Mapper 直连同批留证。
 import org.flowengine.infrastructure.im.po.ImSyncRecordPO;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

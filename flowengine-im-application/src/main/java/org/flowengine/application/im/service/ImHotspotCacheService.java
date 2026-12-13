@@ -4,8 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import org.flowengine.application.im.dto.HotspotCacheDTO;
-import org.flowengine.infrastructure.im.mapper.ImHotspotCacheMapper;
-import org.flowengine.infrastructure.im.po.ImHotspotCachePO;
+import org.flowengine.im.domain.model.row.ImHotspotCache;
+import org.flowengine.im.domain.repository.ImHotspotCacheRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -37,7 +37,8 @@ public class ImHotspotCacheService {
     private static final int HOTSPOT_ACCESS_WINDOW = 60;
     private static final int HOTSPOT_EXPIRE_MINUTES = 30;
 
-    private final ImHotspotCacheMapper hotspotMapper;
+    /** 第二十三波 im9e：数据访问改走 domain 端口，适配器逐字委托原 Mapper。 */
+    private final ImHotspotCacheRepository hotspotRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final Cache<String, Object> hotspotCache;
     private final ObjectMapper objectMapper;
@@ -45,10 +46,10 @@ public class ImHotspotCacheService {
     private final Map<String, AccessCounter> accessCounters = new ConcurrentHashMap<>();
 
     public ImHotspotCacheService(
-            ImHotspotCacheMapper hotspotMapper,
+            ImHotspotCacheRepository hotspotRepository,
             @Qualifier("imRedisTemplate") RedisTemplate<String, Object> redisTemplate,
             @Qualifier("imHotspotCache") Cache<String, Object> hotspotCache) {
-        this.hotspotMapper = hotspotMapper;
+        this.hotspotRepository = hotspotRepository;
         this.redisTemplate = redisTemplate;
         this.hotspotCache = hotspotCache;
         this.objectMapper = new ObjectMapper();
@@ -73,7 +74,7 @@ public class ImHotspotCacheService {
             return (String) l2Value;
         }
 
-        ImHotspotCachePO po = loadFromDatabase(cacheType, cacheKey);
+        ImHotspotCache po = loadFromDatabase(cacheType, cacheKey);
         if (po != null) {
             put(cacheType, cacheKey, po.getCacheValue());
             incrementAccessCount(fullKey);
@@ -110,7 +111,7 @@ public class ImHotspotCacheService {
             log.warn("[IM-Hotspot] Redis删除失败(连接失败): key={}, error={}", fullKey, e.getMessage());
         }
 
-        hotspotMapper.delete(fullKey);
+        hotspotRepository.deleteByFullKey(fullKey);
 
         log.debug("[IM-Hotspot] 删除缓存: key={}", fullKey);
     }
@@ -127,7 +128,7 @@ public class ImHotspotCacheService {
 
     private void markAsHotspot(String fullKey) {
         try {
-            int count = hotspotMapper.incrementHitCount(fullKey);
+            int count = hotspotRepository.incrementHitCount(fullKey);
             if (count > 0) {
                 log.info("[IM-Hotspot] 标记为热点: key={}", fullKey);
             }
@@ -138,25 +139,23 @@ public class ImHotspotCacheService {
 
     private void refreshRedisTTL(String fullKey) {
         try {
-            hotspotMapper.refreshHotspotTTL(fullKey);
+            hotspotRepository.refreshHotspotTTL(fullKey);
         } catch (org.springframework.dao.DataAccessException e) {
             log.warn("[IM-Hotspot] 重置TTL失败(数据库访问): key={}, error={}", fullKey, e.getMessage());
         }
     }
 
-    private ImHotspotCachePO loadFromDatabase(String cacheType, String cacheKey) {
+    private ImHotspotCache loadFromDatabase(String cacheType, String cacheKey) {
+        // 第二十三波 im9e：QueryWrapper 三个 eq 条件（cache_key/cache_type/del_flag，顺序与字面量一致）
+        // 原样下沉至适配器 selectByFullKey，运行时命中的 SQL 绑定与改造前完全相同。
         String fullKey = buildFullKey(cacheType, cacheKey);
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ImHotspotCachePO>();
-        wrapper.eq("cache_key", fullKey)
-               .eq("cache_type", cacheType)
-               .eq("del_flag", 0);
-        return hotspotMapper.selectOne(wrapper);
+        return hotspotRepository.selectByFullKey(cacheType, fullKey);
     }
 
     public void saveToDatabase(String cacheType, String cacheKey, String cacheValue) {
         String fullKey = buildFullKey(cacheType, cacheKey);
 
-        ImHotspotCachePO po = new ImHotspotCachePO();
+        ImHotspotCache po = hotspotRepository.create();
         po.setHotspotId(UUID.randomUUID().toString());
         po.setCacheKey(fullKey);
         po.setCacheValue(cacheValue);
@@ -165,12 +164,12 @@ public class ImHotspotCacheService {
         po.setLastAccessTime(LocalDateTime.now());
         po.setExpireTime(LocalDateTime.now().plusMinutes(HOTSPOT_EXPIRE_MINUTES));
 
-        hotspotMapper.insert(po);
+        hotspotRepository.insert(po);
         log.debug("[IM-Hotspot] 保存到数据库: key={}", fullKey);
     }
 
     public List<HotspotCacheDTO> getHotspots(String cacheType, int limit) {
-        List<ImHotspotCachePO> hotspots = hotspotMapper.selectHotspotsByType(cacheType, limit);
+        List<ImHotspotCache> hotspots = hotspotRepository.selectHotspotsByType(cacheType, limit);
         return hotspots.stream()
                 .map(this::convertToDTO)
                 .toList();
@@ -197,14 +196,14 @@ public class ImHotspotCacheService {
         log.info("[IM-Hotspot] 开始清理过期热点...");
 
         try {
-            List<ImHotspotCachePO> expiringSoon = hotspotMapper.selectExpiringSoon(5);
+            List<ImHotspotCache> expiringSoon = hotspotRepository.selectExpiringSoon(5);
 
-            for (ImHotspotCachePO po : expiringSoon) {
+            for (ImHotspotCache po : expiringSoon) {
                 AccessCounter counter = accessCounters.get(po.getCacheKey());
                 if (counter == null || counter.getCount() < HOTSPOT_HIT_THRESHOLD) {
                     evict(po.getCacheType(), po.getCacheKey());
                 } else {
-                    hotspotMapper.refreshHotspotTTL(po.getCacheKey());
+                    hotspotRepository.refreshHotspotTTL(po.getCacheKey());
                 }
             }
 
@@ -222,7 +221,7 @@ public class ImHotspotCacheService {
         try {
             for (Map.Entry<String, AccessCounter> entry : accessCounters.entrySet()) {
                 if (entry.getValue().getCount() > 0) {
-                    hotspotMapper.incrementHitCount(entry.getKey());
+                    hotspotRepository.incrementHitCount(entry.getKey());
                 }
             }
         } catch (org.springframework.dao.DataAccessException e) {
@@ -234,7 +233,7 @@ public class ImHotspotCacheService {
         return "im:hotspot:" + cacheType + ":" + cacheKey;
     }
 
-    private HotspotCacheDTO convertToDTO(ImHotspotCachePO po) {
+    private HotspotCacheDTO convertToDTO(ImHotspotCache po) {
         return new HotspotCacheDTO(
                 po.getHotspotId(),
                 po.getCacheKey(),
