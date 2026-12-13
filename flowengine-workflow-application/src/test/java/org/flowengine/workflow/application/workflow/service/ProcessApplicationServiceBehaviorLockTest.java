@@ -8,19 +8,19 @@ import org.flowengine.workflow.application.workflow.dto.StartProcessDTO;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstSubscribePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStepDetail;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.InstSubscribeRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -76,11 +76,11 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Mock
     private ProcessInstanceRepository processInstanceRepository;
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
     @Mock
-    private InstStepMapper instStepMapper;
+    private InstStepQueryRepository instStepQueryRepository;
     @Mock
     private WorkflowStatsCounterService statsCounterService;
     @Mock
@@ -88,28 +88,26 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Mock
     private SendMsgApplicationService sendMsgApplicationService;
     @Mock
-    private InstUrgeMapper instUrgeMapper;
+    private InstUrgeRepository instUrgeRepository;
     @Mock
-    private TimingSubmitMapper timingSubmitMapper;
+    private InstFavoriteRepository instFavoriteRepository;
     @Mock
-    private InstFavoriteMapper instFavoriteMapper;
-    @Mock
-    private InstSubscribeMapper instSubscribeMapper;
+    private InstSubscribeRepository instSubscribeRepository;
     @Mock
     private UserResolveDomainService.SysDeptFacade sysDeptFacade;
     @Mock
     private SerialNumberApplicationService serialNumberApplicationService;
     @Mock
-    private WorkflowModelMapper workflowModelMapper;
+    private WorkflowModelRepository workflowModelRepository;
 
     private ProcessApplicationService service;
 
     private ProcessApplicationService service() {
         if (service == null) {
-            service = new ProcessApplicationService(processInstanceRepository, flowableEngineService,
-                    instInfoMapper, instStepMapper, statsCounterService, documentProcessingService,
-                    sendMsgApplicationService, instUrgeMapper, timingSubmitMapper, instFavoriteMapper,
-                    instSubscribeMapper, sysDeptFacade, serialNumberApplicationService, workflowModelMapper);
+            service = new ProcessApplicationService(processInstanceRepository, flowableEngineGateway,
+                    instInfoRepository, instStepQueryRepository, statsCounterService, documentProcessingService,
+                    sendMsgApplicationService, instUrgeRepository, instFavoriteRepository,
+                    instSubscribeRepository, sysDeptFacade, serialNumberApplicationService, workflowModelRepository);
         }
         return service;
     }
@@ -123,8 +121,8 @@ class ProcessApplicationServiceBehaviorLockTest {
         return dto;
     }
 
-    private static InstInfoPO proc(String instId, String starter, Integer status) {
-        InstInfoPO po = new InstInfoPO();
+    private static InstInfo proc(String instId, String starter, Integer status) {
+        InstInfo po = new InstInfo();
         po.setInstId(instId);
         po.setStarter(starter);
         po.setStatus(status);
@@ -137,23 +135,23 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("startProcess：procKey 查无 → 「Process not found: leave」，不落库不启动引擎")
     void 发起流程查无异常() {
-        when(instInfoMapper.selectByProcKey("leave")).thenReturn(null);
+        when(instInfoRepository.findFirstByProcKey("leave")).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> service().startProcess(startDto(null), "1001"))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("Process not found: leave");
 
-        verify(instInfoMapper, never()).insert(any(InstInfoPO.class));
-        verifyNoInteractions(flowableEngineService);
+        verify(instInfoRepository, never()).insert(any(InstInfo.class));
+        verifyNoInteractions(flowableEngineGateway);
     }
 
     @Test
     @DisplayName("startProcess：落库字段集与 VO 映射逐字；流水号键取模型主键，缺模型回退 procInfo.modelid")
     void 发起流程字段集() {
-        when(instInfoMapper.selectByProcKey("leave")).thenReturn(proc(null, null, null));
-        WorkflowModelPO model = new WorkflowModelPO();
+        when(instInfoRepository.findFirstByProcKey("leave")).thenReturn(java.util.Optional.of(proc(null, null, null)));
+        WorkflowModel model = new WorkflowModel();
         model.setId(55L);
-        when(workflowModelMapper.selectByModelKey("leave")).thenReturn(model);
+        when(workflowModelRepository.findByModelKey("leave")).thenReturn(java.util.Optional.of(model));
         when(serialNumberApplicationService.generateSerialNumber(eq("55"), anyString()))
                 .thenAnswer(inv -> "SN-" + inv.getArgument(1));
         StartProcessDTO dto = startDto(null);
@@ -164,9 +162,9 @@ class ProcessApplicationServiceBehaviorLockTest {
 
         ProcessInstanceVO vo = service().startProcess(dto, "1001");
 
-        ArgumentCaptor<InstInfoPO> saved = ArgumentCaptor.forClass(InstInfoPO.class);
-        verify(instInfoMapper).insert(saved.capture());
-        InstInfoPO po = saved.getValue();
+        ArgumentCaptor<InstInfo> saved = ArgumentCaptor.forClass(InstInfo.class);
+        verify(instInfoRepository).insert(saved.capture());
+        InstInfo po = saved.getValue();
         assertThat(po.getName()).isEqualTo("出差申请");
         assertThat(po.getInstId()).hasSize(32).matches("[0-9a-f]{32}");
         assertThat(po.getSn()).isEqualTo("SN-" + po.getInstId());
@@ -186,7 +184,7 @@ class ProcessApplicationServiceBehaviorLockTest {
         assertThat(po.getCreateTime()).isNotNull();
 
         ArgumentCaptor<Map<String, Object>> engineVars = ArgumentCaptor.forClass(Map.class);
-        verify(flowableEngineService).startProcessInstance(eq("leave"), eq(po.getInstId()), engineVars.capture());
+        verify(flowableEngineGateway).startProcessInstance(eq("leave"), eq(po.getInstId()), engineVars.capture());
         assertThat(engineVars.getValue())
                 .containsEntry("k", "v")
                 .containsEntry("instId", po.getInstId())
@@ -208,8 +206,8 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("startProcess：无模型时流水号键回退 procInfo.modelid；title 缺省用 procInfo.name")
     void 发起流程缺省回退() {
-        when(instInfoMapper.selectByProcKey("leave")).thenReturn(proc(null, null, null));
-        when(workflowModelMapper.selectByModelKey("leave")).thenReturn(null);
+        when(instInfoRepository.findFirstByProcKey("leave")).thenReturn(java.util.Optional.of(proc(null, null, null)));
+        when(workflowModelRepository.findByModelKey("leave")).thenReturn(java.util.Optional.empty());
         when(serialNumberApplicationService.generateSerialNumber(eq("m-1"), anyString())).thenReturn("SN-X");
 
         ProcessInstanceVO vo = service().startProcess(startDto("URGENT"), "1001");
@@ -221,10 +219,10 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getProcessInstance：查无 → null；命中逐字段映射（startime→startTime、taskid→taskId）")
     void 单查实例映射() {
-        when(instInfoMapper.selectByInstId("i-1")).thenReturn(null);
+        when(instInfoRepository.findByInstId("i-1")).thenReturn(java.util.Optional.empty());
         assertThat(service().getProcessInstance("i-1")).isNull();
 
-        InstInfoPO po = proc("i-1", "1001", 2);
+        InstInfo po = proc("i-1", "1001", 2);
         LocalDateTime t = LocalDateTime.of(2026, 12, 1, 9, 0);
         po.setStartime(t);
         po.setTaskid("t-9");
@@ -234,7 +232,7 @@ class ProcessApplicationServiceBehaviorLockTest {
         po.setNum("N1");
         po.setCurrentStepId("cs");
         po.setCurrentStepName("当前步");
-        when(instInfoMapper.selectByInstId("i-1")).thenReturn(po);
+        when(instInfoRepository.findByInstId("i-1")).thenReturn(java.util.Optional.of(po));
 
         ProcessInstanceVO vo = service().getProcessInstance("i-1");
 
@@ -250,17 +248,17 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getProcessInstanceList：starter+status / 仅 starter / 无 starter 三分支路由")
     void 列表三分支() {
-        when(instInfoMapper.selectByStarterAndStatus("1001", 2, 0, 10)).thenReturn(List.of());
+        when(instInfoRepository.findByStarterAndStatus("1001", 2, 0, 10)).thenReturn(List.of());
         service().getProcessInstanceList("1001", "2", 0, 10);
-        verify(instInfoMapper).selectByStarterAndStatus("1001", 2, 0, 10);
+        verify(instInfoRepository).findByStarterAndStatus("1001", 2, 0, 10);
 
-        when(instInfoMapper.selectByStarter("1001", 0, 10)).thenReturn(List.of());
+        when(instInfoRepository.findByStarter("1001", 0, 10)).thenReturn(List.of());
         service().getProcessInstanceList("1001", " ", 0, 10);
-        verify(instInfoMapper).selectByStarter("1001", 0, 10);
+        verify(instInfoRepository).findByStarter("1001", 0, 10);
 
-        when(instInfoMapper.selectAll(0, 10)).thenReturn(List.of(proc("i-1", "1001", 3)));
+        when(instInfoRepository.findAll(0, 10)).thenReturn(List.of(proc("i-1", "1001", 3)));
         List<ProcessInstanceVO> all = service().getProcessInstanceList(null, null, 0, 10);
-        verify(instInfoMapper).selectAll(0, 10);
+        verify(instInfoRepository).findAll(0, 10);
         assertThat(all).hasSize(1);
         assertThat(all.get(0).getStatusText()).isEqualTo("Completed");
     }
@@ -268,13 +266,13 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getHistoryList：五键逐字；dealTime/receiveTime 走 toString，null 保持 null")
     void 历史五键() {
-        InstStepPO step = new InstStepPO();
+        InstStepDetail step = new InstStepDetail();
         step.setStepId("s-1");
         step.setStepName("审批");
         step.setDealUser("u1");
         LocalDateTime dt = LocalDateTime.of(2026, 12, 2, 8, 0);
         step.setDealTime(dt);
-        when(instStepMapper.selectByInstId("i-1")).thenReturn(List.of(step));
+        when(instStepQueryRepository.findByInstId("i-1")).thenReturn(List.of(step));
 
         List<Map<String, Object>> history = service().getHistoryList("i-1");
 
@@ -287,25 +285,25 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("cancelProcess：三段异常文案与顺序；成功时 status=4 整行 updateByInstId")
     void 撤销流程() {
-        when(instInfoMapper.selectByInstId("i-1")).thenReturn(null);
+        when(instInfoRepository.findByInstId("i-1")).thenReturn(java.util.Optional.empty());
         assertThatThrownBy(() -> service().cancelProcess("i-1", "1001", "r"))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("Process instance not found");
 
-        when(instInfoMapper.selectByInstId("i-1")).thenReturn(proc("i-1", "2002", 2));
+        when(instInfoRepository.findByInstId("i-1")).thenReturn(java.util.Optional.of(proc("i-1", "2002", 2)));
         assertThatThrownBy(() -> service().cancelProcess("i-1", "1001", "r"))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("Only starter can cancel process");
 
-        when(instInfoMapper.selectByInstId("i-1")).thenReturn(proc("i-1", "1001", 3));
+        when(instInfoRepository.findByInstId("i-1")).thenReturn(java.util.Optional.of(proc("i-1", "1001", 3)));
         assertThatThrownBy(() -> service().cancelProcess("i-1", "1001", "r"))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("Process already completed, cannot cancel");
 
-        when(instInfoMapper.selectByInstId("i-1")).thenReturn(proc("i-1", "1001", 2));
+        when(instInfoRepository.findByInstId("i-1")).thenReturn(java.util.Optional.of(proc("i-1", "1001", 2)));
         service().cancelProcess("i-1", "1001", "r");
-        ArgumentCaptor<InstInfoPO> updated = ArgumentCaptor.forClass(InstInfoPO.class);
-        verify(instInfoMapper).updateByInstId(updated.capture());
+        ArgumentCaptor<InstInfo> updated = ArgumentCaptor.forClass(InstInfo.class);
+        verify(instInfoRepository).updateByInstId(updated.capture());
         assertThat(updated.getValue().getStatus()).isEqualTo(4);
         assertThat(updated.getValue().getName()).isEqualTo("请假");
     }
@@ -313,25 +311,24 @@ class ProcessApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getVariables/setVariable 原样委托引擎")
     void 变量委托() {
-        when(flowableEngineService.getVariables("i-1")).thenReturn(Map.of("a", 1));
+        when(flowableEngineGateway.getVariables("i-1")).thenReturn(Map.of("a", 1));
         assertThat(service().getVariables("i-1")).containsEntry("a", 1);
         service().setVariable("i-1", "x", "y");
-        verify(flowableEngineService).setVariable("i-1", "x", "y");
+        verify(flowableEngineGateway).setVariable("i-1", "x", "y");
     }
 
     @Test
     @DisplayName("toggleFavorite：已存在→删除返回 false；不存在→插入(userId/instId/createTime)返回 true")
     void 收藏切换() {
-        when(instFavoriteMapper.existsByUserAndInst("1001", "i-1")).thenReturn(1);
+        when(instFavoriteRepository.existsByUserAndInst("1001", "i-1")).thenReturn(true);
         assertThat(service().toggleFavorite("i-1", "1001")).isFalse();
-        verify(instFavoriteMapper).deleteByUserAndInst("1001", "i-1");
-        verify(instFavoriteMapper, never()).insert(any(org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO.class));
+        verify(instFavoriteRepository).deleteByUserAndInst("1001", "i-1");
+        verify(instFavoriteRepository, never()).save(any(InstFavorite.class));
 
-        when(instFavoriteMapper.existsByUserAndInst("1001", "i-1")).thenReturn(0);
+        when(instFavoriteRepository.existsByUserAndInst("1001", "i-1")).thenReturn(false);
         assertThat(service().toggleFavorite("i-1", "1001")).isTrue();
-        ArgumentCaptor<org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO> fav =
-                ArgumentCaptor.forClass(org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO.class);
-        verify(instFavoriteMapper).insert(fav.capture());
+        ArgumentCaptor<InstFavorite> fav = ArgumentCaptor.forClass(InstFavorite.class);
+        verify(instFavoriteRepository).save(fav.capture());
         assertThat(fav.getValue().getUserId()).isEqualTo("1001");
         assertThat(fav.getValue().getInstId()).isEqualTo("i-1");
         assertThat(fav.getValue().getCreateTime()).isNotNull();
@@ -344,14 +341,14 @@ class ProcessApplicationServiceBehaviorLockTest {
         assertThat(r1).containsEntry("success", false).containsEntry("message", "Instance ID cannot be empty");
         Map<String, Object> r2 = service().flowSubscribe("i-1", null, "all");
         assertThat(r2).containsEntry("message", "User ID cannot be empty");
-        verifyNoInteractions(instSubscribeMapper);
+        verifyNoInteractions(instSubscribeRepository);
     }
 
     @Test
     @DisplayName("flowSubscribe 订阅：Redis 先写 7 天、DB 无记录则插入全字段；type 归一小写")
     void 订阅落库顺序() {
         try (MockedStatic<RedisUtils> redis = mockStatic(RedisUtils.class)) {
-            when(instSubscribeMapper.existsByUserAndInst("i-1", "1001")).thenReturn(0);
+            when(instSubscribeRepository.existsByUserAndInst("i-1", "1001")).thenReturn(0);
 
             Map<String, Object> result = service().flowSubscribe("i-1", "1001", "ALL");
 
@@ -360,8 +357,8 @@ class ProcessApplicationServiceBehaviorLockTest {
                     .containsEntry("message", "Subscribe success");
             redis.verify(() -> RedisUtils.setCacheObject(
                     eq("workflow:subscribe:i-1:1001"), any(Map.class), eq(Duration.ofDays(7))));
-            ArgumentCaptor<InstSubscribePO> sub = ArgumentCaptor.forClass(InstSubscribePO.class);
-            verify(instSubscribeMapper).insert(sub.capture());
+            ArgumentCaptor<InstSubscribe> sub = ArgumentCaptor.forClass(InstSubscribe.class);
+            verify(instSubscribeRepository).insert(sub.capture());
             assertThat(sub.getValue().getSubscribeType()).isEqualTo("all");
             assertThat(sub.getValue().getDelFlag()).isEqualTo(0);
             assertThat(sub.getValue().getExpireTime()).isAfter(LocalDateTime.now().minusMinutes(1));
@@ -372,13 +369,13 @@ class ProcessApplicationServiceBehaviorLockTest {
     @DisplayName("flowSubscribe 订阅：已有记录改期不重复插入；落库内部异常被吞掉仍返回成功")
     void 订阅改期与异常吞掉() {
         try (MockedStatic<RedisUtils> redis = mockStatic(RedisUtils.class)) {
-            when(instSubscribeMapper.existsByUserAndInst("i-1", "1001")).thenReturn(1);
+            when(instSubscribeRepository.existsByUserAndInst("i-1", "1001")).thenReturn(1);
             Map<String, Object> result = service().flowSubscribe("i-1", "1001", null);
             assertThat(result).containsEntry("success", true).containsEntry("type", "all");
-            verify(instSubscribeMapper).updateExpireTime(eq("i-1"), eq("1001"), any(LocalDateTime.class));
-            verify(instSubscribeMapper, never()).insert(any(InstSubscribePO.class));
+            verify(instSubscribeRepository).updateExpireTime(eq("i-1"), eq("1001"), any(LocalDateTime.class));
+            verify(instSubscribeRepository, never()).insert(any(InstSubscribe.class));
 
-            when(instSubscribeMapper.existsByUserAndInst("i-1", "1001")).thenThrow(new RuntimeException("db"));
+            when(instSubscribeRepository.existsByUserAndInst("i-1", "1001")).thenThrow(new RuntimeException("db"));
             Map<String, Object> afterFail = service().flowSubscribe("i-1", "1001", "all");
             // saveSubscribeRecord 内部 try/catch 吞异常，主流程仍成功
             assertThat(afterFail).containsEntry("success", true);
@@ -394,7 +391,7 @@ class ProcessApplicationServiceBehaviorLockTest {
             }
             redis.verify(() -> RedisUtils.deleteObject("workflow:subscribe:i-1:1001"),
                     org.mockito.Mockito.times(3));
-            verify(instSubscribeMapper, org.mockito.Mockito.times(3)).unsubscribe("i-1", "1001");
+            verify(instSubscribeRepository, org.mockito.Mockito.times(3)).unsubscribe("i-1", "1001");
         }
     }
 
@@ -402,35 +399,35 @@ class ProcessApplicationServiceBehaviorLockTest {
     @DisplayName("urgeProcess/getUrgeList：催办落库四字段与查询透传")
     void 催办透传() {
         service().urgeProcess("i-1", "1001", "快点");
-        ArgumentCaptor<InstUrgePO> urge = ArgumentCaptor.forClass(InstUrgePO.class);
-        verify(instUrgeMapper).insert(urge.capture());
+        ArgumentCaptor<InstUrge> urge = ArgumentCaptor.forClass(InstUrge.class);
+        verify(instUrgeRepository).insert(urge.capture());
         assertThat(urge.getValue().getInstId()).isEqualTo("i-1");
         assertThat(urge.getValue().getFromUserId()).isEqualTo("1001");
         assertThat(urge.getValue().getMessage()).isEqualTo("快点");
         assertThat(urge.getValue().getCreateTime()).isNotNull();
 
-        InstUrgePO row = new InstUrgePO();
+        InstUrge row = new InstUrge();
         row.setInstId("i-1");
-        when(instUrgeMapper.selectByInstId("i-1")).thenReturn(List.of(row));
+        when(instUrgeRepository.findByInstId("i-1")).thenReturn(List.of(row));
         assertThat(service().getUrgeList("i-1")).containsExactly(row);
     }
 
     @Test
     @DisplayName("getUserSubscribes/getInstSubscribers：四键输出与仅 userId 列")
     void 订阅查询() {
-        InstSubscribePO sub = new InstSubscribePO();
+        InstSubscribe sub = new InstSubscribe();
         sub.setInstId("i-1");
         sub.setUserId("1001");
         sub.setSubscribeType("all");
         LocalDateTime t = LocalDateTime.of(2026, 12, 3, 0, 0);
         sub.setSubscribeTime(t);
-        when(instSubscribeMapper.selectByUserId("1001", 20, 10)).thenReturn(List.of(sub));
+        when(instSubscribeRepository.selectByUserId("1001", 20, 10)).thenReturn(List.of(sub));
         List<Map<String, Object>> rows = service().getUserSubscribes("1001", 2, 10);
         assertThat(rows.get(0)).containsOnlyKeys("instId", "subscribeType", "subscribeTime", "expireTime");
         assertThat(rows.get(0).get("subscribeTime")).isEqualTo(t.toString());
         assertThat(rows.get(0).get("expireTime")).isNull();
 
-        when(instSubscribeMapper.selectByInstId("i-1")).thenReturn(List.of(sub));
+        when(instSubscribeRepository.selectByInstId("i-1")).thenReturn(List.of(sub));
         assertThat(service().getInstSubscribers("i-1")).containsExactly("1001");
     }
 }

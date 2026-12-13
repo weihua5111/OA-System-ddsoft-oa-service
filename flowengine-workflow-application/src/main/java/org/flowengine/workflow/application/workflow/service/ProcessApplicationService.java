@@ -7,12 +7,23 @@ import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.definition.SerialNumberApplicationService;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStepDetail;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.InstSubscribeRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.*;
-import org.flowengine.workflow.infrastructure.workflow.persistence.*;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -25,25 +36,23 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ProcessApplicationService {
-
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessApplicationService.class);
 
     private final ProcessInstanceRepository processInstanceRepository;
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
     private final WorkflowStatsCounterService statsCounterService;
     private final DocumentProcessingService documentProcessingService;
     private final SendMsgApplicationService sendMsgApplicationService;
-    private final InstUrgeMapper instUrgeMapper;
-    private final TimingSubmitMapper timingSubmitMapper;
-    private final InstFavoriteMapper instFavoriteMapper;
-    private final InstSubscribeMapper instSubscribeMapper;
+    private final InstUrgeRepository instUrgeRepository;
+    private final InstFavoriteRepository instFavoriteRepository;
+    private final InstSubscribeRepository instSubscribeRepository;
     /** 导出数据范围要含"本部门"，需按 deptId 取成员；该门面由 api 模块适配 sys_dept/sys_user。 */
     private final UserResolveDomainService.SysDeptFacade sysDeptFacade;
     /** 流水号统一走编号配置生成（键=模型主键，各发起路径共用） */
     private final SerialNumberApplicationService serialNumberApplicationService;
-    private final WorkflowModelMapper workflowModelMapper;
+    private final WorkflowModelRepository workflowModelRepository;
 
     private static final String SUBSCRIBE_PREFIX = "workflow:subscribe:";
 
@@ -52,16 +61,16 @@ public class ProcessApplicationService {
         log.info("Start process: procKey={}, userId={}, businessKey={}",
                 dto.getProcKey(), userId, dto.getBusinessKey());
 
-        InstInfoPO procInfo = instInfoMapper.selectByProcKey(dto.getProcKey());
+        InstInfo procInfo = instInfoRepository.findFirstByProcKey(dto.getProcKey()).orElse(null);
         if (procInfo == null) {
             throw new WorkflowBusinessException("Process not found: " + dto.getProcKey());
         }
 
-        InstInfoPO instInfo = new InstInfoPO();
+        InstInfo instInfo = new InstInfo();
         instInfo.setInstId(generateInstId());
         instInfo.setName(dto.getTitle() != null ? dto.getTitle() : procInfo.getName());
         // 流水号统一走编号配置生成（键=模型主键），替代「SN」+毫秒占位号
-        var serialModel = workflowModelMapper.selectByModelKey(dto.getProcKey());
+        var serialModel = workflowModelRepository.findByModelKey(dto.getProcKey()).orElse(null);
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(
                 serialModel != null && serialModel.getId() != null ? String.valueOf(serialModel.getId()) : procInfo.getModelid(),
                 instInfo.getInstId()));
@@ -85,7 +94,7 @@ public class ProcessApplicationService {
         instInfo.setDelFlag(0);
         instInfo.setCreateTime(LocalDateTime.now());
 
-        instInfoMapper.insert(instInfo);
+        instInfoRepository.insert(instInfo);
 
         Map<String, Object> variables = dto.getVariables();
         if (variables == null) {
@@ -94,7 +103,7 @@ public class ProcessApplicationService {
         variables.put("instId", instInfo.getInstId());
         variables.put("starter", userId);
 
-        flowableEngineService.startProcessInstance(dto.getProcKey(), instInfo.getInstId(), variables);
+        flowableEngineGateway.startProcessInstance(dto.getProcKey(), instInfo.getInstId(), variables);
         // N3-03：Redis 申请计数挂到事务提交后，事务回滚不再泄漏 apply 计数。
         runAfterCommit(() -> statsCounterService.onProcessStarted(userId));
 
@@ -127,27 +136,27 @@ public class ProcessApplicationService {
 
     public ProcessInstanceVO getProcessInstance(String instId) {
         log.info("Get process instance: instId={}", instId);
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         return convertToVO(instInfo);
     }
 
     public List<ProcessInstanceVO> getProcessInstanceList(String starter, String status, int offset, int limit) {
-        List<InstInfoPO> list;
+        List<InstInfo> list;
         if (starter != null && !starter.isBlank()) {
             if (status != null && !status.isBlank()) {
-                list = instInfoMapper.selectByStarterAndStatus(starter, Integer.parseInt(status), offset, limit);
+                list = instInfoRepository.findByStarterAndStatus(starter, Integer.parseInt(status), offset, limit);
             } else {
-                list = instInfoMapper.selectByStarter(starter, offset, limit);
+                list = instInfoRepository.findByStarter(starter, offset, limit);
             }
         } else {
-            list = instInfoMapper.selectAll(offset, limit);
+            list = instInfoRepository.findAll(offset, limit);
         }
         return list.stream().map(this::convertToVO).collect(Collectors.toList());
     }
 
     public List<Map<String, Object>> getHistoryList(String instId) {
         log.info("Get process history: instId={}", instId);
-        List<InstStepPO> steps = instStepMapper.selectByInstId(instId);
+        List<InstStepDetail> steps = instStepQueryRepository.findByInstId(instId);
         return steps.stream().map(step -> {
             Map<String, Object> history = new HashMap<>();
             history.put("stepId", step.getStepId());
@@ -162,7 +171,7 @@ public class ProcessApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void cancelProcess(String instId, String userId, String reason) {
         log.info("Cancel process: instId={}, userId={}, reason={}", instId, userId, reason);
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("Process instance not found");
         }
@@ -173,32 +182,33 @@ public class ProcessApplicationService {
             throw new WorkflowBusinessException("Process already completed, cannot cancel");
         }
         instInfo.setStatus(4);
-        instInfoMapper.updateByInstId(instInfo);
+        instInfoRepository.updateByInstId(instInfo);
         log.info("Process cancelled: instId={}", instId);
     }
 
     public Map<String, Object> getVariables(String instId) {
         log.info("Get process variables: instId={}", instId);
-        return flowableEngineService.getVariables(instId);
+        return flowableEngineGateway.getVariables(instId);
     }
 
     public void setVariable(String instId, String variableName, Object value) {
         log.info("Set process variable: instId={}, name={}", instId, variableName);
-        flowableEngineService.setVariable(instId, variableName, value);
+        flowableEngineGateway.setVariable(instId, variableName, value);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleFavorite(String instId, String userId) {
-        int exists = instFavoriteMapper.existsByUserAndInst(userId, instId);
-        if (exists > 0) {
-            instFavoriteMapper.deleteByUserAndInst(userId, instId);
+        boolean exists = instFavoriteRepository.existsByUserAndInst(userId, instId);
+        if (exists) {
+            instFavoriteRepository.deleteByUserAndInst(userId, instId);
             return false;
         } else {
-            InstFavoritePO favorite = new InstFavoritePO();
-            favorite.setUserId(userId);
-            favorite.setInstId(instId);
-            favorite.setCreateTime(LocalDateTime.now());
-            instFavoriteMapper.insert(favorite);
+            InstFavorite favorite = InstFavorite.builder()
+                    .userId(userId)
+                    .instId(instId)
+                    .createTime(LocalDateTime.now())
+                    .build();
+            instFavoriteRepository.save(favorite);
             return true;
         }
     }
@@ -262,9 +272,9 @@ public class ProcessApplicationService {
 
     private void saveSubscribeRecord(String instId, String userId, String type) {
         try {
-            int exists = instSubscribeMapper.existsByUserAndInst(instId, userId);
+            int exists = instSubscribeRepository.existsByUserAndInst(instId, userId);
             if (exists == 0) {
-                InstSubscribePO subscribe = new InstSubscribePO();
+                InstSubscribe subscribe = new InstSubscribe();
                 subscribe.setInstId(instId);
                 subscribe.setUserId(userId);
                 subscribe.setSubscribeType(type);
@@ -272,10 +282,10 @@ public class ProcessApplicationService {
                 subscribe.setExpireTime(LocalDateTime.now().plusDays(7));
                 subscribe.setCreateTime(LocalDateTime.now());
                 subscribe.setDelFlag(0);
-                instSubscribeMapper.insert(subscribe);
+                instSubscribeRepository.insert(subscribe);
                 log.debug("Save subscribe record success: instId={}, userId={}", instId, userId);
             } else {
-                instSubscribeMapper.updateExpireTime(instId, userId, LocalDateTime.now().plusDays(7));
+                instSubscribeRepository.updateExpireTime(instId, userId, LocalDateTime.now().plusDays(7));
                 log.debug("Update subscribe expire time: instId={}, userId={}", instId, userId);
             }
         } catch (Exception e) {
@@ -285,7 +295,7 @@ public class ProcessApplicationService {
 
     private void deleteSubscribeRecord(String instId, String userId) {
         try {
-            instSubscribeMapper.unsubscribe(instId, userId);
+            instSubscribeRepository.unsubscribe(instId, userId);
             log.debug("Delete subscribe record success: instId={}, userId={}", instId, userId);
         } catch (Exception e) {
             log.warn("Delete subscribe record failed: {}", e.getMessage());
@@ -294,7 +304,7 @@ public class ProcessApplicationService {
 
     public List<Map<String, Object>> getUserSubscribes(String userId, int page, int size) {
         int offset = page * size;
-        List<InstSubscribePO> subscribes = instSubscribeMapper.selectByUserId(userId, offset, size);
+        List<InstSubscribe> subscribes = instSubscribeRepository.selectByUserId(userId, offset, size);
         return subscribes.stream().map(sub -> {
             Map<String, Object> item = new HashMap<>();
             item.put("instId", sub.getInstId());
@@ -306,24 +316,24 @@ public class ProcessApplicationService {
     }
 
     public List<String> getInstSubscribers(String instId) {
-        List<InstSubscribePO> subscribes = instSubscribeMapper.selectByInstId(instId);
-        return subscribes.stream().map(InstSubscribePO::getUserId).toList();
+        List<InstSubscribe> subscribes = instSubscribeRepository.selectByInstId(instId);
+        return subscribes.stream().map(InstSubscribe::getUserId).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void urgeProcess(String instId, String userId, String message) {
         log.info("Urge process: instId={}, userId={}", instId, userId);
-        InstUrgePO urge = new InstUrgePO();
+        InstUrge urge = new InstUrge();
         urge.setInstId(instId);
         urge.setFromUserId(userId);
         urge.setMessage(message);
         urge.setCreateTime(LocalDateTime.now());
-        instUrgeMapper.insert(urge);
+        instUrgeRepository.insert(urge);
         log.info("Urge success: instId={}", instId);
     }
 
-    public List<InstUrgePO> getUrgeList(String instId) {
-        return instUrgeMapper.selectByInstId(instId);
+    public List<InstUrge> getUrgeList(String instId) {
+        return instUrgeRepository.findByInstId(instId);
     }
 
     /**
@@ -454,7 +464,7 @@ public class ProcessApplicationService {
         };
     }
 
-    private ProcessInstanceVO convertToVO(InstInfoPO po) {
+    private ProcessInstanceVO convertToVO(InstInfo po) {
         if (po == null) return null;
         ProcessInstanceVO vo = new ProcessInstanceVO();
         vo.setInstId(po.getInstId());
