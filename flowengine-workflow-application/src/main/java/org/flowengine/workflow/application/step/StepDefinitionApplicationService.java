@@ -7,8 +7,8 @@ import org.flowengine.workflow.application.step.dto.StepDefinitionSaveRequest;
 import org.flowengine.workflow.application.step.dto.StepSortRequest;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepDefinitionPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitionMapper;
+import org.flowengine.workflow.domain.model.definition.WfStepDefinition;
+import org.flowengine.workflow.domain.repository.WfStepDefinitionRepository;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +37,8 @@ public class StepDefinitionApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StepDefinitionApplicationService.class);
 
-    private final StepDefinitionMapper stepDefinitionMapper;
+    /** AD-002 第十四批：StepDefinitionPO/Mapper 直连换 domain 端口（薄委托同 Mapper 同 SQL）。 */
+    private final WfStepDefinitionRepository stepDefinitionRepository;
     /** PR #4 替代 v3 表：所有 step setting 读改走 legacy 表 */
     private final StepSettingRepository stepSettingLegacyRepository;
     /** 从 BPMN 回填真实步骤名（step_name 落库时写成了 step_id） */
@@ -70,14 +71,14 @@ public class StepDefinitionApplicationService {
         log.info("查询步骤定义列表: definitionId={}, stepType={}", definitionId, stepType);
 
         // 1. 主源：fe_wf_step_definition 表
-        List<StepDefinitionPO> list = stepDefinitionMapper.selectByDefinitionId(definitionId);
+        List<WfStepDefinition> list = stepDefinitionRepository.findByDefinitionId(definitionId);
         if (list == null || list.isEmpty()) {
-            list = stepDefinitionMapper.selectByProcId(definitionId);
+            list = stepDefinitionRepository.findByProcId(definitionId);
         }
 
         // 2. 收集主源的 stepId 集合（用于去重）
         java.util.Set<String> existingStepIds = new java.util.HashSet<>();
-        for (StepDefinitionPO po : list) {
+        for (WfStepDefinition po : list) {
             if (po.getStepId() != null) {
                 existingStepIds.add(po.getStepId());
             }
@@ -94,7 +95,7 @@ public class StepDefinitionApplicationService {
                         continue;
                     }
                     // 构造虚拟 StepDefinitionPO，让 fillStepSetting 能正常处理它
-                    StepDefinitionPO virtual = new StepDefinitionPO();
+                    WfStepDefinition virtual = new WfStepDefinition();
                     virtual.setDefinitionId(definitionId);
                     virtual.setStepId(stepId);
                     virtual.setStepKey(stepId);
@@ -196,12 +197,12 @@ public class StepDefinitionApplicationService {
         }
         try {
             // mapper.step.StepDefinitionMapper.existsByStepKey 已经做成 @Select 注解，不再依赖 xml。
-            int exists = stepDefinitionMapper.existsByStepKey(definitionId, stepId, -1L);
+            int exists = stepDefinitionRepository.existsByStepKey(definitionId, stepId, -1L);
             if (exists > 0) {
                 // 已存在 → 不覆盖（BPMN 编辑器维护着 step_definition 的细节字段）
                 return;
             }
-            StepDefinitionPO po = new StepDefinitionPO();
+            WfStepDefinition po = new WfStepDefinition();
             po.setDefinitionId(definitionId);
             po.setStepId(stepId);
             po.setStepKey(stepId);
@@ -216,7 +217,7 @@ public class StepDefinitionApplicationService {
             po.setUpdateBy("system");
             po.setCreateTime(LocalDateTime.now());
             po.setUpdateTime(LocalDateTime.now());
-            int rows = stepDefinitionMapper.insert(po);
+            int rows = stepDefinitionRepository.insert(po);
             if (rows > 0) {
                 log.info("syncStepDefinitionFromSetting: 同步新增 step_definition 行: definitionId={}, stepId={}, id={}",
                         definitionId, stepId, po.getId());
@@ -325,12 +326,12 @@ public class StepDefinitionApplicationService {
      * 内部方法：获取步骤定义详情
      */
     private StepDefinitionDTO getStepDefinitionDetail(Long stepId, String definitionId, String starter, String procid, String instId, String taskId) {
-        StepDefinitionPO po = null;
+        WfStepDefinition po = null;
         if (stepId != null) {
-            po = stepDefinitionMapper.selectByStepId(String.valueOf(stepId));
+            po = stepDefinitionRepository.findByStepId(String.valueOf(stepId));
         }
         if (po == null && StringUtils.hasText(definitionId)) {
-            po = stepDefinitionMapper.selectByDefinitionIdAndStepKey(definitionId, String.valueOf(stepId));
+            po = stepDefinitionRepository.findByDefinitionIdAndStepKey(definitionId, String.valueOf(stepId));
         }
         return convertToDTO(po);
     }
@@ -397,7 +398,7 @@ public class StepDefinitionApplicationService {
                     + ", expected=" + expected + ", actual=" + actual + ", failed=" + failed);
         }
         // 二次校验：按 definitionId 反查总数
-        List<StepDefinitionPO> verifiedList = stepDefinitionMapper.selectByDefinitionId(request.getDefinitionId());
+        List<WfStepDefinition> verifiedList = stepDefinitionRepository.findByDefinitionId(request.getDefinitionId());
         int verifiedCount = verifiedList == null ? 0 : verifiedList.size();
         if (verifiedCount < expected) {
             throw new IllegalStateException("批量保存步骤定义持久化校验失败: definitionId=" + request.getDefinitionId()
@@ -418,7 +419,7 @@ public class StepDefinitionApplicationService {
         if (stepId != null) {
             try {
                 Long id = Long.parseLong(stepId);
-                stepDefinitionMapper.deleteById(id);
+                stepDefinitionRepository.deleteById(id);
             } catch (NumberFormatException e) {
                 log.warn("stepId 不是有效的数字: {}", stepId);
             }
@@ -455,13 +456,13 @@ public class StepDefinitionApplicationService {
             Long stepId = stepIdLongs.get(i);
             int sortOrder = i + 1;
             int stepOrder = i + 1;
-            stepDefinitionMapper.updateSortOrder(stepId, sortOrder, stepOrder, String.valueOf(userId));
+            stepDefinitionRepository.updateSortOrder(stepId, sortOrder, stepOrder, String.valueOf(userId));
         }
         // 同事务内反查校验：每条 step 的 sortOrder 必须与请求列表中位置一致
         for (int i = 0; i < stepIdLongs.size(); i++) {
             Long stepId = stepIdLongs.get(i);
             int expectedOrder = i + 1;
-            StepDefinitionPO verified = stepDefinitionMapper.selectByStepId(String.valueOf(stepId));
+            WfStepDefinition verified = stepDefinitionRepository.findByStepId(String.valueOf(stepId));
             if (verified == null || verified.getStepOrder() == null
                     || verified.getStepOrder().intValue() != expectedOrder) {
                 throw new IllegalStateException("步骤排序持久化校验失败: stepId=" + stepId
@@ -476,7 +477,7 @@ public class StepDefinitionApplicationService {
      * 保存步骤定义（内部方法，返回 SaveResult）
      */
     private SaveResult saveStepDefinition(StepDefinitionSaveRequest request, Long userId) {
-        StepDefinitionPO po = new StepDefinitionPO();
+        WfStepDefinition po = new WfStepDefinition();
         po.setStepId(request.getStepId() != null ? String.valueOf(request.getStepId()) : generateStepId());
         po.setDefinitionId(request.getDefinitionId());
         po.setStepKey(request.getStepKey());
@@ -503,7 +504,7 @@ public class StepDefinitionApplicationService {
             }
             po.setUpdateBy(String.valueOf(userId));
             po.setUpdateTime(LocalDateTime.now());
-            int rows = stepDefinitionMapper.updateById(po);
+            int rows = stepDefinitionRepository.updateById(po);
             if (rows <= 0 || po.getId() == null) {
                 throw new IllegalStateException("更新步骤定义失败(影响行数=0): id=" + po.getId());
             }
@@ -514,7 +515,7 @@ public class StepDefinitionApplicationService {
             po.setCreateTime(LocalDateTime.now());
             po.setUpdateBy(String.valueOf(userId));
             po.setUpdateTime(LocalDateTime.now());
-            int rows = stepDefinitionMapper.insert(po);
+            int rows = stepDefinitionRepository.insert(po);
             if (rows <= 0 || po.getId() == null) {
                 throw new IllegalStateException("新增步骤定义失败(影响行数=0): stepId=" + po.getStepId());
             }
@@ -522,7 +523,7 @@ public class StepDefinitionApplicationService {
             log.info("新增步骤定义成功: id={}, stepId={}", po.getId(), po.getStepId());
         }
         // 同事务内反查校验
-        StepDefinitionPO verified = stepDefinitionMapper.selectById(persistedId);
+        WfStepDefinition verified = stepDefinitionRepository.findById(persistedId);
         if (verified == null || !request.getDefinitionId().equals(verified.getDefinitionId())) {
             throw new IllegalStateException("步骤定义持久化校验失败: id=" + persistedId
                     + ", definitionId=" + request.getDefinitionId() + ", verified=" + verified);
@@ -533,7 +534,7 @@ public class StepDefinitionApplicationService {
     /**
      * 转换为DTO
      */
-    private StepDefinitionDTO convertToDTO(StepDefinitionPO po) {
+    private StepDefinitionDTO convertToDTO(WfStepDefinition po) {
         if (po == null) {
             return null;
         }

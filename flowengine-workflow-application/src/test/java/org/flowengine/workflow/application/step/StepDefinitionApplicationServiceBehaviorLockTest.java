@@ -6,8 +6,8 @@ import org.flowengine.workflow.application.step.dto.StepDefinitionSaveRequest;
 import org.flowengine.workflow.application.step.dto.StepSortRequest;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepDefinitionPO;
+import org.flowengine.workflow.domain.model.definition.WfStepDefinition;
+import org.flowengine.workflow.domain.repository.WfStepDefinitionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -70,7 +70,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     private static final String DEF_ID = "def-001";
 
     @Mock
-    private StepDefinitionMapper stepDefinitionMapper;
+    private WfStepDefinitionRepository stepDefinitionRepository;
     @Mock
     private StepSettingRepository stepSettingLegacyRepository;
     @Mock
@@ -82,14 +82,14 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @BeforeEach
     void setUp() {
         service = new StepDefinitionApplicationService(
-                stepDefinitionMapper, stepSettingLegacyRepository, bpmnStepNameResolver);
+                stepDefinitionRepository, stepSettingLegacyRepository, bpmnStepNameResolver);
     }
 
     // ==================== 夹具 ====================
 
     /** 21 个「服务实际触碰字段」全赋可辨识值的 PO，用于锁定 convertToDTO 的读写口径。 */
-    private static StepDefinitionPO fullPo(String stepId, String definitionId) {
-        StepDefinitionPO po = new StepDefinitionPO();
+    private static WfStepDefinition fullModel(String stepId, String definitionId) {
+        WfStepDefinition po = new WfStepDefinition();
         po.setId(100L);
         po.setStepId(stepId);
         po.setDefinitionId(definitionId);
@@ -134,8 +134,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
 
     /** 让 insert 模拟 MyBatis-Plus ASSIGN_ID 回填主键。 */
     private void stubInsertBackfill(long id) {
-        when(stepDefinitionMapper.insert(any(StepDefinitionPO.class))).thenAnswer(inv -> {
-            inv.getArgument(0, StepDefinitionPO.class).setId(id);
+        when(stepDefinitionRepository.insert(any(WfStepDefinition.class))).thenAnswer(inv -> {
+            inv.getArgument(0, WfStepDefinition.class).setId(id);
             return 1;
         });
     }
@@ -145,8 +145,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("list：convertToDTO 十四字段映射，stepId/definitionId/stepSet 恒不填")
     void list主源字段映射口径() {
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID))
-                .thenReturn(new ArrayList<>(List.of(fullPo("s-1", DEF_ID))));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID))
+                .thenReturn(new ArrayList<>(List.of(fullModel("s-1", DEF_ID))));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(List.of());
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID)).thenReturn(Map.of());
 
@@ -174,16 +174,16 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThat(dto.getStepSet()).isNull();
         verify(stepSettingLegacyRepository, never()).findLatest(anyString(), anyString());
         // 主源非空时不得再发 proc_id 兜底查询
-        verify(stepDefinitionMapper, never()).selectByProcId(anyString());
+        verify(stepDefinitionRepository, never()).findByProcId(anyString());
     }
 
     @Test
     @DisplayName("list：主源空列表回落 proc_id 查询；proc_id 命中行按同口径转换")
     void list空主源回落procId() {
-        StepDefinitionPO po = fullPo("s-2", null);
+        WfStepDefinition po = fullModel("s-2", null);
         po.setProcId(DEF_ID); // 主源为空、proc_id 兜底命中
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>());
-        when(stepDefinitionMapper.selectByProcId(DEF_ID)).thenReturn(new ArrayList<>(List.of(po)));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>());
+        when(stepDefinitionRepository.findByProcId(DEF_ID)).thenReturn(new ArrayList<>(List.of(po)));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(List.of());
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID)).thenReturn(Map.of());
 
@@ -191,26 +191,26 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getProcId()).isEqualTo(DEF_ID);
-        verify(stepDefinitionMapper).selectByProcId(DEF_ID);
+        verify(stepDefinitionRepository).findByProcId(DEF_ID);
     }
 
     @Test
     @DisplayName("list：主源返回 null 同样回落 proc_id 查询")
     void list主源null回落procId() {
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID)).thenReturn(null);
-        when(stepDefinitionMapper.selectByProcId(DEF_ID)).thenReturn(new ArrayList<>());
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID)).thenReturn(null);
+        when(stepDefinitionRepository.findByProcId(DEF_ID)).thenReturn(new ArrayList<>());
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(List.of());
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID)).thenReturn(Map.of());
 
         assertThat(service.list(DEF_ID, null)).isEmpty();
-        verify(stepDefinitionMapper).selectByProcId(DEF_ID);
+        verify(stepDefinitionRepository).findByProcId(DEF_ID);
     }
 
     @Test
     @DisplayName("list：step_setting 活跃 stepId 补虚拟步骤——null 跳过、重复去重")
     void list兜底源补虚拟步骤() {
-        StepDefinitionPO main = fullPo("s-1", DEF_ID);
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID))
+        WfStepDefinition main = fullModel("s-1", DEF_ID);
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID))
                 .thenReturn(new ArrayList<>(List.of(main)));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID))
                 .thenReturn(Arrays.asList("s-1", null, "s-9", "s-9"));
@@ -234,8 +234,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("list：兜底源 null stepId 跳过；listActiveStepIds 返回 null 时不补且主源原样返回")
     void list兜底源null语义() {
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>());
-        when(stepDefinitionMapper.selectByProcId(DEF_ID)).thenReturn(new ArrayList<>());
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>());
+        when(stepDefinitionRepository.findByProcId(DEF_ID)).thenReturn(new ArrayList<>());
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(null);
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID)).thenReturn(Map.of());
 
@@ -245,10 +245,10 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("list：stepType 过滤命中；null 与空串不过滤")
     void list步骤类型过滤口径() {
-        StepDefinitionPO a = fullPo("s-a", DEF_ID);
-        StepDefinitionPO b = fullPo("s-b", DEF_ID);
+        WfStepDefinition a = fullModel("s-a", DEF_ID);
+        WfStepDefinition b = fullModel("s-b", DEF_ID);
         b.setStepType("SIGN");
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID))
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID))
                 .thenReturn(new ArrayList<>(List.of(a, b)));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(List.of());
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID)).thenReturn(Map.of());
@@ -262,8 +262,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("list：BPMN 回填以 needsBackfill 为准，取键 stepId 缺失时回退 stepKey")
     void list回填命中与保留() {
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID))
-                .thenReturn(new ArrayList<>(List.of(fullPo("s-1", DEF_ID))));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID))
+                .thenReturn(new ArrayList<>(List.of(fullModel("s-1", DEF_ID))));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(List.of());
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID)).thenReturn(Map.of("k-apply", "申请填单真实名"));
         when(bpmnStepNameResolver.needsBackfill("k-apply", "申请填单")).thenReturn(true);
@@ -278,8 +278,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("list：needsBackfill 为 false、BPMN 名缺失或空白时保留原 stepName")
     void list回填保留原名三种情形() {
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID))
-                .thenReturn(new ArrayList<>(List.of(fullPo("s-1", DEF_ID))));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID))
+                .thenReturn(new ArrayList<>(List.of(fullModel("s-1", DEF_ID))));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID)).thenReturn(List.of());
         when(bpmnStepNameResolver.needsBackfill(anyString(), any())).thenReturn(true);
 
@@ -297,8 +297,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("list：BPMN 解析抛异常被吞，保持原 step_name；兜底源抛异常同样不中断")
     void list回填与兜底源异常吞掉() {
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID))
-                .thenReturn(new ArrayList<>(List.of(fullPo("s-1", DEF_ID))));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID))
+                .thenReturn(new ArrayList<>(List.of(fullModel("s-1", DEF_ID))));
         when(stepSettingLegacyRepository.listActiveStepIds(DEF_ID))
                 .thenThrow(new RuntimeException("legacy table down"));
         when(bpmnStepNameResolver.resolveStepNames(DEF_ID))
@@ -319,34 +319,34 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         service.syncStepDefinitionFromSetting("  ", "s", "名");
         service.syncStepDefinitionFromSetting(DEF_ID, null, "名");
         service.syncStepDefinitionFromSetting(DEF_ID, " ", "名");
-        verifyNoInteractions(stepDefinitionMapper);
+        verifyNoInteractions(stepDefinitionRepository);
     }
 
     @Test
     @DisplayName("sync：existsByStepKey(definitionId, stepId, -1) 命中则不覆盖不插入")
     void sync已存在不覆盖() {
-        when(stepDefinitionMapper.existsByStepKey(DEF_ID, "s-1", -1L)).thenReturn(1);
+        when(stepDefinitionRepository.existsByStepKey(DEF_ID, "s-1", -1L)).thenReturn(1);
 
         service.syncStepDefinitionFromSetting(DEF_ID, "s-1", "步骤名");
 
-        verify(stepDefinitionMapper).existsByStepKey(DEF_ID, "s-1", -1L);
-        verify(stepDefinitionMapper, never()).insert(any(StepDefinitionPO.class));
+        verify(stepDefinitionRepository).existsByStepKey(DEF_ID, "s-1", -1L);
+        verify(stepDefinitionRepository, never()).insert(any(WfStepDefinition.class));
     }
 
     @Test
     @DisplayName("sync：新增行 21 字段全量口径——stepName 空回退 stepId、其余列保持 null")
     void sync新增行字段全量() {
-        when(stepDefinitionMapper.existsByStepKey(DEF_ID, "s-2", -1L)).thenReturn(0);
-        when(stepDefinitionMapper.insert(any(StepDefinitionPO.class))).thenAnswer(inv -> {
-            inv.getArgument(0, StepDefinitionPO.class).setId(9L);
+        when(stepDefinitionRepository.existsByStepKey(DEF_ID, "s-2", -1L)).thenReturn(0);
+        when(stepDefinitionRepository.insert(any(WfStepDefinition.class))).thenAnswer(inv -> {
+            inv.getArgument(0, WfStepDefinition.class).setId(9L);
             return 1;
         });
 
         service.syncStepDefinitionFromSetting(DEF_ID, "s-2", "  ");
 
-        ArgumentCaptor<StepDefinitionPO> captor = ArgumentCaptor.forClass(StepDefinitionPO.class);
-        verify(stepDefinitionMapper).insert(captor.capture());
-        StepDefinitionPO po = captor.getValue();
+        ArgumentCaptor<WfStepDefinition> captor = ArgumentCaptor.forClass(WfStepDefinition.class);
+        verify(stepDefinitionRepository).insert(captor.capture());
+        WfStepDefinition po = captor.getValue();
         assertThat(po.getDefinitionId()).isEqualTo(DEF_ID);
         assertThat(po.getStepId()).isEqualTo("s-2");
         assertThat(po.getStepKey()).isEqualTo("s-2");
@@ -365,51 +365,46 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThat(po.getStepType()).isNull();
         assertThat(po.getStepOrder()).isNull();
         assertThat(po.getAssigneeValue()).isNull();
-        assertThat(po.getCandidateUsers()).isNull();
-        assertThat(po.getCandidateGroups()).isNull();
         assertThat(po.getDueDate()).isNull();
         assertThat(po.getTimeoutAction()).isNull();
-        assertThat(po.getPriority()).isNull();
         assertThat(po.getFormId()).isNull();
-        assertThat(po.getConditionExpression()).isNull();
         assertThat(po.getAllowBack()).isNull();
-        assertThat(po.getAllowDelegate()).isNull();
         assertThat(po.getAllowTransfer()).isNull();
-        assertThat(po.getExtensionElements()).isNull();
-        assertThat(po.getRemark()).isNull();
+        // 投影未承载的其余列（candidateUsers/priority/allowDelegate/extension/remark 等）
+        // 由 WfStepDefinition 21 字段口径保证恒 null，逐字段锁定见适配器契约测试。
     }
 
     @Test
     @DisplayName("sync：insert 抛异常被吞掉，不阻塞主流程")
     void sync插入异常吞掉() {
-        when(stepDefinitionMapper.existsByStepKey(DEF_ID, "s-3", -1L)).thenReturn(0);
-        when(stepDefinitionMapper.insert(any(StepDefinitionPO.class)))
+        when(stepDefinitionRepository.existsByStepKey(DEF_ID, "s-3", -1L)).thenReturn(0);
+        when(stepDefinitionRepository.insert(any(WfStepDefinition.class)))
                 .thenThrow(new RuntimeException("duplicate"));
 
         service.syncStepDefinitionFromSetting(DEF_ID, "s-3", "名");
 
-        verify(stepDefinitionMapper).insert(any(StepDefinitionPO.class));
+        verify(stepDefinitionRepository).insert(any(WfStepDefinition.class));
     }
 
     // ==================== getById ====================
 
     @Test
-    @DisplayName("getById：数字 stepId 命中 selectByStepId 即返回，不再联查")
+    @DisplayName("getById：数字 stepId 命中 findByStepId 即返回，不再联查")
     void getById主查询命中() {
-        when(stepDefinitionMapper.selectByStepId("123")).thenReturn(fullPo("s-1", DEF_ID));
+        when(stepDefinitionRepository.findByStepId("123")).thenReturn(fullModel("s-1", DEF_ID));
 
         StepDefinitionDTO dto = service.getById("123", DEF_ID, "u", "i", "t");
 
         assertThat(dto.getId()).isEqualTo(100L);
-        verify(stepDefinitionMapper, never()).selectByDefinitionIdAndStepKey(anyString(), anyString());
+        verify(stepDefinitionRepository, never()).findByDefinitionIdAndStepKey(anyString(), anyString());
     }
 
     @Test
     @DisplayName("getById：主查询未命中且 definitionId 有值时按 (definitionId, stepId字符串) 联查")
     void getById回落联查() {
-        when(stepDefinitionMapper.selectByStepId("123")).thenReturn(null);
-        when(stepDefinitionMapper.selectByDefinitionIdAndStepKey(DEF_ID, "123"))
-                .thenReturn(fullPo("s-1", DEF_ID));
+        when(stepDefinitionRepository.findByStepId("123")).thenReturn(null);
+        when(stepDefinitionRepository.findByDefinitionIdAndStepKey(DEF_ID, "123"))
+                .thenReturn(fullModel("s-1", DEF_ID));
 
         assertThat(service.getById("123", DEF_ID, null, null, null).getId()).isEqualTo(100L);
     }
@@ -417,13 +412,13 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @Test
     @DisplayName("getById：stepId 非数字解析失败后联查实参传字符串 \"null\"（既有怪癖原样保留）")
     void getById非数字传null字面量() {
-        when(stepDefinitionMapper.selectByDefinitionIdAndStepKey(DEF_ID, "null"))
+        when(stepDefinitionRepository.findByDefinitionIdAndStepKey(DEF_ID, "null"))
                 .thenReturn(null);
 
         assertThat(service.getById("abc", DEF_ID, null, null, null)).isNull();
 
-        verify(stepDefinitionMapper, never()).selectByStepId(anyString());
-        verify(stepDefinitionMapper).selectByDefinitionIdAndStepKey(DEF_ID, "null");
+        verify(stepDefinitionRepository, never()).findByStepId(anyString());
+        verify(stepDefinitionRepository).findByDefinitionIdAndStepKey(DEF_ID, "null");
     }
 
     @Test
@@ -431,7 +426,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     void getById无有效参数零查询() {
         assertThat(service.getById(null, null, null, null, null)).isNull();
         assertThat(service.getById("abc", "", null, null, null)).isNull();
-        verifyNoInteractions(stepDefinitionMapper);
+        verifyNoInteractions(stepDefinitionRepository);
     }
 
     // ==================== save ====================
@@ -447,14 +442,14 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.save(blank))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("definitionId 不能为空");
-        verifyNoInteractions(stepDefinitionMapper);
+        verifyNoInteractions(stepDefinitionRepository);
     }
 
     @Test
     @DisplayName("save：stepId 为 null 走新增——自动生成 STEP_ 前缀 stepId 并反查通过")
     void save新增自动步ID() {
         stubInsertBackfill(555L);
-        when(stepDefinitionMapper.selectById(555L)).thenReturn(fullPo("ignored", DEF_ID));
+        when(stepDefinitionRepository.findById(555L)).thenReturn(fullModel("ignored", DEF_ID));
 
         SaveResult result = service.save(saveRequest(null));
 
@@ -464,9 +459,9 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThat(result.getId()).isEqualTo("555");
         assertThat(result.getFailedIds()).isEmpty();
 
-        ArgumentCaptor<StepDefinitionPO> captor = ArgumentCaptor.forClass(StepDefinitionPO.class);
-        verify(stepDefinitionMapper).insert(captor.capture());
-        StepDefinitionPO po = captor.getValue();
+        ArgumentCaptor<WfStepDefinition> captor = ArgumentCaptor.forClass(WfStepDefinition.class);
+        verify(stepDefinitionRepository).insert(captor.capture());
+        WfStepDefinition po = captor.getValue();
         assertThat(po.getStepId()).matches("STEP_\\d+_\\d+");
         assertThat(po.getDefinitionId()).isEqualTo(DEF_ID);
         assertThat(po.getStepKey()).isEqualTo("k-1");
@@ -486,51 +481,51 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThat(po.getUpdateBy()).isEqualTo("0");
         assertThat(po.getCreateTime()).isNotNull();
         assertThat(po.getUpdateTime()).isNotNull();
-        verify(stepDefinitionMapper).selectById(555L);
+        verify(stepDefinitionRepository).findById(555L);
     }
 
     @Test
     @DisplayName("save：stepId 空串按新增处理且空串原样落库（不回退自动生成）")
     void save空串stepId原样落库() {
         stubInsertBackfill(556L);
-        when(stepDefinitionMapper.selectById(556L)).thenReturn(fullPo("x", DEF_ID));
+        when(stepDefinitionRepository.findById(556L)).thenReturn(fullModel("x", DEF_ID));
 
         service.save(saveRequest(""));
 
-        ArgumentCaptor<StepDefinitionPO> captor = ArgumentCaptor.forClass(StepDefinitionPO.class);
-        verify(stepDefinitionMapper).insert(captor.capture());
+        ArgumentCaptor<WfStepDefinition> captor = ArgumentCaptor.forClass(WfStepDefinition.class);
+        verify(stepDefinitionRepository).insert(captor.capture());
         assertThat(captor.getValue().getStepId()).isEmpty();
-        verify(stepDefinitionMapper, never()).updateById(any(StepDefinitionPO.class));
+        verify(stepDefinitionRepository, never()).updateById(any(WfStepDefinition.class));
     }
 
     @Test
     @DisplayName("save：新增影响行数=0 或主键未回填抛「新增步骤定义失败(影响行数=0)」")
     void save新增零行() {
-        when(stepDefinitionMapper.insert(any(StepDefinitionPO.class))).thenReturn(0);
+        when(stepDefinitionRepository.insert(any(WfStepDefinition.class))).thenReturn(0);
         StepDefinitionSaveRequest r1 = saveRequest(null);
         assertThatThrownBy(() -> service.save(r1))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageMatching("新增步骤定义失败\\(影响行数=0\\): stepId=STEP_\\d+_\\d+");
 
-        when(stepDefinitionMapper.insert(any(StepDefinitionPO.class))).thenReturn(1); // id 不回填
+        when(stepDefinitionRepository.insert(any(WfStepDefinition.class))).thenReturn(1); // id 不回填
         assertThatThrownBy(() -> service.save(saveRequest(null)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageMatching("新增步骤定义失败\\(影响行数=0\\): stepId=STEP_\\d+_\\d+");
-        verify(stepDefinitionMapper, never()).selectById(anyLong());
+        verify(stepDefinitionRepository, never()).findById(anyLong());
     }
 
     @Test
     @DisplayName("save：更新路径字段口径——id/updateBy/updateTime 赋值而 createBy/createTime 保持 null")
     void save更新路径口径() {
-        when(stepDefinitionMapper.updateById(any(StepDefinitionPO.class))).thenReturn(1);
-        when(stepDefinitionMapper.selectById(77L)).thenReturn(fullPo("77", DEF_ID));
+        when(stepDefinitionRepository.updateById(any(WfStepDefinition.class))).thenReturn(1);
+        when(stepDefinitionRepository.findById(77L)).thenReturn(fullModel("77", DEF_ID));
 
         SaveResult result = service.save(saveRequest("77"));
 
         assertThat(result.getId()).isEqualTo("77");
-        ArgumentCaptor<StepDefinitionPO> captor = ArgumentCaptor.forClass(StepDefinitionPO.class);
-        verify(stepDefinitionMapper).updateById(captor.capture());
-        StepDefinitionPO po = captor.getValue();
+        ArgumentCaptor<WfStepDefinition> captor = ArgumentCaptor.forClass(WfStepDefinition.class);
+        verify(stepDefinitionRepository).updateById(captor.capture());
+        WfStepDefinition po = captor.getValue();
         assertThat(po.getId()).isEqualTo(77L);
         assertThat(po.getStepId()).isEqualTo("77");
         assertThat(po.getUpdateBy()).isEqualTo("0");
@@ -539,7 +534,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThat(po.getCreateTime()).isNull();
         assertThat(po.getDelFlag()).isEqualTo(0);
         assertThat(po.getStatus()).isEqualTo("ACTIVE");
-        verify(stepDefinitionMapper, never()).insert(any(StepDefinitionPO.class));
+        verify(stepDefinitionRepository, never()).insert(any(WfStepDefinition.class));
     }
 
     @Test
@@ -548,25 +543,25 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.save(saveRequest("7a")))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("stepId格式不正确: 7a");
-        verifyNoInteractions(stepDefinitionMapper);
+        verifyNoInteractions(stepDefinitionRepository);
     }
 
     @Test
     @DisplayName("save：更新影响行数=0 抛「更新步骤定义失败(影响行数=0): id=77」")
     void save更新零行() {
-        when(stepDefinitionMapper.updateById(any(StepDefinitionPO.class))).thenReturn(0);
+        when(stepDefinitionRepository.updateById(any(WfStepDefinition.class))).thenReturn(0);
 
         assertThatThrownBy(() -> service.save(saveRequest("77")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("更新步骤定义失败(影响行数=0): id=77");
-        verify(stepDefinitionMapper, never()).selectById(anyLong());
+        verify(stepDefinitionRepository, never()).findById(anyLong());
     }
 
     @Test
     @DisplayName("save：反查为 null 抛全文「步骤定义持久化校验失败: id=…, verified=null」")
     void save反查null全文文案() {
         stubInsertBackfill(555L);
-        when(stepDefinitionMapper.selectById(555L)).thenReturn(null);
+        when(stepDefinitionRepository.findById(555L)).thenReturn(null);
 
         assertThatThrownBy(() -> service.save(saveRequest(null)))
                 .isInstanceOf(IllegalStateException.class)
@@ -578,8 +573,8 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     @DisplayName("save：反查 definitionId 不一致抛校验失败（前缀稳定 + 载荷含不一致值）")
     void save反查不一致() {
         stubInsertBackfill(555L);
-        StepDefinitionPO other = fullPo("s-1", "other-def");
-        when(stepDefinitionMapper.selectById(555L)).thenReturn(other);
+        WfStepDefinition other = fullModel("s-1", "other-def");
+        when(stepDefinitionRepository.findById(555L)).thenReturn(other);
 
         assertThatThrownBy(() -> service.save(saveRequest(null)))
                 .isInstanceOf(IllegalStateException.class)
@@ -617,7 +612,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.batchSave(blankDef))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("definitionId 不能为空");
-        verifyNoInteractions(stepDefinitionMapper);
+        verifyNoInteractions(stepDefinitionRepository);
     }
 
     @Test
@@ -632,14 +627,14 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         request.setDefinitionId(DEF_ID);
         request.setSteps(new ArrayList<>(List.of(s1, s2)));
 
-        when(stepDefinitionMapper.insert(any(StepDefinitionPO.class))).thenAnswer(inv -> {
-            StepDefinitionPO po = inv.getArgument(0);
+        when(stepDefinitionRepository.insert(any(WfStepDefinition.class))).thenAnswer(inv -> {
+            WfStepDefinition po = inv.getArgument(0);
             po.setId(po.getStepOrder() != null && po.getStepOrder() == 5 ? 11L : 12L);
             return 1;
         });
-        when(stepDefinitionMapper.selectById(anyLong())).thenReturn(fullPo("s", DEF_ID));
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>(
-                List.of(fullPo("a", DEF_ID), fullPo("b", DEF_ID))));
+        when(stepDefinitionRepository.findById(anyLong())).thenReturn(fullModel("s", DEF_ID));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>(
+                List.of(fullModel("a", DEF_ID), fullModel("b", DEF_ID))));
 
         SaveResult result = service.batchSave(request);
 
@@ -658,10 +653,10 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         BatchStepDefinitionSaveRequest request = new BatchStepDefinitionSaveRequest();
         request.setDefinitionId(DEF_ID);
         request.setSteps(new ArrayList<>(List.of(saveRequest("11"), saveRequest("22"))));
-        when(stepDefinitionMapper.updateById(any(StepDefinitionPO.class))).thenReturn(1);
-        when(stepDefinitionMapper.selectById(anyLong())).thenReturn(fullPo("s", DEF_ID));
-        when(stepDefinitionMapper.selectByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>(
-                List.of(fullPo("a", DEF_ID))));
+        when(stepDefinitionRepository.updateById(any(WfStepDefinition.class))).thenReturn(1);
+        when(stepDefinitionRepository.findById(anyLong())).thenReturn(fullModel("s", DEF_ID));
+        when(stepDefinitionRepository.findByDefinitionId(DEF_ID)).thenReturn(new ArrayList<>(
+                List.of(fullModel("a", DEF_ID))));
 
         assertThatThrownBy(() -> service.batchSave(request))
                 .isInstanceOf(IllegalStateException.class)
@@ -675,11 +670,11 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         BatchStepDefinitionSaveRequest request = new BatchStepDefinitionSaveRequest();
         request.setDefinitionId(DEF_ID);
         request.setSteps(new ArrayList<>(List.of(saveRequest("11"), saveRequest("22"))));
-        when(stepDefinitionMapper.updateById(any(StepDefinitionPO.class))).thenAnswer(inv -> {
-            StepDefinitionPO po = inv.getArgument(0);
+        when(stepDefinitionRepository.updateById(any(WfStepDefinition.class))).thenAnswer(inv -> {
+            WfStepDefinition po = inv.getArgument(0);
             return po.getId() == 11L ? 1 : 0;
         });
-        when(stepDefinitionMapper.selectById(11L)).thenReturn(fullPo("s", DEF_ID));
+        when(stepDefinitionRepository.findById(11L)).thenReturn(fullModel("s", DEF_ID));
 
         assertThatThrownBy(() -> service.batchSave(request))
                 .isInstanceOf(IllegalStateException.class)
@@ -693,14 +688,14 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
     void delete短路() {
         service.delete(null);
         service.delete("abc");
-        verify(stepDefinitionMapper, never()).deleteById(anyLong());
+        verify(stepDefinitionRepository, never()).deleteById(anyLong());
     }
 
     @Test
     @DisplayName("delete：数字 stepId 按主键删除")
     void delete按主键() {
         service.delete("5");
-        verify(stepDefinitionMapper).deleteById(5L);
+        verify(stepDefinitionRepository).deleteById(5L);
     }
 
     // ==================== updateSort ====================
@@ -728,7 +723,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.updateSort(r))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("definitionId 不能为空");
-        verifyNoInteractions(stepDefinitionMapper);
+        verifyNoInteractions(stepDefinitionRepository);
     }
 
     @Test
@@ -742,7 +737,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("非法 stepId: x")
                 .hasCauseInstanceOf(NumberFormatException.class);
-        verify(stepDefinitionMapper, never()).updateSortOrder(anyLong(), any(), any(), anyString());
+        verify(stepDefinitionRepository, never()).updateSortOrder(anyLong(), any(), any(), anyString());
     }
 
     @Test
@@ -751,20 +746,20 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         StepSortRequest r = new StepSortRequest();
         r.setDefinitionId(DEF_ID);
         r.setStepIds(List.of("10", "20"));
-        StepDefinitionPO v1 = fullPo("10", DEF_ID);
+        WfStepDefinition v1 = fullModel("10", DEF_ID);
         v1.setStepOrder(1);
-        StepDefinitionPO v2 = fullPo("20", DEF_ID);
+        WfStepDefinition v2 = fullModel("20", DEF_ID);
         v2.setStepOrder(2);
-        when(stepDefinitionMapper.selectByStepId("10")).thenReturn(v1);
-        when(stepDefinitionMapper.selectByStepId("20")).thenReturn(v2);
+        when(stepDefinitionRepository.findByStepId("10")).thenReturn(v1);
+        when(stepDefinitionRepository.findByStepId("20")).thenReturn(v2);
 
         SaveResult result = service.updateSort(r);
 
         assertThat(result.isSaved()).isTrue();
         assertThat(result.getExpected()).isEqualTo(2);
         assertThat(result.getActual()).isEqualTo(2);
-        verify(stepDefinitionMapper).updateSortOrder(10L, 1, 1, "0");
-        verify(stepDefinitionMapper).updateSortOrder(20L, 2, 2, "0");
+        verify(stepDefinitionRepository).updateSortOrder(10L, 1, 1, "0");
+        verify(stepDefinitionRepository).updateSortOrder(20L, 2, 2, "0");
     }
 
     @Test
@@ -773,7 +768,7 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         StepSortRequest r = new StepSortRequest();
         r.setDefinitionId(DEF_ID);
         r.setStepIds(List.of("10"));
-        when(stepDefinitionMapper.selectByStepId("10")).thenReturn(null);
+        when(stepDefinitionRepository.findByStepId("10")).thenReturn(null);
 
         assertThatThrownBy(() -> service.updateSort(r))
                 .isInstanceOf(IllegalStateException.class)
@@ -786,9 +781,9 @@ class StepDefinitionApplicationServiceBehaviorLockTest {
         StepSortRequest r = new StepSortRequest();
         r.setDefinitionId(DEF_ID);
         r.setStepIds(List.of("10"));
-        StepDefinitionPO noOrder = fullPo("10", DEF_ID);
+        WfStepDefinition noOrder = fullModel("10", DEF_ID);
         noOrder.setStepOrder(null);
-        when(stepDefinitionMapper.selectByStepId("10")).thenReturn(noOrder);
+        when(stepDefinitionRepository.findByStepId("10")).thenReturn(noOrder);
 
         assertThatThrownBy(() -> service.updateSort(r))
                 .isInstanceOf(IllegalStateException.class)
