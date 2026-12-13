@@ -129,11 +129,11 @@ class DomainFrameworkPurityRatchetTests {
             Map.entry("avue", 9),
             Map.entry("community", 7),
             Map.entry("super-form", 9),
-            Map.entry("note", 7),
-            Map.entry("configuration", 5),
-            Map.entry("monitor", 5),
-            Map.entry("notice", 4),
-            Map.entry("carousel", 2)
+            Map.entry("note", 7)
+            // 2026-12-13 第二十波四小域批：notice(4)/carousel(2)/configuration(5)/
+            // monitor(5) crm 模式剥离后 measure 实测全部为 0，登记项移除转严格守护
+            // （ac2c122a1..4ccece852；monitor 余下 4 聚合为死注解纯剥离，WebSocket
+            // 装配红线未触碰；四域 15 模块 clean test 416 例全绿）。
     );
 
     @Test
