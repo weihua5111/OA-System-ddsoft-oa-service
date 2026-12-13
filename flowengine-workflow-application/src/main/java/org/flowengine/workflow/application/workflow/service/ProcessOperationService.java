@@ -8,10 +8,40 @@ import org.flowengine.workflow.application.workflow.dto.ProcessUrgeDTO;
 import org.flowengine.workflow.application.workflow.vo.InstBackVO;
 import org.flowengine.workflow.application.workflow.vo.InstCCVO;
 import org.flowengine.workflow.application.workflow.vo.InstUrgeVO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.*;
-import org.flowengine.workflow.infrastructure.workflow.persistence.*;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstBack;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstRelatedData;
+import org.flowengine.workflow.domain.model.instance.InstTimingSubmit;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.model.subscription.WfSubscribe;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.InstBackRepository;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstRelatedDataRepository;
+import org.flowengine.workflow.domain.repository.InstTimingSubmitRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+// AD-002 第十三批未收口项（口径与端口不等价，逐条说明见字段处注释）：
+// - instBackMapper / instCCMapper：出参直接进 WorkflowPOConverter 的 PO 重载，
+//   该转换器是本波红线文件（不得新增 FromDomain 重载），改端口即等于改出参结构；
+// - stepSignUserMapper：仅 insert 保留，端口 StepSignUserRepository#insert 会经
+//   convertToPO 触发 StepSignUserPO#setStepSignUserId 的 UUID 兜底，
+//   与现网「不调 setter → 该列不进 INSERT」的落库列集不等价；
+// - opinionMapper：意见写入敏感区，按红线原样保留。
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,19 +61,23 @@ public class ProcessOperationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessOperationService.class);
 
+    private final InstBackRepository instBackRepository;
     private final InstBackMapper instBackMapper;
-    private final InstUrgeMapper instUrgeMapper;
+    private final InstUrgeRepository instUrgeRepository;
+    private final InstCcRepository instCcRepository;
     private final InstCCMapper instCCMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
     // 办理人归属校验 + 登录态解析
     private final TaskSupportService taskSupportService;
-    private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final StepSignUserRepository stepSignUserRepository;
     private final StepSignUserMapper stepSignUserMapper;
-    private final InstFavoriteMapper instFavoriteMapper;
-    private final WfSubscribeMapper wfSubscribeMapper;
+    private final InstFavoriteRepository instFavoriteRepository;
+    private final WfSubscribeRepository wfSubscribeRepository;
+    private final InstRelatedDataRepository instRelatedDataRepository;
+    private final InstTimingSubmitRepository instTimingSubmitRepository;
+    // 红线保留：意见写入（评分）直连 OpinionMapper，列集与写入语义不在本波收口范围
     private final OpinionMapper opinionMapper;
-    private final InstRelatedDataMapper instRelatedDataMapper;
-    private final InstTimingSubmitMapper instTimingSubmitMapper;
 
     /**
      * 退回流程
@@ -55,7 +89,7 @@ public class ProcessOperationService {
                 dto.getInstId(), dto.getFromStepId(), dto.getToStepId(), dto.getToUserId());
 
         // 1. 获取当前流程实例
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(dto.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(dto.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -71,13 +105,13 @@ public class ProcessOperationService {
         if (operatorId == null || operatorId.isBlank()) {
             throw new WorkflowBusinessException("无法识别当前操作人，禁止退回");
         }
-        org.flowable.task.api.Task currentTask = flowableEngineService.getTaskById(currentTaskId);
+        EngineTask currentTask = flowableEngineGateway.findTaskById(currentTaskId);
         if (currentTask == null) {
             throw new WorkflowBusinessException("任务不存在或已完成: " + currentTaskId);
         }
-        if (!taskSupportService.isAuthorizedTaskHandler(currentTaskId, operatorId, currentTask.getAssignee())) {
+        if (!taskSupportService.isAuthorizedTaskHandler(currentTaskId, operatorId, currentTask.assignee())) {
             log.warn("[backProcess] 越权退回拦截: operator={}, taskId={}, assignee={}",
-                    operatorId, currentTaskId, currentTask.getAssignee());
+                    operatorId, currentTaskId, currentTask.assignee());
             throw new WorkflowBusinessException("无权退回：当前用户不是该任务办理人");
         }
 
@@ -89,7 +123,8 @@ public class ProcessOperationService {
 
         // 4. 执行Flowable驳回
         try {
-            flowableEngineService.rejectTask(currentTaskId, dto.getToStepId(), 
+            // 注意：实参顺序沿用迁移前写法（toStepId 落在引擎签名的 reason 形参位），不得顺手修正
+            flowableEngineGateway.rejectTask(currentTaskId, dto.getToStepId(),
                     "流程退回: " + (dto.getOpinion() != null ? dto.getOpinion() : ""));
         } catch (Exception e) {
             log.error("Flowable驳回失败: {}", e.getMessage());
@@ -97,7 +132,7 @@ public class ProcessOperationService {
         }
 
         // 5. 保存退回记录（ R2-045：fromUserId 取登录态，不采信 DTO）
-        InstBackPO back = new InstBackPO();
+        InstBack back = new InstBack();
         back.setInstId(dto.getInstId());
         back.setFromStepId(fromStepId);
         back.setFromUserId(operatorId);
@@ -105,13 +140,15 @@ public class ProcessOperationService {
         back.setToUserId(dto.getToUserId());
         back.setBackTime(LocalDateTime.now());
         back.setOpinion(dto.getOpinion());
-        instBackMapper.insert(back);
+        instBackRepository.insert(back);
 
         // 6. 更新实例状态为退回中
-        instInfoMapper.updateStatus(dto.getInstId(), 5); // 5: 退回中
+        instInfoRepository.updateStatus(dto.getInstId(), 5); // 5: 退回中
 
         // 7. 如果有目标办理人，添加到会签用户
         if (dto.getToUserId() != null && !dto.getToUserId().isEmpty()) {
+            // 红线/未收口：端口 insert 会经 convertToPO 触发 step_sign_user_id 的 UUID 兜底，
+            // 与本处「不调该 setter → 列不进 INSERT」的现网列集不等价，保留 Mapper 直连。
             StepSignUserPO signUser = new StepSignUserPO();
             signUser.setStepid(dto.getToStepId());
             signUser.setInstid(dto.getInstId());
@@ -134,16 +171,16 @@ public class ProcessOperationService {
         log.info("退回到上一步: taskId={}, opinion={}, userId={}", taskId, opinion, userId);
 
         // 1. 获取当前任务
-        StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
+        StepSignUser task = stepSignUserRepository.findByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
         // 2. 执行驳回到上一步
-        flowableEngineService.rejectToPreviousStep(taskId, opinion);
+        flowableEngineGateway.rejectToPreviousStep(taskId, opinion);
 
         // 3. 获取可驳回的步骤
-        List<Map<String, Object>> rejectableSteps = flowableEngineService.getRejectableSteps(taskId);
+        List<Map<String, Object>> rejectableSteps = flowableEngineGateway.getRejectableSteps(taskId);
         if (!rejectableSteps.isEmpty()) {
             Map<String, Object> previousStep = rejectableSteps.get(0);
             String toStepId = (String) previousStep.get("stepId");
@@ -158,7 +195,7 @@ public class ProcessOperationService {
             dto.setToUserId(toUserId);
             dto.setOpinion(opinion);
 
-            InstBackPO back = new InstBackPO();
+            InstBack back = new InstBack();
             back.setInstId(dto.getInstId());
             back.setFromStepId(dto.getFromStepId());
             back.setFromUserId(dto.getFromUserId());
@@ -166,10 +203,10 @@ public class ProcessOperationService {
             back.setToUserId(dto.getToUserId());
             back.setBackTime(LocalDateTime.now());
             back.setOpinion(opinion);
-            instBackMapper.insert(back);
+            instBackRepository.insert(back);
 
             // 5. 更新实例状态
-            instInfoMapper.updateStatus(dto.getInstId(), 5);
+            instInfoRepository.updateStatus(dto.getInstId(), 5);
         }
 
         log.info("退回到上一步成功: taskId={}", taskId);
@@ -179,6 +216,8 @@ public class ProcessOperationService {
      * 获取退回记录
      */
     public List<InstBackVO> getBackHistory(String instId) {
+        // 未收口：WorkflowPOConverter#toInstBackVOList 只吃 InstBackPO，本波禁改该转换器，
+        // 端口出参 InstBack 无对应 FromDomain 重载，改接会丢/变 VO 字段口径。
         return WorkflowPOConverter.INSTANCE.toInstBackVOList(instBackMapper.selectByInstId(instId));
     }
 
@@ -192,14 +231,14 @@ public class ProcessOperationService {
         log.info("催办流程: instId={}, fromUser={}, toUser={}",
                 dto.getInstId(), operatorId, dto.getToUserId());
 
-        InstUrgePO urge = new InstUrgePO();
+        InstUrge urge = new InstUrge();
         urge.setInstId(dto.getInstId());
         urge.setStepId(dto.getStepId());
         urge.setFromUserId(operatorId);
         urge.setToUserId(dto.getToUserId());
         urge.setTaskId(dto.getTaskId());
         urge.setUrgeTime(LocalDateTime.now());
-        instUrgeMapper.insert(urge);
+        instUrgeRepository.insert(urge);
 
         log.info("流程催办成功");
     }
@@ -208,11 +247,11 @@ public class ProcessOperationService {
      * 获取催办记录
      */
     public List<InstUrgeVO> getUrgeHistory(String instId) {
-        return WorkflowPOConverter.INSTANCE.toInstUrgeVOList(instUrgeMapper.selectByInstId(instId));
+        return WorkflowPOConverter.INSTANCE.toInstUrgeVOListFromDomain(instUrgeRepository.findByInstId(instId));
     }
 
     public List<InstUrgeVO> getMyUrge(String userId) {
-        return WorkflowPOConverter.INSTANCE.toInstUrgeVOList(instUrgeMapper.selectByUserId(userId));
+        return WorkflowPOConverter.INSTANCE.toInstUrgeVOListFromDomain(instUrgeRepository.findByUserId(userId));
     }
 
     /**
@@ -232,9 +271,9 @@ public class ProcessOperationService {
         //          注意 LocalDateTime.now() 保留在 map 内部，与原实现一致（每条各自取时间）。
         // 抄送发起人取登录态，不采信 DTO 的 fromUserId
         String operatorId = taskSupportService.resolveLoginUserId();
-        List<InstCCPO> ccList = dto.getToUserIds().stream()
+        List<InstCc> ccList = dto.getToUserIds().stream()
                 .map(toUserId -> {
-                    InstCCPO cc = new InstCCPO();
+                    InstCc cc = new InstCc();
                     cc.setInstId(dto.getInstId());
                     cc.setStepId(dto.getStepId());
                     cc.setTaskId(dto.getTaskId());
@@ -245,7 +284,7 @@ public class ProcessOperationService {
                     return cc;
                 })
                 .collect(Collectors.toList());
-        instCCMapper.insert(ccList);
+        instCcRepository.insertBatch(ccList);
 
         log.info("流程抄送成功");
     }
@@ -254,6 +293,8 @@ public class ProcessOperationService {
      * 获取我的抄送
      */
     public List<InstCCVO> getMyCC(String userId) {
+        // 未收口：WorkflowPOConverter#toInstCCVOList 只吃 InstCCPO（红线文件，禁改），
+        // InstCc 端口出参无 FromDomain 重载；selectUnreadByUserId 同因保留，见 getUnreadCC。
         return WorkflowPOConverter.INSTANCE.toInstCCVOList(instCCMapper.selectByUserId(userId));
     }
 
@@ -266,7 +307,7 @@ public class ProcessOperationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void markCCAsRead(Long ccId) {
-        instCCMapper.markAsRead(ccId);
+        instCcRepository.markAsReadByCcId(ccId);
     }
 
     /**
@@ -282,7 +323,7 @@ public class ProcessOperationService {
      * 获取流程实例概况
      */
     public Map<String, Object> getProcessInstProfile(String processInstId) {
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(processInstId);
+        InstInfo instInfo = instInfoRepository.findByInstId(processInstId).orElse(null);
         if (instInfo == null) {
             // 对齐强约束：实例不存在必须抛业务异常，禁止返回带 error 字段的“成功响应”造成假可用。
             throw new WorkflowBusinessException("流程实例不存在: " + processInstId);
@@ -290,14 +331,16 @@ public class ProcessOperationService {
         Map<String, Object> profile = new HashMap<>();
         profile.put("instId", instInfo.getInstId());
         profile.put("procId", instInfo.getProcId());
-        profile.put("procName", instInfo.getProcName());
+        // InstInfoPO 的三个兼容 getter 在领域模型上不存在，按各自实现逐字内联：
+        // getProcName() = name != null ? name : processName；getStepName() = currentStepName；getTitle() = name
+        profile.put("procName", instInfo.getName() != null ? instInfo.getName() : instInfo.getProcessName());
         profile.put("stepId", instInfo.getStepid());
-        profile.put("stepName", instInfo.getStepName());
+        profile.put("stepName", instInfo.getCurrentStepName());
         profile.put("status", instInfo.getStatus());
         profile.put("starter", instInfo.getStarter());
         profile.put("startTime", instInfo.getCreateTime());
         profile.put("businessKey", instInfo.getBusinessKey());
-        profile.put("title", instInfo.getTitle());
+        profile.put("title", instInfo.getName());
         return profile;
     }
 
@@ -305,17 +348,18 @@ public class ProcessOperationService {
      * 获取步骤处理信息
      */
     public Map<String, Object> getInstStepDealInfo(String processInstId) {
-        List<StepSignUserPO> signs = stepSignUserMapper.selectByInstId(processInstId);
+        List<StepSignUser> signs = stepSignUserRepository.listByInstId(processInstId);
         Map<String, Object> result = new HashMap<>();
         List<Map<String, Object>> stepInfoList = new ArrayList<>();
-        for (StepSignUserPO sign : signs) {
+        for (StepSignUser sign : signs) {
             Map<String, Object> stepInfo = new HashMap<>();
             stepInfo.put("stepId", sign.getStepid());
             stepInfo.put("stepName", sign.getTaskId());
             stepInfo.put("userId", sign.getUserId());
             stepInfo.put("dealStatus", sign.getDealStatus());
             stepInfo.put("dealTime", sign.getDealTime());
-            stepInfo.put("opinion", sign.getOpinion());
+            // StepSignUserPO#getOpinion 是恒 null 的兼容 getter，领域模型未带入，键与 null 值一并保留
+            stepInfo.put("opinion", null);
             stepInfoList.add(stepInfo);
         }
         result.put("steps", stepInfoList);
@@ -327,16 +371,17 @@ public class ProcessOperationService {
      * 获取步骤处理结果
      */
     public Map<String, Object> getInstStepDealResult(String processInstId) {
-        List<StepSignUserPO> signs = stepSignUserMapper.selectByInstId(processInstId);
+        List<StepSignUser> signs = stepSignUserRepository.listByInstId(processInstId);
         Map<String, Object> result = new HashMap<>();
         List<Map<String, Object>> results = new ArrayList<>();
-        for (StepSignUserPO sign : signs) {
+        for (StepSignUser sign : signs) {
             if (sign.getDealStatus() != null && sign.getDealStatus() > 0) {
                 Map<String, Object> r = new HashMap<>();
                 r.put("stepId", sign.getStepid());
                 r.put("stepName", sign.getTaskId());
                 r.put("userId", sign.getUserId());
-                r.put("dealResult", sign.getDealResult());
+                // 同为 PO 的恒 null 兼容 getter，键与 null 值保留
+                r.put("dealResult", null);
                 r.put("dealTime", sign.getDealTime());
                 results.add(r);
             }
@@ -360,21 +405,24 @@ public class ProcessOperationService {
         if (userId == null || userId.isBlank()) {
             throw new WorkflowBusinessException("用户ID不能为空");
         }
-        InstInfoPO inst = instInfoMapper.selectByInstId(processInstId);
+        InstInfo inst = instInfoRepository.findByInstId(processInstId).orElse(null);
         if (inst == null || (inst.getDeleteStatus() != null && inst.getDeleteStatus() > 0)) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
 
         // 迁移兼容：同一用户对同一实例的收藏保持幂等，避免重复点击导致重复记录。
-        if (instFavoriteMapper.existsByUserAndInst(userId, processInstId) > 0) {
+        if (instFavoriteRepository.existsByUserAndInst(userId, processInstId)) {
             return;
         }
 
-        InstFavoritePO favorite = new InstFavoritePO();
-        favorite.setUserId(userId);
-        favorite.setInstId(processInstId);
-        favorite.setCreateTime(LocalDateTime.now());
-        instFavoriteMapper.insert(favorite);
+        // 领域模型只有 @Builder 全参构造，按 builder 逐字段等价替换原「new + 三个 setter」写法，
+        // 未赋值的 id 保持 null，落库列集与迁移前一致。
+        InstFavorite favorite = InstFavorite.builder()
+                .userId(userId)
+                .instId(processInstId)
+                .createTime(LocalDateTime.now())
+                .build();
+        instFavoriteRepository.save(favorite);
     }
 
     /**
@@ -391,7 +439,7 @@ public class ProcessOperationService {
         }
 
         // 迁移兼容：取消收藏保持幂等，即使目标不存在也不报错，避免旧端重复点击失败。
-        instFavoriteMapper.deleteByUserAndInst(userId, processInstId);
+        instFavoriteRepository.deleteByUserAndInst(userId, processInstId);
     }
 
     /**
@@ -406,12 +454,12 @@ public class ProcessOperationService {
             throw new WorkflowBusinessException("用户ID不能为空");
         }
 
-        InstInfoPO inst = instInfoMapper.selectByInstId(processInstId);
+        InstInfo inst = instInfoRepository.findByInstId(processInstId).orElse(null);
         if (inst == null || (inst.getDeleteStatus() != null && inst.getDeleteStatus() > 0)) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
 
-        WfSubscribePO exists = wfSubscribeMapper.selectByUserAndTarget(
+        WfSubscribe exists = wfSubscribeRepository.findByUserAndTarget(
                 userId,
                 "PROCESS_INST",
                 null,
@@ -421,12 +469,13 @@ public class ProcessOperationService {
 
         // 迁移兼容：重复订阅不重复写库，保持幂等并返回已订阅状态。
         if (exists == null) {
-            WfSubscribePO subscribe = new WfSubscribePO();
+            WfSubscribe subscribe = new WfSubscribe();
             subscribe.setSubscribeId(java.util.UUID.randomUUID().toString().replace("-", ""));
             subscribe.setSubscribeType("PROCESS_INST");
             subscribe.setInstId(processInstId);
             subscribe.setProcId(inst.getProcId());
-            subscribe.setProcName(inst.getProcName());
+            // InstInfoPO#getProcName 兼容口径（name 优先，回落 process_name）逐字内联
+            subscribe.setProcName(inst.getName() != null ? inst.getName() : inst.getProcessName());
             subscribe.setUserId(userId);
             subscribe.setUserName(userId);
             subscribe.setStatus("ACTIVE");
@@ -435,7 +484,7 @@ public class ProcessOperationService {
             subscribe.setCreateTime(LocalDateTime.now());
             subscribe.setUpdateTime(LocalDateTime.now());
             subscribe.setDelFlag(0);
-            wfSubscribeMapper.insert(subscribe);
+            wfSubscribeRepository.insert(subscribe);
             exists = subscribe;
         }
 
@@ -459,7 +508,7 @@ public class ProcessOperationService {
             throw new WorkflowBusinessException("按钮标识不能为空");
         }
 
-        InstInfoPO inst = instInfoMapper.selectByInstId(processInstId);
+        InstInfo inst = instInfoRepository.findByInstId(processInstId).orElse(null);
         if (inst == null || (inst.getDeleteStatus() != null && inst.getDeleteStatus() > 0)) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -506,6 +555,8 @@ public class ProcessOperationService {
             throw new WorkflowBusinessException("评分范围必须在0-5之间");
         }
 
+        // 红线保留：意见评分写入直连 OpinionMapper#updateScore（意见写入敏感区，
+        // 列集与更新语义不在本波收口范围），不改端口、不改参数顺序。
         int updated = opinionMapper.updateScore(opinionId, score, scoreUserId);
         if (updated <= 0) {
             throw new WorkflowBusinessException("意见不存在或评分更新失败");
@@ -537,20 +588,21 @@ public class ProcessOperationService {
             loginName = asString(relatedData.get("userId"));
         }
 
-        InstRelatedDataPO dataPO = new InstRelatedDataPO();
-        dataPO.setId(java.util.UUID.randomUUID().toString().replace("-", ""));
-        dataPO.setInstId(processInstId);
-        dataPO.setStepId(stepId);
-        dataPO.setLoginName(loginName);
-        dataPO.setUserName(asString(relatedData.get("userName")));
-        dataPO.setModuleName(asString(relatedData.get("moduleName")));
-        dataPO.setDateId(asString(relatedData.get("dateId")));
-        // 迁移兼容：保存原始业务载荷，保证旧端相关数据弹窗可回放。
-        dataPO.setDataContent(com.alibaba.fastjson2.JSON.toJSONString(relatedData));
-        dataPO.setCreateTime(LocalDateTime.now());
-        dataPO.setSortNo(asInteger(relatedData.get("sortNo")) == null ? 0 : asInteger(relatedData.get("sortNo")));
+        InstRelatedData dataPO = InstRelatedData.builder()
+                .id(java.util.UUID.randomUUID().toString().replace("-", ""))
+                .instId(processInstId)
+                .stepId(stepId)
+                .loginName(loginName)
+                .userName(asString(relatedData.get("userName")))
+                .moduleName(asString(relatedData.get("moduleName")))
+                .dateId(asString(relatedData.get("dateId")))
+                // 迁移兼容：保存原始业务载荷，保证旧端相关数据弹窗可回放。
+                .dataContent(com.alibaba.fastjson2.JSON.toJSONString(relatedData))
+                .createTime(LocalDateTime.now())
+                .sortNo(asInteger(relatedData.get("sortNo")) == null ? 0 : asInteger(relatedData.get("sortNo")))
+                .build();
 
-        int inserted = instRelatedDataMapper.saveInstRelatedData(dataPO);
+        int inserted = instRelatedDataRepository.save(dataPO);
         if (inserted <= 0) {
             throw new WorkflowBusinessException("保存相关数据失败");
         }
@@ -576,9 +628,9 @@ public class ProcessOperationService {
         if (processInstId == null || processInstId.isBlank()) {
             return new ArrayList<>();
         }
-        List<InstRelatedDataPO> rows = instRelatedDataMapper.getInstRelatedDataList(processInstId, "default");
+        List<InstRelatedData> rows = instRelatedDataRepository.findByInstIdAndStepId(processInstId, "default");
         List<Map<String, Object>> result = new ArrayList<>();
-        for (InstRelatedDataPO row : rows) {
+        for (InstRelatedData row : rows) {
             Map<String, Object> item = new HashMap<>();
             item.put("id", row.getId());
             item.put("instId", row.getInstId());
@@ -604,7 +656,7 @@ public class ProcessOperationService {
         if (id == null || id.isBlank()) {
             throw new WorkflowBusinessException("id不能为空");
         }
-        int deleted = instRelatedDataMapper.deleteInstRelatedDataById(id);
+        int deleted = instRelatedDataRepository.deleteById(id);
         if (deleted <= 0) {
             throw new WorkflowBusinessException("相关数据不存在或已删除");
         }
@@ -616,16 +668,17 @@ public class ProcessOperationService {
      * 获取流程监控日志
      */
     public List<Map<String, Object>> getFlowLogList(String processInstId) {
-        List<StepSignUserPO> signs = stepSignUserMapper.selectByInstId(processInstId);
+        List<StepSignUser> signs = stepSignUserRepository.listByInstId(processInstId);
         List<Map<String, Object>> logs = new ArrayList<>();
-        for (StepSignUserPO sign : signs) {
+        for (StepSignUser sign : signs) {
             Map<String, Object> logEntry = new HashMap<>();
             logEntry.put("stepId", sign.getStepid());
             logEntry.put("stepName", sign.getTaskId());
             logEntry.put("userId", sign.getUserId());
-            logEntry.put("action", sign.getDealResult());
+            // PO 的恒 null 兼容 getter（getDealResult/getOpinion），键与 null 值一并保留
+            logEntry.put("action", null);
             logEntry.put("time", sign.getDealTime());
-            logEntry.put("opinion", sign.getOpinion());
+            logEntry.put("opinion", null);
             logs.add(logEntry);
         }
         return logs;
@@ -639,12 +692,12 @@ public class ProcessOperationService {
     @Transactional(rollbackFor = Exception.class)
     public void urgeSingleUser(String processInstId, String targetUserId, String operatorUserId) {
         log.info("单用户催办: instId={}, targetUserId={}, operator={}", processInstId, targetUserId, operatorUserId);
-        InstUrgePO urge = new InstUrgePO();
+        InstUrge urge = new InstUrge();
         urge.setInstId(processInstId);
         urge.setToUserId(targetUserId);
         urge.setFromUserId(operatorUserId);
         urge.setUrgeTime(LocalDateTime.now());
-        instUrgeMapper.insert(urge);
+        instUrgeRepository.insert(urge);
     }
 
     /**
@@ -659,13 +712,13 @@ public class ProcessOperationService {
         }
         log.info("删除定时提交(兼容): taskId={}", taskId);
 
-        InstTimingSubmitPO timing = instTimingSubmitMapper.selectByTaskId(taskId);
+        InstTimingSubmit timing = instTimingSubmitRepository.findByTaskId(taskId);
         if (timing == null) {
             throw new WorkflowBusinessException("定时提交记录不存在");
         }
 
-        int deleted = instTimingSubmitMapper.deleteByInstId(timing.getInstId());
-        int cancelled = instTimingSubmitMapper.cancelByInstId(timing.getInstId());
+        int deleted = instTimingSubmitRepository.deleteByInstId(timing.getInstId());
+        int cancelled = instTimingSubmitRepository.cancelByInstId(timing.getInstId());
         return deleted > 0 || cancelled > 0;
     }
 

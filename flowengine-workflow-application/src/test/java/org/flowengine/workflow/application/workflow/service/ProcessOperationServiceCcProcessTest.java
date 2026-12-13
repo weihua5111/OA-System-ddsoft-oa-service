@@ -1,24 +1,13 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.ProcessCCDTO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -30,11 +19,11 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * {@link ProcessOperationService#ccProcess} 的批量写行为规约测试。
@@ -48,8 +37,12 @@ import static org.mockito.Mockito.verify;
  * {@code insert(Collection)} 只被调用 1 次且入参 size=100。断言
  * {@code insert(anyList())} 的调用次数，才能真正锁住性能契约而不只是锁住结果数据。
  *
- * <p>其余 10 个 Mapper / 引擎依赖必须全部 mock：本类的构造器注入是 {@code @RequiredArgsConstructor}
- * 全参注入，缺一个就会拿到 null，虽然本用例只走抄送分支，但保持与真实构造一致更利于后续扩展。
+ * <p>AD-002 第十三批：写侧边界由 {@code InstCCMapper.insert(Collection)} 上移为
+ * {@link InstCcRepository#insertBatch(List)}（适配器逐字段转 PO 后仍是一次 BaseMapper 批量插入），
+ * 故本测试只换 mock 边界与夹具类型，批量次数与逐条字段对齐的断言语义保持不变。
+ *
+ * <p>其余依赖按真实构造器全量 mock：本类是 {@code @RequiredArgsConstructor} 全参注入，
+ * 缺一个就会拿到 null，虽然本用例只走抄送分支，但保持与真实构造一致更利于后续扩展。
  *
  */
 @ExtendWith(MockitoExtension.class)
@@ -65,46 +58,60 @@ class ProcessOperationServiceCcProcessTest {
     private static final String FROM_USER = "user-from";
 
     @Mock
-    private InstBackMapper instBackMapper;
+    private org.flowengine.workflow.domain.repository.InstBackRepository instBackRepository;
 
     @Mock
-    private InstUrgeMapper instUrgeMapper;
+    private org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper instBackMapper;
 
     @Mock
-    private InstCCMapper instCCMapper;
+    private org.flowengine.workflow.domain.repository.InstUrgeRepository instUrgeRepository;
 
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private InstCcRepository instCcRepository;
+
+    @Mock
+    private org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper instCCMapper;
+
+    @Mock
+    private org.flowengine.workflow.domain.gateway.FlowableEngineGateway flowableEngineGateway;
 
     @Mock
     private TaskSupportService taskSupportService;
 
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private org.flowengine.workflow.domain.repository.InstInfoRepository instInfoRepository;
 
     @Mock
-    private StepSignUserMapper stepSignUserMapper;
+    private org.flowengine.workflow.domain.repository.StepSignUserRepository stepSignUserRepository;
 
     @Mock
-    private InstFavoriteMapper instFavoriteMapper;
+    private org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper stepSignUserMapper;
 
     @Mock
-    private WfSubscribeMapper wfSubscribeMapper;
+    private org.flowengine.workflow.domain.repository.InstFavoriteRepository instFavoriteRepository;
 
     @Mock
-    private OpinionMapper opinionMapper;
+    private org.flowengine.workflow.domain.repository.WfSubscribeRepository wfSubscribeRepository;
 
     @Mock
-    private InstRelatedDataMapper instRelatedDataMapper;
+    private org.flowengine.workflow.domain.repository.InstRelatedDataRepository instRelatedDataRepository;
 
     @Mock
-    private InstTimingSubmitMapper instTimingSubmitMapper;
+    private org.flowengine.workflow.domain.repository.InstTimingSubmitRepository instTimingSubmitRepository;
 
-    @InjectMocks
+    @Mock
+    private org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper opinionMapper;
+
     private ProcessOperationService service;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
+        // 显式按声明顺序构造：端口化换边界时编译期即暴露漏改，不靠 @InjectMocks 静默注入 null
+        service = new ProcessOperationService(
+                instBackRepository, instBackMapper, instUrgeRepository, instCcRepository, instCCMapper,
+                flowableEngineGateway, taskSupportService, instInfoRepository, stepSignUserRepository,
+                stepSignUserMapper, instFavoriteRepository, wfSubscribeRepository, instRelatedDataRepository,
+                instTimingSubmitRepository, opinionMapper);
         // 抄送发起人取登录态而非 DTO.fromUserId，
         // 这里让登录态与 DTO 一致，字段对齐断言继续有效
         org.mockito.Mockito.lenient().when(taskSupportService.resolveLoginUserId()).thenReturn(FROM_USER);
@@ -129,7 +136,7 @@ class ProcessOperationServiceCcProcessTest {
     void should_not_write_when_no_target_user() {
         service.ccProcess(dto(Collections.emptyList()));
 
-        verify(instCCMapper, never()).insert(anyList());
+        verify(instCcRepository, never()).insertBatch(anyList());
     }
 
     @Test
@@ -137,7 +144,7 @@ class ProcessOperationServiceCcProcessTest {
     void should_not_write_when_target_user_is_null() {
         service.ccProcess(dto(null));
 
-        verify(instCCMapper, never()).insert(anyList());
+        verify(instCcRepository, never()).insertBatch(anyList());
     }
 
     @Test
@@ -145,12 +152,12 @@ class ProcessOperationServiceCcProcessTest {
     void should_batch_insert_single_target_user() {
         service.ccProcess(dto(List.of("user-1")));
 
-        ArgumentCaptor<List<InstCCPO>> captor = ArgumentCaptor.forClass(List.class);
-        verify(instCCMapper, times(1)).insert(captor.capture());
-        List<InstCCPO> saved = captor.getValue();
+        ArgumentCaptor<List<InstCc>> captor = ArgumentCaptor.forClass(List.class);
+        verify(instCcRepository, times(1)).insertBatch(captor.capture());
+        List<InstCc> saved = captor.getValue();
 
         assertThat(saved).hasSize(1);
-        InstCCPO first = saved.get(0);
+        InstCc first = saved.get(0);
         assertThat(first.getInstId()).isEqualTo(INST_ID);
         assertThat(first.getStepId()).isEqualTo(STEP_ID);
         assertThat(first.getTaskId()).isEqualTo(TASK_ID);
@@ -167,14 +174,14 @@ class ProcessOperationServiceCcProcessTest {
 
         service.ccProcess(dto(targets));
 
-        ArgumentCaptor<List<InstCCPO>> captor = ArgumentCaptor.forClass(List.class);
-        verify(instCCMapper, times(1)).insert(captor.capture());
-        List<InstCCPO> saved = captor.getValue();
+        ArgumentCaptor<List<InstCc>> captor = ArgumentCaptor.forClass(List.class);
+        verify(instCcRepository, times(1)).insertBatch(captor.capture());
+        List<InstCc> saved = captor.getValue();
 
         assertThat(saved).hasSize(100);
-        assertThat(saved).extracting(InstCCPO::getCcToUserId).containsExactlyElementsOf(targets);
+        assertThat(saved).extracting(InstCc::getCcToUserId).containsExactlyElementsOf(targets);
         // 逐条实现下这里会是 100 次调用；显式断言"只 1 次"才能锁住批量语义
-        verify(instCCMapper, times(1)).insert(anyList());
+        verify(instCcRepository, times(1)).insertBatch(anyList());
     }
 
     @Test
@@ -182,17 +189,19 @@ class ProcessOperationServiceCcProcessTest {
     void should_timestamp_each_record_independently() {
         service.ccProcess(dto(users(3)));
 
-        ArgumentCaptor<List<InstCCPO>> captor = ArgumentCaptor.forClass(List.class);
-        verify(instCCMapper, times(1)).insert(captor.capture());
+        ArgumentCaptor<List<InstCc>> captor = ArgumentCaptor.forClass(List.class);
+        verify(instCcRepository, times(1)).insertBatch(captor.capture());
 
         assertThat(captor.getValue()).allSatisfy(po -> assertThat(po.getCcTime()).isNotNull());
     }
 
     @Test
-    @DisplayName("批量写入不触发单条 insert(PO) 重载")
+    @DisplayName("批量写入不下沉到逐条写：抄送 Mapper 在本链路零交互")
     void should_not_fall_back_to_single_insert() {
         service.ccProcess(dto(users(5)));
 
-        verify(instCCMapper, never()).insert(any(InstCCPO.class));
+        verify(instCcRepository, times(1)).insertBatch(anyList());
+        // 批量语义由端口唯一承载：本链路不得再出现任何 Mapper 直连写
+        verifyNoInteractions(instCCMapper, instBackMapper, stepSignUserMapper, opinionMapper);
     }
 }

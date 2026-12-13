@@ -253,4 +253,29 @@ public interface InstCcRepository {
      * @return 命中数量
      */
     int countByInstIdAndUserId(String instId, String userId);
+
+    // ==================== AD-002 第十三批新增（ProcessOperationService 注入端口化） ====================
+    // 未收口：getMyCC / getUnreadCC / getCCHistory 三个读侧仍留 Mapper 直连——
+    // WorkflowPOConverter#toInstCCVOList 只接 InstCCPO（api 兼容红线文件，本波禁加 FromDomain 重载），
+    // 故本端口刻意不追加 findByUserIdWithUnread 等查询方法（绞杀者：只放真正被调用的方法）。
+
+    /**
+     * 批量插入抄送记录（MyBatis-Plus BaseMapper insert(Collection) 语义原样转发）。
+     *
+     * <p>第十三批：等价替换 ProcessOperationService.ccProcess 的
+     * {@code instCCMapper.insert(ccList)} 批量直连——每条各自取 ccTime 的既有写法保留在调用方，
+     * 适配器只负责领域模型逐字段转 PO 后一次批量提交，不拆条、不改列集。
+     *
+     * @param ccList 抄送领域模型列表
+     */
+    void insertBatch(List<InstCc> ccList);
+
+    /**
+     * 按抄送ID标记已读（BaseMapper XML SQL 原样转发，无 readTime 入参的旧口径）。
+     *
+     * <p>第十三批：等价替换 ProcessOperationService.markCCAsRead 的
+     * {@code instCCMapper.markAsRead} 直连；与 {@link #updateReadTimeByCcId(Long, LocalDateTime)}
+     * 是 Mapper 上两个不同方法，口径刻意不同源，不合并。
+     */
+    int markAsReadByCcId(Long ccId);
 }

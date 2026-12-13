@@ -64,4 +64,38 @@ public class InstBackRepositoryAdapter implements InstBackRepository {
     public int deleteByInstId(String instId) {
         return instBackMapper.deleteByInstId(instId);
     }
+
+    // ==================== AD-002 第十三批新增（ProcessOperationService 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 领域模型逐字段转 PO 后原样转交 BaseMapper insert，返回行数不加工。 */
+    @Override
+    public int insert(InstBack back) {
+        return instBackMapper.insert(toPO(back));
+    }
+
+    /**
+     * 领域模型转 PO（手写逐字段，与 {@link #convertToDomain} 严格对称，禁反射/BeanUtils）。
+     */
+    private static InstBackPO toPO(InstBack domain) {
+        if (domain == null) {
+            return null;
+        }
+        InstBackPO po = new InstBackPO();
+        po.setId(domain.getId());
+        po.setInstId(domain.getInstId());
+        po.setFromStepId(domain.getFromStepId());
+        po.setFromStepName(domain.getFromStepName());
+        po.setFromUserId(domain.getFromUserId());
+        po.setToStepId(domain.getToStepId());
+        po.setToStepName(domain.getToStepName());
+        po.setToUserId(domain.getToUserId());
+        po.setBackTime(domain.getBackTime());
+        po.setToTaskId(domain.getToTaskId());
+        po.setOpinion(domain.getOpinion());
+        po.setBackType(domain.getBackType());
+        po.setFromUserName(domain.getFromUserName());
+        po.setToUserName(domain.getToUserName());
+        po.setCreateTime(domain.getCreateTime());
+        return po;
+    }
 }

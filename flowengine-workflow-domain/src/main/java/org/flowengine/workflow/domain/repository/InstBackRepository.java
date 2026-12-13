@@ -38,4 +38,19 @@ public interface InstBackRepository {
      * @return 删除行数（Mapper 返回值原样透传）
      */
     int deleteByInstId(String instId);
+
+    // ==================== AD-002 第十三批新增（ProcessOperationService 注入端口化） ====================
+
+    /**
+     * 插入一条退回记录（MyBatis-Plus BaseMapper insert 语义原样转发）。
+     *
+     * <p>第十三批：等价替换 ProcessOperationService.backProcess/backToPreviousStep 的
+     * {@code instBackMapper.insert(InstBackPO)} 直连；字段集与 InstBackPO 差分=0，
+     * 调用方只填 instId/fromStepId/fromUserId/toStepId/toUserId/backTime/opinion，
+     * 其余列保持 null 由 Mapper 既有落库口径处理。
+     *
+     * @param back 退回记录领域模型
+     * @return 受影响行数（Mapper 返回值原样透传）
+     */
+    int insert(InstBack back);
 }

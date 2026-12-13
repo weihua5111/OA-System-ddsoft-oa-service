@@ -268,4 +268,19 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
     public int countByInstIdAndUserId(String instId, String userId) {
         return instCCMapper.countByInstIdAndUserId(instId, userId);
     }
+
+    // ==================== AD-002 第十三批新增（ProcessOperationService 注入端口化） ====================
+
+    /** {@inheritDoc} 领域模型逐字段转 PO 后一次批量转交 BaseMapper insert(Collection)，不拆条、不改批量语义。 */
+    @Override
+    public void insertBatch(List<InstCc> ccList) {
+        List<InstCCPO> poList = ccList.stream().map(this::toPO).collect(Collectors.toList());
+        instCCMapper.insert(poList);
+    }
+
+    /** {@inheritDoc} 单参原样转交 XML SQL markAsRead（旧口径无 readTime 入参，与 updateReadTimeByCcId 刻意不同源）。 */
+    @Override
+    public int markAsReadByCcId(Long ccId) {
+        return instCCMapper.markAsRead(ccId);
+    }
 }

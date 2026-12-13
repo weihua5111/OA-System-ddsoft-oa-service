@@ -49,4 +49,17 @@ public interface InstUrgeRepository {
      * @return 被催促次数
      */
     int countByToUserId(String userId);
+
+    // ==================== AD-002 第十三批新增（ProcessOperationService 注入端口化） ====================
+
+    /**
+     * 按用户查询催办记录（兼容旧端「我的催办」列表）。
+     *
+     * <p>口径逐字沿用 {@code InstUrgeMapper#selectByUserId}（XML SQL 原样转发），
+     * 第十三批：等价替换 ProcessOperationService.getMyUrge 的直连，端口不追加过滤/排序。
+     *
+     * @param userId 催办用户ID
+     * @return 催办记录列表；Mapper 返回 null 时按既有 findByInstId 口径返回空列表
+     */
+    List<InstUrge> findByUserId(String userId);
 }

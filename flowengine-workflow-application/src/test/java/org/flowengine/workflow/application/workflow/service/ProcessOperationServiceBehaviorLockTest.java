@@ -1,33 +1,39 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import org.flowable.task.api.Task;
 import org.flowengine.workflow.application.workflow.dto.ProcessBackDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessCCDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessUrgeDTO;
 import org.flowengine.workflow.application.workflow.vo.InstBackVO;
 import org.flowengine.workflow.application.workflow.vo.InstCCVO;
 import org.flowengine.workflow.application.workflow.vo.InstUrgeVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstBack;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstRelatedData;
+import org.flowengine.workflow.domain.model.instance.InstTimingSubmit;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.model.subscription.WfSubscribe;
+import org.flowengine.workflow.domain.model.task.EngineTask;
+import org.flowengine.workflow.domain.model.user.StepSignUser;
+import org.flowengine.workflow.domain.repository.InstBackRepository;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstRelatedDataRepository;
+import org.flowengine.workflow.domain.repository.InstTimingSubmitRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
+import org.flowengine.workflow.domain.repository.StepSignUserRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstBackMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstBackPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstRelatedDataPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstTimingSubmitPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribePO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -45,20 +51,20 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link ProcessOperationService} 行为锁定测试（AD-002 第十三批，改接前 Mapper 边界先绿）。
+ * {@link ProcessOperationService} 行为锁定测试（AD-002 第十三批）。
  *
  * <p>锁定面：退回链路的五段异常文案与校验顺序、{@code rejectTask} 三实参的既有顺序
  * （现网把 toStepId 传给了 reason 形参，属既有口径，端口化时逐字保留不得顺手修正）、
@@ -69,6 +75,8 @@ import static org.mockito.Mockito.when;
  * 评分的异常文案与取值回退顺序；相关数据的载荷 JSON 与零行抛错；定时提交的双写行数分支。
  *
  * <p>本批只换 mock 边界、不改任何断言：改接后同一批断言平移到端口边界上。
+ * 未收口而保留 Mapper 直连的四条读侧/写侧（退回历史、抄送三查询、会签人 insert、
+ * 意见评分）仍在 Mapper 边界断言，与本批端口化范围一一对应。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -81,29 +89,35 @@ class ProcessOperationServiceBehaviorLockTest {
     private static final String OPERATOR = "u-1001";
 
     @Mock
+    private InstBackRepository instBackRepository;
+    @Mock
     private InstBackMapper instBackMapper;
     @Mock
-    private InstUrgeMapper instUrgeMapper;
+    private InstUrgeRepository instUrgeRepository;
+    @Mock
+    private InstCcRepository instCcRepository;
     @Mock
     private InstCCMapper instCCMapper;
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
     @Mock
     private TaskSupportService taskSupportService;
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
+    @Mock
+    private StepSignUserRepository stepSignUserRepository;
     @Mock
     private StepSignUserMapper stepSignUserMapper;
     @Mock
-    private InstFavoriteMapper instFavoriteMapper;
+    private InstFavoriteRepository instFavoriteRepository;
     @Mock
-    private WfSubscribeMapper wfSubscribeMapper;
+    private WfSubscribeRepository wfSubscribeRepository;
+    @Mock
+    private InstRelatedDataRepository instRelatedDataRepository;
+    @Mock
+    private InstTimingSubmitRepository instTimingSubmitRepository;
     @Mock
     private OpinionMapper opinionMapper;
-    @Mock
-    private InstRelatedDataMapper instRelatedDataMapper;
-    @Mock
-    private InstTimingSubmitMapper instTimingSubmitMapper;
 
     private ProcessOperationService service;
 
@@ -111,15 +125,16 @@ class ProcessOperationServiceBehaviorLockTest {
     @BeforeEach
     void setUp() {
         service = new ProcessOperationService(
-                instBackMapper, instUrgeMapper, instCCMapper, flowableEngineService,
-                taskSupportService, instInfoMapper, stepSignUserMapper, instFavoriteMapper,
-                wfSubscribeMapper, opinionMapper, instRelatedDataMapper, instTimingSubmitMapper);
+                instBackRepository, instBackMapper, instUrgeRepository, instCcRepository, instCCMapper,
+                flowableEngineGateway, taskSupportService, instInfoRepository, stepSignUserRepository,
+                stepSignUserMapper, instFavoriteRepository, wfSubscribeRepository, instRelatedDataRepository,
+                instTimingSubmitRepository, opinionMapper);
     }
 
     // ==================== 夹具 ====================
 
-    private static InstInfoPO inst(Integer deleteStatus, Integer status) {
-        InstInfoPO po = new InstInfoPO();
+    private static InstInfo inst(Integer deleteStatus, Integer status) {
+        InstInfo po = new InstInfo();
         po.setInstId(INST_ID);
         po.setDeleteStatus(deleteStatus);
         po.setStatus(status);
@@ -148,23 +163,22 @@ class ProcessOperationServiceBehaviorLockTest {
 
     /** 打通退回前置校验：实例/登录态/引擎任务/办理人授权全通过。 */
     private void stubBackGuardsPass() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
         when(taskSupportService.resolveLoginUserId()).thenReturn(OPERATOR);
-        Task task = mock(Task.class);
-        when(task.getAssignee()).thenReturn(OPERATOR);
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        when(flowableEngineGateway.findTaskById(TASK_ID))
+                .thenReturn(new EngineTask(TASK_ID, "step-cur", OPERATOR, "部门审批", "pi-1", "leave:1:dep"));
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, OPERATOR)).thenReturn(true);
     }
 
-    private static StepSignUserPO sign(String taskId, String stepId, Integer dealStatus) {
-        StepSignUserPO po = new StepSignUserPO();
-        po.setInstid(INST_ID);
-        po.setStepid(stepId);
-        po.setTaskId(taskId);
-        po.setUserId(OPERATOR);
-        po.setDealStatus(dealStatus);
-        po.setDealTime(LocalDateTime.of(2026, 12, 2, 10, 0, 0));
-        return po;
+    private static StepSignUser sign(String taskId, String stepId, Integer dealStatus) {
+        StepSignUser row = new StepSignUser();
+        row.setInstid(INST_ID);
+        row.setStepid(stepId);
+        row.setTaskId(taskId);
+        row.setUserId(OPERATOR);
+        row.setDealStatus(dealStatus);
+        row.setDealTime(LocalDateTime.of(2026, 12, 2, 10, 0, 0));
+        return row;
     }
 
     // ==================== backProcess ====================
@@ -172,20 +186,20 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("退回：实例不存在抛「流程实例不存在」且不碰引擎与登录态")
     void 退回实例不存在() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.backProcess(backDto("step-cur", "step-prev", "u-2", "不同意")))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例不存在");
-        verifyNoInteractions(flowableEngineService, taskSupportService, instBackMapper);
+        verifyNoInteractions(flowableEngineGateway, taskSupportService, instBackRepository);
     }
 
     @Test
     @DisplayName("退回：实例无当前任务ID抛「当前没有进行中的任务」，早于登录态解析")
     void 退回无进行中任务() {
-        InstInfoPO po = inst(0, 1);
+        InstInfo po = inst(0, 1);
         po.setTaskid(null);
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(po);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(po));
 
         assertThatThrownBy(() -> service.backProcess(backDto(null, "step-prev", null, null)))
                 .isInstanceOf(WorkflowBusinessException.class)
@@ -196,21 +210,21 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("退回：登录态缺失抛「无法识别当前操作人，禁止退回」（空白串同样拦截）")
     void 退回登录态缺失() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
         when(taskSupportService.resolveLoginUserId()).thenReturn("  ");
 
         assertThatThrownBy(() -> service.backProcess(backDto(null, "step-prev", null, null)))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("无法识别当前操作人，禁止退回");
-        verifyNoInteractions(flowableEngineService);
+        verifyNoInteractions(flowableEngineGateway);
     }
 
     @Test
     @DisplayName("退回：引擎任务不存在抛「任务不存在或已完成: {taskId}」")
     void 退回引擎任务不存在() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
         when(taskSupportService.resolveLoginUserId()).thenReturn(OPERATOR);
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(null);
+        when(flowableEngineGateway.findTaskById(TASK_ID)).thenReturn(null);
 
         assertThatThrownBy(() -> service.backProcess(backDto(null, "step-prev", null, null)))
                 .isInstanceOf(WorkflowBusinessException.class)
@@ -220,17 +234,16 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("退回：非办理人抛「无权退回：当前用户不是该任务办理人」且不写库")
     void 退回越权拦截() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
         when(taskSupportService.resolveLoginUserId()).thenReturn(OPERATOR);
-        Task task = mock(Task.class);
-        when(task.getAssignee()).thenReturn("other");
-        when(flowableEngineService.getTaskById(TASK_ID)).thenReturn(task);
+        when(flowableEngineGateway.findTaskById(TASK_ID))
+                .thenReturn(new EngineTask(TASK_ID, "step-cur", "other", "部门审批", "pi-1", "leave:1:dep"));
         when(taskSupportService.isAuthorizedTaskHandler(TASK_ID, OPERATOR, "other")).thenReturn(false);
 
         assertThatThrownBy(() -> service.backProcess(backDto(null, "step-prev", null, null)))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("无权退回：当前用户不是该任务办理人");
-        verifyNoInteractions(instBackMapper);
+        verifyNoInteractions(instBackRepository);
     }
 
     @Test
@@ -240,12 +253,12 @@ class ProcessOperationServiceBehaviorLockTest {
 
         service.backProcess(backDto("step-cur", "step-prev", "u-2", "材料不全"));
 
-        // 既有口径：FlowableEngineService#rejectTask(taskId, reason, targetStepId)，
+        // 既有口径：FlowableEngineGateway#rejectTask(taskId, reason, targetStepId)，
         // 本调用把 toStepId 传给 reason、把文案传给 targetStepId，端口化后顺序保持不变
-        verify(flowableEngineService).rejectTask(TASK_ID, "step-prev", "流程退回: 材料不全");
+        verify(flowableEngineGateway).rejectTask(TASK_ID, "step-prev", "流程退回: 材料不全");
 
-        ArgumentCaptor<InstBackPO> back = ArgumentCaptor.forClass(InstBackPO.class);
-        verify(instBackMapper).insert(back.capture());
+        ArgumentCaptor<InstBack> back = ArgumentCaptor.forClass(InstBack.class);
+        verify(instBackRepository).insert(back.capture());
         assertThat(back.getValue().getInstId()).isEqualTo(INST_ID);
         assertThat(back.getValue().getFromStepId()).isEqualTo("step-cur");
         assertThat(back.getValue().getFromUserId()).isEqualTo(OPERATOR);
@@ -256,7 +269,7 @@ class ProcessOperationServiceBehaviorLockTest {
         // DTO 的 fromUserId 不采信
         assertThat(back.getValue().getFromUserId()).isNotEqualTo("dto-fake-user");
 
-        verify(instInfoMapper).updateStatus(INST_ID, 5);
+        verify(instInfoRepository).updateStatus(INST_ID, 5);
 
         ArgumentCaptor<StepSignUserPO> signUser = ArgumentCaptor.forClass(StepSignUserPO.class);
         verify(stepSignUserMapper).insert(signUser.capture());
@@ -272,13 +285,13 @@ class ProcessOperationServiceBehaviorLockTest {
     @DisplayName("退回：引擎驳回抛异常仅记日志，退回记录与状态 5 仍照写；无 toUserId 不写会签")
     void 退回引擎异常仍落库() {
         stubBackGuardsPass();
-        doThrow(new IllegalStateException("engine down")).when(flowableEngineService)
+        doThrow(new IllegalStateException("engine down")).when(flowableEngineGateway)
                 .rejectTask(anyString(), any(), any());
 
         service.backProcess(backDto(null, "step-prev", "", null));
 
-        verify(instBackMapper).insert(any(InstBackPO.class));
-        verify(instInfoMapper).updateStatus(INST_ID, 5);
+        verify(instBackRepository).insert(any(InstBack.class));
+        verify(instInfoRepository).updateStatus(INST_ID, 5);
         verify(stepSignUserMapper, never()).insert(any(StepSignUserPO.class));
     }
 
@@ -289,11 +302,11 @@ class ProcessOperationServiceBehaviorLockTest {
 
         service.backProcess(backDto(null, "step-prev", null, null));
 
-        ArgumentCaptor<InstBackPO> back = ArgumentCaptor.forClass(InstBackPO.class);
-        verify(instBackMapper).insert(back.capture());
+        ArgumentCaptor<InstBack> back = ArgumentCaptor.forClass(InstBack.class);
+        verify(instBackRepository).insert(back.capture());
         assertThat(back.getValue().getFromStepId()).isEqualTo("step-cur");
         assertThat(back.getValue().getOpinion()).isNull();
-        verify(flowableEngineService).rejectTask(TASK_ID, "step-prev", "流程退回: ");
+        verify(flowableEngineGateway).rejectTask(TASK_ID, "step-prev", "流程退回: ");
     }
 
     // ==================== backToPreviousStep ====================
@@ -301,49 +314,49 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("退回到上一步：任务不存在抛「任务不存在: {taskId}」且不调引擎")
     void 退回到上一步任务不存在() {
-        when(stepSignUserMapper.selectByTaskId(TASK_ID)).thenReturn(null);
+        when(stepSignUserRepository.findByTaskId(TASK_ID)).thenReturn(null);
 
         assertThatThrownBy(() -> service.backToPreviousStep(TASK_ID, "op", OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("任务不存在: " + TASK_ID);
-        verifyNoInteractions(flowableEngineService, instBackMapper);
+        verifyNoInteractions(flowableEngineGateway, instBackRepository);
     }
 
     @Test
     @DisplayName("退回到上一步：无可驳回步骤时只调引擎驳回，不写退回记录也不改状态")
     void 退回到上一步无可选步骤() {
-        when(stepSignUserMapper.selectByTaskId(TASK_ID)).thenReturn(sign(TASK_ID, "step-cur", 0));
-        when(flowableEngineService.getRejectableSteps(TASK_ID)).thenReturn(List.of());
+        when(stepSignUserRepository.findByTaskId(TASK_ID)).thenReturn(sign(TASK_ID, "step-cur", 0));
+        when(flowableEngineGateway.getRejectableSteps(TASK_ID)).thenReturn(List.of());
 
         service.backToPreviousStep(TASK_ID, "op", OPERATOR);
 
-        verify(flowableEngineService).rejectToPreviousStep(TASK_ID, "op");
-        verifyNoInteractions(instBackMapper, instInfoMapper);
+        verify(flowableEngineGateway).rejectToPreviousStep(TASK_ID, "op");
+        verifyNoInteractions(instBackRepository, instInfoRepository);
     }
 
     @Test
     @DisplayName("退回到上一步：取首条候选步骤的 stepId/assignee 写退回记录并把状态置 5")
     void 退回到上一步写记录与状态() {
-        when(stepSignUserMapper.selectByTaskId(TASK_ID)).thenReturn(sign(TASK_ID, "step-cur", 0));
+        when(stepSignUserRepository.findByTaskId(TASK_ID)).thenReturn(sign(TASK_ID, "step-cur", 0));
         Map<String, Object> second = new HashMap<>();
         second.put("stepId", "step-x");
         second.put("assignee", "u-x");
         Map<String, Object> first = new HashMap<>();
         first.put("stepId", "step-prev");
         first.put("assignee", "u-prev");
-        when(flowableEngineService.getRejectableSteps(TASK_ID)).thenReturn(List.of(first, second));
+        when(flowableEngineGateway.getRejectableSteps(TASK_ID)).thenReturn(List.of(first, second));
 
         service.backToPreviousStep(TASK_ID, "回退", "u-9");
 
-        ArgumentCaptor<InstBackPO> back = ArgumentCaptor.forClass(InstBackPO.class);
-        verify(instBackMapper).insert(back.capture());
+        ArgumentCaptor<InstBack> back = ArgumentCaptor.forClass(InstBack.class);
+        verify(instBackRepository).insert(back.capture());
         assertThat(back.getValue().getInstId()).isEqualTo(INST_ID);
         assertThat(back.getValue().getFromStepId()).isEqualTo("step-cur");
         assertThat(back.getValue().getFromUserId()).isEqualTo("u-9");
         assertThat(back.getValue().getToStepId()).isEqualTo("step-prev");
         assertThat(back.getValue().getToUserId()).isEqualTo("u-prev");
         assertThat(back.getValue().getOpinion()).isEqualTo("回退");
-        verify(instInfoMapper).updateStatus(INST_ID, 5);
+        verify(instInfoRepository).updateStatus(INST_ID, 5);
     }
 
     // ==================== 查询三表转 VO ====================
@@ -392,8 +405,8 @@ class ProcessOperationServiceBehaviorLockTest {
 
         service.urgeProcess(dto);
 
-        ArgumentCaptor<InstUrgePO> urge = ArgumentCaptor.forClass(InstUrgePO.class);
-        verify(instUrgeMapper).insert(urge.capture());
+        ArgumentCaptor<InstUrge> urge = ArgumentCaptor.forClass(InstUrge.class);
+        verify(instUrgeRepository).insert(urge.capture());
         assertThat(urge.getValue().getFromUserId()).isEqualTo(OPERATOR);
         assertThat(urge.getValue().getInstId()).isEqualTo(INST_ID);
         assertThat(urge.getValue().getStepId()).isEqualTo("step-1");
@@ -403,16 +416,16 @@ class ProcessOperationServiceBehaviorLockTest {
     }
 
     @Test
-    @DisplayName("催办记录与我的催办：两条查询分别走 selectByInstId / selectByUserId 并同口径转 VO")
+    @DisplayName("催办记录与我的催办：两条查询分别走 findByInstId / findByUserId 并同口径转 VO")
     void 催办记录转VO() {
-        InstUrgePO po = new InstUrgePO();
-        po.setId(3L);
-        po.setInstId(INST_ID);
-        po.setStepId("step-1");
-        po.setMessage("请尽快处理");
-        po.setUrgeTime(LocalDateTime.of(2026, 12, 4, 9, 0, 0));
-        when(instUrgeMapper.selectByInstId(INST_ID)).thenReturn(List.of(po));
-        when(instUrgeMapper.selectByUserId(OPERATOR)).thenReturn(List.of(po));
+        InstUrge domain = new InstUrge();
+        domain.setId(3L);
+        domain.setInstId(INST_ID);
+        domain.setStepId("step-1");
+        domain.setMessage("请尽快处理");
+        domain.setUrgeTime(LocalDateTime.of(2026, 12, 4, 9, 0, 0));
+        when(instUrgeRepository.findByInstId(INST_ID)).thenReturn(List.of(domain));
+        when(instUrgeRepository.findByUserId(OPERATOR)).thenReturn(List.of(domain));
 
         List<InstUrgeVO> byInst = service.getUrgeHistory(INST_ID);
         List<InstUrgeVO> byUser = service.getMyUrge(OPERATOR);
@@ -440,8 +453,8 @@ class ProcessOperationServiceBehaviorLockTest {
     void 单用户催办() {
         service.urgeSingleUser(INST_ID, "u-2", "u-1");
 
-        ArgumentCaptor<InstUrgePO> urge = ArgumentCaptor.forClass(InstUrgePO.class);
-        verify(instUrgeMapper).insert(urge.capture());
+        ArgumentCaptor<InstUrge> urge = ArgumentCaptor.forClass(InstUrge.class);
+        verify(instUrgeRepository).insert(urge.capture());
         assertThat(urge.getValue().getInstId()).isEqualTo(INST_ID);
         assertThat(urge.getValue().getToUserId()).isEqualTo("u-2");
         assertThat(urge.getValue().getFromUserId()).isEqualTo("u-1");
@@ -459,7 +472,7 @@ class ProcessOperationServiceBehaviorLockTest {
 
         service.ccProcess(dto);
 
-        verifyNoInteractions(taskSupportService, instCCMapper);
+        verifyNoInteractions(taskSupportService, instCcRepository);
     }
 
     @Test
@@ -474,11 +487,10 @@ class ProcessOperationServiceBehaviorLockTest {
 
         service.ccProcess(dto);
 
-        ArgumentCaptor<List<InstCCPO>> captor = ArgumentCaptor.forClass(List.class);
-        verify(instCCMapper).insert(captor.capture());
-        verify(instCCMapper, never()).insert(any(InstCCPO.class));
+        ArgumentCaptor<List<InstCc>> captor = ArgumentCaptor.forClass(List.class);
+        verify(instCcRepository).insertBatch(captor.capture());
         assertThat(captor.getValue()).hasSize(2);
-        assertThat(captor.getValue()).extracting(InstCCPO::getCcToUserId).containsExactly("a", "b");
+        assertThat(captor.getValue()).extracting(InstCc::getCcToUserId).containsExactly("a", "b");
         assertThat(captor.getValue()).allSatisfy(po -> {
             assertThat(po.getInstId()).isEqualTo(INST_ID);
             assertThat(po.getStepId()).isEqualTo("step-1");
@@ -524,7 +536,7 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThat(history.get(0).getInstId()).isEqualTo(INST_ID);
 
         service.markCCAsRead(11L);
-        verify(instCCMapper).markAsRead(11L);
+        verify(instCcRepository).markAsReadByCcId(11L);
     }
 
     // ==================== 概况 / 步骤信息 ====================
@@ -532,12 +544,12 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("流程概况：实例不存在抛「流程实例不存在: {id}」；兼容 getter 口径逐字（procName 取 name、title 取 name、stepName 取 currentStepName、startTime 取 createTime）")
     void 流程概况字段() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.getProcessInstProfile(INST_ID))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例不存在: " + INST_ID);
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
         Map<String, Object> profile = service.getProcessInstProfile(INST_ID);
 
         assertThat(profile).containsEntry("instId", INST_ID)
@@ -552,16 +564,16 @@ class ProcessOperationServiceBehaviorLockTest {
                 .containsEntry("startTime", LocalDateTime.of(2026, 12, 1, 9, 0, 0));
 
         // name 为空时 procName 回落 process_name
-        InstInfoPO onlyProcess = inst(0, 1);
+        InstInfo onlyProcess = inst(0, 1);
         onlyProcess.setName(null);
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(onlyProcess);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(onlyProcess));
         assertThat(service.getProcessInstProfile(INST_ID)).containsEntry("procName", "请假流程");
     }
 
     @Test
     @DisplayName("步骤处理信息：stepName 取 taskId、opinion 恒为兼容 null 列、totalCount 与行序一致")
     void 步骤处理信息() {
-        when(stepSignUserMapper.selectByInstId(INST_ID))
+        when(stepSignUserRepository.listByInstId(INST_ID))
                 .thenReturn(List.of(sign("task-a", "step-1", 0), sign("task-b", "step-2", 1)));
 
         Map<String, Object> result = service.getInstStepDealInfo(INST_ID);
@@ -585,7 +597,7 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("步骤处理结果：dealStatus 为 null 或 0 的行被过滤；dealResult 恒为兼容 null 列")
     void 步骤处理结果过滤() {
-        when(stepSignUserMapper.selectByInstId(INST_ID)).thenReturn(
+        when(stepSignUserRepository.listByInstId(INST_ID)).thenReturn(
                 List.of(sign("task-a", "step-1", null), sign("task-b", "step-2", 0), sign("task-c", "step-3", 2)));
 
         Map<String, Object> result = service.getInstStepDealResult(INST_ID);
@@ -605,7 +617,7 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("监控日志：action 取 dealResult 兼容 null 列，time 取 dealTime，行序不变")
     void 监控日志映射() {
-        when(stepSignUserMapper.selectByInstId(INST_ID)).thenReturn(List.of(sign("task-a", "step-1", 1)));
+        when(stepSignUserRepository.listByInstId(INST_ID)).thenReturn(List.of(sign("task-a", "step-1", 1)));
 
         List<Map<String, Object>> logs = service.getFlowLogList(INST_ID);
 
@@ -628,44 +640,44 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.favoriteProcess(" ", OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例ID不能为空");
-        verifyNoInteractions(instInfoMapper);
+        verifyNoInteractions(instInfoRepository);
 
         assertThatThrownBy(() -> service.favoriteProcess(INST_ID, null))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("用户ID不能为空");
-        verifyNoInteractions(instInfoMapper);
+        verifyNoInteractions(instInfoRepository);
     }
 
     @Test
     @DisplayName("收藏：实例缺失或 deleteStatus>0 抛「流程实例不存在」；已收藏幂等返回且不写库")
     void 收藏存在性与幂等() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.favoriteProcess(INST_ID, OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例不存在");
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(2, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(2, 1)));
         assertThatThrownBy(() -> service.favoriteProcess(INST_ID, OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例不存在");
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
-        when(instFavoriteMapper.existsByUserAndInst(OPERATOR, INST_ID)).thenReturn(1);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
+        when(instFavoriteRepository.existsByUserAndInst(OPERATOR, INST_ID)).thenReturn(true);
         service.favoriteProcess(INST_ID, OPERATOR);
-        verify(instFavoriteMapper, never()).insert(any(InstFavoritePO.class));
+        verify(instFavoriteRepository, never()).save(any(InstFavorite.class));
     }
 
     @Test
     @DisplayName("收藏：首次收藏写 userId/instId/createTime 三列；deleteStatus 为 null 视作未删除")
     void 收藏新建() {
-        InstInfoPO po = inst(null, 1);
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(po);
-        when(instFavoriteMapper.existsByUserAndInst(OPERATOR, INST_ID)).thenReturn(0);
+        InstInfo po = inst(null, 1);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(po));
+        when(instFavoriteRepository.existsByUserAndInst(OPERATOR, INST_ID)).thenReturn(false);
 
         service.favoriteProcess(INST_ID, OPERATOR);
 
-        ArgumentCaptor<InstFavoritePO> saved = ArgumentCaptor.forClass(InstFavoritePO.class);
-        verify(instFavoriteMapper).insert(saved.capture());
+        ArgumentCaptor<InstFavorite> saved = ArgumentCaptor.forClass(InstFavorite.class);
+        verify(instFavoriteRepository).save(saved.capture());
         assertThat(saved.getValue().getUserId()).isEqualTo(OPERATOR);
         assertThat(saved.getValue().getInstId()).isEqualTo(INST_ID);
         assertThat(saved.getValue().getCreateTime()).isNotNull();
@@ -683,8 +695,8 @@ class ProcessOperationServiceBehaviorLockTest {
 
         service.cancelFavoriteProcess(INST_ID, OPERATOR);
 
-        verify(instFavoriteMapper).deleteByUserAndInst(OPERATOR, INST_ID);
-        verifyNoInteractions(instInfoMapper);
+        verify(instFavoriteRepository).deleteByUserAndInst(OPERATOR, INST_ID);
+        verifyNoInteractions(instInfoRepository);
     }
 
     @Test
@@ -696,27 +708,27 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.flowSubscribe(INST_ID, ""))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("用户ID不能为空");
-        verifyNoInteractions(instInfoMapper);
+        verifyNoInteractions(instInfoRepository);
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(1, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(1, 1)));
         assertThatThrownBy(() -> service.flowSubscribe(INST_ID, OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例不存在");
-        verifyNoInteractions(wfSubscribeMapper);
+        verifyNoInteractions(wfSubscribeRepository);
     }
 
     @Test
     @DisplayName("订阅：未命中查重时新建全字段订阅（32 位无横线 subscribeId、procName 走兼容 getter、delFlag=0）")
     void 订阅新建分支() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
-        when(wfSubscribeMapper.selectByUserAndTarget(OPERATOR, "PROCESS_INST", null, INST_ID, "ACTIVE"))
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
+        when(wfSubscribeRepository.findByUserAndTarget(OPERATOR, "PROCESS_INST", null, INST_ID, "ACTIVE"))
                 .thenReturn(null);
 
         Map<String, Object> result = service.flowSubscribe(INST_ID, OPERATOR);
 
-        ArgumentCaptor<WfSubscribePO> saved = ArgumentCaptor.forClass(WfSubscribePO.class);
-        verify(wfSubscribeMapper).insert(saved.capture());
-        WfSubscribePO po = saved.getValue();
+        ArgumentCaptor<WfSubscribe> saved = ArgumentCaptor.forClass(WfSubscribe.class);
+        verify(wfSubscribeRepository).insert(saved.capture());
+        WfSubscribe po = saved.getValue();
         assertThat(po.getSubscribeId()).hasSize(32).doesNotContain("-");
         assertThat(po.getSubscribeType()).isEqualTo("PROCESS_INST");
         assertThat(po.getInstId()).isEqualTo(INST_ID);
@@ -740,15 +752,15 @@ class ProcessOperationServiceBehaviorLockTest {
     @Test
     @DisplayName("订阅：命中既有订阅不重复写库，subscribeId 回读既有行")
     void 订阅幂等分支() {
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
-        WfSubscribePO exists = new WfSubscribePO();
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
+        WfSubscribe exists = new WfSubscribe();
         exists.setSubscribeId("sub-exist");
-        when(wfSubscribeMapper.selectByUserAndTarget(OPERATOR, "PROCESS_INST", null, INST_ID, "ACTIVE"))
+        when(wfSubscribeRepository.findByUserAndTarget(OPERATOR, "PROCESS_INST", null, INST_ID, "ACTIVE"))
                 .thenReturn(exists);
 
         Map<String, Object> result = service.flowSubscribe(INST_ID, OPERATOR);
 
-        verify(wfSubscribeMapper, never()).insert(any(WfSubscribePO.class));
+        verify(wfSubscribeRepository, never()).insert(any(WfSubscribe.class));
         assertThat(result).containsEntry("subscribeId", "sub-exist").containsEntry("subscribed", true);
     }
 
@@ -761,14 +773,14 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.linkButton(INST_ID, "s", " ", OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("按钮标识不能为空");
-        verifyNoInteractions(instInfoMapper);
+        verifyNoInteractions(instInfoRepository);
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.linkButton(INST_ID, "s", "b", OPERATOR))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("流程实例不存在");
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 1));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 1)));
         assertThat(service.linkButton(INST_ID, "step-1", "submit", OPERATOR))
                 .containsEntry("success", true)
                 .containsEntry("buttonKey", "submit")
@@ -778,14 +790,14 @@ class ProcessOperationServiceBehaviorLockTest {
                 .containsEntry("canOperate", true)
                 .containsEntry("canClick", true);
 
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(inst(0, 9));
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(inst(0, 9)));
         assertThat(service.linkButton(INST_ID, null, "view", OPERATOR))
                 .containsEntry("canOperate", false)
                 .containsEntry("canClick", false)
                 .containsEntry("stepId", null);
 
-        InstInfoPO nullStatus = inst(0, null);
-        when(instInfoMapper.selectByInstId(INST_ID)).thenReturn(nullStatus);
+        InstInfo nullStatus = inst(0, null);
+        when(instInfoRepository.findByInstId(INST_ID)).thenReturn(Optional.of(nullStatus));
         assertThat(service.linkButton(INST_ID, "s", "b", OPERATOR)).containsEntry("canOperate", false);
     }
 
@@ -873,13 +885,13 @@ class ProcessOperationServiceBehaviorLockTest {
         payload.put("userName", "张三");
         payload.put("moduleName", "合同");
         payload.put("dateId", "d-1");
-        when(instRelatedDataMapper.saveInstRelatedData(any(InstRelatedDataPO.class))).thenReturn(1);
+        when(instRelatedDataRepository.save(any(InstRelatedData.class))).thenReturn(1);
 
         service.saveInstRelatedData(INST_ID, payload);
 
-        ArgumentCaptor<InstRelatedDataPO> saved = ArgumentCaptor.forClass(InstRelatedDataPO.class);
-        verify(instRelatedDataMapper).saveInstRelatedData(saved.capture());
-        InstRelatedDataPO po = saved.getValue();
+        ArgumentCaptor<InstRelatedData> saved = ArgumentCaptor.forClass(InstRelatedData.class);
+        verify(instRelatedDataRepository).save(saved.capture());
+        InstRelatedData po = saved.getValue();
         assertThat(po.getId()).hasSize(32).doesNotContain("-");
         assertThat(po.getInstId()).isEqualTo(INST_ID);
         // 无 stepId → default；无 loginName → 回落 userId；无 sortNo → 0
@@ -892,7 +904,7 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThat(po.getCreateTime()).isNotNull();
         assertThat(po.getDataContent()).isEqualTo(com.alibaba.fastjson2.JSON.toJSONString(payload));
 
-        when(instRelatedDataMapper.saveInstRelatedData(any(InstRelatedDataPO.class))).thenReturn(0);
+        when(instRelatedDataRepository.save(any(InstRelatedData.class))).thenReturn(0);
         assertThatThrownBy(() -> service.saveInstRelatedData(INST_ID, payload))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("保存相关数据失败");
@@ -902,20 +914,21 @@ class ProcessOperationServiceBehaviorLockTest {
     @DisplayName("相关数据列表与详情：空 instId 短路空列表；固定按 default 步骤查询；latest 取首条")
     void 相关数据查询() {
         assertThat(service.getInstRelatedDataList(" ")).isEqualTo(new ArrayList<>());
-        verifyNoInteractions(instRelatedDataMapper);
+        verifyNoInteractions(instRelatedDataRepository);
 
-        InstRelatedDataPO po = new InstRelatedDataPO();
-        po.setId("row-1");
-        po.setInstId(INST_ID);
-        po.setStepId("default");
-        po.setDateId("d-1");
-        po.setLoginName("u-9");
-        po.setUserName("张三");
-        po.setModuleName("合同");
-        po.setSortNo(2);
-        po.setDataContent("{}");
-        po.setCreateTime(LocalDateTime.of(2026, 12, 6, 8, 0, 0));
-        when(instRelatedDataMapper.getInstRelatedDataList(INST_ID, "default")).thenReturn(List.of(po));
+        InstRelatedData row = InstRelatedData.builder()
+                .id("row-1")
+                .instId(INST_ID)
+                .stepId("default")
+                .dateId("d-1")
+                .loginName("u-9")
+                .userName("张三")
+                .moduleName("合同")
+                .sortNo(2)
+                .dataContent("{}")
+                .createTime(LocalDateTime.of(2026, 12, 6, 8, 0, 0))
+                .build();
+        when(instRelatedDataRepository.findByInstIdAndStepId(INST_ID, "default")).thenReturn(List.of(row));
 
         List<Map<String, Object>> list = service.getInstRelatedDataList(INST_ID);
         assertThat(list).hasSize(1);
@@ -935,7 +948,7 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThat(detail).containsKeys("instId", "list", "latest");
         assertThat(detail.get("latest")).isEqualTo(list.get(0));
 
-        when(instRelatedDataMapper.getInstRelatedDataList("other", "default")).thenReturn(List.of());
+        when(instRelatedDataRepository.findByInstIdAndStepId("other", "default")).thenReturn(List.of());
         assertThat(service.getInstRelatedData("other")).containsEntry("latest", null);
     }
 
@@ -945,16 +958,16 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.deleteInstRelatedDataById(" "))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("id不能为空");
-        verifyNoInteractions(instRelatedDataMapper);
+        verifyNoInteractions(instRelatedDataRepository);
 
-        when(instRelatedDataMapper.deleteInstRelatedDataById("row-1")).thenReturn(0);
+        when(instRelatedDataRepository.deleteById("row-1")).thenReturn(0);
         assertThatThrownBy(() -> service.deleteInstRelatedDataById("row-1"))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("相关数据不存在或已删除");
 
-        when(instRelatedDataMapper.deleteInstRelatedDataById("row-2")).thenReturn(1);
+        when(instRelatedDataRepository.deleteById("row-2")).thenReturn(1);
         service.deleteInstRelatedDataById("row-2");
-        verify(instRelatedDataMapper).deleteInstRelatedDataById("row-2");
+        verify(instRelatedDataRepository).deleteById("row-2");
     }
 
     // ==================== 定时提交 ====================
@@ -965,32 +978,32 @@ class ProcessOperationServiceBehaviorLockTest {
         assertThatThrownBy(() -> service.deleteInstTimingSubmit(" "))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("taskId不能为空");
-        verifyNoInteractions(instTimingSubmitMapper);
+        verifyNoInteractions(instTimingSubmitRepository);
 
-        when(instTimingSubmitMapper.selectByTaskId(TASK_ID)).thenReturn(null);
+        when(instTimingSubmitRepository.findByTaskId(TASK_ID)).thenReturn(null);
         assertThatThrownBy(() -> service.deleteInstTimingSubmit(TASK_ID))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("定时提交记录不存在");
-        verify(instTimingSubmitMapper, never()).deleteByInstId(anyString());
+        verify(instTimingSubmitRepository, never()).deleteByInstId(anyString());
     }
 
     @Test
     @DisplayName("定时提交删除：按实例先删后撤，两行数任一为正即返回 true，全零返回 false")
     void 定时提交行数分支() {
-        InstTimingSubmitPO timing = new InstTimingSubmitPO();
+        InstTimingSubmit timing = new InstTimingSubmit();
         timing.setInstId(INST_ID);
-        when(instTimingSubmitMapper.selectByTaskId(TASK_ID)).thenReturn(timing);
+        when(instTimingSubmitRepository.findByTaskId(TASK_ID)).thenReturn(timing);
 
-        when(instTimingSubmitMapper.deleteByInstId(INST_ID)).thenReturn(0);
-        when(instTimingSubmitMapper.cancelByInstId(INST_ID)).thenReturn(1);
+        when(instTimingSubmitRepository.deleteByInstId(INST_ID)).thenReturn(0);
+        when(instTimingSubmitRepository.cancelByInstId(INST_ID)).thenReturn(1);
         assertThat(service.deleteInstTimingSubmit(TASK_ID)).isTrue();
 
-        when(instTimingSubmitMapper.deleteByInstId(INST_ID)).thenReturn(2);
-        when(instTimingSubmitMapper.cancelByInstId(INST_ID)).thenReturn(0);
+        when(instTimingSubmitRepository.deleteByInstId(INST_ID)).thenReturn(2);
+        when(instTimingSubmitRepository.cancelByInstId(INST_ID)).thenReturn(0);
         assertThat(service.deleteInstTimingSubmit(TASK_ID)).isTrue();
 
-        when(instTimingSubmitMapper.deleteByInstId(INST_ID)).thenReturn(0);
-        when(instTimingSubmitMapper.cancelByInstId(INST_ID)).thenReturn(0);
+        when(instTimingSubmitRepository.deleteByInstId(INST_ID)).thenReturn(0);
+        when(instTimingSubmitRepository.cancelByInstId(INST_ID)).thenReturn(0);
         assertThat(service.deleteInstTimingSubmit(TASK_ID)).isFalse();
     }
 }

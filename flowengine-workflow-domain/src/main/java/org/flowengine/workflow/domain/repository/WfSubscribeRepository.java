@@ -31,4 +31,27 @@ public interface WfSubscribeRepository {
      * {@code wfSubscribeMapper.deleteByProcKey} 直连。
      */
     int deleteByProcKey(String procKey);
+
+    // ==================== AD-002 第十三批新增（ProcessOperationService 注入端口化） ====================
+
+    /**
+     * 按用户与订阅目标查询订阅行（XML SQL 原样转发 selectByUserAndTarget 五参口径）。
+     *
+     * <p>第十三批：等价替换 ProcessOperationService.flowSubscribe 的查重直连。
+     * 与 {@link InstSubscribeRepository}（fe_wf_inst_subscribe 表）刻意分立，两张表不可互换。
+     *
+     * @return 命中的订阅；未命中返回 null（调用方按 null 走新建分支）
+     */
+    org.flowengine.workflow.domain.model.subscription.WfSubscribe findByUserAndTarget(
+            String userId, String subscribeType, String procKey, String instId, String status);
+
+    /**
+     * 插入一条订阅（MyBatis-Plus BaseMapper insert 语义原样转发）。
+     *
+     * <p>第十三批：等价替换 ProcessOperationService.flowSubscribe 的插入直连；
+     * 领域模型与 WfSubscribePO 字段集差分=0（含 tenantId/delFlag）。
+     *
+     * @return 受影响行数（Mapper 返回值原样透传）
+     */
+    int insert(org.flowengine.workflow.domain.model.subscription.WfSubscribe subscribe);
 }

@@ -42,6 +42,20 @@ public class InstUrgeRepositoryAdapter implements InstUrgeRepository {
         return pos.stream().map(InstUrgeRepositoryAdapter::toDomain).collect(Collectors.toList());
     }
 
+    /**
+     * 按用户查询催办记录。
+     * <p>第十三批：等价替换 ProcessOperationService.getMyUrge 的 selectByUserId 直连。
+     * Mapper 侧 {@code selectByUserId} 口径原样转交；null 列表按 {@link #findByInstId} 同口径返回空列表。
+     */
+    @Override
+    public List<InstUrge> findByUserId(String userId) {
+        List<InstUrgePO> pos = instUrgeMapper.selectByUserId(userId);
+        if (pos == null) {
+            return List.of();
+        }
+        return pos.stream().map(InstUrgeRepositoryAdapter::toDomain).collect(Collectors.toList());
+    }
+
     /** {@inheritDoc} 单参原样转交自定义 SQL，返回值不做加工（第十批新增）。 */
     @Override
     public int countByToUserId(String userId) {
