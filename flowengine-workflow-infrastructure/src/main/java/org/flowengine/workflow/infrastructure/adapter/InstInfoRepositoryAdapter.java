@@ -1050,4 +1050,41 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
                         .eq(InstInfoPO::getStatus, status)
         );
     }
+
+    // ==================== AD-002 第十二批新增（AdvancedStatistics/ProcessApplication 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} 自定义 SQL 原样转交（含多条 TooManyResults 语义），空白入参保持直调口径。 */
+    @Override
+    public Optional<InstInfo> findFirstByProcKey(String procKey) {
+        return Optional.ofNullable(toDomain(instInfoMapper.selectByProcKey(procKey)));
+    }
+
+    /** {@inheritDoc} XML SQL 原样转交，不追加过滤。 */
+    @Override
+    public List<InstInfo> findByStarterAndStatus(String starter, Integer status, int offset, int limit) {
+        List<InstInfoPO> poList = instInfoMapper.selectByStarterAndStatus(starter, status, offset, limit);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，返回值不做加工。 */
+    @Override
+    public long countByStarter(String starter) {
+        return instInfoMapper.countByStarter(starter);
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，返回值不做加工。 */
+    @Override
+    public long countByStarterAndStatus(String starter, Integer status) {
+        return instInfoMapper.countByStarterAndStatus(starter, status);
+    }
+
+    /** {@inheritDoc} 自定义 SQL 原样转交，行 Map 键名 procId/count 与别名双引号口径一并保留。 */
+    @Override
+    public List<Map<String, Object>> countGroupByProcId() {
+        List<Map<String, Object>> rows = instInfoMapper.countGroupByProcId();
+        return rows == null ? List.of() : rows;
+    }
 }

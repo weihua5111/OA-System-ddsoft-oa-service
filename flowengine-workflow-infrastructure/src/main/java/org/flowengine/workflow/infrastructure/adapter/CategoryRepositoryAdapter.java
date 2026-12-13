@@ -236,4 +236,25 @@ public class CategoryRepositoryAdapter implements CategoryRepository {
                 .map(this::toDomain)
                 .collect(Collectors.toList());
     }
+
+    // ==================== AD-002 第十二批新增（CategoryStatistics 注入端口化，薄委托） ====================
+
+    /** {@inheritDoc} Wrapper 条件逐字沿用迁移前 CategoryStatisticsApplicationService 的直拼。 */
+    @Override
+    public long countNotDeleted() {
+        return categoryMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<CategoryPO>lambdaQuery()
+                        .eq(CategoryPO::getDelFlag, 0)
+        );
+    }
+
+    /** {@inheritDoc} 条件顺序 delFlag→status 逐字保留。 */
+    @Override
+    public long countNotDeletedAndPublished() {
+        return categoryMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<CategoryPO>lambdaQuery()
+                        .eq(CategoryPO::getDelFlag, 0)
+                        .eq(CategoryPO::getStatus, 1)
+        );
+    }
 }

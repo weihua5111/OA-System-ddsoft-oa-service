@@ -714,4 +714,49 @@ public interface InstInfoRepository {
      * @return 实例信息，不存在时返回空
      */
     Optional<InstInfo> findOneByBusinessKey(String businessKey);
+
+    // ==================== AD-002 第十二批新增（AdvancedStatistics/ProcessApplication 注入端口化，薄委托） ====================
+
+    /**
+     * 按 procKey 查询单条流程实例（自定义 SQL 原样转发）。
+     * <p>口径逐字沿用 {@code InstInfoMapper#selectByProcKey}（COLS_BASE 列清单，
+     * WHERE proc_key = ? AND (del_flag = 0 OR del_flag IS NULL)，命中多条由 MyBatis
+     * 抛 TooManyResults，与旧直连一致）。
+     * <p><b>与 {@link #findByProcKey(String)} 刻意不同口径</b>：后者走 MP Wrapper selectList
+     * （不过滤 del_flag、恒返回 List），两者不可互换。
+     * <p>第十二批：等价替换 ProcessApplicationService.startProcess 的直连。
+     *
+     * @param procKey 流程定义 Key
+     * @return 实例信息，不存在时返回空
+     */
+    Optional<InstInfo> findFirstByProcKey(String procKey);
+
+    /**
+     * 按发起人+状态分页查询实例（XML SQL 原样转发，排序与过滤逐字保留）。
+     * <p>第十二批：等价替换 ProcessApplicationService.getProcessInstanceList 的直连。
+     */
+    List<InstInfo> findByStarterAndStatus(String starter, Integer status, int offset, int limit);
+
+    /**
+     * 统计发起人全部有效实例数（自定义 SQL 原样转发：
+     * del_flag 与 delete_status 双 0/NULL 兼容口径，不限定 status）。
+     * <p>第十二批：等价替换 AdvancedStatisticsService.countByDept/countByStatus 的直连。
+     */
+    long countByStarter(String starter);
+
+    /**
+     * 按发起人+状态计数（自定义 SQL 原样转发：del_flag = 0 严格等值，与
+     * {@link #countByStarter(String)} 的 0/NULL 兼容口径刻意不同）。
+     * <p>第十二批：等价替换 AdvancedStatisticsService.countByStatus 的直连。
+     */
+    long countByStarterAndStatus(String starter, Integer status);
+
+    /**
+     * 按流程定义分组统计实例数（自定义 SQL 原样转发，
+     * 别名带双引号防 PG 折叠小写；每行键名 procId/count 逐字不变）。
+     * <p>第十二批：等价替换 AdvancedStatisticsService.loadStartCountByProcId 的直连。
+     *
+     * @return 每行 {procId, count}，del_flag 0/NULL 兼容过滤
+     */
+    List<Map<String, Object>> countGroupByProcId();
 }

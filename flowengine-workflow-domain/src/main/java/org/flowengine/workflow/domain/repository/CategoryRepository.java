@@ -126,4 +126,19 @@ public interface CategoryRepository {
      * @return 分类列表；Mapper 返回 null 时返回空列表（与既有批量查询口径一致）
      */
     List<Category> findByIds(Collection<Long> ids);
+
+    // ==================== AD-002 第十二批新增（CategoryStatistics 注入端口化，薄委托） ====================
+
+    /**
+     * 统计未删除分类总数（MP lambdaQuery eq(delFlag,0) 的 selectCount 原样转发）。
+     * <p>第十二批：等价替换 CategoryStatisticsApplicationService.getFormDesignStats 直连。
+     */
+    long countNotDeleted();
+
+    /**
+     * 统计已发布且未删除的分类数（eq(delFlag,0).eq(status,1) 条件顺序原样转发）。
+     * <p>第十二批：等价替换 CategoryStatisticsApplicationService.getFormDesignStats 直连，
+     * 与 {@link #countNotDeleted()} 的差值即「草稿数」，口径由调用方保持。
+     */
+    long countNotDeletedAndPublished();
 }
