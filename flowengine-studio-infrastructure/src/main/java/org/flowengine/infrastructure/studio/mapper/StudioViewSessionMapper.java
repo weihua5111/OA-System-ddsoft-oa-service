@@ -3,7 +3,7 @@ package org.flowengine.infrastructure.studio.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.studio.domain.model.entity.StudioViewSession;
+import org.flowengine.infrastructure.studio.persistence.StudioViewSessionPO;
 
 /**
  * Studio 视口会话 Mapper
@@ -12,7 +12,7 @@ import org.flowengine.studio.domain.model.entity.StudioViewSession;
  * 作者：chenweihua
  */
 @Mapper
-public interface StudioViewSessionMapper extends BaseMapper<StudioViewSession> {
+public interface StudioViewSessionMapper extends BaseMapper<StudioViewSessionPO> {
 
     /**
      * 幂等 upsert：已存在（del_flag='0'）则覆盖 x/y/zoom，否则新增。
@@ -25,5 +25,5 @@ public interface StudioViewSessionMapper extends BaseMapper<StudioViewSession> {
             "VALUES (#{id}, #{userId}, #{projectId}, #{pageId}, #{viewX}, #{viewY}, #{viewZoom}, #{updateTime}, #{delFlag}) " +
             "ON CONFLICT (user_id, project_id, page_id) WHERE del_flag = '0' DO UPDATE SET " +
             "view_x = EXCLUDED.view_x, view_y = EXCLUDED.view_y, view_zoom = EXCLUDED.view_zoom, update_time = EXCLUDED.update_time")
-    int upsert(StudioViewSession entity);
+    int upsert(StudioViewSessionPO entity);
 }

@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.studio.mapper.StudioUserPreferenceMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioUserPreferencePO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioUserPreferenceConverter;
 import org.flowengine.studio.domain.model.entity.StudioUserPreference;
 import org.flowengine.studio.domain.repository.StudioUserPreferenceRepository;
 import org.springframework.stereotype.Repository;
@@ -31,11 +33,11 @@ public class StudioUserPreferenceRepositoryImpl implements StudioUserPreferenceR
 
     @Override
     public List<StudioUserPreference> selectListByUser(Long userId) {
-        LambdaQueryWrapper<StudioUserPreference> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioUserPreference::getUserId, userId)
-               .eq(StudioUserPreference::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioUserPreference::getPreferenceKey);
-        return studioUserPreferenceMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioUserPreferencePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioUserPreferencePO::getUserId, userId)
+               .eq(StudioUserPreferencePO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioUserPreferencePO::getPreferenceKey);
+        return StudioUserPreferenceConverter.toDomainList(studioUserPreferenceMapper.selectList(wrapper));
     }
 
     @Override
@@ -50,17 +52,17 @@ public class StudioUserPreferenceRepositoryImpl implements StudioUserPreferenceR
             entity.setDelFlag(NOT_DELETED);
         }
         entity.setUpdateTime(LocalDateTime.now());
-        return studioUserPreferenceMapper.save(entity);
+        return studioUserPreferenceMapper.save(StudioUserPreferenceConverter.toPO(entity));
     }
 
     @Override
     public int deleteByUserAndKey(Long userId, String key) {
-        LambdaUpdateWrapper<StudioUserPreference> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioUserPreference::getUserId, userId)
-               .eq(StudioUserPreference::getPreferenceKey, key)
-               .eq(StudioUserPreference::getDelFlag, NOT_DELETED)
-               .set(StudioUserPreference::getDelFlag, DELETED)
-               .set(StudioUserPreference::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioUserPreferencePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioUserPreferencePO::getUserId, userId)
+               .eq(StudioUserPreferencePO::getPreferenceKey, key)
+               .eq(StudioUserPreferencePO::getDelFlag, NOT_DELETED)
+               .set(StudioUserPreferencePO::getDelFlag, DELETED)
+               .set(StudioUserPreferencePO::getUpdateTime, LocalDateTime.now());
         int rows = studioUserPreferenceMapper.update(null, wrapper);
         log.debug("[StudioUserPreference] 删除偏好 key={} userId={}, rows={}", key, userId, rows);
         return rows;

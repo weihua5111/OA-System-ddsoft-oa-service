@@ -3,7 +3,7 @@ package org.flowengine.infrastructure.studio.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.studio.domain.model.entity.StudioUserPreference;
+import org.flowengine.infrastructure.studio.persistence.StudioUserPreferencePO;
 
 /**
  * Studio 用户偏好 Mapper
@@ -12,7 +12,7 @@ import org.flowengine.studio.domain.model.entity.StudioUserPreference;
  * 作者：chenweihua
  */
 @Mapper
-public interface StudioUserPreferenceMapper extends BaseMapper<StudioUserPreference> {
+public interface StudioUserPreferenceMapper extends BaseMapper<StudioUserPreferencePO> {
 
     /**
      * 原子保存：存在（del_flag='0'）则覆盖 value，否则新增。
@@ -26,5 +26,5 @@ public interface StudioUserPreferenceMapper extends BaseMapper<StudioUserPrefere
             "VALUES (#{id}, #{userId}, #{preferenceKey}, #{preferenceValue}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{delFlag}) " +
             "ON CONFLICT (user_id, preference_key) WHERE del_flag = '0' DO UPDATE SET " +
             "preference_value = EXCLUDED.preference_value, update_by = EXCLUDED.update_by, update_time = EXCLUDED.update_time")
-    int save(StudioUserPreference entity);
+    int save(StudioUserPreferencePO entity);
 }

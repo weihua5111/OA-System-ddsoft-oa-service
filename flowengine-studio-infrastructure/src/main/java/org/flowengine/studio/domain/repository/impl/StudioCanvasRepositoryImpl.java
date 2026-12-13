@@ -3,6 +3,8 @@ package org.flowengine.studio.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.infrastructure.studio.mapper.StudioCanvasMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioCanvasPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioCanvasConverter;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.repository.StudioCanvasRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,19 +30,19 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
 
     @Override
     public List<StudioCanvas> selectListByProject(Long projectId) {
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioCanvas::getProjectId, projectId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNull(StudioCanvas::getDeletedAt)
-                .orderByAsc(StudioCanvas::getSortOrder);
-        return studioCanvasMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCanvasPO::getProjectId, projectId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvasPO::getDeletedAt)
+                .orderByAsc(StudioCanvasPO::getSortOrder);
+        return StudioCanvasConverter.toDomainList(studioCanvasMapper.selectList(wrapper));
     }
 
     @Override
     public StudioCanvas selectById(Long id) {
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioCanvas::getId, id).eq(StudioCanvas::getDelFlag, NOT_DELETED);
-        return studioCanvasMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCanvasPO::getId, id).eq(StudioCanvasPO::getDelFlag, NOT_DELETED);
+        return StudioCanvasConverter.toDomain(studioCanvasMapper.selectOne(wrapper));
     }
 
     @Override
@@ -48,19 +50,23 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (ids == null || ids.isEmpty()) {
             return java.util.Collections.emptyList();
         }
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(StudioCanvas::getId, ids).eq(StudioCanvas::getDelFlag, NOT_DELETED);
-        return studioCanvasMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(StudioCanvasPO::getId, ids).eq(StudioCanvasPO::getDelFlag, NOT_DELETED);
+        return StudioCanvasConverter.toDomainList(studioCanvasMapper.selectList(wrapper));
     }
 
     @Override
     public int insert(StudioCanvas entity) {
-        return studioCanvasMapper.insert(entity);
+        StudioCanvasPO po = StudioCanvasConverter.toPO(entity);
+        int rows = studioCanvasMapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(StudioCanvas entity) {
-        return studioCanvasMapper.updateById(entity);
+        return studioCanvasMapper.updateById(StudioCanvasConverter.toPO(entity));
     }
 
     @Override
@@ -68,78 +74,78 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (entity.getId() == null || entity.getRevision() == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioCanvas::getId, entity.getId())
-                .eq(StudioCanvas::getRevision, entity.getRevision())
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNull(StudioCanvas::getDeletedAt)
-                .set(StudioCanvas::getRevision, entity.getRevision() + 1)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now())
-                .set(entity.getUpdateBy() != null, StudioCanvas::getUpdateBy, entity.getUpdateBy())
-                .set(entity.getCanvasName() != null, StudioCanvas::getCanvasName, entity.getCanvasName())
-                .set(entity.getWidth() != null, StudioCanvas::getWidth, entity.getWidth())
-                .set(entity.getHeight() != null, StudioCanvas::getHeight, entity.getHeight())
-                .set(entity.getBackground() != null, StudioCanvas::getBackground, entity.getBackground())
-                .set(entity.getSortOrder() != null, StudioCanvas::getSortOrder, entity.getSortOrder());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioCanvasPO::getId, entity.getId())
+                .eq(StudioCanvasPO::getRevision, entity.getRevision())
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvasPO::getDeletedAt)
+                .set(StudioCanvasPO::getRevision, entity.getRevision() + 1)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now())
+                .set(entity.getUpdateBy() != null, StudioCanvasPO::getUpdateBy, entity.getUpdateBy())
+                .set(entity.getCanvasName() != null, StudioCanvasPO::getCanvasName, entity.getCanvasName())
+                .set(entity.getWidth() != null, StudioCanvasPO::getWidth, entity.getWidth())
+                .set(entity.getHeight() != null, StudioCanvasPO::getHeight, entity.getHeight())
+                .set(entity.getBackground() != null, StudioCanvasPO::getBackground, entity.getBackground())
+                .set(entity.getSortOrder() != null, StudioCanvasPO::getSortOrder, entity.getSortOrder());
         // folderId 允许显式置空（移回根）；用 Boolean 哨兵区分「未传」与「清 null」
         // 调用方若要改 folder，应走 updateFolderId；此处仅在非 null 时写入，避免误清
         if (entity.getFolderId() != null) {
-            wrapper.set(StudioCanvas::getFolderId, entity.getFolderId());
+            wrapper.set(StudioCanvasPO::getFolderId, entity.getFolderId());
         }
         return studioCanvasMapper.update(null, wrapper);
     }
 
     @Override
     public int updateSortOrder(Long id, Integer sortOrder) {
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioCanvas::getId, id)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .set(StudioCanvas::getSortOrder, sortOrder)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioCanvasPO::getId, id)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .set(StudioCanvasPO::getSortOrder, sortOrder)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         return studioCanvasMapper.update(null, wrapper);
     }
 
     @Override
     public Integer selectMaxSortOrder(Long projectId) {
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(StudioCanvas::getSortOrder)
-                .eq(StudioCanvas::getProjectId, projectId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .orderByDesc(StudioCanvas::getSortOrder)
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioCanvasPO::getSortOrder)
+                .eq(StudioCanvasPO::getProjectId, projectId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .orderByDesc(StudioCanvasPO::getSortOrder)
                 .last("LIMIT 1");
-        StudioCanvas last = studioCanvasMapper.selectOne(wrapper);
+        StudioCanvas last = StudioCanvasConverter.toDomain(studioCanvasMapper.selectOne(wrapper));
         return last == null || last.getSortOrder() == null ? null : last.getSortOrder();
     }
 
     @Override
     public List<StudioCanvas> selectTrashByProject(Long projectId) {
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioCanvas::getProjectId, projectId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNotNull(StudioCanvas::getDeletedAt)
-                .orderByDesc(StudioCanvas::getDeletedAt);
-        return studioCanvasMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCanvasPO::getProjectId, projectId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNotNull(StudioCanvasPO::getDeletedAt)
+                .orderByDesc(StudioCanvasPO::getDeletedAt);
+        return StudioCanvasConverter.toDomainList(studioCanvasMapper.selectList(wrapper));
     }
 
     @Override
     public Integer selectMaxRevisionByProject(Long projectId) {
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(StudioCanvas::getRevision)
-                .eq(StudioCanvas::getProjectId, projectId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNull(StudioCanvas::getDeletedAt)
-                .orderByDesc(StudioCanvas::getRevision)
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioCanvasPO::getRevision)
+                .eq(StudioCanvasPO::getProjectId, projectId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvasPO::getDeletedAt)
+                .orderByDesc(StudioCanvasPO::getRevision)
                 .last("LIMIT 1");
-        StudioCanvas last = studioCanvasMapper.selectOne(wrapper);
+        StudioCanvas last = StudioCanvasConverter.toDomain(studioCanvasMapper.selectOne(wrapper));
         return last == null || last.getRevision() == null ? null : last.getRevision();
     }
 
     @Override
     public int countActiveByProject(Long projectId) {
-        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioCanvas::getProjectId, projectId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNull(StudioCanvas::getDeletedAt);
+        LambdaQueryWrapper<StudioCanvasPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCanvasPO::getProjectId, projectId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvasPO::getDeletedAt);
         return Math.toIntExact(studioCanvasMapper.selectCount(wrapper));
     }
 
@@ -148,12 +154,12 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioCanvas::getId, ids)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNull(StudioCanvas::getDeletedAt)
-                .set(StudioCanvas::getDeletedAt, LocalDateTime.now())
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioCanvasPO::getId, ids)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvasPO::getDeletedAt)
+                .set(StudioCanvasPO::getDeletedAt, LocalDateTime.now())
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCanvasMapper.update(null, wrapper);
         log.debug("[StudioCanvas] 软删进回收站 {} 条, IDs={}", rows, ids);
         return rows;
@@ -164,12 +170,12 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioCanvas::getId, ids)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNotNull(StudioCanvas::getDeletedAt)
-                .set(StudioCanvas::getDeletedAt, null)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioCanvasPO::getId, ids)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNotNull(StudioCanvasPO::getDeletedAt)
+                .set(StudioCanvasPO::getDeletedAt, null)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCanvasMapper.update(null, wrapper);
         log.debug("[StudioCanvas] 回收站恢复 {} 条, IDs={}", rows, ids);
         return rows;
@@ -180,12 +186,12 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioCanvas::getId, ids)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNotNull(StudioCanvas::getDeletedAt)
-                .set(StudioCanvas::getDelFlag, DELETED)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioCanvasPO::getId, ids)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNotNull(StudioCanvasPO::getDeletedAt)
+                .set(StudioCanvasPO::getDelFlag, DELETED)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCanvasMapper.update(null, wrapper);
         log.debug("[StudioCanvas] 回收站彻底删除 {} 条, IDs={}", rows, ids);
         return rows;
@@ -196,11 +202,11 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioCanvas::getProjectId, projectId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .set(StudioCanvas::getDelFlag, DELETED)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioCanvasPO::getProjectId, projectId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .set(StudioCanvasPO::getDelFlag, DELETED)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCanvasMapper.update(null, wrapper);
         log.debug("[StudioCanvas] 级联逻辑删除 {} 条画布, projectId={}", rows, projectId);
         return rows;
@@ -211,11 +217,11 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (folderId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioCanvas::getFolderId, folderId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .set(StudioCanvas::getFolderId, null)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioCanvasPO::getFolderId, folderId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .set(StudioCanvasPO::getFolderId, null)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCanvasMapper.update(null, wrapper);
         log.debug("[StudioCanvas] 删夹回根 {} 条, folderId={}", rows, folderId);
         return rows;
@@ -226,12 +232,12 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
         if (canvasId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioCanvas> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioCanvas::getId, canvasId)
-                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
-                .isNull(StudioCanvas::getDeletedAt)
-                .set(StudioCanvas::getFolderId, folderId)
-                .set(StudioCanvas::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCanvasPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioCanvasPO::getId, canvasId)
+                .eq(StudioCanvasPO::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvasPO::getDeletedAt)
+                .set(StudioCanvasPO::getFolderId, folderId)
+                .set(StudioCanvasPO::getUpdateTime, LocalDateTime.now());
         return studioCanvasMapper.update(null, wrapper);
     }
 }

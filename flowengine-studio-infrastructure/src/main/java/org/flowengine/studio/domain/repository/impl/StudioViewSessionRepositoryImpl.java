@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.studio.mapper.StudioViewSessionMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioViewSessionPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioViewSessionConverter;
 import org.flowengine.studio.domain.model.entity.StudioViewSession;
 import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
 import org.springframework.stereotype.Repository;
@@ -30,13 +32,13 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
 
     @Override
     public StudioViewSession selectByUserProjectPage(Long userId, Long projectId, Long pageId) {
-        LambdaQueryWrapper<StudioViewSession> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioViewSession::getUserId, userId)
-               .eq(StudioViewSession::getProjectId, projectId)
-               .eq(StudioViewSession::getPageId, pageId)
-               .eq(StudioViewSession::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<StudioViewSessionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioViewSessionPO::getUserId, userId)
+               .eq(StudioViewSessionPO::getProjectId, projectId)
+               .eq(StudioViewSessionPO::getPageId, pageId)
+               .eq(StudioViewSessionPO::getDelFlag, NOT_DELETED)
                .last("LIMIT 1");
-        return studioViewSessionMapper.selectOne(wrapper);
+        return StudioViewSessionConverter.toDomain(studioViewSessionMapper.selectOne(wrapper));
     }
 
     @Override
@@ -55,7 +57,7 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
         entity.setDelFlag(NOT_DELETED);
         entity.setUpdateTime(LocalDateTime.now());
         // ON CONFLICT 原子 upsert，消除「先 update 失败再 insert」的并发竞态
-        return studioViewSessionMapper.upsert(entity);
+        return studioViewSessionMapper.upsert(StudioViewSessionConverter.toPO(entity));
     }
 
     /**
@@ -67,10 +69,10 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioViewSession> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioViewSession::getProjectId, projectId)
-               .eq(StudioViewSession::getDelFlag, NOT_DELETED)
-               .set(StudioViewSession::getDelFlag, DELETED);
+        LambdaUpdateWrapper<StudioViewSessionPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioViewSessionPO::getProjectId, projectId)
+               .eq(StudioViewSessionPO::getDelFlag, NOT_DELETED)
+               .set(StudioViewSessionPO::getDelFlag, DELETED);
         int rows = studioViewSessionMapper.update(null, wrapper);
         log.debug("[StudioViewSession] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
         return rows;

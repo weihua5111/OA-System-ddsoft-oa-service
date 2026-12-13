@@ -3,6 +3,8 @@ package org.flowengine.studio.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.infrastructure.studio.mapper.StudioVersionMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioVersionPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioVersionConverter;
 import org.flowengine.studio.domain.model.entity.StudioVersion;
 import org.flowengine.studio.domain.repository.StudioVersionRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,34 +37,38 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
      */
     @Override
     public List<StudioVersion> selectListByProject(Long projectId) {
-        LambdaQueryWrapper<StudioVersion> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(StudioVersion::getId, StudioVersion::getProjectId, StudioVersion::getPageId,
-                StudioVersion::getVersionLabel, StudioVersion::getNodeCount,
-                StudioVersion::getCreateBy, StudioVersion::getCreateTime);
-        wrapper.eq(StudioVersion::getProjectId, projectId)
-               .eq(StudioVersion::getDelFlag, NOT_DELETED)
-               .orderByDesc(StudioVersion::getCreateTime);
-        return studioVersionMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioVersionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioVersionPO::getId, StudioVersionPO::getProjectId, StudioVersionPO::getPageId,
+                StudioVersionPO::getVersionLabel, StudioVersionPO::getNodeCount,
+                StudioVersionPO::getCreateBy, StudioVersionPO::getCreateTime);
+        wrapper.eq(StudioVersionPO::getProjectId, projectId)
+               .eq(StudioVersionPO::getDelFlag, NOT_DELETED)
+               .orderByDesc(StudioVersionPO::getCreateTime);
+        return StudioVersionConverter.toDomainList(studioVersionMapper.selectList(wrapper));
     }
 
     @Override
     public StudioVersion selectById(Long id) {
-        LambdaQueryWrapper<StudioVersion> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioVersion::getId, id).eq(StudioVersion::getDelFlag, NOT_DELETED);
-        return studioVersionMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioVersionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioVersionPO::getId, id).eq(StudioVersionPO::getDelFlag, NOT_DELETED);
+        return StudioVersionConverter.toDomain(studioVersionMapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(StudioVersion entity) {
-        return studioVersionMapper.insert(entity);
+        StudioVersionPO po = StudioVersionConverter.toPO(entity);
+        int rows = studioVersionMapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int deleteById(Long id) {
-        LambdaUpdateWrapper<StudioVersion> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioVersion::getId, id)
-               .eq(StudioVersion::getDelFlag, NOT_DELETED)
-               .set(StudioVersion::getDelFlag, DELETED);
+        LambdaUpdateWrapper<StudioVersionPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioVersionPO::getId, id)
+               .eq(StudioVersionPO::getDelFlag, NOT_DELETED)
+               .set(StudioVersionPO::getDelFlag, DELETED);
         return studioVersionMapper.update(null, wrapper);
     }
 
@@ -71,9 +77,9 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
         if (projectId == null) {
             return 0L;
         }
-        LambdaQueryWrapper<StudioVersion> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioVersion::getProjectId, projectId)
-               .eq(StudioVersion::getDelFlag, NOT_DELETED);
+        LambdaQueryWrapper<StudioVersionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioVersionPO::getProjectId, projectId)
+               .eq(StudioVersionPO::getDelFlag, NOT_DELETED);
         return studioVersionMapper.selectCount(wrapper);
     }
 
@@ -82,10 +88,10 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioVersion> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioVersion::getProjectId, projectId)
-               .eq(StudioVersion::getDelFlag, NOT_DELETED)
-               .set(StudioVersion::getDelFlag, DELETED);
+        LambdaUpdateWrapper<StudioVersionPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioVersionPO::getProjectId, projectId)
+               .eq(StudioVersionPO::getDelFlag, NOT_DELETED)
+               .set(StudioVersionPO::getDelFlag, DELETED);
         int rows = studioVersionMapper.update(null, wrapper);
         log.debug("[StudioVersion] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
         return rows;
@@ -99,21 +105,21 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
         if (projectId == null || keepCount < 0) {
             return 0;
         }
-        LambdaQueryWrapper<StudioVersion> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(StudioVersion::getId)
-               .eq(StudioVersion::getProjectId, projectId)
-               .eq(StudioVersion::getDelFlag, NOT_DELETED)
-               .orderByDesc(StudioVersion::getCreateTime)
+        LambdaQueryWrapper<StudioVersionPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioVersionPO::getId)
+               .eq(StudioVersionPO::getProjectId, projectId)
+               .eq(StudioVersionPO::getDelFlag, NOT_DELETED)
+               .orderByDesc(StudioVersionPO::getCreateTime)
                .last("OFFSET " + keepCount);
-        List<StudioVersion> overflow = studioVersionMapper.selectList(wrapper);
+        List<StudioVersion> overflow = StudioVersionConverter.toDomainList(studioVersionMapper.selectList(wrapper));
         if (overflow.isEmpty()) {
             return 0;
         }
         List<Long> ids = overflow.stream().map(StudioVersion::getId).toList();
-        LambdaUpdateWrapper<StudioVersion> update = new LambdaUpdateWrapper<>();
-        update.in(StudioVersion::getId, ids)
-              .eq(StudioVersion::getDelFlag, NOT_DELETED)
-              .set(StudioVersion::getDelFlag, DELETED);
+        LambdaUpdateWrapper<StudioVersionPO> update = new LambdaUpdateWrapper<>();
+        update.in(StudioVersionPO::getId, ids)
+              .eq(StudioVersionPO::getDelFlag, NOT_DELETED)
+              .set(StudioVersionPO::getDelFlag, DELETED);
         int rows = studioVersionMapper.update(null, update);
         log.debug("[StudioVersion] 清理超出上限的 {} 个版本, projectId={}", rows, projectId);
         return rows;

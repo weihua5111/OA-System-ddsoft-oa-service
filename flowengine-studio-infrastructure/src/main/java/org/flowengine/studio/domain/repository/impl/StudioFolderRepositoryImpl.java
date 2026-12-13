@@ -3,6 +3,8 @@ package org.flowengine.studio.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.infrastructure.studio.mapper.StudioFolderMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioFolderPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioFolderConverter;
 import org.flowengine.studio.domain.model.entity.StudioFolder;
 import org.flowengine.studio.domain.repository.StudioFolderRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,39 +30,43 @@ public class StudioFolderRepositoryImpl implements StudioFolderRepository {
 
     @Override
     public List<StudioFolder> selectListByProject(Long projectId) {
-        LambdaQueryWrapper<StudioFolder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioFolder::getProjectId, projectId)
-                .eq(StudioFolder::getDelFlag, NOT_DELETED)
-                .orderByAsc(StudioFolder::getSortOrder);
-        return studioFolderMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioFolderPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioFolderPO::getProjectId, projectId)
+                .eq(StudioFolderPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(StudioFolderPO::getSortOrder);
+        return StudioFolderConverter.toDomainList(studioFolderMapper.selectList(wrapper));
     }
 
     @Override
     public StudioFolder selectById(Long id) {
-        LambdaQueryWrapper<StudioFolder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioFolder::getId, id).eq(StudioFolder::getDelFlag, NOT_DELETED);
-        return studioFolderMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioFolderPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioFolderPO::getId, id).eq(StudioFolderPO::getDelFlag, NOT_DELETED);
+        return StudioFolderConverter.toDomain(studioFolderMapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(StudioFolder entity) {
-        return studioFolderMapper.insert(entity);
+        StudioFolderPO po = StudioFolderConverter.toPO(entity);
+        int rows = studioFolderMapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(StudioFolder entity) {
-        return studioFolderMapper.updateById(entity);
+        return studioFolderMapper.updateById(StudioFolderConverter.toPO(entity));
     }
 
     @Override
     public Integer selectMaxSortOrder(Long projectId) {
-        LambdaQueryWrapper<StudioFolder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(StudioFolder::getSortOrder)
-                .eq(StudioFolder::getProjectId, projectId)
-                .eq(StudioFolder::getDelFlag, NOT_DELETED)
-                .orderByDesc(StudioFolder::getSortOrder)
+        LambdaQueryWrapper<StudioFolderPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioFolderPO::getSortOrder)
+                .eq(StudioFolderPO::getProjectId, projectId)
+                .eq(StudioFolderPO::getDelFlag, NOT_DELETED)
+                .orderByDesc(StudioFolderPO::getSortOrder)
                 .last("LIMIT 1");
-        StudioFolder last = studioFolderMapper.selectOne(wrapper);
+        StudioFolder last = StudioFolderConverter.toDomain(studioFolderMapper.selectOne(wrapper));
         return last == null || last.getSortOrder() == null ? null : last.getSortOrder();
     }
 
@@ -69,11 +75,11 @@ public class StudioFolderRepositoryImpl implements StudioFolderRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioFolder> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioFolder::getId, ids)
-                .eq(StudioFolder::getDelFlag, NOT_DELETED)
-                .set(StudioFolder::getDelFlag, DELETED)
-                .set(StudioFolder::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioFolderPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioFolderPO::getId, ids)
+                .eq(StudioFolderPO::getDelFlag, NOT_DELETED)
+                .set(StudioFolderPO::getDelFlag, DELETED)
+                .set(StudioFolderPO::getUpdateTime, LocalDateTime.now());
         int rows = studioFolderMapper.update(null, wrapper);
         log.debug("[StudioFolder] 逻辑删除 {} 条, IDs={}", rows, ids);
         return rows;
@@ -84,11 +90,11 @@ public class StudioFolderRepositoryImpl implements StudioFolderRepository {
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioFolder> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioFolder::getProjectId, projectId)
-                .eq(StudioFolder::getDelFlag, NOT_DELETED)
-                .set(StudioFolder::getDelFlag, DELETED)
-                .set(StudioFolder::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioFolderPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioFolderPO::getProjectId, projectId)
+                .eq(StudioFolderPO::getDelFlag, NOT_DELETED)
+                .set(StudioFolderPO::getDelFlag, DELETED)
+                .set(StudioFolderPO::getUpdateTime, LocalDateTime.now());
         int rows = studioFolderMapper.update(null, wrapper);
         log.debug("[StudioFolder] 级联逻辑删除 {} 条文件夹, projectId={}", rows, projectId);
         return rows;

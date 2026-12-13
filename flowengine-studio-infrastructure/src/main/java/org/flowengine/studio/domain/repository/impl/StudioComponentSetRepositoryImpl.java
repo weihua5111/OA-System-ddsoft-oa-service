@@ -3,6 +3,8 @@ package org.flowengine.studio.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.infrastructure.studio.mapper.StudioComponentSetMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioComponentSetPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioComponentSetConverter;
 import org.flowengine.studio.domain.model.entity.StudioComponentSet;
 import org.flowengine.studio.domain.repository.StudioComponentSetRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,28 +32,32 @@ public class StudioComponentSetRepositoryImpl implements StudioComponentSetRepos
 
     @Override
     public List<StudioComponentSet> selectListByProject(Long projectId) {
-        LambdaQueryWrapper<StudioComponentSet> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioComponentSet::getProjectId, projectId)
-               .eq(StudioComponentSet::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioComponentSet::getCreateTime);
-        return studioComponentSetMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioComponentSetPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioComponentSetPO::getProjectId, projectId)
+               .eq(StudioComponentSetPO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioComponentSetPO::getCreateTime);
+        return StudioComponentSetConverter.toDomainList(studioComponentSetMapper.selectList(wrapper));
     }
 
     @Override
     public StudioComponentSet selectById(Long id) {
-        LambdaQueryWrapper<StudioComponentSet> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioComponentSet::getId, id).eq(StudioComponentSet::getDelFlag, NOT_DELETED);
-        return studioComponentSetMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioComponentSetPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioComponentSetPO::getId, id).eq(StudioComponentSetPO::getDelFlag, NOT_DELETED);
+        return StudioComponentSetConverter.toDomain(studioComponentSetMapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(StudioComponentSet entity) {
-        return studioComponentSetMapper.insert(entity);
+        StudioComponentSetPO po = StudioComponentSetConverter.toPO(entity);
+        int rows = studioComponentSetMapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(StudioComponentSet entity) {
-        return studioComponentSetMapper.updateById(entity);
+        return studioComponentSetMapper.updateById(StudioComponentSetConverter.toPO(entity));
     }
 
     @Override
@@ -59,11 +65,11 @@ public class StudioComponentSetRepositoryImpl implements StudioComponentSetRepos
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioComponentSet> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(StudioComponentSet::getId, ids)
-               .eq(StudioComponentSet::getDelFlag, NOT_DELETED)
-               .set(StudioComponentSet::getDelFlag, DELETED)
-               .set(StudioComponentSet::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioComponentSetPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioComponentSetPO::getId, ids)
+               .eq(StudioComponentSetPO::getDelFlag, NOT_DELETED)
+               .set(StudioComponentSetPO::getDelFlag, DELETED)
+               .set(StudioComponentSetPO::getUpdateTime, LocalDateTime.now());
         int rows = studioComponentSetMapper.update(null, wrapper);
         log.debug("[StudioComponentSet] 逻辑删除 {} 条记录, IDs={}", rows, ids);
         return rows;
@@ -74,11 +80,11 @@ public class StudioComponentSetRepositoryImpl implements StudioComponentSetRepos
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioComponentSet> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioComponentSet::getProjectId, projectId)
-               .eq(StudioComponentSet::getDelFlag, NOT_DELETED)
-               .set(StudioComponentSet::getDelFlag, DELETED)
-               .set(StudioComponentSet::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioComponentSetPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioComponentSetPO::getProjectId, projectId)
+               .eq(StudioComponentSetPO::getDelFlag, NOT_DELETED)
+               .set(StudioComponentSetPO::getDelFlag, DELETED)
+               .set(StudioComponentSetPO::getUpdateTime, LocalDateTime.now());
         int rows = studioComponentSetMapper.update(null, wrapper);
         log.debug("[StudioComponentSet] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
         return rows;

@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.studio.mapper.StudioProjectPreferenceMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioProjectPreferencePO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioProjectPreferenceConverter;
 import org.flowengine.studio.domain.model.entity.StudioProjectPreference;
 import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
 import org.springframework.stereotype.Repository;
@@ -31,11 +33,11 @@ public class StudioProjectPreferenceRepositoryImpl implements StudioProjectPrefe
 
     @Override
     public List<StudioProjectPreference> selectListByProject(Long projectId) {
-        LambdaQueryWrapper<StudioProjectPreference> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioProjectPreference::getProjectId, projectId)
-               .eq(StudioProjectPreference::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioProjectPreference::getPreferenceKey);
-        return studioProjectPreferenceMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioProjectPreferencePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioProjectPreferencePO::getProjectId, projectId)
+               .eq(StudioProjectPreferencePO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioProjectPreferencePO::getPreferenceKey);
+        return StudioProjectPreferenceConverter.toDomainList(studioProjectPreferenceMapper.selectList(wrapper));
     }
 
     @Override
@@ -50,17 +52,17 @@ public class StudioProjectPreferenceRepositoryImpl implements StudioProjectPrefe
             entity.setDelFlag(NOT_DELETED);
         }
         entity.setUpdateTime(LocalDateTime.now());
-        return studioProjectPreferenceMapper.save(entity);
+        return studioProjectPreferenceMapper.save(StudioProjectPreferenceConverter.toPO(entity));
     }
 
     @Override
     public int deleteByProjectAndKey(Long projectId, String key) {
-        LambdaUpdateWrapper<StudioProjectPreference> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioProjectPreference::getProjectId, projectId)
-               .eq(StudioProjectPreference::getPreferenceKey, key)
-               .eq(StudioProjectPreference::getDelFlag, NOT_DELETED)
-               .set(StudioProjectPreference::getDelFlag, DELETED)
-               .set(StudioProjectPreference::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioProjectPreferencePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioProjectPreferencePO::getProjectId, projectId)
+               .eq(StudioProjectPreferencePO::getPreferenceKey, key)
+               .eq(StudioProjectPreferencePO::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPreferencePO::getDelFlag, DELETED)
+               .set(StudioProjectPreferencePO::getUpdateTime, LocalDateTime.now());
         int rows = studioProjectPreferenceMapper.update(null, wrapper);
         log.debug("[StudioProjectPreference] 删除偏好 key={} projectId={}, rows={}", key, projectId, rows);
         return rows;
@@ -74,11 +76,11 @@ public class StudioProjectPreferenceRepositoryImpl implements StudioProjectPrefe
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioProjectPreference> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioProjectPreference::getProjectId, projectId)
-               .eq(StudioProjectPreference::getDelFlag, NOT_DELETED)
-               .set(StudioProjectPreference::getDelFlag, DELETED)
-               .set(StudioProjectPreference::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioProjectPreferencePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioProjectPreferencePO::getProjectId, projectId)
+               .eq(StudioProjectPreferencePO::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPreferencePO::getDelFlag, DELETED)
+               .set(StudioProjectPreferencePO::getUpdateTime, LocalDateTime.now());
         int rows = studioProjectPreferenceMapper.update(null, wrapper);
         log.debug("[StudioProjectPreference] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
         return rows;
