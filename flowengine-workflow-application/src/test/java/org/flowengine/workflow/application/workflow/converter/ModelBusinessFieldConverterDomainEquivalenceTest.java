@@ -124,7 +124,7 @@ class ModelBusinessFieldConverterDomainEquivalenceTest {
         WorkflowModelPO po = presetPo();
         WorkflowModel m = presetDomain();
 
-        WorkflowModelPO retPo = ModelBusinessFieldConverter.INSTANCE.applyCreateFields(dto, po);
+        WorkflowModelPO retPo = ModelBusinessFieldPoBaselineConverter.INSTANCE.applyCreateFields(dto, po);
         WorkflowModel retM = ModelBusinessFieldConverter.INSTANCE.applyCreateFieldsToDomain(dto, m);
 
         assertThat(retPo).isSameAs(po);
@@ -146,7 +146,7 @@ class ModelBusinessFieldConverterDomainEquivalenceTest {
         m.setModelName("旧名");
         m.setPricing(new BigDecimal("9.90"));
 
-        ModelBusinessFieldConverter.INSTANCE.applyCreateFields(dto, po);
+        ModelBusinessFieldPoBaselineConverter.INSTANCE.applyCreateFields(dto, po);
         ModelBusinessFieldConverter.INSTANCE.applyCreateFieldsToDomain(dto, m);
 
         assertBusinessFieldsEqual(po, m);
@@ -172,7 +172,7 @@ class ModelBusinessFieldConverterDomainEquivalenceTest {
         m.setCanTry(7);
         m.setCategoryId(9L);
 
-        ModelBusinessFieldConverter.INSTANCE.applyUpdateFields(dto, po);
+        ModelBusinessFieldPoBaselineConverter.INSTANCE.applyUpdateFields(dto, po);
         ModelBusinessFieldConverter.INSTANCE.applyUpdateFieldsToDomain(dto, m);
 
         assertBusinessFieldsEqual(po, m);
@@ -194,7 +194,7 @@ class ModelBusinessFieldConverterDomainEquivalenceTest {
         m.setModelName("旧名");
         m.setDept("100");
 
-        ModelBusinessFieldConverter.INSTANCE.applyUpdateFields(dto, po);
+        ModelBusinessFieldPoBaselineConverter.INSTANCE.applyUpdateFields(dto, po);
         ModelBusinessFieldConverter.INSTANCE.applyUpdateFieldsToDomain(dto, m);
 
         assertBusinessFieldsEqual(po, m);

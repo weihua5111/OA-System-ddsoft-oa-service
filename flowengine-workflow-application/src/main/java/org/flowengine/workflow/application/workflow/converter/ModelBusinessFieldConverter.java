@@ -3,7 +3,6 @@ package org.flowengine.workflow.application.workflow.converter;
 import org.flowengine.workflow.application.model.dto.FlowModelDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelBusinessFields;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -15,9 +14,10 @@ import org.mapstruct.factory.Mappers;
 /**
  * 流程模型「业务表单字段」的唯一映射入口。
  * <p>
- * <b>包位置说明</b>：本类含 PO 写入方法（applyCreateFields/applyUpdateFields），
- * 按 A0-2 分批开灯纪律放在 {@code workflow.converter}（与 {@link WorkflowPOConverter}
- * 同包，属后续批次整改范围）；{@code model} 包是已点亮的 batch1，不得引入 PO 依赖。
+ * <b>包位置说明</b>：原 PO 写入方法（applyCreateFields/applyUpdateFields）经引用闭包取证
+ * 生产零调用，AD-002 第十六批已逐字平移至测试作用域基线接口
+ * {@code ModelBusinessFieldPoBaselineConverter}；本类自此只面向领域模型，不再引用任何 PO。
+ * {@code model} 包是已点亮的 batch1，不得引入 PO 依赖。
  * <p>
  * <b>解决的问题</b>：业务表单字段原先在 create / update / 回显三条路径上
  * 各手写一遍字段搬运清单。新增字段漏改某条路径 → 静默少存 / 不回显，
@@ -35,9 +35,9 @@ import org.mapstruct.factory.Mappers;
  * <p>
  * <b>null 语义（关键）</b>：
  * <ul>
- *   <li>创建 {@link #applyCreateFields}：IGNORE。目标 PO 是新建对象，
+ *   <li>创建 {@link #applyCreateFieldsToDomain}：IGNORE。目标领域模型是新建对象，
  *       modelKey / status / version 等由调用方先行设置，不能被 null 冲掉。</li>
- *   <li>更新 {@link #applyUpdateFields}：SET_TO_NULL。业务弹窗是「全量提交」语义，
+ *   <li>更新 {@link #applyUpdateFieldsToDomain}：SET_TO_NULL。业务弹窗是「全量提交」语义，
  *       用户清空定价/试用天数/分类标签后必须真的落库为 NULL；
  *       旧实现是 {@code if (dto.getX() != null)} 跳过，导致清空无效、旧值残留。</li>
  * </ul>
@@ -51,32 +51,11 @@ public interface ModelBusinessFieldConverter {
 
     ModelBusinessFieldConverter INSTANCE = Mappers.getMapper(ModelBusinessFieldConverter.class);
 
-    /**
-     * 创建场景：把业务表单字段写入新建的 PO，源为 null 的字段不覆盖。
-     *
-     * @param fields 业务表单字段（{@code ModelCreateDTO} 继承自它）
-     * @param po     已由调用方填好 modelKey/status/version 的新建 PO
-     * @return 同一个 po 实例（MapStruct 对 {@code @MappingTarget} 原地写入）
-     */
-    @BeanMapping(
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
-            unmappedTargetPolicy = ReportingPolicy.IGNORE)
-    WorkflowModelPO applyCreateFields(ModelBusinessFields fields, @MappingTarget WorkflowModelPO po);
-
-    /**
-     * 更新场景：把业务表单字段无条件写入已有 PO，null 也写（清空生效）。
-     *
-     * @param fields 业务表单字段（{@code ModelUpdateDTO} 继承自它）
-     * @param po     从数据库查出的现有 PO；本方法不碰的字段保持原值
-     * @return 同一个 po 实例
-     */
-    @BeanMapping(
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL,
-            unmappedTargetPolicy = ReportingPolicy.IGNORE)
-    WorkflowModelPO applyUpdateFields(ModelBusinessFields fields, @MappingTarget WorkflowModelPO po);
-
     // ==================== AD-002 第八批端口化：领域模型目标版本 ====================
-    // 与上方 PO 版本共用同一字段清单（ModelBusinessFields）与同一 null 策略；
+    // 原 PO 目标版本 applyCreateFields/applyUpdateFields（WorkflowModelPO）经全仓引用闭包取证
+    // 生产零调用（写入链路已走领域版 + 仓储适配器转 PO），AD-002 第十六批起逐字平移至
+    // 测试作用域 ModelBusinessFieldPoBaselineConverter，等价性测试继续以之为旧口径基准。
+    // 与领域版共用同一字段清单（ModelBusinessFields）与同一 null 策略；
     // domain WorkflowModel 的业务字段与 PO 同名同型，MapStruct 按名生成等价赋值。
     // 生成代码 setter 集差分由 ModelBusinessFieldConverterDomainEquivalenceTest 钉死。
 
