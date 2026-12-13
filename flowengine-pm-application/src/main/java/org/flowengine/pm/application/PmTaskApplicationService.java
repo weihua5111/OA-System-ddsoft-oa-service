@@ -668,16 +668,13 @@ public class PmTaskApplicationService {
                     .map(PmTaskDep::getId).toList();
             List<Long> userIds = taskUserRepository.selectByTaskIds(subtree).stream().map(PmTaskUser::getId).toList();
             // 任务下的评论/附件/工时随任务同批进回收站，恢复任务时一并还原
-            LambdaQueryWrapper<PmComment> cw = new LambdaQueryWrapper<>();
-            cw.eq(PmComment::getProjectId, t.getProjectId())
-              .eq(PmComment::getTargetType, "task")
-              .in(PmComment::getTargetId, subtree);
-            List<Long> commentIds = commentRepository.selectList(cw).stream().map(PmComment::getId).toList();
-            LambdaQueryWrapper<PmAttachment> aw = new LambdaQueryWrapper<>();
-            aw.eq(PmAttachment::getProjectId, t.getProjectId())
-              .eq(PmAttachment::getTargetType, "task")
-              .in(PmAttachment::getTargetId, subtree);
-            List<Long> attachmentIds = attachmentRepository.selectList(aw).stream().map(PmAttachment::getId).toList();
+            // M4 pm P2：评论/附件级联查询下沉仓储适配器（project_id + target_type='task' + target_id IN 子树）
+            List<Long> commentIds = commentRepository
+                    .selectByProjectIdAndTargetTypeAndTargetIds(t.getProjectId(), "task", subtree)
+                    .stream().map(PmComment::getId).toList();
+            List<Long> attachmentIds = attachmentRepository
+                    .selectByProjectIdAndTargetTypeAndTargetIds(t.getProjectId(), "task", subtree)
+                    .stream().map(PmAttachment::getId).toList();
             LambdaQueryWrapper<PmWorklog> ww = new LambdaQueryWrapper<>();
             ww.in(PmWorklog::getTaskId, subtree);
             List<Long> worklogIds = worklogRepository.selectList(ww).stream().map(PmWorklog::getId).toList();
@@ -1022,10 +1019,9 @@ public class PmTaskApplicationService {
     }
 
     private Set<LocalDate> holidays() {
-        LambdaQueryWrapper<PmCalendar> w = new LambdaQueryWrapper<>();
-        w.ne(PmCalendar::getDayType, "workday");
+        // M4 pm P2：全量非工作日内敛为命名端口方法
         Set<LocalDate> out = new HashSet<>();
-        for (PmCalendar c : calendarRepository.selectList(w)) {
+        for (PmCalendar c : calendarRepository.selectAllNonWorkdays()) {
             out.add(c.getCalDate());
         }
         return out;

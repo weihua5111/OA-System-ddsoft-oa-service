@@ -1,6 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.file.FileReferenceMarker;
@@ -64,11 +63,8 @@ public class PmAttachmentApplicationService {
     public List<PmAttachment> list(String targetType, Long targetId) {
         Long projectId = resolveProjectId(targetType, targetId);
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmAttachment> w = new LambdaQueryWrapper<>();
-        w.eq(PmAttachment::getTargetType, targetType);
-        w.eq(PmAttachment::getTargetId, targetId);
-        w.orderByDesc(PmAttachment::getCreateTime);
-        return attachmentRepository.selectList(w);
+        // M4 pm P2：查询拼装下沉仓储适配器（target_type/target_id 等值 + create_time DESC）
+        return attachmentRepository.selectByTarget(targetType, targetId);
     }
 
     @Transactional(rollbackFor = Exception.class)

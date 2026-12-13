@@ -1,23 +1,21 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmComment;
 
 import java.util.List;
 
-/** pm_comment 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_comment 仓储端口（M4 pm P2 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmCommentRepository {
 
     PmComment selectById(Long id);
 
     List<PmComment> selectByIds(List<Long> ids);
 
-    List<PmComment> selectList(LambdaQueryWrapper<PmComment> wrapper);
+    /** 对象评论列表：target_type + target_id 等值，create_time ASC + id ASC */
+    List<PmComment> selectByTarget(String targetType, Long targetId);
 
-    IPage<PmComment> selectPage(IPage<PmComment> page, LambdaQueryWrapper<PmComment> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmComment> wrapper);
+    /** 项目内多对象评论批量（回收站级联）：project_id + target_type 等值 + target_id IN */
+    List<PmComment> selectByProjectIdAndTargetTypeAndTargetIds(Long projectId, String targetType, List<Long> targetIds);
 
     int insert(PmComment entity);
 

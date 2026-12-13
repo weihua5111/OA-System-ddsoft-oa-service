@@ -1,23 +1,18 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.pm.domain.model.entity.PmRule;
 
 import java.util.List;
 
-/** pm_rule 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_rule 仓储端口（M4 pm P2 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；del_flag 过滤由实现强制追加）。 */
 public interface PmRuleRepository {
 
     PmRule selectById(Long id);
 
     List<PmRule> selectByIds(List<Long> ids);
 
-    List<PmRule> selectList(LambdaQueryWrapper<PmRule> wrapper);
-
-    IPage<PmRule> selectPage(IPage<PmRule> page, LambdaQueryWrapper<PmRule> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmRule> wrapper);
+    /** 规则引擎触发查询：project_id + enabled='1' + trigger_type 等值 */
+    List<PmRule> selectEnabledByProjectIdAndTriggerType(Long projectId, String triggerType);
 
     int insert(PmRule entity);
 

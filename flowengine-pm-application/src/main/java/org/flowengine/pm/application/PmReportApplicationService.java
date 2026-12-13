@@ -219,13 +219,9 @@ public class PmReportApplicationService {
         if (from != null && to != null && from.isAfter(to)) {
             throw new ServiceException("开始日期不能晚于结束日期");
         }
-        LambdaQueryWrapper<PmDailySnapshot> w = new LambdaQueryWrapper<>();
-        w.eq(PmDailySnapshot::getProjectId, projectId).eq(PmDailySnapshot::getIterationId, 0L);
-        w.ge(from != null, PmDailySnapshot::getSnapshotDate, from);
-        w.le(to != null, PmDailySnapshot::getSnapshotDate, to);
-        w.orderByAsc(PmDailySnapshot::getSnapshotDate);
+        // M4 pm P2：趋势查询下沉仓储适配器（iteration_id=0 + 可选日期界 + snapshot_date ASC）
         List<Map<String, Object>> out = new ArrayList<>();
-        for (PmDailySnapshot s : snapshotRepository.selectList(w)) {
+        for (PmDailySnapshot s : snapshotRepository.selectProjectTrend(projectId, from, to)) {
             Map<String, Integer> counts = parseStatusCounts(s.getStatusCountsJson());
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("date", s.getSnapshotDate());
@@ -414,12 +410,9 @@ public class PmReportApplicationService {
     }
 
     private List<Map<String, Object>> snapshotTrend(Long projectId, LocalDate from, LocalDate to) {
-        LambdaQueryWrapper<PmDailySnapshot> w = new LambdaQueryWrapper<>();
-        w.eq(PmDailySnapshot::getProjectId, projectId).eq(PmDailySnapshot::getIterationId, 0L);
-        w.ge(PmDailySnapshot::getSnapshotDate, from).le(PmDailySnapshot::getSnapshotDate, to);
-        w.orderByAsc(PmDailySnapshot::getSnapshotDate);
+        // M4 pm P2：严格区间趋势下沉仓储适配器（ge/le 无条件追加，null 界语义与纯化前逐字一致）
         List<Map<String, Object>> out = new ArrayList<>();
-        for (PmDailySnapshot s : snapshotRepository.selectList(w)) {
+        for (PmDailySnapshot s : snapshotRepository.selectProjectTrendStrictRange(projectId, from, to)) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("date", s.getSnapshotDate());
             row.put("remainingHours", s.getRemainingHours());
@@ -570,12 +563,9 @@ public class PmReportApplicationService {
     }
 
     private Set<LocalDate> holidays(LocalDate from, LocalDate to) {
-        LambdaQueryWrapper<PmCalendar> w = new LambdaQueryWrapper<>();
-        w.select(PmCalendar::getCalDate);
-        w.ne(PmCalendar::getDayType, "workday");
-        w.ge(PmCalendar::getCalDate, from).le(PmCalendar::getCalDate, to);
+        // M4 pm P2：假期日期集查询下沉仓储适配器（select cal_date 列 + day_type != workday + 闭区间）
         Set<LocalDate> out = new HashSet<>();
-        for (PmCalendar c : calendarRepository.selectList(w)) {
+        for (PmCalendar c : calendarRepository.selectNonWorkdayDates(from, to)) {
             out.add(c.getCalDate());
         }
         return out;

@@ -2,19 +2,20 @@ package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmCalendarMapper;
+import org.flowengine.infrastructure.pm.persistence.PmCalendarPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmCalendarConverter;
 import org.flowengine.pm.domain.model.entity.PmCalendar;
 import org.flowengine.pm.domain.repository.PmCalendarRepository;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
-/** pm_calendar 仓储实现（：照 avue 模板，del_flag 显式过滤、乐观锁显式 WHERE） */
+/** pm_calendar 仓储实现（：照 avue 模板。M4 pm P2：Mapper 挂钩 PO，域实体经转换器出入；实体无 delFlag，del_flag 口径与纯化前一致＝不追加）。 */
 @Slf4j
 @RequiredArgsConstructor
 @Repository
@@ -24,9 +25,9 @@ public class PmCalendarRepositoryImpl implements PmCalendarRepository {
 
     @Override
     public PmCalendar selectById(Long id) {
-        LambdaQueryWrapper<PmCalendar> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmCalendar::getId, id);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmCalendarPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmCalendarPO::getId, id);
+        return PmCalendarConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -34,41 +35,55 @@ public class PmCalendarRepositoryImpl implements PmCalendarRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmCalendar> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmCalendar::getId, ids);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmCalendarPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmCalendarPO::getId, ids);
+        return PmCalendarConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmCalendar> selectList(LambdaQueryWrapper<PmCalendar> wrapper) {
-        return mapper.selectList(wrapper);
+    public List<PmCalendar> selectByCalDateRange(LocalDate from, LocalDate to) {
+        LambdaQueryWrapper<PmCalendarPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ge(PmCalendarPO::getCalDate, from);
+        wrapper.le(PmCalendarPO::getCalDate, to);
+        wrapper.orderByAsc(PmCalendarPO::getCalDate);
+        return PmCalendarConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmCalendar> selectPage(IPage<PmCalendar> page, LambdaQueryWrapper<PmCalendar> wrapper) {
-        return mapper.selectPage(page, wrapper);
+    public List<PmCalendar> selectNonWorkdayDates(LocalDate from, LocalDate to) {
+        LambdaQueryWrapper<PmCalendarPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(PmCalendarPO::getCalDate);
+        wrapper.ne(PmCalendarPO::getDayType, "workday");
+        wrapper.ge(PmCalendarPO::getCalDate, from).le(PmCalendarPO::getCalDate, to);
+        return PmCalendarConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmCalendar> wrapper) {
-        return mapper.selectCount(wrapper);
+    public List<PmCalendar> selectAllNonWorkdays() {
+        LambdaQueryWrapper<PmCalendarPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ne(PmCalendarPO::getDayType, "workday");
+        return PmCalendarConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
     public int insert(PmCalendar entity) {
-        return mapper.insert(entity);
+        PmCalendarPO po = PmCalendarConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmCalendar patch) {
-        LambdaUpdateWrapper<PmCalendar> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmCalendar::getId, patch.getId());
+        LambdaUpdateWrapper<PmCalendarPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmCalendarPO::getId, patch.getId());
         wrapper
-               .set(patch.getCalDate() != null, PmCalendar::getCalDate, patch.getCalDate())
-               .set(patch.getDayType() != null, PmCalendar::getDayType, patch.getDayType())
-               .set(patch.getRemark() != null, PmCalendar::getRemark, patch.getRemark())
-               .set(PmCalendar::getUpdateBy, patch.getUpdateBy())
-               .set(PmCalendar::getUpdateTime, patch.getUpdateTime());
+               .set(patch.getCalDate() != null, PmCalendarPO::getCalDate, patch.getCalDate())
+               .set(patch.getDayType() != null, PmCalendarPO::getDayType, patch.getDayType())
+               .set(patch.getRemark() != null, PmCalendarPO::getRemark, patch.getRemark())
+               .set(PmCalendarPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmCalendarPO::getUpdateTime, patch.getUpdateTime());
         return mapper.update(null, wrapper);
     }
 }

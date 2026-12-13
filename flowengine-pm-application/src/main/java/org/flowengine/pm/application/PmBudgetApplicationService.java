@@ -346,19 +346,9 @@ public class PmBudgetApplicationService {
     /** 挣值历史趋势（每日快照 PV/EV/AC），供前端三线折线 */
     public java.util.List<java.util.Map<String, Object>> evmTrend(Long projectId, LocalDate from, LocalDate to) {
         permission.requireView(projectId);
-        com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<org.flowengine.pm.domain.model.entity.PmDailySnapshot> w =
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
-        w.eq(org.flowengine.pm.domain.model.entity.PmDailySnapshot::getProjectId, projectId)
-         .eq(org.flowengine.pm.domain.model.entity.PmDailySnapshot::getIterationId, 0L);
-        if (from != null) {
-            w.ge(org.flowengine.pm.domain.model.entity.PmDailySnapshot::getSnapshotDate, from);
-        }
-        if (to != null) {
-            w.le(org.flowengine.pm.domain.model.entity.PmDailySnapshot::getSnapshotDate, to);
-        }
-        w.orderByAsc(org.flowengine.pm.domain.model.entity.PmDailySnapshot::getSnapshotDate);
+        // M4 pm P2：EV 趋势查询下沉仓储适配器（iteration_id=0 + 可选日期界 + snapshot_date ASC，口径与纯化前一致）
         java.util.List<java.util.Map<String, Object>> out = new java.util.ArrayList<>();
-        for (org.flowengine.pm.domain.model.entity.PmDailySnapshot snap : snapshotRepository.selectList(w)) {
+        for (org.flowengine.pm.domain.model.entity.PmDailySnapshot snap : snapshotRepository.selectProjectTrend(projectId, from, to)) {
             java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
             row.put("date", snap.getSnapshotDate());
             row.put("pv", snap.getPv());

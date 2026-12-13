@@ -77,11 +77,8 @@ public class PmRuleEngine {
             if (project == null || "archived".equals(project.getStatus())) {
                 return;
             }
-            LambdaQueryWrapper<PmRule> w = new LambdaQueryWrapper<>();
-            w.eq(PmRule::getProjectId, projectId)
-             .eq(PmRule::getEnabled, "1")
-             .eq(PmRule::getTriggerType, triggerType);
-            for (PmRule rule : ruleRepository.selectList(w)) {
+            // M4 pm P2：查询拼装下沉仓储适配器（project_id + enabled='1' + trigger_type + del_flag）
+            for (PmRule rule : ruleRepository.selectEnabledByProjectIdAndTriggerType(projectId, triggerType)) {
                 try {
                     executeRule(project, rule, triggerType, targetType, targetId, field, after);
                 } catch (Exception e) {

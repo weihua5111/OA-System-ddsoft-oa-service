@@ -19,10 +19,10 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * M4 pm P1 结构锁定：PO 的表映射与纯化前实体逐字一致，域实体不再携带任何 MyBatis-Plus 注解，
+ * M4 pm P1/P2 结构锁定：PO 的表映射与纯化前实体逐字一致，域实体不再携带任何 MyBatis-Plus 注解，
  * Jackson 契约键（id 字符串序列化）留在域实体侧不动。
  *
- * <p>本批 13 张表原实体只有 @TableName + @TableId(ASSIGN_ID) 两处 MP 注解，
+ * <p>本批各表原实体只有 @TableName + @TableId(ASSIGN_ID) 两处 MP 注解，
  * 无 @TableField(fill)/typeHandler/autoResultMap——PO 侧也不允许凭空多出任何映射注解。
  */
 @DisplayName("PM P1 PO 表映射结构锁定")
@@ -43,7 +43,13 @@ class PmPoStructureLockTest {
             Map.entry("PmRate", "pm_rate"),
             Map.entry("PmStage", "pm_stage"),
             Map.entry("PmStakeholder", "pm_stakeholder"),
-            Map.entry("PmTaskDep", "pm_task_dep"));
+            Map.entry("PmTaskDep", "pm_task_dep"),
+            // M4 pm P2a 批（Comment/Attachment/Rule/Calendar/DailySnapshot）
+            Map.entry("PmComment", "pm_comment"),
+            Map.entry("PmAttachment", "pm_attachment"),
+            Map.entry("PmRule", "pm_rule"),
+            Map.entry("PmCalendar", "pm_calendar"),
+            Map.entry("PmDailySnapshot", "pm_daily_snapshot"));
 
     static Stream<String> names() {
         return TABLES.keySet().stream().sorted();

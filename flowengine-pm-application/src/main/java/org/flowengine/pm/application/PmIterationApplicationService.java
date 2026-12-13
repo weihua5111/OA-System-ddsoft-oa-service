@@ -221,12 +221,9 @@ public class PmIterationApplicationService {
     public Map<String, Object> burndown(Long id) {
         PmIteration it = getExisting(id);
         permission.requireView(it.getProjectId());
-        LambdaQueryWrapper<PmDailySnapshot> sw = new LambdaQueryWrapper<>();
-        sw.select(PmDailySnapshot::getSnapshotDate, PmDailySnapshot::getRemainingHours, PmDailySnapshot::getRemainingPoints);
-        sw.eq(PmDailySnapshot::getIterationId, id);
-        sw.orderByAsc(PmDailySnapshot::getSnapshotDate);
+        // M4 pm P2：燃尽历史三列查询下沉仓储适配器（iteration_id 等值 + snapshot_date ASC）
         Map<LocalDate, Map<String, Object>> byDate = new LinkedHashMap<>();
-        for (PmDailySnapshot s : dailySnapshotRepository.selectList(sw)) {
+        for (PmDailySnapshot s : dailySnapshotRepository.selectBurnColumnsByIterationId(id)) {
             if (s.getSnapshotDate() == null) {
                 continue;
             }

@@ -234,11 +234,8 @@ public class PmResourceApplicationService {
         if (y < 1970 || y > 2100) {
             throw new ServiceException("年份超出支持范围（1970–2100）");
         }
-        LambdaQueryWrapper<PmCalendar> w = new LambdaQueryWrapper<>();
-        w.ge(PmCalendar::getCalDate, LocalDate.of(y, 1, 1));
-        w.le(PmCalendar::getCalDate, LocalDate.of(y, 12, 31));
-        w.orderByAsc(PmCalendar::getCalDate);
-        return calendarRepository.selectList(w);
+        // M4 pm P2：年度日历区间查询下沉仓储适配器（cal_date 闭区间 + ASC）
+        return calendarRepository.selectByCalDateRange(LocalDate.of(y, 1, 1), LocalDate.of(y, 12, 31));
     }
 
     /** 浮动内平衡预览：同一任务多轮后移只保留最终位置，old 取库内现值 */
@@ -414,12 +411,9 @@ public class PmResourceApplicationService {
     }
 
     private Set<LocalDate> holidays(LocalDate from, LocalDate to) {
-        LambdaQueryWrapper<PmCalendar> w = new LambdaQueryWrapper<>();
-        w.select(PmCalendar::getCalDate);
-        w.ne(PmCalendar::getDayType, "workday");
-        w.ge(PmCalendar::getCalDate, from).le(PmCalendar::getCalDate, to);
+        // M4 pm P2：假期日期集查询下沉仓储适配器（select cal_date 列 + day_type != workday + 闭区间）
         Set<LocalDate> out = new HashSet<>();
-        for (PmCalendar c : calendarRepository.selectList(w)) {
+        for (PmCalendar c : calendarRepository.selectNonWorkdayDates(from, to)) {
             out.add(c.getCalDate());
         }
         return out;

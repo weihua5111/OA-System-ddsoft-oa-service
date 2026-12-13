@@ -1,8 +1,5 @@
 package org.flowengine.pm.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import java.io.Serial;
@@ -14,14 +11,12 @@ import lombok.experimental.Accessors;
 /** pm_comment 实体（：PM 通用项目管理） */
 @Data
 @Accessors(chain = true)
-@TableName("pm_comment")
 public class PmComment implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 雪花ID，序列化为字符串避免前端精度丢失 */
-    @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 

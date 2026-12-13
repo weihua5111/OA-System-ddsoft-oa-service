@@ -1,6 +1,5 @@
 package org.flowengine.pm.application;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
@@ -59,11 +58,8 @@ public class PmCommentApplicationService {
     public List<PmComment> list(String targetType, Long targetId) {
         Long projectId = resolveProjectId(targetType, targetId);
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmComment> w = new LambdaQueryWrapper<>();
-        w.eq(PmComment::getTargetType, targetType);
-        w.eq(PmComment::getTargetId, targetId);
-        w.orderByAsc(PmComment::getCreateTime).orderByAsc(PmComment::getId);
-        return commentRepository.selectList(w);
+        // M4 pm P2：查询拼装下沉仓储适配器（target_type/target_id 等值 + create_time ASC + id ASC）
+        return commentRepository.selectByTarget(targetType, targetId);
     }
 
     @Transactional(rollbackFor = Exception.class)

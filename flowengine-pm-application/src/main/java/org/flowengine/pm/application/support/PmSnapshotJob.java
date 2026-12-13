@@ -264,11 +264,8 @@ public class PmSnapshotJob {
     }
 
     private boolean snapshotExists(Long projectId, LocalDate date, Long iterationId) {
-        LambdaQueryWrapper<PmDailySnapshot> w = new LambdaQueryWrapper<>();
-        w.eq(PmDailySnapshot::getProjectId, projectId)
-         .eq(PmDailySnapshot::getSnapshotDate, date)
-         .eq(PmDailySnapshot::getIterationId, iterationId);
-        return snapshotRepository.selectCount(w) > 0;
+        // M4 pm P2：判重三条件查询下沉仓储适配器
+        return snapshotRepository.countByProjectIdAndSnapshotDateAndIterationId(projectId, date, iterationId) > 0;
     }
 
     private PmDailySnapshot baseSnapshot(PmProject p, LocalDate today, Long iterationId) {
