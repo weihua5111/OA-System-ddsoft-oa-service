@@ -180,7 +180,12 @@ class ModuleBoundaryRulesTests {
             // 2026-12-12 裁决修复批（cb187e3b6）：用户裁决 #8 全仓 FQN 闭包核验零消费方后
             // 删除 ImReplyEvaluationService 及其独占闭包（application 版 MessageRatingRequestDTO、
             // ImReplyContentMapper/XML/PO），纯删除无新增边，实测 251 → 208（-43）。
-            Map.entry("im", 208));
+            // 2026-12-13 R6-9（41b9dcaac，三轮快照链 squash 收编）：端口底座
+            // （ImWebTransportRuntimePort/ImWebTransportSessionPort/ImMonitoringOperationPort
+            // 等新端口与 ImSyncRecordRepositoryImpl）+ 批次2 部分改接（含 infra config
+            // 搬家类包一致修正）后实测 208 → 135（-73）。余 135 为批次3 未改接文件与
+            // 运行时装配红线保留类，ImGroupQuickApp 半成品留分支续做。
+            Map.entry("im", 135));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
