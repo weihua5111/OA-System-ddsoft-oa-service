@@ -136,7 +136,16 @@ class ModuleBoundaryRulesTests {
             // （WfStepDefinition 行模型 + WfStepDefinitionRepository 新端口，Mapper 注解 SQL
             // 线 10 调用点收口，既有 StepDefinitionRepository 绑另一映射线不可复用）后
             // 实测 969 → 878（-91）。
-            Map.entry("workflow", 878),
+            // 2026-12-13 AD-002 第十五批（wf16）八服务意见链路改接端口（意见读写端口化 +
+            // ProcessOperationService 退回历史/抄送 FromDomain 变体，未单独复测），
+            // 同日第十六批（wf17，B 段收官）转换器/DTO 彻底收口：WorkflowPOConverter 全部
+            // PO 版方法按引用闭包取证处置（生产零引用者删死代码、等价测试基准 8 组逐字平移
+            // 测试作用域 WorkflowPoBaselineConverter）；OpinionFrontendConverter PO 版整体
+            // 删除；ModelBusinessFieldConverter PO 写入下移测试基线；InstanceSelectorDTO /
+            // ProcessInstanceStatisticsDTO 摘除 @AutoMapper(InstInfoPO)；ProcessInstanceDraftService
+            // 全限定名直连 WorkflowModelMapper 改接 WorkflowModelRepository 端口。四模块
+            // clean install 后字节码实测 878 → 0，登记项移除、转为「基线 0」严格守护。
+            // workflow 已于 2026-12-13 第十六批实测归零，按只减不增移除登记项，转为严格守护。
             // 2026-12-09 im 归位：原本物理住在 flowengine-im-api、包名却是
             // org.flowengine.infrastructure.im.. 的 129 个基础设施实现类迁入
             // flowengine-im-infrastructure（包名不变），im-application 对它们的引用由此从
