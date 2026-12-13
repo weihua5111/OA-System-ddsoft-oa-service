@@ -58,7 +58,7 @@ public class FormDataReportService {
     public Map<String, Object> overview() {
         Map<String, Object> result = new LinkedHashMap<>();
 
-        List<PhysicalTable> tables = physicalTableStore.selectList(null);
+        List<PhysicalTable> tables = physicalTableStore.selectAll();
         long totalRecordsAll = 0L;
         long totalRecordsActive = 0L;
         int activated = 0;
@@ -269,7 +269,7 @@ public class FormDataReportService {
      */
     public void refreshAllRecordCounts() {
         log.info("[FormDataReport] 开始刷新 record_count 缓存...");
-        List<PhysicalTable> tables = physicalTableStore.selectList(null);
+        List<PhysicalTable> tables = physicalTableStore.selectAll();
         int updated = 0;
         for (PhysicalTable po : tables) {
             String tname = po.getTableName();

@@ -113,7 +113,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("loadRenameMappings 读失败时降级为空 Map（表单仍能打开）")
     void loadDegradesGracefully() {
-        when(renameMapStore.selectList(any())).thenThrow(new RuntimeException("表不存在"));
+        when(renameMapStore.listByFormKey(any())).thenThrow(new RuntimeException("表不存在"));
         // 降级方向必须是"无映射"：多显示一个空字段好过整页打不开
         assertTrue(service.loadRenameMappings("fd_1").isEmpty());
     }
@@ -124,7 +124,7 @@ class FrmFieldRenameMapServiceTest {
         FieldRenameMap po = new org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO();
         po.setNewField("Fnew");
         po.setOldField("Fold");
-        when(renameMapStore.selectList(any())).thenReturn(List.of(po));
+        when(renameMapStore.listByFormKey(any())).thenReturn(List.of(po));
         assertEquals(Map.of("Fnew", "Fold"), service.loadRenameMappings("fd_1"));
     }
 
@@ -133,7 +133,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验1：newField 不存在则拒绝")
     void rejectsUnknownNewField() {
-        when(fieldMetaStore.selectList(any())).thenReturn(List.of());
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any())).thenReturn(List.of());
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
         assertTrue(e.getMessage().contains("新字段不存在"));
@@ -143,7 +143,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验1：newField 存在但非 ACTIVE 则拒绝")
     void rejectsNonActiveNewField() {
-        when(fieldMetaStore.selectList(any()))
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "RETIRED")));
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
@@ -153,7 +153,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验2：oldField 不存在则拒绝")
     void rejectsUnknownOldField() {
-        when(fieldMetaStore.selectList(any()))
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of());
         ServiceException e = assertThrows(ServiceException.class,
@@ -164,7 +164,7 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验2：oldField 存在但非 RETIRED 则拒绝（不能关联活跃字段）")
     void rejectsNonRetiredOldField() {
-        when(fieldMetaStore.selectList(any()))
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "ACTIVE")));
         ServiceException e = assertThrows(ServiceException.class,
@@ -175,12 +175,12 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("校验3：同一 newField 已有映射则拒绝（给友好错误而非 500）")
     void rejectsDuplicateMapping() {
-        when(fieldMetaStore.selectList(any()))
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "RETIRED")));
         FieldRenameMap existing = new org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO();
         existing.setId(9L);
-        when(renameMapStore.selectOne(any())).thenReturn(existing);
+        when(renameMapStore.selectByFormKeyAndNewField(any(), any())).thenReturn(existing);
 
         ServiceException e = assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_1", "Fnew", "Fold", 1, "alice"));
@@ -199,10 +199,10 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("正常路径：校验通过后落库，冗余快照旧列名")
     void savesMappingSuccessfully() {
-        when(fieldMetaStore.selectList(any()))
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "RETIRED")));
-        when(renameMapStore.selectOne(any())).thenReturn(null);
+        when(renameMapStore.selectByFormKeyAndNewField(any(), any())).thenReturn(null);
         when(jdbcTemplate.queryForList(anyString(), eq(Integer.class), anyLong()))
             .thenReturn(List.of(2));
 
@@ -221,10 +221,10 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("反查版本失败时退回 v1，不阻断保存")
     void versionFallbackDoesNotBlockSave() {
-        when(fieldMetaStore.selectList(any()))
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any()))
             .thenReturn(List.of(meta("Fnew", "f_Fnew", "ACTIVE")))
             .thenReturn(List.of(meta("Fold", "f_Fold", "RETIRED")));
-        when(renameMapStore.selectOne(any())).thenReturn(null);
+        when(renameMapStore.selectByFormKeyAndNewField(any(), any())).thenReturn(null);
         when(jdbcTemplate.queryForList(anyString(), eq(Integer.class), anyLong()))
             .thenThrow(new RuntimeException("查询失败"));
 
@@ -235,9 +235,9 @@ class FrmFieldRenameMapServiceTest {
     @Test
     @DisplayName("删除映射：存在时返回 true，不存在时返回 false")
     void deleteMapping() {
-        when(renameMapStore.delete(any())).thenReturn(1);
+        when(renameMapStore.deleteByFormKeyAndNewField(any(), any())).thenReturn(1);
         assertTrue(service.deleteMapping("fd_1", "Fnew"));
-        when(renameMapStore.delete(any())).thenReturn(0);
+        when(renameMapStore.deleteByFormKeyAndNewField(any(), any())).thenReturn(0);
         assertFalse(service.deleteMapping("fd_1", "Fnew"));
     }
 
@@ -252,7 +252,7 @@ class FrmFieldRenameMapServiceTest {
     @DisplayName("formKey 含单引号时被转义，不构成 SQL 注入")
     void escapesSqlLiteral() {
         // formKey 走 inSql 字符串拼接，必须转义；否则 ' OR '1'='1 可读全表元数据
-        when(fieldMetaStore.selectList(any())).thenReturn(List.of());
+        when(fieldMetaStore.listByFieldNameAndTableIdInSubquery(any(), any())).thenReturn(List.of());
         assertThrows(ServiceException.class,
             () -> service.saveMapping("fd_' OR '1'='1", "Fnew", "Fold", 1, "alice"));
     }

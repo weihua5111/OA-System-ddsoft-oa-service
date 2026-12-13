@@ -1,6 +1,5 @@
 package org.flowengine.form.application.formdata;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -61,9 +60,7 @@ public class FrmFieldRenameMapService {
             return Collections.emptyMap();
         }
         try {
-            List<FieldRenameMap> list = renameMapStore.selectList(
-                new QueryWrapper<FieldRenameMap>()
-                    .eq("form_key", formKey));
+            List<FieldRenameMap> list = renameMapStore.listByFormKey(formKey);
             if (list == null || list.isEmpty()) {
                 return Collections.emptyMap();
             }
@@ -175,10 +172,7 @@ public class FrmFieldRenameMapService {
         }
 
         // ---- 同一 newField 只能有一条映射 ----
-        FieldRenameMap existing = renameMapStore.selectOne(
-            new QueryWrapper<FieldRenameMap>()
-                .eq("form_key", formKey)
-                .eq("new_field", newField));
+        FieldRenameMap existing = renameMapStore.selectByFormKeyAndNewField(formKey, newField);
         if (existing != null) {
             throw new ServiceException("该字段已有关联映射，请先删除再重新关联: " + newField);
         }
@@ -223,10 +217,7 @@ public class FrmFieldRenameMapService {
         if (formKey == null || formKey.isBlank() || newField == null || newField.isBlank()) {
             throw new ServiceException("formKey 与 newField 不能为空");
         }
-        int rows = renameMapStore.delete(
-            new QueryWrapper<FieldRenameMap>()
-                .eq("form_key", formKey)
-                .eq("new_field", newField));
+        int rows = renameMapStore.deleteByFormKeyAndNewField(formKey, newField);
         if (rows > 0) {
             log.info("[FrmFieldRenameMap] 删除关联 formKey={}, newField={}", formKey, newField);
         }
@@ -236,11 +227,8 @@ public class FrmFieldRenameMapService {
     /** 查某表单下某 field 名的全部元数据记录（跨版本可能有多条） */
     private List<FieldMeta> queryFieldMetas(String formKey, String fieldName) {
         try {
-            return fieldMetaStore.selectList(
-                new QueryWrapper<FieldMeta>()
-                    .eq("field_name", fieldName)
-                    .inSql("table_id",
-                        "SELECT id FROM fe_frm_physical_table WHERE form_key = '" + escapeSql(formKey) + "'"));
+            return fieldMetaStore.listByFieldNameAndTableIdInSubquery(fieldName,
+                "SELECT id FROM fe_frm_physical_table WHERE form_key = '" + escapeSql(formKey) + "'");
         } catch (Exception e) {
             log.error("[FrmFieldRenameMap] 查字段元数据失败 formKey={}, field={}", formKey, fieldName, e);
             throw new ServiceException("查询字段元数据失败: " + e.getMessage());

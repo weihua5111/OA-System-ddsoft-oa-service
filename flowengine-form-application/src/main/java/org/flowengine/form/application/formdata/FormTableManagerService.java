@@ -441,11 +441,7 @@ public class FormTableManagerService {
     private String doEnsurePhysicalTable(FormSchema schema, String formKey, int version,
                                          String tableName, String triggerSource) {
         // 1. 看元数据（不带事务，Mapper 自带事务）
-        PhysicalTable existing = physicalTableStore.selectOne(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
-                .eq("form_key", formKey)
-                .eq("form_version", version)
-        );
+        PhysicalTable existing = physicalTableStore.selectByFormKeyAndVersion(formKey, version);
 
         // 2. 看物理表是否真的存在（防止元数据脏）
         boolean tableExists = checkTableExists(tableName);
@@ -720,10 +716,7 @@ public class FormTableManagerService {
         if (fields == null || fields.isEmpty()) return;
         try {
             // 1. 一次 SELECT 拿所有已存在的 db_column
-            List<FieldMeta> existing = fieldMetaStore.selectList(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
-                    .eq("table_id", tableId)
-            );
+            List<FieldMeta> existing = fieldMetaStore.listByTableId(tableId);
             Set<String> existingCols = existing.stream()
                 .map(FieldMeta::getDbColumn)
                 .collect(Collectors.toSet());
@@ -788,11 +781,7 @@ public class FormTableManagerService {
             String t = versionMap.get(version);
             if (t != null) return t;
         }
-        PhysicalTable po = physicalTableStore.selectOne(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
-                .eq("form_key", formKey)
-                .eq("form_version", version)
-        );
+        PhysicalTable po = physicalTableStore.selectByFormKeyAndVersion(formKey, version);
         if (po == null) return null;
         tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>()).put(version, po.getTableName());
         return po.getTableName();
@@ -804,16 +793,9 @@ public class FormTableManagerService {
     public List<FieldMeta> getFieldMetas(String tableName) {
         List<FieldMeta> cached = fieldMetaCache.get(tableName);
         if (cached != null) return cached;
-        PhysicalTable po = physicalTableStore.selectOne(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
-                .eq("table_name", tableName)
-        );
+        PhysicalTable po = physicalTableStore.selectByTableName(tableName);
         if (po == null) return Collections.emptyList();
-        List<FieldMeta> fields = fieldMetaStore.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
-                .eq("table_id", po.getId())
-                .orderByAsc("ordinal")
-        );
+        List<FieldMeta> fields = fieldMetaStore.listByTableIdOrderByOrdinal(po.getId());
         fieldMetaCache.put(tableName, fields);
         return fields;
     }
@@ -824,7 +806,7 @@ public class FormTableManagerService {
     public void refreshCache() {
         log.info("[FormTableManager] 刷新缓存...");
         invalidateTableExistsCacheAll();
-        List<PhysicalTable> all = physicalTableStore.selectList(null);
+        List<PhysicalTable> all = physicalTableStore.selectAll();
         for (PhysicalTable po : all) {
             tableNameCache.computeIfAbsent(po.getFormKey(), k -> new ConcurrentHashMap<>())
                 .put(po.getFormVersion(), po.getTableName());
@@ -837,10 +819,7 @@ public class FormTableManagerService {
      * 列出所有物理表（用于管理员界面）
      */
     public List<PhysicalTable> listAllPhysicalTables() {
-        return physicalTableStore.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
-                .orderByDesc("created_time")
-        );
+        return physicalTableStore.listOrderByCreatedTimeDesc();
     }
 
     // ===================== DDL 生成 =====================
@@ -1246,10 +1225,7 @@ public class FormTableManagerService {
      */
     void syncAddColumnsIfNeeded(PhysicalTable existing, FormSchema schema) {
         if (schema.getFields() == null || schema.getFields().isEmpty()) return;
-        List<FieldMeta> existingFields = fieldMetaStore.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
-                .eq("table_id", existing.getId())
-        );
+        List<FieldMeta> existingFields = fieldMetaStore.listByTableId(existing.getId());
         Set<String> existingCols = existingFields.stream()
             .map(FieldMeta::getDbColumn)
             .collect(Collectors.toSet());
@@ -1337,10 +1313,7 @@ public class FormTableManagerService {
         if (existing == null || newSchema == null || newSchema.getFields() == null) {
             return;
         }
-        List<FieldMeta> metas = fieldMetaStore.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FieldMeta>()
-                .eq("table_id", existing.getId())
-        );
+        List<FieldMeta> metas = fieldMetaStore.listByTableId(existing.getId());
         if (metas == null || metas.isEmpty()) {
             return;
         }
@@ -1725,11 +1698,7 @@ public class FormTableManagerService {
             throw new IllegalArgumentException("formKey 不能为空");
         }
         String safeKey = sanitizeFormKey(formKey);
-        List<PhysicalTable> all = physicalTableStore.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<PhysicalTable>()
-                .eq("form_key", safeKey)
-                .orderByDesc("form_version")
-        );
+        List<PhysicalTable> all = physicalTableStore.listByFormKeyOrderByVersionDesc(safeKey);
         if (all == null || all.isEmpty()) {
             return archived;
         }
