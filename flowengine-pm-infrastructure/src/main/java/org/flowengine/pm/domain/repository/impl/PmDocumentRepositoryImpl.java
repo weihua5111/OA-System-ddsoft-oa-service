@@ -1,12 +1,16 @@
 package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Collection;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmDocumentMapper;
 import org.flowengine.pm.domain.model.entity.PmDocument;
+import org.flowengine.infrastructure.pm.persistence.PmDocumentPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmDocumentConverter;
 import org.flowengine.pm.domain.repository.PmDocumentRepository;
 import org.springframework.stereotype.Repository;
 
@@ -26,10 +30,10 @@ public class PmDocumentRepositoryImpl implements PmDocumentRepository {
 
     @Override
     public PmDocument selectById(Long id) {
-        LambdaQueryWrapper<PmDocument> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmDocument::getId, id);
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmDocumentPO::getId, id);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
+        return PmDocumentConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,60 +41,96 @@ public class PmDocumentRepositoryImpl implements PmDocumentRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmDocument> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmDocument::getId, ids);
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmDocumentPO::getId, ids);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
+        return PmDocumentConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmDocument> selectList(LambdaQueryWrapper<PmDocument> wrapper) {
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public long countByDirIds(Collection<Long> dirIds) {
+        if (dirIds == null || dirIds.isEmpty()) {
+            return 0L;
+        }
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmDocumentPO::getDirId, dirIds);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
+        return mapper.selectCount(wrapper);
     }
 
     @Override
-    public IPage<PmDocument> selectPage(IPage<PmDocument> page, LambdaQueryWrapper<PmDocument> wrapper) {
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
+    public PageResult<PmDocument> selectPageByProject(int pageNum, int pageSize, Long projectId, Long dirId) {
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmDocumentPO::getProjectId, projectId);
+        wrapper.eq(dirId != null, PmDocumentPO::getDirId, dirId);
+        wrapper.orderByDesc(PmDocumentPO::getCreateTime);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
+        Page<PmDocumentPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(PmDocumentConverter.toDomainList(page.getRecords()), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmDocument> wrapper) {
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
+    public List<PmDocument> searchTopByNameLike(Collection<Long> projectIds, String keyword, int limit) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(PmDocumentPO::getId, PmDocumentPO::getProjectId, PmDocumentPO::getName,
+                PmDocumentPO::getFileName, PmDocumentPO::getDocType, PmDocumentPO::getUpdateTime);
+        wrapper.in(PmDocumentPO::getProjectId, projectIds);
+        wrapper.like(PmDocumentPO::getName, keyword);
+        wrapper.orderByDesc(PmDocumentPO::getUpdateTime);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
+        // 与原口径一致：Page(1, limit, false) 不查 count
+        Page<PmDocumentPO> page = mapper.selectPage(new Page<>(1, limit, false), wrapper);
+        return PmDocumentConverter.toDomainList(page.getRecords());
+    }
+
+    @Override
+    public long countByProjectIdsAndNameLike(Collection<Long> projectIds, String keyword) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return 0L;
+        }
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmDocumentPO::getProjectId, projectIds).like(PmDocumentPO::getName, keyword);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
     public int insert(PmDocument entity) {
-        return mapper.insert(entity);
+        PmDocumentPO po = PmDocumentConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmDocument patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmDocument> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmDocument::getId, patch.getId());
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmDocumentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmDocumentPO::getId, patch.getId());
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmDocument::getVersion, expectedVersion);
+            wrapper.eq(PmDocumentPO::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmDocument::getProjectId, patch.getProjectId())
-               .set(patch.getDirId() != null, PmDocument::getDirId, patch.getDirId())
-               .set(patch.getName() != null, PmDocument::getName, patch.getName())
-               .set(patch.getCurrentVersion() != null, PmDocument::getCurrentVersion, patch.getCurrentVersion())
-               .set(patch.getOssId() != null, PmDocument::getOssId, patch.getOssId())
-               .set(patch.getFileName() != null, PmDocument::getFileName, patch.getFileName())
-               .set(patch.getFileSize() != null, PmDocument::getFileSize, patch.getFileSize())
-               .set(patch.getDocType() != null, PmDocument::getDocType, patch.getDocType())
-               .set(patch.getTaskId() != null, PmDocument::getTaskId, patch.getTaskId())
-               .set(patch.getMilestoneId() != null, PmDocument::getMilestoneId, patch.getMilestoneId())
-               .set(patch.getAcceptanceStatus() != null, PmDocument::getAcceptanceStatus, patch.getAcceptanceStatus())
-               .set(patch.getAcceptorId() != null, PmDocument::getAcceptorId, patch.getAcceptorId())
-               .set(patch.getUploaderId() != null, PmDocument::getUploaderId, patch.getUploaderId())
-               .set(patch.getUploaderName() != null, PmDocument::getUploaderName, patch.getUploaderName())
-               .set(PmDocument::getUpdateBy, patch.getUpdateBy())
-               .set(PmDocument::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, PmDocumentPO::getProjectId, patch.getProjectId())
+               .set(patch.getDirId() != null, PmDocumentPO::getDirId, patch.getDirId())
+               .set(patch.getName() != null, PmDocumentPO::getName, patch.getName())
+               .set(patch.getCurrentVersion() != null, PmDocumentPO::getCurrentVersion, patch.getCurrentVersion())
+               .set(patch.getOssId() != null, PmDocumentPO::getOssId, patch.getOssId())
+               .set(patch.getFileName() != null, PmDocumentPO::getFileName, patch.getFileName())
+               .set(patch.getFileSize() != null, PmDocumentPO::getFileSize, patch.getFileSize())
+               .set(patch.getDocType() != null, PmDocumentPO::getDocType, patch.getDocType())
+               .set(patch.getTaskId() != null, PmDocumentPO::getTaskId, patch.getTaskId())
+               .set(patch.getMilestoneId() != null, PmDocumentPO::getMilestoneId, patch.getMilestoneId())
+               .set(patch.getAcceptanceStatus() != null, PmDocumentPO::getAcceptanceStatus, patch.getAcceptanceStatus())
+               .set(patch.getAcceptorId() != null, PmDocumentPO::getAcceptorId, patch.getAcceptorId())
+               .set(patch.getUploaderId() != null, PmDocumentPO::getUploaderId, patch.getUploaderId())
+               .set(patch.getUploaderName() != null, PmDocumentPO::getUploaderName, patch.getUploaderName())
+               .set(PmDocumentPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmDocumentPO::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -100,19 +140,19 @@ public class PmDocumentRepositoryImpl implements PmDocumentRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmDocument> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmDocument::getId, ids)
-               .eq(PmDocument::getDelFlag, NOT_DELETED)
-               .set(PmDocument::getDelFlag, DELETED)
-               .set(PmDocument::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmDocumentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmDocumentPO::getId, ids)
+               .eq(PmDocumentPO::getDelFlag, NOT_DELETED)
+               .set(PmDocumentPO::getDelFlag, DELETED)
+               .set(PmDocumentPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmDocument> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmDocument> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmDocument::getProjectId, projectId);
-        wrapper.eq(PmDocument::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmDocumentPO::getProjectId, projectId);
+        wrapper.eq(PmDocumentPO::getDelFlag, NOT_DELETED);
+        return PmDocumentConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

@@ -1,10 +1,10 @@
 package org.flowengine.infrastructure.pm.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.flowengine.pm.domain.model.entity.PmIteration;
+import org.flowengine.infrastructure.pm.persistence.PmIterationPO;
 import org.apache.ibatis.annotations.Mapper;
 
 /** pm_iteration Mapper（ */
 @Mapper
-public interface PmIterationMapper extends BaseMapper<PmIteration> {
+public interface PmIterationMapper extends BaseMapper<PmIterationPO> {
 }

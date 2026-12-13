@@ -2,11 +2,12 @@ package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmIterationMapper;
 import org.flowengine.pm.domain.model.entity.PmIteration;
+import org.flowengine.infrastructure.pm.persistence.PmIterationPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmIterationConverter;
 import org.flowengine.pm.domain.repository.PmIterationRepository;
 import org.springframework.stereotype.Repository;
 
@@ -26,10 +27,10 @@ public class PmIterationRepositoryImpl implements PmIterationRepository {
 
     @Override
     public PmIteration selectById(Long id) {
-        LambdaQueryWrapper<PmIteration> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmIteration::getId, id);
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmIterationPO::getId, id);
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
+        return PmIterationConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,54 +38,75 @@ public class PmIterationRepositoryImpl implements PmIterationRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmIteration> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmIteration::getId, ids);
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmIterationPO::getId, ids);
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
+        return PmIterationConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmIteration> selectList(LambdaQueryWrapper<PmIteration> wrapper) {
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmIteration> selectByProjectIdOrdered(Long projectId) {
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmIterationPO::getProjectId, projectId);
+        wrapper.orderByAsc(PmIterationPO::getStartDate).orderByAsc(PmIterationPO::getCreateTime);
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
+        return PmIterationConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmIteration> selectPage(IPage<PmIteration> page, LambdaQueryWrapper<PmIteration> wrapper) {
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
-    }
-
-    @Override
-    public long selectCount(LambdaQueryWrapper<PmIteration> wrapper) {
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
+    public long countByProjectIdAndStatus(Long projectId, String status) {
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmIterationPO::getProjectId, projectId).eq(PmIterationPO::getStatus, status);
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
+    public List<PmIteration> selectByProjectIdAndStatus(Long projectId, String status) {
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmIterationPO::getProjectId, projectId).eq(PmIterationPO::getStatus, status);
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
+        return PmIterationConverter.toDomainList(mapper.selectList(wrapper));
+    }
+
+    @Override
+    public List<PmIteration> selectLatestClosedTop3ByProjectId(Long projectId) {
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmIterationPO::getProjectId, projectId).eq(PmIterationPO::getStatus, "closed");
+        wrapper.orderByDesc(PmIterationPO::getUpdateTime);
+        wrapper.last("LIMIT 3");
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
+        return PmIterationConverter.toDomainList(mapper.selectList(wrapper));
+    }
+
+    @Override
     public int insert(PmIteration entity) {
-        return mapper.insert(entity);
+        PmIterationPO po = PmIterationConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmIteration patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmIteration> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmIteration::getId, patch.getId());
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmIterationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmIterationPO::getId, patch.getId());
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmIteration::getVersion, expectedVersion);
+            wrapper.eq(PmIterationPO::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmIteration::getProjectId, patch.getProjectId())
-               .set(patch.getName() != null, PmIteration::getName, patch.getName())
-               .set(patch.getGoal() != null, PmIteration::getGoal, patch.getGoal())
-               .set(patch.getStartDate() != null, PmIteration::getStartDate, patch.getStartDate())
-               .set(patch.getEndDate() != null, PmIteration::getEndDate, patch.getEndDate())
-               .set(patch.getCapacityPoints() != null, PmIteration::getCapacityPoints, patch.getCapacityPoints())
-               .set(patch.getCapacityHours() != null, PmIteration::getCapacityHours, patch.getCapacityHours())
-               .set(patch.getStatus() != null, PmIteration::getStatus, patch.getStatus())
-               .set(PmIteration::getUpdateBy, patch.getUpdateBy())
-               .set(PmIteration::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, PmIterationPO::getProjectId, patch.getProjectId())
+               .set(patch.getName() != null, PmIterationPO::getName, patch.getName())
+               .set(patch.getGoal() != null, PmIterationPO::getGoal, patch.getGoal())
+               .set(patch.getStartDate() != null, PmIterationPO::getStartDate, patch.getStartDate())
+               .set(patch.getEndDate() != null, PmIterationPO::getEndDate, patch.getEndDate())
+               .set(patch.getCapacityPoints() != null, PmIterationPO::getCapacityPoints, patch.getCapacityPoints())
+               .set(patch.getCapacityHours() != null, PmIterationPO::getCapacityHours, patch.getCapacityHours())
+               .set(patch.getStatus() != null, PmIterationPO::getStatus, patch.getStatus())
+               .set(PmIterationPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmIterationPO::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -94,19 +116,19 @@ public class PmIterationRepositoryImpl implements PmIterationRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmIteration> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmIteration::getId, ids)
-               .eq(PmIteration::getDelFlag, NOT_DELETED)
-               .set(PmIteration::getDelFlag, DELETED)
-               .set(PmIteration::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmIterationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmIterationPO::getId, ids)
+               .eq(PmIterationPO::getDelFlag, NOT_DELETED)
+               .set(PmIterationPO::getDelFlag, DELETED)
+               .set(PmIterationPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmIteration> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmIteration> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmIteration::getProjectId, projectId);
-        wrapper.eq(PmIteration::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmIterationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmIterationPO::getProjectId, projectId);
+        wrapper.eq(PmIterationPO::getDelFlag, NOT_DELETED);
+        return PmIterationConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

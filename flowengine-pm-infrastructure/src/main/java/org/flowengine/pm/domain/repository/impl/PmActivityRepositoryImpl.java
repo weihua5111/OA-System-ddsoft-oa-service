@@ -1,12 +1,16 @@
 package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmActivityMapper;
 import org.flowengine.pm.domain.model.entity.PmActivity;
+import org.flowengine.infrastructure.pm.persistence.PmActivityPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmActivityConverter;
 import org.flowengine.pm.domain.repository.PmActivityRepository;
 import org.springframework.stereotype.Repository;
 
@@ -24,9 +28,9 @@ public class PmActivityRepositoryImpl implements PmActivityRepository {
 
     @Override
     public PmActivity selectById(Long id) {
-        LambdaQueryWrapper<PmActivity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmActivity::getId, id);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmActivityPO::getId, id);
+        return PmActivityConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -34,50 +38,74 @@ public class PmActivityRepositoryImpl implements PmActivityRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmActivity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmActivity::getId, ids);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmActivityPO::getId, ids);
+        return PmActivityConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmActivity> selectList(LambdaQueryWrapper<PmActivity> wrapper) {
-        return mapper.selectList(wrapper);
+    public PageResult<PmActivity> selectPageByProject(int pageNum, int pageSize, Long projectId, String targetType, Long targetId) {
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmActivityPO::getProjectId, projectId);
+        wrapper.eq(StringUtils.isNotBlank(targetType), PmActivityPO::getTargetType, targetType);
+        wrapper.eq(targetId != null, PmActivityPO::getTargetId, targetId);
+        wrapper.orderByDesc(PmActivityPO::getCreateTime).orderByDesc(PmActivityPO::getId);
+        Page<PmActivityPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(PmActivityConverter.toDomainList(page.getRecords()), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
-    public IPage<PmActivity> selectPage(IPage<PmActivity> page, LambdaQueryWrapper<PmActivity> wrapper) {
-        return mapper.selectPage(page, wrapper);
+    public PageResult<PmActivity> selectPageByTarget(int pageNum, int pageSize, String targetType, Long targetId) {
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmActivityPO::getTargetType, targetType).eq(PmActivityPO::getTargetId, targetId);
+        wrapper.orderByDesc(PmActivityPO::getCreateTime);
+        Page<PmActivityPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(PmActivityConverter.toDomainList(page.getRecords()), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmActivity> wrapper) {
-        return mapper.selectCount(wrapper);
+    public List<PmActivity> selectLatest10ByProjectId(Long projectId) {
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmActivityPO::getProjectId, projectId).orderByDesc(PmActivityPO::getCreateTime).last("LIMIT 10");
+        return PmActivityConverter.toDomainList(mapper.selectList(wrapper));
+    }
+
+    @Override
+    public List<PmActivity> selectTaskTransitionsByProjectId(Long projectId) {
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmActivityPO::getProjectId, projectId).eq(PmActivityPO::getTargetType, "task")
+               .eq(PmActivityPO::getAction, "transition").orderByAsc(PmActivityPO::getCreateTime);
+        return PmActivityConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
     public int insert(PmActivity entity) {
-        return mapper.insert(entity);
+        PmActivityPO po = PmActivityConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmActivity patch) {
-        LambdaUpdateWrapper<PmActivity> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmActivity::getId, patch.getId());
+        LambdaUpdateWrapper<PmActivityPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmActivityPO::getId, patch.getId());
         wrapper
-               .set(patch.getProjectId() != null, PmActivity::getProjectId, patch.getProjectId())
-               .set(patch.getTargetType() != null, PmActivity::getTargetType, patch.getTargetType())
-               .set(patch.getTargetId() != null, PmActivity::getTargetId, patch.getTargetId())
-               .set(patch.getAction() != null, PmActivity::getAction, patch.getAction())
-               .set(patch.getFieldDiffs() != null, PmActivity::getFieldDiffs, patch.getFieldDiffs())
-               .set(patch.getOperatorId() != null, PmActivity::getOperatorId, patch.getOperatorId())
-               .set(patch.getOperatorName() != null, PmActivity::getOperatorName, patch.getOperatorName());
+               .set(patch.getProjectId() != null, PmActivityPO::getProjectId, patch.getProjectId())
+               .set(patch.getTargetType() != null, PmActivityPO::getTargetType, patch.getTargetType())
+               .set(patch.getTargetId() != null, PmActivityPO::getTargetId, patch.getTargetId())
+               .set(patch.getAction() != null, PmActivityPO::getAction, patch.getAction())
+               .set(patch.getFieldDiffs() != null, PmActivityPO::getFieldDiffs, patch.getFieldDiffs())
+               .set(patch.getOperatorId() != null, PmActivityPO::getOperatorId, patch.getOperatorId())
+               .set(patch.getOperatorName() != null, PmActivityPO::getOperatorName, patch.getOperatorName());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmActivity> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmActivity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmActivity::getProjectId, projectId);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmActivityPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmActivityPO::getProjectId, projectId);
+        return PmActivityConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

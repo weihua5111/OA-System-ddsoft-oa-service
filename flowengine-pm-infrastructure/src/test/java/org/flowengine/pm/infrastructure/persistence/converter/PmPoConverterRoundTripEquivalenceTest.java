@@ -17,7 +17,7 @@ import static org.flowengine.pm.infrastructure.persistence.converter.PmConverter
 import static org.flowengine.pm.infrastructure.persistence.converter.PmConverterTestSupport.instanceFields;
 
 /**
- * M4 pm P1 长尾 13 + P2a 5 个手写转换器的 PO↔域模型往返等价锁定（口径照 CrmPoConverterRoundTripEquivalenceTest）。
+ * M4 pm P1 长尾 13 + P2 批 13 个手写转换器的 PO↔域模型往返等价锁定（口径照 CrmPoConverterRoundTripEquivalenceTest）。
  *
  * <ul>
  *   <li>两侧字段集差分必须为 0（字段名+类型+顺序逐字一致，含 updateTime）；</li>
@@ -26,7 +26,7 @@ import static org.flowengine.pm.infrastructure.persistence.converter.PmConverter
  *   <li>列表转换保持可变 ArrayList（dirTree 原地排序依赖），null 列表返回空列表。</li>
  * </ul>
  */
-@DisplayName("PM P1+P2a 18 转换器 PO↔域往返等价与字段集差分锁定")
+@DisplayName("PM P1+P2 26 转换器 PO↔域往返等价与字段集差分锁定")
 @Tag("dev")
 @Tag("local")
 class PmPoConverterRoundTripEquivalenceTest {
@@ -39,7 +39,9 @@ class PmPoConverterRoundTripEquivalenceTest {
         return Stream.of("PmTag", "PmViewConfig", "PmProgram", "PmTaskUser", "PmCapacity",
                 "PmDocDir", "PmDocVersion", "PmLeave", "PmProjectType", "PmRate",
                 "PmStage", "PmStakeholder", "PmTaskDep",
-                "PmComment", "PmAttachment", "PmRule", "PmCalendar", "PmDailySnapshot");
+                "PmComment", "PmAttachment", "PmRule", "PmCalendar", "PmDailySnapshot",
+                "PmActivity", "PmBaseline", "PmBaselineItem", "PmBudgetItem", "PmDocument",
+                "PmIteration", "PmNotification", "PmRecycle");
     }
 
     private static Class<?> conv(String name) throws Exception {

@@ -1,13 +1,13 @@
 package org.flowengine.infrastructure.pm.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.flowengine.pm.domain.model.entity.PmRecycle;
+import org.flowengine.infrastructure.pm.persistence.PmRecyclePO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
 /** pm_recycle Mapper（ */
 @Mapper
-public interface PmRecycleMapper extends BaseMapper<PmRecycle> {
+public interface PmRecycleMapper extends BaseMapper<PmRecyclePO> {
 
     /**
      * pm_activity 由触发器强制 append-only，只有回收站物理清理允许删。

@@ -1,16 +1,20 @@
 package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Collection;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.infrastructure.pm.mapper.*;
 import org.flowengine.pm.domain.model.entity.PmRecycle;
+import org.flowengine.infrastructure.pm.persistence.PmRecyclePO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmRecycleConverter;
 import org.flowengine.pm.domain.model.entity.PmTask;
 import org.flowengine.pm.domain.repository.PmRecycleRepository;
 import org.springframework.stereotype.Repository;
@@ -58,9 +62,9 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
 
     @Override
     public PmRecycle selectById(Long id) {
-        LambdaQueryWrapper<PmRecycle> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmRecycle::getId, id);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmRecyclePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmRecyclePO::getId, id);
+        return PmRecycleConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -68,54 +72,62 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmRecycle> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmRecycle::getId, ids);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmRecyclePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmRecyclePO::getId, ids);
+        return PmRecycleConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmRecycle> selectList(LambdaQueryWrapper<PmRecycle> wrapper) {
-        return mapper.selectList(wrapper);
+    public PageResult<PmRecycle> selectPageByProjectScope(int pageNum, int pageSize, Long projectId, Collection<Long> scopeProjectIds) {
+        LambdaQueryWrapper<PmRecyclePO> wrapper = new LambdaQueryWrapper<>();
+        if (scopeProjectIds != null) {
+            wrapper.in(PmRecyclePO::getProjectId, scopeProjectIds);
+        }
+        wrapper.eq(projectId != null, PmRecyclePO::getProjectId, projectId);
+        wrapper.orderByDesc(PmRecyclePO::getDeletedAt);
+        Page<PmRecyclePO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(PmRecycleConverter.toDomainList(page.getRecords()), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
-    public IPage<PmRecycle> selectPage(IPage<PmRecycle> page, LambdaQueryWrapper<PmRecycle> wrapper) {
-        return mapper.selectPage(page, wrapper);
-    }
-
-    @Override
-    public long selectCount(LambdaQueryWrapper<PmRecycle> wrapper) {
-        return mapper.selectCount(wrapper);
+    public List<PmRecycle> selectDeletedBefore(LocalDateTime cutoff) {
+        LambdaQueryWrapper<PmRecyclePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.lt(PmRecyclePO::getDeletedAt, cutoff);
+        return PmRecycleConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
     public int insert(PmRecycle entity) {
-        return mapper.insert(entity);
+        PmRecyclePO po = PmRecycleConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmRecycle patch) {
-        LambdaUpdateWrapper<PmRecycle> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmRecycle::getId, patch.getId());
+        LambdaUpdateWrapper<PmRecyclePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmRecyclePO::getId, patch.getId());
         wrapper
-               .set(patch.getProjectId() != null, PmRecycle::getProjectId, patch.getProjectId())
-               .set(patch.getTargetType() != null, PmRecycle::getTargetType, patch.getTargetType())
-               .set(patch.getTargetId() != null, PmRecycle::getTargetId, patch.getTargetId())
-               .set(patch.getTargetName() != null, PmRecycle::getTargetName, patch.getTargetName())
-               .set(patch.getCascadeJson() != null, PmRecycle::getCascadeJson, patch.getCascadeJson())
-               .set(patch.getDeletedBy() != null, PmRecycle::getDeletedBy, patch.getDeletedBy())
-               .set(patch.getDeletedName() != null, PmRecycle::getDeletedName, patch.getDeletedName())
-               .set(patch.getDeletedAt() != null, PmRecycle::getDeletedAt, patch.getDeletedAt())
-               .set(PmRecycle::getUpdateBy, patch.getUpdateBy())
-               .set(PmRecycle::getUpdateTime, patch.getUpdateTime());
+               .set(patch.getProjectId() != null, PmRecyclePO::getProjectId, patch.getProjectId())
+               .set(patch.getTargetType() != null, PmRecyclePO::getTargetType, patch.getTargetType())
+               .set(patch.getTargetId() != null, PmRecyclePO::getTargetId, patch.getTargetId())
+               .set(patch.getTargetName() != null, PmRecyclePO::getTargetName, patch.getTargetName())
+               .set(patch.getCascadeJson() != null, PmRecyclePO::getCascadeJson, patch.getCascadeJson())
+               .set(patch.getDeletedBy() != null, PmRecyclePO::getDeletedBy, patch.getDeletedBy())
+               .set(patch.getDeletedName() != null, PmRecyclePO::getDeletedName, patch.getDeletedName())
+               .set(patch.getDeletedAt() != null, PmRecyclePO::getDeletedAt, patch.getDeletedAt())
+               .set(PmRecyclePO::getUpdateBy, patch.getUpdateBy())
+               .set(PmRecyclePO::getUpdateTime, patch.getUpdateTime());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmRecycle> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmRecycle> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmRecycle::getProjectId, projectId);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmRecyclePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmRecyclePO::getProjectId, projectId);
+        return PmRecycleConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
@@ -182,7 +194,7 @@ public class PmRecycleRepositoryImpl implements PmRecycleRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        QueryWrapper<PmRecycle> wrapper = new QueryWrapper<>();
+        QueryWrapper<PmRecyclePO> wrapper = new QueryWrapper<>();
         wrapper.in("id", ids);
         return mapper.delete(wrapper);
     }

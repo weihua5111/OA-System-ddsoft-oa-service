@@ -145,10 +145,8 @@ public class PmReportApplicationService {
         Map<Long, BigDecimal> bacByProject = new HashMap<>();
         Map<Long, BigDecimal> acByProject = new HashMap<>();
         if (!projectIds.isEmpty()) {
-            LambdaQueryWrapper<PmBudgetItem> bw = new LambdaQueryWrapper<>();
-            bw.select(PmBudgetItem::getProjectId, PmBudgetItem::getPlannedAmount);
-            bw.in(PmBudgetItem::getProjectId, projectIds);
-            for (PmBudgetItem item : budgetItemRepository.selectList(bw)) {
+            // M4 pm P2b：多项目 BAC 两列汇总下沉仓储适配器
+            for (PmBudgetItem item : budgetItemRepository.selectPlannedAmountByProjectIds(projectIds)) {
                 bacByProject.merge(item.getProjectId(),
                         item.getPlannedAmount() == null ? BigDecimal.ZERO : item.getPlannedAmount(), BigDecimal::add);
             }
@@ -235,10 +233,8 @@ public class PmReportApplicationService {
     public List<Map<String, Object>> cycleTime(Long projectId) {
         permission.requireView(projectId);
         PmProject project = permission.requireProject(projectId);
-        LambdaQueryWrapper<PmActivity> aw = new LambdaQueryWrapper<>();
-        aw.eq(PmActivity::getProjectId, projectId).eq(PmActivity::getTargetType, "task")
-                .eq(PmActivity::getAction, "transition").orderByAsc(PmActivity::getCreateTime);
-        List<PmActivity> acts = activityRepository.selectList(aw);
+        // M4 pm P2b：transition 活动回放查询下沉仓储适配器
+        List<PmActivity> acts = activityRepository.selectTaskTransitionsByProjectId(projectId);
         if (acts.isEmpty()) {
             return List.of();
         }

@@ -17,6 +17,7 @@ import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
 import org.flowengine.pm.application.support.PmRuleEngine;
 import org.flowengine.pm.domain.model.config.PmConfigModel;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.*;
 import org.flowengine.pm.domain.repository.*;
 import org.flowengine.pm.domain.service.LexoRank;
@@ -914,13 +915,10 @@ public class PmTaskApplicationService {
         List<ScheduleEngine.Dep> edges = deps.stream().map(d -> new ScheduleEngine.Dep(d.getPredId(), d.getSuccId(),
                 d.getDepType(), d.getLagDays() == null ? 0 : d.getLagDays())).toList();
         ScheduleEngine.Result result = engine.schedule(st, edges);
-        // 最新基线
-        LambdaQueryWrapper<PmBaseline> bw = new LambdaQueryWrapper<>();
-        bw.eq(PmBaseline::getProjectId, projectId).orderByDesc(PmBaseline::getVersionNo).last("LIMIT 1");
-        List<PmBaseline> baselines = baselineRepository.selectList(bw);
-        List<PmBaselineItem> items = baselines.isEmpty() ? List.of()
-                : baselineItemRepository.selectList(new LambdaQueryWrapper<PmBaselineItem>()
-                .eq(PmBaselineItem::getBaselineId, baselines.get(0).getId()));
+        // 最新基线（M4 pm P2b：version_no DESC LIMIT 1 与快照行查询下沉仓储适配器）
+        PmBaseline latest = baselineRepository.selectLatestByProjectId(projectId);
+        List<PmBaselineItem> items = latest == null ? List.of()
+                : baselineItemRepository.selectByBaselineId(latest.getId());
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("tasks", tasks.stream().map(t -> toMap(t, null)).toList());
         out.put("deps", deps);
@@ -1032,9 +1030,11 @@ public class PmTaskApplicationService {
         permission.requireView(t.getProjectId());
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 1000);
-        LambdaQueryWrapper<PmActivity> w = new LambdaQueryWrapper<>();
-        w.eq(PmActivity::getTargetType, "task").eq(PmActivity::getTargetId, taskId)
-                .orderByDesc(PmActivity::getCreateTime);
-        return activityRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P2b：对象时间线分页下沉仓储适配器；按原口径重建 IPage（契约不变）
+        PageResult<PmActivity> pr = activityRepository.selectPageByTarget(pn, ps, "task", taskId);
+        Page<PmActivity> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 }

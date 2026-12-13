@@ -49,7 +49,16 @@ class PmPoStructureLockTest {
             Map.entry("PmAttachment", "pm_attachment"),
             Map.entry("PmRule", "pm_rule"),
             Map.entry("PmCalendar", "pm_calendar"),
-            Map.entry("PmDailySnapshot", "pm_daily_snapshot"));
+            Map.entry("PmDailySnapshot", "pm_daily_snapshot"),
+            // M4 pm P2b 批（Activity/Baseline/BaselineItem/BudgetItem/Document/Iteration/Notification/Recycle）
+            Map.entry("PmActivity", "pm_activity"),
+            Map.entry("PmBaseline", "pm_baseline"),
+            Map.entry("PmBaselineItem", "pm_baseline_item"),
+            Map.entry("PmBudgetItem", "pm_budget_item"),
+            Map.entry("PmDocument", "pm_document"),
+            Map.entry("PmIteration", "pm_iteration"),
+            Map.entry("PmNotification", "pm_notification"),
+            Map.entry("PmRecycle", "pm_recycle"));
 
     static Stream<String> names() {
         return TABLES.keySet().stream().sorted();

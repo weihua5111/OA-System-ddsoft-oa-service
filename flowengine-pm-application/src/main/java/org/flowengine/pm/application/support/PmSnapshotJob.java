@@ -247,9 +247,8 @@ public class PmSnapshotJob {
             snapshotRepository.insert(s);
         }
         // active 迭代各一行：燃尽口径（剩余工时/点数/状态/进度），迭代无独立预算故 PV/EV/AC 留空
-        LambdaQueryWrapper<PmIteration> iw = new LambdaQueryWrapper<>();
-        iw.eq(PmIteration::getProjectId, p.getId()).eq(PmIteration::getStatus, "active");
-        for (PmIteration it : iterationRepository.selectList(iw)) {
+        // M4 pm P2b：active 迭代查询下沉仓储适配器
+        for (PmIteration it : iterationRepository.selectByProjectIdAndStatus(p.getId(), "active")) {
             if (snapshotExists(p.getId(), today, it.getId())) {
                 continue;
             }
@@ -486,9 +485,8 @@ public class PmSnapshotJob {
                 return;
             }
             LocalDateTime cutoff = LocalDateTime.now().minusDays(30);
-            LambdaQueryWrapper<PmRecycle> w = new LambdaQueryWrapper<>();
-            w.lt(PmRecycle::getDeletedAt, cutoff);
-            List<PmRecycle> batches = recycleRepository.selectList(w);
+            // M4 pm P2b：超期批次查询下沉仓储适配器（deleted_at < cutoff）
+            List<PmRecycle> batches = recycleRepository.selectDeletedBefore(cutoff);
             int cleaned = 0;
             for (PmRecycle batch : batches) {
                 try {
@@ -546,12 +544,9 @@ public class PmSnapshotJob {
 
     /** 当日已发通知键集：userId:targetId:eventType（一次查回内存组装，禁 N+1） */
     private Set<String> todayNotificationKeys(String targetType, List<String> eventTypes) {
-        LambdaQueryWrapper<PmNotification> w = new LambdaQueryWrapper<>();
-        w.eq(PmNotification::getTargetType, targetType)
-         .in(PmNotification::getEventType, eventTypes)
-         .ge(PmNotification::getCreateTime, LocalDate.now().atStartOfDay());
+        // M4 pm P2b：当日已发键集查询下沉仓储适配器（target_type + event_type IN + create_time >= 当日零点）
         Set<String> keys = new HashSet<>();
-        for (PmNotification n : notificationRepository.selectList(w)) {
+        for (PmNotification n : notificationRepository.selectSentTodayByTargetTypeAndEventTypes(targetType, eventTypes)) {
             keys.add(n.getUserId() + ":" + n.getTargetId() + ":" + n.getEventType());
         }
         return keys;

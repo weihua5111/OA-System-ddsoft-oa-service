@@ -1,23 +1,24 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmRecycle;
 
+import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
-/** pm_recycle 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_recycle 仓储端口（M4 pm P2b 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；pm_recycle 无 del_flag，口径与纯化前一致）。 */
 public interface PmRecycleRepository {
 
     PmRecycle selectById(Long id);
 
     List<PmRecycle> selectByIds(List<Long> ids);
 
-    List<PmRecycle> selectList(LambdaQueryWrapper<PmRecycle> wrapper);
+    /** 回收站分页：scopeProjectIds=null 不限范围（超管），否则 project_id IN；projectId 可选；deleted_at DESC */
+    PageResult<PmRecycle> selectPageByProjectScope(int pageNum, int pageSize, Long projectId, Collection<Long> scopeProjectIds);
 
-    IPage<PmRecycle> selectPage(IPage<PmRecycle> page, LambdaQueryWrapper<PmRecycle> wrapper);
-
-    long selectCount(LambdaQueryWrapper<PmRecycle> wrapper);
+    /** 超期批次（自动清理作业）：deleted_at < cutoff */
+    List<PmRecycle> selectDeletedBefore(LocalDateTime cutoff);
 
     int insert(PmRecycle entity);
 

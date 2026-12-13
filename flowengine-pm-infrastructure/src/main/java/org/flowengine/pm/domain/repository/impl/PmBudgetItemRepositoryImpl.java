@@ -1,12 +1,14 @@
 package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Collection;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmBudgetItemMapper;
 import org.flowengine.pm.domain.model.entity.PmBudgetItem;
+import org.flowengine.infrastructure.pm.persistence.PmBudgetItemPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmBudgetItemConverter;
 import org.flowengine.pm.domain.repository.PmBudgetItemRepository;
 import org.springframework.stereotype.Repository;
 
@@ -26,10 +28,10 @@ public class PmBudgetItemRepositoryImpl implements PmBudgetItemRepository {
 
     @Override
     public PmBudgetItem selectById(Long id) {
-        LambdaQueryWrapper<PmBudgetItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmBudgetItem::getId, id);
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmBudgetItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmBudgetItemPO::getId, id);
+        wrapper.eq(PmBudgetItemPO::getDelFlag, NOT_DELETED);
+        return PmBudgetItemConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,53 +39,60 @@ public class PmBudgetItemRepositoryImpl implements PmBudgetItemRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmBudgetItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmBudgetItem::getId, ids);
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmBudgetItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmBudgetItemPO::getId, ids);
+        wrapper.eq(PmBudgetItemPO::getDelFlag, NOT_DELETED);
+        return PmBudgetItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmBudgetItem> selectList(LambdaQueryWrapper<PmBudgetItem> wrapper) {
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmBudgetItem> selectByProjectIdOrderCreateTime(Long projectId) {
+        LambdaQueryWrapper<PmBudgetItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmBudgetItemPO::getProjectId, projectId);
+        wrapper.orderByAsc(PmBudgetItemPO::getCreateTime);
+        wrapper.eq(PmBudgetItemPO::getDelFlag, NOT_DELETED);
+        return PmBudgetItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmBudgetItem> selectPage(IPage<PmBudgetItem> page, LambdaQueryWrapper<PmBudgetItem> wrapper) {
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
-    }
-
-    @Override
-    public long selectCount(LambdaQueryWrapper<PmBudgetItem> wrapper) {
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
-        return mapper.selectCount(wrapper);
+    public List<PmBudgetItem> selectPlannedAmountByProjectIds(Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<PmBudgetItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(PmBudgetItemPO::getProjectId, PmBudgetItemPO::getPlannedAmount);
+        wrapper.in(PmBudgetItemPO::getProjectId, projectIds);
+        wrapper.eq(PmBudgetItemPO::getDelFlag, NOT_DELETED);
+        return PmBudgetItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
     public int insert(PmBudgetItem entity) {
-        return mapper.insert(entity);
+        PmBudgetItemPO po = PmBudgetItemConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateWithVersion(PmBudgetItem patch, Integer expectedVersion) {
-        LambdaUpdateWrapper<PmBudgetItem> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmBudgetItem::getId, patch.getId());
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmBudgetItemPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmBudgetItemPO::getId, patch.getId());
+        wrapper.eq(PmBudgetItemPO::getDelFlag, NOT_DELETED);
         if (expectedVersion != null) {
-            wrapper.eq(PmBudgetItem::getVersion, expectedVersion);
+            wrapper.eq(PmBudgetItemPO::getVersion, expectedVersion);
         }
         wrapper
-               .set(patch.getProjectId() != null, PmBudgetItem::getProjectId, patch.getProjectId())
-               .set(patch.getSubject() != null, PmBudgetItem::getSubject, patch.getSubject())
-               .set(patch.getStageId() != null, PmBudgetItem::getStageId, patch.getStageId())
-               .set(patch.getName() != null, PmBudgetItem::getName, patch.getName())
-               .set(patch.getPlannedAmount() != null, PmBudgetItem::getPlannedAmount, patch.getPlannedAmount())
-               .set(patch.getCommittedAmount() != null, PmBudgetItem::getCommittedAmount, patch.getCommittedAmount())
-               .set(patch.getRemark() != null, PmBudgetItem::getRemark, patch.getRemark())
-               .set(PmBudgetItem::getUpdateBy, patch.getUpdateBy())
-               .set(PmBudgetItem::getUpdateTime, patch.getUpdateTime())
+               .set(patch.getProjectId() != null, PmBudgetItemPO::getProjectId, patch.getProjectId())
+               .set(patch.getSubject() != null, PmBudgetItemPO::getSubject, patch.getSubject())
+               .set(patch.getStageId() != null, PmBudgetItemPO::getStageId, patch.getStageId())
+               .set(patch.getName() != null, PmBudgetItemPO::getName, patch.getName())
+               .set(patch.getPlannedAmount() != null, PmBudgetItemPO::getPlannedAmount, patch.getPlannedAmount())
+               .set(patch.getCommittedAmount() != null, PmBudgetItemPO::getCommittedAmount, patch.getCommittedAmount())
+               .set(patch.getRemark() != null, PmBudgetItemPO::getRemark, patch.getRemark())
+               .set(PmBudgetItemPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmBudgetItemPO::getUpdateTime, patch.getUpdateTime())
                .setSql("version = version + 1");
         return mapper.update(null, wrapper);
     }
@@ -93,19 +102,19 @@ public class PmBudgetItemRepositoryImpl implements PmBudgetItemRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmBudgetItem> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmBudgetItem::getId, ids)
-               .eq(PmBudgetItem::getDelFlag, NOT_DELETED)
-               .set(PmBudgetItem::getDelFlag, DELETED)
-               .set(PmBudgetItem::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmBudgetItemPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmBudgetItemPO::getId, ids)
+               .eq(PmBudgetItemPO::getDelFlag, NOT_DELETED)
+               .set(PmBudgetItemPO::getDelFlag, DELETED)
+               .set(PmBudgetItemPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmBudgetItem> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmBudgetItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmBudgetItem::getProjectId, projectId);
-        wrapper.eq(PmBudgetItem::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmBudgetItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmBudgetItemPO::getProjectId, projectId);
+        wrapper.eq(PmBudgetItemPO::getDelFlag, NOT_DELETED);
+        return PmBudgetItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

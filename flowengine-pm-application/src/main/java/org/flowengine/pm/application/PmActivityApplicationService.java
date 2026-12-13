@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.pm.application.support.PmPermissionChecker;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmActivity;
 import org.flowengine.pm.domain.repository.PmActivityRepository;
 import org.springframework.stereotype.Service;
@@ -32,12 +33,11 @@ public class PmActivityApplicationService {
         permission.requireView(projectId);
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmActivity> w = new LambdaQueryWrapper<>();
-        w.eq(PmActivity::getProjectId, projectId);
-        w.eq(StringUtils.isNotBlank(targetType), PmActivity::getTargetType, targetType);
-        w.eq(targetId != null, PmActivity::getTargetId, targetId);
-        // 同一秒内多条活动按 id 兜底倒序，保证时间线稳定
-        w.orderByDesc(PmActivity::getCreateTime).orderByDesc(PmActivity::getId);
-        return activityRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P2b：查询拼装下沉仓储适配器；此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<PmActivity> pr = activityRepository.selectPageByProject(pn, ps, projectId, targetType, targetId);
+        Page<PmActivity> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 }

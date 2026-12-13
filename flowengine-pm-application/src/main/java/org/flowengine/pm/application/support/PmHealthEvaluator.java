@@ -79,13 +79,11 @@ public class PmHealthEvaluator {
         for (PmTask t : tasks) {
             totalEst = totalEst.add(t.getEstimatedHours() == null ? BigDecimal.ZERO : t.getEstimatedHours());
         }
-        LambdaQueryWrapper<PmBaseline> bw = new LambdaQueryWrapper<>();
-        bw.eq(PmBaseline::getProjectId, project.getId()).orderByDesc(PmBaseline::getVersionNo).last("LIMIT 1");
-        List<PmBaseline> baselines = baselineRepository.selectList(bw);
+        // M4 pm P2b：最新基线与任务快照行查询下沉仓储适配器
+        PmBaseline latestBaseline = baselineRepository.selectLatestByProjectId(project.getId());
         Map<Long, PmBaselineItem> blByTask = new LinkedHashMap<>();
-        if (!baselines.isEmpty()) {
-            for (PmBaselineItem it : baselineItemRepository.selectList(new LambdaQueryWrapper<PmBaselineItem>()
-                    .eq(PmBaselineItem::getBaselineId, baselines.get(0).getId()))) {
+        if (latestBaseline != null) {
+            for (PmBaselineItem it : baselineItemRepository.selectByBaselineId(latestBaseline.getId())) {
                 if ("task".equals(it.getObjectType())) {
                     blByTask.put(it.getObjectId(), it);
                 }

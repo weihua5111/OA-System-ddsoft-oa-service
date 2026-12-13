@@ -219,7 +219,7 @@ class PmBaselineApplicationServiceTest extends PmApplicationTestSupport {
         item2.setObjectType("task");
         item2.setObjectId(12L);
         item2.setPlannedEnd(BASE_END);
-        when(baselineItemRepository.selectList(any())).thenReturn(List.of(item1, item2));
+        when(baselineItemRepository.selectByBaselineId(BASELINE_ID)).thenReturn(List.of(item1, item2));
         PmTask current = new PmTask();
         current.setId(11L);
         current.setTitle("开发");
@@ -255,7 +255,7 @@ class PmBaselineApplicationServiceTest extends PmApplicationTestSupport {
         when(baselineRepository.selectByIds(any())).thenReturn(List.of(baseline));
         PmBaselineItem item = new PmBaselineItem();
         item.setId(1L);
-        when(baselineItemRepository.selectList(any())).thenReturn(List.of(item));
+        when(baselineItemRepository.selectIdsByBaselineIds(List.of(BASELINE_ID))).thenReturn(List.of(1L));
 
         service.delete(List.of(BASELINE_ID));
 

@@ -8,6 +8,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmNotification;
 import org.flowengine.pm.domain.repository.PmNotificationRepository;
 import org.springframework.stereotype.Service;
@@ -32,18 +33,16 @@ public class PmNotificationApplicationService {
     public IPage<PmNotification> page(String isRead, Integer pageNum, Integer pageSize) {
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmNotification> w = new LambdaQueryWrapper<>();
-        w.eq(PmNotification::getUserId, LoginHelper.getUserId());
-        w.eq(StringUtils.isNotBlank(isRead), PmNotification::getIsRead, isRead);
-        w.orderByDesc(PmNotification::getCreateTime);
-        return notificationRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P2b：本人通知分页下沉仓储适配器；按原口径重建 IPage（rows/total 契约不变）
+        PageResult<PmNotification> pr = notificationRepository.selectPageByUserId(pn, ps, LoginHelper.getUserId(), isRead);
+        Page<PmNotification> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     public long unreadCount() {
-        LambdaQueryWrapper<PmNotification> w = new LambdaQueryWrapper<>();
-        w.eq(PmNotification::getUserId, LoginHelper.getUserId());
-        w.eq(PmNotification::getIsRead, "0");
-        return notificationRepository.selectCount(w);
+        return notificationRepository.countByUserIdAndIsRead(LoginHelper.getUserId(), "0");
     }
 
     @Transactional(rollbackFor = Exception.class)

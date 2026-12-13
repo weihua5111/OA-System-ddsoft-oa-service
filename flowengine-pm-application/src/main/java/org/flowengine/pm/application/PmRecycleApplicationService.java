@@ -12,6 +12,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmPermissionChecker;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmMember;
 import org.flowengine.pm.domain.model.entity.PmProject;
 import org.flowengine.pm.domain.model.entity.PmRecycle;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,7 +55,7 @@ public class PmRecycleApplicationService {
     public IPage<PmRecycle> page(Long projectId, Integer pageNum, Integer pageSize) {
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmRecycle> w = new LambdaQueryWrapper<>();
+        Collection<Long> scope = null;
         if (!permission.isSuperAdmin()) {
             Set<Long> managed = managedProjectIds();
             if (projectId != null && !managed.contains(projectId)) {
@@ -62,11 +64,14 @@ public class PmRecycleApplicationService {
             if (managed.isEmpty()) {
                 return new Page<>(pn, ps);
             }
-            w.in(PmRecycle::getProjectId, managed);
+            scope = managed;
         }
-        w.eq(projectId != null, PmRecycle::getProjectId, projectId);
-        w.orderByDesc(PmRecycle::getDeletedAt);
-        return recycleRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P2b：范围可见 + deleted_at DESC 分页下沉仓储适配器（scope=null 即超管不限范围）；按原口径重建 IPage
+        PageResult<PmRecycle> pr = recycleRepository.selectPageByProjectScope(pn, ps, projectId, scope);
+        Page<PmRecycle> result = new Page<>(pn, ps);
+        result.setTotal(pr.getTotal());
+        result.setRecords(pr.getRows());
+        return result;
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -213,14 +213,9 @@ public class PmSearchApplicationService {
     }
 
     private List<Hit> searchDocuments(String kw, Set<Long> visibleIds, int topK) {
-        LambdaQueryWrapper<PmDocument> w = new LambdaQueryWrapper<>();
-        w.select(PmDocument::getId, PmDocument::getProjectId, PmDocument::getName,
-                PmDocument::getFileName, PmDocument::getDocType, PmDocument::getUpdateTime);
-        w.in(PmDocument::getProjectId, visibleIds);
-        w.like(PmDocument::getName, kw);
-        w.orderByDesc(PmDocument::getUpdateTime);
+        // M4 pm P2b：摘要列检索下沉仓储适配器（Page(1, topK, false) 不查 count，列集/排序逐字保留）
         List<Hit> out = new ArrayList<>();
-        for (PmDocument d : documentRepository.selectPage(new Page<>(1, topK, false), w).getRecords()) {
+        for (PmDocument d : documentRepository.searchTopByNameLike(visibleIds, kw, topK)) {
             out.add(new Hit("document", d.getId(), d.getProjectId(), d.getName(),
                     d.getFileName() == null ? d.getDocType() : d.getFileName(), d.getUpdateTime(), d.getName()));
         }
@@ -257,9 +252,8 @@ public class PmSearchApplicationService {
     }
 
     private int countDocuments(String kw, Set<Long> visibleIds) {
-        LambdaQueryWrapper<PmDocument> w = new LambdaQueryWrapper<>();
-        w.in(PmDocument::getProjectId, visibleIds).like(PmDocument::getName, kw);
-        return Math.toIntExact(documentRepository.selectCount(w));
+        // M4 pm P2b：facet 计数下沉仓储适配器（project_id IN + name LIKE）
+        return Math.toIntExact(documentRepository.countByProjectIdsAndNameLike(visibleIds, kw));
     }
 
     // ===================== 可见性 =====================

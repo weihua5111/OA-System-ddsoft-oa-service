@@ -45,10 +45,8 @@ public class PmIterationApplicationService {
 
     public List<PmIteration> list(Long projectId) {
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmIteration> w = new LambdaQueryWrapper<>();
-        w.eq(PmIteration::getProjectId, projectId);
-        w.orderByAsc(PmIteration::getStartDate).orderByAsc(PmIteration::getCreateTime);
-        return iterationRepository.selectList(w);
+        // M4 pm P2b：列表排序口径下沉仓储适配器（start_date ASC + create_time ASC）
+        return iterationRepository.selectByProjectIdOrdered(projectId);
     }
 
     private PmIteration getExisting(Long id) {
@@ -143,9 +141,7 @@ public class PmIterationApplicationService {
         if (!"planning".equals(it.getStatus())) {
             throw new ServiceException("只有规划中的迭代可启动");
         }
-        LambdaQueryWrapper<PmIteration> aw = new LambdaQueryWrapper<>();
-        aw.eq(PmIteration::getProjectId, it.getProjectId()).eq(PmIteration::getStatus, "active");
-        if (iterationRepository.selectCount(aw) > 0) {
+        if (iterationRepository.countByProjectIdAndStatus(it.getProjectId(), "active") > 0) {
             throw new ServiceException("项目已有进行中的迭代，请先关闭后再启动");
         }
         PmIteration patch = new PmIteration();
@@ -281,12 +277,8 @@ public class PmIterationApplicationService {
     /** 速率：近 3 个已关闭迭代，各自任务已完成（done/closed）故事点合计 + 平均 */
     public Map<String, Object> velocity(Long projectId) {
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmIteration> iw = new LambdaQueryWrapper<>();
-        iw.eq(PmIteration::getProjectId, projectId).eq(PmIteration::getStatus, "closed");
-        // 关闭动作必写 updateTime，按其实序即“最近关闭”
-        iw.orderByDesc(PmIteration::getUpdateTime);
-        iw.last("LIMIT 3");
-        List<PmIteration> closed = iterationRepository.selectList(iw);
+        // M4 pm P2b：近三个已关闭迭代下沉仓储适配器（update_time DESC LIMIT 3；关闭动作必写 updateTime，按其实序即“最近关闭”）
+        List<PmIteration> closed = iterationRepository.selectLatestClosedTop3ByProjectId(projectId);
         List<Map<String, Object>> items = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         if (!closed.isEmpty()) {

@@ -11,6 +11,7 @@ import org.flowengine.pm.application.support.PmActivityRecorder;
 import org.flowengine.pm.application.support.PmRecycleRecorder;
 import org.flowengine.pm.application.support.PmNoticeSender;
 import org.flowengine.pm.application.support.PmPermissionChecker;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmDocDir;
 import org.flowengine.pm.domain.model.entity.PmDocVersion;
 import org.flowengine.pm.domain.model.entity.PmDocument;
@@ -205,9 +206,8 @@ public class PmDocApplicationService {
         if (dirRepository.countByParentIds(ids) > 0) {
             throw new ServiceException("目录下存在子目录，请先清空后再删除");
         }
-        LambdaQueryWrapper<PmDocument> dw = new LambdaQueryWrapper<>();
-        dw.in(PmDocument::getDirId, ids);
-        if (documentRepository.selectCount(dw) > 0) {
+        // M4 pm P2b：目录文档计数下沉仓储适配器（dir_id IN + del_flag）
+        if (documentRepository.countByDirIds(ids) > 0) {
             throw new ServiceException("目录下存在文档，请先清空后再删除");
         }
         dirRepository.deleteByIds(ids);
@@ -227,11 +227,12 @@ public class PmDocApplicationService {
         permission.requireView(projectId);
         int pn = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        LambdaQueryWrapper<PmDocument> w = new LambdaQueryWrapper<>();
-        w.eq(PmDocument::getProjectId, projectId);
-        w.eq(dirId != null, PmDocument::getDirId, dirId);
-        w.orderByDesc(PmDocument::getCreateTime);
-        return documentRepository.selectPage(new Page<>(pn, ps), w);
+        // M4 pm P2b：分页查询下沉仓储适配器；按原口径重建 IPage（rows/total 契约不变）
+        PageResult<PmDocument> pr = documentRepository.selectPageByProject(pn, ps, projectId, dirId);
+        Page<PmDocument> page = new Page<>(pn, ps);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     /** 详情含版本链：旧版本保留 ossId 可下载 */

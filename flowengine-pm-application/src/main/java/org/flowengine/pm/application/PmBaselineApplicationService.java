@@ -57,10 +57,8 @@ public class PmBaselineApplicationService {
 
     public List<PmBaseline> list(Long projectId) {
         permission.requireView(projectId);
-        LambdaQueryWrapper<PmBaseline> w = new LambdaQueryWrapper<>();
-        w.eq(PmBaseline::getProjectId, projectId);
-        w.orderByDesc(PmBaseline::getVersionNo);
-        return baselineRepository.selectList(w);
+        // M4 pm P2b：列表查询下沉仓储适配器（project_id 等值 + version_no DESC）
+        return baselineRepository.selectByProjectIdOrderVersionNoDesc(projectId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -166,9 +164,7 @@ public class PmBaselineApplicationService {
             throw new ServiceException("基线不存在或已被删除");
         }
         permission.requireView(baseline.getProjectId());
-        LambdaQueryWrapper<PmBaselineItem> iw = new LambdaQueryWrapper<>();
-        iw.eq(PmBaselineItem::getBaselineId, baselineId);
-        List<PmBaselineItem> items = baselineItemRepository.selectList(iw);
+        List<PmBaselineItem> items = baselineItemRepository.selectByBaselineId(baselineId);
         // 批量取回当前对象内存组装，避免逐行查库
         Map<Long, PmTask> taskMap = taskRepository.selectByProjectId(baseline.getProjectId()).stream()
                 .collect(Collectors.toMap(PmTask::getId, Function.identity()));
@@ -225,11 +221,8 @@ public class PmBaselineApplicationService {
             permission.requireWritable(b.getProjectId());
             permission.require(b.getProjectId(), "baseline:manage");
         }
-        // 明细随头同批逻辑删，避免孤儿快照行
-        LambdaQueryWrapper<PmBaselineItem> iw = new LambdaQueryWrapper<>();
-        iw.select(PmBaselineItem::getId);
-        iw.in(PmBaselineItem::getBaselineId, ids);
-        List<Long> itemIds = baselineItemRepository.selectList(iw).stream().map(PmBaselineItem::getId).toList();
+        // 明细随头同批逻辑删，避免孤儿快照行（M4 pm P2b：仅取 id 列的级联查询下沉适配器）
+        List<Long> itemIds = baselineItemRepository.selectIdsByBaselineIds(ids);
         if (!itemIds.isEmpty()) {
             baselineItemRepository.deleteByIds(itemIds);
         }

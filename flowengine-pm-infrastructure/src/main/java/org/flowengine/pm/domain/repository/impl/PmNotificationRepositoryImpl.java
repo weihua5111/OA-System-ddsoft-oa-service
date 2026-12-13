@@ -1,12 +1,17 @@
 package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.time.LocalDate;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmNotificationMapper;
 import org.flowengine.pm.domain.model.entity.PmNotification;
+import org.flowengine.infrastructure.pm.persistence.PmNotificationPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmNotificationConverter;
 import org.flowengine.pm.domain.repository.PmNotificationRepository;
 import org.springframework.stereotype.Repository;
 
@@ -26,10 +31,10 @@ public class PmNotificationRepositoryImpl implements PmNotificationRepository {
 
     @Override
     public PmNotification selectById(Long id) {
-        LambdaQueryWrapper<PmNotification> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmNotification::getId, id);
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmNotificationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmNotificationPO::getId, id);
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
+        return PmNotificationConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,51 +42,69 @@ public class PmNotificationRepositoryImpl implements PmNotificationRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmNotification> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmNotification::getId, ids);
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmNotificationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmNotificationPO::getId, ids);
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
+        return PmNotificationConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmNotification> selectList(LambdaQueryWrapper<PmNotification> wrapper) {
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public PageResult<PmNotification> selectPageByUserId(int pageNum, int pageSize, Long userId, String isRead) {
+        LambdaQueryWrapper<PmNotificationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmNotificationPO::getUserId, userId);
+        wrapper.eq(StringUtils.isNotBlank(isRead), PmNotificationPO::getIsRead, isRead);
+        wrapper.orderByDesc(PmNotificationPO::getCreateTime);
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
+        Page<PmNotificationPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(PmNotificationConverter.toDomainList(page.getRecords()), page.getTotal(), pageNum, pageSize);
     }
 
     @Override
-    public IPage<PmNotification> selectPage(IPage<PmNotification> page, LambdaQueryWrapper<PmNotification> wrapper) {
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
-    }
-
-    @Override
-    public long selectCount(LambdaQueryWrapper<PmNotification> wrapper) {
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
+    public long countByUserIdAndIsRead(Long userId, String isRead) {
+        LambdaQueryWrapper<PmNotificationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmNotificationPO::getUserId, userId).eq(PmNotificationPO::getIsRead, isRead);
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
         return mapper.selectCount(wrapper);
     }
 
     @Override
+    public List<PmNotification> selectSentTodayByTargetTypeAndEventTypes(String targetType, List<String> eventTypes) {
+        if (eventTypes == null || eventTypes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<PmNotificationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmNotificationPO::getTargetType, targetType)
+               .in(PmNotificationPO::getEventType, eventTypes)
+               .ge(PmNotificationPO::getCreateTime, LocalDate.now().atStartOfDay());
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
+        return PmNotificationConverter.toDomainList(mapper.selectList(wrapper));
+    }
+
+    @Override
     public int insert(PmNotification entity) {
-        return mapper.insert(entity);
+        PmNotificationPO po = PmNotificationConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmNotification patch) {
-        LambdaUpdateWrapper<PmNotification> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmNotification::getId, patch.getId());
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmNotificationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmNotificationPO::getId, patch.getId());
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
         wrapper
-               .set(patch.getUserId() != null, PmNotification::getUserId, patch.getUserId())
-               .set(patch.getProjectId() != null, PmNotification::getProjectId, patch.getProjectId())
-               .set(patch.getEventType() != null, PmNotification::getEventType, patch.getEventType())
-               .set(patch.getTitle() != null, PmNotification::getTitle, patch.getTitle())
-               .set(patch.getContent() != null, PmNotification::getContent, patch.getContent())
-               .set(patch.getTargetType() != null, PmNotification::getTargetType, patch.getTargetType())
-               .set(patch.getTargetId() != null, PmNotification::getTargetId, patch.getTargetId())
-               .set(patch.getIsRead() != null, PmNotification::getIsRead, patch.getIsRead())
-               .set(PmNotification::getUpdateBy, patch.getUpdateBy())
-               .set(PmNotification::getUpdateTime, patch.getUpdateTime());
+               .set(patch.getUserId() != null, PmNotificationPO::getUserId, patch.getUserId())
+               .set(patch.getProjectId() != null, PmNotificationPO::getProjectId, patch.getProjectId())
+               .set(patch.getEventType() != null, PmNotificationPO::getEventType, patch.getEventType())
+               .set(patch.getTitle() != null, PmNotificationPO::getTitle, patch.getTitle())
+               .set(patch.getContent() != null, PmNotificationPO::getContent, patch.getContent())
+               .set(patch.getTargetType() != null, PmNotificationPO::getTargetType, patch.getTargetType())
+               .set(patch.getTargetId() != null, PmNotificationPO::getTargetId, patch.getTargetId())
+               .set(patch.getIsRead() != null, PmNotificationPO::getIsRead, patch.getIsRead())
+               .set(PmNotificationPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmNotificationPO::getUpdateTime, patch.getUpdateTime());
         return mapper.update(null, wrapper);
     }
 
@@ -90,32 +113,32 @@ public class PmNotificationRepositoryImpl implements PmNotificationRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmNotification> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmNotification::getId, ids)
-               .eq(PmNotification::getDelFlag, NOT_DELETED)
-               .set(PmNotification::getDelFlag, DELETED)
-               .set(PmNotification::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmNotificationPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmNotificationPO::getId, ids)
+               .eq(PmNotificationPO::getDelFlag, NOT_DELETED)
+               .set(PmNotificationPO::getDelFlag, DELETED)
+               .set(PmNotificationPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public int markAllRead(Long userId, String updateBy) {
-        LambdaUpdateWrapper<PmNotification> wrapper = new LambdaUpdateWrapper<>();
+        LambdaUpdateWrapper<PmNotificationPO> wrapper = new LambdaUpdateWrapper<>();
         // is_read：0未读 1已读（与 del_flag 常量语义无关，不复用）
-        wrapper.eq(PmNotification::getUserId, userId)
-               .eq(PmNotification::getIsRead, "0")
-               .eq(PmNotification::getDelFlag, NOT_DELETED)
-               .set(PmNotification::getIsRead, "1")
-               .set(PmNotification::getUpdateBy, updateBy)
-               .set(PmNotification::getUpdateTime, LocalDateTime.now());
+        wrapper.eq(PmNotificationPO::getUserId, userId)
+               .eq(PmNotificationPO::getIsRead, "0")
+               .eq(PmNotificationPO::getDelFlag, NOT_DELETED)
+               .set(PmNotificationPO::getIsRead, "1")
+               .set(PmNotificationPO::getUpdateBy, updateBy)
+               .set(PmNotificationPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmNotification> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmNotification> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmNotification::getProjectId, projectId);
-        wrapper.eq(PmNotification::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmNotificationPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmNotificationPO::getProjectId, projectId);
+        wrapper.eq(PmNotificationPO::getDelFlag, NOT_DELETED);
+        return PmNotificationConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

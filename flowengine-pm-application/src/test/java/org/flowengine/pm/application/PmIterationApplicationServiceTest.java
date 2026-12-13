@@ -126,7 +126,7 @@ class PmIterationApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void start_happyPlanningToActive() {
         when(iterationRepository.selectById(ITERATION_ID)).thenReturn(existing("planning"));
-        when(iterationRepository.selectCount(any())).thenReturn(0L);
+        when(iterationRepository.countByProjectIdAndStatus(any(), eq("active"))).thenReturn(0L);
         when(iterationRepository.updateWithVersion(any(), eq(2))).thenReturn(1);
 
         service.start(ITERATION_ID);
@@ -139,7 +139,7 @@ class PmIterationApplicationServiceTest extends PmApplicationTestSupport {
     @Test
     void start_anotherActiveIterationRejected() {
         when(iterationRepository.selectById(ITERATION_ID)).thenReturn(existing("planning"));
-        when(iterationRepository.selectCount(any())).thenReturn(1L);
+        when(iterationRepository.countByProjectIdAndStatus(any(), eq("active"))).thenReturn(1L);
 
         ServiceException ex = assertThrows(ServiceException.class, () -> service.start(ITERATION_ID));
         assertTrue(ex.getMessage().contains("项目已有进行中的迭代"));

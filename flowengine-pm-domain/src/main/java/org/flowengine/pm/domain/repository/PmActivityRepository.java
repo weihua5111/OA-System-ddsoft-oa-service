@@ -1,23 +1,28 @@
 package org.flowengine.pm.domain.repository;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.pm.domain.model.entity.PmActivity;
 
 import java.util.List;
 
-/** pm_activity 仓储接口（。wrapper 查询的 del_flag 过滤由实现强制追加。 */
+/** pm_activity 仓储端口（M4 pm P2b 纯化：Wrapper/IPage 不再进 domain，查询拼装下沉基础设施适配器；pm_activity 无 del_flag，口径与纯化前一致）。 */
 public interface PmActivityRepository {
 
     PmActivity selectById(Long id);
 
     List<PmActivity> selectByIds(List<Long> ids);
 
-    List<PmActivity> selectList(LambdaQueryWrapper<PmActivity> wrapper);
+    /** 项目时间线分页：projectId 等值 + targetType/targetId 可选，create_time DESC + id DESC */
+    PageResult<PmActivity> selectPageByProject(int pageNum, int pageSize, Long projectId, String targetType, Long targetId);
 
-    IPage<PmActivity> selectPage(IPage<PmActivity> page, LambdaQueryWrapper<PmActivity> wrapper);
+    /** 对象时间线分页：target_type + target_id 等值，create_time DESC */
+    PageResult<PmActivity> selectPageByTarget(int pageNum, int pageSize, String targetType, Long targetId);
 
-    long selectCount(LambdaQueryWrapper<PmActivity> wrapper);
+    /** 项目最近 10 条活动（概览时间线）：create_time DESC LIMIT 10 */
+    List<PmActivity> selectLatest10ByProjectId(Long projectId);
+
+    /** 周期时间回放：target_type='task' + action='transition'，create_time ASC */
+    List<PmActivity> selectTaskTransitionsByProjectId(Long projectId);
 
     int insert(PmActivity entity);
 

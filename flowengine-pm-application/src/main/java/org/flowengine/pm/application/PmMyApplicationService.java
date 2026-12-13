@@ -127,15 +127,13 @@ public class PmMyApplicationService {
         openOnly(overdueW);
         overdueW.lt(PmTask::getPlannedEnd, today);
 
-        LambdaQueryWrapper<PmNotification> nw = new LambdaQueryWrapper<>();
-        nw.eq(PmNotification::getUserId, LoginHelper.getUserId()).eq(PmNotification::getIsRead, "0");
-
+        // M4 pm P2b：未读通知计数下沉仓储适配器（user_id + is_read='0'）
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("taskTotal", taskRepository.selectCount(totalW));
         out.put("doing", taskRepository.selectCount(doingW));
         out.put("dueToday", taskRepository.selectCount(dueW));
         out.put("overdue", taskRepository.selectCount(overdueW));
-        out.put("unreadNotifications", notificationRepository.selectCount(nw));
+        out.put("unreadNotifications", notificationRepository.countByUserIdAndIsRead(LoginHelper.getUserId(), "0"));
         return out;
     }
 

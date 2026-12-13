@@ -1,12 +1,14 @@
 package org.flowengine.pm.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.pm.mapper.PmBaselineItemMapper;
 import org.flowengine.pm.domain.model.entity.PmBaselineItem;
+import org.flowengine.infrastructure.pm.persistence.PmBaselineItemPO;
+import org.flowengine.infrastructure.pm.persistence.converter.PmBaselineItemConverter;
 import org.flowengine.pm.domain.repository.PmBaselineItemRepository;
 import org.springframework.stereotype.Repository;
 
@@ -26,10 +28,10 @@ public class PmBaselineItemRepositoryImpl implements PmBaselineItemRepository {
 
     @Override
     public PmBaselineItem selectById(Long id) {
-        LambdaQueryWrapper<PmBaselineItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmBaselineItem::getId, id);
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
-        return mapper.selectOne(wrapper);
+        LambdaQueryWrapper<PmBaselineItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmBaselineItemPO::getId, id);
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
+        return PmBaselineItemConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
@@ -37,51 +39,67 @@ public class PmBaselineItemRepositoryImpl implements PmBaselineItemRepository {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<PmBaselineItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(PmBaselineItem::getId, ids);
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmBaselineItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(PmBaselineItemPO::getId, ids);
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
+        return PmBaselineItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public List<PmBaselineItem> selectList(LambdaQueryWrapper<PmBaselineItem> wrapper) {
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+    public List<PmBaselineItem> selectByBaselineId(Long baselineId) {
+        LambdaQueryWrapper<PmBaselineItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmBaselineItemPO::getBaselineId, baselineId);
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
+        return PmBaselineItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
-    public IPage<PmBaselineItem> selectPage(IPage<PmBaselineItem> page, LambdaQueryWrapper<PmBaselineItem> wrapper) {
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
-        return mapper.selectPage(page, wrapper);
+    public List<Long> selectIdsByBaselineIds(List<Long> baselineIds) {
+        if (baselineIds == null || baselineIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<PmBaselineItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(PmBaselineItemPO::getId);
+        wrapper.in(PmBaselineItemPO::getBaselineId, baselineIds);
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
+        return mapper.selectList(wrapper).stream().map(PmBaselineItemPO::getId).collect(Collectors.toList());
     }
 
     @Override
-    public long selectCount(LambdaQueryWrapper<PmBaselineItem> wrapper) {
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
-        return mapper.selectCount(wrapper);
+    public List<PmBaselineItem> selectTaskSnapshotsByBaselineId(Long baselineId) {
+        LambdaQueryWrapper<PmBaselineItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(PmBaselineItemPO::getObjectId, PmBaselineItemPO::getPlannedStart, PmBaselineItemPO::getPlannedEnd);
+        wrapper.eq(PmBaselineItemPO::getBaselineId, baselineId);
+        wrapper.eq(PmBaselineItemPO::getObjectType, "task");
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
+        return PmBaselineItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
     public int insert(PmBaselineItem entity) {
-        return mapper.insert(entity);
+        PmBaselineItemPO po = PmBaselineItemConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(PmBaselineItem patch) {
-        LambdaUpdateWrapper<PmBaselineItem> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(PmBaselineItem::getId, patch.getId());
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
+        LambdaUpdateWrapper<PmBaselineItemPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(PmBaselineItemPO::getId, patch.getId());
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
         wrapper
-               .set(patch.getBaselineId() != null, PmBaselineItem::getBaselineId, patch.getBaselineId())
-               .set(patch.getProjectId() != null, PmBaselineItem::getProjectId, patch.getProjectId())
-               .set(patch.getObjectType() != null, PmBaselineItem::getObjectType, patch.getObjectType())
-               .set(patch.getObjectId() != null, PmBaselineItem::getObjectId, patch.getObjectId())
-               .set(patch.getPlannedStart() != null, PmBaselineItem::getPlannedStart, patch.getPlannedStart())
-               .set(patch.getPlannedEnd() != null, PmBaselineItem::getPlannedEnd, patch.getPlannedEnd())
-               .set(patch.getDurationDays() != null, PmBaselineItem::getDurationDays, patch.getDurationDays())
-               .set(patch.getEstimatedHours() != null, PmBaselineItem::getEstimatedHours, patch.getEstimatedHours())
-               .set(PmBaselineItem::getUpdateBy, patch.getUpdateBy())
-               .set(PmBaselineItem::getUpdateTime, patch.getUpdateTime());
+               .set(patch.getBaselineId() != null, PmBaselineItemPO::getBaselineId, patch.getBaselineId())
+               .set(patch.getProjectId() != null, PmBaselineItemPO::getProjectId, patch.getProjectId())
+               .set(patch.getObjectType() != null, PmBaselineItemPO::getObjectType, patch.getObjectType())
+               .set(patch.getObjectId() != null, PmBaselineItemPO::getObjectId, patch.getObjectId())
+               .set(patch.getPlannedStart() != null, PmBaselineItemPO::getPlannedStart, patch.getPlannedStart())
+               .set(patch.getPlannedEnd() != null, PmBaselineItemPO::getPlannedEnd, patch.getPlannedEnd())
+               .set(patch.getDurationDays() != null, PmBaselineItemPO::getDurationDays, patch.getDurationDays())
+               .set(patch.getEstimatedHours() != null, PmBaselineItemPO::getEstimatedHours, patch.getEstimatedHours())
+               .set(PmBaselineItemPO::getUpdateBy, patch.getUpdateBy())
+               .set(PmBaselineItemPO::getUpdateTime, patch.getUpdateTime());
         return mapper.update(null, wrapper);
     }
 
@@ -90,19 +108,19 @@ public class PmBaselineItemRepositoryImpl implements PmBaselineItemRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<PmBaselineItem> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(PmBaselineItem::getId, ids)
-               .eq(PmBaselineItem::getDelFlag, NOT_DELETED)
-               .set(PmBaselineItem::getDelFlag, DELETED)
-               .set(PmBaselineItem::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<PmBaselineItemPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(PmBaselineItemPO::getId, ids)
+               .eq(PmBaselineItemPO::getDelFlag, NOT_DELETED)
+               .set(PmBaselineItemPO::getDelFlag, DELETED)
+               .set(PmBaselineItemPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 
     @Override
     public List<PmBaselineItem> selectByProjectId(Long projectId) {
-        LambdaQueryWrapper<PmBaselineItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmBaselineItem::getProjectId, projectId);
-        wrapper.eq(PmBaselineItem::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<PmBaselineItemPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmBaselineItemPO::getProjectId, projectId);
+        wrapper.eq(PmBaselineItemPO::getDelFlag, NOT_DELETED);
+        return PmBaselineItemConverter.toDomainList(mapper.selectList(wrapper));
     }
 }

@@ -144,9 +144,8 @@ public class PmProjectApplicationService {
         long openRisks = riskRepository.selectCount(rw);
         List<PmMilestone> milestones = milestoneRepository.selectByProjectId(id);
         List<PmMember> members = memberRepository.selectByProjectId(id);
-        LambdaQueryWrapper<PmActivity> aw = new LambdaQueryWrapper<>();
-        aw.eq(PmActivity::getProjectId, id).orderByDesc(PmActivity::getCreateTime).last("LIMIT 10");
-        List<PmActivity> activities = activityRepository.selectList(aw);
+        // M4 pm P2b：概览最近 10 条活动下沉仓储适配器（create_time DESC LIMIT 10）
+        List<PmActivity> activities = activityRepository.selectLatest10ByProjectId(id);
         Map<String, Object> out = new HashMap<>();
         out.put("project", p);
         out.put("taskTotal", tasks.size());
