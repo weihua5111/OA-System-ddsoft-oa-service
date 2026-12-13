@@ -1,6 +1,5 @@
 package org.flowengine.form.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -15,12 +14,10 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("fe_app")
 public class App implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
     /** 唯一标识 */
@@ -118,13 +115,11 @@ public class App implements Serializable {
     private String updateBy;
     private LocalDateTime updateTime;
 
-    @TableLogic
     private Integer delFlag;
 
     private String remark;
 
     /** 角标数（非数据库字段） */
-    @TableField(exist = false)
     private Integer num;
 
     // 20261212-chenweihua 角标判定收进实体：原先三处同构「bussProcess + busFlowId 非空白」谓词收成单一真源。

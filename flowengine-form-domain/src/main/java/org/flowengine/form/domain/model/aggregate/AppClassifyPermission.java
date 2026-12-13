@@ -1,6 +1,5 @@
 package org.flowengine.form.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -13,7 +12,6 @@ import java.time.LocalDateTime;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("fe_app_classify_permission")
 public class AppClassifyPermission implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -26,7 +24,6 @@ public class AppClassifyPermission implements Serializable {
     /** 权限类型：角色 */
     public static final String TYPE_ROLE = "3";
 
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
     /** 分类ID */
