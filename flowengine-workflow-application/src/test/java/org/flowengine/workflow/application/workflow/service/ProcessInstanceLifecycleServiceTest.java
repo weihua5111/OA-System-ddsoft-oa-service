@@ -60,11 +60,13 @@ class ProcessInstanceLifecycleServiceTest {
     @Mock
     private ProcessInstanceSnapshotService processInstanceSnapshotService;
 
+    // AD-002 第十三批：服务改接端口后只换 mock 边界（infra Mapper → domain Repository 端口），
+    // 两个 mock 原本就未被 stub（默认 null / Optional.empty 即迁移前 Mapper 默认返回），断言零改动。
     @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
+    private org.flowengine.workflow.domain.repository.WorkflowModelRepository workflowModelRepository;
 
     @Mock
-    private org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper procInfoMapper;
+    private org.flowengine.workflow.domain.repository.ProcInfoRepository procInfoRepository;
 
     @Mock
     private org.flowengine.workflow.application.definition.SerialNumberApplicationService serialNumberApplicationService;

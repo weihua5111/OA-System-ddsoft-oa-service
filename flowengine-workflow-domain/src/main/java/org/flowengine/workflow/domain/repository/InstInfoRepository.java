@@ -759,4 +759,40 @@ public interface InstInfoRepository {
      * @return 每行 {procId, count}，del_flag 0/NULL 兼容过滤
      */
     List<Map<String, Object>> countGroupByProcId();
+
+    // ==================== AD-002 第十三批新增（ProcessInstanceManagementService 注入端口化） ====================
+
+    /**
+     * 我的相关实例分页查询（fe_wf_inst_info，兼容旧端 /process/getMyRelateInstList）。
+     *
+     * <p>口径逐字沿用原实现 LambdaQueryWrapper：
+     * {@code (starter = ? OR starter = ?)} 同人重复双条件的历史写法<b>原样保留不动</b>
+     * （两分支同参，语义等价单条件，但 SQL 结构不改）；{@code delete_status = 0}；
+     * keyword 非空白时 {@code name LIKE OR sn LIKE} 两分组；{@code startime} 倒序，
+     * Page(page,size) 取 records。
+     *
+     * @param userId  发起人（双写条件同源）
+     * @param keyword 名称/编号关键字，可空
+     * @param page    页码（1 起）
+     * @param size    每页数量
+     * @return 当前页实例列表
+     */
+    List<InstInfo> findMyRelatePage(String userId, String keyword, int page, int size);
+
+    /**
+     * 按实例 ID 删除主表行（兼容旧「管理员删除」链路，逐字等价原 MyBatis-Plus delete 调用）。
+     *
+     * <p>口径：适配器内原样执行 {@code instInfoMapper.delete(new LambdaQueryWrapper<InstInfoPO>()
+     * .eq(InstInfoPO::getInstId, instId))}——条件构造、调用方式与迁移前 application 层直连完全一致，
+     * 因此受全局 logic-delete-field 配置影响与否在两端表现相同（配置生效时是 del_flag 置位 +
+     * {@code WHERE del_flag = 0} 过滤，未生效时是物理 DELETE），返回行数口径也随之保持一致。
+     *
+     * <p><b>不得</b>用 {@link #physicalDeleteByInstId(String)} 替代：那条是「彻底删除」专用的
+     * 裸 SQL，不带 del_flag 条件、恒为物理删除，替换后本链路对 del_flag 为 NULL 的历史行
+     * 会从「删不动返回 false」变成「真删掉返回 true」，属功能变更。
+     *
+     * @param instId 流程实例ID
+     * @return 影响行数（Mapper 返回值原样透传）
+     */
+    int deleteByInstId(String instId);
 }

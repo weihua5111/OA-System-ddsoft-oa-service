@@ -5,12 +5,12 @@ import org.flowengine.workflow.application.workflow.dto.DraftDTO;
 import org.flowengine.workflow.application.workflow.dto.DraftSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.InstanceSelectorDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.workflow.Draft;
+import org.flowengine.workflow.domain.repository.DraftRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.DraftMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.DraftPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +29,9 @@ public class ProcessInstanceManagementService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessInstanceManagementService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final DraftMapper draftMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final InstInfoRepository instInfoRepository;
+    private final DraftRepository draftRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
     // 20261130-chenweihua：软删除统一走生命周期服务，避免这份兼容实现再写错 delete_status 或漏挂引擎
     private final ProcessInstanceLifecycleService processInstanceLifecycleService;
 
@@ -46,21 +46,21 @@ public class ProcessInstanceManagementService {
     public boolean deleteProcessInst(String instId, String reason) {
         log.info("物理删除流程实例: instId={}, reason={}", instId, reason);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
 
         try {
-            flowableEngineService.deleteProcessInstance(instId, reason != null ? reason : "管理员删除");
+            flowableEngineGateway.deleteProcessInstance(instId, reason != null ? reason : "管理员删除");
         } catch (Exception e) {
             log.warn("删除Flowable流程实例失败（非关键）, instId={}", instId, e);
         }
 
-        int deleted = instInfoMapper.delete(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                        .eq(InstInfoPO::getInstId, instId)
-        );
+        // AD-002 第十三批：原 LambdaQueryWrapper(eq inst_id) + instInfoMapper.delete 逐字平移到
+        // InstInfoRepositoryAdapter.deleteByInstId，application 层不再出现 MP Wrapper；
+        // 刻意不复用 physicalDeleteByInstId（裸 SQL 物理删除，属「彻底删除」链路专用口径）。
+        int deleted = instInfoRepository.deleteByInstId(instId);
 
         if (deleted > 0) {
             log.info("物理删除流程实例成功: instId={}", instId);
@@ -81,7 +81,7 @@ public class ProcessInstanceManagementService {
     public boolean restoreProcessInst(String instId) {
         log.info("恢复流程实例: instId={}", instId);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
@@ -94,7 +94,9 @@ public class ProcessInstanceManagementService {
         po.setDeleteStatus(0);
         po.setUpdateTime(LocalDateTime.now());
 
-        int updated = instInfoMapper.updateById(po);
+        // 整行读改写全字段平移：领域模型与 InstInfoPO 持久化列差分=0
+        // （starterName 为 @TableField(exist=false) 瞬态列、本链路不读不写，不参与 SQL）。
+        int updated = instInfoRepository.updateById(po);
 
         if (updated > 0) {
             log.info("恢复流程实例成功: instId={}", instId);
@@ -135,13 +137,13 @@ public class ProcessInstanceManagementService {
     public boolean stopProcessInst(String instId, String stepId, String reason) {
         log.info("终止流程实例: instId={}, stepId={}, reason={}", instId, stepId, reason);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
 
         try {
-            flowableEngineService.deleteProcessInstance(instId, reason != null ? reason : "管理员终止");
+            flowableEngineGateway.deleteProcessInstance(instId, reason != null ? reason : "管理员终止");
         } catch (Exception e) {
             log.warn("终止Flowable流程实例失败: instId={}", instId, e);
         }
@@ -149,7 +151,7 @@ public class ProcessInstanceManagementService {
         po.setStatus(9);
         po.setUpdateTime(LocalDateTime.now());
 
-        int updated = instInfoMapper.updateById(po);
+        int updated = instInfoRepository.updateById(po);
 
         if (updated > 0) {
             log.info("终止流程实例成功: instId={}", instId);
@@ -182,29 +184,29 @@ public class ProcessInstanceManagementService {
 
         try {
             if (request.getDraftId() != null && !request.getDraftId().isBlank()) {
-                DraftPO existing = draftMapper.selectByDraftId(request.getDraftId());
+                Draft existing = draftRepository.findById(request.getDraftId()).orElse(null);
                 if (existing != null) {
                     existing.setTitle(request.getTitle());
                     existing.setFormData(request.getFormData());
                     existing.setUrgency(request.getUrgency());
                     existing.setExtendData(request.getExtendData());
                     existing.setUpdateTime(LocalDateTime.now());
-                    draftMapper.updateById(existing);
+                    draftRepository.update(existing);
                     draftId = existing.getDraftId();
                     log.info("更新草案成功: draftId={}", draftId);
                 } else {
                     draftId = createNewDraft(request);
                 }
             } else {
-                DraftPO existingByProcKey = draftMapper.selectByProcKeyAndStarter(
-                        request.getProcKey(), request.getStarter());
+                Draft existingByProcKey = draftRepository.findByProcKeyAndStarter(
+                        request.getProcKey(), request.getStarter()).orElse(null);
                 if (existingByProcKey != null) {
                     existingByProcKey.setTitle(request.getTitle());
                     existingByProcKey.setFormData(request.getFormData());
                     existingByProcKey.setUrgency(request.getUrgency());
                     existingByProcKey.setExtendData(request.getExtendData());
                     existingByProcKey.setUpdateTime(LocalDateTime.now());
-                    draftMapper.updateById(existingByProcKey);
+                    draftRepository.update(existingByProcKey);
                     draftId = existingByProcKey.getDraftId();
                     log.info("更新已有草案成功: draftId={}", draftId);
                 } else {
@@ -228,22 +230,23 @@ public class ProcessInstanceManagementService {
     private String createNewDraft(DraftSaveRequest request) {
         String draftId = UUID.randomUUID().toString().replace("-", "");
 
-        DraftPO draft = new DraftPO();
-        draft.setDraftId(draftId);
-        draft.setProcKey(request.getProcKey());
-        draft.setProcId(request.getProcId());
-        draft.setTitle(request.getTitle());
-        draft.setFormData(request.getFormData());
-        draft.setStarter(request.getStarter());
-        draft.setUrgency(request.getUrgency());
-        draft.setBusinessType(request.getBusinessType());
-        draft.setBusinessKey(request.getBusinessKey());
-        draft.setExtendData(request.getExtendData());
-        draft.setCreateTime(LocalDateTime.now());
-        draft.setUpdateTime(LocalDateTime.now());
-        draft.setDelFlag(0);
+        Draft draft = Draft.builder()
+                .draftId(draftId)
+                .procKey(request.getProcKey())
+                .procId(request.getProcId())
+                .title(request.getTitle())
+                .formData(request.getFormData())
+                .starter(request.getStarter())
+                .urgency(request.getUrgency())
+                .businessType(request.getBusinessType())
+                .businessKey(request.getBusinessKey())
+                .extendData(request.getExtendData())
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .delFlag(0)
+                .build();
 
-        draftMapper.insert(draft);
+        draftRepository.save(draft);
         log.info("创建新草案成功: draftId={}", draftId);
 
         return draftId;
@@ -256,7 +259,7 @@ public class ProcessInstanceManagementService {
         log.info("获取草案: draftId={}", draftId);
 
         try {
-            DraftPO po = draftMapper.selectByDraftId(draftId);
+            Draft po = draftRepository.findById(draftId).orElse(null);
             if (po == null) {
                 return null;
             }
@@ -274,7 +277,7 @@ public class ProcessInstanceManagementService {
         log.info("获取用户草案列表: starter={}", starter);
 
         try {
-            List<DraftPO> drafts = draftMapper.selectByStarter(starter);
+            List<Draft> drafts = draftRepository.findByStarter(starter);
             return drafts.stream().map(this::convertToDraftDTO).collect(Collectors.toList());
         } catch (Exception e) {
             log.warn("[getDraftsByStarter] 查询草案列表失败（表可能不存在）: starter={}, err={}", starter, e.getMessage());
@@ -291,20 +294,20 @@ public class ProcessInstanceManagementService {
     public boolean deleteDraft(String draftId) {
         log.info("删除草案: draftId={}", draftId);
 
-        DraftPO draft = draftMapper.selectByDraftId(draftId);
+        Draft draft = draftRepository.findById(draftId).orElse(null);
         if (draft == null) {
             return false;
         }
 
         draft.setDelFlag(1);
         draft.setUpdateTime(LocalDateTime.now());
-        draftMapper.updateById(draft);
+        draftRepository.update(draft);
 
         log.info("删除草案成功: draftId={}", draftId);
         return true;
     }
 
-    private DraftDTO convertToDraftDTO(DraftPO po) {
+    private DraftDTO convertToDraftDTO(Draft po) {
         DraftDTO dto = new DraftDTO();
         dto.setDraftId(po.getDraftId());
         dto.setProcKey(po.getProcKey());
@@ -337,39 +340,17 @@ public class ProcessInstanceManagementService {
         log.info("获取实例选择器数据: keyword={}, procKey={}, status={}, page={}, size={}",
                 keyword, procKey, status, page, size);
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-
-        if (procKey != null && !procKey.isBlank()) {
-            wrapper.eq(InstInfoPO::getProcKey, procKey);
-        }
-
-        if (status != null) {
-            wrapper.eq(InstInfoPO::getStatus, status);
-        }
-
-        if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(w -> w.like(InstInfoPO::getName, keyword)
-                    .or()
-                    .like(InstInfoPO::getSn, keyword)
-                    .or()
-                    .like(InstInfoPO::getStarter, keyword));
-        }
-
-        wrapper.orderByDesc(InstInfoPO::getStartime);
-
-        int offset = (page - 1) * size;
-        List<InstInfoPO> list = instInfoMapper.selectPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size),
-                wrapper
-        ).getRecords();
+        // AD-002 第十三批：Wrapper/Page 逐字平移至 InstInfoRepositoryAdapter.findSelectorPage
+        // （第三批为 ProcessInstanceManagementApplicationService 建的同口径端口，两个调用点
+        // 共用同一 Wrapper 定义，此处不再重复直拼）。原实现的 offset 局部变量未被 SQL 使用，随平移移除。
+        List<InstInfo> list = instInfoRepository.findSelectorPage(keyword, procKey, status, page, size);
 
         return list.stream()
                 .map(this::convertToSelectorDTO)
                 .collect(Collectors.toList());
     }
 
-    private InstanceSelectorDTO convertToSelectorDTO(InstInfoPO po) {
+    private InstanceSelectorDTO convertToSelectorDTO(InstInfo po) {
         InstanceSelectorDTO dto = new InstanceSelectorDTO();
         dto.setInstId(po.getInstId());
         dto.setName(po.getName());
@@ -417,30 +398,13 @@ public class ProcessInstanceManagementService {
      * @param size 每页数量
      * @return 相关实例列表
      */
-    public List<InstInfoPO> getMyRelateInstList(String userId, String keyword, int page, int size) {
+    public List<InstInfo> getMyRelateInstList(String userId, String keyword, int page, int size) {
         log.info("获取我的相关实例: userId={}, keyword={}, page={}, size={}", userId, keyword, page, size);
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        wrapper.and(w -> w
-                .eq(InstInfoPO::getStarter, userId)
-                .or()
-                .eq(InstInfoPO::getStarter, userId)
-        );
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-
-        if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(w -> w.like(InstInfoPO::getName, keyword)
-                    .or()
-                    .like(InstInfoPO::getSn, keyword));
-        }
-
-        wrapper.orderByDesc(InstInfoPO::getStartime);
-
-        int offset = (page - 1) * size;
-        return instInfoMapper.selectPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size),
-                wrapper
-        ).getRecords();
+        // AD-002 第十三批：Wrapper（含同人重复双条件的历史写法）与 Page 逐字平移至
+        // InstInfoRepositoryAdapter.findMyRelatePage；出参由 InstInfoPO 收敛为领域模型
+        // InstInfo（持久化列差分=0）。原实现的 offset 局部变量未被 SQL 使用，随平移移除。
+        return instInfoRepository.findMyRelatePage(userId, keyword, page, size);
     }
 
     /**
@@ -459,7 +423,7 @@ public class ProcessInstanceManagementService {
         profile.put("timestamp", System.currentTimeMillis());
 
         if (instId != null && !instId.isBlank()) {
-            InstInfoPO po = instInfoMapper.selectByInstId(instId);
+            InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
             if (po != null) {
                 profile.put("instId", po.getInstId());
                 profile.put("name", po.getName());
@@ -490,7 +454,7 @@ public class ProcessInstanceManagementService {
         if (taskId != null && !taskId.isBlank()) {
             profile.put("taskId", taskId);
             try {
-                Map<String, Object> variables = flowableEngineService.getTaskVariables(taskId);
+                Map<String, Object> variables = flowableEngineGateway.getTaskVariables(taskId);
                 profile.put("variables", variables);
             } catch (Exception e) {
                 log.warn("获取任务变量失败: taskId={}", taskId, e);
@@ -512,7 +476,7 @@ public class ProcessInstanceManagementService {
     public boolean updateProcInstWorkName(String instId, String workName) {
         log.info("更新工作名称: instId={}, workName={}", instId, workName);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
@@ -520,7 +484,7 @@ public class ProcessInstanceManagementService {
         po.setName(workName);
         po.setUpdateTime(LocalDateTime.now());
 
-        int updated = instInfoMapper.updateById(po);
+        int updated = instInfoRepository.updateById(po);
 
         if (updated > 0) {
             log.info("更新工作名称成功: instId={}, workName={}", instId, workName);

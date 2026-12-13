@@ -1087,4 +1087,42 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         List<Map<String, Object>> rows = instInfoMapper.countGroupByProcId();
         return rows == null ? List.of() : rows;
     }
+
+    // ==================== AD-002 第十三批新增（ProcessInstanceManagementService 注入端口化） ====================
+
+    /** {@inheritDoc} 同人重复双条件为历史写法，按「口径逐字一致」原则原样保留，不顺手去重。 */
+    @Override
+    public List<InstInfo> findMyRelatePage(String userId, String keyword, int page, int size) {
+        var wrapper = new LambdaQueryWrapper<InstInfoPO>();
+        wrapper.and(w -> w
+                .eq(InstInfoPO::getStarter, userId)
+                .or()
+                .eq(InstInfoPO::getStarter, userId)
+        );
+        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
+
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(w -> w.like(InstInfoPO::getName, keyword)
+                    .or()
+                    .like(InstInfoPO::getSn, keyword));
+        }
+
+        wrapper.orderByDesc(InstInfoPO::getStartime);
+
+        return instInfoMapper.selectPage(
+                new Page<>(page, size),
+                wrapper
+        ).getRecords().stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    /**
+     * {@inheritDoc} 逐字平移迁移前 application 层的 MP delete 调用：同样的 Wrapper 条件构造、
+     * 同样的 {@code instInfoMapper.delete(wrapper)}，因此全局逻辑删除配置的生效结果与迁移前一致。
+     */
+    @Override
+    public int deleteByInstId(String instId) {
+        return instInfoMapper.delete(
+                new LambdaQueryWrapper<InstInfoPO>().eq(InstInfoPO::getInstId, instId)
+        );
+    }
 }
