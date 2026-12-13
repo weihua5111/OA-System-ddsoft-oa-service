@@ -116,8 +116,14 @@ class PmPoConverterRoundTripEquivalenceTest {
         assertThat(result).isInstanceOf(ArrayList.class).hasSize(1);
         // dirTree 等调用方对返回列表现地排序，不可变列表会抛 UnsupportedOperationException
         result.sort((a, b) -> 0);
-        for (Field f : instanceFields(dom(name))) {
-            assertThat(get(f, result.get(0))).isEqualTo(get(f, poInstance));
+        // 域↔PO 字段须按各自声明类的 Field 读取，混用会抛 IllegalArgumentException（old→new 修正点）
+        List<Field> domFields = instanceFields(dom(name));
+        for (Field pf : instanceFields(po(name))) {
+            Field df = domFields.stream()
+                    .filter(f -> f.getName().equals(pf.getName()))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("域实体缺少 PO 字段 " + pf.getName()));
+            assertThat(get(df, result.get(0))).as("列表转换字段 " + pf.getName()).isEqualTo(get(pf, poInstance));
         }
     }
 }
