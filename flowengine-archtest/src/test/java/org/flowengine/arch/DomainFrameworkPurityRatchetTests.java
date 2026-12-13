@@ -139,9 +139,10 @@ class DomainFrameworkPurityRatchetTests {
             Map.entry("pm", 6),
             Map.entry("oaproject", 40),
             // 2026-12-13 form F2/F3 批（796e3957c/a83e1a5cb）：死链簇删除 7 聚合 +
-            // 三仓储端口 Wrapper 纯化，实测 15 → 5。余 5 = App 族五实体（F1 剥离已就绪
-            // 于分支快照，因另一工作线正在重构 AppQuickly 字段而暂缓合入，待其提交后续收）。
-            Map.entry("form", 5),
+            // 三仓储端口 Wrapper 纯化，实测 15 → 5；F1 批（eab4d93a3）四实体剥离后
+            // 实测 5 → 1。余 1 = AppQuickly（另一工作线正在做字段对库重构且其版仍带
+            // 注解，单点让位缓收，其提交后立即补收转 0 并移除登记项）。
+            Map.entry("form", 1),
             Map.entry("hr", 31),
             Map.entry("exam", 15),
             Map.entry("im", 10),
