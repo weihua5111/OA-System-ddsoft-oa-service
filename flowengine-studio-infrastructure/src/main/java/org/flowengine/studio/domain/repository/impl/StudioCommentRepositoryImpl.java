@@ -3,6 +3,8 @@ package org.flowengine.studio.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.infrastructure.studio.mapper.StudioCommentMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioCommentPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioCommentConverter;
 import org.flowengine.studio.domain.model.entity.StudioComment;
 import org.flowengine.studio.domain.repository.StudioCommentRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,29 +32,33 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
 
     @Override
     public List<StudioComment> selectListByProject(Long projectId, Long pageId) {
-        LambdaQueryWrapper<StudioComment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioComment::getProjectId, projectId)
-               .eq(pageId != null, StudioComment::getPageId, pageId)
-               .eq(StudioComment::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioComment::getCreateTime);
-        return studioCommentMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioCommentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCommentPO::getProjectId, projectId)
+               .eq(pageId != null, StudioCommentPO::getPageId, pageId)
+               .eq(StudioCommentPO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioCommentPO::getCreateTime);
+        return StudioCommentConverter.toDomainList(studioCommentMapper.selectList(wrapper));
     }
 
     @Override
     public StudioComment selectById(Long id) {
-        LambdaQueryWrapper<StudioComment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioComment::getId, id).eq(StudioComment::getDelFlag, NOT_DELETED);
-        return studioCommentMapper.selectOne(wrapper);
+        LambdaQueryWrapper<StudioCommentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCommentPO::getId, id).eq(StudioCommentPO::getDelFlag, NOT_DELETED);
+        return StudioCommentConverter.toDomain(studioCommentMapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(StudioComment entity) {
-        return studioCommentMapper.insert(entity);
+        StudioCommentPO po = StudioCommentConverter.toPO(entity);
+        int rows = studioCommentMapper.insert(po);
+        // 主键由 MP 在 PO 侧生成，必须回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(StudioComment entity) {
-        return studioCommentMapper.updateById(entity);
+        return studioCommentMapper.updateById(StudioCommentConverter.toPO(entity));
     }
 
     /**
@@ -65,13 +71,13 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioComment> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.and(w -> w.in(StudioComment::getId, ids)
+        LambdaUpdateWrapper<StudioCommentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.and(w -> w.in(StudioCommentPO::getId, ids)
                           .or()
-                          .in(StudioComment::getParentId, ids))
-               .eq(StudioComment::getDelFlag, NOT_DELETED)
-               .set(StudioComment::getDelFlag, DELETED)
-               .set(StudioComment::getUpdateTime, LocalDateTime.now());
+                          .in(StudioCommentPO::getParentId, ids))
+               .eq(StudioCommentPO::getDelFlag, NOT_DELETED)
+               .set(StudioCommentPO::getDelFlag, DELETED)
+               .set(StudioCommentPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCommentMapper.update(null, wrapper);
         log.debug("[StudioComment] 逻辑删除 {} 条记录（含回复）, IDs={}", rows, ids);
         return rows;
@@ -79,11 +85,11 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
 
     @Override
     public List<StudioComment> selectReplies(Long parentId) {
-        LambdaQueryWrapper<StudioComment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(StudioComment::getParentId, parentId)
-               .eq(StudioComment::getDelFlag, NOT_DELETED)
-               .orderByAsc(StudioComment::getCreateTime);
-        return studioCommentMapper.selectList(wrapper);
+        LambdaQueryWrapper<StudioCommentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioCommentPO::getParentId, parentId)
+               .eq(StudioCommentPO::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioCommentPO::getCreateTime);
+        return StudioCommentConverter.toDomainList(studioCommentMapper.selectList(wrapper));
     }
 
     @Override
@@ -91,11 +97,11 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
         if (projectId == null) {
             return 0;
         }
-        LambdaUpdateWrapper<StudioComment> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(StudioComment::getProjectId, projectId)
-               .eq(StudioComment::getDelFlag, NOT_DELETED)
-               .set(StudioComment::getDelFlag, DELETED)
-               .set(StudioComment::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<StudioCommentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioCommentPO::getProjectId, projectId)
+               .eq(StudioCommentPO::getDelFlag, NOT_DELETED)
+               .set(StudioCommentPO::getDelFlag, DELETED)
+               .set(StudioCommentPO::getUpdateTime, LocalDateTime.now());
         int rows = studioCommentMapper.update(null, wrapper);
         log.debug("[StudioComment] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
         return rows;
@@ -104,11 +110,11 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
     @Override
     public long countUnresolvedByProject(Long projectId) {
         // 徽章 badge_unread 语义，查询条件与原 StudioBadgeDatasetApplicationService 内联版逐字一致
-        return studioCommentMapper.selectCount(new LambdaQueryWrapper<StudioComment>()
-                .eq(StudioComment::getProjectId, projectId)
-                .eq(StudioComment::getDelFlag, NOT_DELETED)
-                .and(wrapper -> wrapper.isNull(StudioComment::getResolved)
+        return studioCommentMapper.selectCount(new LambdaQueryWrapper<StudioCommentPO>()
+                .eq(StudioCommentPO::getProjectId, projectId)
+                .eq(StudioCommentPO::getDelFlag, NOT_DELETED)
+                .and(wrapper -> wrapper.isNull(StudioCommentPO::getResolved)
                         .or()
-                        .ne(StudioComment::getResolved, "1")));
+                        .ne(StudioCommentPO::getResolved, "1")));
     }
 }

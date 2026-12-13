@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.studio.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.studio.domain.model.entity.StudioAiProvider;
+import org.flowengine.infrastructure.studio.persistence.StudioAiProviderPO;
 
 /**
  * Studio AI 供应商 Mapper。
@@ -10,5 +10,5 @@ import org.flowengine.studio.domain.model.entity.StudioAiProvider;
  * 作者：chenweihua
  */
 @Mapper
-public interface StudioAiProviderMapper extends BaseMapper<StudioAiProvider> {
+public interface StudioAiProviderMapper extends BaseMapper<StudioAiProviderPO> {
 }

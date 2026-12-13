@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.studio.mapper.StudioAiProviderMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioAiProviderPO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioAiProviderConverter;
 import org.flowengine.studio.domain.ai.AiProviderConfig;
 import org.flowengine.studio.domain.ai.AiProviderConfigRepository;
 import org.flowengine.studio.domain.ai.AiProviderType;
@@ -98,11 +100,11 @@ public class AiProviderConfigRepositoryImpl implements AiProviderConfigRepositor
     @Override
     public List<AiProviderConfig> findAll(String tenantId) {
         String tid = normalizeTenant(tenantId);
-        List<StudioAiProvider> rows = studioAiProviderMapper.selectList(new LambdaQueryWrapper<StudioAiProvider>()
-                .eq(StudioAiProvider::getTenantId, tid)
-                .eq(StudioAiProvider::getDelFlag, NOT_DELETED)
-                .orderByAsc(StudioAiProvider::getSortNo)
-                .orderByAsc(StudioAiProvider::getId));
+        List<StudioAiProvider> rows = StudioAiProviderConverter.toDomainList(studioAiProviderMapper.selectList(new LambdaQueryWrapper<StudioAiProviderPO>()
+                .eq(StudioAiProviderPO::getTenantId, tid)
+                .eq(StudioAiProviderPO::getDelFlag, NOT_DELETED)
+                .orderByAsc(StudioAiProviderPO::getSortNo)
+                .orderByAsc(StudioAiProviderPO::getId)));
 
         Map<String, AiProviderConfig> merged = new LinkedHashMap<>();
         for (AiProviderConfig env : envDefaults()) {
@@ -130,10 +132,10 @@ public class AiProviderConfigRepositoryImpl implements AiProviderConfigRepositor
         if (longId == null) {
             return Optional.empty();
         }
-        StudioAiProvider row = studioAiProviderMapper.selectOne(new LambdaQueryWrapper<StudioAiProvider>()
-                .eq(StudioAiProvider::getId, longId)
-                .eq(StudioAiProvider::getTenantId, normalizeTenant(tenantId))
-                .eq(StudioAiProvider::getDelFlag, NOT_DELETED));
+        StudioAiProvider row = StudioAiProviderConverter.toDomain(studioAiProviderMapper.selectOne(new LambdaQueryWrapper<StudioAiProviderPO>()
+                .eq(StudioAiProviderPO::getId, longId)
+                .eq(StudioAiProviderPO::getTenantId, normalizeTenant(tenantId))
+                .eq(StudioAiProviderPO::getDelFlag, NOT_DELETED)));
         return Optional.ofNullable(row).map(this::toConfig);
     }
 
@@ -164,34 +166,37 @@ public class AiProviderConfigRepositoryImpl implements AiProviderConfigRepositor
                     .setUpdateBy(operator)
                     .setUpdateTime(now)
                     .setDelFlag(NOT_DELETED);
-            studioAiProviderMapper.insert(entity);
+            StudioAiProviderPO po = StudioAiProviderConverter.toPO(entity);
+            studioAiProviderMapper.insert(po);
+            // 雪花 ID 由 MP 在 PO 侧生成，回写域实体后 toConfig 口径与直插实体一致
+            entity.setId(po.getId());
             return toConfig(entity);
         }
 
-        StudioAiProvider existing = studioAiProviderMapper.selectOne(new LambdaQueryWrapper<StudioAiProvider>()
-                .eq(StudioAiProvider::getId, longId)
-                .eq(StudioAiProvider::getTenantId, tid)
-                .eq(StudioAiProvider::getDelFlag, NOT_DELETED));
+        StudioAiProvider existing = StudioAiProviderConverter.toDomain(studioAiProviderMapper.selectOne(new LambdaQueryWrapper<StudioAiProviderPO>()
+                .eq(StudioAiProviderPO::getId, longId)
+                .eq(StudioAiProviderPO::getTenantId, tid)
+                .eq(StudioAiProviderPO::getDelFlag, NOT_DELETED)));
         if (existing == null) {
             throw new IllegalArgumentException("AI 配置不存在");
         }
-        LambdaUpdateWrapper<StudioAiProvider> wrapper = new LambdaUpdateWrapper<StudioAiProvider>()
-                .eq(StudioAiProvider::getId, longId)
-                .eq(StudioAiProvider::getTenantId, tid)
-                .eq(StudioAiProvider::getDelFlag, NOT_DELETED)
-                .set(StudioAiProvider::getName, config.name().trim())
-                .set(StudioAiProvider::getProviderType, config.type().name())
-                .set(StudioAiProvider::getBaseUrl, blankToNull(config.baseUrl()))
-                .set(StudioAiProvider::getModel, config.model().trim())
-                .set(StudioAiProvider::getEnabled, config.enabled() ? ENABLED : DISABLED)
-                .set(StudioAiProvider::getTimeoutSeconds, config.timeoutSeconds())
-                .set(StudioAiProvider::getMaxOutputTokens, config.maxOutputTokens())
-                .set(StudioAiProvider::getMaxConcurrent, config.maxConcurrent())
-                .set(StudioAiProvider::getUpdateBy, operator)
-                .set(StudioAiProvider::getUpdateTime, now)
-                .set(StudioAiProvider::getRevision, (existing.getRevision() == null ? 0 : existing.getRevision()) + 1);
+        LambdaUpdateWrapper<StudioAiProviderPO> wrapper = new LambdaUpdateWrapper<StudioAiProviderPO>()
+                .eq(StudioAiProviderPO::getId, longId)
+                .eq(StudioAiProviderPO::getTenantId, tid)
+                .eq(StudioAiProviderPO::getDelFlag, NOT_DELETED)
+                .set(StudioAiProviderPO::getName, config.name().trim())
+                .set(StudioAiProviderPO::getProviderType, config.type().name())
+                .set(StudioAiProviderPO::getBaseUrl, blankToNull(config.baseUrl()))
+                .set(StudioAiProviderPO::getModel, config.model().trim())
+                .set(StudioAiProviderPO::getEnabled, config.enabled() ? ENABLED : DISABLED)
+                .set(StudioAiProviderPO::getTimeoutSeconds, config.timeoutSeconds())
+                .set(StudioAiProviderPO::getMaxOutputTokens, config.maxOutputTokens())
+                .set(StudioAiProviderPO::getMaxConcurrent, config.maxConcurrent())
+                .set(StudioAiProviderPO::getUpdateBy, operator)
+                .set(StudioAiProviderPO::getUpdateTime, now)
+                .set(StudioAiProviderPO::getRevision, (existing.getRevision() == null ? 0 : existing.getRevision()) + 1);
         if (replaceApiKey) {
-            wrapper.set(StudioAiProvider::getApiKeyCipher, secretEncryptor.encrypt(config.apiKey()));
+            wrapper.set(StudioAiProviderPO::getApiKeyCipher, secretEncryptor.encrypt(config.apiKey()));
         }
         int rows = studioAiProviderMapper.update(null, wrapper);
         if (rows <= 0) {
@@ -206,12 +211,12 @@ public class AiProviderConfigRepositoryImpl implements AiProviderConfigRepositor
         if (longId == null) {
             throw new IllegalArgumentException("环境变量默认配置不可删除");
         }
-        studioAiProviderMapper.update(null, new LambdaUpdateWrapper<StudioAiProvider>()
-                .eq(StudioAiProvider::getId, longId)
-                .eq(StudioAiProvider::getTenantId, normalizeTenant(tenantId))
-                .eq(StudioAiProvider::getDelFlag, NOT_DELETED)
-                .set(StudioAiProvider::getDelFlag, DELETED)
-                .set(StudioAiProvider::getUpdateTime, LocalDateTime.now()));
+        studioAiProviderMapper.update(null, new LambdaUpdateWrapper<StudioAiProviderPO>()
+                .eq(StudioAiProviderPO::getId, longId)
+                .eq(StudioAiProviderPO::getTenantId, normalizeTenant(tenantId))
+                .eq(StudioAiProviderPO::getDelFlag, NOT_DELETED)
+                .set(StudioAiProviderPO::getDelFlag, DELETED)
+                .set(StudioAiProviderPO::getUpdateTime, LocalDateTime.now()));
     }
 
     @Override
@@ -220,13 +225,13 @@ public class AiProviderConfigRepositoryImpl implements AiProviderConfigRepositor
         if (longId == null) {
             throw new IllegalArgumentException("环境变量默认配置请通过配置文件切换启用状态");
         }
-        int rows = studioAiProviderMapper.update(null, new LambdaUpdateWrapper<StudioAiProvider>()
-                .eq(StudioAiProvider::getId, longId)
-                .eq(StudioAiProvider::getTenantId, normalizeTenant(tenantId))
-                .eq(StudioAiProvider::getDelFlag, NOT_DELETED)
-                .set(StudioAiProvider::getEnabled, enabled ? ENABLED : DISABLED)
-                .set(StudioAiProvider::getUpdateBy, operator)
-                .set(StudioAiProvider::getUpdateTime, LocalDateTime.now()));
+        int rows = studioAiProviderMapper.update(null, new LambdaUpdateWrapper<StudioAiProviderPO>()
+                .eq(StudioAiProviderPO::getId, longId)
+                .eq(StudioAiProviderPO::getTenantId, normalizeTenant(tenantId))
+                .eq(StudioAiProviderPO::getDelFlag, NOT_DELETED)
+                .set(StudioAiProviderPO::getEnabled, enabled ? ENABLED : DISABLED)
+                .set(StudioAiProviderPO::getUpdateBy, operator)
+                .set(StudioAiProviderPO::getUpdateTime, LocalDateTime.now()));
         if (rows <= 0) {
             throw new IllegalArgumentException("AI 配置不存在");
         }

@@ -8,6 +8,14 @@ import org.flowengine.infrastructure.studio.mapper.StudioCollabOpMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioShareMapper;
+import org.flowengine.infrastructure.studio.persistence.StudioCollabOpPO;
+import org.flowengine.infrastructure.studio.persistence.StudioCollabSnapshotPO;
+import org.flowengine.infrastructure.studio.persistence.StudioMemberPO;
+import org.flowengine.infrastructure.studio.persistence.StudioSharePO;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioCollabOpConverter;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioCollabSnapshotConverter;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioMemberConverter;
+import org.flowengine.infrastructure.studio.persistence.converter.StudioShareConverter;
 import org.flowengine.studio.domain.model.entity.StudioCollabOp;
 import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
 import org.flowengine.studio.domain.model.entity.StudioMember;
@@ -20,6 +28,7 @@ import java.util.List;
 /**
  * 协作域持久化实现（DDD Infrastructure 层）。
  * 2026-12-06 F1 清欠：查询条件自 StudioCollabApplicationService 逐字迁移，语义零改动。
+ * M4 studio B2：Mapper 挂钩 PO，域实体经转换器出入；自增 ID 在 insert 后回写域实体。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -38,127 +47,139 @@ public class StudioCollabRepositoryImpl implements StudioCollabRepository {
 
     @Override
     public StudioMember findMember(String projectId, String userId) {
-        return memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
-                .eq(StudioMember::getProjectId, projectId)
-                .eq(StudioMember::getUserId, userId)
-                .last("limit 1"));
+        return StudioMemberConverter.toDomain(memberMapper.selectOne(new LambdaQueryWrapper<StudioMemberPO>()
+                .eq(StudioMemberPO::getProjectId, projectId)
+                .eq(StudioMemberPO::getUserId, userId)
+                .last("limit 1")));
     }
 
     @Override
     public long countMembers(String projectId) {
-        return memberMapper.selectCount(new LambdaQueryWrapper<StudioMember>()
-                .eq(StudioMember::getProjectId, projectId));
+        return memberMapper.selectCount(new LambdaQueryWrapper<StudioMemberPO>()
+                .eq(StudioMemberPO::getProjectId, projectId));
     }
 
     @Override
     public int insertMember(StudioMember member) {
-        return memberMapper.insert(member);
+        StudioMemberPO po = StudioMemberConverter.toPO(member);
+        int rows = memberMapper.insert(po);
+        // 自增 ID 由 MP 生成，回写域实体保持调用方语义
+        member.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateMember(StudioMember member) {
-        return memberMapper.updateById(member);
+        return memberMapper.updateById(StudioMemberConverter.toPO(member));
     }
 
     @Override
     public List<StudioMember> listMembers(String projectId) {
-        return memberMapper.selectList(new LambdaQueryWrapper<StudioMember>()
-                .eq(StudioMember::getProjectId, projectId));
+        return StudioMemberConverter.toDomainList(memberMapper.selectList(new LambdaQueryWrapper<StudioMemberPO>()
+                .eq(StudioMemberPO::getProjectId, projectId)));
     }
 
     @Override
     public StudioShare findShareByTokenHash(String projectId, String tokenHash) {
-        return shareMapper.selectOne(new LambdaQueryWrapper<StudioShare>()
-                .eq(StudioShare::getProjectId, projectId)
-                .eq(StudioShare::getTokenHash, tokenHash)
-                .last("limit 1"));
+        return StudioShareConverter.toDomain(shareMapper.selectOne(new LambdaQueryWrapper<StudioSharePO>()
+                .eq(StudioSharePO::getProjectId, projectId)
+                .eq(StudioSharePO::getTokenHash, tokenHash)
+                .last("limit 1")));
     }
 
     @Override
     public StudioShare findShareByProject(String projectId) {
-        return shareMapper.selectOne(new LambdaQueryWrapper<StudioShare>()
-                .eq(StudioShare::getProjectId, projectId)
-                .last("limit 1"));
+        return StudioShareConverter.toDomain(shareMapper.selectOne(new LambdaQueryWrapper<StudioSharePO>()
+                .eq(StudioSharePO::getProjectId, projectId)
+                .last("limit 1")));
     }
 
     @Override
     public int insertShare(StudioShare share) {
-        return shareMapper.insert(share);
+        StudioSharePO po = StudioShareConverter.toPO(share);
+        int rows = shareMapper.insert(po);
+        // 自增 ID 由 MP 生成，回写域实体保持调用方语义
+        share.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateShare(StudioShare share) {
-        return shareMapper.updateById(share);
+        return shareMapper.updateById(StudioShareConverter.toPO(share));
     }
 
     @Override
     public int deleteOpsByProject(String projectId) {
-        return opMapper.delete(new LambdaQueryWrapper<StudioCollabOp>()
-                .eq(StudioCollabOp::getProjectId, projectId));
+        return opMapper.delete(new LambdaQueryWrapper<StudioCollabOpPO>()
+                .eq(StudioCollabOpPO::getProjectId, projectId));
     }
 
     @Override
     public List<StudioCollabOp> selectRecentOps(String projectId, int limit) {
-        return opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
-                .eq(StudioCollabOp::getProjectId, projectId)
-                .orderByDesc(StudioCollabOp::getSeq)
-                .last("limit " + limit));
+        return StudioCollabOpConverter.toDomainList(opMapper.selectList(new LambdaQueryWrapper<StudioCollabOpPO>()
+                .eq(StudioCollabOpPO::getProjectId, projectId)
+                .orderByDesc(StudioCollabOpPO::getSeq)
+                .last("limit " + limit)));
     }
 
     @Override
     public List<StudioCollabOp> selectOpsAfter(String projectId, long sinceSeq) {
-        return opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
-                .eq(StudioCollabOp::getProjectId, projectId)
-                .gt(StudioCollabOp::getSeq, sinceSeq)
-                .orderByAsc(StudioCollabOp::getSeq));
+        return StudioCollabOpConverter.toDomainList(opMapper.selectList(new LambdaQueryWrapper<StudioCollabOpPO>()
+                .eq(StudioCollabOpPO::getProjectId, projectId)
+                .gt(StudioCollabOpPO::getSeq, sinceSeq)
+                .orderByAsc(StudioCollabOpPO::getSeq)));
     }
 
     @Override
     public List<StudioCollabOp> selectOpsRange(String projectId, long sinceSeq, long throughSeq) {
-        return opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
-                .eq(StudioCollabOp::getProjectId, projectId)
-                .gt(StudioCollabOp::getSeq, sinceSeq)
-                .le(StudioCollabOp::getSeq, throughSeq)
-                .orderByAsc(StudioCollabOp::getSeq));
+        return StudioCollabOpConverter.toDomainList(opMapper.selectList(new LambdaQueryWrapper<StudioCollabOpPO>()
+                .eq(StudioCollabOpPO::getProjectId, projectId)
+                .gt(StudioCollabOpPO::getSeq, sinceSeq)
+                .le(StudioCollabOpPO::getSeq, throughSeq)
+                .orderByAsc(StudioCollabOpPO::getSeq)));
     }
 
     @Override
     public int insertOp(StudioCollabOp op) {
-        return opMapper.insert(op);
+        StudioCollabOpPO po = StudioCollabOpConverter.toPO(op);
+        int rows = opMapper.insert(po);
+        // 自增 ID 由 MP 生成，回写域实体保持调用方语义
+        op.setId(po.getId());
+        return rows;
     }
 
     @Override
     public StudioCollabSnapshot findSnapshot(String projectId) {
-        return snapshotMapper.selectById(projectId);
+        return StudioCollabSnapshotConverter.toDomain(snapshotMapper.selectById(projectId));
     }
 
     @Override
     public int deleteSnapshotsByProject(String projectId) {
-        return snapshotMapper.delete(new LambdaQueryWrapper<StudioCollabSnapshot>()
-                .eq(StudioCollabSnapshot::getProjectId, projectId));
+        return snapshotMapper.delete(new LambdaQueryWrapper<StudioCollabSnapshotPO>()
+                .eq(StudioCollabSnapshotPO::getProjectId, projectId));
     }
 
     @Override
     public int upsertSnapshot(StudioCollabSnapshot snapshot) {
         if (snapshotMapper.selectById(snapshot.getProjectId()) == null) {
-            return snapshotMapper.insert(snapshot);
+            return snapshotMapper.insert(StudioCollabSnapshotConverter.toPO(snapshot));
         }
-        return snapshotMapper.updateById(snapshot);
+        return snapshotMapper.updateById(StudioCollabSnapshotConverter.toPO(snapshot));
     }
 
     @Override
     public int logicalDeleteMembersByProject(String projectId) {
-        return memberMapper.update(null, new LambdaUpdateWrapper<StudioMember>()
-                .eq(StudioMember::getProjectId, projectId)
-                .eq(StudioMember::getDelFlag, MEMBER_NOT_DELETED)
-                .set(StudioMember::getDelFlag, MEMBER_DELETED));
+        return memberMapper.update(null, new LambdaUpdateWrapper<StudioMemberPO>()
+                .eq(StudioMemberPO::getProjectId, projectId)
+                .eq(StudioMemberPO::getDelFlag, MEMBER_NOT_DELETED)
+                .set(StudioMemberPO::getDelFlag, MEMBER_DELETED));
     }
 
     @Override
     public int logicalDeleteSharesByProject(String projectId) {
-        return shareMapper.update(null, new LambdaUpdateWrapper<StudioShare>()
-                .eq(StudioShare::getProjectId, projectId)
-                .eq(StudioShare::getDelFlag, MEMBER_NOT_DELETED)
-                .set(StudioShare::getDelFlag, MEMBER_DELETED));
+        return shareMapper.update(null, new LambdaUpdateWrapper<StudioSharePO>()
+                .eq(StudioSharePO::getProjectId, projectId)
+                .eq(StudioSharePO::getDelFlag, MEMBER_NOT_DELETED)
+                .set(StudioSharePO::getDelFlag, MEMBER_DELETED));
     }
 }
