@@ -11,10 +11,10 @@ import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -75,9 +75,9 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
     @Mock
     private ProcessInstanceSnapshotService processInstanceSnapshotService;
     @Mock
-    private WorkflowModelMapper workflowModelMapper;
+    private WorkflowModelRepository workflowModelRepository;
     @Mock
-    private ProcInfoMapper procInfoMapper;
+    private ProcInfoRepository procInfoRepository;
     @Mock
     private WorkNameEvaluationService workNameEvaluationService;
     @Mock
@@ -90,7 +90,7 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
             service = new ProcessInstanceLifecycleService(processInstanceRepository,
                     flowableEngineGateway, applicationEventPublisher,
                     workflowStartStepApplicationService, processOperateLogService,
-                    processInstanceSnapshotService, workflowModelMapper, procInfoMapper,
+                    processInstanceSnapshotService, workflowModelRepository, procInfoRepository,
                     workNameEvaluationService, serialNumberApplicationService);
         }
         return service;
@@ -123,14 +123,14 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
         assertThatThrownBy(() -> service().start(dto(null, null), USER))
                 .isInstanceOf(WorkflowBusinessException.class)
                 .hasMessage("缺少流程定义Key（procKey），无法发起流程");
-        verifyNoInteractions(processInstanceRepository, procInfoMapper, workflowModelMapper);
+        verifyNoInteractions(processInstanceRepository, procInfoRepository, workflowModelRepository);
     }
 
     @Test
     @DisplayName("只传旧格式 procId：取冒号前缀作 procKey；无部署行且非纯数字时 procId 原样落库")
     void 旧格式procId折算key并原样落库() {
-        when(procInfoMapper.selectLatestByKey("leave")).thenReturn(null);
-        when(workflowModelMapper.selectByModelKey("leave")).thenReturn(null);
+        when(procInfoRepository.findLatestByKey("leave")).thenReturn(null);
+        when(workflowModelRepository.findByModelKey("leave")).thenReturn(Optional.empty());
         when(serialNumberApplicationService.generateSerialNumber(isNull(), anyString())).thenReturn("SN-1");
         when(processInstanceRepository.save(any(ProcessInstance.class))).thenAnswer(inv -> inv.getArgument(0));
         when(workflowStartStepApplicationService.initStartStep(any(StartStepInitContext.class)))
@@ -162,17 +162,17 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
     @Test
     @DisplayName("模型数字ID反查 model_key；部署行规范化 procId/modelid/version；流水号键取模型主键")
     void 模型ID反查并按部署行规范化() {
-        WorkflowModelPO byId = new WorkflowModelPO();
+        WorkflowModel byId = new WorkflowModel();
         byId.setModelKey("expense");
-        when(workflowModelMapper.selectById(2084543768862633985L)).thenReturn(byId);
-        ProcInfoPO latest = new ProcInfoPO();
+        when(workflowModelRepository.findById(2084543768862633985L)).thenReturn(Optional.of(byId));
+        ProcInfo latest = new ProcInfo();
         latest.setProcId("expense:2:dep7");
         latest.setModelid("55");
         latest.setVersion(2);
-        when(procInfoMapper.selectLatestByKey("expense")).thenReturn(latest);
-        WorkflowModelPO serialModel = new WorkflowModelPO();
+        when(procInfoRepository.findLatestByKey("expense")).thenReturn(latest);
+        WorkflowModel serialModel = new WorkflowModel();
         serialModel.setId(77L);
-        when(workflowModelMapper.selectByModelKey("expense")).thenReturn(serialModel);
+        when(workflowModelRepository.findByModelKey("expense")).thenReturn(Optional.of(serialModel));
         when(serialNumberApplicationService.generateSerialNumber(eq("77"), anyString())).thenReturn("SN-77");
         when(processInstanceRepository.save(any(ProcessInstance.class))).thenAnswer(inv -> inv.getArgument(0));
         when(workflowStartStepApplicationService.initStartStep(any(StartStepInitContext.class)))
@@ -197,10 +197,10 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
     @Test
     @DisplayName("纯数字 procId 且查无部署行：抛「流程尚未部署，无法发起：{key}」")
     void 未部署数字procId拦截() {
-        WorkflowModelPO byId = new WorkflowModelPO();
+        WorkflowModel byId = new WorkflowModel();
         byId.setModelKey("leave2");
-        when(workflowModelMapper.selectById(123L)).thenReturn(byId);
-        when(procInfoMapper.selectLatestByKey("leave2")).thenReturn(null);
+        when(workflowModelRepository.findById(123L)).thenReturn(Optional.of(byId));
+        when(procInfoRepository.findLatestByKey("leave2")).thenReturn(null);
 
         assertThatThrownBy(() -> service().start(dto(null, "123"), USER))
                 .isInstanceOf(WorkflowBusinessException.class)
@@ -211,8 +211,8 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
     @Test
     @DisplayName("Flowable 启动失败：抛「流程实例启动失败: {原因}」")
     void 引擎启动失败文案() {
-        when(procInfoMapper.selectLatestByKey("leave")).thenReturn(null);
-        when(workflowModelMapper.selectByModelKey("leave")).thenReturn(null);
+        when(procInfoRepository.findLatestByKey("leave")).thenReturn(null);
+        when(workflowModelRepository.findByModelKey("leave")).thenReturn(Optional.empty());
         when(serialNumberApplicationService.generateSerialNumber(any(), anyString())).thenReturn("SN-1");
         when(processInstanceRepository.save(any(ProcessInstance.class))).thenAnswer(inv -> inv.getArgument(0));
         doThrow(new IllegalStateException("boom")).when(flowableEngineGateway)
@@ -226,8 +226,8 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
     @Test
     @DisplayName("首步初始化返回失败：抛「流程启动失败：{原因}」触发回滚")
     void 首步初始化失败必须回滚() {
-        when(procInfoMapper.selectLatestByKey("leave")).thenReturn(null);
-        when(workflowModelMapper.selectByModelKey("leave")).thenReturn(null);
+        when(procInfoRepository.findLatestByKey("leave")).thenReturn(null);
+        when(workflowModelRepository.findByModelKey("leave")).thenReturn(Optional.empty());
         when(serialNumberApplicationService.generateSerialNumber(any(), anyString())).thenReturn("SN-1");
         when(processInstanceRepository.save(any(ProcessInstance.class))).thenAnswer(inv -> inv.getArgument(0));
         when(workflowStartStepApplicationService.initStartStep(any(StartStepInitContext.class)))
@@ -241,8 +241,8 @@ class ProcessInstanceLifecycleServiceBehaviorLockTest {
     @Test
     @DisplayName("首步初始化抛引擎侧异常：降级为仅发起人有待办并继续发布事件")
     void 首步异常降级兜底发起人() {
-        when(procInfoMapper.selectLatestByKey("leave")).thenReturn(null);
-        when(workflowModelMapper.selectByModelKey("leave")).thenReturn(null);
+        when(procInfoRepository.findLatestByKey("leave")).thenReturn(null);
+        when(workflowModelRepository.findByModelKey("leave")).thenReturn(Optional.empty());
         when(serialNumberApplicationService.generateSerialNumber(any(), anyString())).thenReturn("SN-1");
         when(processInstanceRepository.save(any(ProcessInstance.class))).thenAnswer(inv -> inv.getArgument(0));
         when(workflowStartStepApplicationService.initStartStep(any(StartStepInitContext.class)))

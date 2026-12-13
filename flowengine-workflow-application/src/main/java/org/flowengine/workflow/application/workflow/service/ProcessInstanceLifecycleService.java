@@ -15,10 +15,10 @@ import org.flowengine.workflow.domain.model.instance.ProcessInstanceStatusEnum;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,14 +49,15 @@ public class ProcessInstanceLifecycleService {
     private final ProcessOperateLogService processOperateLogService;
     // 终止/取消时冻结运行时快照
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
-    /** 只传 procId 的旧链接按模型 ID 反查 model_key，避免 Flowable 拿到空 key */
-    private final WorkflowModelMapper workflowModelMapper;
+    /** 只传 procId 的旧链接按模型 ID 反查 model_key，避免 Flowable 拿到空 key（AD-002 第十三批：端口化，薄委托 WorkflowModelMapper#selectById） */
+    private final WorkflowModelRepository workflowModelRepository;
     /**
      * 发起页传的 procId 是模型主键（flow.id），不是 Flowable 定义 ID。
      * 必须按 procKey 回查 fe_wf_proc_info 最新部署行，把 proc_id / modelid / 版本号落成正确值，
      * 否则详情页解析不出版本号，整页报「无法确定应加载哪个版本的配置」。
+     * AD-002 第十三批：端口化，findLatestByKey 口径逐字沿用 ProcInfoMapper#selectLatestByKey。
      */
-    private final ProcInfoMapper procInfoMapper;
+    private final ProcInfoRepository procInfoRepository;
 
     /** 工作名称表达式运行时求值（「更多→名称」配置的表达式在发起时生效） */
     private final WorkNameEvaluationService workNameEvaluationService;
@@ -87,7 +88,7 @@ public class ProcessInstanceLifecycleService {
         // Flowable 定义 ID（{key}:{version}:{deploymentId}），详情页与快照都靠它解析版本号，
         // 存成模型主键后必然报「无法确定应加载哪个版本的配置」。
         // 这里以 procKey 为准回查最新部署行：Flowable 按 key 启动用的也是这一版，两边口径天然一致。
-        ProcInfoPO latestProc = procInfoMapper.selectLatestByKey(procKey);
+        ProcInfo latestProc = procInfoRepository.findLatestByKey(procKey);
         String resolvedProcId = latestProc != null && latestProc.getProcId() != null
                 && !latestProc.getProcId().isBlank() ? latestProc.getProcId() : dto.getProcId();
         String modelId = latestProc != null && latestProc.getModelid() != null
@@ -108,7 +109,7 @@ public class ProcessInstanceLifecycleService {
 
         // 流水号统一走编号配置生成（键=模型主键，与编号配置保存键一致），
         // 替代「SN」+毫秒占位号，保证详情、标题 {RUN} 同源且不跳号
-        var serialModel = workflowModelMapper.selectByModelKey(procKey);
+        var serialModel = workflowModelRepository.findByModelKey(procKey).orElse(null);
         String serialKey = serialModel != null && serialModel.getId() != null
                 ? String.valueOf(serialModel.getId()) : modelId;
 
@@ -288,7 +289,7 @@ public class ProcessInstanceLifecycleService {
             }
         }
         try {
-            WorkflowModelPO model = workflowModelMapper.selectById(Long.parseLong(trimmed));
+            WorkflowModel model = workflowModelRepository.findById(Long.parseLong(trimmed)).orElse(null);
             if (model != null && model.getModelKey() != null && !model.getModelKey().isBlank()) {
                 log.info("按模型ID反查 procKey: procId={}, procKey={}", trimmed, model.getModelKey());
                 return model.getModelKey();
