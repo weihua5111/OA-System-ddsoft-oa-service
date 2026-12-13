@@ -185,7 +185,14 @@ class ModuleBoundaryRulesTests {
             // 等新端口与 ImSyncRecordRepositoryImpl）+ 批次2 部分改接（含 infra config
             // 搬家类包一致修正）后实测 208 → 135（-73）。余 135 为批次3 未改接文件与
             // 运行时装配红线保留类，ImGroupQuickApp 半成品留分支续做。
-            Map.entry("im", 135));
+            // 2026-12-13 R6-10 批次3 收口（e5f8c4d43）：ImGroupQuickApp 半成品收编补齐
+            // 验证 + ImHotspotCacheService 端口化（死骨架端口按实际调用重写、适配器逐字
+            // 委托），实测 135 → 48（-87）。余 48 边全部来自 5 个运行时装配/响应契约红线
+            // 文件（ImWebSocketHandler/ImTransportController/ImMessageQueueService/
+            // ImCloudSyncService/ImCloudSyncController，逐文件注释留证，arch-debt M1 im
+            // 章节已登记解除条件）；非红线文件 infra import 已清零（12 文件命中均为
+            // R6-3 搬家类，物理在 im-domain，M1 0 边）。
+            Map.entry("im", 48));
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
