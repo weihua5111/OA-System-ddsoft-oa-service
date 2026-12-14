@@ -4,6 +4,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.studio.domain.NodePatchApplier;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.repository.StudioEventRepository;
 import org.flowengine.studio.domain.repository.StudioPageRepository;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +38,14 @@ public class StudioPageApplicationService {
     private final StudioVariableRepository studioVariableRepository;
     /** 页面归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
+    /**
+     * 预览包缓存精准失效器。
+     * <p>
+     * 20261214（清单 P0-5）：原先写接口靠 Controller 上的 {@code @CacheEvict(allEntries = true)}
+     * 全清，保存一次就把所有项目的预览包缓存打掉。改为在这里按「本次真正动过的 projectId」精准失效 ——
+     * 页面写路径本来就已经把项目 ID 读出来了（exist.getProjectId()），不必再回 Controller 猜。
+     */
+    private final StudioPreviewCacheInvalidator previewCacheInvalidator;
 
     /**
      * 单页内容字符数上限。
@@ -61,11 +72,43 @@ public class StudioPageApplicationService {
 
     /** 查询某项目的页面列表（不含 content 大字段；G4-4 校验项目归属） */
     public List<StudioPage> selectListByProject(Long projectId) {
+        return selectListByProject(projectId, false);
+    }
+
+    /**
+     * 查询某项目的页面列表，可选是否带回「首页 content」。
+     * <p>
+     * 编辑器首屏要的是「页面列表 + 默认打开那一页的内容」。原先必须等列表返回后
+     * 再单发一次 {@code GET /studio/page/{id}} 才能拿到首页内容，等于把首屏关键路径
+     * 拉长了整整一跳（清单 A1）。
+     * <p>
+     * 这里只给<b>排序第一页</b>附带 content：
+     * <ul>
+     *   <li>只多查一行、只多传一页的大字段，接口体积可控；</li>
+     *   <li>不带全量 content —— 25 页全量序列化会让前端一次性 parse 几十 MB，
+     *       把「少一次跳」换成「更慢的首屏」，得不偿失。</li>
+     * </ul>
+     * {@code withFirstContent=false}（默认）时行为与改造前逐字一致，老调用方不受影响。
+     *
+     * @param projectId        项目 ID
+     * @param withFirstContent true = 给 sort_order 升序的第一页带上 content
+     */
+    public List<StudioPage> selectListByProject(Long projectId, boolean withFirstContent) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
-        return studioPageRepository.selectListByProject(projectId);
+        studioAccessGuard.assertAccessible(projectId);
+        List<StudioPage> pages = studioPageRepository.selectListByProject(projectId);
+        if (!withFirstContent || pages.isEmpty()) {
+            return pages;
+        }
+        // 列表已按 sort_order 升序返回，第一页即前端默认打开的那一页
+        StudioPage first = pages.get(0);
+        if (first.getId() != null) {
+            // 只读 content 一列，避免为补这一页再整行读一次
+            first.setContent(studioPageRepository.selectContentById(first.getId()));
+        }
+        return pages;
     }
 
     /** 预览包：含 content。；G4-4 校验项目归属 */
@@ -73,7 +116,7 @@ public class StudioPageApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioPageRepository.selectListWithContentByProject(projectId);
     }
 
@@ -86,7 +129,7 @@ public class StudioPageApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         Integer maxRevision = studioPageRepository.selectMaxRevisionByProject(projectId);
         return maxRevision == null ? 0 : maxRevision;
     }
@@ -97,7 +140,7 @@ public class StudioPageApplicationService {
         if (page == null) {
             throw new ServiceException("页面不存在或已被删除");
         }
-        studioAccessGuard.assertProjectAccessible(page.getProjectId());
+        studioAccessGuard.assertAccessible(page.getProjectId());
         return page;
     }
 
@@ -116,7 +159,7 @@ public class StudioPageApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getPageName())) {
             entity.setPageName(DEFAULT_PAGE_NAME);
         }
@@ -150,6 +193,8 @@ public class StudioPageApplicationService {
             }
         }
         studioPageRepository.insert(entity);
+        // 新增页面改变项目结构，精准失效该项目预览包（不再全清）
+        previewCacheInvalidator.evictProject(entity.getProjectId());
         return entity.getId();
     }
 
@@ -194,7 +239,7 @@ public class StudioPageApplicationService {
             throw new ServiceException("页面不存在或已被删除");
         }
         try {
-            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+            studioAccessGuard.assertAccessible(exist.getProjectId());
         } catch (Exception e) {
             log.debug("[StudioPage] 保存失败: 项目权限校验不通过, pageId=" + entity.getId() +
                     ", projectId=" + exist.getProjectId());
@@ -227,6 +272,8 @@ public class StudioPageApplicationService {
         // 仓储实现固定按 +1 递增，这里与之一致；若将来改成别的递增策略，两处必须同步
         log.debug("[StudioPage] 保存成功: pageId=" + entity.getId()
                 + ", newRevision=" + (entity.getRevision() + 1));
+        // 保存后精准失效该项目的预览包（不再 allEntries 全清）
+        previewCacheInvalidator.evictProject(exist.getProjectId());
         return entity.getRevision() + 1;
     }
 
@@ -262,7 +309,7 @@ public class StudioPageApplicationService {
             throw new ServiceException("页面不存在或已被删除");
         }
         try {
-            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+            studioAccessGuard.assertAccessible(exist.getProjectId());
         } catch (Exception e) {
             log.debug("[StudioPage] 保存补丁失败: 项目权限校验不通过, pageId=" + id +
                     ", projectId=" + exist.getProjectId());
@@ -299,6 +346,7 @@ public class StudioPageApplicationService {
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
         log.debug("[StudioPage] 保存补丁成功: pageId=" + id + ", newRevision=" + (revision + 1));
+        previewCacheInvalidator.evictProject(exist.getProjectId());
         return revision + 1;
     }
 
@@ -307,12 +355,19 @@ public class StudioPageApplicationService {
      *
      * 排序不参与乐观锁 —— 它只影响列表顺序，
      * 与内容编辑互不冲突，若加版本校验会让"拖动排序"这种轻操作频繁失败。
+     * <p>
+     * 20261214（清单 D3）：原先在事务内对每条排序做 selectById + 归属校验 + updateSortOrder，
+     * 数据库往返次数与页数成正比（26 页 = 52 次以上）。现在合并为：
+     * ① 一次列裁剪批量取回 id→projectId；② 对去重后的项目集合一次性校验归属；
+     * ③ 一次批量 update。事务内往返降到常数级。
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateSortOrders(List<Map<String, Object>> orders) {
         if (orders == null || orders.isEmpty()) {
             return;
         }
+        // 同一 id 出现多次时以最后一条为准（与逐条 update 的先后覆盖语义一致）
+        Map<Long, Integer> sortOrders = new LinkedHashMap<>();
         for (Map<String, Object> item : orders) {
             Object idObj = item.get("id");
             Object orderObj = item.get("sortOrder");
@@ -328,13 +383,29 @@ public class StudioPageApplicationService {
                 log.warn("[StudioPage] 跳过非法排序参数: {}", item);
                 continue;
             }
-            // 排序也是写操作，逐条校验归属
-            StudioPage p = studioPageRepository.selectById(id);
-            if (p == null) {
-                continue;
+            sortOrders.put(id, sortOrder);
+        }
+        if (sortOrders.isEmpty()) {
+            return;
+        }
+        // 只查 id / project_id：排序不需要页内容
+        Map<Long, Long> projectByPageId = studioPageRepository.selectProjectIdsByIds(sortOrders.keySet());
+        if (projectByPageId.isEmpty()) {
+            // 全部页都不存在（或都已删除）时什么都不做，与原先 selectById 返回 null 的分支一致
+            return;
+        }
+        // 去重后一次校验；不再逐条查项目、逐条校验
+        Set<Long> projectIds = new LinkedHashSet<>(projectByPageId.values());
+        studioAccessGuard.assertProjectsAccessible(projectIds);
+        Map<Long, Integer> existingOnly = new LinkedHashMap<>(projectByPageId.size());
+        for (Long id : sortOrders.keySet()) {
+            if (projectByPageId.containsKey(id)) {
+                existingOnly.put(id, sortOrders.get(id));
             }
-            studioAccessGuard.assertProjectAccessible(p.getProjectId());
-            studioPageRepository.updateSortOrder(id, sortOrder);
+        }
+        studioPageRepository.updateSortOrders(existingOnly);
+        for (Long projectId : projectIds) {
+            previewCacheInvalidator.evictProject(projectId);
         }
     }
 
@@ -344,20 +415,27 @@ public class StudioPageApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的页面");
         }
-        java.util.Map<Long, Integer> deletePerCanvas = new java.util.HashMap<>();
+        // 一次列裁剪批量读（不含 content），替代逐条 selectById
+        Map<Long, StudioPage> pageById = new LinkedHashMap<>();
+        for (StudioPage row : studioPageRepository.selectLiteByIds(ids)) {
+            pageById.put(row.getId(), row);
+        }
+        Map<Long, Integer> deletePerCanvas = new LinkedHashMap<>();
+        Set<Long> projectIds = new LinkedHashSet<>();
         for (Long id : ids) {
-            StudioPage page = studioPageRepository.selectById(id);
+            StudioPage page = pageById.get(id);
             if (page == null || page.getDeletedAt() != null) {
                 throw new ServiceException("页面不存在或已在回收站");
             }
             if (page.getCanvasId() == null) {
                 throw new ServiceException("页面缺少归属画布");
             }
-            // 删除前校验页面归属
-            studioAccessGuard.assertProjectAccessible(page.getProjectId());
+            projectIds.add(page.getProjectId());
             deletePerCanvas.merge(page.getCanvasId(), 1, Integer::sum);
         }
-        for (java.util.Map.Entry<Long, Integer> entry : deletePerCanvas.entrySet()) {
+        // 去重后的项目集合一次校验（原先每条页面校验一次）
+        studioAccessGuard.assertProjectsAccessible(projectIds);
+        for (Map.Entry<Long, Integer> entry : deletePerCanvas.entrySet()) {
             int active = studioPageRepository.countActiveByCanvas(entry.getKey());
             if (active - entry.getValue() < 1) {
                 throw new ServiceException("画布内至少保留一页，无法全部移入回收站");
@@ -366,6 +444,7 @@ public class StudioPageApplicationService {
         studioPageRepository.softDeleteByIds(ids);
         // 进回收站后仍可能被 GET 读到孤儿行；一并软删，恢复时再拉回。
         cascadeSoftDeleteRuntime(ids);
+        evictProjects(projectIds);
     }
 
     /** 回收站列表。；G4-4 校验项目归属 */
@@ -373,7 +452,7 @@ public class StudioPageApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioPageRepository.selectTrashByProject(projectId);
     }
 
@@ -383,12 +462,12 @@ public class StudioPageApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要恢复的页面");
         }
-        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
-            StudioPage p = studioPageRepository.selectById(id);
-            return p == null ? null : p.getProjectId();
-        }, "页面");
+        // 一次批量取回 id→projectId 后再校验，不再逐条 selectById（含 content）
+        Map<Long, Long> projectByPageId = studioPageRepository.selectProjectIdsByIds(ids);
+        studioAccessGuard.assertEntitiesAccessibleBatch(ids, batchIds -> projectByPageId, "页面");
         studioPageRepository.restoreByIds(ids);
         cascadeRestoreRuntime(ids);
+        evictProjects(projectByPageId.values());
     }
 
     /** 回收站彻底删除。；G4-4 校验页面归属 */
@@ -397,13 +476,12 @@ public class StudioPageApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要彻底删除的页面");
         }
-        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
-            StudioPage p = studioPageRepository.selectById(id);
-            return p == null ? null : p.getProjectId();
-        }, "页面");
+        Map<Long, Long> projectByPageId = studioPageRepository.selectProjectIdsByIds(ids);
+        studioAccessGuard.assertEntitiesAccessibleBatch(ids, batchIds -> projectByPageId, "页面");
         // 进站时已软删过；再跑一遍幂等，覆盖「未级联的旧数据」。
         cascadeSoftDeleteRuntime(ids);
         studioPageRepository.purgeByIds(ids);
+        evictProjects(projectByPageId.values());
     }
 
     /** 批量硬删（兼容旧调用 / 级联）；G4-4 校验页面归属。新 UI 走 softDeleteByIds */
@@ -412,12 +490,11 @@ public class StudioPageApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的页面");
         }
-        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
-            StudioPage p = studioPageRepository.selectById(id);
-            return p == null ? null : p.getProjectId();
-        }, "页面");
+        Map<Long, Long> projectByPageId = studioPageRepository.selectProjectIdsByIds(ids);
+        studioAccessGuard.assertEntitiesAccessibleBatch(ids, batchIds -> projectByPageId, "页面");
         cascadeSoftDeleteRuntime(ids);
         studioPageRepository.deleteByIds(ids);
+        evictProjects(projectByPageId.values());
     }
 
     /** 级联删除某项目下的全部页面（由项目删除流程调用） */
@@ -439,5 +516,15 @@ public class StudioPageApplicationService {
     private void cascadeRestoreRuntime(List<Long> pageIds) {
         studioEventRepository.restoreByPageIds(pageIds);
         studioVariableRepository.restoreByPageIds(pageIds);
+    }
+
+    /** 按项目集合精准失效预览包缓存（对应原先 Controller 上的 allEntries 全清）。 */
+    private void evictProjects(java.util.Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return;
+        }
+        for (Long projectId : new LinkedHashSet<>(projectIds)) {
+            previewCacheInvalidator.evictProject(projectId);
+        }
     }
 }

@@ -52,7 +52,7 @@ public class StudioVersionApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioVersionRepository.selectListByProject(projectId);
     }
 
@@ -67,7 +67,7 @@ public class StudioVersionApplicationService {
             throw new ServiceException("所属项目ID不能为空");
         }
         // 新增版本快照必须归属当前用户项目
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getSnapshot())) {
             throw new ServiceException("版本快照内容不能为空");
         }
@@ -103,7 +103,7 @@ public class StudioVersionApplicationService {
             throw new ServiceException("版本不存在或已被删除");
         }
         // 恢复版本前校验版本所属项目归属
-        studioAccessGuard.assertProjectAccessible(version.getProjectId());
+        studioAccessGuard.assertAccessible(version.getProjectId());
         if (version.getPageId() == null) {
             throw new ServiceException("该版本为整文档快照，暂不支持恢复");
         }

@@ -4,6 +4,8 @@ import org.flowengine.studio.domain.model.entity.StudioPage;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Studio 页面仓储接口（DDD Domain 层）
@@ -74,4 +76,40 @@ public interface StudioPageRepository {
 
     /** 批量按主键读页（协作压实写回前查存在性用）。 */
     List<StudioPage> selectBatchByIds(Collection<Long> ids);
+
+    /**
+     * 只读某一页的 content 列（列裁剪），供列表接口按需带回首页内容。
+     *
+     * @return content；页不存在或为空返回 null
+     */
+    String selectContentById(Long id);
+
+    /**
+     * 批量读页的「轻量列」（id / project_id / canvas_id / deleted_at / del_flag），不含 content。
+     * <p>
+     * 批量删除前的校验只需要归属、画布、回收站状态，不需要整页内容；
+     * 用它在一次查询里换掉「逐条 selectById（含 content）」。
+     */
+    List<StudioPage> selectLiteByIds(Collection<Long> ids);
+
+    /**
+     * 批量读页 → 所属项目 ID 的映射，只查 {@code id / project_id} 两列。
+     * <p>
+     * 批量归属校验用：先一次性取回 id→projectId，再对去重后的项目集合校验一次，
+     * 避免「每页一次 selectById（含 content）」的整行读。缺失的 id 不出现在结果里。
+     */
+    Map<Long, Long> selectProjectIdsByIds(Collection<Long> ids);
+
+    /**
+     * 批量判存在，只查 {@code id} 一列。
+     * <p>
+     * 协作压实写回前只需知道「这页还在不在」，不需要把整份 content 读回来再丢掉。
+     */
+    Set<Long> selectExistingIds(Collection<Long> ids);
+
+    /** 批量更新排序序号（一次 JDBC 批处理，替代逐条 update）。 */
+    int updateSortOrders(Map<Long, Integer> sortOrders);
+
+    /** 批量更新（含 content），协作压实写脏页用；返回请求的行数。 */
+    int updateBatchById(Collection<StudioPage> entities);
 }

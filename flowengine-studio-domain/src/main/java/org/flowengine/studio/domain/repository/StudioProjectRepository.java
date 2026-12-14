@@ -25,6 +25,22 @@ public interface StudioProjectRepository {
     /** 根据ID查询（已过滤逻辑删除） */
     StudioProject selectById(Long id);
 
+    /**
+     * 批量读取项目归属信息，只查 {@code id / create_by} 两列。
+     * <p>
+     * 归属校验只需要「创建人」一个字段，而 {@link #selectById} 会把 {@code library_json}
+     * （组件库快照，可达数十 KB）一起读回来。首屏 5 个接口各校验一次、后台水合每页再校验一次，
+     * 整行读的代价与校验收益完全不成比例，故单独开一条列裁剪的轻量查询。
+     * <p>
+     * 返回 Map 的键是项目 ID；<b>值为 null 表示该项目存在但历史数据没写 create_by</b>（守卫按放行处理），
+     * <b>键不存在表示项目不存在或已逻辑删除</b>（守卫按「项目不存在」处理）。
+     * 两者必须区分，不能合并成「null 即不存在」。
+     *
+     * @param projectIds 项目 ID 集合；为空返回空 Map
+     * @return 项目 ID → create_by（可能为 null）
+     */
+    Map<Long, String> selectOwnersByIds(Collection<Long> projectIds);
+
     /** 新增 */
     int insert(StudioProject entity);
 

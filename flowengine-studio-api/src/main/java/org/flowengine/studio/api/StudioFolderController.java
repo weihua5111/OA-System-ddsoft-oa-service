@@ -2,11 +2,9 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioFolderApplicationService;
-import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioFolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,13 +12,14 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 画布文件夹 REST（文档 17 C9）
- *
- * 三个写接口补@CacheEvict。
- * 原因：StudioPreviewBundle 的 folders 字段来自本控制器所属的 studio_folder 表，
- * 而本控制器原先完全没有失效注解——新建/改名/删除文件夹后，preview-bundle
- * 仍返回5 分钟内的旧缓存，导致页面树与后端不一致。
+ * <p>
+ * StudioPreviewBundle 的 folders 字段来自本控制器所属的 studio_folder 表，
+ * 所以新建/改名/删除文件夹后必须失效 preview-bundle 缓存，否则页面树与后端不一致（最长 5 分钟）。
  * 凡改动 project / pages / canvases / folders 四类数据的写接口，都必须失效该缓存。
- *
+ * <p>
+ * <b>20261214 缓存失效口径</b>：原先三个写接口挂的是 {@code @CacheEvict(allEntries = true)}，
+ * 改一个文件夹就把<b>所有项目</b>的预览包缓存清空。现在改为由应用层按
+ * 「本次真正动过的 projectId」精准失效，Controller 不再承担缓存职责。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -51,24 +50,23 @@ public class StudioFolderController {
         return R.ok(studioFolderService.selectById(longId));
     }
 
+    /** 新建文件夹；应用层按 projectId 精准失效预览包缓存。 */
     @PostMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioFolder entity) {
         Long id = studioFolderService.insert(entity);
         // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
+    /** 改名/改序；应用层按 projectId 精准失效预览包缓存。 */
     @PutMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> edit(@RequestBody StudioFolder entity) {
         studioFolderService.update(entity);
         return R.ok();
     }
 
-    /** 删夹：夹内画布回根 */
+    /** 删夹：夹内画布回根；应用层按 projectId 精准失效预览包缓存。 */
     @DeleteMapping("/{ids}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = StudioIds.parseList(ids);
         if (idList.isEmpty()) {

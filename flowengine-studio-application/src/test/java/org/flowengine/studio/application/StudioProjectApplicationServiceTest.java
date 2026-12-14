@@ -141,7 +141,7 @@ class StudioProjectApplicationServiceTest {
         service.deleteByIds(List.of(55L));
 
         verify(studioProjectRepository).deleteByIds(List.of(55L));
-        verify(studioAccessGuard).assertProjectAccessible(55L);
+        verify(studioAccessGuard).assertProjectsAccessible(java.util.List.of(55L));
         verify(studioPageApplicationService).deleteByProjectId(55L);
         verify(studioCanvasApplicationService).deleteByProjectId(55L);
     }

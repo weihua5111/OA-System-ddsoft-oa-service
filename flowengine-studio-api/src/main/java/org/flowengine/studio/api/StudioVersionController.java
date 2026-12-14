@@ -2,11 +2,9 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioVersionApplicationService;
-import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioVersion;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,12 +16,15 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
  * 「恢复」用 POST 而不是 PUT —— 它不是在改版本记录本身，
  * 而是以该版本为源去覆盖页面内容，对调用方来说是一次「触发动作」而非「替换资源」。
  * <p>
- * 「恢复」补@CacheEvict。restore 会经
+ * 「恢复」必须失效 preview-bundle 缓存：restore 会经
  * {@code studioPageApplicationService.update} 覆盖 studio_page.content，
  * 而 content 正是 StudioPreviewBundle.pages 的字段之一——原先不失效缓存，
- * 恢复版本后预览仍显示恢复前的旧内容（最长5 分钟）。
- * save（存版本）只写 studio_version 表、不进 bundle，故不加失效。
- *
+ * 恢复版本后预览仍显示恢复前的旧内容（最长 5 分钟）。
+ * save（存版本）只写 studio_version 表、不进 bundle，故不需要失效。
+ * <p>
+ * <b>20261214</b>：原先这里挂的是 {@code @CacheEvict(allEntries = true)}，恢复一个版本就把
+ * <b>所有项目</b>的预览包缓存清空。实际上 restore 走的就是页面服务的 {@code update}，
+ * 而它本身已经按 {@code exist.getProjectId()} 精准失效过了 —— 这条全清注解纯属多余，直接摘掉。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -57,9 +58,8 @@ public class StudioVersionController {
         return R.ok("操作成功", String.valueOf(id));
     }
 
-    /** 恢复到指定版本 */
+    /** 恢复到指定版本（预览包缓存由页面服务按 projectId 精准失效） */
     @PostMapping("/restore/{id}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> restore(@PathVariable String id) {
         Long longId = StudioIds.parse(id);
         if (longId == null) {

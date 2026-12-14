@@ -35,7 +35,7 @@ public class StudioComponentApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioComponentRepository.selectListByProject(projectId);
     }
 
@@ -45,7 +45,7 @@ public class StudioComponentApplicationService {
         if (component == null) {
             throw new ServiceException("组件不存在或已被删除");
         }
-        studioAccessGuard.assertProjectAccessible(component.getProjectId());
+        studioAccessGuard.assertAccessible(component.getProjectId());
         return component;
     }
 
@@ -65,7 +65,7 @@ public class StudioComponentApplicationService {
             throw new ServiceException("所属项目ID不能为空");
         }
         // 新增组件必须归属当前用户项目
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         validate(entity, true);
         checkMainNodeUnique(entity.getProjectId(), entity.getMainNodeId(), null);
         entity.setCreateBy(LoginHelper.getUserIdStr());

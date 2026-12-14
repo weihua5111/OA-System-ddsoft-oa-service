@@ -46,7 +46,7 @@ public class StudioAssetApplicationService {
             throw new ServiceException("所属项目ID不能为空");
         }
         // 新增素材必须归属当前用户项目
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getAssetName())) {
             throw new ServiceException("素材名称不能为空");
         }
@@ -80,7 +80,7 @@ public class StudioAssetApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         String type = StringUtils.isBlank(assetType) ? null : assetType;
         if (type != null && !ALLOWED_TYPES.contains(type)) {
             throw new ServiceException("素材类型只能是 image / video / font / other");

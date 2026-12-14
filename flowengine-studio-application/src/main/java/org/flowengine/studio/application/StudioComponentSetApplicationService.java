@@ -36,7 +36,7 @@ public class StudioComponentSetApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioComponentSetRepository.selectListByProject(projectId);
     }
 
@@ -53,7 +53,7 @@ public class StudioComponentSetApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getSetName())) {
             throw new ServiceException("组件集名称不能为空");
         }
@@ -90,7 +90,7 @@ public class StudioComponentSetApplicationService {
             throw new ServiceException("组件集不存在或已被删除");
         }
         // 更新前校验组件集归属
-        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+        studioAccessGuard.assertAccessible(exist.getProjectId());
         if (StringUtils.isNotBlank(entity.getSetName()) && entity.getSetName().length() > MAX_NAME_LENGTH) {
             throw new ServiceException("组件集名称不能超过 " + MAX_NAME_LENGTH + " 个字符");
         }

@@ -7,11 +7,9 @@ import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.application.dto.StudioPreviewFingerprint;
 import org.flowengine.studio.application.support.StudioPreviewBundleCache;
-import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -159,13 +157,17 @@ public class StudioProjectController {
                 .body(R.ok(studioProjectService.selectPreviewFingerprint(longId)));
     }
 
-    /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）
-     * 新增项目改变项目结构，失效 preview-bundle 缓存。
+    /**
+     * 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）
+     * <p>
+     * 20261214（清单 D2）：原先用 {@code @CacheEvict(allEntries = true)}，建一个项目就把所有项目的
+     * 预览包缓存清空。新建时项目 ID 就是本次插入生成的 ID，按它精准失效即可（新项目本来也没有旧缓存，
+     * 这里保留一次失效是为了覆盖「ID 复用 / 重试插入」这类边角情况，代价只有一次删除）。
      */
     @PostMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioProject entity) {
         Long id = studioProjectService.insert(entity);
+        studioPreviewBundleCache.evictProject(id);
         // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
@@ -175,17 +177,19 @@ public class StudioProjectController {
      * <p>
      * 返回更新后的新 revision，前端需用它覆盖本地值，
      * 否则连续两次保存会带过期版本号，第二次必然报冲突。
-     * 保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
-     * 与画布/页面保存统一用 allEntries 全清，避免 Long/String key 形式差异导致失效不命中。
+     * <p>
+     * 缓存按 body 里的项目 ID 精准失效（清单 D2）：项目保存的 body 一定带 id（乐观锁需要它），
+     * 因此不必再退化成 allEntries 全清。
      */
     @PutMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioProject entity) {
         // 保存入口只写结构化 debug 日志，避免大字段调试进入标准输出。
         log.debug("[StudioSave] PUT /studio/project 到达: projectId={}, revision={}, libraryJsonLength={}",
                 entity.getId(), entity.getRevision(),
                 entity.getLibraryJson() == null ? null : entity.getLibraryJson().length());
-        return R.ok(studioProjectService.update(entity));
+        int newRevision = studioProjectService.update(entity);
+        studioPreviewBundleCache.evictProject(entity.getId());
+        return R.ok(newRevision);
     }
 
     /**
@@ -210,11 +214,14 @@ public class StudioProjectController {
         return R.ok();
     }
 
-    /** 批量删除项目（逗号分隔的 ID 字符串）
-     * 删除项目后失效其 preview-bundle 缓存。
+    /**
+     * 批量删除项目（逗号分隔的 ID 字符串）
+     * <p>
+     * 20261214（清单 D2）：按被删的这批项目 ID 逐个精准失效，不再 allEntries 全清。
+     * 删除成功后这些项目的缓存本来就不会再被读到，但索引/预览页可能仍有在途读请求，
+     * 逐个 evict 的代价是 N 次 Redis DEL，远低于「清空所有项目再全量回源」。
      */
     @DeleteMapping("/{ids}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
         if (idList.isEmpty()) {
@@ -222,6 +229,9 @@ public class StudioProjectController {
             return R.fail("请选择要删除的项目");
         }
         studioProjectService.deleteByIds(idList);
+        for (Long projectId : idList) {
+            studioPreviewBundleCache.evictProject(projectId);
+        }
         return R.ok();
     }
 

@@ -64,13 +64,13 @@ class StudioCanvasApplicationServiceTest {
     void selectMaxCanvasRevision_noCanvasRecords_returnZero() {
         when(studioCanvasRepository.selectMaxRevisionByProject(1001L)).thenReturn(null);
         assertEquals(0, service.selectMaxCanvasRevision(1001L));
-        verify(studioAccessGuard).assertProjectAccessible(1001L);
+        verify(studioAccessGuard).assertAccessible(1001L);
     }
 
     @Test
     void selectMaxCanvasRevision_hasRecords_returnMaxRevision() {
         when(studioCanvasRepository.selectMaxRevisionByProject(1001L)).thenReturn(9);
         assertEquals(9, service.selectMaxCanvasRevision(1001L));
-        verify(studioAccessGuard).assertProjectAccessible(1001L);
+        verify(studioAccessGuard).assertAccessible(1001L);
     }
 }

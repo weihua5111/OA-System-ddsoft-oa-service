@@ -71,6 +71,35 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         return StudioProjectConverter.toDomain(studioProjectMapper.selectOne(wrapper));
     }
 
+    /**
+     * 归属校验专用：只查 id / create_by。
+     * <p>
+     * 不能复用 {@link #selectById}：那一版会把 library_json（组件库快照）一起读回来，
+     * 而归属判定只需要「创建人是谁」。首屏每个接口校验一次、后台水合每页再校验一次，
+     * 整行读的 IO 与 JDBC 映射开销全是白花的。
+     * <p>
+     * 值可以为 null（历史数据没写 create_by），所以用 HashMap 而不是 Map.of；
+     * 键不存在表示项目不存在或已删除。
+     */
+    @Override
+    public Map<Long, String> selectOwnersByIds(Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return Map.of();
+        }
+        LambdaQueryWrapper<StudioProjectPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioProjectPO::getId, StudioProjectPO::getCreateBy)
+               .in(StudioProjectPO::getId, projectIds)
+               .eq(StudioProjectPO::getDelFlag, NOT_DELETED);
+        List<StudioProjectPO> rows = studioProjectMapper.selectList(wrapper);
+        Map<Long, String> owners = new HashMap<>(rows.size());
+        for (StudioProjectPO row : rows) {
+            if (row.getId() != null) {
+                owners.put(row.getId(), row.getCreateBy());
+            }
+        }
+        return owners;
+    }
+
     @Override
     public int insert(StudioProject entity) {
         StudioProjectPO po = StudioProjectConverter.toPO(entity);

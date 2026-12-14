@@ -41,7 +41,7 @@ public class StudioCommentApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioCommentRepository.selectListByProject(projectId, pageId);
     }
 
@@ -58,7 +58,7 @@ public class StudioCommentApplicationService {
             throw new ServiceException("所属项目ID不能为空");
         }
         // 新增评论必须归属当前用户项目
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (entity.getPageId() == null) {
             throw new ServiceException("所属页面ID不能为空");
         }
@@ -99,7 +99,7 @@ public class StudioCommentApplicationService {
             throw new ServiceException("评论不存在或已被删除");
         }
         // 更新前校验评论所属项目归属
-        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+        studioAccessGuard.assertAccessible(exist.getProjectId());
         if (StringUtils.isNotBlank(entity.getResolved())
                 && !"0".equals(entity.getResolved())
                 && !"1".equals(entity.getResolved())) {

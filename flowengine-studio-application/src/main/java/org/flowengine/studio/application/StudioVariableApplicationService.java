@@ -6,7 +6,6 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.application.dto.StudioVariableBatchRequest;
 import org.flowengine.studio.domain.model.entity.StudioPage;
-import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.model.entity.StudioVariable;
 import org.flowengine.studio.domain.repository.StudioPageRepository;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
@@ -17,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,7 +51,7 @@ public class StudioVariableApplicationService {
             throw new ServiceException("项目ID不能为空");
         }
         // N2-02：读取项目全局变量前经 StudioAccessGuard 校验项目归属（非本人且非管理员拒绝，匿名登录入口预览由守卫白名单放行）
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioVariableRepository.selectGlobalByProject(projectId);
     }
 
@@ -64,8 +64,37 @@ public class StudioVariableApplicationService {
         if (page == null || "1".equals(page.getDelFlag()) || page.getDeletedAt() != null) {
             throw new ServiceException("页面不存在或已删除");
         }
-        studioAccessGuard.assertProjectAccessible(page.getProjectId());
+        studioAccessGuard.assertAccessible(page.getProjectId());
         return studioVariableRepository.selectByPageId(pageId);
+    }
+
+    /**
+     * 项目级批量读：一次返回项目下全部「页面级」变量，按 pageId 分组。
+     * <p>
+     * 编辑器打开项目时前端原先逐页调 {@code GET /studio/variable/page/{pageId}}，
+     * 25 页就是 25 个请求（清单 A2）。这里一次查回、按页面分组。
+     * <p>
+     * 返回的 Map 键是 pageId 的字符串形式（雪花 ID 超出 JS 安全整数，必须按字符串给）；
+     * 值是与 {@code GET /studio/variable/page/{pageId}} 同构的列表（按 sort_no / id 升序）。
+     * 项目全局变量不在这里 —— 仍走 {@code GET /studio/variable/{projectId}}，口径不变。
+     *
+     * @param projectId 项目 ID
+     * @return pageId（字符串） → 该页页面变量
+     */
+    public Map<String, List<StudioVariable>> listPageScopedByProject(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessible(projectId);
+        List<StudioVariable> rows = studioVariableRepository.selectPageScopedByProject(projectId);
+        Map<String, List<StudioVariable>> byPage = new LinkedHashMap<>();
+        for (StudioVariable row : rows) {
+            if (row.getPageId() == null) {
+                continue;
+            }
+            byPage.computeIfAbsent(String.valueOf(row.getPageId()), key -> new ArrayList<>()).add(row);
+        }
+        return byPage;
     }
 
     /**
@@ -81,7 +110,7 @@ public class StudioVariableApplicationService {
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
         assertProjectExists(projectId);
         // N2-02：写/删变量前经 StudioAccessGuard 校验项目归属，禁止枚举 projectId 覆盖/删除他人变量
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         Long pageId = parseOptionalId(req.getPageId(), "页面ID");
         List<VariableGuard> upserts = normalizeUpserts(req);
         boolean needPage = pageId != null
@@ -114,20 +143,50 @@ public class StudioVariableApplicationService {
             studioVariableRepository.deleteByIds(deleteIds);
         }
 
-        List<StudioVariable> result = new ArrayList<>(upserts.size());
+        List<StudioVariable> results = new ArrayList<>(upserts.size());
+        List<StudioVariable> inserts = new ArrayList<>(upserts.size());
+        List<StudioVariable> updates = new ArrayList<>(upserts.size());
+        List<StudioVariable> updateTargets = new ArrayList<>(upserts.size());
+        List<VariableGuard> updateItems = new ArrayList<>(upserts.size());
         for (VariableGuard item : upserts) {
             if (item.id == null) {
-                result.add(insertOne(projectId, pageId, item, userId, now));
+                StudioVariable created = newInsert(projectId, pageId, item, userId, now);
+                inserts.add(created);
+                results.add(created);
             } else {
-                result.add(updateOne(projectId, pageId, item, userId, existingById.get(item.id)));
+                StudioVariable exist = existingById.get(item.id);
+                StudioVariable patch = newUpdatePatch(projectId, pageId, item, userId, exist);
+                updates.add(patch);
+                updateTargets.add(exist);
+                updateItems.add(item);
+                results.add(exist);
             }
         }
-        return result;
+        if (!inserts.isEmpty()) {
+            studioVariableRepository.insertBatch(inserts);
+        }
+        if (!updates.isEmpty()) {
+            if (studioVariableRepository.updateBatchWithRevision(updates) != updates.size()) {
+                throw new ServiceException("该变量已被其他会话修改，请刷新后重试", CONFLICT);
+            }
+            for (int i = 0; i < updates.size(); i++) {
+                StudioVariable exist = updateTargets.get(i);
+                VariableGuard item = updateItems.get(i);
+                exist.setName(item.name);
+                exist.setValue(item.value);
+                exist.setValueType(item.valueType);
+                exist.setSortNo(item.sortNo);
+                exist.setRevision(item.revision + 1);
+                exist.setTempId(item.tempId);
+            }
+        }
+        return results;
     }
 
     private void assertProjectExists(Long projectId) {
-        StudioProject project = studioProjectRepository.selectById(projectId);
-        if (project == null || "1".equals(project.getDelFlag())) {
+        // 只查 id / create_by 判存在，不再把 library_json 一起读回来
+        Map<Long, String> owners = studioProjectRepository.selectOwnersByIds(List.of(projectId));
+        if (!owners.containsKey(projectId)) {
             throw new ServiceException("项目不存在或已删除");
         }
     }
@@ -175,7 +234,8 @@ public class StudioVariableApplicationService {
         }
     }
 
-    private StudioVariable insertOne(Long projectId, Long pageId, VariableGuard item,
+    /** 构造待插入实体（不落库；主键由批量插入回写）。 */
+    private StudioVariable newInsert(Long projectId, Long pageId, VariableGuard item,
                                      String userId, LocalDateTime now) {
         Long resolvedPageId = SCOPE_PAGE.equals(item.scope) ? pageId : null;
         if (SCOPE_PAGE.equals(item.scope) && resolvedPageId == null) {
@@ -196,12 +256,12 @@ public class StudioVariableApplicationService {
                 .setUpdateTime(now)
                 .setDelFlag("0");
         entity.setTempId(item.tempId);
-        studioVariableRepository.insert(entity);
         return entity;
     }
 
-    private StudioVariable updateOne(Long projectId, Long pageId, VariableGuard item,
-                                     String userId, StudioVariable exist) {
+    /** 构造带乐观锁的更新补丁，并先做与逐条版一致的归属 / 版本号校验。 */
+    private StudioVariable newUpdatePatch(Long projectId, Long pageId, VariableGuard item,
+                                          String userId, StudioVariable exist) {
         if (exist == null) {
             throw new ServiceException("变量不存在或已被删除");
         }
@@ -216,7 +276,7 @@ public class StudioVariableApplicationService {
         if (item.revision == null) {
             throw new ServiceException("缺少版本号，无法保存变量");
         }
-        StudioVariable patch = new StudioVariable()
+        return new StudioVariable()
                 .setId(item.id)
                 .setRevision(item.revision)
                 .setName(item.name)
@@ -224,17 +284,6 @@ public class StudioVariableApplicationService {
                 .setValueType(item.valueType)
                 .setSortNo(item.sortNo)
                 .setUpdateBy(userId);
-        int rows = studioVariableRepository.updateWithRevision(patch);
-        if (rows == 0) {
-            throw new ServiceException("该变量已被其他会话修改，请刷新后重试", CONFLICT);
-        }
-        exist.setName(item.name);
-        exist.setValue(item.value);
-        exist.setValueType(item.valueType);
-        exist.setSortNo(item.sortNo);
-        exist.setRevision(item.revision + 1);
-        exist.setTempId(item.tempId);
-        return exist;
     }
 
     private List<VariableGuard> normalizeUpserts(StudioVariableBatchRequest req) {

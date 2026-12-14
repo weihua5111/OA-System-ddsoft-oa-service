@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,8 +52,38 @@ public class StudioEventApplicationService {
         if (page == null || "1".equals(page.getDelFlag()) || page.getDeletedAt() != null) {
             throw new ServiceException("页面不存在或已删除");
         }
-        studioAccessGuard.assertProjectAccessible(page.getProjectId());
+        studioAccessGuard.assertAccessible(page.getProjectId());
         return studioEventRepository.selectByPageId(pageId);
+    }
+
+    /**
+     * 项目级批量读：一次返回项目内全部事件，按 pageId 分组。
+     * <p>
+     * 编辑器打开项目时前端原先逐页调 {@code GET /studio/event/{pageId}}，
+     * 25 页就是 25 个请求（清单 A2）。这里一次查回、按页面分组，前端直接按下发的 Map 组装，
+     * 不再需要串行等待。
+     * <p>
+     * 返回的 Map 键是 pageId 的字符串形式（雪花 ID 超出 JS 安全整数，必须按字符串给，
+     * 否则前端拿到的键会丢精度）；值是与 {@code GET /studio/event/{pageId}} 完全同构的列表
+     * （同样按 sort_no / id 升序）。没有事件的页面不会出现在 Map 里。
+     *
+     * @param projectId 项目 ID
+     * @return pageId（字符串） → 该页全部事件
+     */
+    public Map<String, List<StudioEvent>> listByProject(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessible(projectId);
+        List<StudioEvent> rows = studioEventRepository.selectByProjectId(projectId);
+        Map<String, List<StudioEvent>> byPage = new LinkedHashMap<>();
+        for (StudioEvent row : rows) {
+            if (row.getPageId() == null) {
+                continue;
+            }
+            byPage.computeIfAbsent(String.valueOf(row.getPageId()), key -> new ArrayList<>()).add(row);
+        }
+        return byPage;
     }
 
     /**
@@ -69,7 +100,7 @@ public class StudioEventApplicationService {
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
         assertPageInProject(pageId, projectId);
         // R2-F-21：页面属于项目之外，再经 StudioAccessGuard 校验当前用户对项目的归属
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         List<StudioEventUpsertGuard> upserts = normalizeUpserts(req);
         List<Long> deleteIds = parseIdList(req.getDeleteIds(), "删除事件ID");
         if (deleteIds.isEmpty() && upserts.isEmpty()) {
@@ -94,15 +125,52 @@ public class StudioEventApplicationService {
             studioEventRepository.deleteByIds(deleteIds);
         }
 
-        List<StudioEvent> result = new ArrayList<>(upserts.size());
+        // 20261214（清单 D3）：原先前端一次保存 N 条事件就是 N 次 insert / N 次 update，
+        // 现在拆成「批量插入 + 批量乐观锁更新」两批写，事务内往返次数与条数脱钩。
+        List<StudioEvent> results = new ArrayList<>(upserts.size());
+        List<StudioEvent> inserts = new ArrayList<>(upserts.size());
+        List<StudioEvent> updates = new ArrayList<>(upserts.size());
+        // 与 updates 一一对应：落库用的补丁实体 / 回给前端的已有行 / 原始校验后的入参
+        List<StudioEvent> updateTargets = new ArrayList<>(upserts.size());
+        List<StudioEventUpsertGuard> updateItems = new ArrayList<>(upserts.size());
         for (StudioEventUpsertGuard item : upserts) {
             if (item.id == null) {
-                result.add(insertOne(projectId, pageId, item, userId, now));
+                StudioEvent created = newInsert(projectId, pageId, item, userId, now);
+                inserts.add(created);
+                results.add(created);
             } else {
-                result.add(updateOne(projectId, pageId, item, userId, existingById.get(item.id)));
+                StudioEvent exist = existingById.get(item.id);
+                StudioEvent patch = newUpdatePatch(projectId, pageId, item, userId, exist);
+                updates.add(patch);
+                updateTargets.add(exist);
+                updateItems.add(item);
+                // 回给前端的就是已有行本身，成功后再把新值刷上去（与逐条版的返回口径一致）
+                results.add(exist);
             }
         }
-        return result;
+        if (!inserts.isEmpty()) {
+            studioEventRepository.insertBatch(inserts);
+        }
+        if (!updates.isEmpty()) {
+            if (studioEventRepository.updateBatchWithRevision(updates) != updates.size()) {
+                // 与逐条版 rows==0 同一口径的冲突判定：有行没被推进 → 说明 revision 已过期
+                throw new ServiceException("该事件已被其他会话修改，请刷新后重试", CONFLICT);
+            }
+            for (int i = 0; i < updates.size(); i++) {
+                StudioEvent exist = updateTargets.get(i);
+                StudioEventUpsertGuard item = updateItems.get(i);
+                exist.setNodeId(item.nodeId);
+                exist.setScope(item.scope);
+                exist.setTrigger(item.trigger);
+                exist.setTriggerParam(item.triggerParam);
+                exist.setActions(item.actions);
+                exist.setSortNo(item.sortNo);
+                exist.setEnabled(item.enabled);
+                exist.setRevision(item.revision + 1);
+                exist.setTempId(item.tempId);
+            }
+        }
+        return results;
     }
 
     /**
@@ -147,7 +215,8 @@ public class StudioEventApplicationService {
         }
     }
 
-    private StudioEvent insertOne(Long projectId, Long pageId, StudioEventUpsertGuard item,
+    /** 构造待插入的实体（不落库；主键由批量插入回写）。 */
+    private StudioEvent newInsert(Long projectId, Long pageId, StudioEventUpsertGuard item,
                                   String userId, LocalDateTime now) {
         StudioEvent entity = new StudioEvent()
                 .setProjectId(projectId)
@@ -166,12 +235,16 @@ public class StudioEventApplicationService {
                 .setUpdateTime(now)
                 .setDelFlag("0");
         entity.setTempId(item.tempId);
-        studioEventRepository.insert(entity);
         return entity;
     }
 
-    private StudioEvent updateOne(Long projectId, Long pageId, StudioEventUpsertGuard item,
-                                  String userId, StudioEvent exist) {
+    /**
+     * 构造带乐观锁的更新补丁，并先做与逐条版完全一致的校验。
+     *
+     * @return 待批量更新（WHERE id + revision）的补丁实体
+     */
+    private StudioEvent newUpdatePatch(Long projectId, Long pageId, StudioEventUpsertGuard item,
+                                       String userId, StudioEvent exist) {
         if (exist == null) {
             throw new ServiceException("事件不存在或已被删除");
         }
@@ -181,7 +254,7 @@ public class StudioEventApplicationService {
         if (item.revision == null) {
             throw new ServiceException("缺少版本号，无法保存事件");
         }
-        StudioEvent patch = new StudioEvent()
+        return new StudioEvent()
                 .setId(item.id)
                 .setRevision(item.revision)
                 .setNodeId(item.nodeId)
@@ -192,20 +265,6 @@ public class StudioEventApplicationService {
                 .setSortNo(item.sortNo)
                 .setEnabled(item.enabled)
                 .setUpdateBy(userId);
-        int rows = studioEventRepository.updateWithRevision(patch);
-        if (rows == 0) {
-            throw new ServiceException("该事件已被其他会话修改，请刷新后重试", CONFLICT);
-        }
-        exist.setNodeId(item.nodeId);
-        exist.setScope(item.scope);
-        exist.setTrigger(item.trigger);
-        exist.setTriggerParam(item.triggerParam);
-        exist.setActions(item.actions);
-        exist.setSortNo(item.sortNo);
-        exist.setEnabled(item.enabled);
-        exist.setRevision(item.revision + 1);
-        exist.setTempId(item.tempId);
-        return exist;
     }
 
     private List<StudioEventUpsertGuard> normalizeUpserts(StudioEventBatchRequest req) {

@@ -37,8 +37,11 @@ import static org.mockito.Mockito.when;
  * 保证保存后预览即时刷新，同时保留缓存层降低 DB 压力。
  * <p>
  * 本测试锁定该结论：缓存挂在独立 Bean（StudioPreviewBundleCache）上并使用
- * @Cacheable + studioCacheManager、写接口使用 @CacheEvict(allEntries=true) + studioCacheManager、
- * 缓存配置使用 RedisCacheManager，且 Controller 自身不再挂 @Cacheable。
+ * @Cacheable + studioCacheManager、缓存配置使用 RedisCacheManager，且 Controller 自身不再挂 @Cacheable。
+ * <p>
+ * 20261214 起写接口的失效口径又收紧一档：页面 / 项目 / 画布 / 文件夹 / 版本恢复
+ * 全部改为应用层按 projectId 精准失效，Controller 上不再挂 {@code @CacheEvict(allEntries = true)}。
+ * 本类相应断言「Controller 上不得再挂注解」，精准失效本身的可观测断言在应用层单测里。
  */
 @Tag("local")
 class StudioProjectControllerTest {
@@ -126,50 +129,75 @@ class StudioProjectControllerTest {
 
     // ===================== 保存入口缓存失效 =====================
 
-    /** 项目保存必须让 preview-bundle 缓存整体失效（allEntries，不依赖 body 里的 projectId） */
+    /**
+     * 项目保存改为「按 projectId 精准失效」（清单 D2），不再 allEntries 全清。
+     *
+     * <p>
+     * 断言口径同步改：Controller 上不再有 @CacheEvict，改为调用
+     * {@link StudioPreviewBundleCache#evictProject(Long)}，只清被保存的那一个项目。
+     */
     @Test
-    void projectEdit_evictsPreviewBundleCache() throws Exception {
+    void projectEdit_evictsOnlyItsOwnProject() throws Exception {
+        StudioProjectApplicationService svc = mock(StudioProjectApplicationService.class);
+        Cache cache = mock(Cache.class);
+        CacheManager cacheManager = mock(CacheManager.class);
+        when(cacheManager.getCache(StudioCacheConfig.PREVIEW_BUNDLE_CACHE)).thenReturn(cache);
+        when(svc.update(org.mockito.ArgumentMatchers.any(StudioProject.class))).thenReturn(1);
+        StudioPreviewBundleCache bundleCache = new StudioPreviewBundleCache(svc, cacheManager);
+        StudioProjectController controller = new StudioProjectController(svc, bundleCache);
+
+        StudioProject entity = new StudioProject();
+        entity.setId(2100402580249108482L);
+        entity.setRevision(3);
+        controller.edit(entity);
+
+        verify(cache).evict(2100402580249108482L);
+        // 精准失效的前提：不再用 allEntries 注解
         Method method = StudioProjectController.class.getMethod("edit", StudioProject.class);
-        CacheEvict evict = method.getAnnotation(CacheEvict.class);
-        assertNotNull(evict, "项目保存必须带 @CacheEvict");
-        assertEquals(StudioCacheConfig.PREVIEW_BUNDLE_CACHE, evict.value()[0]);
-        assertTrue(evict.allEntries(), "保存画布/页面/项目后应整体清空 preview-bundle 缓存");
-        assertEquals("studioCacheManager", evict.cacheManager());
+        assertNull(method.getAnnotation(CacheEvict.class), "项目保存已改为精准失效，不得再挂 allEntries 全清");
     }
 
-    /** 画布保存必须让 preview-bundle 缓存整体失效 */
+    /** 画布保存改为应用层精准失效（20261214）；入参虽无 projectId，应用层归属校验时已读出该值 */
     @Test
-    void canvasEdit_evictsPreviewBundleCache() throws Exception {
+    void canvasEdit_evictionMovedToApplicationLayer() throws Exception {
         Method method = StudioCanvasController.class.getMethod("edit",
                 org.flowengine.studio.domain.model.entity.StudioCanvas.class);
-        CacheEvict evict = method.getAnnotation(CacheEvict.class);
-        assertNotNull(evict, "画布保存必须带 @CacheEvict");
-        assertEquals(StudioCacheConfig.PREVIEW_BUNDLE_CACHE, evict.value()[0]);
-        assertTrue(evict.allEntries(), "前端保存画布 body 不含 projectId，必须 allEntries 全清才能命中");
-        assertEquals("studioCacheManager", evict.cacheManager());
+        assertNull(method.getAnnotation(CacheEvict.class),
+                "画布保存改为应用层按 projectId 精准失效，不得再挂 allEntries 全清");
     }
 
-    /** 整页保存必须让 preview-bundle 缓存整体失效 */
+    /** 画布其余写入口同样不得再挂 allEntries（新建 / 排序 / 恢复 / 软删 / 彻底删 / 移夹） */
     @Test
-    void pageEdit_evictsPreviewBundleCache() throws Exception {
+    void canvasWrites_evictionMovedToApplicationLayer() throws Exception {
+        assertEvictAnnotationRemoved(StudioCanvasController.class.getMethod("add",
+                org.flowengine.studio.domain.model.entity.StudioCanvas.class), "新建画布");
+        assertEvictAnnotationRemoved(StudioCanvasController.class.getMethod("updateOrder", java.util.List.class), "画布排序");
+        assertEvictAnnotationRemoved(StudioCanvasController.class.getMethod("restore", String.class), "恢复画布");
+        assertEvictAnnotationRemoved(StudioCanvasController.class.getMethod("remove", String.class), "软删画布");
+        assertEvictAnnotationRemoved(StudioCanvasController.class.getMethod("purge", String.class), "彻底删除画布");
+        assertEvictAnnotationRemoved(StudioCanvasController.class.getMethod("assignFolder", java.util.Map.class), "画布移夹");
+    }
+
+    /**
+     * 整页保存的缓存失效下沉到应用层（清单 D2），Controller 不再挂注解。
+     *
+     * <p>
+     * 精准失效的可观测断言在 {@code StudioPageApplicationServiceTest#updateEvictsOnlyItsOwnProject}
+     * ——那里能直接验证「只失效该页所属项目」。
+     */
+    @Test
+    void pageEdit_evictionMovedToApplicationLayer() throws Exception {
         Method method = StudioPageController.class.getMethod("edit", StudioPage.class);
-        CacheEvict evict = method.getAnnotation(CacheEvict.class);
-        assertNotNull(evict, "页面保存必须带 @CacheEvict");
-        assertEquals(StudioCacheConfig.PREVIEW_BUNDLE_CACHE, evict.value()[0]);
-        assertTrue(evict.allEntries(), "前端保存页面 body 不含 projectId，必须 allEntries 全清才能命中");
-        assertEquals("studioCacheManager", evict.cacheManager());
+        assertNull(method.getAnnotation(CacheEvict.class),
+                "页面保存改为应用层按 projectId 精准失效，不得再挂 allEntries 全清");
     }
 
-    /** 差分保存（前端自动保存实际走 PUT /studio/page/patch）也必须失效缓存 */
+    /** 差分保存（前端自动保存实际走 PUT /studio/page/patch）同样由应用层精准失效 */
     @Test
-    void pagePatch_evictsPreviewBundleCache() throws Exception {
-        Method method = StudioPageController.class.getMethod("patch",
-                StudioPagePatchRequest.class);
-        CacheEvict evict = method.getAnnotation(CacheEvict.class);
-        assertNotNull(evict, "页面差分保存必须带 @CacheEvict");
-        assertEquals(StudioCacheConfig.PREVIEW_BUNDLE_CACHE, evict.value()[0]);
-        assertTrue(evict.allEntries(), "差分保存同样改变页面内容，必须 allEntries 全清");
-        assertEquals("studioCacheManager", evict.cacheManager());
+    void pagePatch_evictionMovedToApplicationLayer() throws Exception {
+        Method method = StudioPageController.class.getMethod("patch", StudioPagePatchRequest.class);
+        assertNull(method.getAnnotation(CacheEvict.class),
+                "差分保存同样改为应用层精准失效，不得再挂 allEntries 全清");
     }
 
     /**
@@ -181,10 +209,10 @@ class StudioProjectControllerTest {
      * 预览仍返回 5 分钟内的旧缓存。
      */
     @Test
-    void folderWrites_evictPreviewBundleCache() throws Exception {
-        assertEvictAnnotation(StudioFolderController.class.getMethod("add", StudioFolder.class), "新建文件夹");
-        assertEvictAnnotation(StudioFolderController.class.getMethod("edit", StudioFolder.class), "改名文件夹");
-        assertEvictAnnotation(StudioFolderController.class.getMethod("remove", String.class), "删除文件夹");
+    void folderWrites_evictionMovedToApplicationLayer() throws Exception {
+        assertEvictAnnotationRemoved(StudioFolderController.class.getMethod("add", StudioFolder.class), "新建文件夹");
+        assertEvictAnnotationRemoved(StudioFolderController.class.getMethod("edit", StudioFolder.class), "改名文件夹");
+        assertEvictAnnotationRemoved(StudioFolderController.class.getMethod("remove", String.class), "删除文件夹");
     }
 
     /**
@@ -195,17 +223,14 @@ class StudioProjectControllerTest {
      * 而 content 在 bundle 的 pages 里；原先不失效，恢复后预览显示旧内容。
      */
     @Test
-    void versionRestore_evictsPreviewBundleCache() throws Exception {
+    void versionRestore_evictionMovedToApplicationLayer() throws Exception {
         Method method = StudioVersionController.class.getMethod("restore", String.class);
-        assertEvictAnnotation(method, "恢复版本");
+        assertNull(method.getAnnotation(CacheEvict.class),
+                "版本恢复由页面服务按 projectId 精准失效，不得再挂 allEntries 全清");
     }
 
     /** 校验单个写方法上的失效注解契约 */
-    private void assertEvictAnnotation(Method method, String scene) {
-        CacheEvict evict = method.getAnnotation(CacheEvict.class);
-        assertNotNull(evict, scene + "必须带 @CacheEvict，否则预览会显示旧数据（最长 5 分钟）");
-        assertEquals(StudioCacheConfig.PREVIEW_BUNDLE_CACHE, evict.value()[0]);
-        assertTrue(evict.allEntries(), scene + "无法从入参拿到 projectId，必须 allEntries 全清");
-        assertEquals("studioCacheManager", evict.cacheManager());
+    private void assertEvictAnnotationRemoved(Method method, String scene) {
+        assertNull(method.getAnnotation(CacheEvict.class), scene + "不得再挂 allEntries 全清");
     }
 }

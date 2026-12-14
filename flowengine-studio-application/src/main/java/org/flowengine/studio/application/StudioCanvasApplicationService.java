@@ -3,6 +3,7 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.model.entity.StudioFolder;
 import org.flowengine.studio.domain.repository.StudioCanvasRepository;
@@ -13,12 +14,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Studio 画布应用服务（文档 17 N1）
- *
+ * <p>
+ * <b>20261214 缓存失效口径</b>：写入口原先靠 Controller 上的
+ * {@code @CacheEvict(allEntries = true)}，改一次画布就把<b>所有项目</b>的预览包缓存清空。
+ * 现在与页面服务同一口径：Controller 不再承担缓存职责，由本类按「本次真正动过的 projectId」
+ * 精准失效。这些写路径本来就已经把画布行读出来做归属校验了，项目 ID 是现成的，不额外查库。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -29,6 +36,8 @@ public class StudioCanvasApplicationService {
     private final StudioFolderRepository studioFolderRepository;
     /** 画布归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
+    /** 预览包缓存精准失效器（按项目失效，不再全清） */
+    private final StudioPreviewCacheInvalidator previewCacheInvalidator;
 
     private static final int DEFAULT_WIDTH = 1440;
     private static final int DEFAULT_HEIGHT = 900;
@@ -38,7 +47,7 @@ public class StudioCanvasApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioCanvasRepository.selectListByProject(projectId);
     }
 
@@ -47,7 +56,7 @@ public class StudioCanvasApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioCanvasRepository.selectTrashByProject(projectId);
     }
 
@@ -56,7 +65,7 @@ public class StudioCanvasApplicationService {
         if (canvas == null || canvas.getDeletedAt() != null) {
             throw new ServiceException("画布不存在或已在回收站");
         }
-        studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
+        studioAccessGuard.assertAccessible(canvas.getProjectId());
         return canvas;
     }
 
@@ -69,7 +78,7 @@ public class StudioCanvasApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getCanvasName())) {
             entity.setCanvasName(DEFAULT_NAME);
         }
@@ -94,6 +103,8 @@ public class StudioCanvasApplicationService {
         entity.setRevision(0);
         entity.setDeletedAt(null);
         studioCanvasRepository.insert(entity);
+        // 新增画布改变项目结构，精准失效该项目预览包（不再全清所有项目）
+        previewCacheInvalidator.evictProject(entity.getProjectId());
         return entity.getId();
     }
 
@@ -125,7 +136,7 @@ public class StudioCanvasApplicationService {
             throw new ServiceException("画布不存在或已在回收站");
         }
         try {
-            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+            studioAccessGuard.assertAccessible(exist.getProjectId());
         } catch (Exception e) {
             log.debug("[StudioSave] 画布保存失败: 项目权限校验不通过, canvasId=" + entity.getId()
                     + ", projectId=" + exist.getProjectId());
@@ -149,6 +160,8 @@ public class StudioCanvasApplicationService {
         }
         log.debug("[StudioSave] 画布保存成功: canvasId=" + entity.getId()
                 + ", newRevision=" + (entity.getRevision() + 1));
+        // 保存后精准失效该项目的预览包（原先 Controller 上 allEntries 全清所有项目）
+        previewCacheInvalidator.evictProject(exist.getProjectId());
         return entity.getRevision() + 1;
     }
 
@@ -161,7 +174,7 @@ public class StudioCanvasApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         Integer maxRevision = studioCanvasRepository.selectMaxRevisionByProject(projectId);
         return maxRevision == null ? 0 : maxRevision;
     }
@@ -171,6 +184,8 @@ public class StudioCanvasApplicationService {
         if (orders == null || orders.isEmpty()) {
             return;
         }
+        // 排序影响预览顺序：按本次真正动过的项目精准失效（跨项目混排时每个项目各失效一次）
+        Set<Long> touchedProjects = new LinkedHashSet<>();
         for (Map<String, Object> item : orders) {
             Object idObj = item.get("id");
             Object orderObj = item.get("sortOrder");
@@ -191,9 +206,11 @@ public class StudioCanvasApplicationService {
             if (c == null) {
                 continue;
             }
-            studioAccessGuard.assertProjectAccessible(c.getProjectId());
+            studioAccessGuard.assertAccessible(c.getProjectId());
             studioCanvasRepository.updateSortOrder(id, sortOrder);
+            touchedProjects.add(c.getProjectId());
         }
+        evictProjects(touchedProjects);
     }
 
     /**
@@ -219,7 +236,7 @@ public class StudioCanvasApplicationService {
                 throw new ServiceException("画布不存在或已在回收站");
             }
             // 逐项目校验归属，含批量列表里的每一个
-            studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
+            studioAccessGuard.assertAccessible(canvas.getProjectId());
             deletePerProject.merge(canvas.getProjectId(), 1, Integer::sum);
         }
         for (Map.Entry<Long, Integer> entry : deletePerProject.entrySet()) {
@@ -229,6 +246,8 @@ public class StudioCanvasApplicationService {
             }
         }
         studioCanvasRepository.softDeleteByIds(ids);
+        // 移入回收站改变项目结构：按本次真正动过的项目精准失效（canvases 已按项目分组过，直接复用）
+        evictProjects(deletePerProject.keySet());
     }
 
     /** 从回收站恢复（G4-4 校验画布归属） */
@@ -241,10 +260,14 @@ public class StudioCanvasApplicationService {
             StudioCanvas c = studioCanvasRepository.selectById(id);
             return c == null ? null : c.getProjectId();
         }, "画布");
+        // 先把项目 ID 取出来再恢复：恢复后行仍可查，但这里统一按「操作前快照」收集，
+        // 与 purge（操作后可能查不到）保持同一口径。selectByIds 含回收站，一次批量查，无 N+1。
+        Set<Long> touchedProjects = collectProjectIds(ids);
         int rows = studioCanvasRepository.restoreByIds(ids);
         if (rows == 0) {
             throw new ServiceException("没有可恢复的画布");
         }
+        evictProjects(touchedProjects);
     }
 
     /** 回收站彻底删除（逻辑删 del_flag；G4-4 校验画布归属） */
@@ -257,9 +280,33 @@ public class StudioCanvasApplicationService {
             StudioCanvas c = studioCanvasRepository.selectById(id);
             return c == null ? null : c.getProjectId();
         }, "画布");
+        // 彻底删除后行就查不到了，项目 ID 必须在删除前收集
+        Set<Long> touchedProjects = collectProjectIds(ids);
         int rows = studioCanvasRepository.purgeByIds(ids);
         if (rows == 0) {
             throw new ServiceException("没有可彻底删除的画布");
+        }
+        evictProjects(touchedProjects);
+    }
+
+    /** 批量取这些画布所属的项目 ID（去重）。selectByIds 含回收站，一次查完。 */
+    private Set<Long> collectProjectIds(List<Long> ids) {
+        Set<Long> projectIds = new LinkedHashSet<>();
+        for (StudioCanvas canvas : studioCanvasRepository.selectByIds(ids)) {
+            if (canvas.getProjectId() != null) {
+                projectIds.add(canvas.getProjectId());
+            }
+        }
+        return projectIds;
+    }
+
+    /** 逐个项目精准失效预览包缓存；空集合直接返回。 */
+    private void evictProjects(Set<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return;
+        }
+        for (Long projectId : projectIds) {
+            previewCacheInvalidator.evictProject(projectId);
         }
     }
 
@@ -284,7 +331,7 @@ public class StudioCanvasApplicationService {
             throw new ServiceException("画布不存在或已在回收站");
         }
         // 移夹同样校验画布归属
-        studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
+        studioAccessGuard.assertAccessible(canvas.getProjectId());
         if (folderId != null) {
             StudioFolder folder = studioFolderRepository.selectById(folderId);
             if (folder == null) {
@@ -298,5 +345,7 @@ public class StudioCanvasApplicationService {
         if (rows == 0) {
             throw new ServiceException("更新画布文件夹失败");
         }
+        // 画布归属文件夹变化影响预览结构，精准失效该项目预览包
+        previewCacheInvalidator.evictProject(canvas.getProjectId());
     }
 }

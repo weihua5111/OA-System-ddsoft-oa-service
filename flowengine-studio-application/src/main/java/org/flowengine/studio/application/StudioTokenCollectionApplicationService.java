@@ -37,7 +37,7 @@ public class StudioTokenCollectionApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioTokenCollectionRepository.selectListByProject(projectId);
     }
 
@@ -51,7 +51,7 @@ public class StudioTokenCollectionApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
-        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
+        studioAccessGuard.assertAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getCollectionName())) {
             throw new ServiceException("变量集合名称不能为空");
         }
@@ -89,7 +89,7 @@ public class StudioTokenCollectionApplicationService {
             throw new ServiceException("变量集合不存在或已被删除");
         }
         // 更新前校验集合归属
-        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+        studioAccessGuard.assertAccessible(exist.getProjectId());
         boolean readonly = "1".equals(exist.getIsReadonly());
         if (readonly) {
             // 内置集：只接受 modes / tokens；改名直接拒
@@ -124,7 +124,7 @@ public class StudioTokenCollectionApplicationService {
                 continue;
             }
             // 删除前校验集合归属
-            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+            studioAccessGuard.assertAccessible(exist.getProjectId());
             if ("1".equals(exist.getIsReadonly())) {
                 throw new ServiceException("内置变量集合不能删除");
             }

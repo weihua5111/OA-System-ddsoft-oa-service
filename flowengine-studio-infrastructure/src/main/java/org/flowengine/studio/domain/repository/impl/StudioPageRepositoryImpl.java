@@ -12,8 +12,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Studio 页面仓储实现（DDD Infrastructure 层）
@@ -269,5 +274,146 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
     @Override
     public List<StudioPage> selectBatchByIds(Collection<Long> ids) {
         return StudioPageConverter.toDomainList(studioPageMapper.selectBatchIds(ids));
+    }
+
+    /**
+     * 只读 content 一列。
+     * <p>
+     * 列表接口要按需带回「首页 content」：只取第一页的大字段，
+     * 不必把整行（含 create_by/update_by 等）再读一遍。
+     */
+    @Override
+    public String selectContentById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<StudioPagePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPagePO::getContent)
+               .eq(StudioPagePO::getId, id)
+               .eq(StudioPagePO::getDelFlag, NOT_DELETED);
+        StudioPagePO po = studioPageMapper.selectOne(wrapper);
+        return po == null ? null : po.getContent();
+    }
+
+    /**
+     * 批量读轻量列（不含 content）。
+     * <p>
+     * 批量删除要逐页判断「在不在回收站」「挂在哪张画布」，原先用 selectById 逐条读，
+     * 每页都把整份 content 读回来再丢掉。这里一次查询只取判定需要的几列。
+     */
+    @Override
+    public List<StudioPage> selectLiteByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<StudioPagePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPagePO::getId, StudioPagePO::getProjectId, StudioPagePO::getCanvasId,
+                StudioPagePO::getDeletedAt, StudioPagePO::getDelFlag)
+               .in(StudioPagePO::getId, ids)
+               .eq(StudioPagePO::getDelFlag, NOT_DELETED);
+        return StudioPageConverter.toDomainList(studioPageMapper.selectList(wrapper));
+    }
+
+    /**
+     * 批量取 id → project_id（列裁剪）。
+     * <p>
+     * 批量删除 / 恢复 / 排序这类入口只需要知道「每页属于哪个项目」，
+     * 原来的逐条 selectById 会把 content 一起读回来，代价完全没必要。
+     */
+    @Override
+    public Map<Long, Long> selectProjectIdsByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        LambdaQueryWrapper<StudioPagePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPagePO::getId, StudioPagePO::getProjectId)
+               .in(StudioPagePO::getId, ids)
+               .eq(StudioPagePO::getDelFlag, NOT_DELETED);
+        List<StudioPagePO> rows = studioPageMapper.selectList(wrapper);
+        Map<Long, Long> out = new HashMap<>(rows.size());
+        for (StudioPagePO row : rows) {
+            if (row.getId() != null && row.getProjectId() != null) {
+                out.put(row.getId(), row.getProjectId());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * 批量判存在，只查 id。
+     * <p>
+     * 协作压实原先把整页 content 全读回来只为了判存在，26 页项目每 5 秒白读一遍全量内容。
+     * 判定口径与 selectBatchByIds 一致：不过滤 del_flag / deleted_at，只问「这行在不在」。
+     */
+    @Override
+    public Set<Long> selectExistingIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Set.of();
+        }
+        LambdaQueryWrapper<StudioPagePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPagePO::getId).in(StudioPagePO::getId, ids);
+        List<StudioPagePO> rows = studioPageMapper.selectList(wrapper);
+        Set<Long> out = new HashSet<>(rows.size());
+        for (StudioPagePO row : rows) {
+            if (row.getId() != null) {
+                out.add(row.getId());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * 批量更新排序序号。
+     * <p>
+     * 排序保存在事务内逐条 update，页数多时往返次数与页数成正比。
+     * 这里构造只带 id / sort_order / update_time 的 PO，交给 MP 的批处理通道，
+     * 逐行语义（按 id 更新、仅活跃页生效）与 {@link #updateSortOrder} 保持一致。
+     */
+    @Override
+    public int updateSortOrders(Map<Long, Integer> sortOrders) {
+        if (sortOrders == null || sortOrders.isEmpty()) {
+            return 0;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        List<StudioPagePO> rows = new ArrayList<>(sortOrders.size());
+        for (Map.Entry<Long, Integer> entry : sortOrders.entrySet()) {
+            if (entry.getKey() == null || entry.getValue() == null) {
+                continue;
+            }
+            rows.add(new StudioPagePO()
+                    .setId(entry.getKey())
+                    .setSortOrder(entry.getValue())
+                    .setUpdateTime(now));
+        }
+        if (rows.isEmpty()) {
+            return 0;
+        }
+        boolean ok = studioPageMapper.updateBatchById(rows);
+        return ok ? rows.size() : 0;
+    }
+
+    /**
+     * 批量更新（含 content），协作压实写脏页用。
+     * <p>
+     * 逐页 updateById 会让一次压实产生 N 次往返；这里走 MP 批处理，只在 po 里带上
+     * 幂等可覆盖的列（content / page_name / update_time），未设置的列不会被 SET。
+     */
+    @Override
+    public int updateBatchById(Collection<StudioPage> entities) {
+        if (entities == null || entities.isEmpty()) {
+            return 0;
+        }
+        List<StudioPagePO> rows = new ArrayList<>(entities.size());
+        for (StudioPage entity : entities) {
+            if (entity == null || entity.getId() == null) {
+                continue;
+            }
+            rows.add(StudioPageConverter.toPO(entity));
+        }
+        if (rows.isEmpty()) {
+            return 0;
+        }
+        boolean ok = studioPageMapper.updateBatchById(rows);
+        return ok ? rows.size() : 0;
     }
 }

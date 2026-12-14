@@ -2,11 +2,9 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioCanvasApplicationService;
-import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,7 +13,11 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * Studio 画布 REST（文档 17 N1）
- *
+ * <p>
+ * <b>20261214 缓存失效口径</b>：本类的写接口原先都挂
+ * {@code @CacheEvict(allEntries = true)}，改一次画布就把<b>所有项目</b>的预览包缓存清空。
+ * 现在改为由应用层按「本次真正动过的 projectId」精准失效（画布写路径本来就为了归属校验
+ * 把画布行读出来了，项目 ID 是现成的），Controller 不再承担缓存职责。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -60,10 +62,9 @@ public class StudioCanvasController {
 
     /**
      * 新建画布（返回字符串 ID）
-     * 新增画布改变项目结构，失效 preview-bundle 缓存。
+     * 新增画布改变项目结构，应用层按 projectId 精准失效 preview-bundle 缓存。
      */
     @PostMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioCanvas entity) {
         Long id = studioCanvasService.insert(entity);
         // 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
@@ -72,12 +73,12 @@ public class StudioCanvasController {
 
     /**
      * 更新元信息，返回新 revision。
-     * 保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
-     * 前端保存画布 body 不含 projectId（只有 id/revision/background），
-     * 故不能用 key="#entity.projectId"（会得到 null 无法命中缓存项），改为 allEntries 全清。
+     * <p>
+     * 前端保存画布 body 不含 projectId（只有 id/revision/background），所以不能在注解上用
+     * {@code key="#entity.projectId"}（会得到 null、失效打空）。应用层按库里读出的
+     * {@code exist.getProjectId()} 精准失效。
      */
     @PutMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioCanvas entity) {
         // 保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
         log.debug("[StudioSave] PUT /studio/canvas 到达: canvasId={}, revision={}, backgroundPresent={}",
@@ -86,10 +87,9 @@ public class StudioCanvasController {
     }
 
     /**
-     * 排序变化影响预览顺序，失效 preview-bundle 缓存。
+     * 排序变化影响预览顺序，应用层按去重后的 projectId 精准失效。
      */
     @PutMapping("/order")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> updateOrder(@RequestBody List<Map<String, Object>> orders) {
         studioCanvasService.updateSortOrders(orders);
         return R.ok();
@@ -97,10 +97,9 @@ public class StudioCanvasController {
 
     /**
      * 从回收站恢复
-     * 恢复画布改变项目结构，失效 preview-bundle 缓存。
+     * 恢复画布改变项目结构，应用层按 projectId 精准失效。
      */
     @PutMapping("/restore/{ids}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> restore(@PathVariable String ids) {
         List<Long> idList = StudioIds.parseList(ids);
         if (idList.isEmpty()) {
@@ -112,10 +111,9 @@ public class StudioCanvasController {
 
     /**
      * 软删进回收站
-     * 删除画布改变项目结构，失效 preview-bundle 缓存。
+     * 删除画布改变项目结构，应用层按 projectId 精准失效。
      */
     @DeleteMapping("/{ids}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = StudioIds.parseList(ids);
         if (idList.isEmpty()) {
@@ -128,10 +126,9 @@ public class StudioCanvasController {
 
     /**
      * 回收站彻底删除
-     * 彻底删除画布改变项目结构，失效 preview-bundle 缓存。
+     * 彻底删除画布改变项目结构，应用层按 projectId 精准失效。
      */
     @DeleteMapping("/purge/{ids}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> purge(@PathVariable String ids) {
         List<Long> idList = StudioIds.parseList(ids);
         if (idList.isEmpty()) {
@@ -144,12 +141,10 @@ public class StudioCanvasController {
     /**
      * 设置画布归属文件夹（文档 17 C9）。
      * body: { "id": "画布id", "folderId": "文件夹id"|null }
-     */
-    /**
-     * 画布归属文件夹变化影响预览结构，失效 preview-bundle 缓存。
+     * <p>
+     * 画布归属文件夹变化影响预览结构，应用层按 projectId 精准失效。
      */
     @PutMapping("/folder")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> assignFolder(@RequestBody Map<String, Object> body) {
         Object idObj = body == null ? null : body.get("id");
         if (idObj == null) {

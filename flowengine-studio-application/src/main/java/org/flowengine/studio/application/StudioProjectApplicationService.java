@@ -255,7 +255,7 @@ public class StudioProjectApplicationService {
         }
         // 更新前校验归属，防越权改名 / 改类型
         try {
-            studioAccessGuard.assertProjectAccessible(entity.getId());
+            studioAccessGuard.assertAccessible(entity.getId());
         } catch (Exception e) {
             log.debug("[StudioSave] 项目保存失败: 项目权限校验不通过, projectId=" + entity.getId());
             throw e;
@@ -294,7 +294,7 @@ public class StudioProjectApplicationService {
             throw new ServiceException("项目ID不能为空");
         }
         // 收藏他人项目同样属于越权写操作
-        studioAccessGuard.assertProjectAccessible(id);
+        studioAccessGuard.assertAccessible(id);
         if (!"0".equals(starred) && !"1".equals(starred)) {
             throw new ServiceException("收藏状态取值非法");
         }
@@ -308,7 +308,7 @@ public class StudioProjectApplicationService {
      * 统计项目下的页面数（列表页展示用；G4-4 校验归属后再统计）。
      */
     public long countPages(Long projectId) {
-        studioAccessGuard.assertProjectAccessible(projectId);
+        studioAccessGuard.assertAccessible(projectId);
         return studioProjectRepository.countPages(projectId);
     }
 
@@ -354,10 +354,8 @@ public class StudioProjectApplicationService {
         }
         // 先去重：同一个 id 重复出现会让后面的「影响行数 == 请求条数」校验误判成删除失败
         List<Long> uniqueIds = ids.stream().distinct().toList();
-        for (Long id : uniqueIds) {
-            // 逐项目校验归属：非管理员只能删自己的项目
-            studioAccessGuard.assertProjectAccessible(id);
-        }
+        // 去重后的项目集合一次性校验归属（原先逐条查库、逐条校验）
+        studioAccessGuard.assertProjectsAccessible(uniqueIds);
         int rows = studioProjectRepository.deleteByIds(uniqueIds);
         if (rows != uniqueIds.size()) {
             throw new ServiceException("项目不存在或已被删除，本次删除已取消");

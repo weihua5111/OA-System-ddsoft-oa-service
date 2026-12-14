@@ -8,6 +8,14 @@ import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
 /**
  * Studio 归属访问守卫（G4-4）
  * <p>
@@ -22,7 +30,18 @@ import org.springframework.stereotype.Component;
  *       若一律拒绝会导致升级后老文档全部不可访问；</li>
  *   <li>其余情况必须 createBy == 当前登录用户，否则拒绝。</li>
  * </ul>
- *
+ * <p>
+ * <b>20261214 性能改造（清单 P0-6）</b>：归属判定只需要「创建人」一个字段，原先却用
+ * {@code selectById} 把整个项目行（含 library_json 组件库快照）读回来。首屏每个接口校验一次、
+ * 后台水合每页再校验一次，整行读的开销与收益完全不成比例。现在：
+ * <ul>
+ *   <li>{@link #assertAccessible(Long)} —— 常规入口用它，只查 {@code id / create_by}；</li>
+ *   <li>{@link #assertProjectAccessible(Long)} —— 仅保留给「需要拿到完整项目行」的两个调用方
+ *       （项目详情、预览指纹，要用 revision / libraryJson），语义与改造前一致；</li>
+ *   <li>{@link #assertProjectsAccessible(Collection)} —— 批量场景先一次性取回 id→create_by，
+ *       再对去重后的项目集合校验，不再在循环里逐个查库。</li>
+ * </ul>
+ * 放行规则一条未改：管理员、匿名登录入口白名单、createBy 为空的历史数据仍然放行。
  */
 @Component
 @RequiredArgsConstructor
@@ -32,7 +51,57 @@ public class StudioAccessGuard {
     private final StudioLoginEntryWhitelist loginEntryWhitelist;
 
     /**
-     * 校验当前用户对指定项目可访问，返回该项目实体。
+     * 校验当前用户对指定项目可访问（轻量版，不返回项目实体）。
+     * <p>
+     * 绝大多数调用方只关心「能不能访问」，不需要项目行本身，用这条即可。
+     *
+     * @throws ServiceException 项目不存在、或当前用户无权访问
+     */
+    public void assertAccessible(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        Map<Long, String> owners = studioProjectRepository.selectOwnersByIds(List.of(projectId));
+        if (!owners.containsKey(projectId)) {
+            throw new ServiceException("项目不存在或已被删除");
+        }
+        assertOwnership(projectId, owners.get(projectId));
+    }
+
+    /**
+     * 校验当前用户对一批项目均可访问：一次查询取回全部 create_by，再逐项目套用放行规则。
+     *
+     * @param projectIds 项目 ID 集合（自动去重；空集合直接返回）
+     * @throws ServiceException 任一项目不存在、或当前用户无权访问
+     */
+    public void assertProjectsAccessible(Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return;
+        }
+        Set<Long> distinct = new LinkedHashSet<>();
+        for (Long id : projectIds) {
+            if (id == null) {
+                throw new ServiceException("项目ID不能为空");
+            }
+            distinct.add(id);
+        }
+        if (distinct.isEmpty()) {
+            return;
+        }
+        Map<Long, String> owners = studioProjectRepository.selectOwnersByIds(distinct);
+        for (Long id : distinct) {
+            if (!owners.containsKey(id)) {
+                throw new ServiceException("项目不存在或已被删除");
+            }
+            assertOwnership(id, owners.get(id));
+        }
+    }
+
+    /**
+     * 校验并返回完整项目实体。
+     * <p>
+     * 只有确实要用项目字段（revision / libraryJson 等）的入口才走这里，
+     * 其余一律用 {@link #assertAccessible(Long)} 以免读回大字段。
      *
      * @throws ServiceException 项目不存在、或当前用户无权访问
      */
@@ -44,55 +113,101 @@ public class StudioAccessGuard {
         if (project == null) {
             throw new ServiceException("项目不存在或已被删除");
         }
-        if (LoginHelper.isAdmin()) {
-            return project;
-        }
-        // 匿名预览让位。
-        //
-        // 管理员把登录风格设为「全自定义」并指向 Studio 预览页时，未登录用户会被前端路由守卫
-        // 直接送到该预览页，页面必需拉 preview-bundle 等项目数据；此刻没有登录用户可比对
-        // createBy，走下面的归属判定必然抛「无权访问该项目」
-        // （20261014 实测：preview-bundle 返回 HTTP 200 + 业务码 500「无权访问该项目」，
-        // 前端弹 toast 并停在「the backend request error + 重试」页）。
-        //
-        // 收敛条件：① 当前确实未登录；② 该项目正是配置里的登录入口项目。
-        // 安全性：能走到这里的匿名请求必然是白名单已放行的那三个只读接口
-        // （preview-bundle / variable / event / variable-page），写接口匿名在
-        // Sa-Token 拦截器就被 401 挡下，根本到不了业务层；
-        // 而 isLoginEntryProject 只认「配置里指向的那个项目」，别的项目仍按原规则拒绝。
-        if (!LoginHelper.isLogin() && loginEntryWhitelist.isLoginEntryProject(projectId)) {
-            return project;
-        }
-        String owner = project.getCreateBy();
-        if (owner == null || owner.isBlank()) {
-            // 历史数据无归属标识，放行（见类注释）
-            return project;
-        }
-        if (!owner.equals(LoginHelper.getUserIdStr())) {
-            throw new ServiceException("无权访问该项目");
-        }
+        assertOwnership(projectId, project.getCreateBy());
         return project;
     }
 
     /**
-     * 对一批实体逐个解析其 projectId 并校验归属（批量删除 / 批量恢复类入口用）。
+     * 对一批实体解析其 projectId 并校验归属（批量删除 / 批量恢复类入口用）。
+     * <p>
+     * 归属校验本身已经合并成一次查询（见 {@link #assertProjectsAccessible(Collection)}），
+     * 但「实体 → 项目」的解析仍按 {@code projectIdResolver} 逐条进行 —— 各实体类型的仓储
+     * 批量读能力不同，这里只保证项目校验不再是 N 次。
      *
      * @param ids               实体 ID 列表
      * @param projectIdResolver 由实体 ID 解析所属项目 ID；返回 null 的实体视为不存在，直接跳过
      * @param entityName        实体名（用于错误文案，如"页面""画布"）
      */
-    public void assertEntitiesAccessible(java.util.List<Long> ids,
-                                         java.util.function.Function<Long, Long> projectIdResolver,
+    public void assertEntitiesAccessible(List<Long> ids,
+                                         Function<Long, Long> projectIdResolver,
                                          String entityName) {
+        assertEntitiesAccessibleBatch(ids, batch(projectIdResolver), entityName);
+    }
+
+    /**
+     * 批量实体归属校验（可批量解析版）。
+     * <p>
+     * 与上一条的区别只在解析方式：{@code projectIdBatchResolver} 一次拿到整批实体 ID，
+     * 由调用方用仓储的列裁剪批量查询换回 id→projectId，往返次数从 N 降到 1。
+     * <p>
+     * 单独起名而不重载：两个 {@code Function} 参数的方法引用/ lambda 在 javac 下会互相
+     * 争抢重载解析（对引用不明确），调用点可读性也差。
+     *
+     * @param ids                      实体 ID 列表
+     * @param projectIdBatchResolver   实体 ID 集合 → （实体 ID → 项目 ID）；缺失的实体不出现在结果里
+     * @param entityName               实体名（错误文案用）
+     */
+    public void assertEntitiesAccessibleBatch(List<Long> ids,
+                                              Function<Collection<Long>, Map<Long, Long>> projectIdBatchResolver,
+                                              String entityName) {
         if (ids == null || ids.isEmpty()) {
             return;
         }
-        for (Long id : ids) {
-            Long projectId = projectIdResolver.apply(id);
-            if (projectId == null) {
-                continue;
+        Set<Long> distinctIds = new LinkedHashSet<>(ids);
+        Map<Long, Long> resolved = projectIdBatchResolver == null
+                ? Map.of()
+                : projectIdBatchResolver.apply(distinctIds);
+        List<Long> projectIds = new ArrayList<>(resolved.size());
+        for (Long entityId : distinctIds) {
+            Long projectId = resolved == null ? null : resolved.get(entityId);
+            if (projectId != null) {
+                projectIds.add(projectId);
             }
-            assertProjectAccessible(projectId);
+        }
+        assertProjectsAccessible(projectIds);
+    }
+
+    /** 把「单条解析」适配成「批量解析」：逐条调原解析器，仍然只做一次项目校验。 */
+    private static Function<Collection<Long>, Map<Long, Long>> batch(Function<Long, Long> single) {
+        return ids -> {
+            Map<Long, Long> out = new java.util.HashMap<>(ids.size());
+            for (Long id : ids) {
+                Long projectId = single.apply(id);
+                if (projectId != null) {
+                    out.put(id, projectId);
+                }
+            }
+            return out;
+        };
+    }
+
+    /**
+     * 放行规则的唯一实现处。
+     * <p>
+     * 匿名预览让位：管理员把登录风格设为「全自定义」并指向 Studio 预览页时，未登录用户会被前端
+     * 路由守卫直接送到该预览页，页面必需拉 preview-bundle 等项目数据；此刻没有登录用户可比对
+     * createBy，走归属判定必然抛「无权访问该项目」（20261014 实测：preview-bundle 返回
+     * HTTP 200 + 业务码 500，前端弹 toast 并停在重试页）。
+     * 收敛条件：① 当前确实未登录；② 该项目正是配置里的登录入口项目。
+     * 安全性：能走到这里的匿名请求必然是白名单已放行的那几个只读接口，写接口匿名在 Sa-Token
+     * 拦截器就被 401 挡下；而 isLoginEntryProject 只认「配置里指向的那个项目」。
+     *
+     * @param projectId 项目 ID（错误文案与白名单判定用）
+     * @param owner     项目创建人；null / 空白视为历史数据放行
+     */
+    private void assertOwnership(Long projectId, String owner) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (!LoginHelper.isLogin() && loginEntryWhitelist.isLoginEntryProject(projectId)) {
+            return;
+        }
+        if (owner == null || owner.isBlank()) {
+            // 历史数据无归属标识，放行（见类注释）
+            return;
+        }
+        if (!owner.equals(LoginHelper.getUserIdStr())) {
+            throw new ServiceException("无权访问该项目");
         }
     }
 }

@@ -28,8 +28,10 @@ import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -382,6 +384,9 @@ public class StudioCollabApplicationService {
             room.seq += 1;
             seq = room.seq;
             room.seen.put(clientOpId, seq);
+            // 记脏页（清单 D1）：压实只写「本房间真正被改过的页」，不再每 5 秒把整个项目重写一遍。
+            // 标记与 op 应用在同一把锁里完成，压缩时清空脏集也在锁内，因此不存在「清空后漏记」的窗口。
+            markDirtyPage(room, kind, op);
             // 回放队列与落库任务共用这一份深拷贝，op 之后谁都不再改它
             JsonNode stored = op.deepCopy();
             room.recent.addLast(stored);
@@ -450,6 +455,8 @@ public class StudioCollabApplicationService {
                 ? (ArrayNode) page.get("components")
                 : page.putArray("components");
         components.add(node);
+        // 补进来的组件改变了这一页的内容，必须记脏，否则下一次压实不会把它写回库
+        room.dirtyPages.add(pageId);
         log.info("[StudioCollab] 房间缺组件已从库补入: 页面={}, 组件={}", pageId, nodeId);
         return true;
     }
@@ -531,8 +538,35 @@ public class StudioCollabApplicationService {
                 : JsonNodeFactory.instance.arrayNode();
     }
 
+    /**
+     * 客户端推上来的初始页：房间还没有任何内容时用它播种。
+     * <p>
+     * 20261214-chenweihua（P0-9 数据丢失兜底）：<b>只要有一页内容未就绪，整批拒绝</b>。
+     * <ul>
+     *   <li>前端首屏只水合首页，其余页是<b>懒加载页壳</b>（{@code contentReady=false}、
+     *       {@code components=[]}）。旧实现把这批页壳原样塞进房间并全部记脏，压实立刻
+     *       把它们写成 {@code nodes:[]} 落库 —— 表现是「打开项目什么都没干，库里整页内容
+     *       被清空」。这是数据正确性问题，优先级高于全部性能项。</li>
+     *   <li>为什么整批拒绝而不是只跳过页壳：压实会把房间页整体写成协作快照，只收一部分页
+     *       会造出残缺快照，后来加入的人按快照裁剪本机页列表，等于把没播种的页从界面上抹掉。
+     *       宁可整个房间不播种（房间为空时 op 走 {@code healRoom} 从库补页），也不造残缺快照。</li>
+     *   <li>拒绝是安全的：房间保持为空、快照不动、seq 不动，客户端水合完成后会重新推一次
+     *       完整 baseline；这期间用户编辑照常走 op 通道，缺页由 healRoom 从库补。</li>
+     * </ul>
+     */
     public void baseline(String projectId, JsonNode pages) {
         if (pages == null || !pages.isArray()) {
+            return;
+        }
+        List<String> notReady = new ArrayList<>();
+        for (JsonNode page : pages) {
+            if (page != null && page.isObject() && page.hasNonNull("id") && isPageContentNotReady(page)) {
+                notReady.add(page.get("id").asText());
+            }
+        }
+        if (!notReady.isEmpty()) {
+            log.warn("[StudioCollab] 拒绝播种：{} 页内容未就绪（懒加载页壳），房间保持为空 projectId={}, pageIds={}",
+                    notReady.size(), projectId, notReady);
             return;
         }
         Room room = rooms.computeIfAbsent(projectId, this::loadRoom);
@@ -543,10 +577,34 @@ public class StudioCollabApplicationService {
             for (JsonNode page : pages) {
                 if (page != null && page.isObject() && page.hasNonNull("id")) {
                     room.pages.put(page.get("id").asText(), (ObjectNode) page.deepCopy());
+                    // baseline 是客户端推上来的初始页：全是「还没落库」的内容，全部记脏
+                    room.dirtyPages.add(page.get("id").asText());
                 }
             }
             compact(projectId, room);
         }
+    }
+
+    /**
+     * 页内容是否「未就绪」（前端懒加载页壳）。
+     * <p>
+     * 口径 deny-by-default，只认两种明确信号：
+     * <ol>
+     *   <li>显式 {@code contentReady=false}；</li>
+     *   <li>压根没有 {@code components} 数组（写库时会被当成 {@code nodes:[]}，等于清空）。</li>
+     * </ol>
+     * 真正被用户清空的页（{@code components: []} 且已就绪）不算未就绪，照常放行。
+     * <p>
+     * 注意不能要求「必须有 contentReady 键」：房间页来自库（{@code loadPageFromStore}）
+     * 与历史快照，本来就不带这个键，一律要求会把正常页全部误判成未就绪。
+     */
+    private static boolean isPageContentNotReady(JsonNode page) {
+        JsonNode ready = page.get("contentReady");
+        if (ready != null && ready.isBoolean() && !ready.booleanValue()) {
+            return true;
+        }
+        JsonNode components = page.get("components");
+        return components == null || !components.isArray();
     }
 
     /**
@@ -810,6 +868,7 @@ public class StudioCollabApplicationService {
         }
         long seq;
         List<ObjectNode> pages;
+        List<Long> dirtyPageIds;
         synchronized (room) {
             room.dirty = false;
             seq = room.seq;
@@ -817,6 +876,16 @@ public class StudioCollabApplicationService {
             for (ObjectNode page : room.pages.values()) {
                 pages.add(page.deepCopy());
             }
+            // 脏集在锁内取走并清空：此后进来的 op 会在 submit 里重新记脏，
+            // 因此「清空 → 拷贝」之间不会丢页（宁可多写不可漏写）。
+            dirtyPageIds = new ArrayList<>(room.dirtyPages.size());
+            for (String pageIdText : room.dirtyPages) {
+                Long pageId = parseIdText(pageIdText);
+                if (pageId != null) {
+                    dirtyPageIds.add(pageId);
+                }
+            }
+            room.dirtyPages.clear();
         }
         try {
             ArrayNode pagesNode = objectMapper.createArrayNode();
@@ -827,7 +896,8 @@ public class StudioCollabApplicationService {
             row.setPages(pagesNode.toString());
             row.setUpdateTime(LocalDateTime.now());
             collabRepository.upsertSnapshot(row);
-            writePageContents(pages);
+            // 只写脏页；写失败的页重新记脏，下一次压实继续重试
+            writePageContents(pages, dirtyPageIds, room);
         } catch (Exception error) {
             log.warn("[StudioCollab] 压实失败: {}", error.getMessage());
         }
@@ -841,40 +911,59 @@ public class StudioCollabApplicationService {
         }
     }
 
-    /** 内存页 → 落库 content；与前端 serializePage 同形。 */
-    private void writePageContents(List<ObjectNode> pages) {
-        // 压实会一次处理全部页，原本每页一次 selectById 就是 N 次查询。
-        // 这里先把合法 pageId 收齐批量取回，循环内只做存在性判断；
-        // 缺失的页按「跳过」处理，与原先 selectById 返回 null 的分支一致。
-        // 开发时间：2026-10-05
-        // 作者：chenweihua
-        List<Long> pageIds = new ArrayList<>(pages.size());
+    /**
+     * 内存页 → 落库 content；与前端 serializePage 同形。
+     * <p>
+     * 20261214（清单 D1）三处收紧：
+     * <ol>
+     *   <li><b>只写脏页</b>：{@code dirtyPageIds} 是房间自上次压实以来真正被 op 改过的页。
+     *       原先每次压实都对整个项目每一页 updateById 写整份 content —— 26 页项目编辑期
+     *       每 5 秒 26 次全量写，绝大多数页内容根本没变。</li>
+     *   <li><b>存在性只查 id</b>：原先先 selectBatchByIds 把全部页的 content 读一遍只为判存在，
+     *       现在换 {@code selectExistingIds}（只查 id 列）。</li>
+     *   <li><b>批量 update</b>：一次 JDBC 批处理写全部脏页，往返次数与页数脱钩。</li>
+     * </ol>
+     * 快照仍写全量房间页（{@code studio_collab_snapshot} 语义未变），seq 语义也未变。
+     *
+     * @param pages        房间页的深拷贝（快照来源，含全部页）
+     * @param dirtyPageIds 本次需要写回数据库的页 ID
+     * @param room         房间（写失败的页要重新记脏）
+     */
+    private void writePageContents(List<ObjectNode> pages, Collection<Long> dirtyPageIds, Room room) {
+        if (pages.isEmpty() || dirtyPageIds == null || dirtyPageIds.isEmpty()) {
+            return;
+        }
+        Set<Long> dirty = new HashSet<>(dirtyPageIds);
+        Map<Long, ObjectNode> pageById = new HashMap<>(pages.size());
         for (ObjectNode page : pages) {
             Long pageId = parsePageId(page);
-            if (pageId != null) {
-                pageIds.add(pageId);
+            if (pageId != null && dirty.contains(pageId)) {
+                pageById.put(pageId, page);
             }
         }
-        Map<Long, StudioPage> existingById = new HashMap<>();
-        if (!pageIds.isEmpty()) {
-            for (StudioPage row : pageRepository.selectBatchByIds(pageIds)) {
-                if (row != null && row.getId() != null) {
-                    existingById.put(row.getId(), row);
-                }
-            }
+        if (pageById.isEmpty()) {
+            return;
         }
+        // 只查 id 判存在；缺失的页按「跳过」处理，与原先 selectById 返回 null 的分支一致
+        Set<Long> existingIds = pageRepository.selectExistingIds(pageById.keySet());
 
-        for (ObjectNode page : pages) {
-            String idText = page.path("id").asText("");
-            Long pageId = parsePageId(page);
-            if (pageId == null) {
+        List<StudioPage> patches = new ArrayList<>(pageById.size());
+        List<Long> failed = new ArrayList<>();
+        for (Map.Entry<Long, ObjectNode> entry : pageById.entrySet()) {
+            Long pageId = entry.getKey();
+            ObjectNode page = entry.getValue();
+            if (!existingIds.contains(pageId)) {
+                continue;
+            }
+            // P0-9 最后一道闸：页壳（contentReady=false / 没有 components 数组）绝不写库。
+            // 写下去就是 nodes:[]，等于把这一页内容清空 —— 宁可这一轮不写并告警，
+            // 也不能把空内容落库。这里不重新记脏：页壳本来就没有可写的内容，
+            // 重新记脏只会让它每一轮压实都重试一次、永远写不进去。
+            if (isPageContentNotReady(page)) {
+                log.warn("[StudioCollab] 跳过写页 content：页内容未就绪（懒加载页壳）id={}", pageId);
                 continue;
             }
             try {
-                StudioPage existing = existingById.get(pageId);
-                if (existing == null) {
-                    continue;
-                }
                 ObjectNode content = objectMapper.createObjectNode();
                 content.set("nodes", page.has("components") && page.get("components").isArray()
                         ? page.get("components")
@@ -913,9 +1002,29 @@ public class StudioCollabApplicationService {
                     patch.setPageName(page.get("name").asText());
                 }
                 patch.setUpdateTime(LocalDateTime.now());
-                pageRepository.updateById(patch);
+                patches.add(patch);
             } catch (Exception error) {
-                log.warn("[StudioCollab] 写页 content 失败 id={}: {}", idText, error.getMessage());
+                log.warn("[StudioCollab] 组装页 content 失败 id={}: {}", pageId, error.getMessage());
+                failed.add(pageId);
+            }
+        }
+        if (!patches.isEmpty()) {
+            try {
+                pageRepository.updateBatchById(patches);
+            } catch (Exception error) {
+                log.warn("[StudioCollab] 批量写页 content 失败 {}/{} 页: {}",
+                        patches.size(), pageById.size(), error.getMessage());
+                for (StudioPage patch : patches) {
+                    failed.add(patch.getId());
+                }
+            }
+        }
+        if (!failed.isEmpty()) {
+            // 写失败的页重新记脏：下一次压实再试，绝不让脏页被静默丢掉
+            synchronized (room) {
+                for (Long pageId : failed) {
+                    room.dirtyPages.add(String.valueOf(pageId));
+                }
             }
         }
     }
@@ -930,14 +1039,40 @@ public class StudioCollabApplicationService {
         if (page == null) {
             return null;
         }
-        String idText = page.path("id").asText("");
-        if (idText.isEmpty()) {
+        return parseIdText(page.path("id").asText(""));
+    }
+
+    /** 字符串页 ID → Long；空串或非数字返回 null。 */
+    private static Long parseIdText(String idText) {
+        if (idText == null || idText.isEmpty()) {
             return null;
         }
         try {
             return Long.parseLong(idText);
         } catch (NumberFormatException error) {
             return null;
+        }
+    }
+
+    /**
+     * 把一条 op 标脏到它改过的页。
+     * <p>
+     * 判定口径（宁可多写不可漏写）：
+     * <ul>
+     *   <li>普通页级 op（page.patch / node.* / comment.*）看 {@code op.pageId}；</li>
+     *   <li>page.upsert 的页 ID 在 payload.page.id 里；</li>
+     *   <li>page.delete 也记脏（页已从房间移除，写库时会因不存在被跳过，不会出错）；</li>
+     *   <li>document.patch 按 CollabApplier 的设计不改内存页，无需记脏。</li>
+     * </ul>
+     * 只要拿不到页 ID 就什么都不记 —— 压实仍然会把全量快照写进去，不会因此丢数据。
+     */
+    private static void markDirtyPage(Room room, String kind, JsonNode op) {
+        String pageId = op.path("pageId").asText("");
+        if (pageId.isEmpty() && "page.upsert".equals(kind)) {
+            pageId = op.path("payload").path("page").path("id").asText("");
+        }
+        if (!pageId.isEmpty()) {
+            room.dirtyPages.add(pageId);
         }
     }
 
@@ -966,5 +1101,12 @@ public class StudioCollabApplicationService {
         private final Map<String, ObjectNode> pages = new ConcurrentHashMap<>();
         private final Map<String, Long> seen = new ConcurrentHashMap<>();
         private final Deque<JsonNode> recent = new ArrayDeque<>();
+        /**
+         * 脏页集合：自上次压实以来被 op 改过、还没写回 studio_page 的页（字符串页 ID）。
+         * <p>
+         * 只在两处维护：submit（应用 op 成功后记脏，锁内）与 doCompact（锁内取走并清空）。
+         * 写库失败的页会被重新记脏，保证「宁可多写不可漏写」。
+         */
+        private final Set<String> dirtyPages = ConcurrentHashMap.newKeySet();
     }
 }
