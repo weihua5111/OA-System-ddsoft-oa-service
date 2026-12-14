@@ -40,7 +40,7 @@
       "paths": ["pom.xml", "COMMERCIAL.md", "TRADEMARK.md"]
     },
     {
-      "pattern": "18826425029@qq\\.com",
+      "pattern": "czyweihua@vip\\.qq\\.com",
       "min": 1,
       "paths": ["NOTICE", "COMMERCIAL.md", "TRADEMARK.md", "README.md"]
     },
