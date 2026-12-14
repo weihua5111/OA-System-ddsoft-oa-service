@@ -1,6 +1,6 @@
 package org.flowengine.superform.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.superform.domain.model.entity.SuperFormConfig;
 
 import java.util.List;
@@ -14,8 +14,8 @@ import java.util.List;
  */
 public interface SuperFormConfigRepository {
 
-    /** 分页查询（按名称模糊匹配 + 状态过滤） */
-    IPage<SuperFormConfig> selectPage(IPage<SuperFormConfig> page, String configName, String status);
+    /** 分页查询（按名称模糊匹配 + 状态过滤）——M4 端口纯化：PageResult 口径，不再泄漏 IPage */
+    PageResult<SuperFormConfig> selectPage(int pageNum, int pageSize, String configName, String status);
 
     /** 根据ID查询 */
     SuperFormConfig selectById(Long id);

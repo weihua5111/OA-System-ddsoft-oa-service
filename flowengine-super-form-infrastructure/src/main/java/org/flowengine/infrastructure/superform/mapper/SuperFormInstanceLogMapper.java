@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.superform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.superform.domain.model.entity.SuperFormInstanceLog;
+import org.flowengine.infrastructure.superform.persistence.SuperFormInstanceLogPO;
 
 /**
  * 超级表单实例操作日志 Mapper
@@ -11,5 +11,5 @@ import org.flowengine.superform.domain.model.entity.SuperFormInstanceLog;
  * LambdaQueryWrapper 拼装，此处不写 XML。
  */
 @Mapper
-public interface SuperFormInstanceLogMapper extends BaseMapper<SuperFormInstanceLog> {
+public interface SuperFormInstanceLogMapper extends BaseMapper<SuperFormInstanceLogPO> {
 }

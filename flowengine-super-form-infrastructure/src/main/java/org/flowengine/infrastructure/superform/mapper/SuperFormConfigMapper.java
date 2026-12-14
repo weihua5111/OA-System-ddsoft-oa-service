@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.superform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.superform.domain.model.entity.SuperFormConfig;
+import org.flowengine.infrastructure.superform.persistence.SuperFormConfigPO;
 
 /**
  * 超级表单配置 Mapper（MyBatis-Plus BaseMapper）
@@ -13,5 +13,5 @@ import org.flowengine.superform.domain.model.entity.SuperFormConfig;
  * 新增超级表单配置 Mapper。
  */
 @Mapper
-public interface SuperFormConfigMapper extends BaseMapper<SuperFormConfig> {
+public interface SuperFormConfigMapper extends BaseMapper<SuperFormConfigPO> {
 }

@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.superform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.superform.domain.model.entity.SuperFormComment;
+import org.flowengine.infrastructure.superform.persistence.SuperFormCommentPO;
 
 /**
  * 超级表单实例评论 Mapper
@@ -11,5 +11,5 @@ import org.flowengine.superform.domain.model.entity.SuperFormComment;
  * LambdaQueryWrapper 拼装，此处不写 XML。
  */
 @Mapper
-public interface SuperFormCommentMapper extends BaseMapper<SuperFormComment> {
+public interface SuperFormCommentMapper extends BaseMapper<SuperFormCommentPO> {
 }

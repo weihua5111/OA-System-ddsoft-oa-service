@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.superform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.superform.domain.model.entity.SuperFormInstanceShare;
+import org.flowengine.infrastructure.superform.persistence.SuperFormInstanceSharePO;
 
 /**
  * 超级表单实例分享关系 Mapper
@@ -11,5 +11,5 @@ import org.flowengine.superform.domain.model.entity.SuperFormInstanceShare;
  * LambdaQueryWrapper 拼装，此处不写 XML。
  */
 @Mapper
-public interface SuperFormInstanceShareMapper extends BaseMapper<SuperFormInstanceShare> {
+public interface SuperFormInstanceShareMapper extends BaseMapper<SuperFormInstanceSharePO> {
 }

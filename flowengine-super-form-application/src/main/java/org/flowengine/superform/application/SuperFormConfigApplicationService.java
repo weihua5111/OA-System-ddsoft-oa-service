@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.superform.domain.model.entity.SuperFormConfig;
 import org.flowengine.superform.domain.repository.SuperFormConfigRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +31,12 @@ public class SuperFormConfigApplicationService {
 
     /** 分页查询配置列表 */
     public IPage<SuperFormConfig> selectPage(Integer pageNum, Integer pageSize, String configName, String status) {
+        // M4 super-form 批：端口纯化后此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<SuperFormConfig> pr = superFormConfigRepository.selectPage(pageNum, pageSize, configName, status);
         Page<SuperFormConfig> page = new Page<>(pageNum, pageSize);
-        return superFormConfigRepository.selectPage(page, configName, status);
+        page.setTotal(pr.getTotal());
+        page.setRecords(pr.getRows());
+        return page;
     }
 
     /** 根据ID查询配置详情 */

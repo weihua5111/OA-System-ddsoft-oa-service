@@ -1,9 +1,5 @@
 package org.flowengine.superform.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
@@ -35,14 +31,12 @@ import java.util.Set;
  */
 @Data
 @Accessors(chain = true)
-@TableName("super_form_instance")
 public class SuperFormInstance implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /** 主键ID（雪花ID，Jackson 序列化为字符串避免前端精度丢失） */
-    @TableId(type = IdType.ASSIGN_ID)
     @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
@@ -96,7 +90,6 @@ public class SuperFormInstance implements Serializable {
     private String delFlag;
 
     /** 聚合的 tab 业务记录（task/schedule/goal/info），仅在详情查询时装载 */
-    @TableField(exist = false)
     private List<SuperFormInstanceRecord> records;
 
     /** 实例主表表单数据的业务键前缀：superform:{instanceId}（20261212 自应用服务收进，单一真源） */

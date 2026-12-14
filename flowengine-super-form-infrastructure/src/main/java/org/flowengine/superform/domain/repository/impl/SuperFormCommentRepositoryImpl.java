@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.superform.mapper.SuperFormCommentMapper;
+import org.flowengine.infrastructure.superform.persistence.SuperFormCommentPO;
+import org.flowengine.infrastructure.superform.persistence.converter.SuperFormCommentConverter;
 import org.flowengine.superform.domain.model.entity.SuperFormComment;
 import org.flowengine.superform.domain.repository.SuperFormCommentRepository;
 import org.springframework.stereotype.Repository;
@@ -15,7 +17,8 @@ import java.util.List;
 /**
  * 超级表单实例评论仓储实现（DDD Infrastructure 层）
  * <p>
- * 新增评论仓储实现。
+ * 新增评论仓储实现。M4 super-form 批：Mapper 参数改为 infra 侧 PO，实体↔PO 经转换器
+ * 全字段转换，SQL 条件逐字不变；insert 后回写雪花 ID（应用层写日志要用 comment.getId()）。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -31,32 +34,35 @@ public class SuperFormCommentRepositoryImpl implements SuperFormCommentRepositor
 
     @Override
     public List<SuperFormComment> selectByInstanceId(Long instanceId) {
-        LambdaQueryWrapper<SuperFormComment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SuperFormComment::getInstanceId, instanceId)
-               .eq(SuperFormComment::getDelFlag, NOT_DELETED)
-               .orderByAsc(SuperFormComment::getCreateTime);
-        return superFormCommentMapper.selectList(wrapper);
+        LambdaQueryWrapper<SuperFormCommentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SuperFormCommentPO::getInstanceId, instanceId)
+               .eq(SuperFormCommentPO::getDelFlag, NOT_DELETED)
+               .orderByAsc(SuperFormCommentPO::getCreateTime);
+        return SuperFormCommentConverter.toDomainList(superFormCommentMapper.selectList(wrapper));
     }
 
     @Override
     public SuperFormComment selectById(Long id) {
-        LambdaQueryWrapper<SuperFormComment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SuperFormComment::getId, id)
-               .eq(SuperFormComment::getDelFlag, NOT_DELETED);
-        return superFormCommentMapper.selectOne(wrapper);
+        LambdaQueryWrapper<SuperFormCommentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SuperFormCommentPO::getId, id)
+               .eq(SuperFormCommentPO::getDelFlag, NOT_DELETED);
+        return SuperFormCommentConverter.toDomain(superFormCommentMapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(SuperFormComment entity) {
-        return superFormCommentMapper.insert(entity);
+        SuperFormCommentPO po = SuperFormCommentConverter.toPO(entity);
+        int rows = superFormCommentMapper.insert(po);
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int deleteById(Long id) {
-        LambdaUpdateWrapper<SuperFormComment> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(SuperFormComment::getId, id)
-               .eq(SuperFormComment::getDelFlag, NOT_DELETED)
-               .set(SuperFormComment::getDelFlag, DELETED);
+        LambdaUpdateWrapper<SuperFormCommentPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(SuperFormCommentPO::getId, id)
+               .eq(SuperFormCommentPO::getDelFlag, NOT_DELETED)
+               .set(SuperFormCommentPO::getDelFlag, DELETED);
         return superFormCommentMapper.update(null, wrapper);
     }
 }

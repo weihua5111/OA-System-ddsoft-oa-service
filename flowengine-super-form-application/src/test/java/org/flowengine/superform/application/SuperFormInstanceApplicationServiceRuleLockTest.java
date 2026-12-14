@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.form.application.formdata.FormDataSaveService;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.superform.application.table.SuperFormColumnCache;
@@ -46,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -603,29 +605,28 @@ class SuperFormInstanceApplicationServiceRuleLockTest {
 
     // ==================== selectPage ====================
 
-    private IPage<SuperFormInstance> emptyInstancePage() {
-        Page<SuperFormInstance> page = new Page<>(1, 10);
-        page.setTotal(0L);
-        page.setRecords(List.of());
-        return page;
+    private PageResult<SuperFormInstance> emptyInstancePage() {
+        // M4 super-form 批端口纯化：桩返回 PageResult，钳制断言改捕获 int 入参
+        return PageResult.of(List.of(), 0L, 1, 10);
     }
 
     @Test
     void 分页_参数钳制默认10上限200() {
-        when(superFormInstanceRepository.selectPage(any(), isNull(), isNull(), isNull(), isNull()))
+        when(superFormInstanceRepository.selectPage(anyInt(), anyInt(), isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(emptyInstancePage());
         service.selectPage(null, null, null, null, null);
         service.selectPage(0, 500, null, null, null);
         service.selectPage(-1, 0, null, null, null);
-        ArgumentCaptor<IPage<SuperFormInstance>> captor = ArgumentCaptor.forClass(IPage.class);
+        ArgumentCaptor<Integer> pageNum = ArgumentCaptor.forClass(Integer.class);
+        ArgumentCaptor<Integer> pageSize = ArgumentCaptor.forClass(Integer.class);
         verify(superFormInstanceRepository, org.mockito.Mockito.times(3))
-                .selectPage(captor.capture(), isNull(), isNull(), isNull(), isNull());
-        assertEquals(1, captor.getAllValues().get(0).getCurrent());
-        assertEquals(10, captor.getAllValues().get(0).getSize());
-        assertEquals(1, captor.getAllValues().get(1).getCurrent());
-        assertEquals(200, captor.getAllValues().get(1).getSize());
-        assertEquals(1, captor.getAllValues().get(2).getCurrent());
-        assertEquals(10, captor.getAllValues().get(2).getSize());
+                .selectPage(pageNum.capture(), pageSize.capture(), isNull(), isNull(), isNull(), isNull());
+        assertEquals(1, pageNum.getAllValues().get(0).intValue());
+        assertEquals(10, pageSize.getAllValues().get(0).intValue());
+        assertEquals(1, pageNum.getAllValues().get(1).intValue());
+        assertEquals(200, pageSize.getAllValues().get(1).intValue());
+        assertEquals(1, pageNum.getAllValues().get(2).intValue());
+        assertEquals(10, pageSize.getAllValues().get(2).intValue());
     }
 
     @Test
@@ -634,7 +635,7 @@ class SuperFormInstanceApplicationServiceRuleLockTest {
         IPage<Map<String, Object>> result = service.selectPage(1, 10, null, null, null, "shared");
         assertEquals(0L, result.getTotal());
         assertEquals(List.of(), result.getRecords());
-        verify(superFormInstanceRepository, never()).selectPage(any(), any(), any(), any(), any());
+        verify(superFormInstanceRepository, never()).selectPage(anyInt(), anyInt(), any(), any(), any(), any());
     }
 
     @Test
@@ -655,11 +656,9 @@ class SuperFormInstanceApplicationServiceRuleLockTest {
                 .thenReturn(List.of(row));
         SuperFormInstance instance = new SuperFormInstance().setId(5L).setConfigId(1L)
                 .setBizKey("superform:5").setTitle("标题");
-        Page<SuperFormInstance> page = new Page<>(1, 10);
-        page.setTotal(1L);
-        page.setRecords(List.of(instance));
-        when(superFormInstanceRepository.selectPage(any(), eq(1L), isNull(), eq(List.of("superform:5")), isNull()))
-                .thenReturn(page);
+        when(superFormInstanceRepository.selectPage(anyInt(), anyInt(), eq(1L), isNull(),
+                eq(List.of("superform:5")), isNull()))
+                .thenReturn(PageResult.of(List.of(instance), 1L, 1, 10));
         IPage<Map<String, Object>> result = service.selectPage(1, 10, 1L, null, params);
         ArgumentCaptor<Map<String, String>> conditions = ArgumentCaptor.forClass(Map.class);
         verify(superFormTableDataService).queryRows(eq("fe_frm_7"), eq(List.of("f_F1")),
@@ -684,7 +683,7 @@ class SuperFormInstanceApplicationServiceRuleLockTest {
         IPage<Map<String, Object>> result = service.selectPage(1, 10, 1L, null, Map.of("search_f_F1", "x"));
         assertEquals(0L, result.getTotal());
         assertEquals(List.of(), result.getRecords());
-        verify(superFormInstanceRepository, never()).selectPage(any(), any(), any(), any(), any());
+        verify(superFormInstanceRepository, never()).selectPage(anyInt(), anyInt(), any(), any(), any(), any());
     }
 
     @Test
@@ -695,11 +694,8 @@ class SuperFormInstanceApplicationServiceRuleLockTest {
         when(superFormColumnCache.columnsOf("fe_frm_7")).thenReturn(Set.of());
         SuperFormInstance instance = new SuperFormInstance().setId(5L).setConfigId(1L)
                 .setBizKey("superform:5").setTitle("标题").setCreateBy("U1");
-        Page<SuperFormInstance> page = new Page<>(1, 10);
-        page.setTotal(1L);
-        page.setRecords(List.of(instance));
-        when(superFormInstanceRepository.selectPage(any(), eq(1L), isNull(), isNull(), isNull()))
-                .thenReturn(page);
+        when(superFormInstanceRepository.selectPage(anyInt(), anyInt(), eq(1L), isNull(), isNull(), isNull()))
+                .thenReturn(PageResult.of(List.of(instance), 1L, 1, 10));
         IPage<Map<String, Object>> result = service.selectPage(1, 10, 1L, null, null);
         Map<String, Object> built = result.getRecords().get(0);
         assertEquals("5", built.get("id"));

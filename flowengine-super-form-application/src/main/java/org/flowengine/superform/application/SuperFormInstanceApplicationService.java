@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.form.application.formdata.FormDataSaveService;
 import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.superform.application.form.SuperFormFieldIndex;
@@ -162,10 +163,10 @@ public class SuperFormInstanceApplicationService {
             rowValues = indexRowsByBizKey(matched);
         }
 
-        Page<SuperFormInstance> page = new Page<>(safePageNum, safePageSize);
-        IPage<SuperFormInstance> instancePage = superFormInstanceRepository.selectPage(page, configId, title, bizKeys,
-                sharedInstanceIds);
-        List<SuperFormInstance> instances = instancePage.getRecords();
+        // M4 super-form 批：端口纯化后改收 PageResult（rows/total 口径与原 IPage 一致，出参 Page 重建不变）
+        PageResult<SuperFormInstance> instancePage = superFormInstanceRepository.selectPage(
+                safePageNum, safePageSize, configId, title, bizKeys, sharedInstanceIds);
+        List<SuperFormInstance> instances = instancePage.getRows();
 
         // 无搜索条件：按本页业务键批量取业务列值
         if (conditions.isEmpty() && tableName != null && !columns.isEmpty() && !instances.isEmpty()) {
