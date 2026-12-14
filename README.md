@@ -16,11 +16,11 @@ DDSOFT 办公是一套企业级「OA + 工作流 + 业务中台」产品族，�
 
 | 仓库 | 定位 | 技术栈 | 代码托管 |
 | --- | --- | --- | --- |
-| **ddsoft-oa-web** | OA 前端管理后台：工作台、日程、即时通讯、流程审批、文件管理、文库、考试等 | Vue 3 + Vite + TypeScript + Naive UI | [GitHub](https://github.com/llm52283/ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) |
-| **ddsoft-oa-service**（本仓库） | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层 | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/llm52283/ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) |
+| **ddsoft-oa-web** | OA 前端管理后台：工作台、日程、即时通讯、流程审批、文件管理、文库、考试等 | Vue 3 + Vite + TypeScript + Naive UI | [GitHub](https://github.com/weihua5111/OA-System-ddsoft-oa-web) · [GitCode](https://gitcode.com/chen-weihua/oa-web) |
+| **ddsoft-oa-service**（本仓库） | OA 后端服务：综合 OA + 工作流 + 业务中台，DDD / Clean / Hexagonal 分层 | JDK 25 + Spring Boot 4.1 + Flowable 8 + MyBatis-Plus + Sa-Token | [GitHub](https://github.com/weihua5111/OA-System-ddsoft-oa-service) · [GitCode](https://gitcode.com/chen-weihua/oa-service) |
 | **ddsoft-oa-electron** | Electron 桌面客户端：多标签浏览器外壳、免登录内嵌后台、消息中心、系统设置 | Electron 45 + Vue 3 + TypeScript + Vite 8 | [GitHub](https://github.com/llm52283/ddsoft-oa-electron) · [GitCode](https://gitcode.com/chen-weihua/oa-electron) |
 | **ddsoft-oa-office** | 同源内嵌 Office 编辑器静态站：Quire 文字 / Ledger 表格 / Lectern 演示，直接读写 `.docx / .xlsx / .pptx` | 纯静态站点 + iframe（源自 VibeOffice，Apache-2.0） | [GitHub](https://github.com/llm52283/ddsoft-oa-office) · [GitCode](https://gitcode.com/chen-weihua/oa-office) |
-| **ddsoft-oa-desktop** | Tauri 2 桌面客户端：浏览器式多标签、页签右键菜单、主页下拉、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2 | [GitHub](https://github.com/llm52283/ddsoft-oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) |
+| **ddsoft-oa-desktop** | Tauri 2 桌面客户端：浏览器式多标签、页签右键菜单、主页下拉、托盘常驻、开机自启 | Tauri 2 + Rust + WebView2 | [GitHub](https://github.com/weihua5111/OA-System-ddsoft-oa-desktop) · [GitCode](https://gitcode.com/chen-weihua/oa-desktop) |
 
 各仓库的调用关系：
 
@@ -240,7 +240,7 @@ AGPL，商业客户按授权书闭源使用。
 
 ```bash
 # 1. 克隆仓库（克隆目录名与仓库名一致）
-git clone https://github.com/llm52283/ddsoft-oa-service.git
+git clone https://github.com/weihua5111/OA-System-ddsoft-oa-service.git
 cd ddsoft-oa-service
 
 # 2. 取基线 dump 并初始化数据库
@@ -625,7 +625,7 @@ curl -fsS http://127.0.0.1:8083/actuator/health
 
 贡献流程、开发环境约定与代码规范见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)；贡献者协议见 [`CLA.md`](./CLA.md)。
 
-问题与功能建议请通过 GitHub Issues 提交：<https://github.com/llm52283/ddsoft-oa-service/issues>
+问题与功能建议请通过 GitHub Issues 提交：<https://github.com/weihua5111/OA-System-ddsoft-oa-service/issues>
 
 ---
 
