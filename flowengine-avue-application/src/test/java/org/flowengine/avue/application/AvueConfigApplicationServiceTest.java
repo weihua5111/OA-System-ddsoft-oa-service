@@ -5,6 +5,7 @@ import org.flowengine.avue.domain.model.entity.AvueConfig;
 import org.flowengine.avue.domain.repository.AvueConfigRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mockStatic;
@@ -192,7 +194,10 @@ class AvueConfigApplicationServiceTest {
 
     @Test
     void selectPage_应收敛超大pageSize() {
-        when(avueConfigRepository.selectPage(any(), any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+        // M4 avue 批端口纯化：仓储回显收到的分页参数（等价于原 thenAnswer 回显 IPage）
+        when(avueConfigRepository.selectPage(anyInt(), anyInt(), any(), any())).thenAnswer(
+                invocation -> PageResult.of(java.util.List.of(), 0L,
+                        invocation.getArgument(0), invocation.getArgument(1)));
 
         IPage<AvueConfig> page = service.selectPage(1, 100000, null, null);
 
@@ -201,7 +206,9 @@ class AvueConfigApplicationServiceTest {
 
     @Test
     void selectPage_应容错非法分页入参() {
-        when(avueConfigRepository.selectPage(any(), any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(avueConfigRepository.selectPage(anyInt(), anyInt(), any(), any())).thenAnswer(
+                invocation -> PageResult.of(java.util.List.of(), 0L,
+                        invocation.getArgument(0), invocation.getArgument(1)));
 
         IPage<AvueConfig> page = service.selectPage(-1, 0, null, null);
 

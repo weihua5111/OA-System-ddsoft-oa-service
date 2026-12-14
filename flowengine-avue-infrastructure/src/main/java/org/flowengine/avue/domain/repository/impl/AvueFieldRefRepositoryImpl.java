@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.avue.domain.model.entity.AvueFieldRef;
 import org.flowengine.avue.domain.repository.AvueFieldRefRepository;
 import org.flowengine.infrastructure.avue.mapper.AvueFieldRefMapper;
+import org.flowengine.infrastructure.avue.persistence.AvueFieldRefPO;
+import org.flowengine.infrastructure.avue.persistence.converter.AvueFieldRefConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -13,6 +15,9 @@ import java.util.List;
 
 /**
  * 列数据引用仓储实现
+ * <p>
+ * M4 avue 批：Mapper 参数改为 infra 侧 PO，实体↔PO 经转换器全字段转换，SQL 条件逐字不变；
+ * insert 后回写雪花 ID，保持纯化前"实体.id 就地生成"语义。
  */
 @RequiredArgsConstructor
 @Repository
@@ -25,39 +30,42 @@ public class AvueFieldRefRepositoryImpl implements AvueFieldRefRepository {
 
     @Override
     public List<AvueFieldRef> selectByConfigId(String configId) {
-        LambdaQueryWrapper<AvueFieldRef> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AvueFieldRef::getConfigId, configId)
-                .eq(AvueFieldRef::getDelFlag, NOT_DELETED);
-        return mapper.selectList(wrapper);
+        LambdaQueryWrapper<AvueFieldRefPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AvueFieldRefPO::getConfigId, configId)
+                .eq(AvueFieldRefPO::getDelFlag, NOT_DELETED);
+        return AvueFieldRefConverter.toDomainList(mapper.selectList(wrapper));
     }
 
     @Override
     public AvueFieldRef selectByConfigAndField(String configId, String fieldProp) {
-        LambdaQueryWrapper<AvueFieldRef> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AvueFieldRef::getConfigId, configId)
-                .eq(AvueFieldRef::getFieldProp, fieldProp)
-                .eq(AvueFieldRef::getDelFlag, NOT_DELETED)
+        LambdaQueryWrapper<AvueFieldRefPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AvueFieldRefPO::getConfigId, configId)
+                .eq(AvueFieldRefPO::getFieldProp, fieldProp)
+                .eq(AvueFieldRefPO::getDelFlag, NOT_DELETED)
                 .last("LIMIT 1");
-        return mapper.selectOne(wrapper);
+        return AvueFieldRefConverter.toDomain(mapper.selectOne(wrapper));
     }
 
     @Override
     public int insert(AvueFieldRef entity) {
-        return mapper.insert(entity);
+        AvueFieldRefPO po = AvueFieldRefConverter.toPO(entity);
+        int rows = mapper.insert(po);
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override
     public int updateById(AvueFieldRef entity) {
-        return mapper.updateById(entity);
+        return mapper.updateById(AvueFieldRefConverter.toPO(entity));
     }
 
     @Override
     public int deleteByConfigId(String configId) {
-        LambdaUpdateWrapper<AvueFieldRef> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(AvueFieldRef::getConfigId, configId)
-                .eq(AvueFieldRef::getDelFlag, NOT_DELETED)
-                .set(AvueFieldRef::getDelFlag, DELETED)
-                .set(AvueFieldRef::getUpdateTime, LocalDateTime.now());
+        LambdaUpdateWrapper<AvueFieldRefPO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(AvueFieldRefPO::getConfigId, configId)
+                .eq(AvueFieldRefPO::getDelFlag, NOT_DELETED)
+                .set(AvueFieldRefPO::getDelFlag, DELETED)
+                .set(AvueFieldRefPO::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
     }
 }

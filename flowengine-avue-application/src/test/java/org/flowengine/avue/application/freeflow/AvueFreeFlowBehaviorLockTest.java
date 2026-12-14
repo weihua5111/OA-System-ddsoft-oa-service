@@ -459,10 +459,9 @@ class AvueFreeFlowBehaviorLockTest {
     @Test
     void 待办任务_实例缺失时展示字段落空串() {
         FreeFlowTask t = pendingTask(10L, 1L, 2, "U1");
-        Page<FreeFlowTask> page = new Page<>(1, 10);
-        page.setRecords(List.of(t));
-        page.setTotal(1);
-        when(freeFlowRepository.pageMyTasks("U1", 1, 10)).thenReturn(page);
+        // M4 avue 批端口纯化：pageMyTasks 返回 PageResult，rows/total 口径与原 IPage 一致
+        when(freeFlowRepository.pageMyTasks("U1", 1, 10))
+                .thenReturn(org.flowengine.domain.model.common.PageResult.of(List.of(t), 1L, 1, 10));
         when(freeFlowRepository.getInstByIds(List.of(1L))).thenReturn(List.of());
 
         Map<String, Object> result = service.todo("task", 1, 10);
@@ -485,10 +484,8 @@ class AvueFreeFlowBehaviorLockTest {
     @Test
     void 待办抄送_空值缺省与实例信息回填() {
         FreeFlowCc cc = new FreeFlowCc().setId(5L).setInstId(1L);
-        Page<FreeFlowCc> page = new Page<>(1, 10);
-        page.setRecords(List.of(cc));
-        page.setTotal(1);
-        when(freeFlowRepository.pageMyCc("U1", 1, 10)).thenReturn(page);
+        when(freeFlowRepository.pageMyCc("U1", 1, 10))
+                .thenReturn(org.flowengine.domain.model.common.PageResult.of(List.of(cc), 1L, 1, 10));
         FreeFlowInst inst = openInst(1L, "U9", 10L, 2).setTitle("标题")
                 .setBizId("b").setBizTable("bt").setConfigId(7L).setStarterName("李四");
         when(freeFlowRepository.getInstByIds(List.of(1L))).thenReturn(List.of(inst));

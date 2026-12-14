@@ -11,6 +11,7 @@ import org.flowengine.avue.domain.repository.AvueConfigRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,8 +80,12 @@ public class AvueConfigApplicationService {
         // 分页入参一律收敛到合法区间，负数/0/超大值都退回默认或上限
         int safePageNum = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int safePageSize = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, MAX_PAGE_SIZE);
-        Page<AvueConfig> page = new Page<>(safePageNum, safePageSize);
-        return avueConfigRepository.selectPage(page, configName, status);
+        // M4 avue 批：端口纯化后此处按原口径重建 IPage（TableDataInfo 只取 rows/total，契约不变）
+        PageResult<AvueConfig> pr = avueConfigRepository.selectPage(safePageNum, safePageSize, configName, status);
+        Page<AvueConfig> result = new Page<>(safePageNum, safePageSize);
+        result.setTotal(pr.getTotal());
+        result.setRecords(pr.getRows());
+        return result;
     }
 
     /**

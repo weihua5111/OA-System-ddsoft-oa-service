@@ -1,7 +1,7 @@
 package org.flowengine.avue.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.avue.domain.model.entity.AvueConfig;
+import org.flowengine.domain.model.common.PageResult;
 
 /**
  * Avue 配置仓储接口（DDD Domain 层）
@@ -11,8 +11,8 @@ import org.flowengine.avue.domain.model.entity.AvueConfig;
  */
 public interface AvueConfigRepository {
 
-    /** 分页查询（按名称模糊匹配 + 状态过滤） */
-    IPage<AvueConfig> selectPage(IPage<AvueConfig> page, String configName, String status);
+    /** 分页查询（按名称模糊匹配 + 状态过滤）——M4 端口纯化：分页口径走全仓唯一 PageResult，不再泄漏 IPage */
+    PageResult<AvueConfig> selectPage(int pageNum, int pageSize, String configName, String status);
 
     /** 根据ID查询 */
     AvueConfig selectById(Long id);

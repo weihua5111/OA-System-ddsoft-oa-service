@@ -2,12 +2,12 @@ package org.flowengine.infrastructure.avue.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.avue.domain.model.entity.FreeFlowCc;
+import org.flowengine.infrastructure.avue.persistence.FreeFlowCcPO;
 
 /**
  * 自由流抄送 Mapper
  * 同包约定，单表 CRUD 由 BaseMapper 提供。
  */
 @Mapper
-public interface FreeFlowCcMapper extends BaseMapper<FreeFlowCc> {
+public interface FreeFlowCcMapper extends BaseMapper<FreeFlowCcPO> {
 }

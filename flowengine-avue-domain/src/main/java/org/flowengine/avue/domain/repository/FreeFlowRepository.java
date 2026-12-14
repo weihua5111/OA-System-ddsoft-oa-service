@@ -1,9 +1,9 @@
 package org.flowengine.avue.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.avue.domain.model.entity.FreeFlowCc;
 import org.flowengine.avue.domain.model.entity.FreeFlowInst;
 import org.flowengine.avue.domain.model.entity.FreeFlowTask;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -51,11 +51,11 @@ public interface FreeFlowRepository {
     boolean casAdvanceInstance(Long instId, Long expectTaskId, Long newTaskId, Integer newSeq,
                                String status, LocalDateTime finishTime);
 
-    /** 我的待办：仅 open 实例当前指针任务（未来棒次与已终止实例都不显示） */
-    IPage<FreeFlowTask> pageMyTasks(String userId, int page, int limit);
+    /** 我的待办：仅 open 实例当前指针任务（未来棒次与已终止实例都不显示）——M4 端口纯化：PageResult 口径 */
+    PageResult<FreeFlowTask> pageMyTasks(String userId, int page, int limit);
 
-    /** 我的抄送 */
-    IPage<FreeFlowCc> pageMyCc(String userId, int page, int limit);
+    /** 我的抄送——M4 端口纯化：PageResult 口径 */
+    PageResult<FreeFlowCc> pageMyCc(String userId, int page, int limit);
 
     /** 是否实例参与人（处理人/抄送人），发起人由服务层用 inst.starter 判 */
     boolean isParticipant(Long instId, String userId);

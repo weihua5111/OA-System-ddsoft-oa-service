@@ -2,7 +2,6 @@ package org.flowengine.avue.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -11,9 +10,16 @@ import org.flowengine.avue.domain.model.entity.FreeFlowCc;
 import org.flowengine.avue.domain.model.entity.FreeFlowInst;
 import org.flowengine.avue.domain.model.entity.FreeFlowTask;
 import org.flowengine.avue.domain.repository.FreeFlowRepository;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.infrastructure.avue.mapper.FreeFlowCcMapper;
 import org.flowengine.infrastructure.avue.mapper.FreeFlowInstMapper;
 import org.flowengine.infrastructure.avue.mapper.FreeFlowTaskMapper;
+import org.flowengine.infrastructure.avue.persistence.FreeFlowCcPO;
+import org.flowengine.infrastructure.avue.persistence.FreeFlowInstPO;
+import org.flowengine.infrastructure.avue.persistence.FreeFlowTaskPO;
+import org.flowengine.infrastructure.avue.persistence.converter.FreeFlowCcConverter;
+import org.flowengine.infrastructure.avue.persistence.converter.FreeFlowInstConverter;
+import org.flowengine.infrastructure.avue.persistence.converter.FreeFlowTaskConverter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -34,6 +40,8 @@ import java.util.Set;
  * 任务必须"pending 且恰好被实例 current_task_id 指向"才是可办待办，未来棒次不提前暴露。
  * resolveNames 走 JdbcTemplate 直查 sys_user（avue 模块不依赖 system 模块，取不到时
  * 返回空 Map 降级、名字列留空，绝不让展示层问题阻塞流转主流程）。
+ * M4 avue 批：Mapper 参数改为 infra 侧 PO，实体↔PO 经转换器全字段转换，SQL 条件逐字不变；
+ * saveInst 回写雪花 ID，pageMyTasks/pageMyCc 端口去 IPage 化改 PageResult。
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -52,7 +60,10 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
 
     @Override
     public void saveInst(FreeFlowInst inst) {
-        instMapper.insert(inst);
+        FreeFlowInstPO po = FreeFlowInstConverter.toPO(inst);
+        instMapper.insert(po);
+        // ASSIGN_ID 雪花写在 PO 上，回写实体：调用方随后要用 inst.getId() 挂任务/抄送
+        inst.setId(po.getId());
     }
 
     /**
@@ -132,9 +143,9 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
 
     @Override
     public FreeFlowInst getInst(Long id) {
-        LambdaQueryWrapper<FreeFlowInst> w = new LambdaQueryWrapper<>();
-        w.eq(FreeFlowInst::getId, id).eq(FreeFlowInst::getDelFlag, 0);
-        return instMapper.selectOne(w);
+        LambdaQueryWrapper<FreeFlowInstPO> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowInstPO::getId, id).eq(FreeFlowInstPO::getDelFlag, 0);
+        return FreeFlowInstConverter.toDomain(instMapper.selectOne(w));
     }
 
     @Override
@@ -142,107 +153,111 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        LambdaQueryWrapper<FreeFlowInst> w = new LambdaQueryWrapper<>();
-        w.in(FreeFlowInst::getId, ids).eq(FreeFlowInst::getDelFlag, 0);
-        return instMapper.selectList(w);
+        LambdaQueryWrapper<FreeFlowInstPO> w = new LambdaQueryWrapper<>();
+        w.in(FreeFlowInstPO::getId, ids).eq(FreeFlowInstPO::getDelFlag, 0);
+        return FreeFlowInstConverter.toDomainList(instMapper.selectList(w));
     }
 
     @Override
     public FreeFlowTask getTask(Long id) {
-        return taskMapper.selectById(id);
+        return FreeFlowTaskConverter.toDomain(taskMapper.selectById(id));
     }
 
     @Override
     public List<FreeFlowTask> listTasksByInst(Long instId) {
-        LambdaQueryWrapper<FreeFlowTask> w = new LambdaQueryWrapper<>();
-        w.eq(FreeFlowTask::getInstId, instId).orderByAsc(FreeFlowTask::getSeq, FreeFlowTask::getId);
-        return taskMapper.selectList(w);
+        LambdaQueryWrapper<FreeFlowTaskPO> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowTaskPO::getInstId, instId).orderByAsc(FreeFlowTaskPO::getSeq, FreeFlowTaskPO::getId);
+        return FreeFlowTaskConverter.toDomainList(taskMapper.selectList(w));
     }
 
     @Override
     public FreeFlowTask getNextPendingTask(Long instId, Integer currentSeq) {
         // 第一步：取 seq 严格大于 currentSeq 的最早 pending（同批转交继承人在前）
-        LambdaQueryWrapper<FreeFlowTask> w = new LambdaQueryWrapper<>();
-        w.eq(FreeFlowTask::getInstId, instId)
-         .eq(FreeFlowTask::getAction, "pending")
-         .gt(FreeFlowTask::getSeq, currentSeq)
-         .orderByAsc(FreeFlowTask::getSeq, FreeFlowTask::getId);
+        LambdaQueryWrapper<FreeFlowTaskPO> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowTaskPO::getInstId, instId)
+         .eq(FreeFlowTaskPO::getAction, "pending")
+         .gt(FreeFlowTaskPO::getSeq, currentSeq)
+         .orderByAsc(FreeFlowTaskPO::getSeq, FreeFlowTaskPO::getId);
         // 只取第一条且不数总数
-        Page<FreeFlowTask> p = new Page<>(1, 1);
+        Page<FreeFlowTaskPO> p = new Page<>(1, 1);
         p.setSearchCount(false);
-        List<FreeFlowTask> rows = taskMapper.selectPage(p, w).getRecords();
+        List<FreeFlowTaskPO> rows = taskMapper.selectPage(p, w).getRecords();
         if (!rows.isEmpty()) {
-            return rows.get(0);
+            return FreeFlowTaskConverter.toDomain(rows.get(0));
         }
         // 第二步：无后继则回环取全局 seq 最小 pending（回到原队列剩余棒次）
-        LambdaQueryWrapper<FreeFlowTask> w2 = new LambdaQueryWrapper<>();
-        w2.eq(FreeFlowTask::getInstId, instId)
-          .eq(FreeFlowTask::getAction, "pending")
-          .orderByAsc(FreeFlowTask::getSeq, FreeFlowTask::getId);
-        Page<FreeFlowTask> p2 = new Page<>(1, 1);
+        LambdaQueryWrapper<FreeFlowTaskPO> w2 = new LambdaQueryWrapper<>();
+        w2.eq(FreeFlowTaskPO::getInstId, instId)
+          .eq(FreeFlowTaskPO::getAction, "pending")
+          .orderByAsc(FreeFlowTaskPO::getSeq, FreeFlowTaskPO::getId);
+        Page<FreeFlowTaskPO> p2 = new Page<>(1, 1);
         p2.setSearchCount(false);
-        List<FreeFlowTask> rows2 = taskMapper.selectPage(p2, w2).getRecords();
-        return rows2.isEmpty() ? null : rows2.get(0);
+        List<FreeFlowTaskPO> rows2 = taskMapper.selectPage(p2, w2).getRecords();
+        return rows2.isEmpty() ? null : FreeFlowTaskConverter.toDomain(rows2.get(0));
     }
 
     @Override
     public boolean finishTask(Long taskId, String action, String opinion, LocalDateTime finishTime) {
-        LambdaUpdateWrapper<FreeFlowTask> w = new LambdaUpdateWrapper<>();
-        w.eq(FreeFlowTask::getId, taskId)
-         .eq(FreeFlowTask::getAction, "pending")   // CAS：0 行 = 已被他人处理
-         .set(FreeFlowTask::getAction, action)
-         .set(FreeFlowTask::getOpinion, opinion)
-         .set(FreeFlowTask::getFinishTime, finishTime);
+        LambdaUpdateWrapper<FreeFlowTaskPO> w = new LambdaUpdateWrapper<>();
+        w.eq(FreeFlowTaskPO::getId, taskId)
+         .eq(FreeFlowTaskPO::getAction, "pending")   // CAS：0 行 = 已被他人处理
+         .set(FreeFlowTaskPO::getAction, action)
+         .set(FreeFlowTaskPO::getOpinion, opinion)
+         .set(FreeFlowTaskPO::getFinishTime, finishTime);
         return taskMapper.update(null, w) > 0;
     }
 
     @Override
     public boolean casAdvanceInstance(Long instId, Long expectTaskId, Long newTaskId, Integer newSeq,
                                       String status, LocalDateTime finishTime) {
-        LambdaUpdateWrapper<FreeFlowInst> w = new LambdaUpdateWrapper<>();
-        w.eq(FreeFlowInst::getId, instId);
+        LambdaUpdateWrapper<FreeFlowInstPO> w = new LambdaUpdateWrapper<>();
+        w.eq(FreeFlowInstPO::getId, instId);
         // 20261003 复核：MP 的 eq(col, null) 生成 "= NULL" 恒假条件，指针为空的谓词必须走 IS NULL
         if (expectTaskId == null) {
-            w.isNull(FreeFlowInst::getCurrentTaskId);
+            w.isNull(FreeFlowInstPO::getCurrentTaskId);
         } else {
-            w.eq(FreeFlowInst::getCurrentTaskId, expectTaskId);
+            w.eq(FreeFlowInstPO::getCurrentTaskId, expectTaskId);
         }
-        w.eq(FreeFlowInst::getStatus, "open")   // 只有 open 实例存在推进（done/cancel 终态）
-         .set(FreeFlowInst::getCurrentTaskId, newTaskId)
-         .set(newSeq != null, FreeFlowInst::getSeq, newSeq)
-         .set(status != null, FreeFlowInst::getStatus, status)
-         .set(finishTime != null, FreeFlowInst::getFinishTime, finishTime);
+        w.eq(FreeFlowInstPO::getStatus, "open")   // 只有 open 实例存在推进（done/cancel 终态）
+         .set(FreeFlowInstPO::getCurrentTaskId, newTaskId)
+         .set(newSeq != null, FreeFlowInstPO::getSeq, newSeq)
+         .set(status != null, FreeFlowInstPO::getStatus, status)
+         .set(finishTime != null, FreeFlowInstPO::getFinishTime, finishTime);
         return instMapper.update(null, w) > 0;
     }
 
     @Override
-    public IPage<FreeFlowTask> pageMyTasks(String userId, int page, int limit) {
-        LambdaQueryWrapper<FreeFlowTask> w = new LambdaQueryWrapper<>();
-        w.eq(FreeFlowTask::getHandlerId, userId)
-         .eq(FreeFlowTask::getAction, "pending")
-         .inSql(FreeFlowTask::getId, ACTIONABLE_SUBQUERY)
-         .orderByDesc(FreeFlowTask::getCreateTime);
-        return taskMapper.selectPage(new Page<>(page, limit), w);
+    public PageResult<FreeFlowTask> pageMyTasks(String userId, int page, int limit) {
+        LambdaQueryWrapper<FreeFlowTaskPO> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowTaskPO::getHandlerId, userId)
+         .eq(FreeFlowTaskPO::getAction, "pending")
+         .inSql(FreeFlowTaskPO::getId, ACTIONABLE_SUBQUERY)
+         .orderByDesc(FreeFlowTaskPO::getCreateTime);
+        Page<FreeFlowTaskPO> result = taskMapper.selectPage(new Page<>(page, limit), w);
+        return PageResult.of(FreeFlowTaskConverter.toDomainList(result.getRecords()),
+                result.getTotal(), page, limit);
     }
 
     @Override
-    public IPage<FreeFlowCc> pageMyCc(String userId, int page, int limit) {
-        LambdaQueryWrapper<FreeFlowCc> w = new LambdaQueryWrapper<>();
-        w.eq(FreeFlowCc::getUserId, userId)
-         .eq(FreeFlowCc::getDelFlag, 0)
-         .orderByDesc(FreeFlowCc::getCreateTime);
-        return ccMapper.selectPage(new Page<>(page, limit), w);
+    public PageResult<FreeFlowCc> pageMyCc(String userId, int page, int limit) {
+        LambdaQueryWrapper<FreeFlowCcPO> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowCcPO::getUserId, userId)
+         .eq(FreeFlowCcPO::getDelFlag, 0)
+         .orderByDesc(FreeFlowCcPO::getCreateTime);
+        Page<FreeFlowCcPO> result = ccMapper.selectPage(new Page<>(page, limit), w);
+        return PageResult.of(FreeFlowCcConverter.toDomainList(result.getRecords()),
+                result.getTotal(), page, limit);
     }
 
     @Override
     public boolean isParticipant(Long instId, String userId) {
-        LambdaQueryWrapper<FreeFlowTask> tw = new LambdaQueryWrapper<>();
-        tw.eq(FreeFlowTask::getInstId, instId).eq(FreeFlowTask::getHandlerId, userId);
+        LambdaQueryWrapper<FreeFlowTaskPO> tw = new LambdaQueryWrapper<>();
+        tw.eq(FreeFlowTaskPO::getInstId, instId).eq(FreeFlowTaskPO::getHandlerId, userId);
         if (taskMapper.selectCount(tw) > 0) {
             return true;
         }
-        LambdaQueryWrapper<FreeFlowCc> cw = new LambdaQueryWrapper<>();
-        cw.eq(FreeFlowCc::getInstId, instId).eq(FreeFlowCc::getUserId, userId).eq(FreeFlowCc::getDelFlag, 0);
+        LambdaQueryWrapper<FreeFlowCcPO> cw = new LambdaQueryWrapper<>();
+        cw.eq(FreeFlowCcPO::getInstId, instId).eq(FreeFlowCcPO::getUserId, userId).eq(FreeFlowCcPO::getDelFlag, 0);
         return ccMapper.selectCount(cw) > 0;
     }
 
@@ -302,11 +317,11 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
     /** 超时候选：open 实例指针任务 ∩ pending ∩ 未标定；一次 IN 子查询，无 N+1 */
     @Override
     public List<FreeFlowTask> listTimeoutCandidates() {
-        LambdaQueryWrapper<FreeFlowTask> w = new LambdaQueryWrapper<>();
-        w.eq(FreeFlowTask::getAction, "pending")
+        LambdaQueryWrapper<FreeFlowTaskPO> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowTaskPO::getAction, "pending")
          .apply("(timeout_flag is null or timeout_flag = 0)")
-         .inSql(FreeFlowTask::getId, ACTIONABLE_SUBQUERY);
-        return taskMapper.selectList(w);
+         .inSql(FreeFlowTaskPO::getId, ACTIONABLE_SUBQUERY);
+        return FreeFlowTaskConverter.toDomainList(taskMapper.selectList(w));
     }
 
     /** 标定超时 CAS：仅在 0→1 且仍 pending 时生效，幂等（0 行=已标过或已处理） */

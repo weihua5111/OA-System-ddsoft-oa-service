@@ -1,6 +1,5 @@
 package org.flowengine.avue.application.freeflow;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.avue.domain.model.entity.FreeFlowCc;
@@ -9,6 +8,7 @@ import org.flowengine.avue.domain.model.entity.FreeFlowTask;
 import org.flowengine.avue.domain.repository.FreeFlowRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.domain.model.common.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -170,12 +170,12 @@ public class AvueFreeFlowApplicationService {
         Map<String, Object> rows;
         long total;
         if ("cc".equals(type)) {
-            IPage<FreeFlowCc> p = freeFlowRepository.pageMyCc(me, page, limit);
+            PageResult<FreeFlowCc> p = freeFlowRepository.pageMyCc(me, page, limit);
             total = p.getTotal();
-            List<Long> instIds = p.getRecords().stream().map(FreeFlowCc::getInstId).distinct().toList();
+            List<Long> instIds = p.getRows().stream().map(FreeFlowCc::getInstId).distinct().toList();
             Map<Long, FreeFlowInst> instMap = loadInstMap(instIds);
-            List<Map<String, Object>> list = new ArrayList<>(p.getRecords().size());
-            for (FreeFlowCc cc : p.getRecords()) {
+            List<Map<String, Object>> list = new ArrayList<>(p.getRows().size());
+            for (FreeFlowCc cc : p.getRows()) {
                 FreeFlowInst inst = instMap.get(cc.getInstId());
                 list.add(Map.of(
                     "id", str(cc.getId()), "instId", str(cc.getInstId()),
@@ -189,12 +189,12 @@ public class AvueFreeFlowApplicationService {
             }
             rows = Map.of("records", list);
         } else {
-            IPage<FreeFlowTask> p = freeFlowRepository.pageMyTasks(me, page, limit);
+            PageResult<FreeFlowTask> p = freeFlowRepository.pageMyTasks(me, page, limit);
             total = p.getTotal();
-            List<Long> instIds = p.getRecords().stream().map(FreeFlowTask::getInstId).distinct().toList();
+            List<Long> instIds = p.getRows().stream().map(FreeFlowTask::getInstId).distinct().toList();
             Map<Long, FreeFlowInst> instMap = loadInstMap(instIds);
-            List<Map<String, Object>> list = new ArrayList<>(p.getRecords().size());
-            for (FreeFlowTask t : p.getRecords()) {
+            List<Map<String, Object>> list = new ArrayList<>(p.getRows().size());
+            for (FreeFlowTask t : p.getRows()) {
                 FreeFlowInst inst = instMap.get(t.getInstId());
                 list.add(Map.of(
                     "id", str(t.getId()), "instId", str(t.getInstId()), "seq", t.getSeq(),
