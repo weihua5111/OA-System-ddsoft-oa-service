@@ -31,7 +31,7 @@ CI 会在 Pull Request 上自动执行构建、ArchUnit 门禁、密钥扫描与
 | Controller 鉴权 | 新增 `@RestController` 必须声明 `@SaCheck*` 或 `@SaIgnore` | 209 个存量 Controller |
 | 类大小 | 新增类不得超过 800 行 | 70 个超大类 |
 | 重复 FQN | 禁止新增同全限定名类 | 3 组（community） |
-| 架构债务 | 被 `@Disabled` 的规则须登记且未到期 | 6 条，见 `arch-debt.md` |
+| 架构债务 | 被 `@Disabled` 的规则须登记且未到期 | 6 条，见 `scripts/arch/arch-debt.json` |
 | 测试有效性 | 新增测试必须包含真实断言 | 36 个存量零断言测试 |
 | 密钥默认值 | prod 配置禁止公开兜底密钥 | 零容忍 |
 
