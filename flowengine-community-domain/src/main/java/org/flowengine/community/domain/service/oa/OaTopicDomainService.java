@@ -1,6 +1,6 @@
 package org.flowengine.community.domain.service.oa;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.community.domain.vo.TopicVO;
 
 /**
@@ -9,7 +9,7 @@ import org.flowengine.community.domain.vo.TopicVO;
  */
 public interface OaTopicDomainService {
 
-    IPage<TopicVO> findTopicPage(String keyword, String type, String status, int pageNo, int pageSize);
+    PageResult<TopicVO> findTopicPage(String keyword, String type, String status, int pageNo, int pageSize);
 
     TopicVO findTopicDetail(String id);
 

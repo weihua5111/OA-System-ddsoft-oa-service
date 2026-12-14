@@ -2,6 +2,7 @@ package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,7 +48,7 @@ public class OaContractMgtServiceImpl implements OaContractMgtService {
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findPage(String keyword, String contractType, String status, String partyB, int pageNo, int pageSize) {
+    public PageResult<Object> findPage(String keyword, String contractType, String status, String partyB, int pageNo, int pageSize) {
         Page<ContractMgtPO> page = new Page<>(pageNo, clampSize(pageSize));
         LambdaQueryWrapper<ContractMgtPO> w = new LambdaQueryWrapper<>();
         w.eq(ContractMgtPO::getDelFlag, "0")
@@ -59,7 +60,7 @@ public class OaContractMgtServiceImpl implements OaContractMgtService {
                 .like(partyB != null && !partyB.isBlank(), ContractMgtPO::getPartyB, partyB)
                 .orderByDesc(ContractMgtPO::getCreateTime);
         IPage<ContractMgtPO> result = contractMapper.selectPage(page, w);
-        return (IPage<Object>) (IPage<?>) result;
+        return OaPageResults.from(result);
     }
 
     @Override
@@ -397,7 +398,7 @@ public class OaContractMgtServiceImpl implements OaContractMgtService {
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> expiring(int days, int pageNo, int pageSize) {
+    public PageResult<Object> expiring(int days, int pageNo, int pageSize) {
         if (days <= 0) days = 30;
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime until = now.plusDays(days);
@@ -409,12 +410,12 @@ public class OaContractMgtServiceImpl implements OaContractMgtService {
                 .ge(ContractMgtPO::getEndDate, now)
                 .le(ContractMgtPO::getEndDate, until)
                 .orderByAsc(ContractMgtPO::getEndDate);
-        return (IPage<Object>) (IPage<?>) contractMapper.selectPage(page, w);
+        return OaPageResults.from(contractMapper.selectPage(page, w));
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> overdue(int pageNo, int pageSize) {
+    public PageResult<Object> overdue(int pageNo, int pageSize) {
         LocalDateTime now = LocalDateTime.now();
         Page<ContractMgtPO> page = new Page<>(pageNo, clampSize(pageSize));
         LambdaQueryWrapper<ContractMgtPO> w = new LambdaQueryWrapper<>();
@@ -423,7 +424,7 @@ public class OaContractMgtServiceImpl implements OaContractMgtService {
                 .isNotNull(ContractMgtPO::getEndDate)
                 .lt(ContractMgtPO::getEndDate, now)
                 .orderByAsc(ContractMgtPO::getEndDate);
-        return (IPage<Object>) (IPage<?>) contractMapper.selectPage(page, w);
+        return OaPageResults.from(contractMapper.selectPage(page, w));
     }
 
     // ==================== 私有工具 ====================

@@ -1,6 +1,7 @@
 package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,10 +33,10 @@ public class OaServiceCategoryDomainServiceImpl implements OaServiceCategoryDoma
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findCategoryPage(String keyword, Integer status, String parentId, int pageNo, int pageSize) {
+    public PageResult<Object> findCategoryPage(String keyword, Integer status, String parentId, int pageNo, int pageSize) {
         var page = categoryMapper.selectCategoryPage(new Page<>(pageNo, pageSize), keyword, status, parentId);
         log.info("CategoryPage query, total={}", page.getTotal());
-        return (IPage<Object>) (IPage<?>) page;
+        return OaPageResults.from(page);
     }
 
     @Override

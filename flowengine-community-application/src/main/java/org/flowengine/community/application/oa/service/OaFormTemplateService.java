@@ -1,6 +1,6 @@
 package org.flowengine.community.application.oa.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.community.domain.service.oa.OaFormTemplateDomainService;
@@ -21,7 +21,7 @@ public class OaFormTemplateService {
 
     private final OaFormTemplateDomainService domainService;
 
-    public IPage<Object> findPublicTemplatePage(String keyword, String categoryId,
+    public PageResult<Object> findPublicTemplatePage(String keyword, String categoryId,
                                                   String templateType, int pageNo, int pageSize) {
         return domainService.findPublicTemplatePage(keyword, categoryId, templateType, pageNo, pageSize);
     }
@@ -30,7 +30,7 @@ public class OaFormTemplateService {
         return domainService.findRecommendList();
     }
 
-    public IPage<Object> findMyTemplatePage(String userId, String keyword,
+    public PageResult<Object> findMyTemplatePage(String userId, String keyword,
                                              String templateType, int pageNo, int pageSize) {
         return domainService.findMyTemplatePage(userId, keyword, templateType, pageNo, pageSize);
     }

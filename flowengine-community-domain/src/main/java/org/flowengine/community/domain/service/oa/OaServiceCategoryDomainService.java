@@ -1,6 +1,6 @@
 package org.flowengine.community.domain.service.oa;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public interface OaServiceCategoryDomainService {
 
-    IPage<Object> findCategoryPage(String keyword, Integer status, String parentId, int pageNo, int pageSize);
+    PageResult<Object> findCategoryPage(String keyword, Integer status, String parentId, int pageNo, int pageSize);
 
     List<Object> findCategoryTree();
 

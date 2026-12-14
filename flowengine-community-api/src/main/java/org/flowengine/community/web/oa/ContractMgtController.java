@@ -47,7 +47,7 @@ public class ContractMgtController {
                      @RequestParam(required = false) String partyB,
                      @RequestParam(defaultValue = "1") int pageNo,
                      @RequestParam(defaultValue = "20") int pageSize) {
-        return R.ok(contractService.findPage(keyword, contractType, status, partyB, pageNo, pageSize));
+        return R.ok((Object) OaPageCompat.toMpPage(contractService.findPage(keyword, contractType, status, partyB, pageNo, pageSize)));
     }
 
     @SaCheckPermission(value = {"oa:contract:query"})
@@ -184,7 +184,7 @@ public class ContractMgtController {
     public R<?> expiring(@RequestParam(defaultValue = "30") int days,
                          @RequestParam(defaultValue = "1") int pageNo,
                          @RequestParam(defaultValue = "20") int pageSize) {
-        return R.ok(contractService.expiring(days, pageNo, pageSize));
+        return R.ok((Object) OaPageCompat.toMpPage(contractService.expiring(days, pageNo, pageSize)));
     }
 
     @SaCheckPermission(value = {"oa:contract:list"})
@@ -192,7 +192,7 @@ public class ContractMgtController {
     @RateLimiter(name = "rate:oa:default")
     public R<?> overdue(@RequestParam(defaultValue = "1") int pageNo,
                         @RequestParam(defaultValue = "20") int pageSize) {
-        return R.ok(contractService.overdue(pageNo, pageSize));
+        return R.ok((Object) OaPageCompat.toMpPage(contractService.overdue(pageNo, pageSize)));
     }
 
     private String getCurrentUserId() {

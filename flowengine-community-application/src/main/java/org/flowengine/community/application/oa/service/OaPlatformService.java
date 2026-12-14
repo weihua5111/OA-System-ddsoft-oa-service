@@ -1,6 +1,6 @@
 package org.flowengine.community.application.oa.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.community.domain.service.oa.OaPlatformDomainService;
@@ -20,7 +20,7 @@ public class OaPlatformService {
 
     private final OaPlatformDomainService domainService;
 
-    public IPage<Object> findPlatformPage(String keyword, Integer status, String type, String level,
+    public PageResult<Object> findPlatformPage(String keyword, Integer status, String type, String level,
                                           String deployMode, String categoryId, String ownerDeptId,
                                           Integer isRecommend, Integer isHot, int pageNo, int pageSize) {
         return domainService.findPlatformPage(keyword, status, type, level, deployMode,

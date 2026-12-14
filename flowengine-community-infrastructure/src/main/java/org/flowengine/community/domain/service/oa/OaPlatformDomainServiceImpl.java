@@ -1,6 +1,7 @@
 package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,19 +37,19 @@ public class OaPlatformDomainServiceImpl implements OaPlatformDomainService {
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findPlatformPage(String keyword, Integer status, String type, String level,
+    public PageResult<Object> findPlatformPage(String keyword, Integer status, String type, String level,
                                           String deployMode, String categoryId, String ownerDeptId,
                                           Integer isRecommend, Integer isHot, int pageNo, int pageSize) {
         String cacheKey = String.format("platform:list:%s:%s:%s:%s:%s:%s:%s:%s:%s:%d:%d",
                 keyword, status, type, level, deployMode, categoryId, ownerDeptId, isRecommend, isHot, pageNo, pageSize);
 
         var cached = cacheService.getPlatformFromL1(cacheKey);
-        if (cached != null) return (IPage<Object>) cached;
+        if (cached != null) return OaPageResults.from((IPage<Object>) cached);
 
         var cachedL2 = cacheService.getFromL2Platform(cacheKey);
         if (cachedL2 != null) {
             cacheService.setPlatformToL1(cacheKey, cachedL2);
-            return (IPage<Object>) cachedL2;
+            return OaPageResults.from((IPage<Object>) cachedL2);
         }
 
         var page = platformMapper.selectPlatformPage(
@@ -58,7 +59,7 @@ public class OaPlatformDomainServiceImpl implements OaPlatformDomainService {
         cacheService.setPlatformToL1(cacheKey, page);
         cacheService.setToL2Platform(cacheKey, page);
         log.info("PlatformPage query, total={}", page.getTotal());
-        return (IPage<Object>) (IPage<?>) page;
+        return OaPageResults.from(page);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package org.flowengine.community.domain.service.oa;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public interface OaProductDomainService {
 
-    IPage<Object> findProductPage(String keyword, String categoryId, String status, int pageNo, int pageSize);
+    PageResult<Object> findProductPage(String keyword, String categoryId, String status, int pageNo, int pageSize);
 
     Object findProductDetail(String id);
 
@@ -35,7 +35,7 @@ public interface OaProductDomainService {
 
     void deletePrice(String id, String userId);
 
-    IPage<Object> findOrderPage(String keyword, String status, int pageNo, int pageSize);
+    PageResult<Object> findOrderPage(String keyword, String status, int pageNo, int pageSize);
 
     String createOrder(Map<String, Object> data, String userId);
 

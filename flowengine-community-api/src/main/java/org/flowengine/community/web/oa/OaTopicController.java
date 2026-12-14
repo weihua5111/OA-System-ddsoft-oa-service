@@ -42,7 +42,7 @@ public class OaTopicController {
     @RateLimiter(name="rate:oa:topic")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) String type, @RequestParam(required=false) String status, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.topicService.findTopicPage(keyword, type, status, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.topicService.findTopicPage(keyword, type, status, pageNo, pageSize));
         log.info("[Performance] TopicList API, cost={}ms", (Object)(System.currentTimeMillis() - start));
         return R.ok((Object)page);
     }

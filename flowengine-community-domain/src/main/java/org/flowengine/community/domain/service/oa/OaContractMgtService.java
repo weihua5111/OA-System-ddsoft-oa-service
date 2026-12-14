@@ -1,6 +1,6 @@
 package org.flowengine.community.domain.service.oa;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.Map;
 public interface OaContractMgtService {
 
     /** 台账分页（SQL 层条件过滤，禁止内存过滤分页） */
-    IPage<Object> findPage(String keyword, String contractType, String status, String partyB, int pageNo, int pageSize);
+    PageResult<Object> findPage(String keyword, String contractType, String status, String partyB, int pageNo, int pageSize);
 
     /** 详情：主表 + 用印记录 + 收付计划，一次性批量组装（禁 N+1） */
     Map<String, Object> findDetail(Long id);
@@ -65,7 +65,7 @@ public interface OaContractMgtService {
 
     // ==================== 到期 / 逾期（SQL 过滤 + 分页） ====================
 
-    IPage<Object> expiring(int days, int pageNo, int pageSize);
+    PageResult<Object> expiring(int days, int pageNo, int pageSize);
 
-    IPage<Object> overdue(int pageNo, int pageSize);
+    PageResult<Object> overdue(int pageNo, int pageSize);
 }

@@ -60,7 +60,7 @@ public class OaPlatformController {
     @RateLimiter(name="rate:oa:service")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) Integer status, @RequestParam(required=false) String type, @RequestParam(required=false) String level, @RequestParam(required=false) String deployMode, @RequestParam(required=false) String categoryId, @RequestParam(required=false) String ownerDeptId, @RequestParam(required=false) Integer isRecommend, @RequestParam(required=false) Integer isHot, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.platformService.findPlatformPage(keyword, status, type, level, deployMode, categoryId, ownerDeptId, isRecommend, isHot, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.platformService.findPlatformPage(keyword, status, type, level, deployMode, categoryId, ownerDeptId, isRecommend, isHot, pageNo, pageSize));
         log.info("[Performance] PlatformList API, cost={}ms", (Object)(System.currentTimeMillis() - start));
         return R.ok((Object)page);
     }

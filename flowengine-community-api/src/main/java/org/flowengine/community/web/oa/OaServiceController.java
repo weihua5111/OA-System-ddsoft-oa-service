@@ -64,7 +64,7 @@ public class OaServiceController {
     @RateLimiter(name="rate:oa:service")
     public R<?> categoryList(@RequestParam(required=false) String keyword, @RequestParam(required=false) Integer status, @RequestParam(required=false) String parentId, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.categoryService.findCategoryPage(keyword, status, parentId, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.categoryService.findCategoryPage(keyword, status, parentId, pageNo, pageSize));
         log.info("[Performance] ServiceCategoryList API, cost={}ms, total={}", (Object)(System.currentTimeMillis() - start), (Object)page.getTotal());
         return R.ok((Object)page);
     }
@@ -137,7 +137,7 @@ public class OaServiceController {
     @RateLimiter(name="rate:oa:service")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) Integer status, @RequestParam(required=false) String type, @RequestParam(required=false) String level, @RequestParam(required=false) String categoryId, @RequestParam(required=false) Integer isRecommend, @RequestParam(required=false) Integer isHot, @RequestParam(required=false) Integer isNew, @RequestParam(required=false) Integer isFree, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.serviceService.findServicePage(keyword, status, type, level, categoryId, isRecommend, isHot, isNew, isFree, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.serviceService.findServicePage(keyword, status, type, level, categoryId, isRecommend, isHot, isNew, isFree, pageNo, pageSize));
         log.info("[Performance] ServiceList API, cost={}ms, total={}", (Object)(System.currentTimeMillis() - start), (Object)page.getTotal());
         return R.ok((Object)page);
     }

@@ -1,6 +1,6 @@
 package org.flowengine.community.domain.service.oa;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 import java.util.Map;
@@ -11,11 +11,11 @@ import java.util.Map;
  */
 public interface OaFormTemplateDomainService {
 
-    IPage<Object> findPublicTemplatePage(String keyword, String categoryId, String templateType, int pageNo, int pageSize);
+    PageResult<Object> findPublicTemplatePage(String keyword, String categoryId, String templateType, int pageNo, int pageSize);
 
     List<Object> findRecommendList();
 
-    IPage<Object> findMyTemplatePage(String userId, String keyword, String templateType, int pageNo, int pageSize);
+    PageResult<Object> findMyTemplatePage(String userId, String keyword, String templateType, int pageNo, int pageSize);
 
     Object findTemplateDetail(String id);
 

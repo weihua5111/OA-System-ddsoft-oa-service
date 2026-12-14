@@ -1,6 +1,6 @@
 package org.flowengine.community.domain.service.oa;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public interface OaPlatformDomainService {
 
-    IPage<Object> findPlatformPage(String keyword, Integer status, String type, String level,
+    PageResult<Object> findPlatformPage(String keyword, Integer status, String type, String level,
                                    String deployMode, String categoryId, String ownerDeptId,
                                    Integer isRecommend, Integer isHot, int pageNo, int pageSize);
 

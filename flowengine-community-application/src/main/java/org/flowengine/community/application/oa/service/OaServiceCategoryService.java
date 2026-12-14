@@ -1,6 +1,6 @@
 package org.flowengine.community.application.oa.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.community.domain.service.oa.OaServiceCategoryDomainService;
@@ -20,7 +20,7 @@ public class OaServiceCategoryService {
 
     private final OaServiceCategoryDomainService domainService;
 
-    public IPage<Object> findCategoryPage(String keyword, Integer status, String parentId, int pageNo, int pageSize) {
+    public PageResult<Object> findCategoryPage(String keyword, Integer status, String parentId, int pageNo, int pageSize) {
         return domainService.findCategoryPage(keyword, status, parentId, pageNo, pageSize);
     }
 

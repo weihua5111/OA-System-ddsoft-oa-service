@@ -1,6 +1,7 @@
 package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,12 +25,12 @@ public class OaTopicDomainServiceImpl implements OaTopicDomainService {
     private final OaCacheService cacheService;
 
     @Override
-    public IPage<TopicVO> findTopicPage(String keyword, String type, String status, int pageNo, int pageSize) {
+    public PageResult<TopicVO> findTopicPage(String keyword, String type, String status, int pageNo, int pageSize) {
         String cacheKey = String.format("topic:list:%s:%s:%s:%d:%d", keyword, type, status, pageNo, pageSize);
 
         var cached = cacheService.getTopicListFromL1(cacheKey);
         if (cached != null) {
-            return (IPage<TopicVO>) cached;
+            return OaPageResults.fromTyped((IPage<TopicVO>) cached);
         }
 
         long start = System.currentTimeMillis();
@@ -37,7 +38,7 @@ public class OaTopicDomainServiceImpl implements OaTopicDomainService {
         log.info("Topic query, cost={}ms", System.currentTimeMillis() - start);
 
         cacheService.setTopicListToL1(cacheKey, page);
-        return (IPage<TopicVO>) (IPage<?>) page;
+        return OaPageResults.fromTyped((IPage<TopicVO>) (IPage<?>) page);
     }
 
     @Override

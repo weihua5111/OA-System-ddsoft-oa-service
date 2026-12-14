@@ -1,6 +1,6 @@
 package org.flowengine.community.application.oa.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.community.domain.service.oa.OaTopicDomainService;
 import org.flowengine.community.domain.vo.TopicVO;
@@ -17,8 +17,8 @@ public class OaTopicService {
     private final OaTopicDomainService topicDomainService;
 
     @SuppressWarnings("unchecked")
-    public IPage<TopicVO> findTopicPage(String keyword, String type, String status, int pageNo, int pageSize) {
-        return (IPage<TopicVO>) topicDomainService.findTopicPage(keyword, type, status, pageNo, pageSize);
+    public PageResult<TopicVO> findTopicPage(String keyword, String type, String status, int pageNo, int pageSize) {
+        return topicDomainService.findTopicPage(keyword, type, status, pageNo, pageSize);
     }
 
     public TopicVO findTopicDetail(String id) {

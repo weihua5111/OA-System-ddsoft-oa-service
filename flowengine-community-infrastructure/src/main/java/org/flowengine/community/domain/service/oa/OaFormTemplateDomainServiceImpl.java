@@ -2,6 +2,7 @@ package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +34,7 @@ public class OaFormTemplateDomainServiceImpl implements OaFormTemplateDomainServ
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findPublicTemplatePage(String keyword, String categoryId, String templateType, int pageNo, int pageSize) {
+    public PageResult<Object> findPublicTemplatePage(String keyword, String categoryId, String templateType, int pageNo, int pageSize) {
         long start = System.currentTimeMillis();
         Page<OaFormTemplatePO> page = new Page<>(pageNo, pageSize);
         LambdaQueryWrapper<OaFormTemplatePO> wrapper = new LambdaQueryWrapper<>();
@@ -46,7 +47,7 @@ public class OaFormTemplateDomainServiceImpl implements OaFormTemplateDomainServ
                 .orderByDesc(OaFormTemplatePO::getUseCount);
         IPage<OaFormTemplatePO> result = templateMapper.selectPage(page, wrapper);
         log.info("Public template page query, keyword={}, cost={}ms", keyword, System.currentTimeMillis() - start);
-        return (IPage<Object>) (IPage<?>) result;
+        return OaPageResults.from(result);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class OaFormTemplateDomainServiceImpl implements OaFormTemplateDomainServ
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findMyTemplatePage(String userId, String keyword, String templateType, int pageNo, int pageSize) {
+    public PageResult<Object> findMyTemplatePage(String userId, String keyword, String templateType, int pageNo, int pageSize) {
         long start = System.currentTimeMillis();
         Page<OaFormTemplatePO> page = new Page<>(pageNo, pageSize);
         LambdaQueryWrapper<OaFormTemplatePO> wrapper = new LambdaQueryWrapper<>();
@@ -79,7 +80,7 @@ public class OaFormTemplateDomainServiceImpl implements OaFormTemplateDomainServ
                 .orderByDesc(OaFormTemplatePO::getCreateTime);
         IPage<OaFormTemplatePO> result = templateMapper.selectPage(page, wrapper);
         log.info("My template page query, userId={}, cost={}ms", userId, System.currentTimeMillis() - start);
-        return (IPage<Object>) (IPage<?>) result;
+        return OaPageResults.from(result);
     }
 
     @Override

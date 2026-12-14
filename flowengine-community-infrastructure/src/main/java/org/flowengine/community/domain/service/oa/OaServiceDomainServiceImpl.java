@@ -1,6 +1,7 @@
 package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,19 +37,19 @@ public class OaServiceDomainServiceImpl implements OaServiceDomainService {
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findServicePage(String keyword, Integer status, String type, String level,
+    public PageResult<Object> findServicePage(String keyword, Integer status, String type, String level,
                                          String categoryId, Integer isRecommend, Integer isHot,
                                          Integer isNew, Integer isFree, int pageNo, int pageSize) {
         String cacheKey = String.format("service:list:%s:%s:%s:%s:%s:%s:%s:%s:%s:%d:%d",
                 keyword, status, type, level, categoryId, isRecommend, isHot, isNew, isFree, pageNo, pageSize);
 
         var cached = cacheService.getServiceFromL1(cacheKey);
-        if (cached != null) return (IPage<Object>) cached;
+        if (cached != null) return OaPageResults.from((IPage<Object>) cached);
 
         var cachedL2 = cacheService.getFromL2Service(cacheKey);
         if (cachedL2 != null) {
             cacheService.setServiceToL1(cacheKey, cachedL2);
-            return (IPage<Object>) cachedL2;
+            return OaPageResults.from((IPage<Object>) cachedL2);
         }
 
         var page = serviceMapper.selectServicePage(
@@ -58,7 +59,7 @@ public class OaServiceDomainServiceImpl implements OaServiceDomainService {
         cacheService.setServiceToL1(cacheKey, page);
         cacheService.setToL2Service(cacheKey, page);
         log.info("ServicePage query, total={}", page.getTotal());
-        return (IPage<Object>) (IPage<?>) page;
+        return OaPageResults.from(page);
     }
 
     @Override

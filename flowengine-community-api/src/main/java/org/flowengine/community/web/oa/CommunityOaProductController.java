@@ -60,7 +60,7 @@ public class CommunityOaProductController {
     @RateLimiter(name="rate:oa:default")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) String categoryId, @RequestParam(required=false) String status, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.productService.findProductPage(keyword, categoryId, status, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.productService.findProductPage(keyword, categoryId, status, pageNo, pageSize));
         log.info("[Performance] ProductList API, cost={}ms", (Object)(System.currentTimeMillis() - start));
         return R.ok((Object)page);
     }
@@ -175,7 +175,7 @@ public class CommunityOaProductController {
     @GetMapping(value={"/order/list"})
     @RateLimiter(name="rate:oa:default")
     public R<?> orderList(@RequestParam(required=false) String keyword, @RequestParam(required=false) String status, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
-        return R.ok((Object)this.productService.findOrderPage(keyword, status, pageNo, pageSize));
+        return R.ok((Object) OaPageCompat.toMpPage(this.productService.findOrderPage(keyword, status, pageNo, pageSize)));
     }
 
     @SaCheckPermission(value = {"oa:product:orderAdd"})

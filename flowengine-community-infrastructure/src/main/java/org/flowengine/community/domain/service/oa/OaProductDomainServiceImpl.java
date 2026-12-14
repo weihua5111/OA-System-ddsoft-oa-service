@@ -2,6 +2,7 @@ package org.flowengine.community.domain.service.oa;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +32,7 @@ public class OaProductDomainServiceImpl implements OaProductDomainService {
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findProductPage(String keyword, String categoryId, String status, int pageNo, int pageSize) {
+    public PageResult<Object> findProductPage(String keyword, String categoryId, String status, int pageNo, int pageSize) {
         long start = System.currentTimeMillis();
         Page<OaProductPO> page = new Page<>(pageNo, pageSize);
         LambdaQueryWrapper<OaProductPO> wrapper = new LambdaQueryWrapper<>();
@@ -42,7 +43,7 @@ public class OaProductDomainServiceImpl implements OaProductDomainService {
                 .orderByDesc(OaProductPO::getCreateTime);
         IPage<OaProductPO> result = productMapper.selectPage(page, wrapper);
         log.info("Product list query, keyword={}, categoryId={}, cost={}ms", keyword, categoryId, System.currentTimeMillis() - start);
-        return (IPage<Object>) (IPage<?>) result;
+        return OaPageResults.from(result);
     }
 
     @Override
@@ -211,7 +212,7 @@ public class OaProductDomainServiceImpl implements OaProductDomainService {
 
     @Override
     @SuppressWarnings("unchecked")
-    public IPage<Object> findOrderPage(String keyword, String status, int pageNo, int pageSize) {
+    public PageResult<Object> findOrderPage(String keyword, String status, int pageNo, int pageSize) {
         long start = System.currentTimeMillis();
         Page<OaProductOrderPO> page = new Page<>(pageNo, pageSize);
         LambdaQueryWrapper<OaProductOrderPO> wrapper = new LambdaQueryWrapper<>();
@@ -221,7 +222,7 @@ public class OaProductDomainServiceImpl implements OaProductDomainService {
                 .orderByDesc(OaProductOrderPO::getCreateTime);
         IPage<OaProductOrderPO> result = orderMapper.selectPage(page, wrapper);
         log.info("Order list query, cost={}ms", System.currentTimeMillis() - start);
-        return (IPage<Object>) (IPage<?>) result;
+        return OaPageResults.from(result);
     }
 
     @Override

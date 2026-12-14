@@ -1,6 +1,6 @@
 package org.flowengine.community.application.oa.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.domain.model.common.PageResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.community.domain.service.oa.OaProductDomainService;
@@ -20,7 +20,7 @@ public class OaProductService {
 
     private final OaProductDomainService domainService;
 
-    public IPage<Object> findProductPage(String keyword, String categoryId, String status, int pageNo, int pageSize) {
+    public PageResult<Object> findProductPage(String keyword, String categoryId, String status, int pageNo, int pageSize) {
         return domainService.findProductPage(keyword, categoryId, status, pageNo, pageSize);
     }
 
@@ -68,7 +68,7 @@ public class OaProductService {
         domainService.deletePrice(id, userId);
     }
 
-    public IPage<Object> findOrderPage(String keyword, String status, int pageNo, int pageSize) {
+    public PageResult<Object> findOrderPage(String keyword, String status, int pageNo, int pageSize) {
         return domainService.findOrderPage(keyword, status, pageNo, pageSize);
     }
 

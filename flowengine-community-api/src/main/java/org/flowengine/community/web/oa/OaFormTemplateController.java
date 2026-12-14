@@ -58,7 +58,7 @@ public class OaFormTemplateController {
     @RateLimiter(name="rate:oa:default")
     public R<?> publicList(@RequestParam(required=false) String keyword, @RequestParam(required=false) String categoryId, @RequestParam(required=false) String templateType, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.templateService.findPublicTemplatePage(keyword, categoryId, templateType, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.templateService.findPublicTemplatePage(keyword, categoryId, templateType, pageNo, pageSize));
         log.info("[Performance] PublicTemplateList API, keyword={}, cost={}ms", (Object)keyword, (Object)(System.currentTimeMillis() - start));
         return R.ok((Object)page);
     }
@@ -75,7 +75,7 @@ public class OaFormTemplateController {
     @RateLimiter(name="rate:oa:default")
     public R<?> myList(@RequestParam(required=false) String keyword, @RequestParam(required=false) String templateType, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         long start = System.currentTimeMillis();
-        IPage page = this.templateService.findMyTemplatePage(this.getCurrentUserId(), keyword, templateType, pageNo, pageSize);
+        IPage page = OaPageCompat.toMpPage(this.templateService.findMyTemplatePage(this.getCurrentUserId(), keyword, templateType, pageNo, pageSize));
         log.info("[Performance] MyTemplateList API, cost={}ms", (Object)(System.currentTimeMillis() - start));
         return R.ok((Object)page);
     }
