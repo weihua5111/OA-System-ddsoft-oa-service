@@ -8,7 +8,6 @@
     "COMMERCIAL.md",
     "TRADEMARK.md",
     "CLA.md",
-    "EULA.md",
     "THIRD_PARTY_NOTICES.md",
     "SECURITY.md",
     "CONTRIBUTING.md",
@@ -90,11 +89,11 @@
     },
     {
       "pattern": "源码可见|Source-Available|source-available",
-      "paths": ["LICENSE", "NOTICE", "README.md", "EULA.md", "COMMERCIAL.md", "TRADEMARK.md", "CONTRIBUTING.md", "SECURITY.md"]
+      "paths": ["LICENSE", "NOTICE", "README.md", "COMMERCIAL.md", "TRADEMARK.md", "CONTRIBUTING.md", "SECURITY.md"]
     },
     {
       "pattern": "少于 1000 人|竞争性使用|备案登记",
-      "paths": ["NOTICE", "EULA.md", "COMMERCIAL.md", "README.md"]
+      "paths": ["NOTICE", "COMMERCIAL.md", "README.md"]
     },
     {
       "pattern": "仅限本单位自用|不得提供二次服务|衍生成果著作财产权归",

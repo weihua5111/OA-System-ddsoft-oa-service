@@ -213,7 +213,6 @@ AGPL，商业客户按授权书闭源使用。
 | [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) | 第三方组件许可清单 |
 | [`SECURITY.md`](./SECURITY.md) | 安全政策与漏洞报告 |
 | [`LICENSE.en.md`](./LICENSE.en.md) | 历史文件：旧英文译本，已失效，仅兼容旧链接 |
-| [`EULA.md`](./EULA.md) | 历史文件：旧用户协议，已废止 |
 
 > 本软件基于 RuoYi-Vue-Plus（MIT, © 2024 xlsea）和其他第三方开源项目构建并自主研发而成。上游部分仍遵循其原始 MIT 许可；第三方组件按其各自许可处理，不受本项目 AGPL 许可约束（见 [`NOTICE`](./NOTICE)）。注意：把本项目代码并入更宽松许可的项目，会使该项目整体受 AGPL 约束。
 
@@ -322,7 +321,6 @@ oa-service/                             # 后端主仓库
 ├── LICENSE                             # GNU AGPL-3.0 官方全文（唯一作准的许可文本）
 ├── LICENSE.en.md                       # 历史文件：旧英文译本，已失效
 ├── COMMERCIAL.md                       # 商业许可说明（AGPL 之外的闭源/白标授权）
-├── EULA.md                             # 已废止的旧版用户协议（兼容旧链接）
 │
 ├── flowengine-server/                   # 【Web 入口】唯一可运行应用（DromaraApplication，端口 8083）
 ├── flowengine-admin/                    # 【管理端】管理后台聚合

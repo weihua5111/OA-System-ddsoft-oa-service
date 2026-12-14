@@ -62,7 +62,7 @@ public class IndexController {
 
                     <div class="sec">技术支持</div>
                     <div class="row"><span>源码仓库</span><a href="https://gitcode.com/chen-weihua/oa-service" target="_blank" rel="noopener noreferrer">gitcode.com/chen-weihua/oa-service</a></div>
-                    <div class="row"><span>许可</span><a href="https://gitcode.com/chen-weihua/oa-service/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">《软件许可协议》</a>、<a href="https://gitcode.com/chen-weihua/oa-service/blob/main/EULA.md" target="_blank" rel="noopener noreferrer">《最终用户许可协议》</a></div>
+                    <div class="row"><span>许可</span><a href="https://gitcode.com/chen-weihua/oa-service/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">《软件许可协议》</a></div>
                     <div class="foot">免费自用覆盖被许可单位及其母公司（控股方）、子公司（被控股方）内部使用；兄弟公司、关联公司、集团内其他法人、合资 / 合作方、外包 / 代管 / 托管运营方及客户等其他关联方不在授权范围，须另行取得书面授权；对外服务、分发、OEM、二次开发须另行取得书面授权。</div>
                   </div>
                 </body>
