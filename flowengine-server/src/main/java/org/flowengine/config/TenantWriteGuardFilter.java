@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
@@ -49,6 +50,14 @@ import java.util.Set;
  *   <li>把日志里出现的、确认合法的调用方补上租户上下文（或加入 {@code exclude-paths}）；</li>
  *   <li>置 {@code enforce}，并把该项写进生产配置基线。</li>
  * </ol>
+ *
+ * <p><b>为什么「未登录」要放行而不是在这里拒止</b>：本类是 Servlet Filter，而
+ * {@code StpUtil.checkLogin()} 挂在 {@code SaInterceptor}（HandlerInterceptor）上，
+ * Spring MVC 的拦截器永远晚于全部过滤器执行。令牌缺失/过期时租户上下文必然为空，
+ * 若不加区分就直接 403，本类会抢在登录校验前面把「该出 401」的请求判成越权，
+ * 前端「401 → 静默换发 → 原样重试」的自愈链路被打断，线上表现为每次进页面固定弹
+ * 「无权限访问（403）：当前请求缺少租户上下文」。因此本守卫只对「确实已登录却拿不到租户」
+ * 的写请求拒止，越权语义照旧 fail-closed，认证语义交回认证层。
  *
  */
 @Slf4j
@@ -95,7 +104,8 @@ public class TenantWriteGuardFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 是否需要守卫：租户功能开启 + 写方法 + 不在免检清单 + 当前确实没有租户上下文。
+     * 是否需要守卫：租户功能开启 + 写方法 + 不在免检清单 + 已登录却拿不到租户上下文。
+     * 未登录的写请求不在此拒止，由登录校验统一出 401，避免抢答打断前端的静默续期重试。
      */
     private boolean shouldGuard(HttpServletRequest request) {
         if (!WRITE_METHODS.contains(request.getMethod())) {
@@ -108,8 +118,25 @@ public class TenantWriteGuardFilter extends OncePerRequestFilter {
             if (!TenantHelper.isEnable()) {
                 return false;
             }
-            // 有租户上下文 → 正常放行；为空 → 命中守卫
-            return StringUtils.isBlank(TenantHelper.getTenantId());
+            // 有租户上下文 → 正常放行（常规写请求只付这一次取值成本，不做额外的登录态探测）
+            if (StringUtils.isNotBlank(TenantHelper.getTenantId())) {
+                return false;
+            }
+            /*
+             * 租户为空时先分清真缺失与假缺失。本类是 Servlet Filter，而登录校验
+             * StpUtil.checkLogin() 挂在 SaInterceptor（HandlerInterceptor）上，Spring MVC 的
+             * 拦截器永远晚于全部过滤器执行。若不区分就直接 403，「access token 已过期」这种
+             * 请求也会被本类抢答成越权，前端「401 → 静默换发 → 原样重试」的自愈链路被打断，
+             * 现网表现为每次进页面固定弹一条「无权限访问（403）：当前请求缺少租户上下文」。
+             * 故：无登录态一律放行，交给登录层出标准 401（续期后重试自然带上租户）；
+             * 只有「确实已登录却拿不到租户」才是本守卫要拦的越权写入，继续 fail-closed。
+             */
+            if (!LoginHelper.isLogin()) {
+                log.debug("[TenantWriteGuard] 无登录态，交由登录校验返回 401，不由本守卫拒止: {} {}",
+                        request.getMethod(), request.getRequestURI());
+                return false;
+            }
+            return true;
         } catch (Exception | LinkageError e) {
             // 取不到上下文（Sa-Token 尚未初始化、非 Web 上下文等）时不阻断业务，
             // 这类情况由 TenantLineHandler 的兜底逻辑兜住，并由本类日志暴露。
