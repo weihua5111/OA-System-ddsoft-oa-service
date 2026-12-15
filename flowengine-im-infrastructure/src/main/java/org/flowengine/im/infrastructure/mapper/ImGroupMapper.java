@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.flowengine.im.domain.model.aggregate.ImGroup;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupPO;
 
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
  *
  */
 @Mapper
-public interface ImGroupMapper extends BaseMapper<ImGroup> {
+public interface ImGroupMapper extends BaseMapper<ImGroupPO> {
 
     List<ImGroup> selectByMemberUserId(Long userId);
 

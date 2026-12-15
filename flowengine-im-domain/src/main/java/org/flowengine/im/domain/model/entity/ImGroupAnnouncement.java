@@ -1,18 +1,13 @@
 package org.flowengine.im.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.time.LocalDateTime;
 
 /**
  * 群公告实体
  */
-@TableName("im_group_announcement")
 public class ImGroupAnnouncement {
 
-    @TableId(type = IdType.ASSIGN_UUID)
     private String id;
 
     private String groupId;

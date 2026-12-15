@@ -5,13 +5,14 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.flowengine.im.domain.model.entity.ImUserBlacklist;
+import org.flowengine.im.infrastructure.persistence.po.ImUserBlacklistPO;
 
 /**
  * IM 用户黑名单Mapper。
  * 20261206-chenweihua
  */
 @Mapper
-public interface ImUserBlacklistMapper extends BaseMapper<ImUserBlacklist> {
+public interface ImUserBlacklistMapper extends BaseMapper<ImUserBlacklistPO> {
 
     /**
      * 幂等插入：依赖 (user_id, blocked_user_id) 唯一约束，

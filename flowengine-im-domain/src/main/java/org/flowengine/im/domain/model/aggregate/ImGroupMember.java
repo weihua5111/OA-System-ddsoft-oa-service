@@ -1,8 +1,5 @@
 package org.flowengine.im.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import org.flowengine.im.domain.model.value.GroupPosition;
 
 import java.io.Serializable;
@@ -12,22 +9,26 @@ import java.time.LocalDateTime;
  * IM群组成员实体
  * 管理群组成员关系
  *
+ * <p>M4 im I1 批（ADR-0006）：表映射注解剥离，MP 自动 SQL 形态由
+ * {@code org.flowengine.im.infrastructure.persistence.po.ImGroupMemberPO} 逐字承接；
+ * XML 自定义语句（selectByGroupId 等）不变。userId 的 Long 收敛口径与
+ * role 单词口径（owner/admin/member）均由本类 setter/getter 归一化维持原样。
+ *
  */
-@TableName("im_group_member")
 public class ImGroupMember implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId
     private String id;
     private String groupId;
     /**
      * 成员用户 ID，落库到 {@code im_group_member.user_id}。
      *
      * <p>：类型由 String 收敛为 Long，与库列 {@code bigint NOT NULL} 对齐。
-     * 本聚合自带 MyBatis-Plus 注解，并被 {@code BaseMapper<ImGroupMember>} 直接用于
+     * 剥离前本聚合自带 MyBatis-Plus 注解并被 {@code BaseMapper<ImGroupMember>} 直接用于
      * insert / updateById（见 {@code ImGroupMemberRepositoryImpl#save} 与
-     * {@code ImGroupRepositoryImpl#addMember}）。字段是 String 时 MP 选 StringTypeHandler
+     * {@code ImGroupRepositoryImpl#addMember}），M4 im I1 批后该形态由
+     * {@code ImGroupMemberPO} 承接且逐字等价。字段是 String 时 MP 选 StringTypeHandler
      * 走 {@code setString}，PostgreSQL 不接受把 varchar 表达式赋给 bigint 列，
      * 报 SQLState 42804，于是「建群 / 加群成员 / 改群角色」整条写路径必然 500；
      * 而读路径走 resultMap 的 {@code getString} 一直能成功，所以线上表现为「查得到、写不进」。

@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.aggregate.ImGroupInvite;
 import org.flowengine.im.domain.repository.ImGroupInviteRepository;
 import org.flowengine.im.infrastructure.mapper.ImGroupInviteMapper;
+import org.flowengine.im.infrastructure.persistence.converter.ImGroupInviteConverter;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupInvitePO;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -39,7 +41,10 @@ public class ImGroupInviteRepositoryImpl implements ImGroupInviteRepository {
 
     @Override
     public ImGroupInvite save(ImGroupInvite invite) {
-        inviteMapper.insert(invite);
+        // M4 im I1：MP 主键生成结果回写领域对象（与剥离前实体直挂 Mapper 时同口径）
+        ImGroupInvitePO po = ImGroupInviteConverter.toPO(invite);
+        inviteMapper.insert(po);
+        invite.setId(po.getId());
         return invite;
     }
 

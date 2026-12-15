@@ -1,8 +1,5 @@
 package org.flowengine.im.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -13,14 +10,15 @@ import java.time.LocalDateTime;
  * 群外用户凭 token 调 /fe/im/group/invite/join 自助入群。
  * 失效只有两条口径：过期时间到期，或使用次数达到上限（maxUses=0 表示不限次数）。</p>
  *
+ * <p>M4 im I1 批（ADR-0006）：表映射注解剥离，SQL 形态由
+ * {@code org.flowengine.im.infrastructure.persistence.po.ImGroupInvitePO} 逐字承接。</p>
+ *
  * 20261206-chenweihua
  */
-@TableName("im_group_invite")
 public class ImGroupInvite implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId
     private String id;
     private String groupId;
     private String token;

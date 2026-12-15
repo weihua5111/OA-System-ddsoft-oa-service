@@ -1,6 +1,7 @@
 package org.flowengine.im.infrastructure.persistence.po;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -8,8 +9,9 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * IM群组成员持久化对象
- *
+ * IM群组成员持久化对象（M4 im I1 批：表映射注解只允许出现在基础设施侧，
+ * 字段集与注解为纯化前 {@code ImGroupMember} 实体的逐字承接——
+ * 注意不带 @TableLogic 与 fill 注解，MP 生成的 SQL 形态与剥离前逐字一致）。
  */
 @Data
 @EqualsAndHashCode
@@ -18,7 +20,7 @@ public class ImGroupMemberPO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_UUID)
+    @TableId
     private String id;
     private String groupId;
     private Long userId;
@@ -38,15 +40,7 @@ public class ImGroupMemberPO implements Serializable {
     private String lastReadMessageId;
     private Integer unreadCount;
     private String extData;
-    @TableLogic
     private String delFlag;
-    @TableField(fill = FieldFill.INSERT)
-    private String createBy;
-    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private String updateBy;
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
-    private String remark;
+    private String tenantId;
 }

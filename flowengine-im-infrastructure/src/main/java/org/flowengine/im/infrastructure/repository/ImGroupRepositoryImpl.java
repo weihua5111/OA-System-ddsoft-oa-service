@@ -8,6 +8,10 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.infrastructure.mapper.ImGroupMapper;
 import org.flowengine.im.infrastructure.mapper.ImGroupMemberMapper;
+import org.flowengine.im.infrastructure.persistence.converter.ImGroupConverter;
+import org.flowengine.im.infrastructure.persistence.converter.ImGroupMemberConverter;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupPO;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupMemberPO;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,7 +30,7 @@ public class ImGroupRepositoryImpl implements GroupRepository {
 
     @Override
     public Optional<ImGroup> findById(String groupId) {
-        return Optional.ofNullable(groupMapper.selectById(groupId));
+        return Optional.ofNullable(groupMapper.selectById(groupId)).map(ImGroupConverter::toDomain);
     }
 
     @Override
@@ -34,11 +38,11 @@ public class ImGroupRepositoryImpl implements GroupRepository {
         if (ownerId == null) {
             return List.of();
         }
-        QueryWrapper<ImGroup> wrapper = new QueryWrapper<>();
+        QueryWrapper<ImGroupPO> wrapper = new QueryWrapper<>();
         wrapper.eq("create_user", String.valueOf(ownerId));
         wrapper.eq("del_flag", 0);
         wrapper.orderByDesc("create_time");
-        return groupMapper.selectList(wrapper);
+        return ImGroupConverter.toDomainList(groupMapper.selectList(wrapper));
     }
 
     @Override
@@ -46,10 +50,10 @@ public class ImGroupRepositoryImpl implements GroupRepository {
         if (groupIds == null || groupIds.isEmpty()) {
             return List.of();
         }
-        QueryWrapper<ImGroup> wrapper = new QueryWrapper<>();
+        QueryWrapper<ImGroupPO> wrapper = new QueryWrapper<>();
         wrapper.in("group_id", groupIds);
         wrapper.eq("del_flag", 0);
-        return groupMapper.selectList(wrapper);
+        return ImGroupConverter.toDomainList(groupMapper.selectList(wrapper));
     }
 
     @Override
@@ -58,11 +62,11 @@ public class ImGroupRepositoryImpl implements GroupRepository {
         if (ownerId == null) {
             return List.of();
         }
-        QueryWrapper<ImGroup> wrapper = new QueryWrapper<>();
+        QueryWrapper<ImGroupPO> wrapper = new QueryWrapper<>();
         wrapper.eq("create_user", String.valueOf(ownerId));
         wrapper.eq("del_flag", 0);
         wrapper.orderByDesc("create_time");
-        return groupMapper.selectList(wrapper);
+        return ImGroupConverter.toDomainList(groupMapper.selectList(wrapper));
     }
 
     @Override
@@ -77,7 +81,10 @@ public class ImGroupRepositoryImpl implements GroupRepository {
 
     @Override
     public ImGroup save(ImGroup group) {
-        groupMapper.insert(group);
+        // M4 im I1：经 PO 出入并回写 MP 生成的主键（与剥离前实体直挂 Mapper 时同口径）
+        ImGroupPO po = ImGroupConverter.toPO(group);
+        groupMapper.insert(po);
+        group.setGroupId(po.getGroupId());
         log.debug("群组已保存: groupId={}", group.getGroupId());
         return group;
     }
@@ -92,7 +99,7 @@ public class ImGroupRepositoryImpl implements GroupRepository {
     public void disband(String groupId) {
         findById(groupId).ifPresent(group -> {
             group.disband();
-            groupMapper.updateById(group);
+            groupMapper.updateById(ImGroupConverter.toPO(group));
         });
     }
 
@@ -103,10 +110,10 @@ public class ImGroupRepositoryImpl implements GroupRepository {
 
     @Override
     public List<ImGroupMember> findMembersByGroupId(String groupId) {
-        QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+        QueryWrapper<ImGroupMemberPO> wrapper = new QueryWrapper<>();
         wrapper.eq("group_id", groupId);
         wrapper.eq("del_flag", "0");
-        return groupMemberMapper.selectList(wrapper);
+        return ImGroupMemberConverter.toDomainList(groupMemberMapper.selectList(wrapper));
     }
 
     @Override
@@ -115,23 +122,25 @@ public class ImGroupRepositoryImpl implements GroupRepository {
         if (memberId == null) {
             return List.of();
         }
-        QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+        QueryWrapper<ImGroupMemberPO> wrapper = new QueryWrapper<>();
         wrapper.eq("user_id", memberId);
         wrapper.eq("del_flag", "0");
-        return groupMemberMapper.selectList(wrapper);
+        return ImGroupMemberConverter.toDomainList(groupMemberMapper.selectList(wrapper));
     }
 
     @Override
     public void addMember(String groupId, ImGroupMember member) {
         member.setGroupId(groupId);
-        groupMemberMapper.insert(member);
+        ImGroupMemberPO po = ImGroupMemberConverter.toPO(member);
+        groupMemberMapper.insert(po);
+        member.setId(po.getId());
     }
 
     @Override
     public void removeMember(String groupId, String userId) {
         Long memberId = parseLong(userId);
         if (memberId != null) {
-            QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+            QueryWrapper<ImGroupMemberPO> wrapper = new QueryWrapper<>();
             wrapper.eq("group_id", groupId);
             wrapper.eq("user_id", memberId);
             wrapper.eq("del_flag", "0");
@@ -149,7 +158,7 @@ public class ImGroupRepositoryImpl implements GroupRepository {
             return false;
         }
         // 当前库表无 is_in_group 列，仅用 del_flag 判断在群
-        QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+        QueryWrapper<ImGroupMemberPO> wrapper = new QueryWrapper<>();
         wrapper.eq("group_id", groupId);
         wrapper.eq("user_id", memberId);
         wrapper.and(w -> w.eq("del_flag", "0").or().isNull("del_flag"));

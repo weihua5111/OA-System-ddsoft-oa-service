@@ -1,8 +1,5 @@
 package org.flowengine.im.domain.model.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -13,11 +10,9 @@ import java.time.LocalDateTime;
  * 20261206-chenweihua
  */
 @Data
-@TableName("im_user_blacklist")
 public class ImUserBlacklist {
 
     /** 主键ID */
-    @TableId(type = IdType.ASSIGN_UUID)
     private String id;
 
     /** 拉黑发起人用户ID（字符串口径，与 IM 消息里的用户ID一致） */

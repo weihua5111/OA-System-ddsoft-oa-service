@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.flowengine.im.domain.model.entity.ImGroupAnnouncementRead;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupAnnouncementReadPO;
 import org.flowengine.im.infrastructure.persistence.po.ImGroupAnnouncementReadCountPO;
 
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.List;
  *
  */
 @Mapper
-public interface ImGroupAnnouncementReadMapper extends BaseMapper<ImGroupAnnouncementRead> {
+public interface ImGroupAnnouncementReadMapper extends BaseMapper<ImGroupAnnouncementReadPO> {
 
     /**
      * 幂等插入：依赖 (announcement_id, user_id) 唯一约束，并发重复提交时 ON CONFLICT 直接跳过，

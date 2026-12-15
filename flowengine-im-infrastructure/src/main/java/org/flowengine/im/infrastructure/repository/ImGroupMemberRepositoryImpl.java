@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.infrastructure.mapper.ImGroupMemberMapper;
+import org.flowengine.im.infrastructure.persistence.converter.ImGroupMemberConverter;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupMemberPO;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -64,13 +66,16 @@ public class ImGroupMemberRepositoryImpl implements ImGroupMemberRepository {
 
     @Override
     public ImGroupMember save(ImGroupMember member) {
-        memberMapper.insert(member);
+        // M4 im I1：MP 主键生成结果回写领域对象（与剥离前实体直挂 Mapper 时同口径）
+        ImGroupMemberPO po = ImGroupMemberConverter.toPO(member);
+        memberMapper.insert(po);
+        member.setId(po.getId());
         return member;
     }
 
     @Override
     public ImGroupMember update(ImGroupMember member) {
-        memberMapper.updateById(member);
+        memberMapper.updateById(ImGroupMemberConverter.toPO(member));
         return member;
     }
 

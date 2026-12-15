@@ -5,13 +5,14 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.flowengine.im.domain.model.entity.ImMessageReport;
+import org.flowengine.im.infrastructure.persistence.po.ImMessageReportPO;
 
 /**
  * IM 消息举报Mapper。
  * 20261206-chenweihua
  */
 @Mapper
-public interface ImMessageReportMapper extends BaseMapper<ImMessageReport> {
+public interface ImMessageReportMapper extends BaseMapper<ImMessageReportPO> {
 
     /**
      * 幂等插入：依赖 (msg_id, reporter_id) 唯一约束，

@@ -1,7 +1,6 @@
 package org.flowengine.im.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.model.value.CornerPosition;
 
@@ -55,12 +54,15 @@ public interface ImTopLeftCornerRepository {
 
     /**
      * Find by user ID with pagination.
+     * M4 im I1 纯化（ADR-0006，口径照 studio B3）：Wrapper/IPage 不再进 domain，
+     * 分页拼装下沉基础设施适配器；行集与总数语义不变。
      *
-     * @param page the page object
+     * @param pageNum the page number (1-based)
+     * @param pageSize the page size
      * @param userId the user id
      * @return paginated corners
      */
-    IPage<ImTopLeftCorner> findByUserIdPage(Page<ImTopLeftCorner> page, Long userId);
+    PageResult<ImTopLeftCorner> findByUserIdPage(int pageNum, int pageSize, Long userId);
 
     /**
      * Find by user ID and position.

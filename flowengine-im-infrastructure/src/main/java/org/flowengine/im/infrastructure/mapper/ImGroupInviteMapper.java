@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.flowengine.im.domain.model.aggregate.ImGroupInvite;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupInvitePO;
 
 /**
  * IM 群邀请链接 Mapper
@@ -14,7 +15,7 @@ import org.flowengine.im.domain.model.aggregate.ImGroupInvite;
  * 这里的 SQL 不再手写租户过滤，避免与拦截器叠加出重复谓词。</p>
  */
 @Mapper
-public interface ImGroupInviteMapper extends BaseMapper<ImGroupInvite> {
+public interface ImGroupInviteMapper extends BaseMapper<ImGroupInvitePO> {
 
     /** 按 token 精确查询（token 有唯一索引，最多一行） */
     @Select("SELECT * FROM im_group_invite WHERE token = #{token} LIMIT 1")

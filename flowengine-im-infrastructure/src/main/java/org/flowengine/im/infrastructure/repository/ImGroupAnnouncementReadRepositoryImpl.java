@@ -2,10 +2,10 @@ package org.flowengine.im.infrastructure.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.im.domain.model.entity.ImGroupAnnouncementRead;
 import org.flowengine.im.domain.repository.ImGroupAnnouncementReadRepository;
 import org.flowengine.im.infrastructure.mapper.ImGroupAnnouncementReadMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImGroupAnnouncementReadCountPO;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupAnnouncementReadPO;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
@@ -33,12 +33,12 @@ public class ImGroupAnnouncementReadRepositoryImpl implements ImGroupAnnouncemen
     @Override
     public List<String> findReadAnnouncementIds(String groupId, String userId) {
         // 只查公告ID列，避免把整行记录拉回来
-        return mapper.selectList(new LambdaQueryWrapper<ImGroupAnnouncementRead>()
-                        .select(ImGroupAnnouncementRead::getAnnouncementId)
-                        .eq(ImGroupAnnouncementRead::getGroupId, groupId)
-                        .eq(ImGroupAnnouncementRead::getUserId, userId))
+        return mapper.selectList(new LambdaQueryWrapper<ImGroupAnnouncementReadPO>()
+                        .select(ImGroupAnnouncementReadPO::getAnnouncementId)
+                        .eq(ImGroupAnnouncementReadPO::getGroupId, groupId)
+                        .eq(ImGroupAnnouncementReadPO::getUserId, userId))
                 .stream()
-                .map(ImGroupAnnouncementRead::getAnnouncementId)
+                .map(ImGroupAnnouncementReadPO::getAnnouncementId)
                 .toList();
     }
 

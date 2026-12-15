@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
+import org.flowengine.im.infrastructure.persistence.po.ImGroupMemberPO;
 
 import java.time.LocalDateTime;
 
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
  * 注意：XML 中已定义 selectById, selectByGroupId, selectByGroupIdAndUserId, selectByUserId, existsInGroup, countByGroupId, quitGroup, updateMuteStatus
  */
 @Mapper
-public interface ImGroupMemberMapper extends BaseMapper<ImGroupMember> {
+public interface ImGroupMemberMapper extends BaseMapper<ImGroupMemberPO> {
 
     /**
      * 根据ID查询（使用 XML 定义）

@@ -1,8 +1,5 @@
 package org.flowengine.im.domain.model.aggregate;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import org.flowengine.im.domain.model.value.GroupPosition;
 
 import java.time.LocalDateTime;
@@ -12,19 +9,17 @@ import java.util.List;
 /**
  * 群组聚合根
  *
+ * <p>M4 im I1 批（ADR-0006）：表映射注解剥离，SQL 形态由
+ * {@code org.flowengine.im.infrastructure.persistence.po.ImGroupPO} 逐字承接。
  */
-@TableName("im_group")
 public class ImGroup {
 
-    @TableId
     private String groupId;
     private String groupName;
     private String groupAvatar;
     private String groupNum;
     private String createUser;
-    @TableField(exist = false)
     private String createUserName;
-    @TableField(exist = false)
     private String createUserAvatar;
     private LocalDateTime createTime;
     private boolean groupStatus = false;
@@ -38,10 +33,8 @@ public class ImGroup {
     private boolean allMuted = false;
     private boolean start = false;
     private String tenantId;
-    @TableField(exist = false)
     private boolean deleted = false;
     private Integer delFlag; // 数据库字段映射
-    @TableField(exist = false)
     private final List<ImGroupMember> members = new ArrayList<>();
 
     public ImGroup() {}

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.model.value.CornerPosition;
 import org.flowengine.im.domain.model.value.UrlType;
@@ -80,14 +81,13 @@ public class ImTopLeftCornerRepositoryImpl implements ImTopLeftCornerRepository 
     }
 
     @Override
-    public IPage<ImTopLeftCorner> findByUserIdPage(Page<ImTopLeftCorner> page, Long userId) {
+    public PageResult<ImTopLeftCorner> findByUserIdPage(int pageNum, int pageSize, Long userId) {
+        // M4 im I1 纯化：分页对象在适配器内部组装，翻页拦截行为与端口泄漏时逐字一致
         IPage<ImTopLeftCornerPO> poPage = mapper.selectByUserIdPage(
-                new Page<>(page.getCurrent(), page.getSize()),
+                new Page<>(pageNum, pageSize),
                 userId
         );
-        page.setRecords(toDomainList(poPage.getRecords()));
-        page.setTotal(poPage.getTotal());
-        return page;
+        return PageResult.of(toDomainList(poPage.getRecords()), poPage.getTotal(), pageNum, pageSize);
     }
 
     @Override

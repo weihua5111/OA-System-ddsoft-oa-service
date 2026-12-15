@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImTopLeftCornerApplicationService;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.repository.ImTopLeftCornerRepository;
 import org.springframework.stereotype.Service;
@@ -66,8 +67,12 @@ public class ImTopLeftCornerApplicationServiceImpl implements ImTopLeftCornerApp
             return new Page<>(page, size);
         }
         log.info("[Corner] Get corners page for userId={}, page={}, size={}", userId, page, size);
-        Page<ImTopLeftCorner> pageRequest = new Page<>(page, size);
-        return cornerRepository.findByUserIdPage(pageRequest, userId);
+        // M4 im I1 纯化后按原样重建 IPage（口径照 studio B3：records/total 与端口泄漏时一致，api 零改动）
+        PageResult<ImTopLeftCorner> pageResult = cornerRepository.findByUserIdPage(page, size, userId);
+        Page<ImTopLeftCorner> result = new Page<>(page, size);
+        result.setRecords(pageResult.getRows());
+        result.setTotal(pageResult.getTotal());
+        return result;
     }
 
     @Override
