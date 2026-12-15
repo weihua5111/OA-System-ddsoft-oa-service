@@ -146,9 +146,10 @@ class DomainFrameworkPurityRatchetTests {
             Map.entry("hr", 31),
             Map.entry("exam", 15),
             Map.entry("im", 10),
-            Map.entry("avue", 9),
-            Map.entry("community", 7),
-            Map.entry("super-form", 9),
+            // 2026-12-15 第二十五波 m4b 批：avue(9) 七实体剥离+两分页端口纯化、
+            // community(7) 七服务端口去 IPage 化、super-form(9) 七实体剥离+两分页
+            // 端口纯化（dd15915b7/575062dc0/9bb9ed079），全仓 install 后 measure
+            // 实测三域均为 0，登记项移除转严格守护。公式引擎冻结区零触碰。
             Map.entry("note", 7)
             // 2026-12-13 第二十波四小域批：notice(4)/carousel(2)/configuration(5)/
             // monitor(5) crm 模式剥离后 measure 实测全部为 0，登记项移除转严格守护
