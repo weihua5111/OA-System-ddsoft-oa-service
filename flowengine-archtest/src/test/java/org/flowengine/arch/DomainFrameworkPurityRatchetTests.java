@@ -142,10 +142,12 @@ class DomainFrameworkPurityRatchetTests {
             // 三仓储端口 Wrapper 纯化，实测 15 → 5；F1 批（eab4d93a3）四实体剥离后
             // 实测 5 → 1。余 1 = AppQuickly（另一工作线正在做字段对库重构且其版仍带
             // 注解，单点让位缓收，其提交后立即补收转 0 并移除登记项）。
-            Map.entry("form", 1),
             Map.entry("hr", 31),
             Map.entry("exam", 15),
-            Map.entry("im", 10),
+            // 2026-12-15 第二十五波 m4a 批：form AppQuickly 死注解剥离（f47b612e6，form 415 例
+            // 全绿）与 im 九类聚合/实体剥离 + TopLeftCorner 端口 PageResult 纯化
+            // （b83d322a5，im 325 例全绿），全仓 install 后 measure 实测 form=0、im=0，
+            // 两登记项移除转严格守护。
             // 2026-12-15 第二十五波 m4b 批：avue(9) 七实体剥离+两分页端口纯化、
             // community(7) 七服务端口去 IPage 化、super-form(9) 七实体剥离+两分页
             // 端口纯化（dd15915b7/575062dc0/9bb9ed079），全仓 install 后 measure
