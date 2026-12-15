@@ -16,10 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * M4（ADR-0006）F1 批锁定测试：App 族 5 个聚合根剥离 MyBatis-Plus 注解后
  * 域层纯净且字段契约逐字不变。
  *
- * <p>剥离前提：App/AppClassify/AppClassifyPermission/AppRecentlyUsed（AppQuickly 因另一工作线正在重构其字段而暂缓，待其提交后补收） 的
+ * <p>剥离前提：App/AppClassify/AppClassifyPermission/AppRecentlyUsed/AppQuickly 的
  * Mapper 泛型早已挂在 infrastructure 侧 PO（{@code org.flowengine.infrastructure.form.persistence.*PO}），
  * 聚合根上的 {@code @TableName}/{@code @TableId}/{@code @TableLogic}/{@code @TableField}
  * 是归位批次遗留死注解，删除不改变任何 SQL 与 Jackson 序列化形状。
+ * AppQuickly 为 F1 批缓收项（当时另一工作线正做其字段对库重构），该重构未落 main，
+ * 本波按现 HEAD 旧字段集补收，五类全集恢复。
  *
  * <p>本测试锁两件事：① 类与字段上不再出现任何 {@code com.baomidou} 注解；
  * ② 声明字段名集合与剥离前逐字一致（含 updateTime 审计列与非库字段 num 等），
@@ -30,7 +32,7 @@ class AppFamilyPurityTest {
 
     private static List<Class<?>> targets() {
         return List.of(App.class, AppClassify.class, AppClassifyPermission.class,
-                AppRecentlyUsed.class);
+                AppRecentlyUsed.class, AppQuickly.class);
     }
 
     private static List<String> declaredFieldNames(Class<?> clazz) {
@@ -88,6 +90,14 @@ class AppFamilyPurityTest {
                 "id", "appId", "source", "userId", "clickNums", "createTime", "updateTime",
                 "num", "appName", "appIcon", "linkType", "linkUrl"),
                 declaredFieldNames(AppRecentlyUsed.class));
+    }
+
+    @Test
+    void AppQuickly聚合根字段集与剥离前差分等于零() {
+        assertEquals(List.of(
+                "id", "title", "appList", "img", "sortNo", "status",
+                "createBy", "createTime", "updateBy", "updateTime", "delFlag"),
+                declaredFieldNames(AppQuickly.class));
     }
 
     private static void assertNoBaomidouAnnotations(Class<?> owner, Annotation[] annotations) {
