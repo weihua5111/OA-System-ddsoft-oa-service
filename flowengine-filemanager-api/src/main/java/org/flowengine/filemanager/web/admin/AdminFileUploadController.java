@@ -326,18 +326,7 @@ public class AdminFileUploadController {
     }
 
     private String guessFileType(String suffix) {
-        return switch (suffix.toLowerCase()) {
-            case "folder" -> "folder";
-            case "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg" -> "image";
-            case "mp4", "avi", "mov", "wmv", "flv", "mkv", "webm" -> "video";
-            case "mp3", "wav", "flac", "aac", "ogg", "wma" -> "audio";
-            case "pdf" -> "pdf";
-            case "doc", "docx" -> "word";
-            case "xls", "xlsx" -> "excel";
-            case "ppt", "pptx" -> "ppt";
-            case "txt", "md", "json", "xml", "yaml", "yml" -> "text";
-            case "zip", "rar", "7z", "tar", "gz" -> "zip";
-            default -> "other";
-        };
+        // 20261215-chenweihua：原私有实现收敛到 FileStorageUtils，扫码上传入口复用同一口径
+        return FileStorageUtils.guessFileType(suffix);
     }
 }

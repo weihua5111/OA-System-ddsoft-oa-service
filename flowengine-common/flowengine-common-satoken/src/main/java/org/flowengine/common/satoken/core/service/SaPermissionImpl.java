@@ -1,8 +1,8 @@
 package org.flowengine.common.satoken.core.service;
 
 import cn.dev33.satoken.stp.StpInterface;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.enums.UserType;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.service.PermissionService;
@@ -28,30 +28,39 @@ public class SaPermissionImpl implements StpInterface {
      * 按 loginId 回源数据库，与「会话缺失」分支同口径，权限以服务端数据为准。
      * 会话数据健康时行为不变，仍零额外查询。
      */
+    /**
+     * 20261214 容量治理：去掉 4 处反射调用（getMethod + invoke）。
+     * <p>原实现用反射读 LoginUser 的 getter，大概率是为了绕开依赖方向；但本模块已直接
+     * 依赖 flowengine-common-core，且 {@code LoginHelper.getLoginUser()} 的返回类型本就是
+     * {@code <T extends LoginUser>}，运行时对象必然是 LoginUser。强转后直调 getter 行为等价：
+     * <ul>
+     *   <li>getLoginId / getUserType / getMenuPermission / getRolePermission 都是真实存在的方法，
+     *       反射失败的容错分支在生产中不可达，去掉后不改变任何正常路径；</li>
+     *   <li>「会话缺失 / loginId 不匹配 / 权限集合空 → 回源数据库」三条分支逐字保留。</li>
+     * </ul>
+     * 收益：每次鉴权（每个 @SaCheckPermission）少 4 次方法查找与反射调用。
+     */
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
-        Object loginUser = LoginHelper.getLoginUser();
-        // getLoginId 反射失败返回 null，先判空再比较，消除原写法对 null 的隐式依赖
-        Object sessionLoginId = loginUser == null ? null : getLoginId(loginUser);
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        // loginId 是计算属性（userType + ":" + userId），与入参不一致即按服务端数据为准
+        Object sessionLoginId = loginUser == null ? null : loginUser.getLoginId();
         if (sessionLoginId == null || !sessionLoginId.equals(loginId)) {
             return loadMenuPermissionFromDb(loginId);
         }
-        UserType userType = UserType.getUserType(getUserType(loginUser));
+        UserType userType = UserType.getUserType(loginUser.getUserType());
         if (userType == UserType.APP_USER) {
             // 其他端 自行根据业务编写
         }
-        Object menuPermission = getMenuPermission(loginUser);
-        if (menuPermission instanceof Collection) {
-            Collection<?> coll = (Collection<?>) menuPermission;
-            if (!coll.isEmpty()) {
-                List<String> result = new ArrayList<>();
-                for (Object item : coll) {
-                    if (item != null) {
-                        result.add(item.toString());
-                    }
+        Collection<?> menuPermission = loginUser.getMenuPermission();
+        if (menuPermission != null && !menuPermission.isEmpty()) {
+            List<String> result = new ArrayList<>();
+            for (Object item : menuPermission) {
+                if (item != null) {
+                    result.add(item.toString());
                 }
-                return result;
             }
+            return result;
         }
         // 会话存在但权限集合缺失/为空（残缺会话），回源数据库而非返回空权限
         return loadMenuPermissionFromDb(loginId);
@@ -77,27 +86,24 @@ public class SaPermissionImpl implements StpInterface {
      */
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
-        Object loginUser = LoginHelper.getLoginUser();
-        Object sessionLoginId = loginUser == null ? null : getLoginId(loginUser);
+        LoginUser loginUser = LoginHelper.getLoginUser();
+        Object sessionLoginId = loginUser == null ? null : loginUser.getLoginId();
         if (sessionLoginId == null || !sessionLoginId.equals(loginId)) {
             return loadRolePermissionFromDb(loginId);
         }
-        UserType userType = UserType.getUserType(getUserType(loginUser));
+        UserType userType = UserType.getUserType(loginUser.getUserType());
         if (userType == UserType.APP_USER) {
             // 其他端 自行根据业务编写
         }
-        Object rolePermission = getRolePermission(loginUser);
-        if (rolePermission instanceof Collection) {
-            Collection<?> coll = (Collection<?>) rolePermission;
-            if (!coll.isEmpty()) {
-                List<String> result = new ArrayList<>();
-                for (Object item : coll) {
-                    if (item != null) {
-                        result.add(item.toString());
-                    }
+        Collection<?> rolePermission = loginUser.getRolePermission();
+        if (rolePermission != null && !rolePermission.isEmpty()) {
+            List<String> result = new ArrayList<>();
+            for (Object item : rolePermission) {
+                if (item != null) {
+                    result.add(item.toString());
                 }
-                return result;
             }
+            return result;
         }
         // 会话存在但角色集合缺失/为空（残缺会话），回源数据库
         return loadRolePermissionFromDb(loginId);
@@ -131,41 +137,15 @@ public class SaPermissionImpl implements StpInterface {
         }
     }
 
-    private PermissionService getPermissionService() {
+    /**
+     * 获取权限服务。
+     * <p>可见性从 private 放宽到 protected，仅为单元测试可用 spy 覆写、
+     * 避免对 final 工具类 SpringUtils 做静态 mock（Mockito 对继承的静态方法拦截不可靠）。
+     * 生产行为完全不变：仍是容器未就绪时返回 null，由调用方抛 ServiceException。
+     */
+    protected PermissionService getPermissionService() {
         try {
             return SpringUtils.getBean(PermissionService.class);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private Object getLoginId(Object loginUser) {
-        try {
-            return loginUser.getClass().getMethod("getLoginId").invoke(loginUser);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private String getUserType(Object loginUser) {
-        try {
-            return (String) loginUser.getClass().getMethod("getUserType").invoke(loginUser);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private Object getMenuPermission(Object loginUser) {
-        try {
-            return loginUser.getClass().getMethod("getMenuPermission").invoke(loginUser);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private Object getRolePermission(Object loginUser) {
-        try {
-            return loginUser.getClass().getMethod("getRolePermission").invoke(loginUser);
         } catch (Exception e) {
             return null;
         }

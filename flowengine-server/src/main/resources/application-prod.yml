@@ -460,3 +460,56 @@ flowengine:
     # 显式降级开关：确实要在多节点下用本地盘（例如只做读写分离、不做水平扩）时设 true，
     # 此时只打 ERROR 日志、不拒绝启动。
     allow-local-in-cluster: ${FLOWENGINE_FILE_ALLOW_LOCAL_IN_CLUSTER:false}
+
+--- # 动态自适应并发容量控制（30000 在线 / 5000 峰值并发）
+# 【三层口径，彼此独立】
+#   在线人数（阶梯）  → 只决定「单节点准入上限」与「单用户配额」，不放大 Hikari 连接池；
+#   准入并发（AIMD）  → 每 1s 按最近 window-seconds 秒的平均耗时与 5xx 错误率调节：
+#                       超目标延迟或错误率 > max-error-rate → 乘性减（×decrease-factor，至少 -1）；
+#                       平均耗时 < 目标一半且未到阶梯上限 → 加性增（+max(1, ceil(limit × increase-ratio))）；
+#                       样本不足 min-samples → 每秒 +1 缓慢爬升到阶梯上限；
+#   超限请求          → L1 全局准入（Filter，鉴权前，exclude-paths 除外）直接 HTTP 429 + Retry-After: 1；
+#                       L2 单用户「在途并发 + 令牌桶速率」（MVC 拦截器，登录后按 userId）超限 429。
+# 【多节点】在线人数 = 各节点内存活跃表（online-window-seconds 内活跃）每 online-report-interval-ms
+#   上报 Redis（key 前缀 + node:主机名-进程号，TTL node-ttl-seconds 自动过期）后 SCAN 汇总；
+#   Redis 不可用时自动回退本节点统计，不阻断业务。exclude-paths 使用代码默认值，
+#   需要覆盖时在本段追加 exclude-paths 列表。指标：oa.capacity.limit / in_flight / rejected_total /
+#   tier_max_in_flight / online / active（Micrometer Gauge，需暴露 actuator prometheus）。
+flowengine:
+  capacity:
+    enabled: ${FLOWENGINE_CAPACITY_ENABLED:true}
+    min-limit: ${FLOWENGINE_CAPACITY_MIN_LIMIT:32}
+    max-limit: ${FLOWENGINE_CAPACITY_MAX_LIMIT:800}
+    target-latency-ms: ${FLOWENGINE_CAPACITY_TARGET_LATENCY_MS:300}
+    decrease-factor: ${FLOWENGINE_CAPACITY_DECREASE_FACTOR:0.7}
+    increase-ratio: ${FLOWENGINE_CAPACITY_INCREASE_RATIO:0.02}
+    window-seconds: ${FLOWENGINE_CAPACITY_WINDOW_SECONDS:5}
+    min-samples: ${FLOWENGINE_CAPACITY_MIN_SAMPLES:20}
+    max-error-rate: ${FLOWENGINE_CAPACITY_MAX_ERROR_RATE:0.02}
+    online-report-interval-ms: ${FLOWENGINE_CAPACITY_ONLINE_REPORT_INTERVAL_MS:10000}
+    online-window-seconds: ${FLOWENGINE_CAPACITY_ONLINE_WINDOW_SECONDS:300}
+    active-window-seconds: ${FLOWENGINE_CAPACITY_ACTIVE_WINDOW_SECONDS:60}
+    node-ttl-seconds: ${FLOWENGINE_CAPACITY_NODE_TTL_SECONDS:35}
+    redis-key-prefix: "${FLOWENGINE_CAPACITY_REDIS_KEY_PREFIX:oa:capacity:}"
+    user-cache-idle-seconds: ${FLOWENGINE_CAPACITY_USER_CACHE_IDLE_SECONDS:120}
+    tiers:
+      # 0~4999 在线
+      - online-threshold: 0
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER0_MAX_IN_FLIGHT:800}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER0_USER_CONCURRENCY:16}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER0_USER_RATE:20}
+      # 5000~14999 在线
+      - online-threshold: 5000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER1_MAX_IN_FLIGHT:600}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER1_USER_CONCURRENCY:8}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER1_USER_RATE:10}
+      # 15000~29999 在线
+      - online-threshold: 15000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER2_MAX_IN_FLIGHT:500}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER2_USER_CONCURRENCY:4}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER2_USER_RATE:6}
+      # 30000+ 在线
+      - online-threshold: 30000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER3_MAX_IN_FLIGHT:500}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER3_USER_CONCURRENCY:2}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER3_USER_RATE:4}

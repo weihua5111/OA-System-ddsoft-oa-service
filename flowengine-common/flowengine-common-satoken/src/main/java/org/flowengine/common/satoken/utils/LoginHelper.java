@@ -437,7 +437,15 @@ public class LoginHelper {
         if (nickName != null && !nickName.isEmpty()) {
             return nickName;
         }
-        String token = StpUtil.getTokenValue();
+        // 20261215：无 SaToken 上下文的线程（定时任务、异步回调）里 getTokenValue 会抛
+        // SaTokenContextException，而 getUserId()/getTenantId()/getExtra() 都是容错返回 null 的；
+        // 口径不一致会让调用方的整条业务链被打断（PM 08:40 问题超期升级任务即因此整体中断）。
+        String token;
+        try {
+            token = StpUtil.getTokenValue();
+        } catch (Exception e) {
+            return nickName;
+        }
         if (token == null) {
             return nickName;
         }

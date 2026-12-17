@@ -65,6 +65,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
+        <!-- 20261215-chenweihua：扫码上传的手机端无登录态，写库前需显式切到会话创建者的租户；
+             与 form / workflow / indicator 的 application 同一写法，租户上下文只认 common-tenant 这一处 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-ratelimit</artifactId>

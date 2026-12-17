@@ -379,7 +379,8 @@ public class PmSnapshotJob {
             Set<String> sentToday = todayNotificationKeys("task", List.of("task_due_t3", "task_due_t1", "task_overdue"));
             int sent = 0;
             for (PmTask t : tasks) {
-                if (t.getAssigneeId() == null || !projects.containsKey(t.getProjectId())) {
+                PmProject tp = projects.get(t.getProjectId());
+                if (t.getAssigneeId() == null || tp == null) {
                     continue;
                 }
                 // statusCategory 可能为 null，SQL notIn 会漏 NULL 行，故内存判定
@@ -408,7 +409,7 @@ public class PmSnapshotJob {
                 if (sentToday.contains(t.getAssigneeId() + ":" + t.getId() + ":" + event)) {
                     continue;
                 }
-                noticeSender.send(t.getAssigneeId(), t.getProjectId(), event, title, content, "task", t.getId());
+                noticeSender.send(t.getAssigneeId(), t.getProjectId(), event, title, content, "task", t.getId(), tp.getTenantId());
                 sent++;
             }
             jobRunner.finish("due-reminder", null);
@@ -456,7 +457,7 @@ public class PmSnapshotJob {
                     }
                     noticeSender.send(receiver, i.getProjectId(), "issue_overdue", "问题超期升级",
                             i.getIssueCode() + "「" + i.getTitle() + "」目标日期 " + i.getTargetDate()
-                                    + " 已过仍未解决，已自动升级，请尽快处理", "issue", i.getId());
+                                    + " 已过仍未解决，已自动升级，请尽快处理", "issue", i.getId(), p.getTenantId());
                     sent++;
                 }
                 if (sent > 0) {

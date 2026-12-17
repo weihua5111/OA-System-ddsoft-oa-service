@@ -32,7 +32,12 @@ ENV TZ=Asia/Shanghai \
     LC_ALL=C.UTF-8 \
     SERVER_PORT=8083 \
     SNAIL_PORT=28083 \
-    JAVA_OPTS="-Xms512m -Xmx2048m -XX:MaxMetaspaceSize=512m"
+    # 20261214 容量治理：与仓库根目录 Dockerfile 的 JAVA_OPTS 保持一致（2G → 4G）。
+    # 本文件是「已打包 jar 快速封镜像」通道，不经过 oa-entrypoint.sh 的内存护栏，
+    # 因此这里必须显式限死堆/元空间/线程栈。前提：容器内存 >= 8G；不足请用
+    # -e JAVA_OPTS="..." 整体覆盖（不要只调 -Xmx 留下 4G 的 -Xms）。
+    # 参数含义见根目录 Dockerfile 与 docs/20261204-5000并发容量设计与实施方案.md §4.5。
+    JAVA_OPTS="-Xms4g -Xmx4g -XX:MaxMetaspaceSize=768m -Xss1m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:G1HeapRegionSize=8m -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:NativeMemoryTracking=summary -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/flowengine/server/logs/"
 
 RUN mkdir -p /flowengine/server/logs /flowengine/server/temp /opt/flowengine/uploads \
     && useradd -r -u 10001 -g root -d /flowengine/server -s /sbin/nologin oa \

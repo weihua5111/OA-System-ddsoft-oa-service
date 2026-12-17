@@ -26,6 +26,17 @@ public class PmNoticeSender {
 
     public void send(Long toUserId, Long projectId, String eventType, String title, String content,
                      String targetType, Long targetId) {
+        send(toUserId, projectId, eventType, title, content, targetType, targetId, LoginHelper.getTenantId());
+    }
+
+    /**
+     * 20261215：显式传租户的重载。
+     * 为什么：定时任务等无登录态线程里 LoginHelper.getTenantId() 返回 null，租户列只能靠
+     * PlusTenantLineHandler 回落默认租户，多租户下会把 A 租户项目的通知写成默认租户的数据。
+     * 调用方手里本来就有项目行，直接把项目租户传进来才是对的。
+     */
+    public void send(Long toUserId, Long projectId, String eventType, String title, String content,
+                     String targetType, Long targetId, String tenantId) {
         if (toUserId == null) {
             return;
         }
@@ -38,7 +49,7 @@ public class PmNoticeSender {
         n.setTargetType(targetType);
         n.setTargetId(targetId);
         n.setIsRead("0");
-        n.setTenantId(LoginHelper.getTenantId());
+        n.setTenantId(tenantId);
         n.setCreateTime(LocalDateTime.now());
         notificationRepository.insert(n);
 

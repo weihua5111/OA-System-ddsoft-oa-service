@@ -258,6 +258,14 @@ public class SuperFormRecordQueryService {
                             + " AS \"columnName\","
                             + " (SELECT k.name FROM info_class k WHERE k.id::text = info_article.class_id)"
                             + " AS \"className\","
+                            // 20261217-chenweihua：发布人部门。文章表本身不存部门，信息域列表页是靠
+                            // sys_user → sys_dept 两次 join 取 dept_name 的，这里不能 join（外层是通用
+                            // 单表语句），改用标量子查询：一个人只有一个部门，返回值唯一。
+                            // 缺这一列时前端「发布人部门」列永远空白，而文章其实是发布得有部门的。
+                            + " (SELECT dd.dept_name FROM sys_user uu, sys_dept dd"
+                            + "  WHERE uu.user_id::bigint = info_article.user_id::bigint"
+                            + "    AND uu.del_flag = '0' AND dd.del_flag = '0'"
+                            + "    AND dd.dept_id = uu.dept_id) AS \"deptName\","
                             + " (SELECT COUNT(*) FROM info_article_read r"
                             + "  WHERE r.article_id = info_article.id::text AND r.user_id = ?::text) AS \"readFlag\"",
                     "del_flag = '0'", List.of("article_title"), "create_time",

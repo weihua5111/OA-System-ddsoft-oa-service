@@ -409,6 +409,28 @@ public class FileStorageUtils {
         return normalized;
     }
 
+    /**
+     * 20261215-chenweihua：后缀 → 入库 file_type 分类。
+     *
+     * <p>原为 {@code AdminFileUploadController} 的私有方法，扫码上传需要同一套口径才能让两类入口落库的
+     * file_type 完全一致（预览、封面生成按它分流），故收敛到这里供各上传入口共用。</p>
+     */
+    public static String guessFileType(String suffix) {
+        return switch (suffix == null ? "" : suffix.toLowerCase(Locale.ROOT)) {
+            case "folder" -> "folder";
+            case "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg" -> "image";
+            case "mp4", "avi", "mov", "wmv", "flv", "mkv", "webm" -> "video";
+            case "mp3", "wav", "flac", "aac", "ogg", "wma" -> "audio";
+            case "pdf" -> "pdf";
+            case "doc", "docx" -> "word";
+            case "xls", "xlsx" -> "excel";
+            case "ppt", "pptx" -> "ppt";
+            case "txt", "md", "json", "xml", "yaml", "yml" -> "text";
+            case "zip", "rar", "7z", "tar", "gz" -> "zip";
+            default -> "other";
+        };
+    }
+
     /** 统一落盘结果：字段名与各上传接口的既有返回保持一一对应，减少改造时的映射成本。 */
     @lombok.Getter
     public static class StoredFile {

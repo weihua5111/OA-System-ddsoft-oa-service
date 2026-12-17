@@ -79,11 +79,16 @@ ENV TZ=Asia/Shanghai \
     SERVER_PORT=8083 \
     # snail-job 客户端端口：配置里写的是 2${server.port}，即 28083。
     SNAIL_PORT=28083 \
-    # 堆参数。生产按机器内存调整；默认值够单机跑。
+    # 堆参数。20261214 容量治理：2G → 4G，按 docs/20261204-5000并发容量设计与实施方案.md §4.5。
+    # 依据：10000 条 WS 会话（20~30KB/条）+ 应用常驻约 1.5G，2G 堆会频繁 GC；
+    # 容器按 8C16G 规划，4G 堆 + native 约 2G + 页缓存 2G。
+    # 前提：容器内存 >= 8G。oa-entrypoint.sh 仅在 JAVA_OPTS 未显式设置 -Xmx 时才按
+    # cgroup 60% 推导；这里显式设置后推导逻辑只提示、不覆盖。
+    # 若容器内存不足 8G，请用 -e JAVA_OPTS="..." 整体覆盖（不要只调 -Xmx 留下 4G 的 -Xms）。
     # 20261129 P0-3：hs_err_pid28212.log 记录过 native malloc 失败（C2 CompilerThread0
-    # 触发、堆约 8.5GB）。这里显式限制堆/元空间/线程栈，并开启 NMT，
-    # 使 native 内存可观测；oa-entrypoint.sh 还会按容器内存上限自动推导 -Xmx。
-    JAVA_OPTS="-Xms512m -Xmx2048m -XX:MaxMetaspaceSize=512m -Xss512k -XX:NativeMemoryTracking=summary"
+    # 触发、堆约 8.5GB），所以元空间/线程栈仍需显式限死，并保留 NMT 使 native 可观测。
+    # GC 选 G1：4G 堆 + p95 200ms 目标下 G1 足够，ZGC 在这里只增加内存占用。
+    JAVA_OPTS="-Xms4g -Xmx4g -XX:MaxMetaspaceSize=768m -Xss1m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:G1HeapRegionSize=8m -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:NativeMemoryTracking=summary -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/flowengine/server/logs/"
 
 # 【中文字体 —— 2026-12-04 起必需】
 #   仓库不再内置 simhei.ttf（中易黑体是商业字体，不可再分发），容器基础镜像
