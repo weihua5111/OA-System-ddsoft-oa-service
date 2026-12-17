@@ -844,7 +844,12 @@ public class FormTableManagerService {
         //   ⇒ 新表 id 无默认值 ⇒ 不补 id 就插入失败。
         //   必须与 B4/F4.5（写入方改为显式赋雪花 id）一起发布。
         sb.append("    id              BIGINT       NOT NULL,\n");
-        sb.append("    inst_id         VARCHAR(64)  NOT NULL,\n");
+        // inst_id 必须可空，与 V20261013_23__frm_inst_id_nullable.sql 存量迁移同一口径。
+        //   独立填报 / 超级表单新建实例这类写入没有流程实例，FormDataSaveService 走
+        //   upsertByBizKey 前会把 inst_id 从列清单里移除，列上留着 NOT NULL 就会让写入直接
+        //   报「null value in column "inst_id" violates not-null-constraint」。
+        //   业务唯一性由 biz_key 的部分唯一索引承担（见 generateBizUniqueIndexName）。
+        sb.append("    inst_id         VARCHAR(64),\n");
         sb.append("    proc_id         VARCHAR(64),\n");
         sb.append("    proc_key        VARCHAR(64),\n");
         sb.append("    step_id         VARCHAR(64),\n");
