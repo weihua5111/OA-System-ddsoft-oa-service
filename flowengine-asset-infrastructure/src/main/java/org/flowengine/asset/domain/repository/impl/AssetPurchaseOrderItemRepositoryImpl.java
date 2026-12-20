@@ -1,0 +1,72 @@
+package org.flowengine.asset.domain.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.asset.domain.model.entity.AssetPurchaseOrderItem;
+import org.flowengine.asset.domain.model.query.PurchaseOrderItemQuery;
+import org.flowengine.asset.domain.model.repository.AssetPurchaseOrderItemRepository;
+import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.infrastructure.asset.mapper.AssetPurchaseOrderItemMapper;
+import org.flowengine.infrastructure.asset.persistence.AssetPurchaseOrderItemPO;
+import org.flowengine.infrastructure.asset.persistence.PoBridge;
+import org.flowengine.infrastructure.asset.persistence.RevisionWriter;
+import org.flowengine.common.core.exception.ServiceException;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@RequiredArgsConstructor
+public class AssetPurchaseOrderItemRepositoryImpl implements AssetPurchaseOrderItemRepository {
+
+    private final AssetPurchaseOrderItemMapper mapper;
+
+    @Override
+    public AssetPurchaseOrderItem save(AssetPurchaseOrderItem entity) {
+        AssetPurchaseOrderItemPO po = PoBridge.toPo(entity, AssetPurchaseOrderItemPO.class);
+        if (po.getId() == null) {
+            mapper.insert(po);
+        } else {
+            int expected = entity.getRevision() == null ? 0 : entity.getRevision();
+            if (RevisionWriter.update(mapper, po, expected) == 0) {
+                throw new ServiceException("[ASSET_005] 记录已被他人修改，请刷新后重试");
+            }
+            entity.setRevision(expected + 1);
+        }
+        entity.setId(po.getId());
+        return entity;
+    }
+
+    @Override
+    public Optional<AssetPurchaseOrderItem> findById(String tenantId, Long id) {
+        return Optional.ofNullable(mapper.selectOne(new LambdaQueryWrapper<AssetPurchaseOrderItemPO>()
+                .eq(AssetPurchaseOrderItemPO::getTenantId, tenantId)
+                .eq(AssetPurchaseOrderItemPO::getDelFlag, "0")
+                .eq(AssetPurchaseOrderItemPO::getId, id)))
+                .map(po -> PoBridge.toDomain(po, AssetPurchaseOrderItem.class));
+    }
+
+    @Override
+    public List<AssetPurchaseOrderItem> findByOrderId(String tenantId, Long orderId) {
+        return PoBridge.toDomains(mapper.selectList(new LambdaQueryWrapper<AssetPurchaseOrderItemPO>()
+                .eq(AssetPurchaseOrderItemPO::getTenantId, tenantId)
+                .eq(AssetPurchaseOrderItemPO::getDelFlag, "0")
+                .eq(AssetPurchaseOrderItemPO::getOrderId, orderId)
+                ), AssetPurchaseOrderItem.class);
+    }
+
+    @Override
+    public PageResult<AssetPurchaseOrderItem> selectPage(String tenantId, int pageNum, int pageSize, PurchaseOrderItemQuery query) {
+        LambdaQueryWrapper<AssetPurchaseOrderItemPO> w = new LambdaQueryWrapper<AssetPurchaseOrderItemPO>()
+                .eq(AssetPurchaseOrderItemPO::getTenantId, tenantId)
+                .eq(AssetPurchaseOrderItemPO::getDelFlag, "0");
+        if (query.orderId() != null) w.eq(AssetPurchaseOrderItemPO::getOrderId, query.orderId());
+        w.orderByDesc(AssetPurchaseOrderItemPO::getCreateTime);
+        IPage<AssetPurchaseOrderItemPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), w);
+        return PageResult.of(PoBridge.toDomains(page.getRecords(), AssetPurchaseOrderItem.class),
+                page.getTotal(), pageNum, pageSize);
+    }
+}
