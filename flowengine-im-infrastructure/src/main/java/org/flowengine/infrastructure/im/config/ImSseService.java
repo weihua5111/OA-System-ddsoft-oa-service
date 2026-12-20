@@ -794,6 +794,16 @@ public class ImSseService implements ImSsePort {
     }
 
     /**
+     * 本机 SSE 连接总数。
+     *
+     * <p>20261219-chenweihua：容量预警要的是连接数而不是用户数——同一个人开多个标签页就是多条连接。
+     * 原先只有 {@code getStats()} 里的 activeConnections 能拿到，本次补一个直读入口供上报器使用。</p>
+     */
+    public int connectionCount() {
+        return totalConnections.get();
+    }
+
+    /**
      * 强制断开用户的所有连接
      */
     public void disconnectUser(String userId) {

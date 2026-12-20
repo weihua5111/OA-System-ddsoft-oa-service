@@ -143,6 +143,20 @@ public class SseEmitterManager {
     /**
      * SSE 心跳检测，关闭无效连接
      */
+    /**
+     * 本机公共 SSE 连接总数（按连接计，不按用户计）。
+     *
+     * <p>20261219-chenweihua：容量预警要连接数口径——同一用户开多个标签页就是多条连接，
+     * 只数 {@code USER_TOKEN_EMITTERS} 的用户数会低估。</p>
+     */
+    public static int connectionCount() {
+        int total = 0;
+        for (Map<String, SseEmitter> emitters : USER_TOKEN_EMITTERS.values()) {
+            total += emitters.size();
+        }
+        return total;
+    }
+
     public void sseMonitor() {
         final SseEmitter.SseEventBuilder heartbeat = SseEmitter.event().comment("heartbeat");
         // 记录需要移除的用户ID

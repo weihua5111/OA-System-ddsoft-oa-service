@@ -2,6 +2,8 @@ package org.flowengine.common.web.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.client.RestTemplate;
@@ -21,6 +23,12 @@ import java.time.Duration;
  */
 @Configuration
 public class HttpClientConfig {
+
+    @Value("${flowengine.http.rest-template.connect-timeout-ms:10000}")
+    private int connectTimeoutMs;
+
+    @Value("${flowengine.http.rest-template.read-timeout-ms:180000}")
+    private int readTimeoutMs;
 
     /**
      * JDK 内置 HttpClient，全局复用
@@ -43,11 +51,20 @@ public class HttpClientConfig {
     }
 
     /**
-     * RestTemplate Bean，用于文件转换服务等需要 HTTP 调用的场景
+     * RestTemplate Bean，用于文件转换服务等需要 HTTP 调用的场景。
+     * <p>
+     * 20261219-chenweihua：此前是裸 {@code new RestTemplate()}，连接与读取超时都是 0（无限等待），
+     * 下游不可达时会把请求线程一直挂到 TCP 超时——kk 探活就因此把接口拖到 5.8s、前端等到 78s。
+     * <p>
+     * 连接 10s：可达的服务建立 TCP 不该超过这个量级。读取 180s：与 FeLibreOfficeConverterClient
+     * 的转换路径同口径，容纳下载转换结果、flowsvc 历史数据重建这类几十秒量级的调用。
      */
     @Bean
     public RestTemplate restTemplate() {
-        return new RestTemplate();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(connectTimeoutMs);
+        factory.setReadTimeout(readTimeoutMs);
+        return new RestTemplate(factory);
     }
 
     // redisTemplate(@Bean) 定义。

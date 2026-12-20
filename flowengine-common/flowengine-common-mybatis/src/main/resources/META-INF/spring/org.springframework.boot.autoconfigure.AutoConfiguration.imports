@@ -1,1 +1,2 @@
 org.flowengine.common.mybatis.config.MybatisPlusConfig
+org.flowengine.common.mybatis.slow.SlowSqlJdbcAutoConfiguration

@@ -1368,6 +1368,49 @@
                 <version>${javax-annotation.version}</version>
             </dependency>
 
+            <!-- 20261218-chenweihua：会议中心四件套，依赖方向 api→application→infrastructure→domain -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-meeting-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-meeting-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-meeting-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-meeting-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <!-- 20261219-chenweihua：设备资产四件套，依赖方向 api→application→infrastructure→domain -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-asset-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-asset-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-asset-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-asset-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -1441,6 +1484,14 @@
         <module>flowengine-note-infrastructure</module>
         <module>flowengine-note-application</module>
         <module>flowengine-note-api</module>
+        <module>flowengine-meeting-domain</module>
+        <module>flowengine-meeting-infrastructure</module>
+        <module>flowengine-meeting-application</module>
+        <module>flowengine-meeting-api</module>
+        <module>flowengine-asset-domain</module>
+        <module>flowengine-asset-infrastructure</module>
+        <module>flowengine-asset-application</module>
+        <module>flowengine-asset-api</module>
         <module>flowengine-oaproject-domain</module>
         <module>flowengine-oaproject-infrastructure</module>
         <module>flowengine-oaproject-application</module>

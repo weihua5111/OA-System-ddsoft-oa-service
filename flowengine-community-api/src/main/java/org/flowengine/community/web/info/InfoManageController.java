@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 信息平台管理接口（待审/全部/置顶加精/轮播/审核）
@@ -23,6 +24,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/fe/info-c/manage")
+@SaCheckLogin
 public class InfoManageController {
 
     private final InfoArticleService articleService;

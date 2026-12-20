@@ -37,6 +37,7 @@ CLASS_NOTES = {
     "ExternalUseController": ("匿名流程申请与表单配置", "外部申请人在登录前提交", "表单字段白名单、频率限制、敏感字段过滤"),
     "StepSettingChangeStreamController": ("步骤设置变更推送", "前端监听配置变化", "仅推送状态、需复核是否可收窄为登录可见"),
     "WorkflowMiscController": ("流程服务健康检查", "登录前后均需探测可用性", "只返回健康状态、不暴露版本信息"),
+    "SigninController": ("会议扫码签到链接校验与签到提交", "扫码落地页手机端无 OA 会话", "签到码由会议id+编号派生且应用层强制校验、同名去重、状态门禁、频率依赖前端"),
 }
 
 METHOD_PATTERN = re.compile(

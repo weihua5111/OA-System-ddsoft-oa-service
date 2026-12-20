@@ -66,8 +66,10 @@ public class GlobalSearchApplicationService {
     private static final String P_COLLAB = "(creator_id::text = ? OR owner_id::text = ? OR (','||participant_ids||',')::text LIKE '%,'||?||',%' OR EXISTS(SELECT 1 FROM collab_task_member cm WHERE cm.task_id::text = collab_task.id::text AND cm.tenant_id::text = collab_task.tenant_id::text AND cm.user_id::text = ? AND cm.del_flag::text = '0'))";
     private static final String P_CRM_TASK = "(creator_id::text = ? OR owner_id::text = ?)";
     private static final String P_CONTRACT_TASK = "(assignee_id::text = ? OR create_by::text = ?)";
-    private static final String P_OA_MEETING = "(create_by::text = ? OR EXISTS(SELECT 1 FROM fe_oa_meeting_participant mp WHERE mp.meeting_id::text = fe_oa_meeting.id::text AND mp.tenant_id::text = fe_oa_meeting.tenant_id::text AND mp.user_id::text = ? AND mp.del_flag::text = '0'))";
-    private static final String P_MEETING_MINUTES = "(host_user_id::text = ? OR create_by::text = ? OR (','||participants||',')::text LIKE '%,'||?||',%')";
+    // 旧 fe_oa_meeting 已删，可见性判定改查 mt_meeting + mt_participant，仍用三个登录用户ID占位符。
+    private static final String P_MT_MEETING = "(create_by::text = ? OR host::text = ? OR EXISTS(SELECT 1 FROM mt_participant mp WHERE mp.meeting_id = mt_meeting.id AND mp.tenant_id = mt_meeting.tenant_id AND mp.user_id::text = ? AND mp.del_flag='0'))";
+    // 纪要正文在 mt_minutes，是否可见取决于其所属会议（主持人/创建人）与纪要创建人。
+    private static final String P_MEETING_MINUTES = "(m.create_by::text = ? OR m.host::text = ? OR mi.create_by::text = ?)";
     private static final String P_STUDIO = "(create_by::text = ? OR EXISTS(SELECT 1 FROM studio_member sm WHERE sm.project_id::text = studio_project.id::text AND sm.tenant_id::text = studio_project.tenant_id::text AND sm.user_id::text = ? AND sm.del_flag::text = '0'))";
     // 旧项目表 fe_oa_project 已下线，项目搜索改查新 PM 的 pm_project / pm_member
     private static final String P_OA_PROJECT = "(create_by::text = ? OR EXISTS(SELECT 1 FROM pm_member mm WHERE mm.project_id::text = pm_project.id::text AND mm.tenant_id::text = pm_project.tenant_id::text AND mm.user_id::text = ? AND mm.del_flag::text = '0'))";
@@ -419,7 +421,7 @@ public class GlobalSearchApplicationService {
             "(article_title ILIKE ? OR article_keyword ILIKE ? OR article_description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_CREATOR_BY, sql,  (rs, rowNum) -> new SearchResultDTO.DocumentSearchItem(
+            return participateQuery(sql, P_CREATOR_BY,  (rs, rowNum) -> new SearchResultDTO.DocumentSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("article_title")),
                 safeText(rs.getString("article_description")),
@@ -442,7 +444,7 @@ public class GlobalSearchApplicationService {
             "(article_title ILIKE ? OR article_content ILIKE ? OR keywords ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_ARTICLE, sql,  (rs, rowNum) -> new SearchResultDTO.DocumentSearchItem(
+            return participateQuery(sql, P_ARTICLE,  (rs, rowNum) -> new SearchResultDTO.DocumentSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("article_title")),
                 truncate(safeText(rs.getString("article_content")), 200),
@@ -478,7 +480,7 @@ public class GlobalSearchApplicationService {
             "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OA_TASK, sql,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
+            return participateQuery(sql, P_OA_TASK,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("task_no")),
                 safeText(rs.getString("title")),
@@ -503,7 +505,7 @@ public class GlobalSearchApplicationService {
             "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_COLLAB, sql,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
+            return participateQuery(sql, P_COLLAB,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("task_no")),
                 safeText(rs.getString("title")),
@@ -529,7 +531,7 @@ public class GlobalSearchApplicationService {
             "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ? OR crm_remark ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_CRM_TASK, sql,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
+            return participateQuery(sql, P_CRM_TASK,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("task_no")),
                 safeText(rs.getString("title")),
@@ -553,7 +555,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_CONTRACT_TASK, sql,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
+            return participateQuery(sql, P_CONTRACT_TASK,  (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
                 rs.getLong("id"),
                 String.valueOf(rs.getLong("contract_id")),
                 safeText(rs.getString("title")),
@@ -585,57 +587,60 @@ public class GlobalSearchApplicationService {
     }
 
     private List<SearchResultDTO.MeetingSearchItem> queryOaMeetings(String like) {
-        String sql = "SELECT id, meeting_no, meeting_title, content, meeting_type, host_name, status, start_time, create_time " +
-            "FROM fe_oa_meeting WHERE del_flag = '0' AND " +
-            "(meeting_no ILIKE ? OR meeting_title ILIKE ? OR content ILIKE ?) " +
+        String sql = "SELECT id, code, title, content, type, host, status, use_date, start_time, create_time " +
+            "FROM mt_meeting WHERE del_flag='0' AND status<>'draft' AND " +
+            "(code ILIKE ? OR title ILIKE ? OR content ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OA_MEETING, sql,  (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
+            // 正确实参顺序 (sql, partExpr, mapper, args...)：partExpr 占位符由 participateQuery 填登录用户ID。
+            return participateQuery(sql, P_MT_MEETING,  (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
                 rs.getLong("id"),
-                safeText(rs.getString("meeting_no")),
-                safeText(rs.getString("meeting_title")),
+                safeText(rs.getString("code")),
+                safeText(rs.getString("title")),
                 truncate(safeText(rs.getString("content")), 200),
-                safeText(rs.getString("meeting_type")),
-                safeText(rs.getString("host_name")),
+                safeText(rs.getString("type")),
+                safeText(rs.getString("host")),
                 safeText(rs.getString("status")),
-                formatTimestamp(rs.getTimestamp("start_time")),
+                safeText(rs.getString("use_date")) + " " + safeText(rs.getString("start_time")),
                 formatTimestamp(rs.getTimestamp("create_time")),
                 "oa"
             ), like, like, like);
         } catch (Exception e) {
-            log.warn("搜索fe_oa_meeting失败: {}", e.getMessage());
+            log.warn("搜索mt_meeting失败: {}", e.getMessage());
             return Collections.emptyList();
         }
     }
 
     private List<SearchResultDTO.MeetingSearchItem> queryMeetingMinutes(String like) {
-        String sql = "SELECT id, meeting_title, content, host_user_name, status, meeting_time, create_time " +
-            "FROM fe_oa_meeting_minutes WHERE del_flag = '0' AND " +
-            "(meeting_title ILIKE ? OR content ILIKE ?) " +
-            "ORDER BY create_time DESC";
+        // USING(tenant_id) 合并两表租户列，使 participateQuery 注入的裸 tenant_id 不产生歧义。
+        String sql = "SELECT mi.id, m.title, mi.content, m.host, m.status, m.use_date, m.start_time, mi.create_time " +
+            "FROM mt_minutes mi JOIN mt_meeting m USING (tenant_id) " +
+            "WHERE mi.meeting_id = m.id AND mi.del_flag='0' AND m.del_flag='0' AND " +
+            "(mi.content ILIKE ? OR m.title ILIKE ?) " +
+            "ORDER BY mi.create_time DESC";
         try {
-            return participateQuery(P_MEETING_MINUTES, sql,  (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
+            return participateQuery(sql, P_MEETING_MINUTES,  (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
                 rs.getLong("id"),
                 "",
-                safeText(rs.getString("meeting_title")),
+                safeText(rs.getString("title")),
                 truncate(safeText(rs.getString("content")), 200),
                 "minutes",
-                safeText(rs.getString("host_user_name")),
+                safeText(rs.getString("host")),
                 safeText(rs.getString("status")),
-                formatTimestamp(rs.getTimestamp("meeting_time")),
+                safeText(rs.getString("use_date")) + " " + safeText(rs.getString("start_time")),
                 formatTimestamp(rs.getTimestamp("create_time")),
                 "minutes"
             ), like, like);
         } catch (Exception e) {
-            log.warn("搜索fe_oa_meeting_minutes失败: {}", e.getMessage());
+            log.warn("搜索mt_minutes失败: {}", e.getMessage());
             return Collections.emptyList();
         }
     }
 
     private List<SearchResultDTO.MeetingSearchItem> queryMeetingRooms(String like) {
-        String sql = "SELECT id, name, location, capacity, status, remark, create_time " +
-            "FROM oa_meeting_room WHERE del_flag = 0 AND " +
-            "(name ILIKE ? OR location ILIKE ? OR remark ILIKE ?) " +
+        String sql = "SELECT id, name, building, floor, capacity, status, remark, create_time " +
+            "FROM mt_room WHERE del_flag='0' AND " +
+            "(name ILIKE ? OR building ILIKE ? OR remark ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
             return tenantQuery(sql, (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
@@ -644,14 +649,14 @@ public class GlobalSearchApplicationService {
                 safeText(rs.getString("name")),
                 truncate(safeText(rs.getString("remark")), 200),
                 "会议室",
-                safeText(rs.getString("location")),
-                String.valueOf(rs.getInt("status")),
+                safeText(rs.getString("building")) + " " + safeText(rs.getString("floor")),
+                safeText(rs.getString("status")),
                 "",
                 formatTimestamp(rs.getTimestamp("create_time")),
                 "room"
             ), like, like, like);
         } catch (Exception e) {
-            log.warn("搜索oa_meeting_room失败: {}", e.getMessage());
+            log.warn("搜索mt_room失败: {}", e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -674,7 +679,7 @@ public class GlobalSearchApplicationService {
             "(project_name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_STUDIO, sql,  (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
+            return participateQuery(sql, P_STUDIO,  (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
                 String.valueOf(rs.getLong("id")),
                 "",
                 safeText(rs.getString("project_name")),
@@ -703,7 +708,7 @@ public class GlobalSearchApplicationService {
             "(project_code ILIKE ? OR name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OA_PROJECT, sql,  (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
+            return participateQuery(sql, P_OA_PROJECT,  (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
                 String.valueOf(rs.getLong("id")),
                 safeText(rs.getString("project_code")),
                 safeText(rs.getString("name")),
@@ -736,7 +741,7 @@ public class GlobalSearchApplicationService {
             "(file_name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_FILE, sql,  (rs, rowNum) -> new SearchResultDTO.FileSearchItem(
+            return participateQuery(sql, P_FILE,  (rs, rowNum) -> new SearchResultDTO.FileSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("file_name")),
                 safeText(rs.getString("file_path")),
@@ -760,7 +765,7 @@ public class GlobalSearchApplicationService {
             "(file_name ILIKE ? OR original_name ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OSS, sql,  (rs, rowNum) -> new SearchResultDTO.FileSearchItem(
+            return participateQuery(sql, P_OSS,  (rs, rowNum) -> new SearchResultDTO.FileSearchItem(
                 rs.getLong("oss_id"),
                 safeText(rs.getString("original_name")),
                 safeText(rs.getString("url")),
@@ -846,7 +851,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR content ILIKE ? OR summary ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_NOTE, sql,  (rs, rowNum) -> new SearchResultDTO.NoteSearchItem(
+            return participateQuery(sql, P_NOTE,  (rs, rowNum) -> new SearchResultDTO.NoteSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("title")),
                 truncate(safeText(rs.getString("content")), 200),
@@ -903,7 +908,7 @@ public class GlobalSearchApplicationService {
             "(change_no ILIKE ? OR title ILIKE ? OR reason ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_CONTRACT_CHANGE, sql,  (rs, rowNum) -> new SearchResultDTO.ContractSearchItem(
+            return participateQuery(sql, P_CONTRACT_CHANGE,  (rs, rowNum) -> new SearchResultDTO.ContractSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("change_no")),
                 safeText(rs.getString("title")),
@@ -926,7 +931,7 @@ public class GlobalSearchApplicationService {
             "(contract_no ILIKE ? OR contract_name ILIKE ? OR party_a ILIKE ? OR party_b ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OA_CONTRACT, sql,  (rs, rowNum) -> new SearchResultDTO.ContractSearchItem(
+            return participateQuery(sql, P_OA_CONTRACT,  (rs, rowNum) -> new SearchResultDTO.ContractSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("contract_no")),
                 safeText(rs.getString("contract_name")),
@@ -1057,7 +1062,7 @@ public class GlobalSearchApplicationService {
             "(objective_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OKR_OBJ, sql,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
+            return participateQuery(sql, P_OKR_OBJ,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("title")),
                 safeText(rs.getString("objective_no")),
@@ -1081,7 +1086,7 @@ public class GlobalSearchApplicationService {
             "(kr_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OKR_KR, sql,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
+            return participateQuery(sql, P_OKR_KR,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("title")),
                 safeText(rs.getString("kr_no")),
@@ -1105,7 +1110,7 @@ public class GlobalSearchApplicationService {
             "(cycle_name ILIKE ? OR cycle_code ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OKR_CYCLE, sql,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
+            return participateQuery(sql, P_OKR_CYCLE,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("cycle_name")),
                 safeText(rs.getString("cycle_code")),
@@ -1128,7 +1133,7 @@ public class GlobalSearchApplicationService {
             "FROM fe_okr_checkin WHERE del_flag = '0' AND progress_desc ILIKE ? " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_OKR_CHECKIN, sql,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
+            return participateQuery(sql, P_OKR_CHECKIN,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
                 rs.getLong("id"),
                 truncate(safeText(rs.getString("progress_desc")), 200),
                 "",
@@ -1152,7 +1157,7 @@ public class GlobalSearchApplicationService {
             "(target_no ILIKE ? OR target_name ILIKE ? OR remark ILIKE ?) " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_CRM_TARGET, sql,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
+            return participateQuery(sql, P_CRM_TARGET,  (rs, rowNum) -> new SearchResultDTO.ObjectiveSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("target_name")),
                 safeText(rs.getString("target_no")),
@@ -1189,7 +1194,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR content ILIKE ? OR location ILIKE ?) " +
             "ORDER BY start_time DESC";
         try {
-            return participateQuery(P_CAL_EVENT, sql,  (rs, rowNum) -> new SearchResultDTO.ScheduleSearchItem(
+            return participateQuery(sql, P_CAL_EVENT,  (rs, rowNum) -> new SearchResultDTO.ScheduleSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("title")),
                 safeText(rs.getString("event_type")),
@@ -1211,7 +1216,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR content ILIKE ? OR location ILIKE ?) " +
             "ORDER BY start_time DESC";
         try {
-            return participateQuery(P_CRM_SCHEDULE, sql,  (rs, rowNum) -> new SearchResultDTO.ScheduleSearchItem(
+            return participateQuery(sql, P_CRM_SCHEDULE,  (rs, rowNum) -> new SearchResultDTO.ScheduleSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("title")),
                 safeText(rs.getString("schedule_type")),
@@ -1233,7 +1238,7 @@ public class GlobalSearchApplicationService {
             "FROM im_calendar WHERE del_flag = '0' AND title ILIKE ? " +
             "ORDER BY create_time DESC";
         try {
-            return participateQuery(P_IM_CAL, sql,  (rs, rowNum) -> new SearchResultDTO.ScheduleSearchItem(
+            return participateQuery(sql, P_IM_CAL,  (rs, rowNum) -> new SearchResultDTO.ScheduleSearchItem(
                 rs.getLong("id"),
                 safeText(rs.getString("title")),
                 safeText(rs.getString("status")),

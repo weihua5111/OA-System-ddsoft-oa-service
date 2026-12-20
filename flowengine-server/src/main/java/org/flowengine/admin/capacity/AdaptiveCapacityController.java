@@ -291,4 +291,36 @@ public class AdaptiveCapacityController {
     public CapacityProperties.Tier currentTier() {
         return currentTier;
     }
+
+    /** 采样窗口快照，供预警与后台观测读取；不改变任何调节状态 */
+    public record WindowStats(long samples, long errors, double avgLatencyMs) {
+
+        /** 5xx 占比；无样本时为 0 */
+        public double errorRate() {
+            return samples == 0 ? 0d : (double) errors / samples;
+        }
+    }
+
+    /** 最近 windowSeconds 秒的样本汇总（只读，不触发调节） */
+    public WindowStats windowStats() {
+        long[] w = windowStats(System.currentTimeMillis());
+        long count = w[0];
+        double avgMs = count == 0 ? 0d : w[2] / 1_000_000d / count;
+        return new WindowStats(count, w[1], avgMs);
+    }
+
+    /** 当前是否已处于最高阶梯档（再涨只能靠加机器，阶梯已无档可升） */
+    public boolean atTopTier() {
+        List<CapacityProperties.Tier> tiers = props.getTiers();
+        if (tiers == null || tiers.isEmpty()) {
+            return false;
+        }
+        int max = Integer.MIN_VALUE;
+        for (CapacityProperties.Tier t : tiers) {
+            if (t != null && t.getOnlineThreshold() > max) {
+                max = t.getOnlineThreshold();
+            }
+        }
+        return currentTier != null && currentTier.getOnlineThreshold() >= max;
+    }
 }

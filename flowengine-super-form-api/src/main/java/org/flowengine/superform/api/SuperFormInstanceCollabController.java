@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 超级表单实例协作 REST 接口（分享 / 负责人与协作人 / 操作日志 / 评论）
@@ -32,6 +33,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/superform/instance")
+@SaCheckLogin
 public class SuperFormInstanceCollabController {
 
     private final SuperFormCollaborationService collaborationService;

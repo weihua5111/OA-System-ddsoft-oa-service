@@ -1,5 +1,6 @@
 package org.flowengine.common.monitor.slow;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.OutputStream;
@@ -34,10 +36,12 @@ import java.util.Map;
  * <p>写入侧另有 {@code POST /timeout/report}：浏览器 10s 超时提示逐条上报，
  * 与服务端慢请求共用一张表和 traceId，见该接口注释。
  *
- * <p>不加 {@code @SaCheckPermission}：监控面是运维视角的旁路数据，
- * 加权限码会让"没有权限种子"的环境直接 403；登录态由全局鉴权保证，数据本身不含业务敏感字段。
+ * <p>只用 {@code @SaCheckLogin} 显式声明登录要求，不加 {@code @SaCheckPermission}：
+ * 监控面是运维视角的旁路数据，加权限码会让"没有权限种子"的环境直接 403；
+ * 数据本身不含业务敏感字段。
  */
 @Slf4j
+@SaCheckLogin
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/monitor/slow")
@@ -80,7 +84,11 @@ public class SlowLogController {
                 Map.entry("pageThresholdMs", properties.getPageThresholdMs()),
                 Map.entry("clientTimeoutEnabled", properties.isClientTimeoutEnabled()),
                 Map.entry("sqlRecorderRegistered",
-                        org.flowengine.common.mybatis.slow.SlowSqlRecorderHolder.get() != null)
+                        org.flowengine.common.mybatis.slow.SlowSqlRecorderHolder.get() != null),
+                // 20261219-chenweihua：补告警接通与丢弃计数可观测
+                Map.entry("droppedCount", slowLogWriter.getDroppedCount()),
+                Map.entry("alertEnabled", properties.isAlertEnabled()),
+                Map.entry("alertThresholdMs", properties.getAlertThresholdMs())
         ));
     }
 
@@ -90,10 +98,27 @@ public class SlowLogController {
         return R.ok(queryService.page(query));
     }
 
-    /** 汇总卡片 */
+    /**
+     * 汇总卡片。
+     *
+     * <p>20261219-chenweihua：接收与 /list 同名的查询参数（含 beginTime/endTime 时间窗）；
+     * 不传参数时 query 为空对象，统计范围与旧版全表汇总完全一致。
+     */
     @GetMapping("/summary")
-    public R<Map<String, Object>> summary() {
-        return R.ok(queryService.summary());
+    public R<Map<String, Object>> summary(SlowLogQuery query) {
+        return R.ok(queryService.summary(query));
+    }
+
+    /**
+     * 20261219-chenweihua：按接口聚合的慢接口排行（只统计 log_type=REQUEST）。
+     *
+     * <p>查询参数同 /list（含 beginTime/endTime 等过滤），另加 limit（默认 10、上限 50）。
+     * 排序固定：慢次数倒序，其次最大耗时倒序。
+     */
+    @GetMapping("/top")
+    public R<List<Map<String, Object>>> top(SlowLogQuery query,
+                                           @RequestParam(value = "limit", required = false, defaultValue = "10") int limit) {
+        return R.ok(queryService.topEndpoints(query, limit));
     }
 
     /** 详情（含 SQL 明细） */

@@ -9,6 +9,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -116,24 +118,31 @@ public class ImDynamicConfigMonitor implements ImDynamicConfigMonitorPort {
     }
 
     /**
-     * 获取当前在线用户数
+     * 获取当前在线用户数（本机去重）。
+     *
+     * <p>20261219-chenweihua：原实现取 {@code max(SSE 用户数, WS 连接数)}——两者单位不同
+     * （一个人开 8 个标签页就是 8 条连接、1 个用户），且会随标签页数虚高，误导档位判断。
+     * 现改为 WS 用户与 SSE 用户取并集去重。</p>
+     *
+     * <p><b>只统计本机</b>：集群在线人数由 capacity 侧 {@code OnlinePresenceTracker} 汇总，
+     * IM 不重复造一套。多实例下各节点按本机规模选档，会偏小档位——即更紧的单用户配额，
+     * 是安全方向；连接数与集群总量另由 {@code ImConnectionReporter} 上报供预警使用。</p>
      */
     private int getCurrentOnlineUsers() {
-        // 统计SSE和WebSocket的在线用户数
-        int sseUsers = sseService.getOnlineUsers().size();
-        int wsUsers = wsRegistry.onlineCount();
+        Set<String> users = new HashSet<>(wsRegistry.onlineUserIds());
+        users.addAll(sseService.getOnlineUsers());
 
-        // 去重合并（实际应用中可能需要更精确的去重逻辑）
-        int totalUsers = Math.max(sseUsers, wsUsers);
+        log.debug("[DynamicConfigMonitor] 本机在线用户数: 去重后={}, WS连接={}, SSE用户={}",
+                users.size(), wsRegistry.onlineCount(), sseService.getOnlineUsers().size());
 
-        log.debug("[DynamicConfigMonitor] 当前在线用户数: SSE={}, WebSocket={}, 总计={}",
-                sseUsers, wsUsers, totalUsers);
-
-        return totalUsers;
+        return users.size();
     }
 
     /**
-     * 判断是否需要调整配置
+     * 判断是否需要调整配置。
+     *
+     * <p>20261219-chenweihua：原滞回判断写死 {@code currentScale == SMALL}，其余档位在边界附近会来回抖动。
+     * 现改为通用滞回——升档需超出新档下限 {@code lag} 个用户，降档需低于当前档下限 {@code lag} 个用户。</p>
      */
     private boolean shouldAdjustConfig(int currentOnlineUsers) {
         // 检查最小调整间隔
@@ -143,24 +152,24 @@ public class ImDynamicConfigMonitor implements ImDynamicConfigMonitorPort {
             return false;
         }
 
-        // 获取当前用户规模
         ImUserScale currentScale = dynamicConfigService.getCurrentScale();
         ImUserScale newScale = ImUserScale.getScale(currentOnlineUsers);
 
-        // 如果规模没有变化，不需要调整
         if (currentScale == newScale) {
             return false;
         }
 
-        // 应用滞后因子，避免频繁调整
-        int threshold = (int) (currentScale.maxUsers * (1 - adjustmentLag));
-        if (currentScale == ImUserScale.SMALL && currentOnlineUsers < threshold) {
-            log.debug("[DynamicConfigMonitor] 用户数未达到调整阈值: current={}, threshold={}",
-                    currentOnlineUsers, threshold);
-            return false;
+        int lag = (int) Math.max(1, currentScale.maxUsers * adjustmentLag);
+        if (newScale.ordinal() > currentScale.ordinal()) {
+            boolean up = currentOnlineUsers >= newScale.minUsers + lag;
+            log.debug("[DynamicConfigMonitor] 升档判定: online={}, 需>={}, 结果={}",
+                    currentOnlineUsers, newScale.minUsers + lag, up);
+            return up;
         }
-
-        return true;
+        boolean down = currentOnlineUsers <= currentScale.minUsers - lag;
+        log.debug("[DynamicConfigMonitor] 降档判定: online={}, 需<={}, 结果={}",
+                currentOnlineUsers, currentScale.minUsers - lag, down);
+        return down;
     }
 
     /**

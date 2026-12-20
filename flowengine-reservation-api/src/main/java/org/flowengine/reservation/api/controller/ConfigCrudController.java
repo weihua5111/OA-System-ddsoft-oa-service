@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
-import org.flowengine.reservation.application.service.AssetApplicationService;
 import org.flowengine.reservation.application.service.CatalogApplicationService;
 import org.flowengine.reservation.application.service.FaultCodeKbApplicationService;
 import org.flowengine.reservation.application.service.MaintPlanApplicationService;
@@ -17,7 +16,6 @@ import org.flowengine.reservation.application.service.SceneApplicationService;
 import org.flowengine.reservation.application.service.ServiceAreaApplicationService;
 import org.flowengine.reservation.application.service.SlaPolicyApplicationService;
 import org.flowengine.reservation.application.service.TicketPrioRuleApplicationService;
-import org.flowengine.reservation.domain.entity.FeRsvAsset;
 import org.flowengine.reservation.domain.entity.FeRsvCatalog;
 import org.flowengine.reservation.domain.entity.FeRsvDispatchRule;
 import org.flowengine.reservation.domain.entity.FeRsvFaultCode;
@@ -44,7 +42,7 @@ import java.util.List;
  * 后台配置域 CRUD 聚合接口（D-1 补齐）。
  * §1.4 冻结的 14 个 admin 端点组此前在后端零挂载，全部 404。
  * P2 已建好多数 application service 与 repository，唯独没有把它们挂到 HTTP 层。
- * 本控制器统一在 {@code /reservation} 下暴露 scene/resource/sla/asset/part/service-area/
+ * 本控制器统一在 {@code /reservation} 下暴露 scene/resource/sla/part/service-area/
  * fault-code(含 tree)/kb/maint-plan/dispatch-rule/slot-rule/slot-exception/prio-rule/catalog
  * 的 page-save-remove，对齐前端 admin.ts 契约。
  *
@@ -63,7 +61,6 @@ public class ConfigCrudController {
     private final SceneApplicationService sceneService;
     private final ResourceApplicationService resourceService;
     private final SlaPolicyApplicationService slaService;
-    private final AssetApplicationService assetService;
     private final PartApplicationService partService;
     private final ServiceAreaApplicationService serviceAreaService;
     private final FaultCodeKbApplicationService faultCodeKbService;
@@ -142,32 +139,6 @@ public class ConfigCrudController {
     @PostMapping("/sla/remove")
     public R<Void> slaRemove(@RequestBody FeRsvSlaPolicy entity) {
         slaService.delete(requireId(entity));
-        return R.ok();
-    }
-
-    // ===== 资产 =====
-
-    @SaCheckPermission("reservation:config:asset:list")
-    @GetMapping("/asset/page")
-    public R<PageResultVO<FeRsvAsset>> assetPage(@RequestParam(defaultValue = "1") Integer pageNum,
-                                                @RequestParam(defaultValue = "20") Integer pageSize,
-                                                @RequestParam(required = false) String categoryPath,
-                                                @RequestParam(required = false) Long deptId,
-                                                @RequestParam(required = false) String status,
-                                                @RequestParam(required = false) String keyword) {
-        return R.ok(assetService.page(pageNum, pageSize, categoryPath, deptId, status, keyword));
-    }
-
-    @SaCheckPermission("reservation:config:asset:edit")
-    @PostMapping("/asset/save")
-    public R<String> assetSave(@RequestBody FeRsvAsset entity) {
-        return R.ok(String.valueOf(assetService.save(entity)));
-    }
-
-    @SaCheckPermission("reservation:config:asset:remove")
-    @PostMapping("/asset/remove")
-    public R<Void> assetRemove(@RequestBody FeRsvAsset entity) {
-        assetService.delete(requireId(entity));
         return R.ok();
     }
 

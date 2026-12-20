@@ -1,7 +1,9 @@
 package org.flowengine.common.monitor.system;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import com.sun.management.OperatingSystemMXBean;
 import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.HikariPoolMXBean;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -19,6 +21,7 @@ import java.lang.management.MemoryUsage;
 import java.lang.management.ThreadMXBean;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * 本项目（FlowEngine）的运行态监控接口（{@code /monitor/system}）。
@@ -37,35 +40,69 @@ import java.util.Map;
  *   <li>{@code os}：CPU 负载与机器内存。</li>
  * </ul>
  *
- * <p>与 {@code /monitor/slow} 同属运维旁路数据：不加 {@code @SaCheckPermission}
- * （无权限种子环境会直接 403），登录态由全局鉴权保证；返回体不含业务敏感字段。
+ * <p>与 {@code /monitor/slow} 同属运维旁路数据：只用 {@code @SaCheckLogin} 显式声明登录要求，
+ * 不加 {@code @SaCheckPermission}（无权限种子环境会直接 403）；返回体不含业务敏感字段。
  * 单次采集只读 JMX 与一次 {@code pg_stat_activity} 查询，开销可忽略，可被前端 5s 轮询。
  */
 @Slf4j
+@SaCheckLogin
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/monitor/system")
 public class SystemMetricController {
 
+    /** 20261219-chenweihua：整页快照缓存 TTL，多标签/多用户 5s 轮询折叠为每 2s 最多采集一次 */
+    private static final long SNAPSHOT_TTL_MS = 2000;
+    /** 20261219-chenweihua：死锁检测要触发 VM 全线程扫描，单独限频 10s，避免高频轮询拖慢业务线程 */
+    private static final long DEADLOCK_CHECK_MS = 10_000;
+
     private final ObjectProvider<DataSource> dataSourceProvider;
     private final ObjectProvider<JdbcTemplate> jdbcTemplateProvider;
+    private volatile Map<String, Object> snapshot;
+    private volatile long snapshotAt;
+    private volatile long deadlockAt;
+    private volatile int deadlockedThreads;
 
     /** 一次取全：前端一个请求画满整页，避免 N 个接口各自超时。 */
     @GetMapping("/summary")
     public R<Map<String, Object>> summary() {
         long now = System.currentTimeMillis();
-        Map<String, Object> body = new LinkedHashMap<>(12);
-        body.put("app", "FlowEngine");
-        body.put("timestamp", now);
-        body.put("uptimeSeconds", ManagementFactory.getRuntimeMXBean().getUptime() / 1000);
-        body.put("javaVersion", System.getProperty("java.version"));
-        body.put("pool", pool());
-        body.put("db", database());
-        body.put("jvm", jvm());
-        body.put("threads", threads());
-        body.put("gc", gc());
-        body.put("os", os());
-        return R.ok(body);
+        Map<String, Object> cached = snapshot;
+        if (cached != null && now - snapshotAt < SNAPSHOT_TTL_MS) {
+            return R.ok(cached);
+        }
+        synchronized (this) {
+            now = System.currentTimeMillis();
+            cached = snapshot;
+            if (cached != null && now - snapshotAt < SNAPSHOT_TTL_MS) {
+                return R.ok(cached);
+            }
+            Map<String, Object> body = new LinkedHashMap<>(12);
+            body.put("app", "FlowEngine");
+            body.put("timestamp", now);
+            body.put("uptimeSeconds", ManagementFactory.getRuntimeMXBean().getUptime() / 1000);
+            body.put("javaVersion", System.getProperty("java.version"));
+            // 分区兜底：单个 JMX/池/库指标异常只降级该分区，不拖垮整页接口
+            body.put("pool", safe(this::pool));
+            body.put("db", safe(this::database));
+            body.put("jvm", safe(this::jvm));
+            body.put("threads", safe(this::threads));
+            body.put("gc", safe(this::gc));
+            body.put("os", safe(this::os));
+            snapshot = body;
+            // 必须按采集完成时刻计 TTL：JVM 首次初始化 JMX 可能耗时 >2s，按开始时刻记会导致缓存入库即过期
+            snapshotAt = System.currentTimeMillis();
+            return R.ok(body);
+        }
+    }
+
+    private Map<String, Object> safe(Supplier<Map<String, Object>> supplier) {
+        try {
+            return supplier.get();
+        } catch (Exception e) {
+            log.warn("[monitor] 采集运行态分区失败：{}", e.toString());
+            return new LinkedHashMap<>();
+        }
     }
 
     /** HikariCP 连接池实时指标；数据源非 Hikari 时返回 {@code type=unknown} 而不是抛错。 */
@@ -78,10 +115,16 @@ public class SystemMetricController {
         }
         m.put("type", "hikari");
         m.put("poolName", hikari.getPoolName());
-        int active = hikari.getHikariPoolMXBean().getActiveConnections();
-        int idle = hikari.getHikariPoolMXBean().getIdleConnections();
-        int total = hikari.getHikariPoolMXBean().getTotalConnections();
-        int waiting = hikari.getHikariPoolMXBean().getThreadsAwaitingConnection();
+        HikariPoolMXBean pool = hikari.getHikariPoolMXBean();
+        // 池未启动/已关闭时 MXBean 为 null，直接返回 unknown 让前端走「未接入」告警
+        if (pool == null) {
+            m.put("type", "unknown");
+            return m;
+        }
+        int active = pool.getActiveConnections();
+        int idle = pool.getIdleConnections();
+        int total = pool.getTotalConnections();
+        int waiting = pool.getThreadsAwaitingConnection();
         int max = hikari.getMaximumPoolSize();
         m.put("active", active);
         m.put("idle", idle);
@@ -142,9 +185,30 @@ public class SystemMetricController {
         m.put("live", thread.getThreadCount());
         m.put("peak", thread.getPeakThreadCount());
         m.put("daemon", thread.getDaemonThreadCount());
-        long[] deadlocked = thread.findDeadlockedThreads();
-        m.put("deadlocked", deadlocked == null ? 0 : deadlocked.length);
+        m.put("deadlocked", deadlockCount(thread));
         return m;
+    }
+
+    /** 20261219-chenweihua：死锁检测限频到 10s，JVM 不支持时返回 -1 让前端显示 '-'。 */
+    private int deadlockCount(ThreadMXBean thread) {
+        long now = System.currentTimeMillis();
+        if (deadlockAt > 0 && now - deadlockAt < DEADLOCK_CHECK_MS) {
+            return deadlockedThreads;
+        }
+        synchronized (this) {
+            if (deadlockAt > 0 && now - deadlockAt < DEADLOCK_CHECK_MS) {
+                return deadlockedThreads;
+            }
+            try {
+                long[] ids = thread.findDeadlockedThreads();
+                deadlockedThreads = ids == null ? 0 : ids.length;
+            } catch (RuntimeException e) {
+                log.debug("[monitor] 死锁检测不可用：{}", e.toString());
+                deadlockedThreads = -1;
+            }
+            deadlockAt = now;
+            return deadlockedThreads;
+        }
     }
 
     private Map<String, Object> gc() {
@@ -166,7 +230,9 @@ public class SystemMetricController {
         Map<String, Object> m = new LinkedHashMap<>(6);
         java.lang.management.OperatingSystemMXBean base = ManagementFactory.getOperatingSystemMXBean();
         m.put("processors", base.getAvailableProcessors());
-        m.put("loadAverage", Math.round(base.getSystemLoadAverage() * 100) / 100.0);
+        double loadAverage = base.getSystemLoadAverage();
+        // Windows 上 getSystemLoadAverage 恒为 -1（不支持），返回 null 让前端显示 '-' 而不是 -1
+        m.put("loadAverage", loadAverage < 0 ? null : Math.round(loadAverage * 100) / 100.0);
         if (base instanceof OperatingSystemMXBean ext) {
             double cpu = ext.getCpuLoad();
             m.put("cpuLoadPercent", cpu < 0 ? -1 : Math.round(cpu * 1000) / 10.0);

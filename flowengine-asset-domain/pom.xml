@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-asset-domain</artifactId>
+
+    <description>FlowEngine 设备资产领域模块（M1 基础与台账）</description>
+
+    <!-- 依赖：flowengine-domain（PageResult）、flowengine-common-core（ServiceException/JsonUtils）
+         被依赖：infrastructure、application
+         约束：零框架注解，禁 com.baomidou / @Slf4j / Spring / JPA，由 DomainFrameworkPurityRatchetTests 守护 -->
+    <dependencies>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <proc>full</proc>
+                    <annotationProcessorPaths combine.children="override">
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

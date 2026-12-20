@@ -168,6 +168,44 @@ class MonitorWebSocketLogDomainServiceImplTest {
         assertSame(rows, service.getUserConnectionHistory(9L, 50));
     }
 
+    // 20261219-chenweihua：分页/历史条数上限（§3.1 分页必须带上限）
+    @Test
+    void 分页查询_页大小超上限按上限截断() {
+        service.queryLogs(1, 100000, null, null);
+        verify(webSocketLogMapper).selectLogsForPage(0, MonitorWebSocketLogDomainServiceImpl.MAX_PAGE_SIZE, null, null);
+    }
+
+    @Test
+    void 分页查询_页大小小于一按一处理() {
+        service.queryLogs(1, 0, null, null);
+        verify(webSocketLogMapper).selectLogsForPage(0, 1, null, null);
+    }
+
+    @Test
+    void 分页查询_页码小于一按首页处理不产生负偏移() {
+        service.queryLogs(0, 20, null, null);
+        verify(webSocketLogMapper).selectLogsForPage(0, 20, null, null);
+    }
+
+    @Test
+    void 分页查询_超大页码偏移量不溢出为负数() {
+        service.queryLogs(Integer.MAX_VALUE, MonitorWebSocketLogDomainServiceImpl.MAX_PAGE_SIZE, null, null);
+        verify(webSocketLogMapper).selectLogsForPage(Integer.MAX_VALUE,
+                MonitorWebSocketLogDomainServiceImpl.MAX_PAGE_SIZE, null, null);
+    }
+
+    @Test
+    void 用户连接历史_条数超上限按上限截断() {
+        service.getUserConnectionHistory(9L, 100000);
+        verify(webSocketLogMapper).selectByUserId(9L, MonitorWebSocketLogDomainServiceImpl.MAX_HISTORY_LIMIT);
+    }
+
+    @Test
+    void 用户连接历史_条数小于一按一处理() {
+        service.getUserConnectionHistory(9L, 0);
+        verify(webSocketLogMapper).selectByUserId(9L, 1);
+    }
+
     @Test
     void 统计连接数_透传仓储() {
         Date start = new Date(1000);

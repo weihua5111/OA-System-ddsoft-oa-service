@@ -215,7 +215,7 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
 
         // 堆内存健康检查
         MemoryUsage heapUsage = memoryMXBean.getHeapMemoryUsage();
-        double heapUsagePercent = (double) heapUsage.getUsed() / heapUsage.getMax();
+        double heapUsagePercent = safeRatio(heapUsage.getUsed(), heapUsage.getMax(), heapUsage.getCommitted());
         health.put("heapUsagePercent", String.format("%.2f%%", heapUsagePercent * 100));
         if (heapUsagePercent > HEAP_THRESHOLD) {
             overallStatus = "DEGRADED";
@@ -274,14 +274,30 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
         Map<String, Object> status = new LinkedHashMap<>();
 
         MemoryUsage heapUsage = memoryMXBean.getHeapMemoryUsage();
+        long heapUsed = heapUsage.getUsed();
+        long heapMax = effectiveMax(heapUsage);
+        double usagePercent = safeRatio(heapUsed, heapUsage.getMax(), heapUsage.getCommitted());
 
         status.put("init", heapUsage.getInit());
-        status.put("used", heapUsage.getUsed());
+        status.put("used", heapUsed);
         status.put("committed", heapUsage.getCommitted());
-        status.put("max", heapUsage.getMax());
-
-        double usagePercent = (double) heapUsage.getUsed() / heapUsage.getMax();
+        status.put("max", heapMax);
         status.put("usagePercent", String.format("%.2f%%", usagePercent * 100));
+        status.put("usagePercentValue", Math.round(usagePercent * 10000) / 100.0);
+        // 前端堆内存页使用的数值字段（字节）
+        status.put("heapUsed", heapUsed);
+        status.put("heapMax", heapMax);
+        status.put("heapCommitted", heapUsage.getCommitted());
+
+        // 非堆内存
+        MemoryUsage nonHeapUsage = memoryMXBean.getNonHeapMemoryUsage();
+        long nonHeapUsed = nonHeapUsage.getUsed();
+        long nonHeapMax = effectiveMax(nonHeapUsage);
+        double nonHeapUsagePercent = safeRatio(nonHeapUsed, nonHeapUsage.getMax(), nonHeapUsage.getCommitted());
+        status.put("nonHeapUsed", nonHeapUsed);
+        status.put("nonHeapMax", nonHeapMax);
+        status.put("nonHeapCommitted", nonHeapUsage.getCommitted());
+        status.put("nonHeapUsagePercent", String.format("%.2f%%", nonHeapUsagePercent * 100));
 
         // 内存池信息
         List<Map<String, Object>> memoryPools = new ArrayList<>();
@@ -292,9 +308,11 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
                 poolInfo.put("name", pool.getName());
                 poolInfo.put("type", pool.getType().name());
                 poolInfo.put("used", poolUsage.getUsed());
+                poolInfo.put("committed", poolUsage.getCommitted());
                 poolInfo.put("max", poolUsage.getMax());
-                poolInfo.put("usagePercent", String.format("%.2f%%",
-                        (double) poolUsage.getUsed() / poolUsage.getMax() * 100));
+                double poolPercent = safeRatio(poolUsage.getUsed(), poolUsage.getMax(), poolUsage.getCommitted());
+                poolInfo.put("usagePercent", String.format("%.2f%%", poolPercent * 100));
+                poolInfo.put("usagePercentValue", Math.round(poolPercent * 10000) / 100.0);
                 memoryPools.add(poolInfo);
             }
         }
@@ -313,22 +331,59 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
 
         // GC信息
         List<Map<String, Object>> gcInfos = new ArrayList<>();
+        long totalGcCount = 0;
+        long totalGcTime = 0;
         for (GarbageCollectorMXBean gc : ManagementFactory.getGarbageCollectorMXBeans()) {
+            long count = Math.max(gc.getCollectionCount(), 0);
+            long time = Math.max(gc.getCollectionTime(), 0);
+            totalGcCount += count;
+            totalGcTime += time;
             Map<String, Object> gcInfo = new LinkedHashMap<>();
             gcInfo.put("name", gc.getName());
-            gcInfo.put("collectionCount", gc.getCollectionCount());
-            gcInfo.put("collectionTime", gc.getCollectionTime());
-            gcInfo.put("collectionTimeFormatted", formatUptime(gc.getCollectionTime()));
+            gcInfo.put("collectionCount", count);
+            gcInfo.put("collectionTime", time);
+            gcInfo.put("collectionTimeFormatted", formatUptime(time));
             gcInfos.add(gcInfo);
         }
         report.put("gcInfo", gcInfos);
+        report.put("gcCount", totalGcCount);
+        report.put("gcTime", totalGcTime);
 
-        // 历史采样
-        report.put("samples", new ArrayList<>(heapHistory));
+        // 历史采样（按时间正序，附带便于绘图的时间标签与 MB 值）
+        List<Map<String, Object>> samples = new ArrayList<>(heapHistory);
+        report.put("samples", samples);
+
+        // 报表指标
+        long currentUsed = ((Number) currentStatus.get("heapUsed")).longValue();
+        report.put("currentUsed", currentUsed);
+        if (!samples.isEmpty()) {
+            long sum = 0;
+            long peak = 0;
+            long first = 0;
+            long last = 0;
+            for (int i = 0; i < samples.size(); i++) {
+                long used = toLong(samples.get(i).get("used"));
+                sum += used;
+                peak = Math.max(peak, used);
+                if (i == 0) first = used;
+                last = used;
+            }
+            report.put("averageUsed", sum / samples.size());
+            report.put("peakUsed", peak);
+            long delta = last - first;
+            long threshold = Math.max(1L, currentUsed / 50); // 约 2% 视为明显波动
+            String trend = "STABLE";
+            if (delta > threshold) trend = "RISING";
+            else if (delta < -threshold) trend = "FALLING";
+            report.put("growthTrend", trend);
+        } else {
+            report.put("averageUsed", currentUsed);
+            report.put("peakUsed", currentUsed);
+            report.put("growthTrend", "STABLE");
+        }
 
         // 内存状态评估
-        double usagePercent = Double.parseDouble(
-                ((String) currentStatus.get("usagePercent")).replace("%", ""));
+        double usagePercent = ((Number) currentStatus.get("usagePercentValue")).doubleValue();
         if (usagePercent > 90) {
             report.put("status", "CRITICAL");
             report.put("statusMessage", "堆内存使用率接近上限");
@@ -346,10 +401,60 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
     @Override
     public Map<String, Object> getHeapHistory() {
         Map<String, Object> history = new LinkedHashMap<>();
-        history.put("samples", new ArrayList<>(heapHistory));
+        List<Map<String, Object>> samples = new ArrayList<>(heapHistory);
+        history.put("samples", samples);
         history.put("maxSamples", HISTORY_SIZE);
-        history.put("currentCount", heapHistory.size());
+        history.put("currentCount", samples.size());
+        // 兼容 records 形态：time 为 HH:mm:ss，used/max 为字节，usagePercent 为 0-100
+        List<Map<String, Object>> records = new ArrayList<>();
+        for (Map<String, Object> sample : samples) {
+            long used = toLong(sample.get("used"));
+            long max = toLong(sample.get("max"));
+            Map<String, Object> record = new LinkedHashMap<>();
+            long ts = toLong(sample.get("timestamp"));
+            record.put("time", ts > 0
+                    ? LocalDateTime.ofInstant(Instant.ofEpochMilli(ts), ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+                    : "");
+            record.put("used", used);
+            record.put("max", max);
+            record.put("usagePercent", max > 0 ? Math.round((double) used / max * 10000) / 100.0 : 0.0);
+            records.add(record);
+        }
+        history.put("records", records);
         return history;
+    }
+
+    /** 有效上限：JVM 未定义上限（-1/0）时退化为已提交内存，避免除零/负百分比 */
+    private static long effectiveMax(MemoryUsage usage) {
+        long max = usage.getMax();
+        if (max > 0) {
+            return max;
+        }
+        long committed = usage.getCommitted();
+        return committed > 0 ? committed : usage.getUsed();
+    }
+
+    /** 安全占用率（0~1） */
+    private static double safeRatio(long used, long max, long committed) {
+        long base = max > 0 ? max : committed;
+        if (base <= 0) {
+            return 0.0;
+        }
+        double ratio = (double) used / base;
+        return Math.max(0.0, Math.min(1.0, ratio));
+    }
+
+    private static long toLong(Object value) {
+        if (value instanceof Number n) {
+            return n.longValue();
+        }
+        if (value != null) {
+            try {
+                return Long.parseLong(value.toString().trim());
+            } catch (Exception ignored) {
+            }
+        }
+        return 0L;
     }
 
     // ==================== 资源泄漏检测 ====================
@@ -509,6 +614,18 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
         status.put("virtualMemoryFree", Runtime.getRuntime().freeMemory());
         status.put("virtualMemoryMax", Runtime.getRuntime().maxMemory());
 
+        // 线程资源（真实 JVM 线程指标，原实现缺失导致前端资源页只能落兜底数据）
+        status.put("threadCount", threadMXBean.getThreadCount());
+        status.put("peakThreadCount", threadMXBean.getPeakThreadCount());
+        status.put("daemonThreadCount", threadMXBean.getDaemonThreadCount());
+        status.put("blockedThreads", countThreadsByState(Thread.State.BLOCKED));
+        status.put("waitingThreads", countThreadsByState(Thread.State.WAITING));
+        status.put("timedWaitingThreads", countThreadsByState(Thread.State.TIMED_WAITING));
+        status.put("runnableThreads", countThreadsByState(Thread.State.RUNNABLE));
+        long[] deadlocked = threadMXBean.findDeadlockedThreads();
+        status.put("deadlockedThreads", deadlocked != null ? deadlocked.length : 0);
+        status.put("hasDeadlock", deadlocked != null && deadlocked.length > 0);
+
         // DirectMemory
         try {
             Class<?> bufferPoolMXBeanClass = Class.forName("java.lang.management.BufferPoolMXBean");
@@ -536,6 +653,17 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
     }
 
     // 反射调用方法，避免 Windows 平台不存在的方法
+    private int countThreadsByState(Thread.State state) {
+        int count = 0;
+        ThreadInfo[] threads = threadMXBean.dumpAllThreads(false, false);
+        for (ThreadInfo info : threads) {
+            if (info != null && info.getThreadState() == state) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private static long invokeMethod(Object target, String methodName, long defaultValue) {
         try {
             java.lang.reflect.Method method = target.getClass().getMethod(methodName);
@@ -687,26 +815,33 @@ public class WorkflowMonitorServiceImpl implements WorkflowMonitorService {
             // 堆内存采样
             Map<String, Object> heapSample = new LinkedHashMap<>();
             MemoryUsage heapUsage = memoryMXBean.getHeapMemoryUsage();
+            long sampleMax = effectiveMax(heapUsage);
             heapSample.put("used", heapUsage.getUsed());
-            heapSample.put("max", heapUsage.getMax());
-            heapSample.put("usagePercent", (double) heapUsage.getUsed() / heapUsage.getMax());
+            heapSample.put("max", sampleMax);
+            heapSample.put("usagePercent", Math.round(safeRatio(heapUsage.getUsed(), heapUsage.getMax(), heapUsage.getCommitted()) * 10000) / 100.0);
             heapSample.put("timestamp", System.currentTimeMillis());
             addToHistory(heapHistory, heapSample);
 
             // 资源泄漏采样
             Map<String, Object> leakSample = new LinkedHashMap<>();
             leakSample.put("threadCount", threadMXBean.getThreadCount());
-            leakSample.put("blockedThreads", invokeMethod(threadMXBean, "getBlockedCount", 0L));
+            leakSample.put("blockedThreads", countThreadsByState(Thread.State.BLOCKED));
             leakSample.put("timestamp", System.currentTimeMillis());
             addToHistory(leakHistory, leakSample);
 
-            // 资源采样
+            // 资源采样（附带线程数，便于趋势图展示）
             Map<String, Object> resourceSample = new LinkedHashMap<>();
             if (osMXBean instanceof com.sun.management.OperatingSystemMXBean sunOsMXBean) {
                 resourceSample.put("openFileDescriptors", invokeMethod(sunOsMXBean, "getOpenFileDescriptorCount", 0L));
             }
             resourceSample.put("freeMemory", invokeMethod(osMXBean, "getFreeMemorySize", 0L));
-            resourceSample.put("timestamp", System.currentTimeMillis());
+            resourceSample.put("totalMemory", invokeMethod(osMXBean, "getTotalMemorySize", 0L));
+            resourceSample.put("threads", threadMXBean.getThreadCount());
+            resourceSample.put("cpuLoad", Math.round(getCpuLoad() * 10000) / 100.0);
+            long ts = System.currentTimeMillis();
+            resourceSample.put("timestamp", ts);
+            resourceSample.put("time", LocalDateTime.ofInstant(Instant.ofEpochMilli(ts), ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("HH:mm:ss")));
             addToHistory(resourceHistory, resourceSample);
 
         } catch (Exception e) {

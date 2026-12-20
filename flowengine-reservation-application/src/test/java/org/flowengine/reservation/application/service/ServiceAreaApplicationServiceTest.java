@@ -2,9 +2,7 @@ package org.flowengine.reservation.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.domain.model.common.PageResult;
-import org.flowengine.reservation.domain.entity.FeRsvAsset;
 import org.flowengine.reservation.domain.entity.FeRsvServiceArea;
-import org.flowengine.reservation.domain.repository.FeRsvAssetRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceAreaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,7 +10,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,23 +20,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 服务范围地理围栏与资产测试。
+ * 服务范围地理围栏测试。
  * 距离算法按纬度做东西向修正，
  * 不修正会让高纬度地区距离偏大近一倍、围栏整体外扩，而现象只是「边界不准」。
  */
 @Tag("dev")
-@DisplayName("服务范围围栏与资产")
+@DisplayName("服务范围围栏")
 class ServiceAreaApplicationServiceTest {
 
     private ServiceAreaApplicationService areaService;
     private List<FeRsvServiceArea> areas;
-    private StubAssetRepository assetRepository;
 
     @BeforeEach
     void setUp() {
         areas = new ArrayList<>();
         areaService = new ServiceAreaApplicationService(new StubAreaRepository());
-        assetRepository = new StubAssetRepository();
     }
 
     // ===== 半径判定 =====
@@ -294,59 +289,6 @@ class ServiceAreaApplicationServiceTest {
         assertThrows(ServiceException.class, () -> areaService.save(area));
     }
 
-    // ===== 资产（在保判定 / 派单校验）=====
-
-    @Test
-    @DisplayName("在保资产可派单")
-    void inWarrantyDispatchable() {
-        AssetApplicationService assetService = new AssetApplicationService(assetRepository);
-        assetRepository.add(asset("A001", "0", LocalDateTime.now().plusDays(30)));
-        assertTrue(assetService.inWarranty(assetRepository.selectById(1L), LocalDateTime.now()));
-        assertNotNull(assetService.requireDispatchable(1L));
-    }
-
-    @Test
-    @DisplayName("报废设备拒绝派单")
-    void scrappedNotDispatchable() {
-        // 派出一张永远修不好的工单，代价比拒单高
-        AssetApplicationService assetService = new AssetApplicationService(assetRepository);
-        assetRepository.add(asset("A001", "2", LocalDateTime.now().plusDays(30)));
-        assertThrows(ServiceException.class, () -> assetService.requireDispatchable(1L));
-    }
-
-    @Test
-    @DisplayName("停用设备拒绝派单")
-    void disabledNotDispatchable() {
-        AssetApplicationService assetService = new AssetApplicationService(assetRepository);
-        assetRepository.add(asset("A001", "1", LocalDateTime.now().plusDays(30)));
-        assertThrows(ServiceException.class, () -> assetService.requireDispatchable(1L));
-    }
-
-    @Test
-    @DisplayName("过保设备超出保修判定")
-    void outOfWarranty() {
-        AssetApplicationService assetService = new AssetApplicationService(assetRepository);
-        assetRepository.add(asset("A001", "0", LocalDateTime.now().minusDays(1)));
-        FeRsvAsset stored = assetRepository.selectById(1L);
-        assertFalse(assetService.inWarranty(stored, LocalDateTime.now()));
-        // 过保不影响派单，只是不能享受保修
-        assertNotNull(assetService.requireDispatchable(1L));
-    }
-
-    @Test
-    @DisplayName("设备不存在拒绝派单")
-    void unknownAssetNotDispatchable() {
-        AssetApplicationService assetService = new AssetApplicationService(assetRepository);
-        assertThrows(ServiceException.class, () -> assetService.requireDispatchable(999L));
-    }
-
-    @Test
-    @DisplayName("assetId 为 null 表示不针对具体设备，直接放过")
-    void nullAssetIdAllowed() {
-        AssetApplicationService assetService = new AssetApplicationService(assetRepository);
-        assertEquals(null, assetService.requireDispatchable(null));
-    }
-
     private FeRsvServiceArea radiusArea(String name, String lng, String lat, int radiusKm) {
         FeRsvServiceArea area = new FeRsvServiceArea();
         area.setId((long) areas.size() + 1);
@@ -368,17 +310,6 @@ class ServiceAreaApplicationServiceTest {
         area.setStatus("0");
         area.setDelFlag("0");
         return area;
-    }
-
-    private FeRsvAsset asset(String no, String status, LocalDateTime warrantyEnd) {
-        FeRsvAsset a = new FeRsvAsset();
-        a.setId(1L);
-        a.setAssetNo(no);
-        a.setAssetName("测试设备");
-        a.setStatus(status);
-        a.setWarrantyEnd(warrantyEnd);
-        a.setDelFlag("0");
-        return a;
     }
 
     private class StubAreaRepository implements FeRsvServiceAreaRepository {
@@ -424,70 +355,4 @@ class ServiceAreaApplicationServiceTest {
         }
     }
 
-    private class StubAssetRepository implements FeRsvAssetRepository {
-
-        private final List<FeRsvAsset> store = new ArrayList<>();
-
-        @Override
-        public FeRsvAsset selectByAssetNo(String assetNo) {
-            return store.stream().filter(a -> assetNo.equals(a.getAssetNo())).findFirst().orElse(null);
-        }
-
-        @Override
-        public FeRsvAsset selectById(Long id) {
-            return store.stream().filter(a -> a.getId().equals(id)).findFirst().orElse(null);
-        }
-
-        @Override
-        public List<FeRsvAsset> selectByIds(List<Long> ids) {
-            return store.stream().filter(a -> ids.contains(a.getId())).toList();
-        }
-
-        @Override
-        public List<FeRsvAsset> listByCategoryPrefix(String categoryPath) {
-            return new ArrayList<>(store);
-        }
-
-        @Override
-        public List<FeRsvAsset> listWarrantyExpiringBefore(LocalDateTime deadline, int limit) {
-            return store.stream().limit(limit).toList();
-        }
-
-        @Override
-        public PageResult<FeRsvAsset> selectPage(
-                int pageNum, int pageSize,
-                String categoryPath, Long deptId, String status, String keyword) {
-            throw new UnsupportedOperationException("本测试不涉及分页");
-        }
-
-        @Override
-        public Long insert(FeRsvAsset asset) {
-            if (asset.getId() == null) {
-                asset.setId((long) (store.size() + 100));
-            }
-            store.add(asset);
-            return asset.getId();
-        }
-
-        @Override
-        public int update(FeRsvAsset asset) {
-            return 1;
-        }
-
-        @Override
-        public int deleteById(Long id) {
-            return store.removeIf(a -> a.getId().equals(id)) ? 1 : 0;
-        }
-
-        @Override
-        public boolean existsByAssetNo(String assetNo, Long excludeId) {
-            return store.stream().anyMatch(a -> assetNo.equals(a.getAssetNo())
-                    && (excludeId == null || !excludeId.equals(a.getId())));
-        }
-
-        /** 供测试预置数据 */
-        void add(FeRsvAsset asset) {
-            store.add(asset);
-        }
-    }
 }

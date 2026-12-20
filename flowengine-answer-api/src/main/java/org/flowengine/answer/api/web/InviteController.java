@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 问答邀请接口（Task 10，设计书 §4.3）。
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController("answerInviteController")
 @RequestMapping("/answer/invite")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class InviteController {
 
     private final InviteApplicationService inviteApplicationService;

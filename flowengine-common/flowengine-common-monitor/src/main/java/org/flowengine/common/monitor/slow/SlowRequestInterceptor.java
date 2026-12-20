@@ -6,8 +6,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.util.AntPathMatcher;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.context.request.async.CallableProcessingInterceptor;
+import org.springframework.web.context.request.async.WebAsyncUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
+
+import java.util.concurrent.Callable;
 
 /**
  * 慢接口采集拦截器（MVC 层）。
@@ -53,9 +58,60 @@ public class SlowRequestInterceptor implements AsyncHandlerInterceptor {
         }
         SlowLogContext.open(request.getRequestURI(), request.getMethod(), resolveClientIp(request),
                 resolveTraceId(request), currentUserId(), currentUsername(), System.nanoTime());
+        SlowLogContext.Holder holder = SlowLogContext.peek();
         request.setAttribute(ATTR_OPENED, Boolean.TRUE);
-        request.setAttribute(ATTR_HOLDER, SlowLogContext.peek());
+        request.setAttribute(ATTR_HOLDER, holder);
+        registerAsyncAttribution(request, holder);
         return true;
+    }
+
+    /**
+     * 20261219-chenweihua：让 MVC 异步（返回 Callable 的 Controller）里执行的 SQL 归属到本请求。
+     *
+     * <p>必须在这里注册而不是 {@code afterConcurrentHandlingStarted}：后者在异步任务已经提交之后才回调，
+     * 那时再挂拦截器来不及。{@code CallableProcessingInterceptor.preProcess} 在异步线程上、
+     * 任务执行前调用，正好用来把 Holder 挂到那条线程；postProcess / afterCompletion 再摘掉，
+     * 避免线程池复用串台。
+     *
+     * <p>Spring 7 的 {@code WebAsyncManager} 已移除 {@code setTaskDecorator}，这是当前唯一可用的挂点。
+     * DeferredResult 由业务自己的线程完成，没有统一挂点，需业务侧用 {@code SlowLogContext.wrap} 显式归属。
+     */
+    private void registerAsyncAttribution(HttpServletRequest request, SlowLogContext.Holder holder) {
+        if (holder == null) {
+            return;
+        }
+        try {
+            WebAsyncUtils.getAsyncManager(request)
+                    .registerCallableInterceptor(ATTR_HOLDER, new HolderAdoptingInterceptor(holder));
+        } catch (Exception e) {
+            // 归属只是观测增强，挂不上不能影响请求
+            log.debug("[慢接口] 注册异步归属拦截器失败: {}", e.getMessage());
+        }
+    }
+
+    /** 20261219-chenweihua：把请求的 Holder 带到 Callable 执行线程，结束后摘掉。 */
+    private static final class HolderAdoptingInterceptor implements CallableProcessingInterceptor {
+
+        private final SlowLogContext.Holder holder;
+
+        private HolderAdoptingInterceptor(SlowLogContext.Holder holder) {
+            this.holder = holder;
+        }
+
+        @Override
+        public <T> void preProcess(NativeWebRequest request, Callable<T> task) {
+            SlowLogContext.adopt(holder);
+        }
+
+        @Override
+        public <T> void postProcess(NativeWebRequest request, Callable<T> task, Object concurrentResult) {
+            SlowLogContext.close();
+        }
+
+        @Override
+        public <T> void afterCompletion(NativeWebRequest request, Callable<T> task) {
+            SlowLogContext.close();
+        }
     }
 
     /** 异步请求：请求线程即将归还线程池，清掉 ThreadLocal（Holder 已挂在 request 上不会丢） */

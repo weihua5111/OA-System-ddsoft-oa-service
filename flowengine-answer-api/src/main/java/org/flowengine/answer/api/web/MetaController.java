@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 问答元数据接口（Task 10，设计书 §4.3）。
@@ -22,6 +23,7 @@ import java.util.List;
 @RestController("answerMetaController")
 @RequestMapping("/answer/meta")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class MetaController {
 
     private final MetaApplicationService metaApplicationService;

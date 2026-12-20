@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 流程「使用帮助（办事指南）」配置接口。
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/workflow/definition/hall/config")
 @RequiredArgsConstructor
 @Tag(name = "流程使用帮助配置", description = "办事指南页面的整体读写")
+@SaCheckLogin
 public class FlowHallConfigController {
 
     private final FlowHallConfigApplicationService flowHallConfigApplicationService;

@@ -15,10 +15,12 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -86,16 +88,21 @@ public class StudioPreferenceApplicationService {
         Long userId = currentUserId();
         String userIdStr = String.valueOf(userId);
         LocalDateTime now = LocalDateTime.now();
-        batchSaveCore(prefs,
-                key -> studioUserPreferenceRepository.deleteByUserAndKey(userId, key),
-                (key, value) -> studioUserPreferenceRepository.save(new StudioUserPreference()
-                        .setUserId(userId)
-                        .setPreferenceKey(key)
-                        .setPreferenceValue(value)
-                        .setCreateBy(userIdStr)
-                        .setCreateTime(now)
-                        .setUpdateBy(userIdStr)
-                        .setDelFlag("0")));
+        List<StudioUserPreference> rows = new ArrayList<>();
+        for (Map.Entry<String, String> e : collectSaves(prefs,
+                key -> studioUserPreferenceRepository.deleteByUserAndKey(userId, key))) {
+            rows.add(new StudioUserPreference()
+                    .setUserId(userId)
+                    .setPreferenceKey(e.getKey())
+                    .setPreferenceValue(e.getValue())
+                    .setCreateBy(userIdStr)
+                    .setCreateTime(now)
+                    .setUpdateBy(userIdStr)
+                    .setDelFlag("0"));
+        }
+        if (!rows.isEmpty()) {
+            studioUserPreferenceRepository.saveBatch(rows);
+        }
         // 4.1 写成功后（事务提交后）失效缓存，下次读取重建最新偏好
         evictCacheAfterCommit(USER_PREF_CACHE_PREFIX + userId);
     }
@@ -141,43 +148,59 @@ public class StudioPreferenceApplicationService {
         Long userId = currentUserId();
         String userIdStr = String.valueOf(userId);
         LocalDateTime now = LocalDateTime.now();
-        batchSaveCore(prefs,
-                key -> studioProjectPreferenceRepository.deleteByProjectAndKey(projectId, key),
-                (key, value) -> studioProjectPreferenceRepository.save(new StudioProjectPreference()
-                        .setProjectId(projectId)
-                        .setPreferenceKey(key)
-                        .setPreferenceValue(value)
-                        .setCreateBy(userIdStr)
-                        .setCreateTime(now)
-                        .setUpdateBy(userIdStr)
-                        .setDelFlag("0")));
+        List<StudioProjectPreference> rows = new ArrayList<>();
+        for (Map.Entry<String, String> e : collectSaves(prefs,
+                key -> studioProjectPreferenceRepository.deleteByProjectAndKey(projectId, key))) {
+            rows.add(new StudioProjectPreference()
+                    .setProjectId(projectId)
+                    .setPreferenceKey(e.getKey())
+                    .setPreferenceValue(e.getValue())
+                    .setCreateBy(userIdStr)
+                    .setCreateTime(now)
+                    .setUpdateBy(userIdStr)
+                    .setDelFlag("0"));
+        }
+        if (!rows.isEmpty()) {
+            studioProjectPreferenceRepository.saveBatch(rows);
+        }
         // 4.1 写成功后（事务提交后）失效缓存，下次读取重建最新偏好
         evictCacheAfterCommit(PROJECT_PREF_CACHE_PREFIX + projectId);
     }
 
     /**
-     * 增量批量写公共循环：键校验、null 删除、超长拒绝，动作由调用方注入。
-     * 用户/项目两套批量写共用本方法，消除重复的校验与分支。
+     * 校验并归一化整批偏好，返回待写入项；值为 null 的键交给 deleteAction 删除，不进返回列表。
+     * <p>
+     * 20261219-chenweihua：先全量校验再落库——原先边校验边写，任一键非法时前面的键已经删掉/写过，
+     * 只靠外层事务回滚兜底；单测直调本方法时没有事务，删除已经真实发生。
+     * <p>
+     * 键按归一化结果去重、重复键以最后一次出现为准：多值 upsert 遇到同批重复键会被 PG 拒绝
+     * （ON CONFLICT DO UPDATE cannot affect row a second time），而逐键单条写入时是「后者覆盖前者」。
      */
-    private void batchSaveCore(Map<String, String> prefs,
-                               Consumer<String> deleteAction,
-                               BiConsumer<String, String> saveAction) {
+    private List<Map.Entry<String, String>> collectSaves(Map<String, String> prefs,
+                                                        Consumer<String> deleteAction) {
         if (prefs == null || prefs.isEmpty()) {
-            return;
+            return List.of();
         }
         if (prefs.size() > MAX_BATCH_KEYS) {
             throw new ServiceException("单次批量写入不能超过 " + MAX_BATCH_KEYS + " 个偏好键");
         }
+        Map<String, String> normalized = new LinkedHashMap<>();
         for (Map.Entry<String, String> e : prefs.entrySet()) {
             String key = normalizeKey(e.getKey());
-            String value = e.getValue();
-            if (value == null) {
-                deleteAction.accept(key);
-                continue;
+            if (e.getValue() != null) {
+                checkValueSize(e.getValue());
             }
-            checkValueSize(value);
-            saveAction.accept(key, value);
+            normalized.put(key, e.getValue());
         }
+        List<Map.Entry<String, String>> saves = new ArrayList<>();
+        for (Map.Entry<String, String> e : normalized.entrySet()) {
+            if (e.getValue() == null) {
+                deleteAction.accept(e.getKey());
+            } else {
+                saves.add(e);
+            }
+        }
+        return saves;
     }
 
     private Long currentUserId() {

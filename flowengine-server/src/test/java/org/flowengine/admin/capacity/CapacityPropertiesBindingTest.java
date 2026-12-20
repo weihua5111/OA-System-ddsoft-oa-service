@@ -53,17 +53,29 @@ class CapacityPropertiesBindingTest {
         assertEquals(120, props.getUserCacheIdleSeconds());
         assertFalse(props.getExcludePaths().isEmpty(), "未在 yml 覆盖时必须保留代码默认排除路径");
 
-        assertEquals(4, props.getTiers().size());
+        // 容量档：扩容只改这三项，阶梯不会自动调
+        assertEquals(1, props.getNodes());
+        assertEquals(30000, props.getNodeMaxConnections());
+        assertEquals(8, props.getConnectionsPerUser());
+
+        assertEquals(0.8, props.getAlert().getWarnRatio());
+        assertEquals(0.95, props.getAlert().getCriticalRatio());
+        assertEquals(600, props.getAlert().getLatencyWarnMs());
+        assertEquals(0.02, props.getAlert().getErrorRateWarn());
+        assertTrue(props.getAlert().isTopTierWarn());
+
+        // 保护档：6 档覆盖到 8 万在线，且不再下调单节点准入上限
+        assertEquals(6, props.getTiers().size());
         CapacityProperties.Tier t0 = props.getTiers().get(0);
         assertEquals(0, t0.getOnlineThreshold());
         assertEquals(800, t0.getMaxInFlight());
         assertEquals(16, t0.getPerUserConcurrency());
         assertEquals(20.0, t0.getPerUserRatePerSecond());
 
-        CapacityProperties.Tier t3 = props.getTiers().get(3);
-        assertEquals(30000, t3.getOnlineThreshold());
-        assertEquals(500, t3.getMaxInFlight());
-        assertEquals(2, t3.getPerUserConcurrency());
-        assertEquals(4.0, t3.getPerUserRatePerSecond());
+        CapacityProperties.Tier t5 = props.getTiers().get(5);
+        assertEquals(80000, t5.getOnlineThreshold());
+        assertEquals(800, t5.getMaxInFlight());
+        assertEquals(3, t5.getPerUserConcurrency());
+        assertEquals(4.0, t5.getPerUserRatePerSecond());
     }
 }

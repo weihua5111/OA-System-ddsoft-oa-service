@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 超级表单实例 REST 接口
@@ -37,6 +38,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/superform/instance")
+@SaCheckLogin
 public class SuperFormInstanceController {
 
     private final SuperFormInstanceApplicationService instanceService;

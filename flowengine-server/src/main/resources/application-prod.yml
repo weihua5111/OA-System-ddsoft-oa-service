@@ -492,24 +492,41 @@ flowengine:
     node-ttl-seconds: ${FLOWENGINE_CAPACITY_NODE_TTL_SECONDS:35}
     redis-key-prefix: "${FLOWENGINE_CAPACITY_REDIS_KEY_PREFIX:oa:capacity:}"
     user-cache-idle-seconds: ${FLOWENGINE_CAPACITY_USER_CACHE_IDLE_SECONDS:120}
+    # ---- 容量档（部署期确定，阶梯不会自动调；扩容只改这三项）----
+    # nodes：应用节点数；集群准入上限 = max-limit × nodes，集群连接上限 = node-max-connections × nodes
+    nodes: ${FLOWENGINE_CAPACITY_NODES:1}
+    node-max-connections: ${FLOWENGINE_CAPACITY_NODE_MAX_CONNECTIONS:30000}
+    # 每用户预期长连接数，仅用于预警推算（在线人数 × 本值 = 预期连接数），不参与限流
+    connections-per-user: ${FLOWENGINE_CAPACITY_CONNECTIONS_PER_USER:8}
+    alert:
+      warn-ratio: ${FLOWENGINE_CAPACITY_ALERT_WARN_RATIO:0.8}
+      critical-ratio: ${FLOWENGINE_CAPACITY_ALERT_CRITICAL_RATIO:0.95}
+      latency-warn-ms: ${FLOWENGINE_CAPACITY_ALERT_LATENCY_WARN_MS:600}
+      error-rate-warn: ${FLOWENGINE_CAPACITY_ALERT_ERROR_RATE_WARN:0.02}
+      top-tier-warn: ${FLOWENGINE_CAPACITY_ALERT_TOP_TIER_WARN:true}
     tiers:
-      # 0~4999 在线
+      # 保护档只收紧「每人能用多少」，不再下调单节点准入上限（那是容量档的事）
       - online-threshold: 0
         max-in-flight: ${FLOWENGINE_CAPACITY_TIER0_MAX_IN_FLIGHT:800}
         per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER0_USER_CONCURRENCY:16}
         per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER0_USER_RATE:20}
-      # 5000~14999 在线
-      - online-threshold: 5000
-        max-in-flight: ${FLOWENGINE_CAPACITY_TIER1_MAX_IN_FLIGHT:600}
-        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER1_USER_CONCURRENCY:8}
-        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER1_USER_RATE:10}
-      # 15000~29999 在线
-      - online-threshold: 15000
-        max-in-flight: ${FLOWENGINE_CAPACITY_TIER2_MAX_IN_FLIGHT:500}
-        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER2_USER_CONCURRENCY:4}
-        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER2_USER_RATE:6}
-      # 30000+ 在线
+      - online-threshold: 2000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER1_MAX_IN_FLIGHT:800}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER1_USER_CONCURRENCY:12}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER1_USER_RATE:15}
+      - online-threshold: 10000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER2_MAX_IN_FLIGHT:800}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER2_USER_CONCURRENCY:8}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER2_USER_RATE:10}
       - online-threshold: 30000
-        max-in-flight: ${FLOWENGINE_CAPACITY_TIER3_MAX_IN_FLIGHT:500}
-        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER3_USER_CONCURRENCY:2}
-        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER3_USER_RATE:4}
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER3_MAX_IN_FLIGHT:800}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER3_USER_CONCURRENCY:6}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER3_USER_RATE:8}
+      - online-threshold: 60000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER4_MAX_IN_FLIGHT:800}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER4_USER_CONCURRENCY:4}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER4_USER_RATE:6}
+      - online-threshold: 80000
+        max-in-flight: ${FLOWENGINE_CAPACITY_TIER5_MAX_IN_FLIGHT:800}
+        per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER5_USER_CONCURRENCY:3}
+        per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER5_USER_RATE:4}

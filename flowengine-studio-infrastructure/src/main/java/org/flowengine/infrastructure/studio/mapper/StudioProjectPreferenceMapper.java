@@ -3,7 +3,10 @@ package org.flowengine.infrastructure.studio.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.flowengine.infrastructure.studio.persistence.StudioProjectPreferencePO;
+
+import java.util.List;
 
 /**
  * Studio 项目级偏好 Mapper
@@ -15,15 +18,20 @@ import org.flowengine.infrastructure.studio.persistence.StudioProjectPreferenceP
 public interface StudioProjectPreferenceMapper extends BaseMapper<StudioProjectPreferencePO> {
 
     /**
-     * 原子保存：存在（del_flag='0'）则覆盖 value，否则新增。
+     * 原子批量保存：存在（del_flag='0'）则覆盖 value，否则新增。
      * <p>
-     * 用 PostgreSQL ON CONFLICT 替代「先查后写」，
-     * 消除并发双写导致的唯一索引冲突，且写路径由 2 次往返降为 1 次。
-     * 逻辑删除行（del_flag='1'）不参与部分唯一索引，冲突不命中时照常插新行。
+     * 20261219-chenweihua：整批走一条多值 INSERT，与用户偏好同一口径
+     * （见 {@link StudioUserPreferenceMapper#saveBatch}）。
+     * <p>
+     * 同批内 (project_id, preference_key) 必须唯一，由调用方去重保证。
      */
-    @Insert("INSERT INTO studio_project_preference (id, project_id, preference_key, preference_value, create_by, create_time, update_by, update_time, del_flag) " +
-            "VALUES (#{id}, #{projectId}, #{preferenceKey}, #{preferenceValue}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{delFlag}) " +
-            "ON CONFLICT (project_id, preference_key) WHERE del_flag = '0' DO UPDATE SET " +
-            "preference_value = EXCLUDED.preference_value, update_by = EXCLUDED.update_by, update_time = EXCLUDED.update_time")
-    int save(StudioProjectPreferencePO entity);
+    @Insert("<script>" +
+            "INSERT INTO studio_project_preference (id, project_id, preference_key, preference_value, create_by, create_time, update_by, update_time, del_flag) VALUES " +
+            "<foreach collection='list' item='item' separator=','>" +
+            "(#{item.id}, #{item.projectId}, #{item.preferenceKey}, #{item.preferenceValue}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.delFlag})" +
+            "</foreach>" +
+            " ON CONFLICT (project_id, preference_key) WHERE del_flag = '0' DO UPDATE SET " +
+            "preference_value = EXCLUDED.preference_value, update_by = EXCLUDED.update_by, update_time = EXCLUDED.update_time" +
+            "</script>")
+    int saveBatch(@Param("list") List<StudioProjectPreferencePO> list);
 }

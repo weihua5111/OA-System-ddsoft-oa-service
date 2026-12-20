@@ -56,10 +56,10 @@ class CrossDomainInfrastructureRulesTests {
     );
 
     private static final List<String> DOMAINS = List.of(
-            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "answer", "asset", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
-            "monitor", "reservation", "studio", "super-form", "workai", "workflow");
+            "meeting", "monitor", "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String ADMIN_SOURCE = "flowengine-admin-api";
 

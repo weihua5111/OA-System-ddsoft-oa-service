@@ -97,10 +97,10 @@ class ApiModuleBoundaryRulesTests {
 
     /** 仓库里全部四件套业务域（与 M1/M2 的清单保持一致） */
     private static final List<String> DOMAINS = List.of(
-            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "answer", "asset", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
-            "monitor", "reservation", "studio", "super-form", "workai", "workflow");
+            "meeting", "monitor", "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String API_PREFIX = "flowengine-";
     private static final String API_SUFFIX = "-api";

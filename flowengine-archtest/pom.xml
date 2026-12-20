@@ -72,6 +72,18 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-api</artifactId><version>${project.version}</version></dependency>
 
+        <!-- 模式 A:org.flowengine.meeting.*（20261218 会议中心） -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-meeting-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-meeting-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-meeting-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-meeting-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 A:org.flowengine.asset.*（20261219 设备资产 M1）；新域基线 0 -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-asset-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-asset-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-asset-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-asset-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- 模式 A:org.flowengine.notice.*(notice-infrastructure jar 同时含 notice.domain.repository.impl,属域内实现,不影响 R4) -->
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-infrastructure</artifactId><version>${project.version}</version></dependency>

@@ -16,14 +16,23 @@ import java.util.List;
 @Mapper
 public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
 
+    /** 与 TimingSubmitPO 字段一一对应的列集，替代 SELECT * */
+    String COLUMNS = "id, inst_id, task_id, step_id, proc_id, user_id, login_name, opinion, result, "
+            + "submit_time, status, execute_time, fail_reason, retry_count, create_time, update_time, "
+            + "tenant_id, del_flag";
+
     /**
      * 查询待提交的定时任务
      * 用于调度器执行定时提交
+     * <p>
+     * 20261219-chenweihua：显式列名替代 SELECT *——调度器每次扫描都要把整行读回来，
+     * 而这张表会随历史定时任务持续增长（该语句在慢日志里单条 10s）。
+     * 列集与 TimingSubmitPO 的 18 个字段一一对应，行为不变。
      *
      * @param now 当前时间
      * @return 待提交的定时任务列表
      */
-    @Select("SELECT * FROM flow_timing_submit " +
+    @Select("SELECT " + COLUMNS + " FROM flow_timing_submit " +
             "WHERE status = 'pending' " +
             "AND submit_time <= #{now} " +
             "AND del_flag = 0 " +
@@ -74,7 +83,7 @@ public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
      * @param loginName 登录名
      * @return 定时提交记录
      */
-    @Select("SELECT * FROM flow_timing_submit " +
+    @Select("SELECT " + COLUMNS + " FROM flow_timing_submit " +
             "WHERE task_id = #{taskId} " +
             "AND login_name = #{loginName} " +
             "AND del_flag = 0")
@@ -106,7 +115,7 @@ public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
      * @return 定时提交记录列表
      */
     @Select("<script>" +
-            "SELECT * FROM flow_timing_submit " +
+            "SELECT " + COLUMNS + " FROM flow_timing_submit " +
             "WHERE user_id = #{userId} " +
             "<if test='status != null'> AND status = #{status} </if>" +
             "AND del_flag = 0 " +

@@ -13,6 +13,7 @@ import org.flowengine.studio.domain.repository.StudioUserPreferenceRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,18 +42,26 @@ public class StudioUserPreferenceRepositoryImpl implements StudioUserPreferenceR
     }
 
     @Override
-    public int save(StudioUserPreference entity) {
-        // 自定义 @Insert 不经 MP 的 ASSIGN_ID 生成，主键由应用侧雪花补齐（与项目既有用法一致）
-        if (entity.getId() == null) {
-            entity.setId(IdWorker.getId());
+    public int saveBatch(List<StudioUserPreference> entities) {
+        if (entities == null || entities.isEmpty()) {
+            return 0;
         }
-        // del_flag 为 NOT NULL 列，漏传会 INSERT NULL 触发约束异常；
-        // 仓储层兜底为未删除，调用方无需感知（部分唯一索引也只命中未删行）
-        if (entity.getDelFlag() == null) {
-            entity.setDelFlag(NOT_DELETED);
+        LocalDateTime now = LocalDateTime.now();
+        List<StudioUserPreferencePO> rows = new ArrayList<>(entities.size());
+        for (StudioUserPreference entity : entities) {
+            // 自定义 @Insert 不经 MP 的 ASSIGN_ID 生成，主键由应用侧雪花补齐（与项目既有用法一致）
+            if (entity.getId() == null) {
+                entity.setId(IdWorker.getId());
+            }
+            // del_flag 为 NOT NULL 列，漏传会 INSERT NULL 触发约束异常；
+            // 仓储层兜底为未删除，调用方无需感知（部分唯一索引也只命中未删行）
+            if (entity.getDelFlag() == null) {
+                entity.setDelFlag(NOT_DELETED);
+            }
+            entity.setUpdateTime(now);
+            rows.add(StudioUserPreferenceConverter.toPO(entity));
         }
-        entity.setUpdateTime(LocalDateTime.now());
-        return studioUserPreferenceMapper.save(StudioUserPreferenceConverter.toPO(entity));
+        return studioUserPreferenceMapper.saveBatch(rows);
     }
 
     @Override

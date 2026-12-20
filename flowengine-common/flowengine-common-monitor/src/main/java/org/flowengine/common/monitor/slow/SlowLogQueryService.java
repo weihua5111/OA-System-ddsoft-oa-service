@@ -26,6 +26,9 @@ public class SlowLogQueryService {
 
     private static final int MAX_PAGE_SIZE = 200;
     private static final int EXPORT_LIMIT = 5000;
+    /** 20261219-chenweihua：按接口聚合默认条数与上限（查询必须有上限，规范 §3.1） */
+    private static final int DEFAULT_TOP_LIMIT = 10;
+    private static final int MAX_TOP_LIMIT = 50;
 
     private static final String COLUMNS = """
             id, log_type, trace_id, uri, http_method, status_code, user_id, username, client_ip, handler,
@@ -36,22 +39,33 @@ public class SlowLogQueryService {
     private final JdbcTemplate jdbcTemplate;
 
     public SlowLogQueryService(DataSource dataSource) {
-        this.jdbcTemplate = new JdbcTemplate(dataSource);
+        this(new JdbcTemplate(dataSource));
     }
 
-    /** 汇总：总条数、最慢耗时、接口/SQL 条数、零 SQL 的慢接口数（用于页面顶部卡片） */
+    /** 20261219-chenweihua：测试用构造，注入 JdbcTemplate 便于脱离真实数据库验证 SQL 拼装与映射 */
+    SlowLogQueryService(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /** 汇总（全表、无时间窗）：保留原语义，等价于 summary(null) */
     public java.util.Map<String, Object> summary() {
-        java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("total", 0L);
-        result.put("maxMs", 0L);
-        result.put("requestCount", 0L);
-        result.put("sqlCount", 0L);
-        result.put("noSqlRequestCount", 0L);
-        result.put("clientTimeoutCount", 0L);
+        return summary(null);
+    }
+
+    /**
+     * 20261219-chenweihua：带查询条件的汇总：总条数、最慢耗时、接口/SQL 条数、零 SQL 的慢接口数。
+     *
+     * <p>query 为 null 或不带条件时与无参 summary() 完全一致（全表）；
+     * 传 beginTime/endTime 即按时间窗统计。
+     */
+    public java.util.Map<String, Object> summary(SlowLogQuery query) {
+        java.util.Map<String, Object> result = emptySummary();
+        List<Object> args = new ArrayList<>();
+        String where = query == null ? "" : buildWhere(query, args);
         try {
-            // 用 queryForMap 而不是 query(sql, RowCallbackHandler) 的重载——
-            // 后者是"逐行回调"，回调里再调 rs.next() 会跳过当前行（曾导致汇总恒为 0）。
-            java.util.Map<String, Object> row = jdbcTemplate.queryForMap("""
+            // 用 ResultSetExtractor 取单行：用 queryForMap 的变参重载需要元数据映射列名，
+            // 这里按别名显式取值，输出字段与旧版一一对应。
+            java.util.Map<String, Object> row = jdbcTemplate.query("""
                     SELECT COUNT(*) AS total,
                            COALESCE(MAX(total_ms), 0) AS max_ms,
                            COALESCE(SUM(CASE WHEN log_type = 'REQUEST' THEN 1 ELSE 0 END), 0) AS request_count,
@@ -60,22 +74,87 @@ public class SlowLogQueryService {
                                AS nosql_request_count,
                            COALESCE(SUM(CASE WHEN log_type = 'CLIENT_TIMEOUT' THEN 1 ELSE 0 END), 0)
                                AS client_timeout_count
-                    FROM sys_slow_log
-                    """);
-            result.put("total", toLong(row.get("total")));
-            result.put("maxMs", toLong(row.get("max_ms")));
-            result.put("requestCount", toLong(row.get("request_count")));
-            result.put("sqlCount", toLong(row.get("sql_only_count")));
-            result.put("noSqlRequestCount", toLong(row.get("nosql_request_count")));
-            result.put("clientTimeoutCount", toLong(row.get("client_timeout_count")));
+                    FROM sys_slow_log""" + where, rs -> {
+                java.util.Map<String, Object> data = emptySummary();
+                if (rs.next()) {
+                    data.put("total", rs.getLong("total"));
+                    data.put("maxMs", rs.getLong("max_ms"));
+                    data.put("requestCount", rs.getLong("request_count"));
+                    data.put("sqlCount", rs.getLong("sql_only_count"));
+                    data.put("noSqlRequestCount", rs.getLong("nosql_request_count"));
+                    data.put("clientTimeoutCount", rs.getLong("client_timeout_count"));
+                }
+                return data;
+            }, args.toArray());
+            if (row != null) {
+                result = row;
+            }
         } catch (Exception e) {
             log.warn("[慢日志] 汇总统计失败: {}", e.getMessage());
         }
         return result;
     }
 
-    private long toLong(Object value) {
-        return value instanceof Number number ? number.longValue() : 0L;
+    private java.util.Map<String, Object> emptySummary() {
+        java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("total", 0L);
+        result.put("maxMs", 0L);
+        result.put("requestCount", 0L);
+        result.put("sqlCount", 0L);
+        result.put("noSqlRequestCount", 0L);
+        result.put("clientTimeoutCount", 0L);
+        return result;
+    }
+
+    /**
+     * 20261219-chenweihua：按接口（uri）聚合的慢接口排行，只统计 log_type='REQUEST'。
+     *
+     * <p>排序固定 {@code COUNT(*) DESC, MAX(total_ms) DESC}；limit 默认 10、上限 50。
+     * 返回字段：uri / handler / count / maxMs / avgMs / avgSqlMs / noSqlCount / lastTime。
+     * 支持与 /list 相同的过滤条件（含 beginTime/endTime 时间窗），但忽略 query.logType
+     * （本方法口径固定为 REQUEST）。
+     */
+    public List<java.util.Map<String, Object>> topEndpoints(SlowLogQuery query, int limit) {
+        SlowLogQuery effective = query == null ? new SlowLogQuery() : query;
+        int effectiveLimit = normalizeTopLimit(limit);
+        List<Object> args = new ArrayList<>();
+        String where = buildWhere(effective, args, false)
+                + " AND log_type = 'REQUEST' AND uri IS NOT NULL";
+        try {
+            return jdbcTemplate.query(
+                    "SELECT uri, MAX(handler) AS handler, COUNT(*) AS slow_count, "
+                            + "COALESCE(MAX(total_ms), 0) AS max_ms, "
+                            + "AVG(total_ms) AS avg_ms, AVG(sql_ms) AS avg_sql_ms, "
+                            + "COALESCE(SUM(CASE WHEN sql_count = 0 THEN 1 ELSE 0 END), 0) AS nosql_count, "
+                            + "MAX(create_time) AS last_time "
+                            + "FROM sys_slow_log" + where
+                            + " GROUP BY uri ORDER BY slow_count DESC, max_ms DESC LIMIT ?",
+                    (rs, rowNum) -> {
+                        java.util.Map<String, Object> item = new java.util.LinkedHashMap<>();
+                        item.put("uri", rs.getString("uri"));
+                        item.put("handler", rs.getString("handler"));
+                        item.put("count", rs.getLong("slow_count"));
+                        item.put("maxMs", rs.getLong("max_ms"));
+                        item.put("avgMs", Math.round(rs.getDouble("avg_ms")));
+                        item.put("avgSqlMs", Math.round(rs.getDouble("avg_sql_ms")));
+                        item.put("noSqlCount", rs.getLong("nosql_count"));
+                        Timestamp lastTime = rs.getTimestamp("last_time");
+                        item.put("lastTime", lastTime == null ? null : lastTime.toLocalDateTime());
+                        return item;
+                    },
+                    appendArgs(args, effectiveLimit).toArray());
+        } catch (Exception e) {
+            log.warn("[慢日志] 接口聚合统计失败: {}", e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    /** 20261219-chenweihua：limit 规范化：≤0 用默认 10，超过 50 夹到 50 */
+    static int normalizeTopLimit(int limit) {
+        if (limit <= 0) {
+            return DEFAULT_TOP_LIMIT;
+        }
+        return Math.min(limit, MAX_TOP_LIMIT);
     }
 
     /** 分页查询（默认按耗时倒序） */
@@ -127,8 +206,13 @@ public class SlowLogQueryService {
     }
 
     private String buildWhere(SlowLogQuery query, List<Object> args) {
+        return buildWhere(query, args, true);
+    }
+
+    /** 20261219-chenweihua：withLogType=false 时忽略 query.logType（供口径固定为 REQUEST 的 topEndpoints 使用） */
+    private String buildWhere(SlowLogQuery query, List<Object> args, boolean withLogType) {
         StringBuilder where = new StringBuilder(" WHERE 1=1");
-        if (query.getLogType() != null && !query.getLogType().isBlank()) {
+        if (withLogType && query.getLogType() != null && !query.getLogType().isBlank()) {
             where.append(" AND log_type = ?");
             args.add(query.getLogType().trim().toUpperCase());
         }

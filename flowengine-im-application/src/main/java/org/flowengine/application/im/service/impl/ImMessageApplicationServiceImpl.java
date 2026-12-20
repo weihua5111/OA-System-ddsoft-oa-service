@@ -89,6 +89,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private static final int MAX_READ_INFO_BATCH = 200;
 
+    /**
+     * 单次历史消息条数上限。limit 来自请求参数，不设限等于允许构造参数
+     * 把一次游标翻页变成全量拉取；前端实际只用到 20~100。
+     */
+    private static final int MAX_HISTORY_LIMIT = 100;
+
     private final ImMessageRepository messageRepository;
     private final ImMessageCachePort messageCacheService;
     private final ImMessageMonitorPort monitorService;
@@ -621,7 +627,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
         if (toUserId == null || toUserId.isBlank()) return List.of();
 
-        int l = limit != null ? limit : 50;
+        // 20261219-chenweihua：limit 直接来自请求参数，此前不设上限，
+        // 传大值即可放大 SQL、整页 JSON 序列化与 toMessageDTO 的内存开销（前端实际只用 20~100）。
+        int l = Math.min(Math.max(limit != null ? limit : 50, 1), MAX_HISTORY_LIMIT);
         String chatType = normalizeChatType(type);
         String userIdStr = String.valueOf(userId);
         boolean after = direction != null && "after".equalsIgnoreCase(direction.trim());

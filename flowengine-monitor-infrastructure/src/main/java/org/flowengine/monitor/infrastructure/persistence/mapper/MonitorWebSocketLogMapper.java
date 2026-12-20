@@ -22,9 +22,17 @@ import java.util.List;
 public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLogPO> {
 
     /**
+     * 20261219-chenweihua：显式列名替代 SELECT *，列集与 MonitorWebSocketLog 的 20 个字段一一对应。
+     * 连接日志随在线连接持续增长，SELECT * 会把 disconnect_reason / location 这类大文本一并取回。
+     */
+    String COLUMNS = "id, session_id, user_id, user_name, dept_name, ip_address, location, browser, os, "
+            + "device_type, client_key, connection_type, connect_time, disconnect_time, duration_seconds, "
+            + "disconnect_reason, status, tenant_id, create_time, update_time";
+
+    /**
      * 根据sessionId查询日志
      */
-    @Select("SELECT * FROM sys_websocket_connection_log WHERE session_id = #{sessionId} AND status = 'ONLINE' LIMIT 1")
+    @Select("SELECT " + COLUMNS + " FROM sys_websocket_connection_log WHERE session_id = #{sessionId} AND status = 'ONLINE' LIMIT 1")
     MonitorWebSocketLog selectBySessionIdOnline(@Param("sessionId") String sessionId);
 
     /**
@@ -41,7 +49,7 @@ public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLo
     /**
      * 查询用户的连接记录
      */
-    @Select("SELECT * FROM sys_websocket_connection_log WHERE user_id = #{userId} ORDER BY connect_time DESC LIMIT #{limit}")
+    @Select("SELECT " + COLUMNS + " FROM sys_websocket_connection_log WHERE user_id = #{userId} ORDER BY connect_time DESC LIMIT #{limit}")
     List<MonitorWebSocketLog> selectByUserId(@Param("userId") Long userId, @Param("limit") int limit);
 
     /**
@@ -68,7 +76,7 @@ public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLo
      * 分页查询连接日志（支持用户名和IP过滤）
      */
     @Select("<script>" +
-            "SELECT * FROM sys_websocket_connection_log WHERE 1=1 " +
+            "SELECT " + COLUMNS + " FROM sys_websocket_connection_log WHERE 1=1 " +
             "<if test='userName != null and userName != \"\"'> AND user_name LIKE CONCAT('%', #{userName}, '%') </if>" +
             "<if test='ipAddress != null and ipAddress != \"\"'> AND ip_address LIKE CONCAT('%', #{ipAddress}, '%') </if>" +
             "ORDER BY connect_time DESC LIMIT #{pageSize} OFFSET #{offset}" +

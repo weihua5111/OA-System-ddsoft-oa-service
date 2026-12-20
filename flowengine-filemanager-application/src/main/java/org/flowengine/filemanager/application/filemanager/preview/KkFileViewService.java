@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.config.KkFileViewProperties;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * kkFileView预览服务
@@ -34,13 +36,35 @@ public class KkFileViewService {
     private static final long TTL_OK_MS = 5 * 60_000L;
     private static final long TTL_BAD_MS = 2 * 60_000L;
 
+    /**
+     * 探活超时。kk 是本机/内网服务，正常应答在毫秒级；
+     * 2s 足够覆盖它启动中的慢应答，又能保证请求线程最多被占住 2s——
+     * 慢日志实测无超时探活把 /file/preview/status/kk 拖到 5.8s，前端等到 78s 超时。
+     */
+    private static final int PROBE_CONNECT_TIMEOUT_MS = 2_000;
+    private static final int PROBE_READ_TIMEOUT_MS = 2_000;
+
     private final KkFileViewProperties properties;
-    /** 注入带超时配置的 RestTemplate Bean */
-    private final RestTemplate restTemplate;
+
+    /**
+     * 探活专用客户端。不能用全局 restTemplate Bean：它没有配置任何超时
+     * （HttpClientConfig 只写了 new RestTemplate()），kk 不可达时会一直挂到 TCP 超时。
+     */
+    private final RestTemplate probeRestTemplate = createProbeRestTemplate();
+
+    /** 探活在途标记：缓存过期瞬间只放一个请求去探测，其余并发请求不再各等一次超时 */
+    private final AtomicBoolean refreshing = new AtomicBoolean();
 
     private volatile Boolean cachedAvailable;
     private volatile long cacheExpireAt;
     private volatile String lastMessage = "";
+
+    private static RestTemplate createProbeRestTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(PROBE_CONNECT_TIMEOUT_MS);
+        factory.setReadTimeout(PROBE_READ_TIMEOUT_MS);
+        return new RestTemplate(factory);
+    }
 
     /**
      * 生成预览URL
@@ -173,7 +197,16 @@ public class KkFileViewService {
         if (cachedAvailable != null && now < cacheExpireAt) {
             return cachedAvailable;
         }
-        return refreshAvailability();
+        // 缓存已过期：只放一个请求去探活。并发请求直接用上一份结果，
+        // 否则过期瞬间 N 个请求会各自同步等一次探活超时。
+        if (!refreshing.compareAndSet(false, true)) {
+            return cachedAvailable != null && cachedAvailable;
+        }
+        try {
+            return refreshAvailability();
+        } finally {
+            refreshing.set(false);
+        }
     }
 
     /**
@@ -187,7 +220,7 @@ public class KkFileViewService {
 
         try {
             String serverUrl = properties.getServerUrl();
-            ResponseEntity<String> response = restTemplate.exchange(
+            ResponseEntity<String> response = probeRestTemplate.exchange(
                 serverUrl + "/index",
                 HttpMethod.GET,
                 null,

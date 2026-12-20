@@ -23,6 +23,8 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
+import java.time.Duration;
+
 /**
  * Redis配置类
  *
@@ -46,6 +48,24 @@ public class RedisConfig {
     private int database;
 
     /**
+     * 连接池参数。20261219-chenweihua：此前硬编码 8/4/1 且不设 maxWait，
+     * application-dev/prod.yml 里的 spring.data.redis.lettuce.pool.* 全部被旁路；
+     * 未设 maxWait 时 GenericObjectPool 默认 -1 = 池满后无限阻塞，是多个接口非 SQL 耗时偏高的结构性原因。
+     * 默认值保持改动前的行为，dev/prod 走各自 yml 的配置。
+     */
+    @Value("${spring.data.redis.lettuce.pool.max-active:8}")
+    private int poolMaxActive;
+
+    @Value("${spring.data.redis.lettuce.pool.max-idle:4}")
+    private int poolMaxIdle;
+
+    @Value("${spring.data.redis.lettuce.pool.min-idle:1}")
+    private int poolMinIdle;
+
+    @Value("${spring.data.redis.lettuce.pool.max-wait:100ms}")
+    private Duration poolMaxWait;
+
+    /**
      * Lettuce 连接工厂（用于执行原生 Redis 命令）
      * 命名为 redissonConnectionFactory 以兼容所有使用 @Qualifier("redissonConnectionFactory") 的组件
      * 同时 @Primary 确保无 Qualifier 的注入也能命中此 Bean
@@ -63,9 +83,10 @@ public class RedisConfig {
 
         @SuppressWarnings({"rawtypes", "unchecked"})
         GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
-        poolConfig.setMaxTotal(8);
-        poolConfig.setMaxIdle(4);
-        poolConfig.setMinIdle(1);
+        poolConfig.setMaxTotal(poolMaxActive);
+        poolConfig.setMaxIdle(poolMaxIdle);
+        poolConfig.setMinIdle(poolMinIdle);
+        poolConfig.setMaxWait(poolMaxWait);
 
         LettuceClientConfiguration clientConfig = LettucePoolingClientConfiguration.builder()
                 .commandTimeout(java.time.Duration.ofSeconds(10))

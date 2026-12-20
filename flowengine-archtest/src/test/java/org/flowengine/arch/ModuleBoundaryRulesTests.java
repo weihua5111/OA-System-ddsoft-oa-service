@@ -196,10 +196,10 @@ class ModuleBoundaryRulesTests {
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
-            "answer", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "answer", "asset", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
-            "monitor", "reservation", "studio", "super-form", "workai", "workflow");
+            "meeting", "monitor", "reservation", "studio", "super-form", "workai", "workflow");
 
     private static final String APP_PREFIX = "flowengine-";
     private static final String APP_SUFFIX = "-application";

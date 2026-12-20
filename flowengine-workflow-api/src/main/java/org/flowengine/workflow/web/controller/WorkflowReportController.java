@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 审批业务报表控制器。
@@ -42,6 +43,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/workflow/report/analysis")
 @Tag(name = "审批业务报表", description = "流程运营报表（量/时效/结构）")
+@SaCheckLogin
 public class WorkflowReportController {
 
     private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");

@@ -89,24 +89,33 @@ public class SysRedisService {
         try {
             String infoStr = executeCommand("INFO");
             Map<String, String> infoMap = parseInfoString(infoStr);
+            // Redis 6+ 的 INFO 默认段不含 commandstats，需要单独执行 INFO commandstats 合并进来
+            if (infoMap.keySet().stream().noneMatch(k -> k.startsWith("cmdstat_"))) {
+                try {
+                    String cmdStatsStr = executeCommand("INFO commandstats");
+                    if (cmdStatsStr != null && !cmdStatsStr.startsWith("(error)")) {
+                        infoMap.putAll(parseInfoString(cmdStatsStr));
+                    }
+                } catch (Exception ignored) {
+                }
+            }
 
             long usedMemory = parseLong(infoMap.get("used_memory"), 0);
             long maxmemory = parseLong(infoMap.get("maxmemory"), 0);
+            long totalSystemMemory = parseLong(infoMap.get("total_system_memory"), 0);
             long connectedClients = parseLong(infoMap.get("connected_clients"), 0);
             long usedMemoryPeak = parseLong(infoMap.get("used_memory_peak"), 0);
             long maxclients = parseLong(infoMap.get("maxclients"), 10000);
             long uptimeSeconds = parseLong(infoMap.get("uptime_in_seconds"), 0);
             long keyCount = estimateKeyCount();
 
-            // 内存使用率
+            // 内存使用率：优先 maxmemory 上限；未设限时用宿主机总内存（INFO memory 的 total_system_memory）做基准，
+            // 不再用写死的 8GB（会把几 MB 的占用显示成严重失真的百分比）
             String memUsage = "N/A";
-            long effectiveMaxmemory = maxmemory;
-            if (effectiveMaxmemory <= 0) {
-                // maxmemory 未配置时，用 8GB 作为估算基准
-                effectiveMaxmemory = 8L * 1024 * 1024 * 1024;
-            }
+            long effectiveMaxmemory = maxmemory > 0 ? maxmemory : totalSystemMemory;
             if (effectiveMaxmemory > 0 && usedMemory > 0) {
-                memUsage = String.format("%.2f%%", (double) usedMemory / effectiveMaxmemory * 100);
+                double pct = (double) usedMemory / effectiveMaxmemory * 100;
+                memUsage = String.format("%.2f%%", Math.min(pct, 100.0));
             }
 
             // 运行时间（天时分秒）
@@ -137,6 +146,8 @@ public class SysRedisService {
             info.put("archBits", infoMap.getOrDefault("arch_bits", "N/A"));
             info.put("osInfo", infoMap.getOrDefault("os", "N/A"));
             info.put("gccVersion", infoMap.getOrDefault("gcc_version", "N/A"));
+            // 原始 INFO 字段（snake_case），供 /monitor/cache 缓存监控页直接使用
+            info.put("rawInfo", infoMap);
         } catch (Exception e) {
             log.error("获取 Redis 服务器信息失败", e);
             info.put("status", "error");

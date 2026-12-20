@@ -43,6 +43,9 @@ public class SlowSqlInterceptor implements Interceptor {
         SlowSqlExecTimer.clear();
         Throwable error = null;
         Object result = null;
+        // 20261219-chenweihua：打点，供 JDBC 代理识别「这条 SQL 已由 MyBatis 链采集」，
+        // 避免开启裸 JDBC 采集后同一条 SQL 被上报两次。
+        MyBatisExecutionMarker.enter();
         try {
             result = invocation.proceed();
             return result;
@@ -50,6 +53,7 @@ public class SlowSqlInterceptor implements Interceptor {
             error = t;
             throw t;
         } finally {
+            MyBatisExecutionMarker.exit();
             Object[] args = invocation.getArgs();
             if (args != null && args.length >= 2 && args[0] instanceof MappedStatement statement) {
                 long executorMs = (System.nanoTime() - startNanos) / 1_000_000L;

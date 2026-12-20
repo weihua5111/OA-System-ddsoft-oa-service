@@ -20,6 +20,34 @@ AUTH_RE = re.compile(r"@Sa(Check\w+|Ignore)")
 CTRL_RE = re.compile(r"@(RestController|Controller)\b")
 
 
+def strip_java_comments(text: str) -> str:
+    """O(n) 剥掉注释与字符串/字符字面量：注释里写「不加 @SaCheckPermission」或字符串里的 "/*" 不能干扰判定。"""
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if ch == "/" and nxt == "/":
+            i = text.find("\n", i)
+            if i < 0:
+                break
+        elif ch == "/" and nxt == "*":
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+        elif text.startswith('"""', i):
+            end = text.find('"""', i + 3)
+            i = n if end < 0 else end + 3
+        elif ch in ('"', "'"):
+            i += 1
+            while i < n and text[i] != ch:
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
 def find_unannotated(root: Path) -> list[str]:
     out: list[str] = []
     for path in root.rglob("*.java"):
@@ -27,7 +55,7 @@ def find_unannotated(root: Path) -> list[str]:
             continue
         if f"{os.sep}main{os.sep}" not in str(path):
             continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
+        text = strip_java_comments(path.read_text(encoding="utf-8", errors="ignore"))
         if not CTRL_RE.search(text):
             continue
         if AUTH_RE.search(text):
@@ -56,6 +84,8 @@ def self_test() -> int:
         assert found == ["mod/src/main/java/web/A.java"], f"self-test failed: {found}"
         src.write_text("@RestController @SaCheckLogin class A {}\n", encoding="utf-8")
         assert find_unannotated(root) == [], "self-test failed: annotated controller flagged"
+        src.write_text("@RestController class A {\n/** 这里只说明不加 @SaCheckPermission */\n}\n", encoding="utf-8")
+        assert find_unannotated(root) != [], "self-test failed: comment mention bypassed gate"
     print("self-test OK")
     return 0
 

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 问答悬赏接口（Task 10，设计书 §4.3/§4.4）。
@@ -27,6 +28,7 @@ import java.time.format.DateTimeParseException;
 @RestController("answerBountyController")
 @RequestMapping("/answer/bounty")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class BountyController {
 
     private final BountyApplicationService bountyApplicationService;

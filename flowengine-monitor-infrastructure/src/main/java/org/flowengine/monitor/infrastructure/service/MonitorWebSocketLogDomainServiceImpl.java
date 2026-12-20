@@ -23,6 +23,21 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MonitorWebSocketLogDomainServiceImpl implements IMonitorWebSocketLogDomainService {
 
+    /**
+     * 20261219-chenweihua：分页每页条数上限。
+     * <p>取 500 是因为前端「全局连接明细」实际就按 500 请求（websocket/index.vue 的
+     * loadGlobalConnectionLogs），压到更小会静默少显示行；在此之上再大的 pageSize 一律截断，
+     * 避免客户端直传 pageSize=100000 把整表连同 location / disconnect_reason 这类大文本一次取回。
+     */
+    public static final int MAX_PAGE_SIZE = 500;
+
+    /**
+     * 20261219-chenweihua：单用户连接历史条数上限。
+     * <p>该接口默认 50，三个前端均无调用点（fetchWebSocketLogHistory 只有定义处），
+     * 100 足以覆盖排查场景，同时堵住直传 limit 拉全表。
+     */
+    public static final int MAX_HISTORY_LIMIT = 100;
+
     private final MonitorWebSocketLogMapper webSocketLogMapper;
 
     @Override
@@ -73,7 +88,7 @@ public class MonitorWebSocketLogDomainServiceImpl implements IMonitorWebSocketLo
 
     @Override
     public List<MonitorWebSocketLog> getUserConnectionHistory(Long userId, int limit) {
-        return webSocketLogMapper.selectByUserId(userId, limit);
+        return webSocketLogMapper.selectByUserId(userId, clamp(limit, MAX_HISTORY_LIMIT));
     }
 
     @Override
@@ -95,8 +110,23 @@ public class MonitorWebSocketLogDomainServiceImpl implements IMonitorWebSocketLo
 
     @Override
     public List<MonitorWebSocketLog> queryLogs(int pageNum, int pageSize, String userName, String ipAddress) {
-        int offset = (pageNum - 1) * pageSize;
-        return webSocketLogMapper.selectLogsForPage(offset, pageSize, userName, ipAddress);
+        // 20261219-chenweihua：pageSize 夹上限；pageNum<1 会算出负 OFFSET 被 PG 拒绝，
+        // pageNum 很大时 (pageNum-1)*pageSize 会 int 溢出成负数，故用 long 计算后再夹回 int。
+        int safePageNum = Math.max(1, pageNum);
+        int safePageSize = clamp(pageSize, MAX_PAGE_SIZE);
+        long offset = (long) (safePageNum - 1) * safePageSize;
+        return webSocketLogMapper.selectLogsForPage((int) Math.min(offset, Integer.MAX_VALUE),
+                safePageSize, userName, ipAddress);
+    }
+
+    /**
+     * 20261219-chenweihua：把客户端传入的条数夹到 [1, max]。
+     */
+    private static int clamp(int value, int max) {
+        if (value < 1) {
+            return 1;
+        }
+        return Math.min(value, max);
     }
 
     @Override

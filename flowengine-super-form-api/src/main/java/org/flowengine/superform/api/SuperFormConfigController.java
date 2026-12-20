@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import cn.dev33.satoken.annotation.SaCheckLogin;
 
 /**
  * 超级表单配置 REST 接口
@@ -29,6 +30,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/superform/config")
+@SaCheckLogin
 public class SuperFormConfigController {
 
     private final SuperFormConfigApplicationService superFormConfigService;

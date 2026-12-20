@@ -171,6 +171,25 @@
             <artifactId>flowengine-note-api</artifactId>
             <version>6.0.0</version>
         </dependency>
+        <!-- 20261218-chenweihua：会议中心四件套运行时接入，api 传递引入 application/domain/infrastructure -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-meeting-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-meeting-application</artifactId>
+        </dependency>
+        <!-- 20261219-chenweihua：设备资产运行时接入，只显式引 api 与 application；
+             infrastructure 由 application 的 runtime scope 依赖带入，源码层不得编译期可见 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-asset-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-asset-application</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-filemanager-api</artifactId>

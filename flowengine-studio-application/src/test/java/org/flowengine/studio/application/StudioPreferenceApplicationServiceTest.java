@@ -69,15 +69,20 @@ class StudioPreferenceApplicationServiceTest {
 
     @Test
     void batchSaveSavesNewPref() {
-        // 原子 upsert：无论键是否存在，一律一次 save 完成插/更
+        // 原子 upsert：无论键是否存在，一律一次批量 save 完成插/更
         service.batchSaveUserPreferences(Map.of("theme", "dark"));
 
-        verify(userRepo).save(argThat(e ->
-                e.getUserId() == 1001L && "theme".equals(e.getPreferenceKey())
-                        && "dark".equals(e.getPreferenceValue())
-                        && "0".equals(e.getDelFlag())
-                        && "1001".equals(e.getCreateBy())
-                        && "1001".equals(e.getUpdateBy())));
+        verify(userRepo).saveBatch(argThat(rows -> {
+            if (rows.size() != 1) {
+                return false;
+            }
+            StudioUserPreference e = rows.get(0);
+            return e.getUserId() == 1001L && "theme".equals(e.getPreferenceKey())
+                    && "dark".equals(e.getPreferenceValue())
+                    && "0".equals(e.getDelFlag())
+                    && "1001".equals(e.getCreateBy())
+                    && "1001".equals(e.getUpdateBy());
+        }));
     }
 
     @Test
@@ -88,7 +93,7 @@ class StudioPreferenceApplicationServiceTest {
         service.batchSaveUserPreferences(payload);
 
         verify(userRepo).deleteByUserAndKey(1001L, "theme");
-        verify(userRepo, never()).save(any());
+        verify(userRepo, never()).saveBatch(any());
     }
 
     @Test
@@ -96,7 +101,7 @@ class StudioPreferenceApplicationServiceTest {
         String big = "x".repeat(16 * 1024 + 1);
         assertThrows(ServiceException.class,
                 () -> service.batchSaveUserPreferences(Map.of("theme", big)));
-        verify(userRepo, never()).save(any());
+        verify(userRepo, never()).saveBatch(any());
     }
 
     @Test
@@ -107,8 +112,33 @@ class StudioPreferenceApplicationServiceTest {
         }
         assertThrows(ServiceException.class,
                 () -> service.batchSaveUserPreferences(payload));
-        verify(userRepo, never()).save(any());
+        verify(userRepo, never()).saveBatch(any());
         verify(userRepo, never()).deleteByUserAndKey(anyLong(), anyString());
+    }
+
+    @Test
+    void batchSaveRejectsBlankKeyBeforeTouchingOtherKeys() {
+        // 先全量校验再落库：非法键不能让同批其他键的删除/写入先发生
+        Map<String, String> payload = new HashMap<>();
+        payload.put("theme", null);
+        payload.put(" ", "v");
+        assertThrows(ServiceException.class,
+                () -> service.batchSaveUserPreferences(payload));
+        verify(userRepo, never()).deleteByUserAndKey(anyLong(), anyString());
+        verify(userRepo, never()).saveBatch(any());
+    }
+
+    @Test
+    void batchSaveCollapsesDuplicateNormalizedKeys() {
+        // "theme" 与 " theme " 归一化后同键：多值 upsert 不允许同批重复键，必须只写一行。
+        // 胜出值取决于入参 Map 的迭代顺序（与改动前逐键覆盖的口径一致），这里只断言不变量。
+        Map<String, String> payload = new HashMap<>();
+        payload.put("theme", "first");
+        payload.put(" theme ", "second");
+        service.batchSaveUserPreferences(payload);
+
+        verify(userRepo).saveBatch(argThat(rows ->
+                rows.size() == 1 && "theme".equals(rows.get(0).getPreferenceKey())));
     }
 
     @Test
@@ -133,10 +163,15 @@ class StudioPreferenceApplicationServiceTest {
     void batchSaveProjectSavesPref() {
         service.batchSaveProjectPreferences(55L, Map.of("gridSize", "8"));
 
-        verify(projectRepo).save(argThat(e ->
-                e.getProjectId() == 55L && "gridSize".equals(e.getPreferenceKey())
-                        && "8".equals(e.getPreferenceValue())
-                        && "0".equals(e.getDelFlag())));
+        verify(projectRepo).saveBatch(argThat(rows -> {
+            if (rows.size() != 1) {
+                return false;
+            }
+            StudioProjectPreference e = rows.get(0);
+            return e.getProjectId() == 55L && "gridSize".equals(e.getPreferenceKey())
+                    && "8".equals(e.getPreferenceValue())
+                    && "0".equals(e.getDelFlag());
+        }));
     }
 
     @Test
@@ -153,7 +188,7 @@ class StudioPreferenceApplicationServiceTest {
         String big = "x".repeat(16 * 1024 + 1);
         assertThrows(ServiceException.class,
                 () -> service.batchSaveProjectPreferences(55L, Map.of("gridSize", big)));
-        verify(projectRepo, never()).save(any());
+        verify(projectRepo, never()).saveBatch(any());
     }
 
     @Test

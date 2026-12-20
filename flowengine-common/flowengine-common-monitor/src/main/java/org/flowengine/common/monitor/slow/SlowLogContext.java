@@ -1,10 +1,13 @@
 package org.flowengine.common.monitor.slow;
 
 import org.flowengine.common.mybatis.slow.SqlTrace;
+import org.slf4j.MDC;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
 
 /**
  * 请求级采集上下文（ThreadLocal）。
@@ -15,6 +18,13 @@ import java.util.List;
  *
  * <p><b>ThreadLocal 必须成对清理</b>：Tomcat 线程池复用线程，漏清理会把上一条请求的 SQL 轨迹
  * 串到下一条请求的记录里（数据污染且难以复现）。
+ *
+ * <p><b>20261219-chenweihua：跨线程归属</b>。上下文是 ThreadLocal，SQL 只要不在请求线程上执行
+ * （MVC 的 Callable、{@code @Async}、自定义线程池），就拿不到 Holder：
+ * {@code SlowSqlRecorderImpl} 会把它当成「无接口的独立慢 SQL」落库，低于阈值的直接消失。
+ * 后果是请求记录显示「零 SQL 慢接口」、根因被判成「慢在业务计算」，结论是错的。
+ * 因此新增 {@link #adopt(Holder)} 与 {@link #wrap} 两个跨线程入口，
+ * 并在 {@code SlowRequestInterceptor} 里为 MVC Callable 自动注册归属拦截器。
  */
 public final class SlowLogContext {
 
@@ -42,6 +52,72 @@ public final class SlowLogContext {
 
     public static void close() {
         HOLDER.remove();
+    }
+
+    /**
+     * 20261219-chenweihua：把指定 Holder 挂到当前线程（传 null 即等价于 {@link #close()}）。
+     *
+     * <p>用于把请求的采集上下文带到另一个线程，使那条线程上执行的 SQL 归属到本请求。
+     * <b>调用方必须负责在任务结束时恢复/清理</b>，否则线程池复用会串台。
+     */
+    public static void adopt(Holder holder) {
+        if (holder == null) {
+            HOLDER.remove();
+        } else {
+            HOLDER.set(holder);
+        }
+    }
+
+    /**
+     * 20261219-chenweihua：包装一个任务，使其在别的线程执行时仍归属当前请求。
+     *
+     * <p>供 {@code @Async} / 自定义线程池在提交处显式使用：
+     * {@code executor.submit(SlowLogContext.wrap(() -> ...))}。
+     * 同时复制 MDC（traceId 等），让那条线程的日志也能按 traceId 串起来。
+     * 任务结束后恢复该线程原有的上下文，不污染线程池。
+     */
+    public static Runnable wrap(Runnable task) {
+        Holder captured = HOLDER.get();
+        Map<String, String> mdc = MDC.getCopyOfContextMap();
+        return () -> {
+            Holder previous = HOLDER.get();
+            Map<String, String> previousMdc = MDC.getCopyOfContextMap();
+            adopt(captured);
+            applyMdc(mdc);
+            try {
+                task.run();
+            } finally {
+                adopt(previous);
+                applyMdc(previousMdc);
+            }
+        };
+    }
+
+    /** 20261219-chenweihua：{@link #wrap(Runnable)} 的 Callable 版本。 */
+    public static <T> Callable<T> wrap(Callable<T> task) {
+        Holder captured = HOLDER.get();
+        Map<String, String> mdc = MDC.getCopyOfContextMap();
+        return () -> {
+            Holder previous = HOLDER.get();
+            Map<String, String> previousMdc = MDC.getCopyOfContextMap();
+            adopt(captured);
+            applyMdc(mdc);
+            try {
+                return task.call();
+            } finally {
+                adopt(previous);
+                applyMdc(previousMdc);
+            }
+        };
+    }
+
+    /** logback 的 MDC.setContextMap 不接受 null，这里统一兜底。 */
+    private static void applyMdc(Map<String, String> mdc) {
+        if (mdc == null || mdc.isEmpty()) {
+            MDC.clear();
+        } else {
+            MDC.setContextMap(mdc);
+        }
     }
 
     /** 请求内的 SQL 轨迹聚合 */
@@ -74,8 +150,14 @@ public final class SlowLogContext {
         /** 无论是否达到阈值都保留的最慢若干条轨迹（按耗时倒序），用于明细兜底 */
         private final List<SqlTrace> topSlow = new ArrayList<>(TOP_SLOW_KEEP);
 
-        /** 由 MyBatis 拦截器逐条回调 */
-        public void accept(SqlTrace trace, SlowLogProperties properties) {
+        /**
+         * 由 MyBatis 拦截器逐条回调。
+         *
+         * <p>20261219-chenweihua：加 synchronized。跨线程归属后，同一个 Holder 可能被请求线程与
+         * 异步线程先后写入，而 slowDetails / topSlow 是 ArrayList，并发写会丢数据甚至抛
+         * ConcurrentModificationException。临界区只有几次比较与最多 3 个元素的插入，代价可忽略。
+         */
+        public synchronized void accept(SqlTrace trace, SlowLogProperties properties) {
             if (trace == null) {
                 return;
             }
@@ -145,19 +227,25 @@ public final class SlowLogContext {
         }
 
         public int sqlCount() {
-            return sqlCount;
+            synchronized (this) {
+                return sqlCount;
+            }
         }
 
         public long sqlTotalMs() {
-            return sqlTotalMs;
+            synchronized (this) {
+                return sqlTotalMs;
+            }
         }
 
         public SqlTrace slowest() {
-            return slowest;
+            synchronized (this) {
+                return slowest;
+            }
         }
 
         /** 明细按耗时倒序，前端/导出直接按顺序展示 */
-        public List<SqlTrace> slowDetails() {
+        public synchronized List<SqlTrace> slowDetails() {
             List<SqlTrace> list = new ArrayList<>(slowDetails);
             list.sort(Comparator.comparingLong(SqlTrace::durationMs).reversed());
             return list;
@@ -169,11 +257,11 @@ public final class SlowLogContext {
          * <p>：只有当没有 SQL 超过阈值时才使用——用于回答
          * 「这个请求一条慢 SQL 都没有，那它到底打了哪些 SQL」。
          */
-        public List<SqlTrace> topSlowTraces() {
+        public synchronized List<SqlTrace> topSlowTraces() {
             return List.copyOf(topSlow);
         }
 
-        public SqlTrace slowestFailed() {
+        public synchronized SqlTrace slowestFailed() {
             return slowestFailed;
         }
     }

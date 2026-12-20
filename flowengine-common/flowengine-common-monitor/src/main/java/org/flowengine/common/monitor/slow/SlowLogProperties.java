@@ -44,6 +44,20 @@ public class SlowLogProperties {
     private int maxSqlDetailPerRequest = 30;
 
     /**
+     * 20261219-chenweihua：慢请求告警开关。
+     *
+     * <p>默认关闭，避免未配置通知渠道（钉钉等）的环境里"一慢就发"；
+     * 开启后由 SlowLogWriter 在落库成功后按 alertThresholdMs 触发 AlertNotifier。
+     */
+    private boolean alertEnabled = false;
+
+    /** 20261219-chenweihua：慢请求告警阈值（ms）：log_type=REQUEST 且 total_ms ≥ 该值时触发告警 */
+    private long alertThresholdMs = 5000L;
+
+    /** 20261219-chenweihua：同接口告警去重窗口（ms）：同一 uri 在该窗口内只告警一次，防止故障期刷屏 */
+    private long alertDedupeWindowMs = 60000L;
+
+    /**
      * 浏览器超时上报开关：默认开启，保证前端出现的每一条超时提示都能在慢日志里追溯到。
      *
      * <p>与 requestThresholdMs 无关——这里不做耗时二次过滤，前端判成超时的就落库。

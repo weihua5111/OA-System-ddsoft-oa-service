@@ -175,6 +175,22 @@ public class WebSocketSessionHolder {
         return USER_SESSION_MAP.keySet();
     }
 
+    /**
+     * 本机公共 WS 连接总数（按连接计，不按用户计）。
+     *
+     * <p>20261219-chenweihua：容量预警要的是连接数口径——同一用户开多个标签页就是多条连接，
+     * {@link #getSessionsAll()} 给的是用户数，直接拿来当连接数会低估一半。
+     * 这里直接数映射条目，不依赖 {@code WebSocketMonitor} 的增减计数（后者在连接被替换、
+     * 超时清理等路径上可能漂移）。</p>
+     */
+    public static int totalConnections() {
+        int total = 0;
+        for (ConcurrentHashMap<String, SessionMetadata> inner : USER_SESSION_MAP.values()) {
+            total += inner.size();
+        }
+        return total;
+    }
+
     public static Boolean existSession(Long sessionKey) {
         ConcurrentHashMap<String, SessionMetadata> inner = USER_SESSION_MAP.get(sessionKey);
         return inner != null && !inner.isEmpty();

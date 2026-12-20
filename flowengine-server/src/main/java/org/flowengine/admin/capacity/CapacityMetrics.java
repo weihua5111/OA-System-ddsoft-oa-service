@@ -18,6 +18,8 @@ public class CapacityMetrics {
     private final ObjectProvider<MeterRegistry> registries;
     private final AdaptiveCapacityController controller;
     private final OnlinePresenceTracker presence;
+    private final ConnectionCountTracker connections;
+    private final CapacityAlertEvaluator alertEvaluator;
 
     @PostConstruct
     void register() {
@@ -37,5 +39,13 @@ public class CapacityMetrics {
                 .description("全局在线人数（多节点汇总）").register(registry);
         Gauge.builder("oa.capacity.active", presence, p -> (double) p.activeCount())
                 .description("全局活跃人数（60s 内）").register(registry);
+        Gauge.builder("oa.capacity.connections", connections, c -> (double) c.snapshot().total())
+                .description("集群长连接数（WS+SSE，多节点汇总）").register(registry);
+        Gauge.builder("oa.capacity.connections_forecast", alertEvaluator, e -> (double) e.forecastConnections())
+                .description("按在线人数×每用户连接数推算的连接数").register(registry);
+        Gauge.builder("oa.capacity.suggested_nodes", alertEvaluator, e -> (double) e.suggestedNodes())
+                .description("承载当前在线人数所需的节点数").register(registry);
+        Gauge.builder("oa.capacity.alerts", alertEvaluator, e -> (double) e.evaluate().size())
+                .description("当前未解除的预警条数").register(registry);
     }
 }
