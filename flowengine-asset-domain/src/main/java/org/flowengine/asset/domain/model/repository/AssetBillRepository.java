@@ -20,5 +20,7 @@ public interface AssetBillRepository {
 
     List<AssetBillItem> findItems(String tenantId, Long billId);
 
+    List<AssetBill> findByIds(String tenantId, List<Long> ids);
+
     AssetBillItem saveItem(AssetBillItem item);
 }

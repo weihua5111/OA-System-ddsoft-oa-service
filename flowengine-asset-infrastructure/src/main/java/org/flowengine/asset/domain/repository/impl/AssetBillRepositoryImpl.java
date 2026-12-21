@@ -83,6 +83,17 @@ public class AssetBillRepositoryImpl implements AssetBillRepository {
     }
 
     @Override
+    public List<AssetBill> findByIds(String tenantId, List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return PoBridge.toDomains(mapper.selectList(new LambdaQueryWrapper<AssetBillPO>()
+                .eq(AssetBillPO::getTenantId, tenantId)
+                .eq(AssetBillPO::getDelFlag, "0")
+                .in(AssetBillPO::getId, ids)), AssetBill.class);
+    }
+
+    @Override
     public List<AssetBillItem> findItems(String tenantId, Long billId) {
         return itemRepository.findByBillId(tenantId, billId);
     }

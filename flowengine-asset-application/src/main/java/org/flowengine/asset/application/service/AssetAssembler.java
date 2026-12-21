@@ -4,12 +4,14 @@ import org.flowengine.asset.application.vo.AssetDetailVO;
 import org.flowengine.asset.application.vo.AssetEventVO;
 import org.flowengine.asset.application.vo.AssetInfoVO;
 import org.flowengine.asset.application.vo.AttachmentVO;
+import org.flowengine.asset.application.vo.AuditLogVO;
 import org.flowengine.asset.application.vo.LabelVO;
 import org.flowengine.asset.domain.model.entity.AssetCategory;
 import org.flowengine.asset.domain.model.entity.AssetEvent;
 import org.flowengine.asset.domain.model.entity.AssetInfo;
 import org.flowengine.asset.domain.model.entity.AssetLocation;
 import org.flowengine.asset.domain.model.entity.Attachment;
+import org.flowengine.asset.domain.model.entity.AuditLog;
 import org.flowengine.asset.domain.model.entity.Label;
 import org.springframework.beans.BeanUtils;
 
@@ -35,12 +37,13 @@ public final class AssetAssembler {
     }
 
     public static AssetDetailVO toDetail(AssetInfo info, Map<Long, AssetCategory> categories,
-                                         Map<Long, AssetLocation> locations, boolean sensitive) {
+                                         Map<Long, AssetLocation> locations, boolean sensitive,
+                                         String supplierName) {
         AssetDetailVO vo = new AssetDetailVO();
         fill(vo, info, categories, locations, sensitive);
         vo.setSerialNo(info.getSerialNo());
         vo.setRfidNo(info.getRfidNo());
-        vo.setBrandName(null);
+        vo.setBrandName(info.getBrandName());
         vo.setModel(info.getModel());
         vo.setUnit(info.getUnit());
         vo.setQuantity(str(info.getQuantity()));
@@ -52,6 +55,51 @@ public final class AssetAssembler {
         vo.setAccumulatedDepreciation(sensitive ? money(info.getAccumulatedDepreciation()) : null);
         vo.setImpairment(sensitive ? money(info.getImpairment()) : null);
         vo.setRemark(info.getRemark());
+        vo.setExternalSystem(info.getExternalSystem());
+        vo.setExternalNo(info.getExternalNo());
+        vo.setBarcode(info.getBarcode());
+        vo.setCostCenter(info.getCostCenter());
+        vo.setPurchaseDate(str(info.getPurchaseDate()));
+        vo.setEnableDate(str(info.getEnableDate()));
+        vo.setUsefulLife(info.getUsefulLife());
+        vo.setSalvageRate(info.getSalvageRate());
+        vo.setSalvageValue(sensitive ? money(info.getSalvageValue()) : null);
+        vo.setDepreciationMethod(info.getDepreciationMethod());
+        vo.setDepreciationStartPeriod(info.getDepreciationStartPeriod());
+        vo.setSupplierId(str(info.getSupplierId()));
+        vo.setSupplierName(supplierName);
+        vo.setPurchaseContractNo(info.getPurchaseContractNo());
+        vo.setPurchaseOrderNo(info.getPurchaseOrderNo());
+        vo.setInvoiceNo(info.getInvoiceNo());
+        vo.setAcceptBillNo(info.getAcceptBillNo());
+        vo.setWarrantyStart(str(info.getWarrantyStart()));
+        vo.setWarrantyTerms(info.getWarrantyTerms());
+        vo.setMaintCycle(info.getMaintCycle());
+        vo.setMaintContractId(str(info.getMaintContractId()));
+        vo.setLastMaintDate(str(info.getLastMaintDate()));
+        vo.setLastInspectDate(str(info.getLastInspectDate()));
+        vo.setMeterValue(info.getMeterValue());
+        vo.setMeterUnit(info.getMeterUnit());
+        vo.setMainImageFileId(str(info.getMainImageFileId()));
+        vo.setIdleDays(info.getIdleDays());
+        vo.setRepairCount(info.getRepairCount());
+        vo.setRepairCost(sensitive ? money(info.getRepairCost()) : null);
+        vo.setDowntimeHours(info.getDowntimeHours());
+        // 20261220-chenweihua：补实体已有字段，详情页不再把有值字段显示成「—」
+        vo.setCategoryPath(info.getCategoryPath());
+        vo.setBrandId(str(info.getBrandId()));
+        vo.setIsFixedAsset(info.getIsFixedAsset());
+        vo.setIsItAsset(info.getIsItAsset());
+        vo.setIsIdle(info.getIsIdle());
+        vo.setIsUnderWarranty(info.getIsUnderWarranty());
+        vo.setCurrency(info.getCurrency());
+        vo.setIsDepreciatedFull(info.getIsDepreciatedFull());
+        vo.setValueConfirmed(info.getValueConfirmed());
+        vo.setBookId(str(info.getBookId()));
+        vo.setCreateBy(str(info.getCreateBy()));
+        vo.setCreateTime(info.getCreateTime() == null ? null : info.getCreateTime().toString());
+        vo.setUpdateBy(str(info.getUpdateBy()));
+        vo.setUpdateTime(info.getUpdateTime() == null ? null : info.getUpdateTime().toString());
         return vo;
     }
 
@@ -85,6 +133,14 @@ public final class AssetAssembler {
         BeanUtils.copyProperties(label, vo, "id", "assetId");
         vo.setId(str(label.getId()));
         vo.setAssetId(str(label.getAssetId()));
+        return vo;
+    }
+
+    public static AuditLogVO auditLog(AuditLog log) {
+        AuditLogVO vo = new AuditLogVO();
+        BeanUtils.copyProperties(log, vo, "id", "recordId");
+        vo.setId(str(log.getId()));
+        vo.setRecordId(str(log.getRecordId()));
         return vo;
     }
 

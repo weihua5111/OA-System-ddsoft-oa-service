@@ -46,4 +46,15 @@ public class AssetBillItemRepositoryImpl implements AssetBillItemRepository {
                 ), AssetBillItem.class);
     }
 
+    /** 20261220-chenweihua：只取 billId，资产详情反查单据只需去重后的主表 ID */
+    @Override
+    public List<AssetBillItem> findByAssetId(String tenantId, Long assetId) {
+        return PoBridge.toDomains(mapper.selectList(new LambdaQueryWrapper<AssetBillItemPO>()
+                .select(AssetBillItemPO::getBillId)
+                .eq(AssetBillItemPO::getTenantId, tenantId)
+                .eq(AssetBillItemPO::getDelFlag, "0")
+                .eq(AssetBillItemPO::getAssetId, assetId)
+                ), AssetBillItem.class);
+    }
+
 }

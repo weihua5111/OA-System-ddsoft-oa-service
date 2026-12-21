@@ -7,7 +7,6 @@ import org.flowengine.asset.application.vo.AttachmentVO;
 import org.flowengine.asset.domain.enums.EventType;
 import org.flowengine.asset.domain.model.entity.AssetInfo;
 import org.flowengine.asset.domain.model.entity.Attachment;
-import org.flowengine.asset.domain.model.repository.AssetInfoRepository;
 import org.flowengine.asset.domain.model.repository.AttachmentRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
@@ -23,19 +22,18 @@ import java.util.Map;
 public class AttachmentAppService {
 
     private final AttachmentRepository repository;
-    private final AssetInfoRepository infoRepository;
+    private final AssetAccessGuard accessGuard;
     private final AssetLogWriter logWriter;
 
     public List<AttachmentVO> list(AssetContext ctx, String assetId) {
-        Long id = AssetIds.parse(assetId);
-        requireAsset(id);
-        return repository.findByAssetId(ctx.tenantId(), id).stream()
+        AssetInfo info = accessGuard.require(ctx, AssetIds.parse(assetId));
+        return repository.findByAssetId(ctx.tenantId(), info.getId()).stream()
                 .map(AssetAssembler::attachment).toList();
     }
 
     public AttachmentVO upload(AssetContext ctx, String assetId, AttachmentSaveDTO dto) {
-        Long id = AssetIds.parse(assetId);
-        AssetInfo info = requireAsset(id);
+        AssetInfo info = accessGuard.require(ctx, AssetIds.parse(assetId));
+        Long id = info.getId();
         if (dto.fileId() == null || dto.fileName() == null || dto.fileName().isBlank()) {
             throw new ServiceException("[ASSET_001] 文件 ID 与文件名不能为空");
         }
@@ -56,8 +54,8 @@ public class AttachmentAppService {
     }
 
     public void remove(AssetContext ctx, String assetId, String fid) {
-        Long id = AssetIds.parse(assetId);
-        AssetInfo info = requireAsset(id);
+        AssetInfo info = accessGuard.require(ctx, AssetIds.parse(assetId));
+        Long id = info.getId();
         Attachment attachment = repository.findById(AssetIds.parse(fid))
                 .orElseThrow(() -> new ServiceException("[ASSET_002] 附件不存在"));
         if (!id.equals(attachment.getAssetId())) {
@@ -67,11 +65,6 @@ public class AttachmentAppService {
         logWriter.audit(ctx, "fe_asset_attachment", attachment.getId(), "REMOVE",
                 Map.of("fileName", attachment.getFileName()), Map.of());
         logWriter.event(ctx, info, EventType.ATTACHMENT_REMOVED.code(), attachment.getFileName(), null, null);
-    }
-
-    private AssetInfo requireAsset(Long id) {
-        return infoRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("[ASSET_002] 资产不存在或已删除"));
     }
 
     private Long parseFileId(String value) {

@@ -29,6 +29,10 @@ public final class F1Assembler {
         v.setUTotal(e.getUTotal());
         v.setPowerLimitKw(e.getPowerLimitKw());
         v.setUsedU(e.getUsedU());
+        v.setWeightLimitKg(e.getWeightLimitKg());
+        v.setRowNo(e.getRowNo());
+        v.setColNo(e.getColNo());
+        v.setOrientation(e.getOrientation());
         v.setStatus(e.getStatus());
         v.setRemark(e.getRemark());
         v.setDelFlag(e.getDelFlag());

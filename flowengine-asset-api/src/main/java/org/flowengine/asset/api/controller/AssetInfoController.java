@@ -9,8 +9,12 @@ import org.flowengine.asset.application.service.AssetQueryAppService;
 import org.flowengine.asset.application.vo.AssetDetailVO;
 import org.flowengine.asset.application.vo.AssetEventVO;
 import org.flowengine.asset.application.vo.AssetInfoVO;
+import org.flowengine.asset.application.vo.AssetLifecycleVO;
 import org.flowengine.asset.application.vo.AssetOverviewVO;
+import org.flowengine.asset.application.vo.AuditLogVO;
 import org.flowengine.asset.application.vo.BatchResultVO;
+import org.flowengine.asset.application.vo.BillVO;
+import org.flowengine.asset.application.vo.DepreciationVO;
 import org.flowengine.asset.application.vo.ExportTaskVO;
 import org.flowengine.asset.domain.model.query.AssetInfoQuery;
 import org.flowengine.asset.domain.model.query.EventQuery;
@@ -29,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 资产台账接口（7 端点）。20261219-chenweihua：建卡端点按 Spec 不暴露。
+ * 资产台账接口（11 端点）。20261219-chenweihua：建卡端点按 Spec 不暴露。
  */
 @SaCheckLogin
 @RestController("assetInfoController")
@@ -98,6 +102,30 @@ public class AssetInfoController {
                                                @RequestParam(required = false) String eventType) {
         return R.ok(queryAppService.events(AssetContextFactory.current(), id, pageNum, pageSize,
                 new EventQuery(eventType, null, null)));
+    }
+
+    @SaCheckPermission("asset:info:list")
+    @GetMapping("/{id}/bills")
+    public R<List<BillVO>> bills(@PathVariable String id) {
+        return R.ok(queryAppService.bills(AssetContextFactory.current(), id));
+    }
+
+    @SaCheckPermission("asset:info:list")
+    @GetMapping("/{id}/depreciations")
+    public R<List<DepreciationVO>> depreciations(@PathVariable String id) {
+        return R.ok(queryAppService.depreciations(AssetContextFactory.current(), id));
+    }
+
+    @SaCheckPermission("asset:info:list")
+    @GetMapping("/{id}/audit")
+    public R<List<AuditLogVO>> audit(@PathVariable String id) {
+        return R.ok(queryAppService.auditTrail(AssetContextFactory.current(), id));
+    }
+
+    @SaCheckPermission("asset:info:list")
+    @GetMapping("/{id}/lifecycle")
+    public R<AssetLifecycleVO> lifecycle(@PathVariable String id) {
+        return R.ok(queryAppService.lifecycle(AssetContextFactory.current(), id));
     }
 
     @SaCheckPermission("asset:info:export")

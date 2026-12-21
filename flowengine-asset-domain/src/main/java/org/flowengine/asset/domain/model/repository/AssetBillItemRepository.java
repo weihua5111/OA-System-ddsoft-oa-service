@@ -9,4 +9,6 @@ public interface AssetBillItemRepository {
     AssetBillItem save(AssetBillItem item);
 
     List<AssetBillItem> findByBillId(String tenantId, Long billId);
+
+    List<AssetBillItem> findByAssetId(String tenantId, Long assetId);
 }

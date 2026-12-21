@@ -31,12 +31,13 @@ import java.util.Map;
 public class AssetCommandAppService {
 
     private final AssetInfoRepository infoRepository;
+    private final AssetAccessGuard accessGuard;
     private final AssetLogWriter logWriter;
     private final AssetQueryAppService queryAppService;
 
     public AssetDetailVO edit(AssetContext ctx, String id, Map<String, Object> body) {
         AssetInfoEditDTO dto = validate(body);
-        AssetInfo info = require(AssetIds.parse(id));
+        AssetInfo info = accessGuard.require(ctx, AssetIds.parse(id));
         if (dto.revision() == null || !dto.revision().equals(info.getRevision())) {
             throw new ServiceException("[ASSET_005] 数据已被他人修改，请刷新后重试");
         }
@@ -140,11 +141,6 @@ public class AssetCommandAppService {
         if (dto.mainImageFileId() != null) {
             info.setMainImageFileId(dto.mainImageFileIdValue());
         }
-    }
-
-    private AssetInfo require(Long id) {
-        return infoRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("[ASSET_002] 资产不存在或已删除"));
     }
 
     private Map<String, Object> fields(AssetInfo info) {

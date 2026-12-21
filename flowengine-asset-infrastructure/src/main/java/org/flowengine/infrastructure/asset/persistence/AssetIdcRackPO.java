@@ -16,6 +16,10 @@ public class AssetIdcRackPO extends AssetBasePO {
     private Integer uTotal;
     private BigDecimal powerLimitKw;
     private Integer usedU;
+    private BigDecimal weightLimitKg;
+    private String rowNo;
+    private Integer colNo;
+    private String orientation;
     private String status;
     private String remark;
 }

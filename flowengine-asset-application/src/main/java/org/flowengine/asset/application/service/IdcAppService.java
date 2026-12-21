@@ -454,6 +454,10 @@ public class IdcAppService {
         rack.setLocationId(AssetIds.parseOptional(dto.locationId()));
         rack.setUTotal(dto.uTotal());
         rack.setPowerLimitKw(dto.powerLimitKw());
+        rack.setWeightLimitKg(dto.weightLimitKg());
+        rack.setRowNo(dto.rowNo());
+        rack.setColNo(dto.colNo());
+        rack.setOrientation(dto.orientation() == null || dto.orientation().isBlank() ? "front" : dto.orientation());
         rack.setStatus(dto.status());
         rack.setRemark(dto.remark());
     }

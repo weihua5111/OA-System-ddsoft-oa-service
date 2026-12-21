@@ -1,0 +1,72 @@
+package org.flowengine.asset.domain.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.asset.domain.model.entity.DcimEnergyMetric;
+import org.flowengine.asset.domain.model.query.DcimQuery;
+import org.flowengine.asset.domain.model.repository.DcimEnergyMetricRepository;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.SnowflakeIdUtils;
+import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.infrastructure.asset.mapper.DcimEnergyMetricMapper;
+import org.flowengine.infrastructure.asset.persistence.DcimEnergyMetricPO;
+import org.flowengine.infrastructure.asset.persistence.PoBridge;
+import org.flowengine.infrastructure.asset.persistence.RevisionWriter;
+import org.springframework.stereotype.Repository;
+
+@Repository
+@RequiredArgsConstructor
+public class DcimEnergyMetricRepositoryImpl implements DcimEnergyMetricRepository {
+
+    private final DcimEnergyMetricMapper mapper;
+
+    @Override
+    public DcimEnergyMetric save(DcimEnergyMetric entity) {
+        DcimEnergyMetricPO po = PoBridge.toPo(entity, DcimEnergyMetricPO.class);
+        if (po.getId() == null) {
+            po.setId(SnowflakeIdUtils.nextId());
+            po.setDelFlag("0");
+            if (po.getRevision() == null) po.setRevision(0);
+            mapper.insert(po);
+        } else {
+            int expected = entity.getRevision() == null ? 0 : entity.getRevision();
+            if (RevisionWriter.update(mapper, po, expected) == 0) {
+                throw new ServiceException("[ASSET_005] 记录已被他人修改，请刷新后重试");
+            }
+            entity.setRevision(expected + 1);
+        }
+        entity.setId(po.getId());
+        return entity;
+    }
+
+    @Override
+    public java.util.Optional<DcimEnergyMetric> findById(String tenantId, Long id) {
+        return java.util.Optional.ofNullable(mapper.selectOne(new LambdaQueryWrapper<DcimEnergyMetricPO>()
+                .eq(DcimEnergyMetricPO::getTenantId, tenantId)
+                .eq(DcimEnergyMetricPO::getDelFlag, "0")
+                .eq(DcimEnergyMetricPO::getId, id)))
+                .map(po -> PoBridge.toDomain(po, DcimEnergyMetric.class));
+    }
+
+    @Override
+    public java.util.List<DcimEnergyMetric> findAll(String tenantId) {
+        return PoBridge.toDomains(mapper.selectList(new LambdaQueryWrapper<DcimEnergyMetricPO>()
+                .eq(DcimEnergyMetricPO::getTenantId, tenantId)
+                .eq(DcimEnergyMetricPO::getDelFlag, "0")
+                .orderByDesc(DcimEnergyMetricPO::getCreateTime)), DcimEnergyMetric.class);
+    }
+
+    @Override
+    public PageResult<DcimEnergyMetric> selectPage(String tenantId, int pageNum, int pageSize, DcimQuery query) {
+        LambdaQueryWrapper<DcimEnergyMetricPO> w = new LambdaQueryWrapper<DcimEnergyMetricPO>()
+                .eq(DcimEnergyMetricPO::getTenantId, tenantId)
+                .eq(DcimEnergyMetricPO::getDelFlag, "0");
+        if (query.refId() != null && !query.refId().isBlank()) w.eq(DcimEnergyMetricPO::getRackId, Long.valueOf(query.refId()));
+        w.orderByDesc(DcimEnergyMetricPO::getCreateTime);
+        IPage<DcimEnergyMetricPO> page = mapper.selectPage(new Page<>(pageNum, pageSize), w);
+        return PageResult.of(PoBridge.toDomains(page.getRecords(), DcimEnergyMetric.class),
+                page.getTotal(), pageNum, pageSize);
+    }
+}

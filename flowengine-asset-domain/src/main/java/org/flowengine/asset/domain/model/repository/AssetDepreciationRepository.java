@@ -15,6 +15,8 @@ public interface AssetDepreciationRepository {
 
     List<AssetDepreciation> findByPeriod(String tenantId, String period);
 
+    List<AssetDepreciation> findByAssetId(String tenantId, Long assetId);
+
     Optional<AssetDepreciation> findByPeriodAndAssetId(String tenantId, String period, Long assetId);
 
     PageResult<AssetDepreciation> selectPage(String tenantId, int pageNum, int pageSize, DepreciationQuery query);

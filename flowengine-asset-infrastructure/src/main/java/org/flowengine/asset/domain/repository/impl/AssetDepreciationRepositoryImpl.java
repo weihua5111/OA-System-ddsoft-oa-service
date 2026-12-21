@@ -58,6 +58,16 @@ public class AssetDepreciationRepositoryImpl implements AssetDepreciationReposit
                 ), AssetDepreciation.class);
     }
     @Override
+    public List<AssetDepreciation> findByAssetId(String tenantId, Long assetId) {
+        return PoBridge.toDomains(mapper.selectList(new LambdaQueryWrapper<AssetDepreciationPO>()
+                .eq(AssetDepreciationPO::getTenantId, tenantId)
+                .eq(AssetDepreciationPO::getDelFlag, "0")
+                .eq(AssetDepreciationPO::getAssetId, assetId)
+                .orderByDesc(AssetDepreciationPO::getPeriod)
+                ), AssetDepreciation.class);
+    }
+
+    @Override
     public Optional<AssetDepreciation> findByPeriodAndAssetId(String tenantId, String period, Long assetId) {
         return Optional.ofNullable(mapper.selectOne(new LambdaQueryWrapper<AssetDepreciationPO>()
                 .eq(AssetDepreciationPO::getTenantId, tenantId)
