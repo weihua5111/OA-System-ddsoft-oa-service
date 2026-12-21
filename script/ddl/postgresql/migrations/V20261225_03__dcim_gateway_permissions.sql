@@ -3,15 +3,15 @@
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
                       menu_type, visible, status, perms, icon, create_by, create_time,
                       remark, sort, del_flag, is_show)
-SELECT 12780, '资产-DCIM-动环网关-适配器查询', 1, '', NULL, '1', '0', 'F', '0', '0',
-       'asset:dcim:gateway:list', '#', 1, NOW(), 'DCIM 动环网关：asset:dcim:gateway:list', 1151, '0', 1
+SELECT 12782, '资产-DCIM-动环网关-适配器查询', 1, '', NULL, '1', '0', 'F', '0', '0',
+       'asset:dcim:gateway:list', '#', 1, NOW(), 'DCIM 动环网关：asset:dcim:gateway:list', 1153, '0', 1
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'asset:dcim:gateway:list');
 
 INSERT INTO sys_menu (menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
                       menu_type, visible, status, perms, icon, create_by, create_time,
                       remark, sort, del_flag, is_show)
-SELECT 12781, '资产-DCIM-动环网关-测点上报', 1, '', NULL, '1', '0', 'F', '0', '0',
-       'asset:dcim:gateway:report', '#', 1, NOW(), 'DCIM 动环网关：asset:dcim:gateway:report', 1152, '0', 1
+SELECT 12783, '资产-DCIM-动环网关-测点上报', 1, '', NULL, '1', '0', 'F', '0', '0',
+       'asset:dcim:gateway:report', '#', 1, NOW(), 'DCIM 动环网关：asset:dcim:gateway:report', 1154, '0', 1
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'asset:dcim:gateway:report');
 
 INSERT INTO sys_role_menu (role_id, menu_id)
