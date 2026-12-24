@@ -7,6 +7,7 @@ import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.http.HttpStatus;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -143,6 +144,23 @@ public class AuthController {
             }, 5, TimeUnit.SECONDS);
         }
         return R.ok(loginVo);
+    }
+
+    /**
+     * 兼容 GET /auth/login 请求
+     *
+     * <p>20261224-chenweihua：登录入口只接受 POST（{@link #login(String)}），
+     * 但监控探活、浏览器直接打开地址、安全扫描器经常以 GET 方式访问该路径，
+     * 原先会抛出 HttpRequestMethodNotSupportedException，落到全局异常处理器打 ERROR 日志。
+     * 这里显式接收 GET 请求并返回可读提示（HTTP 200 + 业务码 405），
+     * 既不影响原有 POST 登录逻辑，也避免后台被这类请求刷错误日志。</p>
+     *
+     * @return 提示信息
+     */
+    @SaIgnore
+    @GetMapping("/login")
+    public R<Void> loginByGet() {
+        return R.fail(HttpStatus.HTTP_BAD_METHOD, "请使用 POST 请求登录");
     }
 
     /**

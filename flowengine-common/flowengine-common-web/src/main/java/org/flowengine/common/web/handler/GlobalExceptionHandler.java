@@ -79,12 +79,15 @@ public class GlobalExceptionHandler {
 
     /**
      * 请求方式不支持
+     *
+     * <p>20261224-chenweihua：请求方法不匹配属于客户端调用问题（扫描器探测、浏览器直接访问 POST 接口等），
+     * 不是服务端故障，原 log.error 会持续刷错误日志干扰告警；降为 WARN 并保留 URI 与方法便于排查。</p>
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public R<Void> handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e,
                                                        HttpServletRequest request) {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
+        log.warn("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
         return R.fail(HttpStatus.HTTP_BAD_METHOD, "请求方法不被支持");
     }
 
