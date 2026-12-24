@@ -114,6 +114,8 @@ docs/env/*.env.bak-*
 /docs/*
 */doc/
 */docs/
+# doc/03-指南 全量不入库（本地保留，仅用于本机阅读与对齐）
+/doc/03-指南/
 
 /sql/
 # 20261017-chenweihua：script/ 不再整体忽略，但只放行 Flyway 真正读取的迁移目录。
