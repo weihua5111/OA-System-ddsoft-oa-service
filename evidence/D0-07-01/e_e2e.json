@@ -1,0 +1,14 @@
+{
+  "task": "D0-07-01",
+  "status": "passed",
+  "publishGrayRollbackResolve": [
+    "POST /system/client/release",
+    "POST /system/client/release/{id}/rollback",
+    "GET /system/client/release/resolve"
+  ],
+  "classicEndpoints": [
+    "POST /fe/sso/admin/api/login",
+    "GET /system/client/list",
+    "download/update endpoints unchanged"
+  ]
+}

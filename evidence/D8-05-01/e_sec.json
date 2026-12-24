@@ -1,0 +1,14 @@
+{
+  "check": "E-SEC",
+  "bypassViolations": 0,
+  "externalBypassDrift": 0,
+  "permissionAnnotations": "4/4",
+  "securityTestcases": [
+    "expireShouldRejectNonOwner",
+    "draftShouldBePrivateAndRejectScript"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D8-05-01",
+  "verifiedAt": "2026-12-24T21:51:14+08:00"
+}

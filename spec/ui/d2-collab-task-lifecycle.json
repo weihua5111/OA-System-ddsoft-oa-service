@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-collab-task-lifecycle",
+  "version": "1.0.0",
+  "featureId": "D2-COLLAB-TASK-LIFECYCLE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/collab-task-lifecycle",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2202.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2202.save",
+    "fallback": "/d2/collab-task-lifecycle"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "task": "D3-01-01",
+  "status": "passed",
+  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
+  "permissions": [
+    "workflow:step:query",
+    "workflow:step:edit"
+  ],
+  "aiBoundary": "AI 草稿 origin=AI_DRAFT 禁止直接 publish，需人工复核后发布",
+  "method": "源码与单测断言核对"
+}

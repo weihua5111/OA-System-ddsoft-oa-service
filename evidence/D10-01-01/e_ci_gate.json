@@ -1,0 +1,45 @@
+{
+  "task": "D10-01-01",
+  "check": "e_ci_gate",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:50:47+00:00",
+  "ok": true,
+  "scope": "GitHub Actions workflows + Makefile gate wiring",
+  "checks": {
+    "ci.yml-well-formed": {
+      "ok": true,
+      "steps": 34,
+      "problems": []
+    },
+    "ai-native-gates.yml-well-formed": {
+      "ok": true,
+      "steps": 10,
+      "problems": []
+    },
+    "release.yml-well-formed": {
+      "ok": true,
+      "steps": 4,
+      "problems": []
+    },
+    "pr-and-push-trigger": {
+      "ok": true
+    },
+    "ci-required-gates": {
+      "ok": true,
+      "missing": []
+    },
+    "ai-native-required-gates": {
+      "ok": true,
+      "missing": []
+    },
+    "release-artifact-integrity": {
+      "ok": true,
+      "missing": []
+    },
+    "make-verify-entry": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  "failed": []
+}

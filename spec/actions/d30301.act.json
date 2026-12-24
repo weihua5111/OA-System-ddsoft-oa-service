@@ -1,0 +1,48 @@
+{
+  "action": "d30301.act",
+  "version": "1.0.0",
+  "object_type": "D3SuperFormInstance",
+  "display_name": "协作编辑与版本冲突检测",
+  "business_definition": "协作编辑与版本冲突检测",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "协作编辑带乐观锁版本校验，冲突拒绝覆盖，版本单调递增"
+  ],
+  "effects": [
+    "D3SuperFormInstance mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "formdata:field:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30301.act.input.json",
+  "output_schema": "spec/schema/action/d30301.act.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3SuperFormCollaborated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

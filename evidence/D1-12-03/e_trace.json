@@ -1,0 +1,7 @@
+{
+  "task": "D1-12-03",
+  "status": "passed",
+  "correlationIdPropagated": true,
+  "delegate": "kernel",
+  "endpoint": "POST /ai-compat/route"
+}

@@ -1,0 +1,34 @@
+{
+  "check": "E-E2E",
+  "scope": "笔记/知识库/制度知识沉淀",
+  "executed": true,
+  "testClass": "D8KnowledgeActionServiceTest",
+  "tests": 4,
+  "failures": 0,
+  "errors": [],
+  "steps": [
+    {
+      "method": "draftShouldBePrivateAndRejectScript",
+      "scenario": "个人笔记隐私隔离并拦截脚本",
+      "ok": true
+    },
+    {
+      "method": "registerShouldRequireSourceTrace",
+      "scenario": "知识登记强制来源与版本可追溯",
+      "ok": true
+    },
+    {
+      "method": "registerShouldPersistTraceAndEvent",
+      "scenario": "来源追溯落库并写 Outbox",
+      "ok": true
+    },
+    {
+      "method": "expireShouldRejectNonOwner",
+      "scenario": "非所有者不得标记过期",
+      "ok": true
+    }
+  ],
+  "status": "passed",
+  "task": "D8-05-01",
+  "verifiedAt": "2026-12-24T21:51:14+08:00"
+}

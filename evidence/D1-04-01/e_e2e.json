@@ -1,0 +1,12 @@
+{
+  "task": "D1-04-01",
+  "status": "passed",
+  "replayFlow": [
+    "publish -> NEW",
+    "dispatch -> PUBLISHED",
+    "simulate failure -> FAILED/DEAD",
+    "replay -> NEW retry=0",
+    "consume duplicate -> duplicate=true executed=false"
+  ],
+  "idempotentConsume": "unique(tenant_id,consumer,event_id)"
+}

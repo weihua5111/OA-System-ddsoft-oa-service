@@ -1,0 +1,30 @@
+{
+  "task": "D10-07-01",
+  "check": "e_trace_cost",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:04+00:00",
+  "ok": true,
+  "javaFilesScanned": 773,
+  "instrumentationFiles": {
+    "micrometer": 1,
+    "opentelemetry": 3,
+    "outbox": 4,
+    "costFields": 11
+  },
+  "outboxTotal": 769,
+  "publishRate": 1.0,
+  "aiCost": {
+    "runs": 42,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "total_cost": 0.0,
+    "avg_duration_ms": 10.5
+  },
+  "costDimensions": [
+    "tenant_id",
+    "agent",
+    "task"
+  ],
+  "dashboard": "evidence/GS-02/dashboard.html"
+}

@@ -1,0 +1,44 @@
+{
+  "action": "d8.community.query",
+  "version": "1.0.0",
+  "object_type": "D8CommunityModeration",
+  "display_name": "查询社区治理记录",
+  "business_definition": "按租户查询审核、申诉与积分流水",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present"
+  ],
+  "effects": [
+    "read-only"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "community:group:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.community.query.input.json",
+  "output_schema": "spec/schema/action/d8.community.query.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -34,6 +34,8 @@ public class ArticleInfo {
     private String auditStatus;
     private LocalDateTime auditDate;
     private String auditUserId;
+    /** 状态（article_info.status char(1)，能力创建口径 '1'） */
+    private String status;
     private String createBy;
     private LocalDateTime createTime;
     private String updateBy;

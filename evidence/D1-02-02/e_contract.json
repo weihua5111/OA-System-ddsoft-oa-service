@@ -1,0 +1,12 @@
+{
+  "task": "D1-02-02",
+  "status": "passed",
+  "invalidation": [
+    "TTL 5s",
+    "POST /context/cache/evict?objectType=&objectId="
+  ],
+  "callerExcludedFromCacheKey": true,
+  "budgetAutoTrim": true,
+  "degradeFlag": "truncated/clippedFields",
+  "maybeEvictPresent": false
+}

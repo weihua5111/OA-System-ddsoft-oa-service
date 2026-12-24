@@ -1,0 +1,101 @@
+package org.flowengine.workai.infrastructure.ai;
+
+import java.util.List;
+
+import org.flowengine.workai.domain.error.WaChatException;
+import org.flowengine.workai.domain.error.WaErrorCode;
+import org.flowengine.workai.domain.model.ai.AiModels.ModelConnection;
+import org.flowengine.workai.domain.port.AiLlmGateway;
+import org.flowengine.workai.domain.port.WaStreamListener;
+import org.flowengine.workai.infrastructure.ai.gateway.GatewayTimeoutPolicy;
+import org.flowengine.workai.infrastructure.ai.gateway.ProtocolRequest;
+import org.flowengine.workai.infrastructure.ai.gateway.ResilientModelClient;
+import org.flowengine.workai.infrastructure.config.WorkAiGatewayProperties;
+import org.flowengine.workai.infrastructure.support.WaHttpSupport;
+import org.springframework.stereotype.Component;
+
+/**
+ * 模型网关入口（AI 平台链路）：按 provider.type 选择协议实现，统一施加限流、重试退避与超时分级。
+ *
+ * <p>协议细节（OpenAI 兼容流式 /chat/completions、/embeddings）已抽到
+ * {@link org.flowengine.workai.infrastructure.ai.gateway.OpenAiCompatibleProtocol}，
+ * 本类只负责配置校验、超时解析与调用编排；不记录请求头与密钥。
+ */
+@Component
+public class OpenAiCompatibleLlmGateway implements AiLlmGateway {
+
+    private final ResilientModelClient client;
+    private final WorkAiGatewayProperties gatewayProperties;
+
+    public OpenAiCompatibleLlmGateway(ResilientModelClient client, WorkAiGatewayProperties gatewayProperties) {
+        this.client = client;
+        this.gatewayProperties = gatewayProperties;
+    }
+
+    @Override
+    public StreamResult stream(ModelConnection conn, List<ChatMessage> messages, List<ToolSpec> tools,
+                               int maxTokens, double temperature, WaStreamListener listener) {
+        ensureConfigured(conn);
+        String baseUrl = WaHttpSupport.normalizeBaseUrl(conn.provider().provider().baseUrl());
+        if (!WaHttpSupport.isValidHttpUrl(baseUrl)) {
+            throw new WaChatException(WaErrorCode.AI_UPSTREAM_ERROR, "模型地址不合法，请检查厂商 Base URL");
+        }
+        int maxOut = maxTokens > 0 ? maxTokens
+                : (conn.model().maxOutput() > 0 ? conn.model().maxOutput() : conn.provider().provider().maxOutputTokens());
+        ProtocolRequest request = request(conn, baseUrl);
+        return client.stream(request, messages, tools, maxOut, temperature, listener);
+    }
+
+    @Override
+    public List<List<Float>> embed(ModelConnection conn, List<String> inputs) {
+        if (inputs == null || inputs.isEmpty()) {
+            return List.of();
+        }
+        try {
+            ensureConfigured(conn);
+        } catch (WaChatException e) {
+            return List.of();
+        }
+        String baseUrl = WaHttpSupport.normalizeBaseUrl(conn.provider().provider().baseUrl());
+        if (!WaHttpSupport.isValidHttpUrl(baseUrl)) {
+            return List.of();
+        }
+        return client.embed(request(conn, baseUrl), inputs);
+    }
+
+    @Override
+    public String testConnection(ModelConnection conn) {
+        ensureConfigured(conn);
+        if ("EMBEDDING".equalsIgnoreCase(conn.model().modelType())) {
+            List<List<Float>> vectors = embed(conn, List.of("ping"));
+            if (vectors.isEmpty() || vectors.get(0).isEmpty()) {
+                throw new WaChatException(WaErrorCode.AI_UPSTREAM_ERROR, "向量模型未返回有效向量");
+            }
+            return "向量化正常，维度=" + vectors.get(0).size();
+        }
+        List<ChatMessage> msgs = List.of(ChatMessage.user("请只回复：ok"));
+        StreamResult result = stream(conn, msgs, List.of(), 16, 0.0, null);
+        return WaHttpSupport.truncate(result.content() == null ? "" : result.content().trim(), 100);
+    }
+
+    private ProtocolRequest request(ModelConnection conn, String baseUrl) {
+        var provider = conn.provider().provider();
+        GatewayTimeoutPolicy.Timeouts timeouts = GatewayTimeoutPolicy.resolve(
+                gatewayProperties, provider.timeoutSeconds(), conn.model().modelKey());
+        return new ProtocolRequest(provider.type(), baseUrl, conn.provider().apiKey(),
+                conn.model().modelKey(), timeouts.readTimeoutMs());
+    }
+
+    private void ensureConfigured(ModelConnection conn) {
+        if (conn == null || conn.provider() == null || conn.model() == null) {
+            throw WaChatException.providerUnconfigured();
+        }
+        var p = conn.provider().provider();
+        if (p == null || p.baseUrl() == null || p.baseUrl().isBlank()
+                || conn.provider().apiKey() == null || conn.provider().apiKey().isBlank()
+                || conn.model().modelKey() == null || conn.model().modelKey().isBlank()) {
+            throw new WaChatException(WaErrorCode.AI_PROVIDER_UNCONFIGURED,
+                    "模型配置不完整：请先配置厂商地址、API Key 与模型标识");
+        }
+    }
+}

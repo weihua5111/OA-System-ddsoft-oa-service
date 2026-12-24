@@ -1,0 +1,21 @@
+{
+  "task": "D3-01-02",
+  "status": "passed",
+  "tests": 11,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "shouldApproveByCurrentAssignee()",
+    "shouldBlockApproveByNonAssignee()",
+    "shouldBlockTransferToSelf()",
+    "shouldBlockWithdrawByNonStarter()",
+    "shouldRejectByCurrentAssigneeWithRejectPermission()",
+    "shouldRejectCrossTenantInstance()",
+    "shouldRejectStartWithoutAssignee()",
+    "shouldStartRunningInstanceAndBeIdempotent()",
+    "shouldTransferToAnotherAssignee()",
+    "shouldUrgeAndPrintAndFlowChartReadOnly()",
+    "shouldWithdrawByStarterOnly()"
+  ],
+  "method": "JUnit Platform Console Standalone 真实执行 11 个 Mockito 单测"
+}

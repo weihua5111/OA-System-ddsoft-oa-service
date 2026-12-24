@@ -1,0 +1,15 @@
+{
+  "policy": "d8.knowledge.expire",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8KnowledgeAsset"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'ai:knowledge:edit'",
+  "require": [],
+  "deny_message": "当前用户无标记知识过期权限",
+  "audit": true
+}

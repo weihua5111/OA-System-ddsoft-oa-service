@@ -1,0 +1,11 @@
+{
+  "policy": "d30101.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["D3WorkflowModel"],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workflow:step:edit' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户无流程模型编辑权限",
+  "audit": true
+}

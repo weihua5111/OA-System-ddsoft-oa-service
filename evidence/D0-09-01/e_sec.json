@@ -1,0 +1,14 @@
+{
+  "task": "D0-09-01",
+  "status": "passed",
+  "keyStorage": "SHA-256 hash only + masked prefix",
+  "plaintextReturnedOnce": true,
+  "lifecycle": [
+    "issue",
+    "rotate",
+    "revoke"
+  ],
+  "replayWindowSeconds": 300,
+  "constantTimeCompare": true,
+  "tenantChecked": true
+}

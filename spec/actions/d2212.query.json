@@ -1,0 +1,44 @@
+{
+  "action": "d2212.query",
+  "version": "1.0.0",
+  "object_type": "D2ExamRecord",
+  "display_name": "学院/培训/考试权限内查询",
+  "business_definition": "学院/培训/考试权限内查询",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "read-only"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workbench:exam:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d2212.query.input.json",
+  "output_schema": "spec/schema/action/d2212.query.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

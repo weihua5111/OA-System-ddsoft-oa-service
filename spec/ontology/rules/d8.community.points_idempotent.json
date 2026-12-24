@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "rule": "d8.community.points_idempotent",
+  "display_name": "积分调整幂等约束",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-01-01"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "requestKey",
+    "tenantId",
+    "pointsDelta"
+  ],
+  "condition": "same tenantId and requestKey already settled",
+  "consequences": [
+    {
+      "return": "existing ledger"
+    },
+    {
+      "deny": "duplicate_points_adjust"
+    }
+  ],
+  "priority": 100,
+  "owner": "community-team",
+  "tests": [
+    {
+      "given": {
+        "exists": true
+      },
+      "expect": {
+        "duplicate_points_adjust": true
+      }
+    },
+    {
+      "given": {
+        "exists": false
+      },
+      "expect": {
+        "duplicate_points_adjust": false
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

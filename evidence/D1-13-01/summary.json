@@ -1,0 +1,25 @@
+{
+  "task": "D1-13-01",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:59:25+08:00",
+  "checks": [
+    {
+      "name": "d11301-ui-schema",
+      "ok": true,
+      "output": "ui schema verified: whitelist validation, action binding, streaming generation, legacy fallback"
+    }
+  ],
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_e2e": "passed",
+    "e_parity": "passed",
+    "e_sec": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_e2e.json 声明 generate→validate→save→fallback 端到端流程，实际无任何运行/HTTP/单测产物（verify_d11301 只做 Token 子串与 bypass_scan 后硬编码写出）"
+}

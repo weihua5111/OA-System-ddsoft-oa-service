@@ -1,0 +1,7 @@
+{
+  "task": "D1-12-01",
+  "status": "passed",
+  "secretPolicy": "apiKeyRef only secret:// or env://, raw key rejected",
+  "dataResidency": "sensitiveData forces CN region",
+  "audit": "promptAuditHash, raw prompt not persisted"
+}

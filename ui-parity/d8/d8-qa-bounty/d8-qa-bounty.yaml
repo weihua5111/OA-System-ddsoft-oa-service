@@ -1,0 +1,15 @@
+suite: d8-qa-bounty-parity
+version: "1.0.0"
+cases:
+  - id: parity-01
+    classic: "/answer"
+    agentAction: d8.qa.draft
+    assert: ["classic question/answer/adopt/settle", object_fields_equal, audit_present, event_present]
+  - id: parity-02
+    classic: "/answer"
+    agentAction: d8.qa.draft
+    assert: ["agent AI-labeled draft + human adoption", object_fields_equal, audit_present, event_present]
+  - id: parity-03
+    classic: "/answer"
+    agentAction: d8.qa.draft
+    assert: ["bounty points equality", object_fields_equal, audit_present, event_present]

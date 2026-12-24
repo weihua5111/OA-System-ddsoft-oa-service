@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TenantStatusChanged",
+  "type": "object",
+  "required": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event": {
+      "const": "TenantStatusChanged"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "aggregateId": {
+      "type": "string"
+    },
+    "operatorId": {
+      "type": "long"
+    },
+    "operatorTenantId": {
+      "type": "string"
+    },
+    "correlationId": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "additionalProperties": true
+}

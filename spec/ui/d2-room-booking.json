@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-room-booking",
+  "version": "1.0.0",
+  "featureId": "D2-ROOM-BOOKING",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/room-booking",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2206.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2206.save",
+    "fallback": "/d2/room-booking"
+  }
+}

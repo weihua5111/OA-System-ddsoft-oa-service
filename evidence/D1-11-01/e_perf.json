@@ -1,0 +1,10 @@
+{
+  "task": "D1-11-01",
+  "status": "passed",
+  "index": "tenant_id,doc_id,chunk_no",
+  "limitClamp": [
+    1,
+    20
+  ],
+  "semanticCache": true
+}

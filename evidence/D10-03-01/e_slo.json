@@ -1,0 +1,35 @@
+{
+  "task": "D10-03-01",
+  "check": "e_slo",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:24+00:00",
+  "ok": true,
+  "slo": {
+    "p95Ms": {
+      "actual": 174.587,
+      "budget": 300,
+      "source": "evidence/D8-PERF/e_perf.json (5000 VU, capacity disabled)"
+    },
+    "p99Ms": {
+      "actual": 296.244,
+      "budget": 800,
+      "source": "evidence/D8-PERF/e_perf.json (5000 VU, capacity disabled)"
+    },
+    "errorRate": {
+      "actual": 0,
+      "budget": 0.001
+    },
+    "capacityGuard5xx": {
+      "actual": 0,
+      "budget": 0
+    },
+    "capacityGuard429": {
+      "actual": 18945,
+      "expected": ">0 shedding"
+    },
+    "chaosRecovery": {
+      "status": "passed",
+      "failed": []
+    }
+  }
+}

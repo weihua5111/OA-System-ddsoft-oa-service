@@ -1,0 +1,24 @@
+{
+  "task": "D0-01-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T23:01:24+08:00",
+  "checks": [
+    {
+      "name": "d001-contract-test-migration",
+      "ok": true,
+      "output": "7 action tests PASS; 10 actions/8 events lint PASS; migration backfill 2/2, idempotent, rollback PASS; E-SEC/E-PARITY/E-DOC present"
+    }
+  ],
+  "evidenceSummary": {
+    "e_migration": "passed",
+    "e_parity": "passed",
+    "e_sec": "passed",
+    "e_unit": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "在真实库 oa_e2e_d001_20261223 跑迁移回填/回滚并跑 7 项单测",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

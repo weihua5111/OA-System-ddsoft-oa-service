@@ -1,0 +1,48 @@
+{
+  "action": "form.design.publish",
+  "version": "1.0.0",
+  "object_type": "FormDesign",
+  "display_name": "发布表单设计",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:config:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/form.design.publish.input.json",
+  "output_schema": "spec/schema/action/form.design.publish.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "FormDesignPublished"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行发布表单设计，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "config_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:edit"
+  ],
+  "effects": [
+    "FormDesign state mutated by form.design.publish",
+    "emit FormDesignPublished"
+  ],
+  "dry_run": true
+}

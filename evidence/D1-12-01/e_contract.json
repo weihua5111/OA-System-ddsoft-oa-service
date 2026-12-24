@@ -1,0 +1,11 @@
+{
+  "task": "D1-12-01",
+  "status": "passed",
+  "endpoints": [
+    "/model-gateway/endpoints",
+    "/route",
+    "/invoke",
+    "/usage"
+  ],
+  "providers": "multi-endpoint registry with capability/priority"
+}

@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-10-01 问答与社区.
+suite: d2-qa-community
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/qa-community/save"
+    agentAction: d2211.save
+    assert: [biz_key_equal, event_D2QaAiAnswerDrafted, audit_present]

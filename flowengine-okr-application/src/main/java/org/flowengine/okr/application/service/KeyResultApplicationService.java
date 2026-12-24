@@ -4,11 +4,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.okr.application.cmd.OkrPlanCmd;
 import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.enums.ConfidenceEnum;
+import org.flowengine.okr.domain.enums.KrDirectionEnum;
+import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
+import org.flowengine.okr.domain.enums.KrTypeEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -24,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -82,6 +89,15 @@ public class KeyResultApplicationService {
         // 只有目标负责人或目标参与人可以新建 KR。
         // 前端按同一口径隐藏入口，但前端隐藏不是权限——直接调接口也必须被这道闸门拦住。
         assertCanCreateKr(objective);
+        return persistNewKeyResult(kr, objective);
+    }
+
+    /**
+     * 新建 KR 的落库段（权限校验之后）：周期可写守卫 → 继承归属 → 指标三值校验 → 补缺省值 → 落库 → 留痕。
+     * 抽出来供 {@link #create(FeOkrKeyResult)} 与能力入口 {@link #createFromCapability} 共用，
+     * 两条路径的领域规则完全一致，只有权限判定口径不同（界面用登录态 + 参与人，能力用显式 userId + 作者）。
+     */
+    private Long persistNewKeyResult(FeOkrKeyResult kr, FeOkrObjective objective) {
         // 归档只读：KR 挂在目标上，目标挂在周期上，写之前必须一路问到周期状态
         assertCycleWritable(requireCycle(objective.getCycleId()));
         // 周期继承自目标，避免 KR 与 O 分属不同周期造成统计口径分裂
@@ -92,6 +108,149 @@ public class KeyResultApplicationService {
         // M7 自动留痕：新建只有一侧有值，原因没给就记「新建」
         changeRecorder.recordCreate(OkrChangeRecorder.TYPE_KEY_RESULT, id, kr.getCycleId(), kr, null);
         return id;
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：为目标新增关键结果（等价 okr.kr.create 直写语义）。
+     *
+     * <p>仅目标负责人/创建人可建（与原直写 OKR_OWNER 口径一致，不依赖登录态）。
+     * <p>与原直写的映射与差异（已登记 ADR-002 领域侧差异）：
+     * <ul>
+     *   <li>metricType 落领域合法码 numeric（原直写 'number' 非法）；krType 落 committed（原 'number' 非法）；</li>
+     *   <li>direction 按三值自洽推导：target &lt; start 取 decrease，否则 increase（原固定 'up'，
+     *       但原进度公式对 target&lt;start 走逆向分支，推导方向与之等价，且过领域方向自洽校验）；</li>
+     *   <li>confidence 固定 on_track（原直写 1；能力入参无 confidence）；</li>
+     *   <li>领域要求 start ≠ target（原直写允许相等，领域将拒绝）。</li>
+     * </ul>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createFromCapability(String tenantId, Long userId, Long objectiveId,
+                                                    String title, String description, String unit,
+                                                    BigDecimal startValue, BigDecimal targetValue,
+                                                    BigDecimal currentValue) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "KeyResultApplicationService.create");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        if (objectiveId == null) {
+            throw new ServiceException("objectiveId 不能为空");
+        }
+        String normalizedTitle = requireCapabilityText(title, "title", 300, true);
+        String normalizedDescription = requireCapabilityText(description, "description", 5000, false);
+        String normalizedUnit = requireCapabilityText(unit, "unit", 32, false);
+
+        FeOkrObjective objective = objectiveRepository.selectById(objectiveId);
+        if (objective == null || !objective.isAuthor(userId)) {
+            throw new ServiceException("目标不存在或仅负责人可添加 KR: id=" + objectiveId);
+        }
+        BigDecimal start = startValue == null ? BigDecimal.ZERO : startValue;
+        BigDecimal target = targetValue == null ? new BigDecimal("100") : targetValue;
+        BigDecimal current = currentValue == null ? BigDecimal.ZERO : currentValue;
+
+        FeOkrKeyResult kr = new FeOkrKeyResult();
+        kr.setObjectiveId(objectiveId);
+        kr.setTitle(normalizedTitle);
+        kr.setDescription(normalizedDescription);
+        kr.setUnit(normalizedUnit);
+        kr.setMetricType(KrMetricTypeEnum.NUMERIC.getCode());
+        kr.setKrType(KrTypeEnum.COMMITTED.getCode());
+        kr.setDirection(target.compareTo(start) < 0
+                ? KrDirectionEnum.DECREASE.getCode() : KrDirectionEnum.INCREASE.getCode());
+        kr.setStartValue(start);
+        kr.setTargetValue(target);
+        kr.setCurrentValue(current);
+        kr.setOwnerId(userId);
+        kr.setWeight(new BigDecimal("100"));
+        kr.setConfidence(ConfidenceEnum.ON_TRACK.getCode());
+        kr.setStatus("active");
+        kr.setSortOrder(1);
+        Long id = persistNewKeyResult(kr, objective);
+        // 领域新建不生成 kr_no（界面可后补），能力侧输出契约要求 krNo="KR"+id，与原直写一致
+        if (org.flowengine.common.core.utils.StringUtils.isBlank(kr.getKrNo())) {
+            kr.setKrNo("KR" + id);
+            keyResultRepository.update(kr);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("krId", String.valueOf(id));
+        out.put("krNo", kr.getKrNo());
+        out.put("created", true);
+        return out;
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：更新关键结果（等价 okr.kr.update 直写语义）。
+     *
+     * <p>仅目标负责人/创建人可改（原直写 OKR_OWNER 挂在所属目标上）。
+     * <p>title/status/confidence 为空表示不改；currentValue 为 null 表示不改。
+     * <p>差异（已登记 ADR-002 领域侧差异）：
+     * <ul>
+     *   <li>currentValue 经 {@link FeOkrKeyResult#applyReading(BigDecimal)} 写入，同时回写
+     *       current_value / progress / score 三字段，但不产生打卡记录、无 requireMetricValue 门禁；
+     *       原直写只改 current_value 与 progress（不写 score）；</li>
+     *   <li>confidence 接收领域枚举码（on_track/at_risk/off_track），原能力为 0-1 数值，
+     *       数值→枚举的契约映射由网关/能力层处理（ADR-002 决策 1）；</li>
+     *   <li>归档周期拒绝修改（原直写不校验）。</li>
+     * </ul>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateFromCapability(String tenantId, Long userId, Long krId,
+                                                    String title, BigDecimal currentValue,
+                                                    String status, String confidence) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "KeyResultApplicationService.update");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        FeOkrKeyResult exist = requireExists(krId);
+        FeOkrObjective objective = exist.getObjectiveId() == null
+                ? null : objectiveRepository.selectById(exist.getObjectiveId());
+        if (objective == null || !objective.isAuthor(userId)) {
+            throw new ServiceException("KR 不存在或仅目标负责人可更新: id=" + krId);
+        }
+        assertCycleWritable(requireCycle(exist.getCycleId()));
+        String normalizedTitle = requireCapabilityText(title, "title", 300, false);
+        String normalizedStatus = requireCapabilityText(status, "status", 32, false);
+        String normalizedConfidence = requireCapabilityText(confidence, "confidence", 16, false);
+        if (normalizedConfidence != null) {
+            FeOkrCheckin.validateConfidence(normalizedConfidence);
+        }
+        Map<String, Object> before = changeRecorder.trace(exist);
+        if (normalizedTitle != null) {
+            exist.setTitle(normalizedTitle);
+        }
+        if (normalizedStatus != null) {
+            exist.setStatus(normalizedStatus);
+        }
+        if (normalizedConfidence != null) {
+            exist.setConfidence(normalizedConfidence);
+        }
+        if (currentValue != null) {
+            exist.applyReading(currentValue);
+        }
+        exist.setUpdateBy(userId);
+        keyResultRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_KEY_RESULT, exist.getId(),
+                exist.getCycleId(), before, exist, null);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("krId", String.valueOf(krId));
+        out.put("progress", currentValue == null ? null : exist.getProgress());
+        out.put("currentValue", currentValue);
+        out.put("updated", true);
+        return out;
+    }
+
+    /** 能力入参文本校验：required=true 时非空必填；空白且非必填返回 null 表示「未传不改」。 */
+    private static String requireCapabilityText(String raw, String field, int maxLength, boolean required) {
+        if (raw == null || raw.isBlank()) {
+            if (required) {
+                throw new ServiceException(field + " 不能为空");
+            }
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() > maxLength) {
+            throw new ServiceException(field + " 长度不能超过 " + maxLength);
+        }
+        return trimmed;
     }
 
     /**

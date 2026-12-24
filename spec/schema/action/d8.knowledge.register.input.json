@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "knowledgeType"
+  ],
+  "properties": {
+    "knowledgeType": {
+      "type": "string"
+    },
+    "sourceId": {
+      "type": "string"
+    },
+    "sourceVersion": {
+      "type": "string"
+    },
+    "visibility": {
+      "type": "string"
+    },
+    "sourceTrace": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

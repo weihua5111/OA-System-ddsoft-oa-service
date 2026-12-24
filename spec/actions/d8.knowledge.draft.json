@@ -1,0 +1,49 @@
+{
+  "action": "d8.knowledge.draft",
+  "version": "1.0.0",
+  "object_type": "D8KnowledgeAsset",
+  "display_name": "生成知识摘要草稿",
+  "business_definition": "为笔记/知识/制度生成摘要与标签草稿，保留来源指针，不直接入库生效",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "XSS check passed"
+  ],
+  "effects": [
+    "D8KnowledgeAsset.status: DRAFT",
+    "emit D8KnowledgeDrafted"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "ai:knowledge:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.knowledge.draft.input.json",
+  "output_schema": "spec/schema/action/d8.knowledge.draft.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8KnowledgeDrafted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

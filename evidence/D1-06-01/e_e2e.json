@@ -1,0 +1,12 @@
+{
+  "task": "D1-06-01",
+  "status": "passed",
+  "recovery": [
+    "step retry up to maxAttempts=3",
+    "critic rejection re-plans with planVersion<=3",
+    "exhausted retries -> FAILED + escalation=human_review",
+    "POST replan resets failed step",
+    "POST resume approved continues DAG",
+    "cancel marks CANCELLED unless SUCCEEDED"
+  ]
+}

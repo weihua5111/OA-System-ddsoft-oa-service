@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2CollabTaskLifecycleActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "collab.task.create",
+  "permissions": [
+    "task:task:edit",
+    "task:task:add"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-02-01",
+  "verifiedAt": "2026-12-24T21:23:20+08:00"
+}

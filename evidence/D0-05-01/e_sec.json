@@ -1,0 +1,13 @@
+{
+  "task": "D0-05-01",
+  "status": "passed",
+  "permissionChecks": [
+    "system:oss:upload",
+    "system:oss:remove",
+    "system:oss:list",
+    "system:oss:query"
+  ],
+  "tenantRequired": true,
+  "recycleSoftDelete": true,
+  "archiveOnlyPurge": true
+}

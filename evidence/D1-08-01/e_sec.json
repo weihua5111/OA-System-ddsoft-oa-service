@@ -1,0 +1,7 @@
+{
+  "task": "D1-08-01",
+  "status": "passed",
+  "permissionCeiling": "exact action list, wildcard forbidden",
+  "upgradeEscalationBlocked": true,
+  "checkEndpoint": "GET /digital-employees/{code}/permission-check"
+}

@@ -40,6 +40,11 @@ public class FormFieldVersionRepositoryImpl implements FormFieldVersionRepositor
         return fieldVersionMapper.deleteById(id) > 0;
     }
 
+    @Override
+    public int selectMaxVersionNo(String formId, String fieldProp) {
+        return fieldVersionMapper.selectMaxVersionNo(formId, fieldProp);
+    }
+
     private FormFieldVersion convertToFieldVersion(FormFieldVersionPO po) {
         if (po == null) return null;
         return FormFieldVersion.builder()

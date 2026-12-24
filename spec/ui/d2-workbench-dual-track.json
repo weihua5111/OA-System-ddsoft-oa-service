@@ -1,0 +1,35 @@
+{
+  "uiSchemaId": "d2-workbench-dual-track",
+  "version": "1.0.0",
+  "featureId": "D2-WORKBENCH-DUAL-TRACK",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/fe/home/panel/user",
+    "component": "src/views/home/index.vue"
+  },
+  "components": [
+    {
+      "type": "CardGrid",
+      "source": "workbench.layout.cards",
+      "cards": [
+        "backlog",
+        "calendar",
+        "message",
+        "quickApp",
+        "aiSuggestion"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "workbench.layout.save",
+        "workbench.layout.pin"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "workbench.layout.save",
+    "pin": "workbench.layout.pin",
+    "fallback": "/fe/home/panel/user"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "task": "D10-08-01",
+  "check": "e_sbom",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:07+00:00",
+  "ok": true,
+  "path": "evidence/D10-08-01/sbom.cdx.json",
+  "directDependencies": 146,
+  "sha256": "431071d9c0d65a3cc06d6026d08ed4ae8598fb9ae8495a79716b7d68899fbe43",
+  "scopeNote": "由根 pom.xml 声明依赖生成 CycloneDX 1.5 直接依赖 SBOM；传递依赖由 CI Trivy/SCA 覆盖"
+}

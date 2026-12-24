@@ -1,0 +1,43 @@
+{
+  "task": "D8-DB",
+  "status": "passed",
+  "verifiedAt": "2026-12-24T20:20:00+08:00",
+  "verifiedBy": "主会话只读复核（docker exec oa-postgres psql，仅 SELECT）",
+  "checks": [
+    {
+      "name": "d8db-objects-exist",
+      "ok": true,
+      "output": "information_schema.tables: sys_d8_content_governance / sys_d8_community_governance / sys_d8_qa_governance / sys_d8_exam_governance / sys_d8_knowledge_governance 共 5 张表均存在"
+    },
+    {
+      "name": "d8db-indexes-exist",
+      "ok": true,
+      "output": "pg_indexes: uk_d8_content_req / idx_d8_content_status / uk_d8_community_req / idx_d8_community_subject / uk_d8_qa_req / uk_d8_qa_settle / idx_d8_qa_question / uk_d8_exam_req / uk_d8_exam_publish / idx_d8_exam_sheet / uk_d8_knowledge_req / idx_d8_knowledge_owner 共 12 个索引均存在（另含 5 个主键索引）"
+    },
+    {
+      "name": "d8db-smoke-rolled-back",
+      "ok": true,
+      "output": "5 张表行数均为 0，与 db_regression.json 自述的「冒烟行已回滚」一致（仅能间接印证，无执行日志）"
+    },
+    {
+      "name": "d8db-flyway-untouched",
+      "ok": true,
+      "output": "flyway_schema_history 最高成功版本仍为 20270106.01，D8 迁移未写入 Flyway 历史（与自述一致）"
+    },
+    {
+      "name": "d8db-migration-files",
+      "ok": true,
+      "output": "script/ddl/postgresql/migrations/V20270130_01~05__d8_*_governance.sql 共 5 个迁移文件存在"
+    }
+  ],
+  "notVerified": [
+    "仓库内没有任何脚本或日志引用 evidence/D8-DB，执行过程不可复现",
+    "db_regression.json 中的 tablesBefore=1350 / tablesAfter=1355 无法回溯核对（当前 public 表数 1370，含后续并行会话新增对象）"
+  ],
+  "evidenceGrade": "E-B",
+  "method": "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "db_regression.json 自述「直接在真实库执行 D8 DDL、冒烟行已回滚」，但仓库内没有任何脚本或日志引用 evidence/D8-DB，过程不可复现；主会话已用只读 psql 独立复核：5 张 sys_d8_* 表与 12 个索引确实存在、5 表均 0 行、flyway_schema_history 最高版本仍为 20270106.01（未被 D8 迁移污染），结论成立但仅到「对象存在」这一层"
+}

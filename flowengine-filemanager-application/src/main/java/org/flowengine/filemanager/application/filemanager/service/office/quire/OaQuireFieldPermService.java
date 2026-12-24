@@ -185,7 +185,7 @@ public class OaQuireFieldPermService {
     }
 
     private static String tenantId() {
-        String tenantId = LoginHelper.getTenantId();
-        return tenantId == null || tenantId.isBlank() ? "000000" : tenantId;
+        return org.flowengine.common.tenant.helper.TenantIsolationGuard.requireTenantId();
     }
 }
+

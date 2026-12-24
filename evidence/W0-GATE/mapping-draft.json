@@ -1,0 +1,907 @@
+{
+  "generatedBy": "scripts/ai-native/wave0_gate.py",
+  "note": "自动候选，仅供人工确认；确认后写入 spec/mapping/action-capability.json",
+  "candidates": [
+    {
+      "action": "collab.task.assign",
+      "candidate": "task.assign",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.task.transfer",
+        "workflow.task.reject",
+        "workflow.task.approve"
+      ]
+    },
+    {
+      "action": "collab.task.complete",
+      "candidate": "task.complete",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.task.transfer",
+        "workflow.task.reject",
+        "workflow.task.approve"
+      ]
+    },
+    {
+      "action": "collab.task.create",
+      "candidate": "task.create",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.task.transfer",
+        "workflow.task.reject",
+        "workflow.task.approve"
+      ]
+    },
+    {
+      "action": "d2202.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2202.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2203.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2203.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2204.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2204.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2205.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2205.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2206.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2206.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2207.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2207.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2208.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2208.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2209.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2209.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2210.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2210.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2211.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2211.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2212.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d2212.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30101.publish",
+      "candidate": "form.design.publish",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30101.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30102.decide",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30102.start",
+      "candidate": "workflow.instance.start",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30102.transfer",
+      "candidate": "workflow.task.transfer",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30103.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30103.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30201.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30201.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30202.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30202.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30301.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30301.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30401.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30401.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30501.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30501.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30502.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30502.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30601.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30601.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30701.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30701.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30801.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30801.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30901.act",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d30901.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.community.appeal",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.community.moderate",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.community.points.adjust",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.community.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.content.draft",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.content.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.content.review",
+      "candidate": "okr.review.list",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.exam.cheat.flag",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.exam.grade.ai",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.exam.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.exam.score.review",
+      "candidate": "okr.review.list",
+      "confidence": 0.25,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.knowledge.draft",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.knowledge.expire",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.knowledge.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.knowledge.register",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.qa.adopt",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.qa.draft",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "d8.qa.duplicate.check",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "form.design.publish",
+      "candidate": "form.design.publish",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.design.update",
+        "form.design.list",
+        "form.design.detail"
+      ]
+    },
+    {
+      "action": "notice.publish",
+      "candidate": "notice.send",
+      "confidence": 0.5,
+      "ambiguous": false,
+      "alternatives": [
+        "notice.unread.list",
+        "form.design.publish"
+      ]
+    },
+    {
+      "action": "org.dept.create",
+      "candidate": "org.dept.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "studio.project.create",
+        "studio.page.create"
+      ]
+    },
+    {
+      "action": "org.dept.delete",
+      "candidate": "org.dept.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "task.delete",
+        "org.user.search",
+        "org.user.detail"
+      ]
+    },
+    {
+      "action": "org.dept.query",
+      "candidate": "org.dept.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "org.user.search",
+        "org.user.detail",
+        "org.post.list"
+      ]
+    },
+    {
+      "action": "org.dept.update",
+      "candidate": "org.dept.list",
+      "confidence": 0.67,
+      "ambiguous": false,
+      "alternatives": [
+        "task.update",
+        "task.status.update",
+        "org.user.search"
+      ]
+    },
+    {
+      "action": "org.position.create",
+      "candidate": "task.create",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.project.create",
+        "studio.page.create",
+        "project.issue.create"
+      ]
+    },
+    {
+      "action": "org.position.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.search",
+        "org.user.detail",
+        "org.post.list"
+      ]
+    },
+    {
+      "action": "org.position.query",
+      "candidate": "org.user.search",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.dept.list"
+      ]
+    },
+    {
+      "action": "org.position.update",
+      "candidate": "task.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.status.update",
+        "org.user.search",
+        "org.user.detail"
+      ]
+    },
+    {
+      "action": "org.role.auth-user.grant",
+      "candidate": "org.user.search",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.form.template.list"
+      ]
+    },
+    {
+      "action": "org.role.auth-user.revoke",
+      "candidate": "org.user.search",
+      "confidence": 0.25,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.form.template.list"
+      ]
+    },
+    {
+      "action": "org.role.create",
+      "candidate": "task.create",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.project.create",
+        "studio.page.create",
+        "project.issue.create"
+      ]
+    },
+    {
+      "action": "org.role.data-scope",
+      "candidate": "org.user.search",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.dept.list"
+      ]
+    },
+    {
+      "action": "org.role.delete",
+      "candidate": "task.delete",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.search",
+        "org.user.detail",
+        "org.post.list"
+      ]
+    },
+    {
+      "action": "org.role.query",
+      "candidate": "org.user.search",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.dept.list"
+      ]
+    },
+    {
+      "action": "org.role.status",
+      "candidate": "task.status.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.search",
+        "org.user.detail",
+        "org.post.list"
+      ]
+    },
+    {
+      "action": "org.role.update",
+      "candidate": "task.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.status.update",
+        "org.user.search",
+        "org.user.detail"
+      ]
+    },
+    {
+      "action": "org.tree.query",
+      "candidate": "org.user.search",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.dept.list"
+      ]
+    },
+    {
+      "action": "org.user.create",
+      "candidate": "org.user.search",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "task.create",
+        "studio.project.create"
+      ]
+    },
+    {
+      "action": "org.user.delete",
+      "candidate": "org.user.search",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "task.delete",
+        "org.post.list"
+      ]
+    },
+    {
+      "action": "org.user.query",
+      "candidate": "org.user.search",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.dept.list"
+      ]
+    },
+    {
+      "action": "org.user.reset-password",
+      "candidate": "org.user.search",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.dept.list"
+      ]
+    },
+    {
+      "action": "org.user.role.grant",
+      "candidate": "org.user.search",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.form.template.list"
+      ]
+    },
+    {
+      "action": "org.user.role.query",
+      "candidate": "org.user.search",
+      "confidence": 0.5,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "org.post.list",
+        "org.form.template.list"
+      ]
+    },
+    {
+      "action": "org.user.status",
+      "candidate": "org.user.search",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "task.status.update",
+        "org.post.list"
+      ]
+    },
+    {
+      "action": "org.user.update",
+      "candidate": "org.user.search",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "org.user.detail",
+        "task.update",
+        "task.status.update"
+      ]
+    },
+    {
+      "action": "platform.package.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.package.status",
+      "candidate": "task.status.update",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.package.sync",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.quota.get",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.quota.update",
+      "candidate": "task.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.status.update",
+        "okr.update",
+        "okr.kr.update"
+      ]
+    },
+    {
+      "action": "platform.tenant.create",
+      "candidate": "task.create",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.project.create",
+        "studio.page.create",
+        "project.issue.create"
+      ]
+    },
+    {
+      "action": "platform.tenant.query",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.tenant.status",
+      "candidate": "task.status.update",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.tenant.switch",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "platform.tenant.update",
+      "candidate": "task.update",
+      "confidence": 0.33,
+      "ambiguous": true,
+      "alternatives": [
+        "task.status.update",
+        "okr.update",
+        "okr.kr.update"
+      ]
+    },
+    {
+      "action": "workbench.layout.cards",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "workbench.layout.pin",
+      "candidate": null,
+      "confidence": 0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "workbench.layout.save",
+      "candidate": "form.data.save",
+      "confidence": 0.33,
+      "ambiguous": false,
+      "alternatives": []
+    }
+  ]
+}

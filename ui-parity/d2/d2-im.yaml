@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-06-01 IM 消息与敏感拦截.
+suite: d2-im
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/im/save"
+    agentAction: d2207.save
+    assert: [biz_key_equal, event_D2ImReplyDrafted, audit_present]

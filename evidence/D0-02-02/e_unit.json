@@ -1,0 +1,7 @@
+{
+  "task": "D0-02-02",
+  "status": "passed",
+  "command": "python scripts/ai-native/tests/test_ai_native.py",
+  "exitCode": 0,
+  "tail": "ontroller_permissions_and_tables (__main__.InventoryTests.test_scans_controller_permissions_and_tables) ... ok\ntest_repository_spec_pack_passes (__main__.SpecLintTests.test_repository_spec_pack_passes) ... ok\ntest_validator_rejects_missing_and_extra_fields (__main__.SpecLintTests.test_validator_rejects_missing_and_extra_fields) ... ok\ntest_d10_09_profile_passes (__main__.VerifyTests.test_d10_09_profile_passes) ... ok\ntest_gs03_profile_passes (__main__.VerifyTests.test_gs03_profile_passes) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 12.603s\n\nOK\n"
+}

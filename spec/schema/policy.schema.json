@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/policy.schema.json",
+  "title": "PolicyRule",
+  "type": "object",
+  "required": ["policy", "version", "effect", "subjects", "resources", "condition", "require", "audit"],
+  "properties": {
+    "policy": { "type": "string", "minLength": 3 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "effect": { "type": "string", "enum": ["allow", "deny"] },
+    "subjects": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "resources": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "condition": { "type": "string", "minLength": 1 },
+    "require": { "type": "array", "items": { "type": "string" } },
+    "deny_message": { "type": "string" },
+    "audit": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

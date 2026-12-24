@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.filemanager.application.filemanager.dto.BatchRestoreResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileRequest;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileResultDTO;
@@ -244,6 +245,43 @@ public class FeFileOperationService {
         } else {
             fileCoverService.generateCoverAsync(fileId);
         }
+    }
+
+    /**
+     * 删除本人创建的文件至回收站（AI 能力 file.delete 的领域写入口）。
+     * <p>
+     * 语义与能力原 SQL 对齐：仅创建人本人、未逻辑删除的文件可删；不存在/非本人返回 false 由调用方转错误。
+     * 落库走 {@link #moveToRecycle(List, String)} 标准口径（recycle_flag='1' + 回收站台账 +
+     * FileRecycledEvent + 缓存失效），而非直接置 del_flag='1'；列表侧同时过滤 del_flag 与
+     * recycle_flag，可见性一致。
+     *
+     * @return 文件存在、属于本人且已（或已在）回收站时返回 true
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteOwnFile(String tenantId, Long fileId, String userId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "FeFileOperationService.deleteOwnFile");
+        if (fileId == null) {
+            throw new ServiceException("文件ID不能为空");
+        }
+        if (userId == null || userId.isBlank()) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            return false;
+        }
+        FileLibrary fileLibrary = fileOpt.get();
+        if ("1".equals(fileLibrary.getDelFlag())) {
+            return false;
+        }
+        if (!userId.equals(String.valueOf(fileLibrary.getCreateBy()))) {
+            return false;
+        }
+        // 已在回收站：幂等返回成功，不再重复插入回收站台账
+        if ("1".equals(fileLibrary.getRecycleFlag())) {
+            return true;
+        }
+        return moveToRecycle(List.of(fileId), userId);
     }
 
     /**

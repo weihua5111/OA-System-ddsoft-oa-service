@@ -1,0 +1,16 @@
+{
+  "task": "D0-04-01",
+  "status": "passed",
+  "classicEndpointsPreserved": [
+    "GET /system/notice/list",
+    "GET /system/notice/{noticeId}",
+    "POST /system/notice",
+    "PUT /system/notice",
+    "DELETE /system/notice/{noticeIds}"
+  ],
+  "newEndpoints": [
+    "GET /system/notice/events/{noticeId}",
+    "POST /system/notice/draft"
+  ],
+  "sharedPort": "SysNoticeController -> NoticeGovernanceActionPort -> NoticeGovernanceActionService"
+}

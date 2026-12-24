@@ -1,0 +1,49 @@
+{
+  "action": "d30901.act",
+  "version": "1.0.0",
+  "object_type": "D3DesktopSync",
+  "display_name": "状态一致校验与降级",
+  "business_definition": "状态一致校验与降级",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "桌面端与 Web 共用身份/状态口径，断网/弱网降级队列不丢状态，本地凭据不落库"
+  ],
+  "effects": [
+    "D3DesktopSync mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "system:desktop:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30901.act.input.json",
+  "output_schema": "spec/schema/action/d30901.act.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3DesktopSynced",
+    "D3DesktopDegraded"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

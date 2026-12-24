@@ -1,0 +1,115 @@
+{
+  "object_type": "User",
+  "version": "1.0.0",
+  "display_name": "用户",
+  "module": "flowengine-system",
+  "primary_key": "userId",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "userId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "userName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "nickName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "phonenumber",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "states": [
+    "0",
+    "1"
+  ],
+  "transitions": [
+    {
+      "from": "0",
+      "to": "1",
+      "action": "org.user.status"
+    },
+    {
+      "from": "1",
+      "to": "0",
+      "action": "org.user.status"
+    }
+  ],
+  "actions": [
+    "org.user.query",
+    "org.user.create",
+    "org.user.update",
+    "org.user.delete",
+    "org.user.status",
+    "org.user.reset-password",
+    "org.user.role.query",
+    "org.user.role.grant"
+  ],
+  "events": [
+    "UserCreated",
+    "UserDeleted",
+    "UserPasswordReset",
+    "UserRolesGranted",
+    "UserStatusChanged",
+    "UserUpdated"
+  ],
+  "context_providers": [
+    "org.context.tenant-tree"
+  ],
+  "relations": [
+    {
+      "name": "dept",
+      "target": "Dept",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "roles",
+      "target": "Role",
+      "cardinality": "many-to-many"
+    }
+  ],
+  "owner": "org-platform-team",
+  "table": "sys_user"
+}

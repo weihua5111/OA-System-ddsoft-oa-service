@@ -175,7 +175,12 @@ public class CommunityArticleRepositoryImpl implements CommunityArticleRepositor
 
     @Override
     public int insertArticle(ArticleInfo entity) {
-        return articleMapper.insert(BeanUtil.copyProperties(entity, org.flowengine.community.infrastructure.community.persistence.ArticleInfoPO.class));
+        ArticleInfoPO po = BeanUtil.copyProperties(entity,
+                org.flowengine.community.infrastructure.community.persistence.ArticleInfoPO.class);
+        int rows = articleMapper.insert(po);
+        // 雪花 ID 由 MP 在 PO 侧生成，回写域实体（调用方 insert 后即读 entity.getId()）
+        entity.setId(po.getId());
+        return rows;
     }
 
     @Override

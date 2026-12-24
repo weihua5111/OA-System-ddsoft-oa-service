@@ -1,0 +1,15 @@
+suite: d8-knowledge-policy-parity
+version: "1.0.0"
+cases:
+  - id: parity-01
+    classic: "/ai/knowledge"
+    agentAction: d8.knowledge.draft
+    assert: ["classic note/ai/knowledge/policy browse", object_fields_equal, audit_present, event_present]
+  - id: parity-02
+    classic: "/ai/knowledge"
+    agentAction: d8.knowledge.draft
+    assert: ["agent draft + human register + source trace", object_fields_equal, audit_present, event_present]
+  - id: parity-03
+    classic: "/ai/knowledge"
+    agentAction: d8.knowledge.draft
+    assert: ["visibility and privacy inheritance", object_fields_equal, audit_present, event_present]

@@ -1,0 +1,38 @@
+{
+  "task": "D1-03-01",
+  "status": "passed",
+  "actionCount": 83,
+  "v5SemanticFields": [
+    "business_definition",
+    "capability_type",
+    "preconditions",
+    "effects",
+    "dry_run",
+    "audience"
+  ],
+  "capabilityTypes": [
+    "COMMAND",
+    "DRAFT",
+    "QUERY"
+  ],
+  "riskLevels": [
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "specLint": {
+    "ontology": 28,
+    "actions": 83,
+    "events": 60,
+    "policies": 81,
+    "agents": 1,
+    "ui": 19,
+    "metrics": 6,
+    "glossary": 6,
+    "rules": 6,
+    "features": 20
+  },
+  "sourceOfTruth": "spec/actions + sys_action_definition(ACTIVE)"
+}

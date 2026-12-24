@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-05-02 会议室预约与冲突控制.
+suite: d2-room-booking
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/room-booking/save"
+    agentAction: d2206.save
+    assert: [biz_key_equal, event_D2RoomBooked, audit_present]

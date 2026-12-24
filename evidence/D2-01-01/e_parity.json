@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2WorkbenchActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "workbench.layout.save",
+  "permissions": [
+    "portal:layout:query",
+    "portal:layout:edit"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-01-01",
+  "verifiedAt": "2026-12-24T21:14:44+08:00"
+}

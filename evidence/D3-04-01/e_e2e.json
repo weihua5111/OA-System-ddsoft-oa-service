@@ -1,0 +1,19 @@
+{
+  "task": "D3-04-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/avue-config/list",
+    "POST /d3/avue-config/save",
+    "POST /d3/avue-config/act"
+  ],
+  "unitScenarios": [
+    "shouldMigrateAndRollback()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectHighRiskActionWithoutConfirmToken()",
+    "shouldRejectInvalidMigration()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

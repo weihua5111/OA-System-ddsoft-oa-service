@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/ui-schema.schema.json",
+  "title": "UISchema",
+  "type": "object",
+  "required": ["uiSchemaId", "version", "featureId", "mode", "fallback", "components", "bindings"],
+  "properties": {
+    "uiSchemaId": { "type": "string" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "featureId": { "type": "string" },
+    "mode": { "type": "string", "enum": ["generative", "deterministic", "hybrid"] },
+    "fallback": {
+      "type": "object",
+      "required": ["classicRoute", "component"],
+      "properties": {
+        "classicRoute": { "type": "string" },
+        "component": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "components": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "bindings": { "type": "object", "additionalProperties": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

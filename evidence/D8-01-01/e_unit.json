@@ -1,0 +1,14 @@
+{
+  "task": "D8-01-01",
+  "status": "passed",
+  "tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "aiDraftShouldStayDraftAndEmitEvent",
+    "aiPublishShouldBeRejected",
+    "duplicateRequestKeyShouldReturnExisting",
+    "humanReviewShouldPublishAndEmitEvent",
+    "xssScriptShouldBeBlocked"
+  ]
+}

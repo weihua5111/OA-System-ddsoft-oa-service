@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-03-01 SuperForm 配置/实例/协作/记录/表格.
+suite: d3-superform
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/superform/save"
+    agentAction: d30301.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/superform/act"
+    agentAction: d30301.act
+    assert: [state_machine_guarded, tenant_scoped]

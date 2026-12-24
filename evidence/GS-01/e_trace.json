@@ -1,0 +1,25 @@
+{
+  "task": "GS-01",
+  "check": "E-TRACE",
+  "status": "passed",
+  "checkedAt": "2026-12-23T15:33:53.546Z",
+  "aggregateId": "41",
+  "eventTypes": [
+    "CollabTaskCompleted",
+    "CollabTaskAssigned",
+    "CollabTaskCreated"
+  ],
+  "allPublished": true,
+  "traceHttpStatus": 200,
+  "traceCode": 200,
+  "replay": {
+    "code": 200,
+    "data": {
+      "eventId": "e8f0ae00-dd63-4674-b353-235034be71e3",
+      "success": true
+    },
+    "msg": "操作成功",
+    "success": true
+  },
+  "replayPassed": true
+}

@@ -131,7 +131,7 @@ class CrmCommunicationWriteScopeGuardTest {
         when(followupRepository.selectById(ID)).thenReturn(followup);
         asUser(() -> {
             ServiceException ex = assertThrows(ServiceException.class,
-                    () -> new FollowupApplicationService(followupRepository, null, null, null, null).detail(ID));
+                    () -> new FollowupApplicationService(followupRepository, null, null, null, null, null).detail(ID));
             assertEquals(403, ex.getCode());
             assertEquals("没有权限操作该跟进记录", ex.getMessage());
         });
@@ -188,7 +188,7 @@ class CrmCommunicationWriteScopeGuardTest {
         followup.setDeptId(OTHER_DEPT);
         when(followupRepository.selectById(ID)).thenReturn(followup);
         asUser(() -> assertEquals(403, assertThrows(ServiceException.class,
-                () -> new FollowupApplicationService(followupRepository, null, null, null, null).remove(ID)).getCode()));
+                () -> new FollowupApplicationService(followupRepository, null, null, null, null, null).remove(ID)).getCode()));
     }
 
     /* ---------------- 同口径下必须放行 ---------------- */

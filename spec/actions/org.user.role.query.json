@@ -1,0 +1,46 @@
+{
+  "action": "org.user.role.query",
+  "version": "1.0.0",
+  "object_type": "User",
+  "display_name": "查询用户授权角色",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:user:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/org-user-role-query.input.json",
+  "output_schema": "spec/schema/action/org-user-role-query.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "capability_type": "QUERY",
+  "business_definition": "以当前登录员工身份查询查询用户授权角色，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "user_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:user:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

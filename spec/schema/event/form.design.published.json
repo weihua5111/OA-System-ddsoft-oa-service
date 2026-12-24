@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["eventId","formId","tenantId"],"properties":{"eventId":{"type":"string"},"formId":{"type":"integer"},"tenantId":{"type":"string"}}}

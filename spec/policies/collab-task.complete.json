@@ -1,0 +1,11 @@
+{
+  "policy": "collab.task.complete",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["CollabTask"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:task:finish' && resource.isCollaborator",
+  "require": ["hitl.approval"],
+  "deny_message": "仅任务协作者可在人工确认后完成任务",
+  "audit": true
+}

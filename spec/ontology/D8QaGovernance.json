@@ -1,0 +1,110 @@
+{
+  "object_type": "D8QaGovernance",
+  "display_name": "D8 问答治理对象",
+  "module": "flowengine-system",
+  "table": "sys_d8_qa_governance",
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "questionId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "answerId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "action",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "DRAFT",
+        "ADOPT",
+        "SETTLE",
+        "FLAG"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "DRAFT",
+        "PENDING",
+        "ADOPTED",
+        "SETTLED",
+        "REJECTED"
+      ]
+    },
+    {
+      "name": "bountyPoints",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "aiGenerated",
+      "type": "boolean",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "PENDING",
+    "ADOPTED",
+    "SETTLED",
+    "REJECTED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "PENDING",
+      "action": "d8.qa.draft"
+    },
+    {
+      "from": "PENDING",
+      "to": "ADOPTED",
+      "action": "d8.qa.adopt"
+    },
+    {
+      "from": "ADOPTED",
+      "to": "SETTLED",
+      "action": "d8.qa.adopt"
+    }
+  ],
+  "version": "1.0.0",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "actions": [
+    "d8.qa.draft",
+    "d8.qa.adopt",
+    "d8.qa.duplicate.check"
+  ],
+  "events": [
+    "D8QaDraftCreated",
+    "D8QaAnswerAdopted",
+    "D8QaBountySettled"
+  ],
+  "context_providers": [
+    "d8qagovernance.context.standard"
+  ],
+  "relations": [],
+  "owner": "qa-team"
+}

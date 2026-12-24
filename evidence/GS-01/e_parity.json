@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "check": "E-PARITY",
+  "checks": [
+    {
+      "status": "passed",
+      "name": "CollabTaskActionServiceTest",
+      "command": "mvn -pl flowengine-oaproject-application -Dtest=CollabTaskActionServiceTest test"
+    },
+    {
+      "status": "passed",
+      "name": "OaTaskActionParityContractTest,OaTaskActionSecurityContractTest",
+      "command": "mvn -pl flowengine-oaproject-api -Dtest=OaTaskActionParityContractTest,OaTaskActionSecurityContractTest test"
+    },
+    {
+      "status": "passed",
+      "name": "spec_lint",
+      "command": "python scripts/ai-native/spec_lint.py"
+    }
+  ],
+  "notes": "Traditional page and AI/Agent gateway share CollabTaskActionService; create/assign/complete produce identical action effects and standard Outbox events.",
+  "task": "GS-01",
+  "verifiedAt": "2026-12-23T23:34:08.0272561+08:00",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1"
+}

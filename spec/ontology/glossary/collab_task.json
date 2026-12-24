@@ -1,0 +1,10 @@
+{
+  "term": "collab_task",
+  "version": "1.0.0",
+  "display_name": "协作任务",
+  "definition": "由创建人发起、可指派负责人并按状态机流转协同完成的工作事项",
+  "synonyms": ["协同任务", "任务单"],
+  "metric_refs": ["collab.task.completion_rate"],
+  "related_object_types": ["CollabTask", "User"],
+  "owner": "collab-task-team"
+}

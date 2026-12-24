@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/metric.schema.json",
+  "title": "Metric",
+  "type": "object",
+  "required": ["metric", "version", "display_name", "business_definition", "formula", "grain", "source", "owner", "authoritative", "test_cases"],
+  "properties": {
+    "metric": {"type": "string", "pattern": "^[a-z][a-z0-9_.]+$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "display_name": {"type": "string", "minLength": 1},
+    "business_definition": {"type": "string", "minLength": 1},
+    "formula": {"type": "string", "minLength": 1},
+    "grain": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "dimensions": {"type": "array", "items": {"type": "string"}},
+    "source": {"type": "object", "required": ["service"], "properties": {"object_types": {"type": "array", "items": {"type": "string"}}, "service": {"type": "string"}}},
+    "exclusions": {"type": "array", "items": {"type": "string"}},
+    "sensitivity": {"type": "string", "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"]},
+    "owner": {"type": "string", "minLength": 2},
+    "authoritative": {"type": "boolean"},
+    "test_cases": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["given", "expect"]}},
+    "deprecated": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

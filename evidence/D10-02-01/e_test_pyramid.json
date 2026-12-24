@@ -1,0 +1,25 @@
+{
+  "task": "D10-02-01",
+  "check": "e_test_pyramid",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:21+00:00",
+  "ok": true,
+  "unit": {
+    "surefireReports": 50,
+    "tests": 334,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "readAttempts": 1
+  },
+  "gateSelfTests": {
+    "rc": 0,
+    "tests": 8
+  },
+  "contractEval": {
+    "rc": 0,
+    "suites": 5,
+    "cases": 300,
+    "failed": 0
+  }
+}

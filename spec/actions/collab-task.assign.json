@@ -1,0 +1,48 @@
+{
+  "action": "collab.task.assign",
+  "version": "1.0.0",
+  "object_type": "CollabTask",
+  "display_name": "分派协作任务",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "task:task:assign"
+  ],
+  "data_scope": "tenant_and_task_collaborator",
+  "input_schema": "spec/schema/action/collab.task.assign.input.json",
+  "output_schema": "spec/schema/action/collab.task.assign.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "CollabTaskAssigned"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行分派协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "task_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:task:assign"
+  ],
+  "effects": [
+    "CollabTask state mutated by collab.task.assign",
+    "emit CollabTaskAssigned"
+  ],
+  "dry_run": true
+}

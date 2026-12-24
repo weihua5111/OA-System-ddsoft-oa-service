@@ -1,0 +1,6 @@
+{
+  "task": "D1-12-02",
+  "status": "passed",
+  "gate": "eval score >= 0.8 PASSED required",
+  "unreviewedActivationBlocked": true
+}

@@ -35,6 +35,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
+        <!-- 租户守卫 TenantIsolationGuard：能力写入口显式校验并绑定请求租户 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
 
         <!-- 统一响应格式 -->
         <dependency>

@@ -1,0 +1,22 @@
+{
+  "task": "D1-05-02",
+  "status": "passed",
+  "rowLevel": "dataScope obligation ALL/DEPT, tenant guard on every query",
+  "fieldLevel": {
+    "maskable": [
+      "phone",
+      "idCard",
+      "bankCard",
+      "salary",
+      "email",
+      "address"
+    ],
+    "mask": "***",
+    "superAdminBypass": true
+  },
+  "frontendIsNotSecurityBoundary": true,
+  "serverSideEnforcement": [
+    "@SaCheckPermission",
+    "Policy Kernel decide"
+  ]
+}

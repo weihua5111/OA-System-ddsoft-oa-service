@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-02-01 collab-task 任务生命周期.
+suite: d2-collab-task-lifecycle
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/collab-task-lifecycle/save"
+    agentAction: d2202.save
+    assert: [biz_key_equal, event_D2CollabTaskTransitioned, audit_present]

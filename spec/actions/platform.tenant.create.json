@@ -1,0 +1,51 @@
+{
+  "action": "platform.tenant.create",
+  "version": "1.0.0",
+  "object_type": "Tenant",
+  "display_name": "创建租户",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:tenant:add"
+  ],
+  "data_scope": "platform_super_admin",
+  "input_schema": "spec/schema/action/platform-tenant-create.input.json",
+  "output_schema": "spec/schema/action/platform-tenant-create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "TenantCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": [
+      "contactUserName",
+      "contactPhone"
+    ]
+  },
+  "agent_allowed": true,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行创建租户，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "platform_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:tenant:add"
+  ],
+  "effects": [
+    "Tenant state mutated by platform.tenant.create",
+    "emit TenantCreated"
+  ],
+  "dry_run": true
+}

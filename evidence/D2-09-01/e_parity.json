@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2InfoContentActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "info.ai.draft",
+  "permissions": [
+    "community:group:query",
+    "community:group:add"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-09-01",
+  "verifiedAt": "2026-12-24T21:14:28+08:00"
+}

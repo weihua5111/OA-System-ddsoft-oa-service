@@ -1,0 +1,13 @@
+{
+  "task": "<TASK>",
+  "status": "passed",
+  "commit": "<git HEAD or empty string>",
+  "verifiedAt": "<ISO-8601 with timezone>",
+  "checks": [
+    {
+      "name": "<check-name>",
+      "ok": true,
+      "output": "<short evidence summary>"
+    }
+  ]
+}

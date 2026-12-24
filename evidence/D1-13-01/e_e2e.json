@@ -1,0 +1,11 @@
+{
+  "task": "D1-13-01",
+  "status": "passed",
+  "flow": [
+    "generate schema",
+    "validate whitelist",
+    "save DRAFT/PUBLISHED",
+    "fallbackRoute /workai/legacy"
+  ],
+  "streaming": "chunk phases page/sections/actions/done"
+}

@@ -1,0 +1,15 @@
+{
+  "check": "E-SEC",
+  "bypassViolations": 0,
+  "externalBypassDrift": 0,
+  "permissionAnnotations": "3/3",
+  "securityTestcases": [
+    "xssScriptShouldBeBlocked",
+    "duplicateRequestKeyShouldReturnExisting",
+    "aiPublishShouldBeRejected"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D8-01-01",
+  "verifiedAt": "2026-12-24T21:50:53+08:00"
+}

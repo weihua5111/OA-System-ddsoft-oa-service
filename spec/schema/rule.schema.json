@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/rule.schema.json",
+  "title": "Rule",
+  "type": "object",
+  "required": ["rule", "version", "display_name", "scope", "kind", "facts", "condition", "consequences", "priority", "owner", "tests", "rollback"],
+  "properties": {
+    "rule": {"type": "string", "pattern": "^[a-z][a-z0-9_.]+$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "display_name": {"type": "string"},
+    "scope": {"type": "object", "required": ["domain"]},
+    "kind": {"type": "string", "enum": ["VALIDATION", "POLICY", "CALCULATION"]},
+    "facts": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "condition": {"type": "string", "minLength": 1},
+    "consequences": {"type": "array", "minItems": 1},
+    "priority": {"type": "number"},
+    "owner": {"type": "string", "minLength": 2},
+    "tests": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["given", "expect"]}},
+    "rollback": {"type": "object", "required": ["previous_version", "strategy"]}
+  },
+  "additionalProperties": false
+}

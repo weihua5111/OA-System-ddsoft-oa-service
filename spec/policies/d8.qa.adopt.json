@@ -1,0 +1,17 @@
+{
+  "policy": "d8.qa.adopt",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8QaGovernance"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'answer:admin:edit'",
+  "require": [
+    "hitl.approval"
+  ],
+  "deny_message": "当前用户无采纳回答并结算悬赏权限",
+  "audit": true
+}

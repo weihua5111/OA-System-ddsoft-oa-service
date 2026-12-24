@@ -1,0 +1,25 @@
+{
+  "task": "D1-14-01",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:59:33+08:00",
+  "checks": [
+    {
+      "name": "d11401-evalops",
+      "ok": true,
+      "output": "evalops verified: golden set, CI gate, 24h failure regression, trace replay, reproducible simulation"
+    }
+  ],
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_doc": "passed",
+    "e_eval": "passed",
+    "e_perf": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d11401 源码 Token + 实体/迁移存在性 + bypass_scan 后硬编码写 e_*.json",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_eval.json 声明 golden set / CI 门禁 / 24h 回归 / trace 重放，e_perf.json 声称可复现模拟 O(n)，均为硬编码字面量，无评测与性能实测"
+}

@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-03-01 个人空间与我的事项.
+suite: d2-personal-space
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/personal-space/save"
+    agentAction: d2203.save
+    assert: [biz_key_equal, event_D2PersonalSummaryGenerated, audit_present]

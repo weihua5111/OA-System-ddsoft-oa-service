@@ -1,0 +1,17 @@
+{
+  "task": "D1-02-02",
+  "status": "passed",
+  "fields": [
+    "cacheHit",
+    "tokenBudget",
+    "tokenUsed",
+    "truncated",
+    "clippedFields",
+    "semanticChecksum"
+  ],
+  "metrics": [
+    "hits",
+    "misses",
+    "hitRatio"
+  ]
+}

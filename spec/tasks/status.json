@@ -1,0 +1,973 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/ai-native/status_source.py",
+  "generatedAt": "2026-12-24T22:46:14+08:00",
+  "sources": {
+    "evidence": "evidence/",
+    "summaries": "evidence/*/summary.json",
+    "features": "spec/features/registry.json"
+  },
+  "summary": {
+    "total": 85,
+    "passed": 85,
+    "pending": 0,
+    "missingSummary": 0,
+    "byGrade": {
+      "E-A": 38,
+      "E-B": 23,
+      "E-C": 21,
+      "unset": 3
+    },
+    "registryTasksWithoutEvidence": []
+  },
+  "tasks": [
+    {
+      "id": "D0-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-01-01",
+      "evidenceGrade": "E-A",
+      "feature": "PLATFORM-TENANT-GOVERNANCE",
+      "updatedAt": "2026-12-24T00:24:15+08:00"
+    },
+    {
+      "id": "D0-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-01-02",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T01:07:03+08:00"
+    },
+    {
+      "id": "D0-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-02-01",
+      "evidenceGrade": "E-B",
+      "feature": "ORG-GOVERNANCE",
+      "updatedAt": "2026-12-24T05:44:56+08:00"
+    },
+    {
+      "id": "D0-02-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-02-02",
+      "evidenceGrade": "E-B",
+      "feature": "ORG-GOVERNANCE",
+      "updatedAt": "2026-12-24T18:21:15+08:00"
+    },
+    {
+      "id": "D0-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-03-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T09:14:12+08:00"
+    },
+    {
+      "id": "D0-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-04-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T09:27:14+08:00"
+    },
+    {
+      "id": "D0-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-05-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T10:29:57+08:00"
+    },
+    {
+      "id": "D0-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-05-02",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T11:38:01+08:00"
+    },
+    {
+      "id": "D0-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-06-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T11:58:05+08:00"
+    },
+    {
+      "id": "D0-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-07-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T12:01:02+08:00"
+    },
+    {
+      "id": "D0-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-08-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T12:05:36+08:00"
+    },
+    {
+      "id": "D0-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-09-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T12:07:47+08:00"
+    },
+    {
+      "id": "D0-10-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D0-10-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T12:56:08+08:00"
+    },
+    {
+      "id": "D1-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-01-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:31+08:00"
+    },
+    {
+      "id": "D1-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-01-02",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:31+08:00"
+    },
+    {
+      "id": "D1-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-02-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:35+08:00"
+    },
+    {
+      "id": "D1-02-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-02-02",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:41+08:00"
+    },
+    {
+      "id": "D1-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-03-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:27+08:00"
+    },
+    {
+      "id": "D1-03-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-03-02",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:28+08:00"
+    },
+    {
+      "id": "D1-03-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-03-03",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:38+08:00"
+    },
+    {
+      "id": "D1-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-04-01",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:57:49+08:00"
+    },
+    {
+      "id": "D1-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-05-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T20:26:12+08:00"
+    },
+    {
+      "id": "D1-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-05-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:08+08:00"
+    },
+    {
+      "id": "D1-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-06-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:18+08:00"
+    },
+    {
+      "id": "D1-06-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-06-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:45+08:00"
+    },
+    {
+      "id": "D1-06-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-06-03",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:49+08:00"
+    },
+    {
+      "id": "D1-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-08-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:53+08:00"
+    },
+    {
+      "id": "D1-08-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-08-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:58:57+08:00"
+    },
+    {
+      "id": "D1-10-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-10-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:01+08:00"
+    },
+    {
+      "id": "D1-11-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-11-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:04+08:00"
+    },
+    {
+      "id": "D1-11-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-11-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:08+08:00"
+    },
+    {
+      "id": "D1-12-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-12-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:12+08:00"
+    },
+    {
+      "id": "D1-12-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-12-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:16+08:00"
+    },
+    {
+      "id": "D1-12-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-12-03",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:21+08:00"
+    },
+    {
+      "id": "D1-13-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-13-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:25+08:00"
+    },
+    {
+      "id": "D1-13-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-13-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:29+08:00"
+    },
+    {
+      "id": "D1-14-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-14-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:33+08:00"
+    },
+    {
+      "id": "D1-14-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-14-02",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T19:59:37+08:00"
+    },
+    {
+      "id": "D1-HARDENING",
+      "status": "passed",
+      "evidenceDir": "evidence/D1-HARDENING",
+      "evidenceGrade": null,
+      "feature": null,
+      "updatedAt": "2026-12-24T21:07:48+08:00"
+    },
+    {
+      "id": "D10-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-01-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:45:33+08:00"
+    },
+    {
+      "id": "D10-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-02-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:45:48+08:00"
+    },
+    {
+      "id": "D10-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-03-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:45:48+08:00"
+    },
+    {
+      "id": "D10-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-04-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:45:58+08:00"
+    },
+    {
+      "id": "D10-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-05-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:46:00+08:00"
+    },
+    {
+      "id": "D10-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-06-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:46:02+08:00"
+    },
+    {
+      "id": "D10-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-07-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:46:04+08:00"
+    },
+    {
+      "id": "D10-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-08-01",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:46:05+08:00"
+    },
+    {
+      "id": "D10-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D10-09-01",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T22:46:08+08:00"
+    },
+    {
+      "id": "D2-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-01-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-WORKBENCH-DUAL-TRACK",
+      "updatedAt": "2026-12-24T21:14:44+08:00"
+    },
+    {
+      "id": "D2-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-02-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-COLLAB-TASK-LIFECYCLE",
+      "updatedAt": "2026-12-24T21:23:20+08:00"
+    },
+    {
+      "id": "D2-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-03-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-PERSONAL-SPACE",
+      "updatedAt": "2026-12-24T21:10:07+08:00"
+    },
+    {
+      "id": "D2-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-04-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-SCHEDULE",
+      "updatedAt": "2026-12-24T21:10:21+08:00"
+    },
+    {
+      "id": "D2-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-05-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-MEETING-CENTER",
+      "updatedAt": "2026-12-24T21:10:31+08:00"
+    },
+    {
+      "id": "D2-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-05-02",
+      "evidenceGrade": "E-A",
+      "feature": "D2-ROOM-BOOKING",
+      "updatedAt": "2026-12-24T21:33:57+08:00"
+    },
+    {
+      "id": "D2-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-06-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-IM",
+      "updatedAt": "2026-12-24T21:10:45+08:00"
+    },
+    {
+      "id": "D2-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-07-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-NOTICE-POLICY",
+      "updatedAt": "2026-12-24T21:10:51+08:00"
+    },
+    {
+      "id": "D2-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-08-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-FILE-ASSET",
+      "updatedAt": "2026-12-24T21:10:57+08:00"
+    },
+    {
+      "id": "D2-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-09-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-INFO-CONTENT",
+      "updatedAt": "2026-12-24T21:11:03+08:00"
+    },
+    {
+      "id": "D2-10-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-10-01",
+      "evidenceGrade": "E-A",
+      "feature": "D2-QA-COMMUNITY",
+      "updatedAt": "2026-12-24T21:11:09+08:00"
+    },
+    {
+      "id": "D2-10-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D2-10-02",
+      "evidenceGrade": "E-A",
+      "feature": "D2-EXAM-LEARNING",
+      "updatedAt": "2026-12-24T21:34:02+08:00"
+    },
+    {
+      "id": "D3-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-WORKFLOW-MODEL",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-01-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-02",
+      "evidenceGrade": "E-A",
+      "feature": "D3-WORKFLOW-INSTANCE",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-01-03",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-01-03",
+      "evidenceGrade": "E-A",
+      "feature": "D3-WF-AI-ORCH",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-02-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-FORM-DESIGN",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-02-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-02-02",
+      "evidenceGrade": "E-A",
+      "feature": "D3-FORM-PERM",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-03-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-SUPERFORM",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-04-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-AVUE-CONFIG",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-05-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-STUDIO-PROJECT",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-05-02",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-05-02",
+      "evidenceGrade": "E-A",
+      "feature": "D3-STUDIO-AI",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-06-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-06-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-TEABLE-APP",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-07-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-07-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-QUERY-DEF",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-08-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-08-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-OFFICE-DOC",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-09-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-09-01",
+      "evidenceGrade": "E-A",
+      "feature": "D3-DESKTOP-SYNC",
+      "updatedAt": null
+    },
+    {
+      "id": "D3-RUNTIME",
+      "status": "passed",
+      "evidenceDir": "evidence/D3-RUNTIME",
+      "evidenceGrade": "E-A",
+      "feature": null,
+      "updatedAt": null
+    },
+    {
+      "id": "D8-01-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-01-01",
+      "evidenceGrade": "E-B",
+      "feature": "D8-CONTENT-CENTER",
+      "updatedAt": "2026-12-24T21:50:54+08:00"
+    },
+    {
+      "id": "D8-02-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-02-01",
+      "evidenceGrade": "E-B",
+      "feature": "D8-COMMUNITY",
+      "updatedAt": "2026-12-24T21:50:58+08:00"
+    },
+    {
+      "id": "D8-03-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-03-01",
+      "evidenceGrade": "E-B",
+      "feature": "D8-QA-BOUNTY",
+      "updatedAt": "2026-12-24T21:51:04+08:00"
+    },
+    {
+      "id": "D8-04-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-04-01",
+      "evidenceGrade": "E-B",
+      "feature": "D8-EXAM-LEARNING",
+      "updatedAt": "2026-12-24T21:51:09+08:00"
+    },
+    {
+      "id": "D8-05-01",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-05-01",
+      "evidenceGrade": "E-B",
+      "feature": "D8-KNOWLEDGE-POLICY",
+      "updatedAt": "2026-12-24T21:51:14+08:00"
+    },
+    {
+      "id": "D8-DB",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-DB",
+      "evidenceGrade": "E-B",
+      "feature": null,
+      "updatedAt": "2026-12-24T20:20:00+08:00"
+    },
+    {
+      "id": "D8-PERF",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-PERF",
+      "evidenceGrade": null,
+      "feature": null,
+      "updatedAt": "2026-12-24T13:47:44.736Z"
+    },
+    {
+      "id": "D8-UI",
+      "status": "passed",
+      "evidenceDir": "evidence/D8-UI",
+      "evidenceGrade": null,
+      "feature": null,
+      "updatedAt": "2026-12-24T14:13:44.185Z"
+    },
+    {
+      "id": "GS-01",
+      "status": "passed",
+      "evidenceDir": "evidence/GS-01",
+      "evidenceGrade": "E-A",
+      "feature": "COLLAB-TASK-WORKBENCH",
+      "updatedAt": "2026-12-24T00:23:58+08:00"
+    },
+    {
+      "id": "GS-02",
+      "status": "passed",
+      "evidenceDir": "evidence/GS-02",
+      "evidenceGrade": "E-A",
+      "feature": "COLLAB-TASK-WORKBENCH",
+      "updatedAt": "2026-12-24T00:23:59+08:00"
+    },
+    {
+      "id": "GS-03",
+      "status": "passed",
+      "evidenceDir": "evidence/GS-03",
+      "evidenceGrade": "E-C",
+      "feature": null,
+      "updatedAt": "2026-12-24T00:24:02+08:00"
+    }
+  ],
+  "features": [
+    {
+      "feature_id": "COLLAB-TASK-WORKBENCH",
+      "status": "done",
+      "registryStatus": "in_progress",
+      "tasks": [
+        "GS-01",
+        "GS-02"
+      ]
+    },
+    {
+      "feature_id": "D2-COLLAB-TASK-LIFECYCLE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-02-01"
+      ]
+    },
+    {
+      "feature_id": "D2-EXAM-LEARNING",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-10-02"
+      ]
+    },
+    {
+      "feature_id": "D2-FILE-ASSET",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-08-01"
+      ]
+    },
+    {
+      "feature_id": "D2-IM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-06-01"
+      ]
+    },
+    {
+      "feature_id": "D2-INFO-CONTENT",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-09-01"
+      ]
+    },
+    {
+      "feature_id": "D2-MEETING-CENTER",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-05-01"
+      ]
+    },
+    {
+      "feature_id": "D2-NOTICE-POLICY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-07-01"
+      ]
+    },
+    {
+      "feature_id": "D2-PERSONAL-SPACE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-03-01"
+      ]
+    },
+    {
+      "feature_id": "D2-QA-COMMUNITY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-10-01"
+      ]
+    },
+    {
+      "feature_id": "D2-ROOM-BOOKING",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-05-02"
+      ]
+    },
+    {
+      "feature_id": "D2-SCHEDULE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D2-04-01"
+      ]
+    },
+    {
+      "feature_id": "D2-WORKBENCH-DUAL-TRACK",
+      "status": "done",
+      "registryStatus": "todo",
+      "tasks": [
+        "D2-01-01"
+      ]
+    },
+    {
+      "feature_id": "D3-AVUE-CONFIG",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-04-01"
+      ]
+    },
+    {
+      "feature_id": "D3-DESKTOP-SYNC",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-09-01"
+      ]
+    },
+    {
+      "feature_id": "D3-FORM-DESIGN",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-02-01"
+      ]
+    },
+    {
+      "feature_id": "D3-FORM-PERM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-02-02"
+      ]
+    },
+    {
+      "feature_id": "D3-OFFICE-DOC",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-08-01"
+      ]
+    },
+    {
+      "feature_id": "D3-QUERY-DEF",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-07-01"
+      ]
+    },
+    {
+      "feature_id": "D3-STUDIO-AI",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-05-02"
+      ]
+    },
+    {
+      "feature_id": "D3-STUDIO-PROJECT",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-05-01"
+      ]
+    },
+    {
+      "feature_id": "D3-SUPERFORM",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-03-01"
+      ]
+    },
+    {
+      "feature_id": "D3-TEABLE-APP",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-06-01"
+      ]
+    },
+    {
+      "feature_id": "D3-WF-AI-ORCH",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-03"
+      ]
+    },
+    {
+      "feature_id": "D3-WORKFLOW-INSTANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-02"
+      ]
+    },
+    {
+      "feature_id": "D3-WORKFLOW-MODEL",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D3-01-01"
+      ]
+    },
+    {
+      "feature_id": "D8-COMMUNITY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-02-01"
+      ]
+    },
+    {
+      "feature_id": "D8-CONTENT-CENTER",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-01-01"
+      ]
+    },
+    {
+      "feature_id": "D8-EXAM-LEARNING",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-04-01"
+      ]
+    },
+    {
+      "feature_id": "D8-KNOWLEDGE-POLICY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-05-01"
+      ]
+    },
+    {
+      "feature_id": "D8-QA-BOUNTY",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D8-03-01"
+      ]
+    },
+    {
+      "feature_id": "ORG-GOVERNANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D0-02-01",
+        "D0-02-02"
+      ]
+    },
+    {
+      "feature_id": "PLATFORM-TENANT-GOVERNANCE",
+      "status": "done",
+      "registryStatus": "done",
+      "tasks": [
+        "D0-01-01"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "task": "D3-01-01",
+  "status": "passed",
+  "sharedPort": "D3WorkflowModelGovernanceController -> D3WorkflowModelActionPort -> D3WorkflowModelActionService",
+  "legacyFields": [
+    "modelEditorJson",
+    "modelSvgXml",
+    "formJson",
+    "formKey"
+  ],
+  "compatibility": "render 原样返回旧设计器快照，不改写旧流程模型字段",
+  "method": "源码与契约静态核对；未执行真机浏览器 Parity"
+}

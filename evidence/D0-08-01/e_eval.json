@@ -1,0 +1,14 @@
+{
+  "task": "D0-08-01",
+  "status": "passed",
+  "relevance": "exact=100, synonym=40, bigram=5, route=50",
+  "synonymGroups": [
+    "请假",
+    "报销",
+    "审批",
+    "组织",
+    "设置",
+    "日志"
+  ],
+  "topK": 30
+}

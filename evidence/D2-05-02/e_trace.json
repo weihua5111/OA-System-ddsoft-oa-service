@@ -1,0 +1,20 @@
+{
+  "check": "E-TRACE",
+  "outboxTable": "sys_event_outbox",
+  "projectionTable": "sys_d2_ai_projection",
+  "events": [
+    "D2RoomBooked"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D2-05-02",
+  "verifiedAt": "2026-12-24T21:33:57+08:00"
+}

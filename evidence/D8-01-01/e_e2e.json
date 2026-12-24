@@ -1,0 +1,39 @@
+{
+  "check": "E-E2E",
+  "scope": "信息中心/新闻/公告/轮播/栏目",
+  "executed": true,
+  "testClass": "D8ContentActionServiceTest",
+  "tests": 5,
+  "failures": 0,
+  "errors": [],
+  "steps": [
+    {
+      "method": "aiDraftShouldStayDraftAndEmitEvent",
+      "scenario": "AI 草稿不自动发布并发 D8ContentDrafted",
+      "ok": true
+    },
+    {
+      "method": "xssScriptShouldBeBlocked",
+      "scenario": "XSS 脚本内容被拦截",
+      "ok": true
+    },
+    {
+      "method": "aiPublishShouldBeRejected",
+      "scenario": "AI 直接发布被拒绝",
+      "ok": true
+    },
+    {
+      "method": "humanReviewShouldPublishAndEmitEvent",
+      "scenario": "人工审核发布并写 Outbox",
+      "ok": true
+    },
+    {
+      "method": "duplicateRequestKeyShouldReturnExisting",
+      "scenario": "request_key 幂等返回既有记录",
+      "ok": true
+    }
+  ],
+  "status": "passed",
+  "task": "D8-01-01",
+  "verifiedAt": "2026-12-24T21:50:53+08:00"
+}

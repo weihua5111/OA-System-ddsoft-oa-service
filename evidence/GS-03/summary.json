@@ -1,0 +1,28 @@
+{
+  "task": "GS-03",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:53:15+08:00",
+  "checks": [
+    {
+      "name": "spec-lint",
+      "ok": true,
+      "output": "[spec-lint] objects=41 actions=110 events=93 policies=108 agents=1 ui=32 features=33\n[spec-lint] PASS"
+    },
+    {
+      "name": "coverage",
+      "ok": true,
+      "output": "[coverage] features=33 core=3 endpoints=72/5699 permissions=1688/1688 tables=40/1163\n[coverage] AI-Native score=100.0 action=1.0 object=1.0 policy=1.0 event=1.0 parity=1.0 aiEntry=1.0\n[coverage] permissionRegistry total=1710 featureBound=1710 policyBound=1710 dataScopeBound=1710 unmapped=0 unknown=22\n[coverage] PASS"
+    },
+    {
+      "name": "generator-smoke",
+      "ok": true,
+      "output": "generated 30 files across 3 module fixtures; lint PASS"
+    }
+  ],
+  "evidenceGrade": "E-C",
+  "method": "仅 summary 自述 spec-lint/coverage/generator-smoke 输出",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

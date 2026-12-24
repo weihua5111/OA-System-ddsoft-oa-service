@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["taskId", "executorId"],
+  "properties": {
+    "taskId": { "type": "integer", "minimum": 1 },
+    "executorId": { "type": "integer", "minimum": 1 },
+    "executorName": { "type": "string", "maxLength": 100 }
+  },
+  "additionalProperties": false
+}

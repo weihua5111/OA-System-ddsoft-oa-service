@@ -1,0 +1,9 @@
+{
+  "task": "D1-06-03",
+  "status": "passed",
+  "hopLimit": 8,
+  "repeatedEdgeLimit": 2,
+  "blackboardCAS": "expectedVersion check, version increment",
+  "messageDedup": "seenMessages idempotent skip",
+  "index": "tenant_id,status,collab_id DESC"
+}

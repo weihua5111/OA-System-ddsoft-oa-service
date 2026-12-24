@@ -1,0 +1,12 @@
+{
+  "check": "E-PARITY",
+  "classicRoute": "/exam",
+  "sharedPort": "D8ExamActionPort.java",
+  "parityCases": 3,
+  "uiSchema": "spec/ui/d8-exam-learning.json",
+  "paritySuite": "ui-parity/d8/d8-exam-learning/d8-exam-learning.yaml",
+  "errors": [],
+  "status": "passed",
+  "task": "D8-04-01",
+  "verifiedAt": "2026-12-24T21:51:09+08:00"
+}

@@ -1,0 +1,7 @@
+{
+  "task": "D0-10-01",
+  "status": "passed",
+  "backupPermission": "DBA/ops-only; credential via env PGPW, never written to disk",
+  "rollbackIsAdditiveDropOnlyOfNewTables": true,
+  "mutatesBusinessData": false
+}

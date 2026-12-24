@@ -1,0 +1,2445 @@
+{
+  "generatedBy": "scripts/ai-native/evidence_claim_check.py",
+  "generatedAt": "2026-12-24T23:01:57+08:00",
+  "mode": "strict",
+  "rule": "声明为 E2E / 评测 / 压测 / 真机验收的任务，不接受 E-C 证据（v5.2 B.5 / 9.2 / B.11 W0-02）",
+  "sources": {
+    "completed": "spec/tasks/completed.json",
+    "summaries": "evidence/*/summary.json",
+    "evidenceArtifacts": "evidence/<task>/e_*.json",
+    "taskCards": "doc/03-指南/20261224-AI原生重构总体方案与可执行架构规范-v5.2.md"
+  },
+  "counts": {
+    "evidenceDirs": 85,
+    "completed": 80,
+    "total": 85,
+    "pass": 42,
+    "warn": 19,
+    "fail": 24,
+    "violations": 24
+  },
+  "violations": [
+    {
+      "task": "D0-05-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D0-06-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 E2E/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-05-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 E2E/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-05-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-06-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "reasons": [
+        "声明 E2E/评测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-06-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 E2E/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-06-03",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-08-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-08-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "EVAL"
+      ],
+      "reasons": [
+        "声明 评测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-10-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-11-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 E2E/评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-11-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 E2E/评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-12-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "reasons": [
+        "声明 压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-12-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "reasons": [
+        "声明 E2E/评测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-12-03",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-13-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-13-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-14-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "reasons": [
+        "声明 评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-14-02",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D1-HARDENING",
+      "evidenceGrade": null,
+      "declaredTypes": [],
+      "reasons": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ]
+    },
+    {
+      "task": "D10-09-01",
+      "evidenceGrade": "E-C",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "reasons": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ]
+    },
+    {
+      "task": "D3-RUNTIME",
+      "evidenceGrade": "E-A",
+      "declaredTypes": [],
+      "reasons": [
+        "缺少/非法 evidenceGrade('E-A') 或 method，无法证明声明匹配"
+      ]
+    },
+    {
+      "task": "D8-PERF",
+      "evidenceGrade": null,
+      "declaredTypes": [
+        "PERF"
+      ],
+      "reasons": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ]
+    },
+    {
+      "task": "D8-UI",
+      "evidenceGrade": null,
+      "declaredTypes": [],
+      "reasons": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task": "D0-01-01",
+      "dir": "evidence/D0-01-01",
+      "taskField": "D0-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "在真实库 oa_e2e_d001_20261223 跑迁移回填/回滚并跑 7 项单测",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D0-01-02",
+      "dir": "evidence/D0-01-02",
+      "taskField": "D0-01-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实库跨租户读写删矩阵 18 项实测 + 7 项单测与 MDC 过滤验证",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D0-02-01",
+      "dir": "evidence/D0-02-01",
+      "taskField": "D0-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "端点清单保留 + 控制器委托 ActionPort 静态核对，另 5 项单测",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D0-02-01/e_e2e.json",
+          "checks:d0201-org-governance"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D0-02-02",
+      "dir": "evidence/D0-02-02",
+      "taskField": "D0-02-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "扫描 808 个控制器做权限映射与旁路比对，附 8 项脚本自测",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D0-03-01",
+      "dir": "evidence/D0-03-01",
+      "taskField": "D0-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "端点/委托静态核对 + 3 项单测断言（确认与权限拦截）",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D0-04-01",
+      "dir": "evidence/D0-04-01",
+      "taskField": "D0-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "端点保留与事件/权限契约核对 + 2 项单测断言",
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D0-04-01/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D0-05-01",
+      "dir": "evidence/D0-05-01",
+      "taskField": "D0-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "编译通过（mvnw compile exit 0）加端点与表字段自述",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D0-05-02",
+      "dir": "evidence/D0-05-02",
+      "taskField": "D0-05-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "分片上限、OnlyOffice、水印等静态守卫与端点契约核对",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D0-05-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D0-06-01",
+      "dir": "evidence/D0-06-01",
+      "taskField": "D0-06-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "编译通过（mvnw compile exit 0）加运维端口与端点自述",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ],
+        "PERF": [
+          "task-card"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D0-07-01",
+      "dir": "evidence/D0-07-01",
+      "taskField": "D0-07-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "发布/灰度/回滚端点清单、分桶规则与 SSO 路径静态核对",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D0-07-01/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D0-08-01",
+      "dir": "evidence/D0-08-01",
+      "taskField": "D0-08-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "全局搜索端点、旧路由兼容与权限过滤契约静态核对",
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D0-08-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D0-08-01/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D0-09-01",
+      "dir": "evidence/D0-09-01",
+      "taskField": "D0-09-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "开放接口端点、Key 生命周期与安全契约静态核对",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D0-10-01",
+      "dir": "evidence/D0-10-01",
+      "taskField": "D0-10-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "预检脚本扫描 377 个迁移并核对回滚脚本与备份工具",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D0-10-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D0-10-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D1-01-01",
+      "dir": "evidence/D1-01-01",
+      "taskField": "D1-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "本体元模型清单、schemaLint 计数与端点契约静态核对",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D1-01-02",
+      "dir": "evidence/D1-01-02",
+      "taskField": "D1-01-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "扫描 1095 张表与 5455 端点生成覆盖报告，1085 张整批豁免",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D1-02-01",
+      "dir": "evidence/D1-02-01",
+      "taskField": "D1-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "ContextProvider 契约、脱敏与快照表静态核对",
+      "declaredTypes": [
+        "EVAL"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "task-card",
+          "artifact:D1-02-01/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 评测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D1-02-02",
+      "dir": "evidence/D1-02-02",
+      "taskField": "D1-02-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "缓存 TTL、失效端点、租户键与预算裁剪契约静态核对",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "task-card",
+          "artifact:D1-02-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D1-03-01",
+      "dir": "evidence/D1-03-01",
+      "taskField": "D1-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "verify_d10301 源码 Token + spec 校验 + 真实 surefire 单测 7/7",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "task-card",
+          "artifact:D1-03-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D1-03-02",
+      "dir": "evidence/D1-03-02",
+      "taskField": "D1-03-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "verify_d10302 源码与迁移 Token 核对 + 同一 surefire 单测 7/7",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-03-02/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D1-03-03",
+      "dir": "evidence/D1-03-03",
+      "taskField": "D1-03-03",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "bypass_scan 实扫 818 个控制器 + ADR 与扫描脚本存在性核对",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D1-04-01",
+      "dir": "evidence/D1-04-01",
+      "taskField": "D1-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "Outbox 表、重试上限、兼容规则与重放流程契约静态核对",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-04-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-04-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D1-05-01",
+      "dir": "evidence/D1-05-01",
+      "taskField": "D1-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "artifact:D1-05-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-05-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-05-02",
+      "dir": "evidence/D1-05-02",
+      "taskField": "D1-05-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-05-02/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-06-01",
+      "dir": "evidence/D1-06-01",
+      "taskField": "D1-06-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，e2e/eval 为脚本字面量",
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-06-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D1-06-01/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/评测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-06-02",
+      "dir": "evidence/D1-06-02",
+      "taskField": "D1-06-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，e2e/perf 为脚本字面量",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-06-02/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-06-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-06-03",
+      "dir": "evidence/D1-06-03",
+      "taskField": "D1-06-03",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，eval/perf 为脚本字面量",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "task-card",
+          "artifact:D1-06-03/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-06-03/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-08-01",
+      "dir": "evidence/D1-08-01",
+      "taskField": "D1-08-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-08-01/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-08-02",
+      "dir": "evidence/D1-08-02",
+      "taskField": "D1-08-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "EVAL"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "task-card",
+          "artifact:D1-08-02/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 评测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-10-01",
+      "dir": "evidence/D1-10-01",
+      "taskField": "D1-10-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11001 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "task-card",
+          "artifact:D1-10-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-10-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-11-01",
+      "dir": "evidence/D1-11-01",
+      "taskField": "D1-11-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-11-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D1-11-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-11-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-11-02",
+      "dir": "evidence/D1-11-02",
+      "taskField": "D1-11-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-11-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D1-11-02/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-11-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-12-01",
+      "dir": "evidence/D1-12-01",
+      "taskField": "D1-12-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "task-card",
+          "artifact:D1-12-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-12-02",
+      "dir": "evidence/D1-12-02",
+      "taskField": "D1-12-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物",
+      "declaredTypes": [
+        "E2E",
+        "EVAL"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-12-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D1-12-02/e_eval.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E/评测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-12-03",
+      "dir": "evidence/D1-12-03",
+      "taskField": "D1-12-03",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11203 源码 Token 核对（service+controller），无单测与运行产物",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-12-03/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-13-01",
+      "dir": "evidence/D1-13-01",
+      "taskField": "D1-13-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-13-01/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-13-02",
+      "dir": "evidence/D1-13-02",
+      "taskField": "D1-13-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-13-02/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-14-01",
+      "dir": "evidence/D1-14-01",
+      "taskField": "D1-14-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11401 源码 Token + 实体/迁移存在性 + bypass_scan 后硬编码写 e_*.json",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "task-card",
+          "artifact:D1-14-01/e_eval.json",
+          "checks:d11401-evalops"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D1-14-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 评测/压测 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-14-02",
+      "dir": "evidence/D1-14-02",
+      "taskField": "D1-14-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "verify_d11401 源码 Token + 实体存在性 + bypass_scan 后硬编码写 e_*.json",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D1-14-02/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D1-HARDENING",
+      "dir": "evidence/D1-HARDENING",
+      "taskField": "D1-HARDENING",
+      "inCompleted": false,
+      "status": "passed",
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "D10-01-01",
+      "dir": "evidence/D10-01-01",
+      "taskField": "D10-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实执行 CI 工作流门禁解析与 6.0.0 可执行 jar SHA256 计算",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-02-01",
+      "dir": "evidence/D10-02-01",
+      "taskField": "D10-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实读取 Surefire 291+ 单测、执行门禁自测/D8 评测/Playwright 真机 Parity 并度量重复率与圈复杂度",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-03-01",
+      "dir": "evidence/D10-03-01",
+      "taskField": "D10-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实执行 10000 VU HTTP 压测、五组 HTTP 混沌故障注入与恢复探测",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "task-card",
+          "artifact:D10-03-01/e_perf_10000.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-04-01",
+      "dir": "evidence/D10-04-01",
+      "taskField": "D10-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实执行 admin/低权限权限矩阵与 LLM/Prompt Injection/XSS 红队，汇总 769 条 Outbox 与供应链门禁",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-05-01",
+      "dir": "evidence/D10-05-01",
+      "taskField": "D10-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实校验文档站链接、SDK/示例语法与外部贡献切片生成演练",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-06-01",
+      "dir": "evidence/D10-06-01",
+      "taskField": "D10-06-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实执行 API 兼容/Flyway 完整性/回滚脚本与升级预检门禁",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-07-01",
+      "dir": "evidence/D10-07-01",
+      "taskField": "D10-07-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实执行告警规则演练与 240 次 traceparent 头开销交错实测",
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "task-card"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-08-01",
+      "dir": "evidence/D10-08-01",
+      "taskField": "D10-08-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实执行 SPDX 扫描、CycloneDX SBOM 生成与 GPL-3.0-only 许可基线校验",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D10-09-01",
+      "dir": "evidence/D10-09-01",
+      "taskField": "D10-09-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "spec-lint、自测与门禁脚本输出写入 summary 自述",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "声明 E2E 但证据等级 E-C（编译+自述），按 v5.2 B.5/9.2 不接受"
+      ],
+      "warnings": []
+    },
+    {
+      "task": "D2-01-01",
+      "dir": "evidence/D2-01-01",
+      "taskField": "D2-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-01-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D2-01-01/e_eval.json"
+        ],
+        "PERF": [
+          "artifact:D2-01-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-02-01",
+      "dir": "evidence/D2-02-01",
+      "taskField": "D2-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-02-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-02-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-03-01",
+      "dir": "evidence/D2-03-01",
+      "taskField": "D2-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-03-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-03-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-04-01",
+      "dir": "evidence/D2-04-01",
+      "taskField": "D2-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-04-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-04-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-05-01",
+      "dir": "evidence/D2-05-01",
+      "taskField": "D2-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-05-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-05-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-05-02",
+      "dir": "evidence/D2-05-02",
+      "taskField": "D2-05-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-05-02/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D2-05-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-06-01",
+      "dir": "evidence/D2-06-01",
+      "taskField": "D2-06-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-06-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D2-06-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-07-01",
+      "dir": "evidence/D2-07-01",
+      "taskField": "D2-07-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-07-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-07-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-08-01",
+      "dir": "evidence/D2-08-01",
+      "taskField": "D2-08-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-08-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D2-08-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-09-01",
+      "dir": "evidence/D2-09-01",
+      "taskField": "D2-09-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-09-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-09-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-10-01",
+      "dir": "evidence/D2-10-01",
+      "taskField": "D2-10-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-10-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-10-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D2-10-02",
+      "dir": "evidence/D2-10-02",
+      "taskField": "D2-10-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D2-10-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D2-10-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-01-01",
+      "dir": "evidence/D3-01-01",
+      "taskField": "D3-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-01-01/e_e2e.json"
+        ],
+        "PERF": [
+          "artifact:D3-01-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-01-02",
+      "dir": "evidence/D3-01-02",
+      "taskField": "D3-01-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-01-02/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D3-01-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-01-03",
+      "dir": "evidence/D3-01-03",
+      "taskField": "D3-01-03",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-01-03/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D3-01-03/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-02-01",
+      "dir": "evidence/D3-02-01",
+      "taskField": "D3-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-02-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D3-02-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-02-02",
+      "dir": "evidence/D3-02-02",
+      "taskField": "D3-02-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-02-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D3-02-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-03-01",
+      "dir": "evidence/D3-03-01",
+      "taskField": "D3-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-03-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D3-03-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-04-01",
+      "dir": "evidence/D3-04-01",
+      "taskField": "D3-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-04-01/e_e2e.json"
+        ],
+        "PERF": [
+          "artifact:D3-04-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-05-01",
+      "dir": "evidence/D3-05-01",
+      "taskField": "D3-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-05-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D3-05-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-05-02",
+      "dir": "evidence/D3-05-02",
+      "taskField": "D3-05-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-05-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D3-05-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-06-01",
+      "dir": "evidence/D3-06-01",
+      "taskField": "D3-06-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-06-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D3-06-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-07-01",
+      "dir": "evidence/D3-07-01",
+      "taskField": "D3-07-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-07-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card"
+        ],
+        "PERF": [
+          "artifact:D3-07-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-08-01",
+      "dir": "evidence/D3-08-01",
+      "taskField": "D3-08-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-08-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D3-08-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-09-01",
+      "dir": "evidence/D3-09-01",
+      "taskField": "D3-09-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D3-09-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D3-09-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D3-RUNTIME",
+      "dir": "evidence/D3-RUNTIME",
+      "taskField": "D3-RUNTIME",
+      "inCompleted": false,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "缺少/非法 evidenceGrade('E-A') 或 method，无法证明声明匹配"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "D8-01-01",
+      "dir": "evidence/D8-01-01",
+      "taskField": "D8-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "静态核对 + 真实 surefire 单测 5/5 + 离线确定性路由评测（非真 E-EVAL）",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D8-01-01/e_e2e.json",
+          "checks:d80101-content-governance"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D8-01-01/e_eval.json",
+          "artifact:D8-01-01/e_eval_report.md",
+          "checks:d80101-content-governance"
+        ],
+        "PERF": [
+          "artifact:D8-01-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D8-02-01",
+      "dir": "evidence/D8-02-01",
+      "taskField": "D8-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D8-02-01/e_e2e.json",
+          "checks:d80201-community-governance"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D8-02-01/e_eval.json",
+          "artifact:D8-02-01/e_eval_report.md",
+          "checks:d80201-community-governance"
+        ],
+        "PERF": [
+          "artifact:D8-02-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D8-03-01",
+      "dir": "evidence/D8-03-01",
+      "taskField": "D8-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D8-03-01/e_e2e.json",
+          "checks:d80301-qa-bounty"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D8-03-01/e_eval.json",
+          "artifact:D8-03-01/e_eval_report.md",
+          "checks:d80301-qa-bounty"
+        ],
+        "PERF": [
+          "artifact:D8-03-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D8-04-01",
+      "dir": "evidence/D8-04-01",
+      "taskField": "D8-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D8-04-01/e_e2e.json",
+          "checks:d80401-exam-learning"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D8-04-01/e_eval.json",
+          "artifact:D8-04-01/e_eval_report.md",
+          "checks:d80401-exam-learning"
+        ],
+        "PERF": [
+          "artifact:D8-04-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D8-05-01",
+      "dir": "evidence/D8-05-01",
+      "taskField": "D8-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D8-05-01/e_e2e.json",
+          "checks:d80501-knowledge-policy"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D8-05-01/e_eval.json",
+          "artifact:D8-05-01/e_eval_report.md",
+          "checks:d80501-knowledge-policy"
+        ],
+        "PERF": [
+          "artifact:D8-05-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 E2E/评测/压测 但证据等级 E-B（静态核对，非真实执行）"
+      ]
+    },
+    {
+      "task": "D8-DB",
+      "dir": "evidence/D8-DB",
+      "taskField": "D8-DB",
+      "inCompleted": false,
+      "status": "passed",
+      "evidenceGrade": "E-B",
+      "method": "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "D8-PERF",
+      "dir": "evidence/D8-PERF",
+      "taskField": "D8-PERF",
+      "inCompleted": false,
+      "status": "passed",
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [
+        "PERF"
+      ],
+      "declaredBy": {
+        "PERF": [
+          "artifact:D8-PERF/e_perf.json",
+          "artifact:D8-PERF/e_perf_report.md"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "D8-UI",
+      "dir": "evidence/D8-UI",
+      "taskField": "D8-UI",
+      "inCompleted": false,
+      "status": "passed",
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
+    {
+      "task": "GS-01",
+      "dir": "evidence/GS-01",
+      "taskField": "GS-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实浏览器 E2E + 真实 HTTP 调用 + Outbox 追踪重放实测",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:GS-01/classic_page_e2e.json",
+          "checks:gs01-evidence"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "GS-02",
+      "dir": "evidence/GS-02",
+      "taskField": "GS-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 HTTP 红队、769 条 Outbox 与压测日志；E-EVAL/E-PERF 为 baseline",
+      "declaredTypes": [
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "EVAL": [
+          "task-card",
+          "artifact:GS-02/e_eval.json",
+          "artifact:GS-02/e_eval_report.md",
+          "checks:golden-eval",
+          "checks:gs02-evidence"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:GS-02/e_perf.json",
+          "artifact:GS-02/e_perf_report.md",
+          "checks:gs02-evidence"
+        ]
+      },
+      "baselineDims": [
+        "EVAL",
+        "PERF"
+      ],
+      "verdict": "WARN",
+      "violations": [],
+      "warnings": [
+        "声明 评测/压测 已标 baseline，不构成真达标，不得用于 F-04/F-06/F-07"
+      ]
+    },
+    {
+      "task": "GS-03",
+      "dir": "evidence/GS-03",
+      "taskField": "GS-03",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-C",
+      "method": "仅 summary 自述 spec-lint/coverage/generator-smoke 输出",
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    }
+  ]
+}

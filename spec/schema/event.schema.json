@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/event.schema.json",
+  "title": "EventContract",
+  "type": "object",
+  "required": [
+    "event", "version", "producer", "aggregate", "aggregate_id_field", "tenant_field",
+    "partition_key", "schema", "delivery", "consumers"
+  ],
+  "properties": {
+    "event": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "producer": { "type": "string" },
+    "aggregate": { "type": "string" },
+    "aggregate_id_field": { "type": "string" },
+    "tenant_field": { "type": "string" },
+    "partition_key": { "type": "string" },
+    "schema": { "type": "string" },
+    "delivery": { "type": "string", "enum": ["at-least-once", "at-most-once", "exactly-once"] },
+    "ordering": { "type": "string" },
+    "consumers": { "type": "array", "items": { "type": "string" } },
+    "retention_days": { "type": "integer", "minimum": 1 }
+  },
+  "additionalProperties": false
+}

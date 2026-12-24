@@ -1,0 +1,1260 @@
+{
+  "generatedBy": "scripts/ai-native/wave0_gate.py",
+  "generatedAt": "2026-12-24T22:52:29",
+  "mode": "strict",
+  "scannedJavaFiles": 22,
+  "registrations": 122,
+  "distinctCodes": 122,
+  "redCount": 3,
+  "warnCount": 0,
+  "passCount": 5,
+  "skipCount": 1,
+  "checks": [
+    {
+      "id": "G1",
+      "title": "能力码唯一性（源码级）",
+      "status": "PASS",
+      "detail": "无重复能力码",
+      "items": []
+    },
+    {
+      "id": "G2",
+      "title": "@Bean 方法名唯一性（静默覆盖风险）",
+      "status": "PASS",
+      "detail": "无同名 @Bean",
+      "items": []
+    },
+    {
+      "id": "G3",
+      "title": "写能力通道合规（AI 写操作须经领域应用服务）",
+      "status": "PASS",
+      "detail": "写能力 52 个：直写业务表 0（未豁免 0）、经网关 52、通道未识别 0",
+      "items": {
+        "directWrite": [],
+        "viaGateway": [
+          {
+            "code": "asset.info.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 362,
+            "beanMethod": "assetUpdateInfo"
+          },
+          {
+            "code": "asset.purchase_order.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 688,
+            "beanMethod": "assetPurchaseOrderCreate"
+          },
+          {
+            "code": "calendar.event.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCalendarMeetingCapabilities.java",
+            "line": 68,
+            "beanMethod": "calendarEventCreate"
+          },
+          {
+            "code": "crm.customer.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaBizCapabilities.java",
+            "line": 100,
+            "beanMethod": "crmCustomerCreate"
+          },
+          {
+            "code": "crm.followup.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+            "line": 239,
+            "beanMethod": "crmFollowupCreate"
+          },
+          {
+            "code": "crm.opportunity.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+            "line": 127,
+            "beanMethod": "crmOpportunityCreate"
+          },
+          {
+            "code": "file.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 171,
+            "beanMethod": "fileDelete"
+          },
+          {
+            "code": "file.folder.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 102,
+            "beanMethod": "fileFolderCreate"
+          },
+          {
+            "code": "file.move",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 126,
+            "beanMethod": "fileMove"
+          },
+          {
+            "code": "file.rename",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 156,
+            "beanMethod": "fileRename"
+          },
+          {
+            "code": "form.data.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaRemainingWriteCapabilities.java",
+            "line": 46,
+            "beanMethod": "formDataSave"
+          },
+          {
+            "code": "form.design.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 100,
+            "beanMethod": "formDesignCreate"
+          },
+          {
+            "code": "form.design.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 141,
+            "beanMethod": "formDesignDelete"
+          },
+          {
+            "code": "form.design.publish",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 131,
+            "beanMethod": "formDesignPublish"
+          },
+          {
+            "code": "form.design.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 118,
+            "beanMethod": "formDesignUpdate"
+          },
+          {
+            "code": "form.field.version.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 198,
+            "beanMethod": "formFieldVersionCreate"
+          },
+          {
+            "code": "form.table.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 264,
+            "beanMethod": "formTableDocCreate"
+          },
+          {
+            "code": "hr.leave.submit",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaRemainingWriteCapabilities.java",
+            "line": 93,
+            "beanMethod": "hrLeaveSubmit"
+          },
+          {
+            "code": "im.message.send",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaRemainingWriteCapabilities.java",
+            "line": 71,
+            "beanMethod": "imMessageSend"
+          },
+          {
+            "code": "info.article.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 542,
+            "beanMethod": "infoArticleCreate"
+          },
+          {
+            "code": "info.article.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 341,
+            "beanMethod": "infoArticleUpdate"
+          },
+          {
+            "code": "meeting.cancel",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+            "line": 355,
+            "beanMethod": "meetingCancel"
+          },
+          {
+            "code": "meeting.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCalendarMeetingCapabilities.java",
+            "line": 129,
+            "beanMethod": "meetingCreate"
+          },
+          {
+            "code": "meeting.participant.reply",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+            "line": 337,
+            "beanMethod": "meetingParticipantReply"
+          },
+          {
+            "code": "notice.send",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/NoticeSendCapability.java",
+            "line": 16,
+            "beanMethod": "noticeSendCapability"
+          },
+          {
+            "code": "okr.checkin.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 591,
+            "beanMethod": "okrCheckinCreate"
+          },
+          {
+            "code": "okr.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 426,
+            "beanMethod": "okrDelete"
+          },
+          {
+            "code": "okr.kr.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 476,
+            "beanMethod": "okrKeyResultCreate"
+          },
+          {
+            "code": "okr.kr.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 506,
+            "beanMethod": "okrKeyResultUpdate"
+          },
+          {
+            "code": "okr.objective.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaBizCapabilities.java",
+            "line": 189,
+            "beanMethod": "okrObjectiveCreate"
+          },
+          {
+            "code": "okr.plan.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 679,
+            "beanMethod": "okrPlanCreate"
+          },
+          {
+            "code": "okr.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 405,
+            "beanMethod": "okrUpdate"
+          },
+          {
+            "code": "project.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 324,
+            "beanMethod": "projectCreate"
+          },
+          {
+            "code": "project.issue.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 500,
+            "beanMethod": "projectIssueCreate"
+          },
+          {
+            "code": "project.member.add",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 397,
+            "beanMethod": "projectMemberAdd"
+          },
+          {
+            "code": "studio.page.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 323,
+            "beanMethod": "studioPageCreate"
+          },
+          {
+            "code": "studio.project.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 251,
+            "beanMethod": "studioProjectCreate"
+          },
+          {
+            "code": "task.assign",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 73,
+            "beanMethod": "taskAssign"
+          },
+          {
+            "code": "task.checklist.add",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 272,
+            "beanMethod": "taskChecklistAdd"
+          },
+          {
+            "code": "task.checklist.toggle",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 292,
+            "beanMethod": "taskChecklistToggle"
+          },
+          {
+            "code": "task.comment.add",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 235,
+            "beanMethod": "taskCommentAdd"
+          },
+          {
+            "code": "task.complete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 90,
+            "beanMethod": "taskComplete"
+          },
+          {
+            "code": "task.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 51,
+            "beanMethod": "taskCreate"
+          },
+          {
+            "code": "task.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 202,
+            "beanMethod": "taskDelete"
+          },
+          {
+            "code": "task.member.add",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 323,
+            "beanMethod": "taskMemberAdd"
+          },
+          {
+            "code": "task.status.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 182,
+            "beanMethod": "taskStatusUpdate"
+          },
+          {
+            "code": "task.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+            "line": 156,
+            "beanMethod": "taskUpdate"
+          },
+          {
+            "code": "workflow.instance.start",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+            "line": 48,
+            "beanMethod": "workflowInstanceStart"
+          },
+          {
+            "code": "workflow.instance.withdraw",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+            "line": 89,
+            "beanMethod": "workflowInstanceWithdraw"
+          },
+          {
+            "code": "workflow.task.approve",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+            "line": 65,
+            "beanMethod": "workflowTaskApprove"
+          },
+          {
+            "code": "workflow.task.reject",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+            "line": 77,
+            "beanMethod": "workflowTaskReject"
+          },
+          {
+            "code": "workflow.task.transfer",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+            "line": 101,
+            "beanMethod": "workflowTaskTransfer"
+          }
+        ],
+        "channelUnknown": []
+      }
+    },
+    {
+      "id": "G4",
+      "title": "契约-运行时双向一致",
+      "status": "RED",
+      "detail": "有契约无实现 0、有实现无契约 0、契约未映射 27、已声明未映射 119、已声明规划态契约 79、暂缓契约 22（违规 0）",
+      "items": {
+        "contractWithoutImplementation": [],
+        "contractNotMapped": [
+          "d30101.publish",
+          "d30101.save",
+          "d30102.decide",
+          "d30102.start",
+          "d30102.transfer",
+          "d30103.act",
+          "d30103.save",
+          "d30201.act",
+          "d30201.save",
+          "d30202.act",
+          "d30202.save",
+          "d30301.act",
+          "d30301.save",
+          "d30401.act",
+          "d30401.save",
+          "d30501.act",
+          "d30501.save",
+          "d30502.act",
+          "d30502.save",
+          "d30601.act",
+          "d30601.save",
+          "d30701.act",
+          "d30701.save",
+          "d30801.act",
+          "d30801.save",
+          "d30901.act",
+          "d30901.save"
+        ],
+        "implementationWithoutContract": [],
+        "declaredUnmapped": 119,
+        "declaredPlannedActions": [
+          "d2202.query",
+          "d2202.save",
+          "d2203.query",
+          "d2203.save",
+          "d2204.query",
+          "d2204.save",
+          "d2205.query",
+          "d2205.save",
+          "d2206.query",
+          "d2206.save",
+          "d2207.query",
+          "d2207.save",
+          "d2208.query",
+          "d2208.save",
+          "d2209.query",
+          "d2209.save",
+          "d2210.query",
+          "d2210.save",
+          "d2211.query",
+          "d2211.save",
+          "d2212.query",
+          "d2212.save",
+          "d8.community.appeal",
+          "d8.community.moderate",
+          "d8.community.points.adjust",
+          "d8.community.query",
+          "d8.content.draft",
+          "d8.content.query",
+          "d8.content.review",
+          "d8.exam.cheat.flag",
+          "d8.exam.grade.ai",
+          "d8.exam.query",
+          "d8.exam.score.review",
+          "d8.knowledge.draft",
+          "d8.knowledge.expire",
+          "d8.knowledge.query",
+          "d8.knowledge.register",
+          "d8.qa.adopt",
+          "d8.qa.draft",
+          "d8.qa.duplicate.check",
+          "notice.publish",
+          "org.dept.create",
+          "org.dept.delete",
+          "org.dept.query",
+          "org.dept.update",
+          "org.position.create",
+          "org.position.delete",
+          "org.position.query",
+          "org.position.update",
+          "org.role.auth-user.grant",
+          "org.role.auth-user.revoke",
+          "org.role.create",
+          "org.role.data-scope",
+          "org.role.delete",
+          "org.role.query",
+          "org.role.status",
+          "org.role.update",
+          "org.tree.query",
+          "org.user.create",
+          "org.user.delete",
+          "org.user.query",
+          "org.user.reset-password",
+          "org.user.role.grant",
+          "org.user.role.query",
+          "org.user.status",
+          "org.user.update",
+          "platform.package.save",
+          "platform.package.status",
+          "platform.package.sync",
+          "platform.quota.get",
+          "platform.quota.update",
+          "platform.tenant.create",
+          "platform.tenant.query",
+          "platform.tenant.status",
+          "platform.tenant.switch",
+          "platform.tenant.update",
+          "workbench.layout.cards",
+          "workbench.layout.pin",
+          "workbench.layout.save"
+        ],
+        "plannedWithoutReason": [],
+        "holdbackContracts": 22,
+        "holdbackViolations": [],
+        "sentinelToolCodes": [
+          {
+            "code": "workflow.confirm",
+            "note": "AI 工作流人工确认节点的哨兵 tool_code，不是能力码；AiApprovalAppService 特判，不走能力执行"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G5",
+      "title": "证据等级与生成方法（W0-02）",
+      "status": "RED",
+      "detail": "证据目录 85 个：已标等级 81，缺等级/方法 4",
+      "items": {
+        "missing": [
+          {
+            "dir": "D1-HARDENING",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "D3-RUNTIME",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": "E-A",
+            "method": null
+          },
+          {
+            "dir": "D8-PERF",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          },
+          {
+            "dir": "D8-UI",
+            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
+            "evidenceGrade": null,
+            "method": null
+          }
+        ],
+        "graded": [
+          {
+            "dir": "D0-01-01",
+            "evidenceGrade": "E-A",
+            "method": "在真实库 oa_e2e_d001_20261223 跑迁移回填/回滚并跑 7 项单测"
+          },
+          {
+            "dir": "D0-01-02",
+            "evidenceGrade": "E-A",
+            "method": "真实库跨租户读写删矩阵 18 项实测 + 7 项单测与 MDC 过滤验证"
+          },
+          {
+            "dir": "D0-02-01",
+            "evidenceGrade": "E-B",
+            "method": "端点清单保留 + 控制器委托 ActionPort 静态核对，另 5 项单测"
+          },
+          {
+            "dir": "D0-02-02",
+            "evidenceGrade": "E-B",
+            "method": "扫描 808 个控制器做权限映射与旁路比对，附 8 项脚本自测"
+          },
+          {
+            "dir": "D0-03-01",
+            "evidenceGrade": "E-B",
+            "method": "端点/委托静态核对 + 3 项单测断言（确认与权限拦截）"
+          },
+          {
+            "dir": "D0-04-01",
+            "evidenceGrade": "E-B",
+            "method": "端点保留与事件/权限契约核对 + 2 项单测断言"
+          },
+          {
+            "dir": "D0-05-01",
+            "evidenceGrade": "E-C",
+            "method": "编译通过（mvnw compile exit 0）加端点与表字段自述"
+          },
+          {
+            "dir": "D0-05-02",
+            "evidenceGrade": "E-B",
+            "method": "分片上限、OnlyOffice、水印等静态守卫与端点契约核对"
+          },
+          {
+            "dir": "D0-06-01",
+            "evidenceGrade": "E-C",
+            "method": "编译通过（mvnw compile exit 0）加运维端口与端点自述"
+          },
+          {
+            "dir": "D0-07-01",
+            "evidenceGrade": "E-B",
+            "method": "发布/灰度/回滚端点清单、分桶规则与 SSO 路径静态核对"
+          },
+          {
+            "dir": "D0-08-01",
+            "evidenceGrade": "E-B",
+            "method": "全局搜索端点、旧路由兼容与权限过滤契约静态核对"
+          },
+          {
+            "dir": "D0-09-01",
+            "evidenceGrade": "E-B",
+            "method": "开放接口端点、Key 生命周期与安全契约静态核对"
+          },
+          {
+            "dir": "D0-10-01",
+            "evidenceGrade": "E-B",
+            "method": "预检脚本扫描 377 个迁移并核对回滚脚本与备份工具"
+          },
+          {
+            "dir": "D1-01-01",
+            "evidenceGrade": "E-B",
+            "method": "本体元模型清单、schemaLint 计数与端点契约静态核对"
+          },
+          {
+            "dir": "D1-01-02",
+            "evidenceGrade": "E-B",
+            "method": "扫描 1095 张表与 5455 端点生成覆盖报告，1085 张整批豁免"
+          },
+          {
+            "dir": "D1-02-01",
+            "evidenceGrade": "E-B",
+            "method": "ContextProvider 契约、脱敏与快照表静态核对"
+          },
+          {
+            "dir": "D1-02-02",
+            "evidenceGrade": "E-B",
+            "method": "缓存 TTL、失效端点、租户键与预算裁剪契约静态核对"
+          },
+          {
+            "dir": "D1-03-01",
+            "evidenceGrade": "E-B",
+            "method": "verify_d10301 源码 Token + spec 校验 + 真实 surefire 单测 7/7"
+          },
+          {
+            "dir": "D1-03-02",
+            "evidenceGrade": "E-B",
+            "method": "verify_d10302 源码与迁移 Token 核对 + 同一 surefire 单测 7/7"
+          },
+          {
+            "dir": "D1-03-03",
+            "evidenceGrade": "E-B",
+            "method": "bypass_scan 实扫 818 个控制器 + ADR 与扫描脚本存在性核对"
+          },
+          {
+            "dir": "D1-04-01",
+            "evidenceGrade": "E-B",
+            "method": "Outbox 表、重试上限、兼容规则与重放流程契约静态核对"
+          },
+          {
+            "dir": "D1-05-01",
+            "evidenceGrade": "E-C",
+            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告"
+          },
+          {
+            "dir": "D1-05-02",
+            "evidenceGrade": "E-C",
+            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告"
+          },
+          {
+            "dir": "D1-06-01",
+            "evidenceGrade": "E-C",
+            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，e2e/eval 为脚本字面量"
+          },
+          {
+            "dir": "D1-06-02",
+            "evidenceGrade": "E-C",
+            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，e2e/perf 为脚本字面量"
+          },
+          {
+            "dir": "D1-06-03",
+            "evidenceGrade": "E-C",
+            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，eval/perf 为脚本字面量"
+          },
+          {
+            "dir": "D1-08-01",
+            "evidenceGrade": "E-C",
+            "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-08-02",
+            "evidenceGrade": "E-C",
+            "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-10-01",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11001 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-11-01",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-11-02",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-12-01",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-12-02",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物"
+          },
+          {
+            "dir": "D1-12-03",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11203 源码 Token 核对（service+controller），无单测与运行产物"
+          },
+          {
+            "dir": "D1-13-01",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json"
+          },
+          {
+            "dir": "D1-13-02",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json"
+          },
+          {
+            "dir": "D1-14-01",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11401 源码 Token + 实体/迁移存在性 + bypass_scan 后硬编码写 e_*.json"
+          },
+          {
+            "dir": "D1-14-02",
+            "evidenceGrade": "E-C",
+            "method": "verify_d11401 源码 Token + 实体存在性 + bypass_scan 后硬编码写 e_*.json"
+          },
+          {
+            "dir": "D10-01-01",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 CI 工作流门禁解析与 6.0.0 可执行 jar SHA256 计算"
+          },
+          {
+            "dir": "D10-02-01",
+            "evidenceGrade": "E-A",
+            "method": "真实读取 Surefire 291+ 单测、执行门禁自测/D8 评测/Playwright 真机 Parity 并度量重复率与圈复杂度"
+          },
+          {
+            "dir": "D10-03-01",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 10000 VU HTTP 压测、五组 HTTP 混沌故障注入与恢复探测"
+          },
+          {
+            "dir": "D10-04-01",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 admin/低权限权限矩阵与 LLM/Prompt Injection/XSS 红队，汇总 769 条 Outbox 与供应链门禁"
+          },
+          {
+            "dir": "D10-05-01",
+            "evidenceGrade": "E-A",
+            "method": "真实校验文档站链接、SDK/示例语法与外部贡献切片生成演练"
+          },
+          {
+            "dir": "D10-06-01",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 API 兼容/Flyway 完整性/回滚脚本与升级预检门禁"
+          },
+          {
+            "dir": "D10-07-01",
+            "evidenceGrade": "E-A",
+            "method": "真实执行告警规则演练与 240 次 traceparent 头开销交错实测"
+          },
+          {
+            "dir": "D10-08-01",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 SPDX 扫描、CycloneDX SBOM 生成与 GPL-3.0-only 许可基线校验"
+          },
+          {
+            "dir": "D10-09-01",
+            "evidenceGrade": "E-C",
+            "method": "spec-lint、自测与门禁脚本输出写入 summary 自述"
+          },
+          {
+            "dir": "D2-01-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-02-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-03-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-04-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-05-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-05-02",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-06-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-07-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-08-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-09-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-10-01",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D2-10-02",
+            "evidenceGrade": "E-A",
+            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+          },
+          {
+            "dir": "D3-01-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-01-02",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-01-03",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-02-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-02-02",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-03-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-04-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-05-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-05-02",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-06-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-07-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-08-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-09-01",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D8-01-01",
+            "evidenceGrade": "E-B",
+            "method": "静态核对 + 真实 surefire 单测 5/5 + 离线确定性路由评测（非真 E-EVAL）"
+          },
+          {
+            "dir": "D8-02-01",
+            "evidenceGrade": "E-B",
+            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+          },
+          {
+            "dir": "D8-03-01",
+            "evidenceGrade": "E-B",
+            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+          },
+          {
+            "dir": "D8-04-01",
+            "evidenceGrade": "E-B",
+            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+          },
+          {
+            "dir": "D8-05-01",
+            "evidenceGrade": "E-B",
+            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+          },
+          {
+            "dir": "D8-DB",
+            "evidenceGrade": "E-B",
+            "method": "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志"
+          },
+          {
+            "dir": "GS-01",
+            "evidenceGrade": "E-A",
+            "method": "真实浏览器 E2E + 真实 HTTP 调用 + Outbox 追踪重放实测"
+          },
+          {
+            "dir": "GS-02",
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 红队、769 条 Outbox 与压测日志；E-EVAL/E-PERF 为 baseline"
+          },
+          {
+            "dir": "GS-03",
+            "evidenceGrade": "E-C",
+            "method": "仅 summary 自述 spec-lint/coverage/generator-smoke 输出"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "title": "状态单一来源一致性（W0-03）",
+      "status": "RED",
+      "detail": "completed.json 80 项 / evidence 目录 85 个；证据有但未登记 5，登记但无证据 0；feature 状态与任务不一致 否",
+      "items": {
+        "evidenceNotInCompleted": [
+          "D1-HARDENING",
+          "D3-RUNTIME",
+          "D8-DB",
+          "D8-PERF",
+          "D8-UI"
+        ],
+        "completedWithoutEvidence": [],
+        "features": [
+          {
+            "feature_id": "COLLAB-TASK-WORKBENCH",
+            "status": "in_progress",
+            "tasks": [
+              "GS-01",
+              "GS-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "PLATFORM-TENANT-GOVERNANCE",
+            "status": "done",
+            "tasks": [
+              "D0-01-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "ORG-GOVERNANCE",
+            "status": "done",
+            "tasks": [
+              "D0-02-01",
+              "D0-02-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D8-CONTENT-CENTER",
+            "status": "done",
+            "tasks": [
+              "D8-01-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D8-COMMUNITY",
+            "status": "done",
+            "tasks": [
+              "D8-02-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D8-QA-BOUNTY",
+            "status": "done",
+            "tasks": [
+              "D8-03-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D8-EXAM-LEARNING",
+            "status": "done",
+            "tasks": [
+              "D8-04-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D8-KNOWLEDGE-POLICY",
+            "status": "done",
+            "tasks": [
+              "D8-05-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-WORKBENCH-DUAL-TRACK",
+            "status": "todo",
+            "tasks": [
+              "D2-01-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-COLLAB-TASK-LIFECYCLE",
+            "status": "done",
+            "tasks": [
+              "D2-02-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-PERSONAL-SPACE",
+            "status": "done",
+            "tasks": [
+              "D2-03-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-SCHEDULE",
+            "status": "done",
+            "tasks": [
+              "D2-04-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-MEETING-CENTER",
+            "status": "done",
+            "tasks": [
+              "D2-05-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-ROOM-BOOKING",
+            "status": "done",
+            "tasks": [
+              "D2-05-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-IM",
+            "status": "done",
+            "tasks": [
+              "D2-06-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-NOTICE-POLICY",
+            "status": "done",
+            "tasks": [
+              "D2-07-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-FILE-ASSET",
+            "status": "done",
+            "tasks": [
+              "D2-08-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-INFO-CONTENT",
+            "status": "done",
+            "tasks": [
+              "D2-09-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-QA-COMMUNITY",
+            "status": "done",
+            "tasks": [
+              "D2-10-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D2-EXAM-LEARNING",
+            "status": "done",
+            "tasks": [
+              "D2-10-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-WORKFLOW-MODEL",
+            "status": "done",
+            "tasks": [
+              "D3-01-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-WORKFLOW-INSTANCE",
+            "status": "done",
+            "tasks": [
+              "D3-01-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-WF-AI-ORCH",
+            "status": "done",
+            "tasks": [
+              "D3-01-03"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-FORM-DESIGN",
+            "status": "done",
+            "tasks": [
+              "D3-02-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-FORM-PERM",
+            "status": "done",
+            "tasks": [
+              "D3-02-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-SUPERFORM",
+            "status": "done",
+            "tasks": [
+              "D3-03-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-AVUE-CONFIG",
+            "status": "done",
+            "tasks": [
+              "D3-04-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-STUDIO-PROJECT",
+            "status": "done",
+            "tasks": [
+              "D3-05-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-STUDIO-AI",
+            "status": "done",
+            "tasks": [
+              "D3-05-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-TEABLE-APP",
+            "status": "done",
+            "tasks": [
+              "D3-06-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-QUERY-DEF",
+            "status": "done",
+            "tasks": [
+              "D3-07-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-OFFICE-DOC",
+            "status": "done",
+            "tasks": [
+              "D3-08-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D3-DESKTOP-SYNC",
+            "status": "done",
+            "tasks": [
+              "D3-09-01"
+            ],
+            "tasksNotCompleted": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "G7",
+      "title": "指标分母一致性（W0-03）",
+      "status": "PASS",
+      "detail": "当前生成物权限分母 [1710]（1 个取值）；历史证据分母 [1686] 属取证时点值，按只增补约定不改写，仅记录漂移",
+      "items": [
+        {
+          "source": "spec/inventory/current.json",
+          "mtime": "2026-12-24T20:08:21",
+          "historical": false,
+          "endpoints": 5640,
+          "permissions": 1710,
+          "tables": 1148,
+          "frontendViews": 2712
+        },
+        {
+          "source": "spec/permissions/registry.json",
+          "mtime": "2026-12-24T20:04:54",
+          "historical": false,
+          "permissions": 1710,
+          "coreMapped": 43
+        },
+        {
+          "source": "evidence/D0-02-02/summary.json",
+          "mtime": "2026-12-24T18:21:31",
+          "historical": true,
+          "permissions": 1686,
+          "mapped": 1686
+        }
+      ]
+    },
+    {
+      "id": "G8",
+      "title": "规范包必需目录（W0-03）",
+      "status": "PASS",
+      "detail": "必需目录齐备",
+      "items": []
+    },
+    {
+      "id": "G9",
+      "title": "真实模型冒烟入口（W0-05）",
+      "status": "SKIP",
+      "detail": "未指定 --with-model；本轮只做不依赖模型的落地",
+      "items": {
+        "env": {
+          "WORKAI_AI_ENABLED": false,
+          "WORKAI_AI_BASE_URL": false,
+          "WORKAI_AI_API_KEY": false,
+          "WORKAI_AI_MODEL": false,
+          "WORKAI_AI_SECRET": false
+        }
+      }
+    }
+  ]
+}

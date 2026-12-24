@@ -1,0 +1,138 @@
+{
+  "generatedAt": "2026-12-24T22:50:43+08:00",
+  "adr": "docs/adr/ADR-ONT-001-object-exemption.md",
+  "objectTypes": [
+    "CollabTask",
+    "D2CollabTaskLifecycle",
+    "D2ExamRecord",
+    "D2FileAsset",
+    "D2ImMessage",
+    "D2InfoContent",
+    "D2Meeting",
+    "D2NoticePolicy",
+    "D2PersonalItem",
+    "D2QaPost",
+    "D2RoomBooking",
+    "D2Schedule",
+    "D3AvueConfig",
+    "D3DesktopSync",
+    "D3FormDesign",
+    "D3FormFieldPerm",
+    "D3OfficeDocument",
+    "D3QueryDefinition",
+    "D3StudioAiGen",
+    "D3StudioProject",
+    "D3SuperFormInstance",
+    "D3TeableApp",
+    "D3WfAiOrchestration",
+    "D3WorkflowInstance",
+    "D3WorkflowModel",
+    "D8CommunityModeration",
+    "D8Content",
+    "D8ExamGovernance",
+    "D8KnowledgeAsset",
+    "D8QaGovernance",
+    "Dept",
+    "FormDesign",
+    "OaNotice",
+    "Org",
+    "Position",
+    "Role",
+    "Tenant",
+    "TenantPackage",
+    "TenantQuota",
+    "User",
+    "WorkbenchLayout"
+  ],
+  "coreObjects": [
+    "CollabTask",
+    "Dept",
+    "Org",
+    "Position",
+    "Role",
+    "Tenant",
+    "TenantPackage",
+    "TenantQuota",
+    "User"
+  ],
+  "coreRegistered": [
+    "CollabTask",
+    "Dept",
+    "Org",
+    "Position",
+    "Role",
+    "Tenant",
+    "TenantPackage",
+    "TenantQuota",
+    "User"
+  ],
+  "coreCoverage": 1.0,
+  "tables": {
+    "total": 1148,
+    "registered": 27,
+    "exempted": 1121,
+    "gaps": 0,
+    "registeredMapping": {
+      "collab_task": "CollabTask",
+      "fe_oa_notice": "OaNotice",
+      "form_design": "FormDesign",
+      "sys_collab_task_lifecycle": "D2CollabTaskLifecycle",
+      "sys_d8_community_governance": "D8CommunityModeration",
+      "sys_d8_content_governance": "D8Content",
+      "sys_d8_exam_governance": "D8ExamGovernance",
+      "sys_d8_knowledge_governance": "D8KnowledgeAsset",
+      "sys_d8_qa_governance": "D8QaGovernance",
+      "sys_dept": "Dept",
+      "sys_exam_learning": "D2ExamRecord",
+      "sys_file_asset": "D2FileAsset",
+      "sys_im": "D2ImMessage",
+      "sys_info_content": "D2InfoContent",
+      "sys_meeting": "D2Meeting",
+      "sys_notice": "D2NoticePolicy",
+      "sys_personal_space": "D2PersonalItem",
+      "sys_post": "Position",
+      "sys_qa_community": "D2QaPost",
+      "sys_role": "Role",
+      "sys_room_booking": "D2RoomBooking",
+      "sys_schedule": "D2Schedule",
+      "sys_tenant": "Tenant",
+      "sys_tenant_package": "TenantPackage",
+      "sys_tenant_quota": "TenantQuota",
+      "sys_user": "User",
+      "sys_workbench_layout": "WorkbenchLayout"
+    }
+  },
+  "surfaces": {
+    "endpoints": 5640,
+    "frontendViews": 2712
+  },
+  "exemptionSummary": {
+    "domain-owners": {
+      "owner": "domain-owners",
+      "count": 313,
+      "adr": "ADR-ONT-001"
+    },
+    "hcm-admin-team": {
+      "owner": "hcm-admin-team",
+      "count": 93,
+      "adr": "ADR-ONT-001"
+    },
+    "collab-task-team": {
+      "owner": "collab-task-team",
+      "count": 39,
+      "adr": "ADR-ONT-001"
+    },
+    "workflow-form-team": {
+      "owner": "workflow-form-team",
+      "count": 536,
+      "adr": "ADR-ONT-001"
+    },
+    "platform-team": {
+      "owner": "platform-team",
+      "count": 140,
+      "adr": "ADR-ONT-001"
+    }
+  },
+  "gaps": [],
+  "ok": true
+}

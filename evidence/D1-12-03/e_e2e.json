@@ -1,0 +1,14 @@
+{
+  "task": "D1-12-03",
+  "status": "passed",
+  "legacyFeatures": 14,
+  "pagesRetained": true,
+  "kernelEndpoints": [
+    "/agent-os",
+    "/digital-employees",
+    "/knowledge",
+    "/model-gateway",
+    "/memory",
+    "/prompt-skills"
+  ]
+}

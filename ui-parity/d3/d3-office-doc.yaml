@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-08-01 OA Office/OnlyOffice 文档/表格/演示/版本.
+suite: d3-office-doc
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/office-doc/save"
+    agentAction: d30801.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/office-doc/act"
+    agentAction: d30801.act
+    assert: [state_machine_guarded, tenant_scoped]

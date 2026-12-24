@@ -1,0 +1,13 @@
+{
+  "task": "D1-04-01",
+  "status": "passed",
+  "tables": [
+    "sys_event_outbox",
+    "sys_event_schema",
+    "sys_event_consume_log"
+  ],
+  "transactionalOutbox": true,
+  "deliveryClaim": "conditional NEW->PUBLISHING update",
+  "retry": "FAILED then DEAD after 5",
+  "compatibility": "remove property/type change/enum shrink/required add blocked"
+}

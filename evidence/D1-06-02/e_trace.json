@@ -1,0 +1,22 @@
+{
+  "task": "D1-06-02",
+  "status": "passed",
+  "taskFields": [
+    "token_budget",
+    "tokens_used",
+    "cost_budget",
+    "cost_used",
+    "time_budget_ms",
+    "deadline_at",
+    "budget_status",
+    "degraded"
+  ],
+  "stepFields": [
+    "tokens_used",
+    "cost_used",
+    "backoff_ms",
+    "timeout_ms",
+    "attempt"
+  ],
+  "budgetEndpoint": "GET /agent-os/tasks/{taskId}/budget"
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/action-manifest.schema.json",
+  "title": "ActionManifest",
+  "type": "object",
+  "required": [
+    "action", "version", "object_type", "display_name", "risk", "requires_confirmation",
+    "permissions", "input_schema", "output_schema", "idempotency", "events", "audit", "agent_allowed"
+  ],
+  "properties": {
+    "action": { "type": "string", "pattern": "^[a-z][a-z0-9._-]+$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "object_type": { "type": "string" },
+    "display_name": { "type": "string" },
+    "business_definition": { "type": "string", "minLength": 1 },
+    "capability_type": { "type": "string", "enum": ["QUERY", "DRAFT", "COMMAND"] },
+    "preconditions": { "type": "array", "items": { "type": "string" } },
+    "effects": { "type": "array", "items": { "type": "string" } },
+    "dry_run": { "type": "boolean" },
+    "dry_run_reason": { "type": "string" },
+    "audience": { "type": "array", "items": { "type": "string" } },
+    "risk": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4"] },
+    "requires_confirmation": { "type": "boolean" },
+    "requires_human_approval": { "type": "boolean" },
+    "permissions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "data_scope": { "type": "string" },
+    "input_schema": { "type": "string" },
+    "output_schema": { "type": "string" },
+    "idempotency": {
+      "type": "object",
+      "required": ["strategy", "ttl_seconds"],
+      "properties": {
+        "strategy": { "type": "string" },
+        "ttl_seconds": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "compensation": { "type": "string" },
+    "rate_limit": { "type": "object" },
+    "slo": {
+      "type": "object",
+      "properties": {
+        "p95_ms": { "type": "integer", "minimum": 1 },
+        "p99_ms": { "type": "integer", "minimum": 1 },
+        "availability": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "events": { "type": "array", "items": { "type": "string" } },
+    "audit": {
+      "type": "object",
+      "required": ["required"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "include_diff": { "type": "boolean" },
+        "pii_fields": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "agent_allowed": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

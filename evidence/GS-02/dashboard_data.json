@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-12-23T23:51:51+08",
+  "outboxTotal": 769,
+  "outboxPending": 0,
+  "outboxFailed": 0,
+  "outboxByType": [
+    {
+      "event_type": "CollabTaskAssigned",
+      "status": "PUBLISHED",
+      "count": 191,
+      "avg_publish_lag_sec": 1.065
+    },
+    {
+      "event_type": "CollabTaskCompleted",
+      "status": "PUBLISHED",
+      "count": 190,
+      "avg_publish_lag_sec": 1.139
+    },
+    {
+      "event_type": "CollabTaskCreated",
+      "status": "PUBLISHED",
+      "count": 388,
+      "avg_publish_lag_sec": 1.234
+    }
+  ],
+  "recentEvents": [
+    {
+      "event_id": "3fa28702-785a-46bc-8584-ae5afaf6ec19",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "427",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "8f1d6e8c-7173-4d23-9d6b-c9cbf9c19bc4",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "426",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "23afa3db-e34c-4c8e-b651-c4958dbd5448",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "425",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "c11274c6-5767-47a0-93d9-05c54b6ae96f",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "424",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "2e5ea92d-178a-4f9e-9b36-f11c83abba4f",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "421",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "80863573-cc9b-4da0-bad2-78892a96d246",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "419",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "d64e3245-dfd1-4dda-8aa9-f6548b762387",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "418",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "2663772b-8817-42c6-bfbd-a825cc66c815",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "420",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "0f7630f7-68f0-4409-8fbc-a839c50c80c7",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "416",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "e16b3e33-7ee0-41d1-935b-0a2f16948b99",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "417",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "a282d338-ff23-414b-946e-1d2c06021b70",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "412",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "3f5a7121-462f-4ac1-b24b-ce2d68dfee05",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "422",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "ac9cca35-af5a-412f-b915-128af4ca9223",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "423",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "447b4f47-8cd9-48b9-90e4-19c8d2ccc9d6",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "415",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "aaaa6e3f-5379-4560-9f1e-122cb67cb21b",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "414",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "31bdd09c-a3bb-44ad-aae6-db939ffc8b30",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "410",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "995f1c98-d6fe-4fcd-9754-339206490d09",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "413",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "5cd4201f-ee7f-4eb3-9df8-7858945eb091",
+      "event_type": "CollabTaskCreated",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "427",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "f5351c6e-68e4-46c2-a080-1307120f32ef",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "411",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    },
+    {
+      "event_id": "3712c021-4e34-4ad7-93cb-09c552e63039",
+      "event_type": "CollabTaskCompleted",
+      "aggregate_type": "CollabTask",
+      "aggregate_id": "409",
+      "status": "PUBLISHED",
+      "created_at": "2026-12-23 23:50:39",
+      "published_at": "2026-12-23 23:50:40"
+    }
+  ],
+  "aiCost": {
+    "runs": 42,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "total_cost": 0.0,
+    "avg_duration_ms": 10.5
+  },
+  "aiRunsByStatus": [
+    {
+      "status": "PAUSED",
+      "count": 5,
+      "total_tokens": 0,
+      "cost": 0.0
+    },
+    {
+      "status": "SUCCESS",
+      "count": 37,
+      "total_tokens": 0,
+      "cost": 0.0
+    }
+  ],
+  "modelPricing": [
+    {
+      "model_key": "smoke-model-1798024161523",
+      "input_price": 0.0,
+      "output_price": 0.0
+    },
+    {
+      "model_key": "smoke-model-1798024170091",
+      "input_price": 0.0,
+      "output_price": 0.0
+    },
+    {
+      "model_key": "smoke-model-1798024208731",
+      "input_price": 0.0,
+      "output_price": 0.0
+    },
+    {
+      "model_key": "smoke-model-1798024553870",
+      "input_price": 0.0,
+      "output_price": 0.0
+    },
+    {
+      "model_key": "smoke-model-1798030284381",
+      "input_price": 0.0,
+      "output_price": 0.0
+    }
+  ]
+}

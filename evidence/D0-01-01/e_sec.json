@@ -1,0 +1,11 @@
+{
+  "task": "D0-01-01",
+  "status": "passed",
+  "crossTenantRows": 0,
+  "unauthorizedActionSuccesses": 0,
+  "cases": [
+    "nonSuperAdmin_isDeniedBeforeAnyReadOrWrite",
+    "getQuota_unknownTenantFailsClosed_crossTenantRowsZero",
+    "changeTenantStatus_defaultTenantProtectedAndNoOutbox"
+  ]
+}

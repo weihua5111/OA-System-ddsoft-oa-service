@@ -51,6 +51,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
+        <!-- G3 直写能力整改：AI 能力入口显式携带 tenantId，需 TenantIsolationGuard 做 fail-closed 租户守卫 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

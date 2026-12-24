@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-10-02 学院/培训/考试.
+suite: d2-exam-learning
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/exam-learning/save"
+    agentAction: d2212.save
+    assert: [biz_key_equal, event_D2ExamSubmitted, audit_present]

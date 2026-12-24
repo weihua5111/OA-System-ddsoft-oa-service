@@ -1,0 +1,48 @@
+{
+  "action": "d30701.act",
+  "version": "1.0.0",
+  "object_type": "D3QueryDefinition",
+  "display_name": "沙箱校验与人工执行",
+  "business_definition": "沙箱校验与人工执行",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "AI 生成 SQL 须在沙箱校验为只读 SELECT 且人工确认后执行"
+  ],
+  "effects": [
+    "D3QueryDefinition mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "database:sql:execute"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30701.act.input.json",
+  "output_schema": "spec/schema/action/d30701.act.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3QueryExecuted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

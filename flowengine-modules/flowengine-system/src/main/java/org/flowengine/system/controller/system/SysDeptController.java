@@ -16,6 +16,7 @@ import org.flowengine.system.domain.bo.SysDeptBo;
 import org.flowengine.system.domain.vo.SysDeptVo;
 import org.flowengine.system.service.ISysDeptService;
 import org.flowengine.system.service.ISysPostService;
+import org.flowengine.system.service.OrgGovernanceActionPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +34,7 @@ public class SysDeptController extends BaseController {
 
     private final ISysDeptService deptService;
     private final ISysPostService postService;
+    private final OrgGovernanceActionPort orgActionPort;
 
     /**
      * 获取部门列表
@@ -40,7 +42,7 @@ public class SysDeptController extends BaseController {
     @SaCheckPermission("system:dept:list")
     @GetMapping("/list")
     public R<List<SysDeptVo>> list(SysDeptBo dept) {
-        List<SysDeptVo> depts = deptService.selectDeptList(dept);
+        List<SysDeptVo> depts = orgActionPort.listDept(dept);
         return R.ok(depts);
     }
 
@@ -66,8 +68,7 @@ public class SysDeptController extends BaseController {
     @SaCheckPermission("system:dept:query")
     @GetMapping(value = "/{deptId}")
     public R<SysDeptVo> getInfo(@PathVariable Long deptId) {
-        deptService.checkDeptDataScope(deptId);
-        return R.ok(deptService.selectDeptById(deptId));
+        return R.ok(orgActionPort.queryDept(deptId));
     }
 
     /**
@@ -78,10 +79,8 @@ public class SysDeptController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysDeptBo dept) {
-        if (!deptService.checkDeptNameUnique(dept)) {
-            return R.fail("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
-        }
-        return toAjax(deptService.insertDept(dept));
+        orgActionPort.createDept(dept);
+        return R.ok();
     }
 
     /**
@@ -92,20 +91,8 @@ public class SysDeptController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysDeptBo dept) {
-        Long deptId = dept.getDeptId();
-        deptService.checkDeptDataScope(deptId);
-        if (!deptService.checkDeptNameUnique(dept)) {
-            return R.fail("修改部门'" + dept.getDeptName() + "'失败，部门名称已存在");
-        } else if (dept.getParentId().equals(deptId)) {
-            return R.fail("修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己");
-        } else if (StringUtils.equals(SystemConstants.DISABLE, dept.getStatus())) {
-            if (deptService.selectNormalChildrenDeptById(deptId) > 0) {
-                return R.fail("该部门包含未停用的子部门!");
-            } else if (deptService.checkDeptExistUser(deptId)) {
-                return R.fail("该部门下存在已分配用户，不能禁用!");
-            }
-        }
-        return toAjax(deptService.updateDept(dept));
+        orgActionPort.updateDept(dept);
+        return R.ok();
     }
 
     /**
@@ -117,20 +104,8 @@ public class SysDeptController extends BaseController {
     @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{deptId}")
     public R<Void> remove(@PathVariable Long deptId) {
-        if (SystemConstants.DEFAULT_DEPT_ID.equals(deptId)) {
-            return R.warn("默认部门,不允许删除");
-        }
-        if (deptService.hasChildByDeptId(deptId)) {
-            return R.warn("存在下级部门,不允许删除");
-        }
-        if (deptService.checkDeptExistUser(deptId)) {
-            return R.warn("部门存在用户,不允许删除");
-        }
-        if (postService.countPostByDeptId(deptId) > 0) {
-            return R.warn("部门存在岗位,不允许删除");
-        }
-        deptService.checkDeptDataScope(deptId);
-        return toAjax(deptService.deleteDeptById(deptId));
+        orgActionPort.deleteDept(deptId);
+        return R.ok();
     }
 
     /**

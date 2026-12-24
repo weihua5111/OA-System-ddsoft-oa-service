@@ -1,0 +1,15 @@
+{
+  "check": "E-SEC",
+  "bypassViolations": 0,
+  "externalBypassDrift": 0,
+  "permissionAnnotations": "3/3",
+  "securityTestcases": [
+    "shouldRejectUnsafeInput",
+    "shouldFailClosedWhenDelegateMissing",
+    "shouldRejectWithoutPermission"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D2-09-01",
+  "verifiedAt": "2026-12-24T21:14:28+08:00"
+}

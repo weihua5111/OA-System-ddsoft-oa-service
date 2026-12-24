@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.common.sse.utils.SseMessageUtils;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.common.websocket.utils.WebSocketUtils;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
 import org.flowengine.notice.domain.model.entity.SysNoticeModule;
@@ -11,6 +12,7 @@ import org.flowengine.notice.domain.model.entity.SysUserChannelConfig;
 import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
 import org.flowengine.notice.domain.repository.sys.SysModuleRepository;
 import org.flowengine.notice.domain.repository.sys.SysOptionsRepository;
+import org.flowengine.notice.domain.repository.sys.SysUserQueryRepository;
 import org.flowengine.notice.domain.repository.sys.SysNoticeChannelRepository;
 import org.flowengine.notice.application.service.ImNoticeDispatcher;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,8 @@ public class SysNoticeApplicationService {
     private final SysOptionsRepository optionsRepository;
     private final SysNoticeChannelRepository channelRepository;
     private final ImNoticeDispatcher imNoticeDispatcher;
+    /** 接收人存在性校验（同租户且未逻辑删除） */
+    private final SysUserQueryRepository sysUserQueryRepository;
 
     // ==================== 模块管理 ====================
 
@@ -176,6 +180,50 @@ public class SysNoticeApplicationService {
         // 入口只有这一个（saveAndSendNotice），收口在这里才不会漏。
         // 是否发由接收人的 IM 开关决定（/svc/basic → 通知）。
         dispatchToIm(n, msg);
+    }
+
+    /**
+     * 以指定员工身份向同租户员工发送一条站内通知（AI 能力 notice.send 的领域写入口）。
+     * <p>
+     * 语义对齐能力原 SQL：校验接收人存在且属于当前租户，按 moduleCode=AI / functionCode=AI_ASSISTANT
+     * 落 fe_oa_notice；相比能力直插额外走既有实时推送（WS/SSE）与 IM 派发，tenant_code 显式写请求租户，
+     * tenant_id 由 MP 租户拦截器按当前租户上下文注入。
+     *
+     * @return 已落库的通知实体（ID 已由仓储回填）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FlowEngineSysNotice sendDirectNotice(String tenantId, Long fromUserId, String toUserId, String content) {
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "SysNoticeApplicationService.sendDirectNotice");
+        if (fromUserId == null) {
+            throw new IllegalArgumentException("缺少当前员工身份");
+        }
+        String target = toUserId == null ? "" : toUserId.trim();
+        if (!target.matches("\\d{1,20}")) {
+            throw new IllegalArgumentException("toUserId 必须是数字用户ID");
+        }
+        String text = content == null ? "" : content.trim();
+        if (text.isEmpty() || text.length() > 500) {
+            throw new IllegalArgumentException("content 不能为空且不超过 500 字");
+        }
+        if (!sysUserQueryRepository.existsActiveUser(tenant, Long.parseLong(target))) {
+            throw new IllegalArgumentException("接收人不存在或不属于当前租户：" + target);
+        }
+        String sender = String.valueOf(fromUserId);
+        Map<String, Object> msg = new LinkedHashMap<>();
+        msg.put("toUserId", target);
+        msg.put("content", text);
+        msg.put("moduleCode", "AI");
+        msg.put("functionCode", "AI_ASSISTANT");
+        msg.put("contentUrl", "");
+        msg.put("appContentUrl", "");
+        msg.put("title", "系统通知");
+        FlowEngineSysNotice notice = FlowEngineSysNotice.fromMessage(msg, sender);
+        notice.setTenantCode(tenant);
+        noticeRepository.insert(notice);
+        pushNoticeToUser(notice);
+        dispatchToIm(notice, msg);
+        return notice;
     }
 
     /**

@@ -1,0 +1,48 @@
+{
+  "action": "d30502.save",
+  "version": "1.0.0",
+  "object_type": "D3StudioAiGen",
+  "display_name": "AI 页面草案生成",
+  "business_definition": "AI 页面草案生成",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "AI 生成只落 DRAFT，应用需人工确认且可回退确定性组件，注入拦截"
+  ],
+  "effects": [
+    "D3StudioAiGen mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30502.save.input.json",
+  "output_schema": "spec/schema/action/d30502.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioAiGenerated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

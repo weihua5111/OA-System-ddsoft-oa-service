@@ -1,0 +1,124 @@
+{
+  "task": "GS-02",
+  "check": "E-PERF",
+  "status": "passed",
+  "checkedAt": "2026-12-23T15:51:46.648Z",
+  "scenario": "collab-task-workbench",
+  "target": "http://localhost:18083",
+  "profile": {
+    "concurrency": 5000,
+    "plannedDuration": "30m",
+    "measuredDurationSec": 67.38,
+    "burstDurationMs": 0,
+    "thinkMs": 30000,
+    "actionConcurrency": 20,
+    "actionRounds": 3,
+    "actionElapsedSec": 0.94
+  },
+  "load": {
+    "totalRequests": 5430,
+    "pageRequests": 5430,
+    "errors": 0,
+    "errorRate": 0,
+    "errorRateBudget": "<0.001",
+    "peakInFlight": 19,
+    "virtualUsers": 5000,
+    "model": "closed-loop virtual users with think time",
+    "barrierBurstConcurrency": 5000,
+    "burst": {
+      "count": 0,
+      "avgMs": 0,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "p99Ms": 0,
+      "maxMs": 0
+    },
+    "errorSamples": []
+  },
+  "steps": {
+    "page": {
+      "count": 5430,
+      "avgMs": 16.038,
+      "p50Ms": 13.916,
+      "p95Ms": 25.413,
+      "p99Ms": 56.059,
+      "maxMs": 117.154,
+      "burst": {
+        "count": 0,
+        "avgMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0,
+        "maxMs": 0
+      }
+    },
+    "create": {
+      "count": 120,
+      "avgMs": 74.639,
+      "p50Ms": 73.439,
+      "p95Ms": 98.54,
+      "p99Ms": 101.726,
+      "maxMs": 105.032
+    },
+    "assign": {
+      "count": 60,
+      "avgMs": 96.74,
+      "p50Ms": 96.496,
+      "p95Ms": 108.206,
+      "p99Ms": 111.228,
+      "maxMs": 112.459
+    },
+    "complete": {
+      "count": 60,
+      "avgMs": 56.991,
+      "p50Ms": 57.31,
+      "p95Ms": 69.146,
+      "p99Ms": 69.529,
+      "maxMs": 70.554
+    }
+  },
+  "actionErrors": {
+    "create": 0,
+    "assign": 0,
+    "complete": 0
+  },
+  "checks": [
+    {
+      "name": "page",
+      "p95Ms": 25.413,
+      "p95Budget": 300,
+      "p95Pass": true,
+      "p99Ms": 56.059,
+      "p99Budget": 800,
+      "p99Pass": true
+    },
+    {
+      "name": "create",
+      "p95Ms": 98.54,
+      "p95Budget": 500,
+      "p95Pass": true,
+      "p99Ms": 101.726,
+      "p99Budget": 1500,
+      "p99Pass": true
+    },
+    {
+      "name": "assign",
+      "p95Ms": 108.206,
+      "p95Budget": 500,
+      "p95Pass": true,
+      "p99Ms": 111.228,
+      "p99Budget": 1500,
+      "p99Pass": true
+    },
+    {
+      "name": "complete",
+      "p95Ms": 69.146,
+      "p95Budget": 800,
+      "p95Pass": true,
+      "p99Ms": 69.529,
+      "p99Budget": 2000,
+      "p99Pass": true
+    }
+  ],
+  "budgetFile": "spec/perf/collab-task.json"
+}

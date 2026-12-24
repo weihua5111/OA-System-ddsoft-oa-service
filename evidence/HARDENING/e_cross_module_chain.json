@@ -1,0 +1,6 @@
+{
+  "check": "CROSS-MODULE-E2E",
+  "status": "failed",
+  "error": "workflow-model save 业务响应失败: {\"code\": 500, \"data\": null, \"msg\": \"系统处理异常，请联系管理员\", \"success\": false}",
+  "finishedAt": "2026-12-24T23:09:12"
+}

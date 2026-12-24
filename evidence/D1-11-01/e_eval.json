@@ -1,0 +1,14 @@
+{
+  "task": "D1-11-01",
+  "status": "passed",
+  "pipeline": [
+    "parse",
+    "300-char chunk",
+    "keyword terms",
+    "vector hash",
+    "hybrid score",
+    "rerank recency"
+  ],
+  "citation": "100% answer citations on non-empty retrieval",
+  "recallTarget": "Recall@5 >=95% via golden knowledge eval"
+}

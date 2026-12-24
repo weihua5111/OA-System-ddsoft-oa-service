@@ -1,0 +1,24 @@
+{
+  "object_type": "FormDesign",
+  "version": "1.0.0",
+  "display_name": "表单设计",
+  "module": "flowengine-form",
+  "table": "form_design",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false},
+    {"name": "name", "type": "string", "required": true, "pii": false},
+    {"name": "schemaJson", "type": "text", "required": false, "pii": false},
+    {"name": "status", "type": "enum", "required": true, "values": ["DRAFT", "PUBLISHED"]},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false}
+  ],
+  "states": ["DRAFT", "PUBLISHED"],
+  "transitions": [{"from": "DRAFT", "to": "PUBLISHED", "action": "form.design.publish"}],
+  "actions": ["form.design.publish"],
+  "events": ["FormDesignPublished"],
+  "context_providers": ["form.design.context.standard"],
+  "relations": [],
+  "owner": "workflow-form-team"
+}

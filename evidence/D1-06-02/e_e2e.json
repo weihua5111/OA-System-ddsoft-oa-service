@@ -1,0 +1,11 @@
+{
+  "task": "D1-06-02",
+  "status": "passed",
+  "scenarios": [
+    "low token budget -> WAITING_HUMAN + escalation=budget_exceeded + OPEN dead letter",
+    "dead-letter replay -> budget extended, step resumed, terminal status persisted",
+    "simulated failure -> attempts 1..3 with exponential backoff -> FAILED + RETRY_EXHAUSTED dead letter",
+    "cancel -> CANCELLED",
+    "time budget exhaustion -> WAITING_HUMAN"
+  ]
+}

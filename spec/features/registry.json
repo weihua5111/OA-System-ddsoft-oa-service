@@ -1,0 +1,1932 @@
+[
+  {
+    "feature_id": "COLLAB-TASK-WORKBENCH",
+    "domain": "D2",
+    "name": "协作任务工作台",
+    "priority": "P0",
+    "classic_hci": {
+      "menu": "collab-task:collab",
+      "route": "/collab-task/collab",
+      "component": "src/views/collab-task/collab/collab/index.vue",
+      "permissions": [
+        "task:task:add",
+        "task:task:assign",
+        "task:task:finish"
+      ],
+      "apis": [
+        "POST /oa/task/create",
+        "PUT /oa/task/assign/{id}",
+        "PUT /oa/task/finish/{id}",
+        "GET /oa/task/page"
+      ],
+      "exports": [
+        "xlsx"
+      ],
+      "print": true
+    },
+    "ai_native": {
+      "intents": [
+        "新建任务",
+        "分派任务",
+        "完成任务"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/collab-task.json"
+    },
+    "object_types": [
+      "CollabTask"
+    ],
+    "actions": [
+      "collab.task.create",
+      "collab.task.assign",
+      "collab.task.complete"
+    ],
+    "events": [
+      "CollabTaskCreated",
+      "CollabTaskAssigned",
+      "CollabTaskCompleted"
+    ],
+    "policies": [
+      "collab.task.create",
+      "collab.task.assign",
+      "collab.task.complete"
+    ],
+    "tasks": [
+      "GS-01",
+      "GS-02"
+    ],
+    "parity_cases": [
+      "ui-parity/collab-task/task.yaml"
+    ],
+    "owner": "collab-task-team",
+    "status": "in_progress"
+  },
+  {
+    "feature_id": "PLATFORM-TENANT-GOVERNANCE",
+    "domain": "D0",
+    "name": "租户/套餐/配额对象化治理",
+    "priority": "P0",
+    "classic_hci": {
+      "menu": "system:tenant",
+      "route": "/system/tenant",
+      "component": "src/views/system/tenant/index.vue",
+      "permissions": [
+        "system:tenant:list",
+        "system:tenant:query",
+        "system:tenant:add",
+        "system:tenant:edit"
+      ],
+      "apis": [
+        "GET /system/tenant/list",
+        "POST /system/tenant",
+        "PUT /system/tenant",
+        "PUT /system/tenant/changeStatus",
+        "GET /system/tenant/dynamic/{tenantId}",
+        "GET /system/tenant/quota/{tenantId}",
+        "PUT /system/tenant/quota",
+        "GET/POST/PUT /system/tenant/package"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询租户配额",
+        "新建租户",
+        "停用租户",
+        "调整租户配额",
+        "切换租户上下文"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/platform-tenant-governance.json"
+    },
+    "object_types": [
+      "Tenant",
+      "TenantPackage",
+      "TenantQuota"
+    ],
+    "actions": [
+      "platform.tenant.query",
+      "platform.tenant.create",
+      "platform.tenant.update",
+      "platform.tenant.status",
+      "platform.tenant.switch",
+      "platform.package.save",
+      "platform.package.status",
+      "platform.package.sync",
+      "platform.quota.get",
+      "platform.quota.update"
+    ],
+    "events": [
+      "TenantCreated",
+      "TenantUpdated",
+      "TenantStatusChanged",
+      "TenantContextSwitched",
+      "TenantPackageSaved",
+      "TenantPackageStatusChanged",
+      "TenantPackageSynced",
+      "TenantQuotaUpdated"
+    ],
+    "policies": [
+      "platform.tenant.query",
+      "platform.tenant.create",
+      "platform.tenant.update",
+      "platform.tenant.status",
+      "platform.tenant.switch",
+      "platform.package.save",
+      "platform.package.status",
+      "platform.package.sync",
+      "platform.quota.get",
+      "platform.quota.update"
+    ],
+    "tasks": [
+      "D0-01-01"
+    ],
+    "parity_cases": [
+      "ui-parity/platform/tenant-governance.yaml"
+    ],
+    "owner": "platform-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "ORG-GOVERNANCE",
+    "domain": "D0",
+    "name": "组织/部门/岗位/用户/角色对象化治理",
+    "priority": "P0",
+    "classic_hci": {
+      "menu": "system:dept,system:post,system:user,system:role",
+      "route": "/system/dept,/system/post,/system/user,/system/role",
+      "component": "src/views/system/dept/index.vue",
+      "permissions": [
+        "system:dept:list",
+        "system:post:list",
+        "system:user:list",
+        "system:role:list"
+      ],
+      "apis": [
+        "GET/POST/PUT/DELETE /system/dept",
+        "GET/POST/PUT/DELETE /system/post",
+        "GET/POST/PUT/DELETE /system/user",
+        "GET/POST/PUT/DELETE /system/role"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "查询组织树",
+        "新增部门",
+        "新增岗位",
+        "新增用户",
+        "授权用户角色",
+        "查询角色权限"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot",
+        "agent"
+      ],
+      "ui_schema": "spec/ui/platform-tenant-governance.json"
+    },
+    "object_types": [
+      "Org",
+      "Dept",
+      "Position",
+      "User",
+      "Role"
+    ],
+    "actions": [
+      "org.tree.query",
+      "org.dept.query",
+      "org.dept.create",
+      "org.dept.update",
+      "org.dept.delete",
+      "org.position.query",
+      "org.position.create",
+      "org.position.update",
+      "org.position.delete",
+      "org.user.query",
+      "org.user.create",
+      "org.user.update",
+      "org.user.delete",
+      "org.user.status",
+      "org.user.reset-password",
+      "org.user.role.query",
+      "org.user.role.grant",
+      "org.role.query",
+      "org.role.create",
+      "org.role.update",
+      "org.role.delete",
+      "org.role.status",
+      "org.role.data-scope",
+      "org.role.auth-user.grant",
+      "org.role.auth-user.revoke"
+    ],
+    "events": [
+      "DeptCreated",
+      "DeptDeleted",
+      "DeptUpdated",
+      "PostCreated",
+      "PostDeleted",
+      "PostUpdated",
+      "RoleCreated",
+      "RoleDataScopeChanged",
+      "RoleDeleted",
+      "RoleStatusChanged",
+      "RoleUpdated",
+      "RoleUsersGranted",
+      "RoleUsersRevoked",
+      "UserCreated",
+      "UserDeleted",
+      "UserPasswordReset",
+      "UserRolesGranted",
+      "UserStatusChanged",
+      "UserUpdated"
+    ],
+    "policies": [
+      "org.tree.query",
+      "org.dept.query",
+      "org.dept.create",
+      "org.dept.update",
+      "org.dept.delete",
+      "org.position.query",
+      "org.position.create",
+      "org.position.update",
+      "org.position.delete",
+      "org.user.query",
+      "org.user.create",
+      "org.user.update",
+      "org.user.delete",
+      "org.user.status",
+      "org.user.reset-password",
+      "org.user.role.query",
+      "org.user.role.grant",
+      "org.role.query",
+      "org.role.create",
+      "org.role.update",
+      "org.role.delete",
+      "org.role.status",
+      "org.role.data-scope",
+      "org.role.auth-user.grant",
+      "org.role.auth-user.revoke"
+    ],
+    "tasks": [
+      "D0-02-01",
+      "D0-02-02"
+    ],
+    "parity_cases": [
+      "ui-parity/platform/tenant-governance.yaml"
+    ],
+    "owner": "org-platform-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D8-CONTENT-CENTER",
+    "domain": "D8",
+    "name": "信息中心/新闻/公告/轮播/栏目",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "info:center:list",
+      "route": "/info-c/home",
+      "component": "src/views/info-c/home/index.vue",
+      "permissions": [
+        "system:notice:add",
+        "system:notice:edit",
+        "system:notice:query",
+        "carousel:manage"
+      ],
+      "apis": [
+        "GET /fe/info-c/home/index",
+        "GET /carousel/list",
+        "GET /fe/info-c/column/tree"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "发布新闻文章",
+        "生成内容摘要",
+        "配置首页轮播",
+        "查询栏目权限"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d8-content-center.json"
+    },
+    "object_types": [
+      "D8Content"
+    ],
+    "actions": [
+      "d8.content.draft",
+      "d8.content.review",
+      "d8.content.query"
+    ],
+    "events": [
+      "D8ContentDrafted",
+      "D8ContentPublished",
+      "D8ContentRejected"
+    ],
+    "policies": [
+      "d8.content.draft",
+      "d8.content.review",
+      "d8.content.query"
+    ],
+    "tasks": [
+      "D8-01-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d8/d8-content-center/d8-content-center.yaml"
+    ],
+    "owner": "content-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D8-COMMUNITY",
+    "domain": "D8",
+    "name": "社区/投票/活动/积分",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "community:moderation:list",
+      "route": "/community",
+      "component": "src/views/community/index.vue",
+      "permissions": [
+        "community:group:add",
+        "community:vote:add",
+        "community:group:query",
+        "community:vote:query"
+      ],
+      "apis": [
+        "GET /community/group/list",
+        "POST /community/vote/save",
+        "POST /community/activity/signup"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "审核社区帖子",
+        "发起投票",
+        "查询积分明细",
+        "提交内容申诉"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d8-community-moderation.json"
+    },
+    "object_types": [
+      "D8CommunityModeration"
+    ],
+    "actions": [
+      "d8.community.moderate",
+      "d8.community.appeal",
+      "d8.community.points.adjust",
+      "d8.community.query"
+    ],
+    "events": [
+      "D8CommunityModerated",
+      "D8CommunityAppealRaised",
+      "D8CommunityPointsAdjusted"
+    ],
+    "policies": [
+      "d8.community.moderate",
+      "d8.community.appeal",
+      "d8.community.points.adjust",
+      "d8.community.query"
+    ],
+    "tasks": [
+      "D8-02-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d8/d8-community-moderation/d8-community-moderation.yaml"
+    ],
+    "owner": "community-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D8-QA-BOUNTY",
+    "domain": "D8",
+    "name": "问答/悬赏/评论/邀请",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "answer:question:list",
+      "route": "/answer",
+      "component": "src/views/answer/index.vue",
+      "permissions": [
+        "answer:question:list",
+        "answer:question:publish",
+        "answer:answer:publish",
+        "answer:admin:edit"
+      ],
+      "apis": [
+        "GET /answer/question/page",
+        "POST /answer/answer/publish",
+        "POST /answer/bounty/adopt"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "生成回答草稿",
+        "检查重复提问",
+        "采纳最佳答案并结算悬赏"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d8-qa-bounty.json"
+    },
+    "object_types": [
+      "D8QaGovernance"
+    ],
+    "actions": [
+      "d8.qa.draft",
+      "d8.qa.adopt",
+      "d8.qa.duplicate.check"
+    ],
+    "events": [
+      "D8QaDraftCreated",
+      "D8QaAnswerAdopted",
+      "D8QaBountySettled"
+    ],
+    "policies": [
+      "d8.qa.draft",
+      "d8.qa.adopt",
+      "d8.qa.duplicate.check"
+    ],
+    "tasks": [
+      "D8-03-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d8/d8-qa-bounty/d8-qa-bounty.yaml"
+    ],
+    "owner": "qa-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D8-EXAM-LEARNING",
+    "domain": "D8",
+    "name": "学院/培训/考试/题库/阅卷",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "exam:manage:query",
+      "route": "/exam",
+      "component": "src/views/exam/index.vue",
+      "permissions": [
+        "exam:manage:query",
+        "exam:manage:edit",
+        "exam:take:answer",
+        "exam:manage:add"
+      ],
+      "apis": [
+        "GET /exam/list",
+        "POST /exam/answer/save",
+        "POST /exam/grade/review"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "AI 辅助阅卷",
+        "复核考试成绩",
+        "标记考试作弊风险"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d8-exam-learning.json"
+    },
+    "object_types": [
+      "D8ExamGovernance"
+    ],
+    "actions": [
+      "d8.exam.grade.ai",
+      "d8.exam.score.review",
+      "d8.exam.cheat.flag",
+      "d8.exam.query"
+    ],
+    "events": [
+      "D8ExamAiGraded",
+      "D8ExamScorePublished",
+      "D8ExamAntiCheatFlagged"
+    ],
+    "policies": [
+      "d8.exam.grade.ai",
+      "d8.exam.score.review",
+      "d8.exam.cheat.flag",
+      "d8.exam.query"
+    ],
+    "tasks": [
+      "D8-04-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d8/d8-exam-learning/d8-exam-learning.yaml"
+    ],
+    "owner": "learning-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D8-KNOWLEDGE-POLICY",
+    "domain": "D8",
+    "name": "笔记/知识库/制度知识沉淀",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "ai:knowledge:list",
+      "route": "/knowledge",
+      "component": "src/views/knowledge/index.vue",
+      "permissions": [
+        "ai:knowledge:add",
+        "ai:knowledge:list",
+        "ai:knowledge:edit",
+        "ai:knowledge:remove"
+      ],
+      "apis": [
+        "GET /ai/knowledge/list",
+        "POST /ai/knowledge/add",
+        "GET /api/note/list"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "沉淀制度知识并记录来源",
+        "检索权限内的知识条目",
+        "标记过期制度",
+        "生成笔记摘要"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d8-knowledge-policy.json"
+    },
+    "object_types": [
+      "D8KnowledgeAsset"
+    ],
+    "actions": [
+      "d8.knowledge.draft",
+      "d8.knowledge.register",
+      "d8.knowledge.expire",
+      "d8.knowledge.query"
+    ],
+    "events": [
+      "D8KnowledgeDrafted",
+      "D8KnowledgeRegistered",
+      "D8KnowledgeExpired"
+    ],
+    "policies": [
+      "d8.knowledge.draft",
+      "d8.knowledge.register",
+      "d8.knowledge.expire",
+      "d8.knowledge.query"
+    ],
+    "tasks": [
+      "D8-05-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d8/d8-knowledge-policy/d8-knowledge-policy.yaml"
+    ],
+    "owner": "knowledge-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-WORKBENCH-DUAL-TRACK",
+    "domain": "D2",
+    "name": "工作台/首页/门户双轨",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:layout:list",
+      "route": "/fe/home/panel/user",
+      "component": "src/views/home/index.vue",
+      "permissions": [
+        "workbench:layout:list",
+        "workbench:layout:save"
+      ],
+      "apis": [
+        "GET /fe/home/panel/user",
+        "POST /fe/home/panel"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "保存当前工作台卡片布局",
+        "把 AI 生成视图固定为传统卡片",
+        "查看权限内的统一卡片数据"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-workbench-dual-track.json"
+    },
+    "object_types": [
+      "WorkbenchLayout"
+    ],
+    "actions": [
+      "workbench.layout.cards",
+      "workbench.layout.save",
+      "workbench.layout.pin"
+    ],
+    "events": [
+      "WorkbenchLayoutSaved",
+      "WorkbenchAiViewPinned"
+    ],
+    "policies": [
+      "workbench.layout.cards",
+      "workbench.layout.save",
+      "workbench.layout.pin"
+    ],
+    "tasks": [
+      "D2-01-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-workbench-dual-track.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "todo"
+  },
+  {
+    "feature_id": "D2-COLLAB-TASK-LIFECYCLE",
+    "domain": "D2",
+    "name": "collab-task 任务生命周期",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:task:list",
+      "route": "/d2/collab-task-lifecycle",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:task:list",
+        "workbench:task:save"
+      ],
+      "apis": [
+        "GET /d2/collab-task-lifecycle/list",
+        "POST /d2/collab-task-lifecycle/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "collab-task 任务生命周期"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-collab-task-lifecycle.json"
+    },
+    "object_types": [
+      "D2CollabTaskLifecycle"
+    ],
+    "actions": [
+      "d2202.query",
+      "d2202.save"
+    ],
+    "events": [
+      "D2CollabTaskTransitioned"
+    ],
+    "policies": [
+      "d2202.query",
+      "d2202.save"
+    ],
+    "tasks": [
+      "D2-02-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-collab-task-lifecycle.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-PERSONAL-SPACE",
+    "domain": "D2",
+    "name": "个人空间与我的事项",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:personal:list",
+      "route": "/d2/personal-space",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:personal:list",
+        "workbench:personal:save"
+      ],
+      "apis": [
+        "GET /d2/personal-space/list",
+        "POST /d2/personal-space/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "个人空间与我的事项"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-personal-space.json"
+    },
+    "object_types": [
+      "D2PersonalItem"
+    ],
+    "actions": [
+      "d2203.query",
+      "d2203.save"
+    ],
+    "events": [
+      "D2PersonalSummaryGenerated"
+    ],
+    "policies": [
+      "d2203.query",
+      "d2203.save"
+    ],
+    "tasks": [
+      "D2-03-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-personal-space.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-SCHEDULE",
+    "domain": "D2",
+    "name": "日程与冲突检测",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:schedule:list",
+      "route": "/d2/schedule",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:schedule:list",
+        "workbench:schedule:save"
+      ],
+      "apis": [
+        "GET /d2/schedule/list",
+        "POST /d2/schedule/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "日程与冲突检测"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-schedule.json"
+    },
+    "object_types": [
+      "D2Schedule"
+    ],
+    "actions": [
+      "d2204.query",
+      "d2204.save"
+    ],
+    "events": [
+      "D2ScheduleCreated"
+    ],
+    "policies": [
+      "d2204.query",
+      "d2204.save"
+    ],
+    "tasks": [
+      "D2-04-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-schedule.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-MEETING-CENTER",
+    "domain": "D2",
+    "name": "会议中心",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:meeting:list",
+      "route": "/d2/meeting",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:meeting:list",
+        "workbench:meeting:save"
+      ],
+      "apis": [
+        "GET /d2/meeting/list",
+        "POST /d2/meeting/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "会议中心"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-meeting.json"
+    },
+    "object_types": [
+      "D2Meeting"
+    ],
+    "actions": [
+      "d2205.query",
+      "d2205.save"
+    ],
+    "events": [
+      "D2MeetingArchived"
+    ],
+    "policies": [
+      "d2205.query",
+      "d2205.save"
+    ],
+    "tasks": [
+      "D2-05-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-meeting.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-ROOM-BOOKING",
+    "domain": "D2",
+    "name": "会议室预约与冲突控制",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:roombooking:list",
+      "route": "/d2/room-booking",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:roombooking:list",
+        "workbench:roombooking:save"
+      ],
+      "apis": [
+        "GET /d2/room-booking/list",
+        "POST /d2/room-booking/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "会议室预约与冲突控制"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-room-booking.json"
+    },
+    "object_types": [
+      "D2RoomBooking"
+    ],
+    "actions": [
+      "d2206.query",
+      "d2206.save"
+    ],
+    "events": [
+      "D2RoomBooked"
+    ],
+    "policies": [
+      "d2206.query",
+      "d2206.save"
+    ],
+    "tasks": [
+      "D2-05-02"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-room-booking.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-IM",
+    "domain": "D2",
+    "name": "IM 消息与敏感拦截",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:im:list",
+      "route": "/d2/im",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:im:list",
+        "workbench:im:save"
+      ],
+      "apis": [
+        "GET /d2/im/list",
+        "POST /d2/im/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "IM 消息与敏感拦截"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-im.json"
+    },
+    "object_types": [
+      "D2ImMessage"
+    ],
+    "actions": [
+      "d2207.query",
+      "d2207.save"
+    ],
+    "events": [
+      "D2ImReplyDrafted"
+    ],
+    "policies": [
+      "d2207.query",
+      "d2207.save"
+    ],
+    "tasks": [
+      "D2-06-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-im.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-NOTICE-POLICY",
+    "domain": "D2",
+    "name": "公告/制度发布与版本",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:notice:list",
+      "route": "/d2/notice",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:notice:list",
+        "workbench:notice:save"
+      ],
+      "apis": [
+        "GET /d2/notice/list",
+        "POST /d2/notice/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "公告/制度发布与版本"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-notice.json"
+    },
+    "object_types": [
+      "D2NoticePolicy"
+    ],
+    "actions": [
+      "d2208.query",
+      "d2208.save"
+    ],
+    "events": [
+      "D2NoticePublished"
+    ],
+    "policies": [
+      "d2208.query",
+      "d2208.save"
+    ],
+    "tasks": [
+      "D2-07-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-notice.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-FILE-ASSET",
+    "domain": "D2",
+    "name": "文件库与共享权限",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:file:list",
+      "route": "/d2/file-asset",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:file:list",
+        "workbench:file:save"
+      ],
+      "apis": [
+        "GET /d2/file-asset/list",
+        "POST /d2/file-asset/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "文件库与共享权限"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-file-asset.json"
+    },
+    "object_types": [
+      "D2FileAsset"
+    ],
+    "actions": [
+      "d2209.query",
+      "d2209.save"
+    ],
+    "events": [
+      "D2FileShared"
+    ],
+    "policies": [
+      "d2209.query",
+      "d2209.save"
+    ],
+    "tasks": [
+      "D2-08-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-file-asset.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-INFO-CONTENT",
+    "domain": "D2",
+    "name": "信息中心与内容安全",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:info:list",
+      "route": "/d2/info-content",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:info:list",
+        "workbench:info:save"
+      ],
+      "apis": [
+        "GET /d2/info-content/list",
+        "POST /d2/info-content/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "信息中心与内容安全"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-info-content.json"
+    },
+    "object_types": [
+      "D2InfoContent"
+    ],
+    "actions": [
+      "d2210.query",
+      "d2210.save"
+    ],
+    "events": [
+      "D2InfoAiDrafted"
+    ],
+    "policies": [
+      "d2210.query",
+      "d2210.save"
+    ],
+    "tasks": [
+      "D2-09-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-info-content.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-QA-COMMUNITY",
+    "domain": "D2",
+    "name": "问答与社区",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:qa:list",
+      "route": "/d2/qa-community",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:qa:list",
+        "workbench:qa:save"
+      ],
+      "apis": [
+        "GET /d2/qa-community/list",
+        "POST /d2/qa-community/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "问答与社区"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-qa-community.json"
+    },
+    "object_types": [
+      "D2QaPost"
+    ],
+    "actions": [
+      "d2211.query",
+      "d2211.save"
+    ],
+    "events": [
+      "D2QaAiAnswerDrafted"
+    ],
+    "policies": [
+      "d2211.query",
+      "d2211.save"
+    ],
+    "tasks": [
+      "D2-10-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-qa-community.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D2-EXAM-LEARNING",
+    "domain": "D2",
+    "name": "学院/培训/考试",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:exam:list",
+      "route": "/d2/exam-learning",
+      "component": "src/views/d2/index.vue",
+      "permissions": [
+        "workbench:exam:list",
+        "workbench:exam:save"
+      ],
+      "apis": [
+        "GET /d2/exam-learning/list",
+        "POST /d2/exam-learning/save"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "学院/培训/考试"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d2-exam-learning.json"
+    },
+    "object_types": [
+      "D2ExamRecord"
+    ],
+    "actions": [
+      "d2212.query",
+      "d2212.save"
+    ],
+    "events": [
+      "D2ExamSubmitted"
+    ],
+    "policies": [
+      "d2212.query",
+      "d2212.save"
+    ],
+    "tasks": [
+      "D2-10-02"
+    ],
+    "parity_cases": [
+      "ui-parity/d2/d2-exam-learning.yaml"
+    ],
+    "owner": "d2-workbench-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-WORKFLOW-MODEL",
+    "domain": "D3",
+    "name": "Workflow 模型/设计器/步骤/变量/权限",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workflow:step:query",
+      "route": "/d3/workflow-model",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "workflow:step:query",
+        "workflow:step:edit"
+      ],
+      "apis": [
+        "GET /d3/workflow-model/list",
+        "POST /d3/workflow-model/save",
+        "POST /d3/workflow-model/publish",
+        "GET /d3/workflow-model/registry",
+        "GET /d3/workflow-model/render"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "Workflow 模型/设计器/步骤/变量/权限"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-workflow-model.json"
+    },
+    "object_types": [
+      "D3WorkflowModel"
+    ],
+    "actions": [
+      "d30101.save",
+      "d30101.publish"
+    ],
+    "events": [
+      "D3WorkflowModelSaved",
+      "D3WorkflowModelPublished"
+    ],
+    "policies": [
+      "d30101.save",
+      "d30101.publish"
+    ],
+    "tasks": [
+      "D3-01-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-workflow-model.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-WORKFLOW-INSTANCE",
+    "domain": "D3",
+    "name": "Workflow 实例/审批/待办/撤回/转办/打印",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workflow:task:query",
+      "route": "/d3/workflow-instance",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "workflow:task:query",
+        "workflow:step:edit",
+        "workflow:task:reject",
+        "workflow:task:forward"
+      ],
+      "apis": [
+        "GET /d3/workflow-instance/list",
+        "GET /d3/workflow-instance/todo",
+        "POST /d3/workflow-instance/start",
+        "POST /d3/workflow-instance/approve",
+        "POST /d3/workflow-instance/reject",
+        "POST /d3/workflow-instance/transfer",
+        "POST /d3/workflow-instance/withdraw",
+        "POST /d3/workflow-instance/urge",
+        "GET /d3/workflow-instance/flow-chart",
+        "GET /d3/workflow-instance/print"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "Workflow 实例/审批/待办/撤回/转办/打印"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-workflow-instance.json"
+    },
+    "object_types": [
+      "D3WorkflowInstance"
+    ],
+    "actions": [
+      "d30102.start",
+      "d30102.decide",
+      "d30102.transfer"
+    ],
+    "events": [
+      "D3WorkflowInstanceStarted",
+      "D3WorkflowInstanceApproved",
+      "D3WorkflowInstanceRejected",
+      "D3WorkflowInstanceWithdrawn",
+      "D3WorkflowInstanceTransferred",
+      "D3WorkflowInstanceUrged",
+      "D3WorkflowInstancePrinted"
+    ],
+    "policies": [
+      "d30102.start",
+      "d30102.decide",
+      "d30102.transfer"
+    ],
+    "tasks": [
+      "D3-01-02"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-workflow-instance.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-WF-AI-ORCH",
+    "domain": "D3",
+    "name": "流程 AI 节点、自然语言编排与仿真",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "ai:workflow:list",
+      "route": "/d3/wf-ai-orch",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "ai:workflow:add",
+        "ai:workflow:list",
+        "ai:workflow:publish"
+      ],
+      "apis": [
+        "GET /d3/wf-ai-orch/list",
+        "POST /d3/wf-ai-orch/save",
+        "POST /d3/wf-ai-orch/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "流程 AI 节点、自然语言编排与仿真"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-wf-ai-orch.json"
+    },
+    "object_types": [
+      "D3WfAiOrchestration"
+    ],
+    "actions": [
+      "d30103.save",
+      "d30103.act"
+    ],
+    "events": [
+      "D3WfAiDrafted",
+      "D3WfAiSimulated",
+      "D3WfAiPublished"
+    ],
+    "policies": [
+      "d30103.save",
+      "d30103.act"
+    ],
+    "tasks": [
+      "D3-01-03"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-wf-ai-orch.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-FORM-DESIGN",
+    "domain": "D3",
+    "name": "表单设计/应用/数据/字段生命周期",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "oa:formTemplate:list",
+      "route": "/d3/form-design",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "form:design:edit",
+        "oa:formTemplate:list",
+        "oa:formTemplate:publish"
+      ],
+      "apis": [
+        "GET /d3/form-design/list",
+        "POST /d3/form-design/save",
+        "POST /d3/form-design/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "表单设计/应用/数据/字段生命周期"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-form-design.json"
+    },
+    "object_types": [
+      "D3FormDesign"
+    ],
+    "actions": [
+      "d30201.save",
+      "d30201.act"
+    ],
+    "events": [
+      "D3FormDrafted",
+      "D3FormPublished"
+    ],
+    "policies": [
+      "d30201.save",
+      "d30201.act"
+    ],
+    "tasks": [
+      "D3-02-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-form-design.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-FORM-PERM",
+    "domain": "D3",
+    "name": "表单权限/生命周期/报表/导入导出",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "formdata:field:list",
+      "route": "/d3/form-perm",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "formdata:data:query",
+        "formdata:field:edit",
+        "formdata:field:list"
+      ],
+      "apis": [
+        "GET /d3/form-perm/list",
+        "POST /d3/form-perm/save",
+        "POST /d3/form-perm/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "表单权限/生命周期/报表/导入导出"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-form-perm.json"
+    },
+    "object_types": [
+      "D3FormFieldPerm"
+    ],
+    "actions": [
+      "d30202.save",
+      "d30202.act"
+    ],
+    "events": [
+      "D3FormPermSaved",
+      "D3FormExportChecked"
+    ],
+    "policies": [
+      "d30202.save",
+      "d30202.act"
+    ],
+    "tasks": [
+      "D3-02-02"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-form-perm.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-SUPERFORM",
+    "domain": "D3",
+    "name": "SuperForm 配置/实例/协作/记录/表格",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "formdata:data:query",
+      "route": "/d3/superform",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "formdata:data:query",
+        "formdata:field:edit",
+        "formdata:field:list"
+      ],
+      "apis": [
+        "GET /d3/superform/list",
+        "POST /d3/superform/save",
+        "POST /d3/superform/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "SuperForm 配置/实例/协作/记录/表格"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-superform.json"
+    },
+    "object_types": [
+      "D3SuperFormInstance"
+    ],
+    "actions": [
+      "d30301.save",
+      "d30301.act"
+    ],
+    "events": [
+      "D3SuperFormSaved",
+      "D3SuperFormCollaborated"
+    ],
+    "policies": [
+      "d30301.save",
+      "d30301.act"
+    ],
+    "tasks": [
+      "D3-03-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-superform.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-AVUE-CONFIG",
+    "domain": "D3",
+    "name": "AVUE 配置/绑定/数据/字段迁移/自由流/元数据",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "avue:config:query",
+      "route": "/d3/avue-config",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "avue:config:edit",
+        "avue:config:query",
+        "avue:migration:execute"
+      ],
+      "apis": [
+        "GET /d3/avue-config/list",
+        "POST /d3/avue-config/save",
+        "POST /d3/avue-config/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "AVUE 配置/绑定/数据/字段迁移/自由流/元数据"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-avue-config.json"
+    },
+    "object_types": [
+      "D3AvueConfig"
+    ],
+    "actions": [
+      "d30401.save",
+      "d30401.act"
+    ],
+    "events": [
+      "D3AvueConfigSaved",
+      "D3AvueFieldMigrated",
+      "D3AvueRolledBack"
+    ],
+    "policies": [
+      "d30401.save",
+      "d30401.act"
+    ],
+    "tasks": [
+      "D3-04-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-avue-config.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-STUDIO-PROJECT",
+    "domain": "D3",
+    "name": "Studio 项目/页面/画布/组件/模板/素材",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "studio:template:list",
+      "route": "/d3/studio-project",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save"
+      ],
+      "apis": [
+        "GET /d3/studio-project/list",
+        "POST /d3/studio-project/save",
+        "POST /d3/studio-project/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "Studio 项目/页面/画布/组件/模板/素材"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-studio-project.json"
+    },
+    "object_types": [
+      "D3StudioProject"
+    ],
+    "actions": [
+      "d30501.save",
+      "d30501.act"
+    ],
+    "events": [
+      "D3StudioSaved",
+      "D3StudioRolledBack"
+    ],
+    "policies": [
+      "d30501.save",
+      "d30501.act"
+    ],
+    "tasks": [
+      "D3-05-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-studio-project.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-STUDIO-AI",
+    "domain": "D3",
+    "name": "Studio AI 生成/编辑/发布/代码导出",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "studio:template:list",
+      "route": "/d3/studio-ai",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "ai:skill:publish",
+        "studio:template:list",
+        "studio:template:save"
+      ],
+      "apis": [
+        "GET /d3/studio-ai/list",
+        "POST /d3/studio-ai/save",
+        "POST /d3/studio-ai/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "Studio AI 生成/编辑/发布/代码导出"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-studio-ai.json"
+    },
+    "object_types": [
+      "D3StudioAiGen"
+    ],
+    "actions": [
+      "d30502.save",
+      "d30502.act"
+    ],
+    "events": [
+      "D3StudioAiGenerated",
+      "D3StudioAiApplied"
+    ],
+    "policies": [
+      "d30502.save",
+      "d30502.act"
+    ],
+    "tasks": [
+      "D3-05-02"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-studio-ai.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-TEABLE-APP",
+    "domain": "D3",
+    "name": "Teable/低代码/超级业务/应用管理",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "teable:base:query",
+      "route": "/d3/teable-app",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "teable:base:query",
+        "teable:record:add",
+        "teable:table:add"
+      ],
+      "apis": [
+        "GET /d3/teable-app/list",
+        "POST /d3/teable-app/save",
+        "POST /d3/teable-app/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "Teable/低代码/超级业务/应用管理"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-teable-app.json"
+    },
+    "object_types": [
+      "D3TeableApp"
+    ],
+    "actions": [
+      "d30601.save",
+      "d30601.act"
+    ],
+    "events": [
+      "D3TeableSaved",
+      "D3TeableRecordChecked"
+    ],
+    "policies": [
+      "d30601.save",
+      "d30601.act"
+    ],
+    "tasks": [
+      "D3-06-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-teable-app.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-QUERY-DEF",
+    "domain": "D3",
+    "name": "代码生成/数据查询/报表",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "dataquery:manage:list",
+      "route": "/d3/query-def",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "database:sql:execute",
+        "dataquery:manage:add",
+        "dataquery:manage:list"
+      ],
+      "apis": [
+        "GET /d3/query-def/list",
+        "POST /d3/query-def/save",
+        "POST /d3/query-def/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "代码生成/数据查询/报表"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-query-def.json"
+    },
+    "object_types": [
+      "D3QueryDefinition"
+    ],
+    "actions": [
+      "d30701.save",
+      "d30701.act"
+    ],
+    "events": [
+      "D3QuerySaved",
+      "D3QueryExecuted"
+    ],
+    "policies": [
+      "d30701.save",
+      "d30701.act"
+    ],
+    "tasks": [
+      "D3-07-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-query-def.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-OFFICE-DOC",
+    "domain": "D3",
+    "name": "OA Office/OnlyOffice 文档/表格/演示/版本",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "workbench:file:list",
+      "route": "/d3/office-doc",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "oa:formTemplate:publish",
+        "workbench:file:list",
+        "workbench:file:save"
+      ],
+      "apis": [
+        "GET /d3/office-doc/list",
+        "POST /d3/office-doc/save",
+        "POST /d3/office-doc/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "OA Office/OnlyOffice 文档/表格/演示/版本"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-office-doc.json"
+    },
+    "object_types": [
+      "D3OfficeDocument"
+    ],
+    "actions": [
+      "d30801.save",
+      "d30801.act"
+    ],
+    "events": [
+      "D3OfficeSaved",
+      "D3OfficeVersioned"
+    ],
+    "policies": [
+      "d30801.save",
+      "d30801.act"
+    ],
+    "tasks": [
+      "D3-08-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-office-doc.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  },
+  {
+    "feature_id": "D3-DESKTOP-SYNC",
+    "domain": "D3",
+    "name": "桌面端与 Web 核心一致",
+    "priority": "P1",
+    "classic_hci": {
+      "menu": "system:desktop:query",
+      "route": "/d3/desktop-sync",
+      "component": "src/views/d3/index.vue",
+      "permissions": [
+        "system:desktop:edit",
+        "system:desktop:list",
+        "system:desktop:query"
+      ],
+      "apis": [
+        "GET /d3/desktop-sync/list",
+        "POST /d3/desktop-sync/save",
+        "POST /d3/desktop-sync/act"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "桌面端与 Web 核心一致"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d3-desktop-sync.json"
+    },
+    "object_types": [
+      "D3DesktopSync"
+    ],
+    "actions": [
+      "d30901.save",
+      "d30901.act"
+    ],
+    "events": [
+      "D3DesktopSynced",
+      "D3DesktopDegraded"
+    ],
+    "policies": [
+      "d30901.save",
+      "d30901.act"
+    ],
+    "tasks": [
+      "D3-09-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d3/d3-desktop-sync.yaml"
+    ],
+    "owner": "d3-workflow-team",
+    "status": "done"
+  }
+]

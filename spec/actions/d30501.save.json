@@ -1,0 +1,48 @@
+{
+  "action": "d30501.save",
+  "version": "1.0.0",
+  "object_type": "D3StudioProject",
+  "display_name": "Studio 项目保存",
+  "business_definition": "Studio 项目保存",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "页面/脚本内容拦截 XSS 与内联事件，版本快照可回滚"
+  ],
+  "effects": [
+    "D3StudioProject mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30501.save.input.json",
+  "output_schema": "spec/schema/action/d30501.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

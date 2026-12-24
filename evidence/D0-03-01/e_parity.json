@@ -1,0 +1,18 @@
+{
+  "task": "D0-03-01",
+  "status": "passed",
+  "classicEndpointsPreserved": [
+    "GET /system/config/list",
+    "GET /system/config/{configId}",
+    "POST /system/config",
+    "PUT /system/config",
+    "PUT /system/config/updateByKey",
+    "DELETE /system/config/{configIds}"
+  ],
+  "newEndpoints": [
+    "GET /system/config/history/{configId}",
+    "PUT /system/config/rollback/{versionId}"
+  ],
+  "sharedPort": "SysConfigController -> ConfigGovernanceActionPort -> ConfigGovernanceActionService",
+  "themeLayoutI18n": "existing frontend theme/dark/i18n routes untouched; no frontend files modified"
+}

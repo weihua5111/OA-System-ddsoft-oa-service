@@ -1,0 +1,16 @@
+{
+  "task": "D10-07-01",
+  "check": "e_overhead",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:04+00:00",
+  "ok": true,
+  "samples": {
+    "baseline": 120,
+    "traceparent": 120
+  },
+  "medianBaselineMs": 5.388,
+  "medianTraceparentMs": 5.175,
+  "overheadRatio": -0.0395,
+  "budget": 0.05,
+  "scope": "鉴权前置路径 HTTP 头透传开销（401 响应，不含业务查询）"
+}

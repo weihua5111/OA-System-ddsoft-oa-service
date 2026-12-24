@@ -1,0 +1,10 @@
+{
+  "task": "D1-HARDENING-POSTGRES",
+  "status": "passed",
+  "database": "disposable PostgreSQL 16 container (ddsoft-d1-it-pg:55432/d1it)",
+  "migrationsApplied": 41,
+  "realMappersVerified": ["SysEvalSuiteMapper","SysEvalRunMapper","SysReleasePlanMapper","SysEvolutionProposalMapper","SysPromptSkillMapper","SysUiSchemaViewMapper"],
+  "checks": ["DDL 全量执行成功","bigserial 主键回填","insert/select 真实 SQL 往返","jsonb 插入类型问题已修复为 text"],
+  "bugFixed": "D1 迁移 V20270107~V20270120 中 jsonb 列在 MyBatis 默认 StringTypeHandler 下插入报 PSQLException: column is of type jsonb but expression is of type character varying；已统一改为 text 列，避免生产写入失败",
+  "result": "D1_IT_RESULT=PASS"
+}

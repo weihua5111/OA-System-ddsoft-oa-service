@@ -1,0 +1,49 @@
+{
+  "action": "d30401.act",
+  "version": "1.0.0",
+  "object_type": "D3AvueConfig",
+  "display_name": "字段迁移与回滚",
+  "business_definition": "字段迁移与回滚",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "字段迁移须提供 from/to 映射并留存 before 快照以支持回滚"
+  ],
+  "effects": [
+    "D3AvueConfig mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "avue:migration:execute"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30401.act.input.json",
+  "output_schema": "spec/schema/action/d30401.act.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3AvueFieldMigrated",
+    "D3AvueRolledBack"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

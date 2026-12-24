@@ -1,0 +1,30 @@
+{
+  "task": "D3-01-02",
+  "status": "passed",
+  "governanceEndpoints": [
+    "/d3/workflow-instance/start",
+    "/d3/workflow-instance/list",
+    "/d3/workflow-instance/todo",
+    "/d3/workflow-instance/approve",
+    "/d3/workflow-instance/reject",
+    "/d3/workflow-instance/transfer",
+    "/d3/workflow-instance/withdraw",
+    "/d3/workflow-instance/urge",
+    "/d3/workflow-instance/flow-chart",
+    "/d3/workflow-instance/print"
+  ],
+  "unitScenarios": [
+    "start + idempotency",
+    "missing assignee",
+    "approve by assignee",
+    "block approve by non-assignee",
+    "reject by assignee",
+    "transfer",
+    "block self transfer",
+    "withdraw by starter",
+    "block withdraw by non-starter",
+    "urge/print/flowChart read-only",
+    "cross-tenant rejected"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

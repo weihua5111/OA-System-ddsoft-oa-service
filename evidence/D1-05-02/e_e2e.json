@@ -1,0 +1,15 @@
+{
+  "task": "D1-05-02",
+  "status": "passed",
+  "compatEndpoints": [
+    "POST /policy/kernel/rbac/check",
+    "POST /policy/kernel/rbac/mask"
+  ],
+  "existingPermissionPagesUnchanged": true,
+  "checks": [
+    "super admin allowed all",
+    "menu/role permission parity",
+    "non-admin sensitive fields masked",
+    "spoofed resource owner ignored for data scope decision"
+  ]
+}

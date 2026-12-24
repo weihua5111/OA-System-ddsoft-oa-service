@@ -1,0 +1,19 @@
+{
+  "task": "D3-02-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/form-design/list",
+    "POST /d3/form-design/save",
+    "POST /d3/form-design/act"
+  ],
+  "unitScenarios": [
+    "shouldPublishForm()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectEmptyFields()",
+    "shouldRejectHighRiskActionWithoutConfirmToken()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

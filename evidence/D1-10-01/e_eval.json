@@ -1,0 +1,13 @@
+{
+  "task": "D1-10-01",
+  "status": "passed",
+  "types": [
+    "WORK",
+    "EPISODIC",
+    "SEMANTIC",
+    "PROCEDURAL",
+    "ORG"
+  ],
+  "contextGraph": "objects+events+memories+knowledge with token budget",
+  "baselineComparison": "tokensUsed vs baselineTokens"
+}

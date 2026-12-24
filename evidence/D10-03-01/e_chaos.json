@@ -1,0 +1,48 @@
+{
+  "task": "D10-03-01",
+  "check": "E-CHAOS",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:24:56.746Z",
+  "target": "localhost:8083",
+  "scenarios": [
+    {
+      "name": "auth-fail-closed",
+      "requests": 40,
+      "unauthorized": 40,
+      "serverErrors": 0,
+      "ok": true
+    },
+    {
+      "name": "capacity-burst",
+      "requests": 600,
+      "accepted": 21,
+      "rateLimited": 579,
+      "serverErrors": 0,
+      "transportErrors": 0,
+      "ok": true
+    },
+    {
+      "name": "malformed-and-injection",
+      "requests": 40,
+      "serverErrors": 0,
+      "stackLeaks": 0,
+      "ok": true
+    },
+    {
+      "name": "client-abort",
+      "requests": 20,
+      "aborted": 20,
+      "ok": true
+    },
+    {
+      "name": "recovery-probe",
+      "requests": 30,
+      "ok200": 30,
+      "p95Ms": 47.471,
+      "budgetP95Ms": 300,
+      "ok": true
+    }
+  ],
+  "recoveryTimeNote": "故障场景均为无状态 HTTP 注入，恢复探测在注入结束后立即执行",
+  "failed": []
+}

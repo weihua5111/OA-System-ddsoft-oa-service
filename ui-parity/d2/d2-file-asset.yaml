@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-08-01 文件库与共享权限.
+suite: d2-file-asset
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/file-asset/save"
+    agentAction: d2209.save
+    assert: [biz_key_equal, event_D2FileShared, audit_present]

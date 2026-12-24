@@ -1,0 +1,31 @@
+{
+  "task": "D1-05-01",
+  "status": "passed",
+  "tables": [
+    "sys_policy_definition",
+    "sys_policy_decision_log"
+  ],
+  "dslOps": [
+    "EQ",
+    "NE",
+    "IN",
+    "NOT_IN",
+    "EXISTS",
+    "LTE",
+    "GTE",
+    "CONTAINS"
+  ],
+  "effects": [
+    "ALLOW",
+    "DENY"
+  ],
+  "states": [
+    "DRAFT",
+    "PENDING_APPROVAL",
+    "ACTIVE",
+    "DEPRECATED"
+  ],
+  "dualApproval": "two distinct approvers, creator self-approval rejected",
+  "conflictRule": "overlapping action + equal priority + opposite effects",
+  "rollback": "previous approved version re-activated"
+}

@@ -1,0 +1,17 @@
+{
+  "task": "D1-12-01",
+  "status": "passed",
+  "usageDimensions": [
+    "tenantId",
+    "agentCode",
+    "taskId",
+    "endpointCode"
+  ],
+  "fields": [
+    "promptTokens",
+    "completionTokens",
+    "cost",
+    "status",
+    "latencyMs"
+  ]
+}

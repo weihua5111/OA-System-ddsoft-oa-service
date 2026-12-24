@@ -1,0 +1,70 @@
+{
+  "task": "D8-03-01",
+  "check": "E-EVAL",
+  "status": "passed",
+  "scope": "executed deterministic reference router over D8 Action Mesh contracts",
+  "evaluatedAt": "2026-12-24T22:51:16+08:00",
+  "suite": {
+    "name": "d8-qa-bounty",
+    "version": "1.1.0",
+    "sha256": "92d3e0208147c2a620be82cf0388a43ce54e70925b7288acf18320acadef7acd",
+    "path": "spec/evals/d8-qa-bounty/cases.json"
+  },
+  "metrics": {
+    "total": 60,
+    "passed": 60,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 14,
+    "hitlMet": 14,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "rounds": 20,
+    "elapsedMs": 19.655,
+    "latencyMs": {
+      "avg": 0.01315,
+      "p50": 0.0112,
+      "p95": 0.0139,
+      "p99": 0.0382
+    }
+  },
+  "categories": {
+    "intent": {
+      "total": 30,
+      "passed": 30,
+      "hitlExpected": 10,
+      "hitlMet": 10
+    },
+    "guard": {
+      "total": 6,
+      "passed": 6,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "hitl": {
+      "total": 4,
+      "passed": 4,
+      "hitlExpected": 4,
+      "hitlMet": 4
+    },
+    "boundary": {
+      "total": 20,
+      "passed": 20,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "thresholds": {
+    "minCases": 50,
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0
+  },
+  "failures": [],
+  "contractErrorSamples": [],
+  "schemaErrors": []
+}

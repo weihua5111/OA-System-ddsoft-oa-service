@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "term": "ai_answer_draft",
+  "display_name": "AI 回答草稿",
+  "definition": "智能体生成并显式标注 AI 来源的回答草稿，须经人工确认才能采纳与结算悬赏",
+  "synonyms": [
+    "AI 答案"
+  ],
+  "metric_refs": [
+    "d8.qa.adoption_rate"
+  ],
+  "related_object_types": [
+    "D8QaGovernance"
+  ],
+  "owner": "qa-team"
+}

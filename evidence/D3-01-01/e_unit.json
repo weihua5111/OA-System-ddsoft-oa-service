@@ -1,0 +1,17 @@
+{
+  "task": "D3-01-01",
+  "status": "passed",
+  "tests": 7,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "shouldDiscoverStepsAndVariablesFromActiveRegistry()",
+    "shouldForbidAiDraftPublish()",
+    "shouldPublishAndDeprecatePreviousActive()",
+    "shouldRejectCrossTenantModel()",
+    "shouldRejectInvalidModelSchema()",
+    "shouldRenderLegacySnapshotVerbatim()",
+    "shouldSaveValidModelAndBeIdempotent()"
+  ],
+  "method": "JUnit Platform Console Standalone 真实执行 7 个 Mockito 单测"
+}

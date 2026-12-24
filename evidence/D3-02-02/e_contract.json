@@ -1,0 +1,10 @@
+{
+  "task": "D3-02-02",
+  "status": "passed",
+  "invariant": "导入导出列须在字段白名单内，AI 报表不越权",
+  "events": [
+    "D3FormPermSaved",
+    "D3FormExportChecked"
+  ],
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

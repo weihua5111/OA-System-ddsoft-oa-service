@@ -1,0 +1,22 @@
+{
+  "task": "D10-02-01",
+  "check": "e_parity_harness",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:21+00:00",
+  "ok": true,
+  "recorded": {
+    "status": "passed",
+    "routesPassed": 5,
+    "routesTotal": 5,
+    "apiPassed": 5,
+    "apiTotal": 5,
+    "pageErrors": 0,
+    "httpErrors": 0,
+    "screenshots": 5
+  },
+  "wiringCheck": {
+    "rc": 0,
+    "output": "S-01\", \"check\": \"ui_parity_wiring\", \"web_root\": \"D:\\\\dev\\\\ddsoft-oa-web\", \"route\": \"/collab-task/workbench\", \"component\": \"src/views/collab-task/workbench/index.vue\", \"status\": \"passed\", \"errors\": []}"
+  },
+  "liveBrowserRun": null
+}

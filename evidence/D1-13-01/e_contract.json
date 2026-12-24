@@ -1,0 +1,29 @@
+{
+  "task": "D1-13-01",
+  "status": "passed",
+  "components": [
+    "page",
+    "section",
+    "card",
+    "stat",
+    "table",
+    "form",
+    "input",
+    "select",
+    "button",
+    "text",
+    "tabs",
+    "chart"
+  ],
+  "actions": [
+    "agent.task.create",
+    "knowledge.search",
+    "knowledge.ask",
+    "model.invoke",
+    "digitalEmployee.list",
+    "memory.search",
+    "workflow.run",
+    "task.query",
+    "none"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "action": "d30801.save",
+  "version": "1.0.0",
+  "object_type": "D3OfficeDocument",
+  "display_name": "文档/模板创建",
+  "business_definition": "文档/模板创建",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "OnlyOffice 回调须校验签名，AI 修改需人工修订确认，版本递增可追溯"
+  ],
+  "effects": [
+    "D3OfficeDocument mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workbench:file:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30801.save.input.json",
+  "output_schema": "spec/schema/action/d30801.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3OfficeSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

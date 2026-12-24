@@ -1,0 +1,15 @@
+suite: d8-exam-learning-parity
+version: "1.0.0"
+cases:
+  - id: parity-01
+    classic: "/exam"
+    agentAction: d8.exam.grade.ai
+    assert: ["classic exam submit/grade/score", object_fields_equal, audit_present, event_present]
+  - id: parity-02
+    classic: "/exam"
+    agentAction: d8.exam.grade.ai
+    assert: ["agent AI grade + teacher review", object_fields_equal, audit_present, event_present]
+  - id: parity-03
+    classic: "/exam"
+    agentAction: d8.exam.grade.ai
+    assert: ["score and anti-cheat equality", object_fields_equal, audit_present, event_present]

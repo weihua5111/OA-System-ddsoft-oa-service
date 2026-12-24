@@ -1,0 +1,16 @@
+{
+  "check": "E-SEC",
+  "bypassViolations": 0,
+  "externalBypassDrift": 0,
+  "permissionAnnotations": "4/4",
+  "securityTestcases": [
+    "appealShouldRequireRejectedRecord",
+    "pointsAdjustShouldBeBounded",
+    "sensitiveReasonShouldForceReject",
+    "duplicateRequestKeyShouldReturnExistingLedger"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D8-02-01",
+  "verifiedAt": "2026-12-24T21:50:58+08:00"
+}

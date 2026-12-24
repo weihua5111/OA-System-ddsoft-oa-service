@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-05-01 会议中心.
+suite: d2-meeting
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/meeting/save"
+    agentAction: d2205.save
+    assert: [biz_key_equal, event_D2MeetingArchived, audit_present]

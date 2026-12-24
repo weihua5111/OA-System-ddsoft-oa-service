@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2FileAssetActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "file.share",
+  "permissions": [
+    "workbench:file:list",
+    "workbench:file:save"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-08-01",
+  "verifiedAt": "2026-12-24T21:14:26+08:00"
+}

@@ -1,0 +1,23 @@
+{
+  "task": "D1-01-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:52:39+08:00",
+  "checks": [
+    {
+      "name": "d1101-ontology-registry",
+      "ok": true,
+      "output": "ontology meta-model registry verified; strict validation, SemVer versions, activation, diff, impact; D0/D2/D3 contracts present"
+    }
+  ],
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_doc": "passed",
+    "e_sec": "passed"
+  },
+  "evidenceGrade": "E-B",
+  "method": "本体元模型清单、schemaLint 计数与端点契约静态核对",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

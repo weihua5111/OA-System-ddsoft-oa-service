@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-07-01 公告/制度发布与版本.
+suite: d2-notice
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/notice/save"
+    agentAction: d2208.save
+    assert: [biz_key_equal, event_D2NoticePublished, audit_present]

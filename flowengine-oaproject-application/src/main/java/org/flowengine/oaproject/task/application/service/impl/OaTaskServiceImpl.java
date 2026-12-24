@@ -8,7 +8,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.event.TaskSyncBackEvent;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.service.UserService;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.*;
 import org.flowengine.oaproject.task.application.service.OaTaskAutomationService;
@@ -29,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -61,6 +64,8 @@ public class OaTaskServiceImpl implements OaTaskService {
     private final OaTaskCalendarSync calendarSync;
     /** 任务中心反向同步：同步副本的编辑/删除回写 CRM / PM 原系统 */
     private final ApplicationEventPublisher eventPublisher;
+    /** 成员添加时校验用户存在并取展示名（task.member.add 能力入口） */
+    private final UserService userService;
 
     public OaTaskServiceImpl(CollabTaskStorePort taskPort,
                              CollabTaskMemberStorePort memberPort,
@@ -75,7 +80,8 @@ public class OaTaskServiceImpl implements OaTaskService {
                              OaTaskConfigService configService,
                              OaTaskAutomationService automationService,
                              OaTaskCalendarSync calendarSync,
-                             ApplicationEventPublisher eventPublisher) {
+                             ApplicationEventPublisher eventPublisher,
+                             UserService userService) {
         this.taskPort = taskPort;
         this.memberPort = memberPort;
         this.dependencyPort = dependencyPort;
@@ -90,6 +96,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         this.automationService = automationService;
         this.calendarSync = calendarSync;
         this.eventPublisher = eventPublisher;
+        this.userService = userService;
     }
 
     /**
@@ -235,6 +242,9 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setCategory(dto.category());
         po.setPriority(dto.priority() == null ? 2 : dto.priority());
         int status = dto.status() == null ? OaTaskStatus.PENDING : dto.status();
+        if (status == OaTaskStatus.COMPLETED || status == OaTaskStatus.CLOSED) {
+            throw new ServiceException("[TASK_STATE_001] 创建任务不允许直接设置为已完成或已结束状态，请使用状态流转接口");
+        }
         po.setStatus(status);
         // 20261206-chenweihua：从项目页新建任务只带关联业务（bizType=project、bizId=项目ID），
         // 这里补 project_id，保证项目页任务列表（按 project_id 取数）能直接看到这条任务
@@ -309,6 +319,127 @@ public class OaTaskServiceImpl implements OaTaskService {
         // P2-15：任务截止写入负责人日程
         calendarSync.sync(po);
         return po.getId();
+    }
+
+    @Override
+    public Long getTaskOwnerId(Long id) {
+        return requireTask(id, "任务不存在: id=" + id).getOwnerId();
+    }
+
+    // ==================== AI 能力写入口（ADR-002：写操作一律经领域应用服务） ====================
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateTaskFromCapability(String tenantId, Long userId, String userName, Long id,
+                                                        String title, String description, Integer status,
+                                                        Integer priority, Integer progress, LocalDateTime dueDate) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OaTaskService.updateTaskFromCapability");
+        if (id == null) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        CollabTask po = requireTask(id, "任务不存在或仅负责人/创建人可更新：" + id);
+        if (!isOwnerOrCreator(po, userId)) {
+            throw new ServiceException("任务不存在或仅负责人/创建人可更新：" + id);
+        }
+        String cleanTitle = title == null || title.isBlank() ? null : title.trim();
+        if (cleanTitle != null && cleanTitle.length() > 300) {
+            throw new ServiceException("任务标题不能超过300字");
+        }
+        String cleanDesc = description == null || description.isBlank() ? null : description.trim();
+        if (cleanDesc != null && cleanDesc.length() > 5000) {
+            throw new ServiceException("任务描述不能超过5000字");
+        }
+        if (priority != null && (priority < 1 || priority > 4)) {
+            throw new ServiceException("优先级必须在1-4之间");
+        }
+        if (progress != null && (progress < 0 || progress > 100)) {
+            throw new ServiceException("进度必须在0-100之间");
+        }
+        if (status != null && (status < OaTaskStatus.DRAFT || status > OaTaskStatus.CLOSED)) {
+            throw new ServiceException("status 必须是 1～9 的领域状态编码");
+        }
+        OaTaskUpdateDTO dto = new OaTaskUpdateDTO(id, cleanTitle, cleanDesc, null, null, priority,
+                null, null, null, null, null, dueDate, progress, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null);
+        updateTask(dto, userId, userName);
+        // status 不走整行 update，必须经领域 9 态状态机（流转合法性、完成时间/进度副作用由领域处理）
+        if (status != null && !Objects.equals(po.getStatus(), status)) {
+            updateTaskStatus(id, status, null, userId, userName);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("taskId", String.valueOf(id));
+        out.put("updated", true);
+        return out;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteTaskFromCapability(String tenantId, Long userId, String userName, Long id) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OaTaskService.deleteTaskFromCapability");
+        if (id == null) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        deleteTask(id, userId, userName);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("taskId", String.valueOf(id));
+        out.put("deleted", true);
+        return out;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> addTaskMemberFromCapability(String tenantId, Long userId, String userName,
+                                                           Long taskId, Long memberUserId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OaTaskService.addTaskMemberFromCapability");
+        if (taskId == null || memberUserId == null) {
+            throw new ServiceException("任务ID与用户ID不能为空");
+        }
+        CollabTask po = requireTask(taskId, "任务不存在或仅负责人/创建人可添加成员：" + taskId);
+        if (!isOwnerOrCreator(po, userId)) {
+            throw new ServiceException("任务不存在或仅负责人/创建人可添加成员：" + taskId);
+        }
+        String memberName = resolveMemberName(memberUserId);
+        if (memberName == null) {
+            throw new ServiceException("用户不存在或不属于当前租户：" + memberUserId);
+        }
+        boolean exists = memberPort.selectCount(new QueryWrapper<CollabTaskMember>()
+                .eq("task_id", taskId)
+                .eq("user_id", memberUserId)) > 0;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("taskId", String.valueOf(taskId));
+        out.put("userId", String.valueOf(memberUserId));
+        if (exists) {
+            out.put("added", false);
+            return out;
+        }
+        // 角色值按领域口径写 teamworker（ADR-002 行为变更已备案）
+        saveMember(taskId, memberUserId, memberName, "teamworker");
+        writeLog(taskId, "teamworker", "添加任务成员", null, String.valueOf(memberUserId), userId, userName);
+        out.put("added", true);
+        return out;
+    }
+
+    /** 能力归属口径：负责人、创建人或 create_by。 */
+    private boolean isOwnerOrCreator(CollabTask po, Long userId) {
+        return userId != null && (Objects.equals(po.getOwnerId(), userId)
+                || Objects.equals(po.getCreatorId(), userId)
+                || Objects.equals(po.getCreateBy(), userId));
+    }
+
+    /** 校验用户存在（租户隔离由用户表的多租户拦截器保证）并取展示名。 */
+    private String resolveMemberName(Long memberUserId) {
+        try {
+            String nick = userService.selectNicknameById(memberUserId);
+            if (nick == null || nick.isBlank()) {
+                nick = userService.selectUserNameById(memberUserId);
+            }
+            return nick == null || nick.isBlank() ? null : nick;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override

@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2ScheduleActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "schedule.create",
+  "permissions": [
+    "task:schedule:edit",
+    "crm:schedule:add"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-04-01",
+  "verifiedAt": "2026-12-24T21:14:13+08:00"
+}

@@ -1,0 +1,25 @@
+{
+  "task": "D1-08-01",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:58:53+08:00",
+  "checks": [
+    {
+      "name": "d1801-digital-employee",
+      "ok": true,
+      "output": "digital employee verified: manifest contract, lifecycle, permission ceiling, upgrade and rollback"
+    }
+  ],
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_doc": "passed",
+    "e_e2e": "passed",
+    "e_sec": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_e2e.json 声明完整生命周期与回滚，实际是 verify_d1801 写入的静态字面量，无任何运行产物"
+}

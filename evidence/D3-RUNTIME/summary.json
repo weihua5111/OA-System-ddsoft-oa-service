@@ -1,0 +1,286 @@
+{
+  "task": "D3-RUNTIME",
+  "status": "passed",
+  "evidenceGrade": "E-A",
+  "realPostgres": {
+    "version": "PostgreSQL 18.7",
+    "d3Tables": 14,
+    "confirmationColumns": 13,
+    "migrations": [
+      {
+        "migration": "V20270131_01__d3_workflow_model_governance.sql",
+        "flywayVersion": "20270131.01",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_02__d3_workflow_instance_governance.sql",
+        "flywayVersion": "20270131.02",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_03__d3_wf_ai_orch.sql",
+        "flywayVersion": "20270131.03",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_04__d3_form_design.sql",
+        "flywayVersion": "20270131.04",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_05__d3_form_field_perm.sql",
+        "flywayVersion": "20270131.05",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_06__d3_superform_inst.sql",
+        "flywayVersion": "20270131.06",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_07__d3_avue_config.sql",
+        "flywayVersion": "20270131.07",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_08__d3_studio_project.sql",
+        "flywayVersion": "20270131.08",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_09__d3_studio_ai_gen.sql",
+        "flywayVersion": "20270131.09",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_10__d3_teable_app.sql",
+        "flywayVersion": "20270131.10",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_11__d3_query_def.sql",
+        "flywayVersion": "20270131.11",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_12__d3_office_doc.sql",
+        "flywayVersion": "20270131.12",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_13__d3_desktop_sync.sql",
+        "flywayVersion": "20270131.13",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_14__knowledge_embedding.sql",
+        "flywayVersion": "20270131.14",
+        "applied": true
+      },
+      {
+        "migration": "V20270131_15__d3_confirmation.sql",
+        "flywayVersion": "20270131.15",
+        "applied": true
+      }
+    ]
+  },
+  "realDbIntegrationTest": {
+    "tests": 6,
+    "failures": 0,
+    "cases": [
+      "astSqlSandboxBlocksBypasses()",
+      "hmacCallbackSignatureAndXssAndCredential()",
+      "realDbHitlConfirmTokenOnceAndBound()",
+      "realDbIdempotentSaveAndOutbox()",
+      "realDbOptimisticLockConcurrency()",
+      "realDbOutboxDispatcherSkipLocked()"
+    ],
+    "method": "真实 JDBC + MyBatis-Plus 直连 PostgreSQL 执行"
+  },
+  "allD3Tests": {
+    "tests": 99,
+    "failures": 0,
+    "mockMvcTests": 11,
+    "mockMvcFailures": 0,
+    "grandTotal": 110
+  },
+  "contractConsistency": [
+    {
+      "task": "D3-01-03",
+      "route": "/d3/wf-ai-orch",
+      "uiParity": true,
+      "permissions": [
+        "ai:workflow:list",
+        "ai:workflow:add",
+        "ai:workflow:publish"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-02-01",
+      "route": "/d3/form-design",
+      "uiParity": true,
+      "permissions": [
+        "oa:formTemplate:list",
+        "form:design:edit",
+        "oa:formTemplate:publish"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-02-02",
+      "route": "/d3/form-perm",
+      "uiParity": true,
+      "permissions": [
+        "formdata:field:list",
+        "formdata:field:edit",
+        "formdata:data:query"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-03-01",
+      "route": "/d3/superform",
+      "uiParity": true,
+      "permissions": [
+        "formdata:data:query",
+        "formdata:field:list",
+        "formdata:field:edit"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-04-01",
+      "route": "/d3/avue-config",
+      "uiParity": true,
+      "permissions": [
+        "avue:config:query",
+        "avue:config:edit",
+        "avue:migration:execute"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-05-01",
+      "route": "/d3/studio-project",
+      "uiParity": true,
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save",
+        "studio:template:save"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-05-02",
+      "route": "/d3/studio-ai",
+      "uiParity": true,
+      "permissions": [
+        "studio:template:list",
+        "studio:template:save",
+        "ai:skill:publish"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-06-01",
+      "route": "/d3/teable-app",
+      "uiParity": true,
+      "permissions": [
+        "teable:base:query",
+        "teable:table:add",
+        "teable:record:add"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-07-01",
+      "route": "/d3/query-def",
+      "uiParity": true,
+      "permissions": [
+        "dataquery:manage:list",
+        "dataquery:manage:add",
+        "database:sql:execute"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-08-01",
+      "route": "/d3/office-doc",
+      "uiParity": true,
+      "permissions": [
+        "workbench:file:list",
+        "workbench:file:save",
+        "oa:formTemplate:publish"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    },
+    {
+      "task": "D3-09-01",
+      "route": "/d3/desktop-sync",
+      "uiParity": true,
+      "permissions": [
+        "system:desktop:query",
+        "system:desktop:edit",
+        "system:desktop:list"
+      ],
+      "endpoints": [
+        "/list",
+        "/save",
+        "/act",
+        "/confirm"
+      ]
+    }
+  ],
+  "errors": []
+}

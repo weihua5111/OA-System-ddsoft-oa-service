@@ -1,0 +1,97 @@
+{
+  "object_type": "Role",
+  "version": "1.0.0",
+  "display_name": "角色",
+  "module": "flowengine-system",
+  "primary_key": "roleId",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "roleId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "roleName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "roleKey",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "dataScope",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "states": [
+    "0",
+    "1"
+  ],
+  "transitions": [
+    {
+      "from": "0",
+      "to": "1",
+      "action": "org.role.status"
+    },
+    {
+      "from": "1",
+      "to": "0",
+      "action": "org.role.status"
+    }
+  ],
+  "actions": [
+    "org.role.query",
+    "org.role.create",
+    "org.role.update",
+    "org.role.delete",
+    "org.role.status",
+    "org.role.data-scope",
+    "org.role.auth-user.grant",
+    "org.role.auth-user.revoke"
+  ],
+  "events": [
+    "RoleCreated",
+    "RoleDataScopeChanged",
+    "RoleDeleted",
+    "RoleStatusChanged",
+    "RoleUpdated",
+    "RoleUsersGranted",
+    "RoleUsersRevoked"
+  ],
+  "context_providers": [
+    "org.context.tenant-tree"
+  ],
+  "relations": [
+    {
+      "name": "users",
+      "target": "User",
+      "cardinality": "many-to-many"
+    }
+  ],
+  "owner": "org-platform-team",
+  "table": "sys_role"
+}

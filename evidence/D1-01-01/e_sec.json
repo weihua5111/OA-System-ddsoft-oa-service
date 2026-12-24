@@ -1,0 +1,11 @@
+{
+  "task": "D1-01-01",
+  "status": "passed",
+  "permissions": [
+    "system:config:list",
+    "system:config:edit"
+  ],
+  "tenantIsolated": true,
+  "unauthCode": "ONTOLOGY_FORBIDDEN",
+  "serializedAudit": "created_by + checksum + activated_at"
+}

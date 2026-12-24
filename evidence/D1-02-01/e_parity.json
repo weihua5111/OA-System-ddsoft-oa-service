@@ -1,0 +1,8 @@
+{
+  "task": "D1-02-01",
+  "status": "passed",
+  "sameSemanticsForClassicAndAgent": true,
+  "callerIsMetadataOnly": true,
+  "semanticChecksum": true,
+  "snapshotReplay": true
+}

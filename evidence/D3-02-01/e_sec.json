@@ -1,0 +1,7 @@
+{
+  "task": "D3-02-01",
+  "status": "passed",
+  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
+  "invariant": "表单 schema 字段唯一且带类型，AI 草案需校验试用，发布后字段版本可追踪",
+  "method": "源码与单测断言核对"
+}

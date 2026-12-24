@@ -1,0 +1,16 @@
+{
+  "task": "D0-06-01",
+  "status": "passed",
+  "classicEndpointsPreserved": [
+    "GET /monitor/online/list",
+    "DELETE /monitor/online/{tokenId}",
+    "GET /monitor/cache",
+    "monitor operlog/logininfor endpoints"
+  ],
+  "newEndpoints": [
+    "GET /monitor/ops/diagnose",
+    "GET /monitor/ops/events",
+    "DELETE /monitor/ops/online/{tokenId}"
+  ],
+  "sharedPort": "SysUserOnlineController/OpsGovernanceController -> OpsGovernanceActionPort"
+}

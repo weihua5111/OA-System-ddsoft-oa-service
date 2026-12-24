@@ -1,0 +1,16 @@
+{
+  "task": "D1-03-01",
+  "status": "passed",
+  "sdk": [
+    "docs/ai-native/sdk/java/ActionGatewayClient.java",
+    "docs/ai-native/sdk/typescript/actionGateway.ts"
+  ],
+  "javaSdkCompiles": true,
+  "guide": "docs/ai-native/d1-03-action-manifest-gateway.md",
+  "apis": [
+    "GET /action/manifest",
+    "POST /action/invoke",
+    "GET /action/audit",
+    "GET /action/stats"
+  ]
+}

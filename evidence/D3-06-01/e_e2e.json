@@ -1,0 +1,18 @@
+{
+  "task": "D3-06-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/teable-app/list",
+    "POST /d3/teable-app/save",
+    "POST /d3/teable-app/act"
+  ],
+  "unitScenarios": [
+    "shouldAcceptNumberField()",
+    "shouldRejectBadFieldType()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

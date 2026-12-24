@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "metric": "d8.community.appeal_resolution_rate",
+  "display_name": "社区申诉闭环率",
+  "business_definition": "统计周期内已人工闭环的申诉数占全部申诉数的比例",
+  "formula": "count(APPEAL where status == 'CLOSED') / count(APPEAL)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "dimensions": [
+    "subjectType"
+  ],
+  "source": {
+    "object_types": [
+      "D8CommunityModeration"
+    ],
+    "service": "d8.community.query"
+  },
+  "exclusions": [
+    "PENDING"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "community-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "closed": 4,
+        "total": 5
+      },
+      "expect": {
+        "appeal_resolution_rate": 0.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "event": "TenantPackageStatusChanged",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "TenantPackage",
+  "aggregate_id_field": "packageId",
+  "tenant_field": "tenantId",
+  "partition_key": "tenant-package:{packageId}",
+  "schema": "spec/schema/event/tenantpackagestatuschanged.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "cache-sync"
+  ],
+  "retention_days": 365
+}

@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "metric": "d8.qa.adoption_rate",
+  "display_name": "问答采纳率",
+  "business_definition": "统计周期内被采纳的回答数占提交回答数的比例",
+  "formula": "count(D8QaGovernance where status == 'ADOPTED') / count(D8QaGovernance where action == 'DRAFT')",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "dimensions": [
+    "aiGenerated"
+  ],
+  "source": {
+    "object_types": [
+      "D8QaGovernance"
+    ],
+    "service": "d8.qa.duplicate.check"
+  },
+  "exclusions": [
+    "REJECTED"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "qa-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "adopted": 2,
+        "submitted": 5
+      },
+      "expect": {
+        "adoption_rate": 0.4
+      }
+    }
+  ]
+}

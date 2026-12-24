@@ -1,0 +1,25 @@
+{
+  "task": "D1-12-03",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:59:21+08:00",
+  "checks": [
+    {
+      "name": "d11203-ai-compat",
+      "ok": true,
+      "output": "legacy AI regression compatibility verified: 14 features mapped to kernel with parity/permission/trace"
+    }
+  ],
+  "evidenceSummary": {
+    "e_e2e": "passed",
+    "e_parity": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d11203 源码 Token 核对（service+controller），无单测与运行产物",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_e2e/e_parity/e_sec/e_trace 四项均标 passed，但全部是 verify_d11203 写入的静态字面量，无单测、无 surefire、无 HTTP 实测；e_trace 声明 correlationId 传播与 POST /ai-compat/route 委派 kernel——端点确实存在（AiCompatController.java:10，含 system:config:list 权限校验），但未实测"
+}

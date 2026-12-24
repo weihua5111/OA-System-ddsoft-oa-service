@@ -1,0 +1,117 @@
+{
+  "object_type": "D8CommunityModeration",
+  "display_name": "D8 社区治理对象",
+  "module": "flowengine-system",
+  "table": "sys_d8_community_governance",
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "subjectType",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "POST",
+        "VOTE",
+        "ACTIVITY",
+        "REPORT",
+        "APPEAL"
+      ]
+    },
+    {
+      "name": "action",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "MODERATE",
+        "PUBLISH",
+        "REJECT",
+        "APPEAL",
+        "POINTS_ADJUST"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED",
+        "APPEALED",
+        "CLOSED"
+      ]
+    },
+    {
+      "name": "riskScore",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "pointsDelta",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "PENDING",
+    "APPROVED",
+    "REJECTED",
+    "APPEALED",
+    "CLOSED"
+  ],
+  "transitions": [
+    {
+      "from": "PENDING",
+      "to": "APPROVED",
+      "action": "d8.community.moderate"
+    },
+    {
+      "from": "PENDING",
+      "to": "REJECTED",
+      "action": "d8.community.moderate"
+    },
+    {
+      "from": "REJECTED",
+      "to": "APPEALED",
+      "action": "d8.community.appeal"
+    },
+    {
+      "from": "APPEALED",
+      "to": "CLOSED",
+      "action": "d8.community.moderate"
+    }
+  ],
+  "version": "1.0.0",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "actions": [
+    "d8.community.moderate",
+    "d8.community.appeal",
+    "d8.community.points.adjust",
+    "d8.community.query"
+  ],
+  "events": [
+    "D8CommunityModerated",
+    "D8CommunityAppealRaised",
+    "D8CommunityPointsAdjusted"
+  ],
+  "context_providers": [
+    "d8communitymoderation.context.standard"
+  ],
+  "relations": [],
+  "owner": "community-team"
+}

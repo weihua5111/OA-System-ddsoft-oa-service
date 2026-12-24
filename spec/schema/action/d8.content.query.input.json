@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "contentType"
+  ],
+  "properties": {
+    "contentType": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "columnCode": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

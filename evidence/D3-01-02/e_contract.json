@@ -1,0 +1,18 @@
+{
+  "task": "D3-01-02",
+  "status": "passed",
+  "objectType": "D3WorkflowInstance",
+  "actions": [
+    "d30102.start",
+    "d30102.decide",
+    "d30102.transfer"
+  ],
+  "states": [
+    "RUNNING",
+    "APPROVED",
+    "REJECTED",
+    "WITHDRAWN"
+  ],
+  "stateMachineGuard": "条件更新 WHERE status=RUNNING AND current_assignee/starter_id=actor，影响行数=0 即拒绝",
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

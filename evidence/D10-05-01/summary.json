@@ -1,0 +1,21 @@
+{
+  "task": "D10-05-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:51:53+08:00",
+  "checks": [
+    {
+      "name": "d100501-docsite-sdk",
+      "ok": true,
+      "output": "links=28 broken=0 sdk=True communityDrill=10"
+    }
+  ],
+  "evidenceSummary": {
+    "e_community": "passed",
+    "e_doc_site": "passed",
+    "e_sdk": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实校验文档站链接、SDK/示例语法与外部贡献切片生成演练",
+  "evidenceConfidence": "high"
+}

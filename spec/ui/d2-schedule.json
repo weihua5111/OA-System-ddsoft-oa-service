@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-schedule",
+  "version": "1.0.0",
+  "featureId": "D2-SCHEDULE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/schedule",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2204.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2204.save",
+    "fallback": "/d2/schedule"
+  }
+}

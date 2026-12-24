@@ -1,0 +1,45 @@
+{
+  "action": "d8.content.query",
+  "version": "1.0.0",
+  "object_type": "D8Content",
+  "display_name": "查询内容治理记录",
+  "business_definition": "按租户与栏目权限查询内容草稿、审核与发布记录",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "read-only"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "system:notice:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.content.query.input.json",
+  "output_schema": "spec/schema/action/d8.content.query.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

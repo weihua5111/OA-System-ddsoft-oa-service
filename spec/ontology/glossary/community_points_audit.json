@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "term": "community_points_audit",
+  "display_name": "积分审计流水",
+  "definition": "社区积分每次变动对应的租户、操作人、增减值与原因的不可篡改记录",
+  "synonyms": [
+    "积分流水"
+  ],
+  "metric_refs": [
+    "d8.community.appeal_resolution_rate"
+  ],
+  "related_object_types": [
+    "D8CommunityModeration"
+  ],
+  "owner": "community-team"
+}

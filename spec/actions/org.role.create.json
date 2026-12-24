@@ -1,0 +1,48 @@
+{
+  "action": "org.role.create",
+  "version": "1.0.0",
+  "object_type": "Role",
+  "display_name": "新增角色",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:role:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/org-role-create.input.json",
+  "output_schema": "spec/schema/action/org-role-create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "RoleCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行新增角色，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "role_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:role:add"
+  ],
+  "effects": [
+    "Role state mutated by org.role.create",
+    "emit RoleCreated"
+  ],
+  "dry_run": true
+}

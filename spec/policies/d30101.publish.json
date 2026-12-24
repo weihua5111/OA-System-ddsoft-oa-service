@@ -1,0 +1,11 @@
+{
+  "policy": "d30101.publish",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["D3WorkflowModel"],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workflow:step:edit' || subject.isSuperAdmin) && resource.origin != 'AI_DRAFT' && subject.humanConfirmed == true",
+  "require": ["human_confirmation"],
+  "deny_message": "流程模型发布需人工确认且不得直接发布 AI 草稿",
+  "audit": true
+}

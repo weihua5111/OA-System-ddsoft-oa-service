@@ -1,0 +1,15 @@
+suite: d8-community-moderation-parity
+version: "1.0.0"
+cases:
+  - id: parity-01
+    classic: "/community"
+    agentAction: d8.community.moderate
+    assert: ["classic post/vote/activity/points", object_fields_equal, audit_present, event_present]
+  - id: parity-02
+    classic: "/community"
+    agentAction: d8.community.moderate
+    assert: ["agent moderation + human appeal", object_fields_equal, audit_present, event_present]
+  - id: parity-03
+    classic: "/community"
+    agentAction: d8.community.moderate
+    assert: ["points ledger equality", object_fields_equal, audit_present, event_present]

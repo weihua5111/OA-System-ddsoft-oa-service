@@ -1,0 +1,17 @@
+{
+  "task": "D1-HARDENING",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T21:07:48+08:00",
+  "checks": [
+    {
+      "name": "d1-hardening",
+      "ok": true,
+      "output": "D1 hardening unit evidence: 11 test classes, 41 tests, 0 failures"
+    }
+  ],
+  "evidenceSummary": {
+    "e_postgres": "passed",
+    "e_unit": "passed"
+  }
+}

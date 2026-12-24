@@ -1,0 +1,22 @@
+{
+  "task": "D1-01-02",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:57:31+08:00",
+  "checks": [
+    {
+      "name": "d1102-object-coverage",
+      "ok": true,
+      "output": "object coverage core=100%; tables=1133 registered=17 exempted=1116 gaps=0; ADR present"
+    }
+  ],
+  "evidenceSummary": {
+    "e_adr": "passed",
+    "e_coverage": "passed"
+  },
+  "evidenceGrade": "E-B",
+  "method": "扫描 1095 张表与 5455 端点生成覆盖报告，1085 张整批豁免",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

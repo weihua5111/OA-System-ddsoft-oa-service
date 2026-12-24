@@ -1,0 +1,17 @@
+# Legacy UI / Agent parity cases for the collab-task golden slice.
+# Filled and executed by the parity harness when the full test environment is available.
+suite: collab-task-parity
+version: "1.0.0"
+cases:
+  - id: parity-create
+    classic: "POST /oa/task/create"
+    agentAction: collab.task.create
+    assert: [object_fields_equal, event_CollabTaskCreated, audit_present]
+  - id: parity-assign
+    classic: "PUT /oa/task/assign/{id}"
+    agentAction: collab.task.assign
+    assert: [object_fields_equal, event_CollabTaskAssigned, audit_present]
+  - id: parity-complete
+    classic: "PUT /oa/task/finish/{id}"
+    agentAction: collab.task.complete
+    assert: [object_fields_equal, event_CollabTaskCompleted, audit_present, hitl_required]

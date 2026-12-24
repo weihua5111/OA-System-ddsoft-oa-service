@@ -1,0 +1,12 @@
+{
+  "check": "E-PARITY",
+  "classicRoute": "/community",
+  "sharedPort": "D8CommunityActionPort.java",
+  "parityCases": 3,
+  "uiSchema": "spec/ui/d8-community-moderation.json",
+  "paritySuite": "ui-parity/d8/d8-community-moderation/d8-community-moderation.yaml",
+  "errors": [],
+  "status": "passed",
+  "task": "D8-02-01",
+  "verifiedAt": "2026-12-24T21:50:58+08:00"
+}

@@ -1,0 +1,29 @@
+{
+  "scenario": "d8-qa-bounty",
+  "dataset": {
+    "questions": 20000,
+    "users": 5000
+  },
+  "steps": [
+    {
+      "name": "duplicate_check",
+      "p95_ms": 300,
+      "p99_ms": 800
+    },
+    {
+      "name": "draft",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    },
+    {
+      "name": "adopt",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    }
+  ],
+  "load": {
+    "concurrency": 5000,
+    "duration": "30m",
+    "error_rate": "<0.001"
+  }
+}

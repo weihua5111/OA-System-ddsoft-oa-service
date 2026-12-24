@@ -1,0 +1,63 @@
+{
+  "task": "D1-01-02",
+  "status": "passed",
+  "coreCoverage": 1.0,
+  "tables": {
+    "total": 1133,
+    "registered": 17,
+    "exempted": 1116,
+    "gaps": 0,
+    "registeredMapping": {
+      "collab_task": "CollabTask",
+      "fe_oa_notice": "OaNotice",
+      "form_design": "FormDesign",
+      "sys_d8_community_governance": "D8CommunityModeration",
+      "sys_d8_content_governance": "D8Content",
+      "sys_d8_exam_governance": "D8ExamGovernance",
+      "sys_d8_knowledge_governance": "D8KnowledgeAsset",
+      "sys_d8_qa_governance": "D8QaGovernance",
+      "sys_dept": "Dept",
+      "sys_notice": "D2NoticePolicy",
+      "sys_post": "Position",
+      "sys_role": "Role",
+      "sys_tenant": "Tenant",
+      "sys_tenant_package": "TenantPackage",
+      "sys_tenant_quota": "TenantQuota",
+      "sys_user": "User",
+      "sys_workbench_layout": "WorkbenchLayout"
+    }
+  },
+  "surfaces": {
+    "endpoints": 5585,
+    "frontendViews": 2712
+  },
+  "exemptionSummary": {
+    "domain-owners": {
+      "owner": "domain-owners",
+      "count": 313,
+      "adr": "ADR-ONT-001"
+    },
+    "hcm-admin-team": {
+      "owner": "hcm-admin-team",
+      "count": 93,
+      "adr": "ADR-ONT-001"
+    },
+    "collab-task-team": {
+      "owner": "collab-task-team",
+      "count": 39,
+      "adr": "ADR-ONT-001"
+    },
+    "workflow-form-team": {
+      "owner": "workflow-form-team",
+      "count": 536,
+      "adr": "ADR-ONT-001"
+    },
+    "platform-team": {
+      "owner": "platform-team",
+      "count": 135,
+      "adr": "ADR-ONT-001"
+    }
+  },
+  "gaps": [],
+  "reportPath": "spec/inventory/object-coverage.json"
+}

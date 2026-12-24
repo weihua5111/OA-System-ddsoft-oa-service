@@ -1,0 +1,48 @@
+{
+  "action": "d8.community.appeal",
+  "version": "1.0.0",
+  "object_type": "D8CommunityModeration",
+  "display_name": "提交社区申诉",
+  "business_definition": "为被驳回内容登记申诉，保留原审核依据并进入人工复核",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "original status == REJECTED"
+  ],
+  "effects": [
+    "D8CommunityModeration.status: REJECTED -> APPEALED",
+    "emit D8CommunityAppealRaised"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "community:group:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.community.appeal.input.json",
+  "output_schema": "spec/schema/action/d8.community.appeal.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8CommunityAppealRaised"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

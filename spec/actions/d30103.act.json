@@ -1,0 +1,49 @@
+{
+  "action": "d30103.act",
+  "version": "1.0.0",
+  "object_type": "D3WfAiOrchestration",
+  "display_name": "流程仿真与人工发布",
+  "business_definition": "流程仿真与人工发布",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "AI 草案只能落 DRAFT，发布需人工确认且仿真通过，不绕过审批状态机"
+  ],
+  "effects": [
+    "D3WfAiOrchestration mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "ai:workflow:publish"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30103.act.input.json",
+  "output_schema": "spec/schema/action/d30103.act.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WfAiSimulated",
+    "D3WfAiPublished"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

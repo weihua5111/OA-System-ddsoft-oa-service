@@ -1,0 +1,25 @@
+{
+  "task": "D1-14-02",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:59:37+08:00",
+  "checks": [
+    {
+      "name": "d11402-release",
+      "ok": true,
+      "output": "release governance verified: shadow/gray/release/rollback within 5min, evolution approval bounded"
+    }
+  ],
+  "evidenceSummary": {
+    "e_adr": "passed",
+    "e_e2e": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d11401 源码 Token + 实体存在性 + bypass_scan 后硬编码写 e_*.json",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_e2e.json 声明 SHADOW→GRAY→RELEASED→回滚流程，e_trace.json 声称 ≤5min 自动回滚指标对比，无运行产物"
+}

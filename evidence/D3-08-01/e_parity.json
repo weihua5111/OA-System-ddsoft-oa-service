@@ -1,0 +1,7 @@
+{
+  "task": "D3-08-01",
+  "status": "passed",
+  "sharedPort": "D3OfficeDocumentGovernanceController.java -> D3OfficeDocumentActionPort.java -> D3OfficeDocumentActionService.java",
+  "compatibility": "经典 HCI 与 Agent 共用同一 ActionPort，意图与审计一致",
+  "method": "源码与契约静态核对；未执行真机浏览器 Parity"
+}

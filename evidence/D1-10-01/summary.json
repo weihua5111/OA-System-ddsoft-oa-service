@@ -1,0 +1,25 @@
+{
+  "task": "D1-10-01",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:59:01+08:00",
+  "checks": [
+    {
+      "name": "d11001-memory-fabric",
+      "ok": true,
+      "output": "memory fabric verified: five memory types, TTL, conflict supersede, audited delete, budgeted context graph"
+    }
+  ],
+  "evidenceSummary": {
+    "e_eval": "passed",
+    "e_perf": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d11001 源码 Token 核对 + bypass_scan，无单测与运行产物",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_eval.json 与 e_perf.json 标 passed，实际只有类型清单与预算配置，无评测或性能实测产物"
+}

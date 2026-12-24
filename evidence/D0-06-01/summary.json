@@ -1,0 +1,18 @@
+{
+  "task": "D0-06-01",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T11:58:05+08:00",
+  "checks": [
+    {
+      "name": "d0601-ops-governance",
+      "ok": true,
+      "output": "ops governance Action port verified; online forceLogout delegated; AI diagnosis read-only + audit; classic endpoints preserved"
+    }
+  ],
+  "evidenceGrade": "E-C",
+  "method": "编译通过（mvnw compile exit 0）加运维端口与端点自述",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

@@ -1,0 +1,13 @@
+{
+  "task": "D1-08-02",
+  "status": "passed",
+  "kpiEndpoint": "GET /digital-employees/{code}/kpi",
+  "fields": [
+    "kpis",
+    "evalSuite",
+    "evaluation",
+    "level",
+    "humanTakeover",
+    "traditionalParity"
+  ]
+}

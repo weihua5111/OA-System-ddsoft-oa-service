@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "rule": "d8.exam.ai_grade_requires_human_review",
+  "display_name": "AI 阅卷必须人工复核",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-01-01"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "status",
+    "actor.isHuman"
+  ],
+  "condition": "status == 'AI_GRADED' && !actor.isHuman",
+  "consequences": [
+    {
+      "deny": "D8_EXAM_HUMAN_REVIEW_REQUIRED"
+    }
+  ],
+  "priority": 100,
+  "owner": "learning-team",
+  "tests": [
+    {
+      "given": {
+        "status": "AI_GRADED",
+        "isHuman": false
+      },
+      "expect": {
+        "deny": "D8_EXAM_HUMAN_REVIEW_REQUIRED"
+      }
+    },
+    {
+      "given": {
+        "status": "AI_GRADED",
+        "isHuman": true
+      },
+      "expect": {
+        "deny": null
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

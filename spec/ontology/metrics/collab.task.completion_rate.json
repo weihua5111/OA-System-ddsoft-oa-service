@@ -1,0 +1,17 @@
+{
+  "metric": "collab.task.completion_rate",
+  "version": "1.0.0",
+  "display_name": "协作任务按时完成率",
+  "business_definition": "统计周期内按截止时间完成的协作任务数占应完成协作任务总数的比例",
+  "formula": "count(collab_task where status='COMPLETED' and completed_at <= due_date) / count(collab_task where due_date <= stat_date and status != 'CANCELLED')",
+  "grain": ["tenant", "stat_date"],
+  "dimensions": ["department", "owner", "priority"],
+  "source": {"object_types": ["CollabTask"], "service": "reporting.collab_task.completion_rate"},
+  "exclusions": ["已取消任务"],
+  "sensitivity": "INTERNAL",
+  "owner": "collab-task-team",
+  "authoritative": true,
+  "test_cases": [
+    {"given": {"total": 10, "on_time_completed": 8}, "expect": {"rate": 0.8}}
+  ]
+}

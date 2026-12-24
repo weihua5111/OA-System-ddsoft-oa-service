@@ -1,0 +1,19 @@
+{
+  "task": "D1-05-01",
+  "status": "passed",
+  "decisionLogFields": [
+    "decision_id",
+    "action",
+    "subject_id",
+    "decision",
+    "reason",
+    "policy_code",
+    "policy_version",
+    "obligations",
+    "correlation_id",
+    "latency_us",
+    "decided_at"
+  ],
+  "endpoint": "GET /policy/kernel/decisions",
+  "correlationId": "propagated or generated per decision"
+}

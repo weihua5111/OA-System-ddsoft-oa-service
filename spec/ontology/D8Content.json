@@ -1,0 +1,113 @@
+{
+  "object_type": "D8Content",
+  "display_name": "D8 内容治理对象",
+  "module": "flowengine-system",
+  "table": "sys_d8_content_governance",
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "contentType",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "ARTICLE",
+        "CAROUSEL",
+        "ANNOUNCEMENT",
+        "COLUMN"
+      ]
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "summary",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "columnCode",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "DRAFT",
+        "REVIEW",
+        "PUBLISHED",
+        "REJECTED",
+        "OFFLINE"
+      ]
+    },
+    {
+      "name": "origin",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "HUMAN",
+        "AI_DRAFT"
+      ]
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "REVIEW",
+    "PUBLISHED",
+    "REJECTED",
+    "OFFLINE"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "PUBLISHED",
+      "action": "d8.content.review"
+    },
+    {
+      "from": "DRAFT",
+      "to": "REJECTED",
+      "action": "d8.content.review"
+    },
+    {
+      "from": "PUBLISHED",
+      "to": "OFFLINE",
+      "action": "d8.content.review"
+    }
+  ],
+  "version": "1.0.0",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "actions": [
+    "d8.content.draft",
+    "d8.content.review",
+    "d8.content.query"
+  ],
+  "events": [
+    "D8ContentDrafted",
+    "D8ContentPublished",
+    "D8ContentRejected"
+  ],
+  "context_providers": [
+    "d8content.context.standard"
+  ],
+  "relations": [],
+  "owner": "content-team"
+}

@@ -1,0 +1,19 @@
+{
+  "policy": "org.tree.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:super_admin",
+    "role:admin",
+    "role:org_admin"
+  ],
+  "resources": [
+    "Org"
+  ],
+  "condition": "subject.tenantId != '' && subject.permissions contains 'system:dept:list'",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "缺少组织治理权限：system:dept:list",
+  "audit": true
+}

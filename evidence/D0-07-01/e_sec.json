@@ -1,0 +1,8 @@
+{
+  "task": "D0-07-01",
+  "status": "passed",
+  "auth": "SSO/LoginHelper session path preserved; no auth bypass",
+  "aiWriteBlocked": true,
+  "tenantChecked": true,
+  "permission": "system:client:edit"
+}

@@ -1,0 +1,14 @@
+{
+  "task": "D1-08-01",
+  "status": "passed",
+  "required": [
+    "owner",
+    "permissions",
+    "kpis",
+    "evalSuite",
+    "budget",
+    "rollbackVersion",
+    "semver"
+  ],
+  "permissionCeiling": "non-empty exact list, no '*'"
+}

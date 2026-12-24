@@ -1,0 +1,65 @@
+{
+  "object_type": "D2Schedule",
+  "version": "1.0.0",
+  "display_name": "日程与冲突检测",
+  "module": "flowengine-system",
+  "table": "sys_schedule",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "DRAFT",
+    "ARCHIVED",
+    "PENDING_REVIEW"
+  ],
+  "transitions": [],
+  "actions": [
+    "d2204.query",
+    "d2204.save"
+  ],
+  "events": [
+    "D2ScheduleCreated"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

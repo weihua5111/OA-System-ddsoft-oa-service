@@ -1,0 +1,48 @@
+{
+  "action": "d30102.transfer",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "Workflow 实例转办",
+  "business_definition": "Workflow 实例转办",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "conditional update enforces RUNNING + assignee/starter"
+  ],
+  "effects": [
+    "D3WorkflowInstance state transition or audit event",
+    "emit D3WorkflowInstanceTransferred"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workflow:task:forward"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30102.transfer.input.json",
+  "output_schema": "spec/schema/action/d30102.transfer.output.json",
+  "idempotency": {
+    "strategy": "state_machine",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceTransferred"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

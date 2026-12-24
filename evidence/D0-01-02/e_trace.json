@@ -1,0 +1,10 @@
+{
+  "task": "D0-01-02",
+  "status": "passed",
+  "logPatternContainsTenantId": "[tenantId=%X{tenantId}]",
+  "filterCases": [
+    "requestFilter_shouldExposeTenantIdInMdcAndClearAfterChain"
+  ],
+  "outboxRelayBindsTenant": true,
+  "unitDetail": "tests=7, failures=0, errors=0, skipped=0, missing=[]"
+}

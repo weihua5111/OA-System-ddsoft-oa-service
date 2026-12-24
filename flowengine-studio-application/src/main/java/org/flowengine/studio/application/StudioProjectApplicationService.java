@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.application.dto.StudioPreviewFingerprint;
@@ -222,6 +223,60 @@ public class StudioProjectApplicationService {
         studioPageApplicationService.insert(firstPage);
 
         return entity.getId();
+    }
+
+    /**
+     * 以指定员工身份新建设计项目（AI 能力 studio.project.create 的领域写入口）。
+     * <p>
+     * 与页面/编辑器入口的 {@link #insert(StudioProject)} 区别：能力语义是「只建项目行」，
+     * 不额外建默认画布与首屏页面（由编辑器打开时按需补建），创建人取自显式传入的
+     * userId 而非 LoginHelper。
+     *
+     * @return 新项目实体（ID 已由仓储回填）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioProject createOwned(String tenantId, Long userId, String projectName, String projectType,
+                                     String description) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioProjectApplicationService.createOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        String name = projectName == null ? "" : projectName.trim();
+        if (name.isEmpty()) {
+            throw new ServiceException("项目名称不能为空");
+        }
+        if (name.length() > 200) {
+            throw new ServiceException("项目名称不能超过 200 个字符");
+        }
+        // 能力参数上限 64，但 studio_project.project_type 列宽 32，按列宽校验避免落库报错
+        String type = projectType == null ? "" : projectType.trim();
+        if (type.length() > 32) {
+            throw new ServiceException("项目类型不能超过 32 个字符");
+        }
+        // 能力参数上限 2000，但 studio_project.description 列宽 1000
+        String desc = description == null ? "" : description.trim();
+        if (desc.length() > 1000) {
+            throw new ServiceException("项目描述不能超过 1000 个字符");
+        }
+        String uid = String.valueOf(userId);
+        LocalDateTime now = LocalDateTime.now();
+        StudioProject entity = new StudioProject()
+                .setProjectName(name)
+                .setProjectType(type.isEmpty() ? "default" : type)
+                .setDescription(desc)
+                .setCanvasWidth(1280)
+                .setCanvasHeight(800)
+                .setStarred("0")
+                // 能力侧写 'active'，但 studio_project.status 为 CHAR(1)，领域编码 0=正常
+                .setStatus("0")
+                .setRevision(1)
+                .setCreateBy(uid)
+                .setCreateTime(now)
+                .setUpdateBy(uid)
+                .setUpdateTime(now)
+                .setDelFlag("0");
+        studioProjectRepository.insert(entity);
+        return entity;
     }
 
     /**

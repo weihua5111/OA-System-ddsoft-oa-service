@@ -1,0 +1,18 @@
+{
+  "event": "DeptCreated",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "Dept",
+  "aggregate_id_field": "deptId",
+  "tenant_field": "tenantId",
+  "partition_key": "dept:{aggregateId}",
+  "schema": "spec/schema/event/deptcreated.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "search-index",
+    "notification"
+  ],
+  "retention_days": 365
+}

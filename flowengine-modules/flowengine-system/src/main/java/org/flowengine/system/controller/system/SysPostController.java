@@ -19,6 +19,7 @@ import org.flowengine.system.domain.bo.SysPostBo;
 import org.flowengine.system.domain.vo.SysPostVo;
 import org.flowengine.system.service.ISysDeptService;
 import org.flowengine.system.service.ISysPostService;
+import org.flowengine.system.service.OrgGovernanceActionPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,6 +39,7 @@ public class SysPostController extends BaseController {
 
     private final ISysPostService postService;
     private final ISysDeptService deptService;
+    private final OrgGovernanceActionPort orgActionPort;
 
     /**
      * 获取岗位列表
@@ -67,7 +69,7 @@ public class SysPostController extends BaseController {
     @SaCheckPermission("system:post:query")
     @GetMapping(value = "/{postId}")
     public R<SysPostVo> getInfo(@PathVariable Long postId) {
-        return R.ok(postService.selectPostById(postId));
+        return R.ok(orgActionPort.queryPost(postId));
     }
 
     /**
@@ -78,12 +80,8 @@ public class SysPostController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysPostBo post) {
-        if (!postService.checkPostNameUnique(post)) {
-            return R.fail("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
-        } else if (!postService.checkPostCodeUnique(post)) {
-            return R.fail("新增岗位'" + post.getPostName() + "'失败，岗位编码已存在");
-        }
-        return toAjax(postService.insertPost(post));
+        orgActionPort.createPost(post);
+        return R.ok();
     }
 
     /**
@@ -94,15 +92,8 @@ public class SysPostController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysPostBo post) {
-        if (!postService.checkPostNameUnique(post)) {
-            return R.fail("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
-        } else if (!postService.checkPostCodeUnique(post)) {
-            return R.fail("修改岗位'" + post.getPostName() + "'失败，岗位编码已存在");
-        } else if (SystemConstants.DISABLE.equals(post.getStatus())
-            && postService.countUserPostById(post.getPostId()) > 0) {
-            return R.fail("该岗位下存在已分配用户，不能禁用!");
-        }
-        return toAjax(postService.updatePost(post));
+        orgActionPort.updatePost(post);
+        return R.ok();
     }
 
     /**
@@ -114,7 +105,8 @@ public class SysPostController extends BaseController {
     @Log(title = "岗位管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{postIds}")
     public R<Void> remove(@PathVariable Long[] postIds) {
-        return toAjax(postService.deletePostByIds(Arrays.asList(postIds)));
+        orgActionPort.deletePosts(Arrays.asList(postIds));
+        return R.ok();
     }
 
     /**

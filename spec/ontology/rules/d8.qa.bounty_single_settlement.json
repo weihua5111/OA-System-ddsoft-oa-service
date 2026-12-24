@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "rule": "d8.qa.bounty_single_settlement",
+  "display_name": "悬赏单次结算约束",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-01-01"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "questionId",
+    "status",
+    "requestKey"
+  ],
+  "condition": "status == 'SETTLED' or duplicate requestKey",
+  "consequences": [
+    {
+      "deny": "D8_QA_BOUNTY_ALREADY_SETTLED"
+    }
+  ],
+  "priority": 100,
+  "owner": "qa-team",
+  "tests": [
+    {
+      "given": {
+        "status": "SETTLED"
+      },
+      "expect": {
+        "deny": "D8_QA_BOUNTY_ALREADY_SETTLED"
+      }
+    },
+    {
+      "given": {
+        "status": "PENDING"
+      },
+      "expect": {
+        "deny": null
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

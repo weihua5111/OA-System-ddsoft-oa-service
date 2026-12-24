@@ -1,0 +1,50 @@
+{
+  "action": "d8.community.moderate",
+  "version": "1.0.0",
+  "object_type": "D8CommunityModeration",
+  "display_name": "社区内容审核",
+  "business_definition": "对帖子/投票/活动/举报执行人工审核，记录风险分、原因与 Outbox 事件",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "status in PENDING or APPEALED"
+  ],
+  "effects": [
+    "D8CommunityModeration.status: PENDING -> APPROVED|REJECTED|CLOSED",
+    "emit D8CommunityModerated"
+  ],
+  "dry_run": false,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "community:group:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.community.moderate.input.json",
+  "output_schema": "spec/schema/action/d8.community.moderate.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8CommunityModerated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "dry_run_reason": "COMMAND 类型写操作直接产生业务状态变更，采用人工确认与幂等键控制"
+}

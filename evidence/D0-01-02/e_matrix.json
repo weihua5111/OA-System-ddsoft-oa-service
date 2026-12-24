@@ -1,0 +1,15 @@
+{
+  "task": "D0-01-02",
+  "status": "failed",
+  "scope": [
+    "knowledge",
+    "memory",
+    "task",
+    "file",
+    "event",
+    "missing-tenant"
+  ],
+  "rows": [],
+  "failures": 0,
+  "crossTenantRows": -1
+}

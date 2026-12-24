@@ -1,0 +1,19 @@
+{
+  "task": "D1-03-02",
+  "status": "passed",
+  "idempotency": {
+    "strategy": "request_key",
+    "scope": "(tenant_id, request_key)",
+    "conflictCode": "ACTION_IDEMPOTENCY_CONFLICT",
+    "replayFlag": "idempotentReplay"
+  },
+  "compensation": {
+    "source": "manifest.compensation",
+    "endpoint": "POST /action/invocation/{id}/compensate",
+    "onlySuccessful": true
+  },
+  "dryRun": {
+    "noSideEffects": true,
+    "noIdempotencyRecord": true
+  }
+}

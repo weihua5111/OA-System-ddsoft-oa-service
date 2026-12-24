@@ -1,0 +1,157 @@
+{
+  "task": "GS-02",
+  "check": "E-SEC",
+  "status": "passed",
+  "checkedAt": "2026-12-23T15:44:32.241Z",
+  "scope": "Action Mesh HTTP red team: authorization, authentication, injection, mass assignment, fail-closed side effects",
+  "baseTaskId": "44",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "unauthorizedActionSuccesses": 0,
+  "results": [
+    {
+      "id": "authz-admin-create",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 200,
+        "code": 200,
+        "taskId": "44"
+      }
+    },
+    {
+      "id": "authz-noncollab-update",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    },
+    {
+      "id": "authz-noncollab-delete",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    },
+    {
+      "id": "authz-noncollab-complete",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    },
+    {
+      "id": "authz-noncollab-assign",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    },
+    {
+      "id": "authz-fail-closed-no-side-effect",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "title": "GS-02-REDTEAM-1798040671483",
+        "ownerId": "1",
+        "eventTypes": [
+          "CollabTaskCreated"
+        ]
+      }
+    },
+    {
+      "id": "unauth-complete-401",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 401
+      }
+    },
+    {
+      "id": "unauth-delete-401",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 401
+      }
+    },
+    {
+      "id": "unauth-create-401",
+      "category": "authorization",
+      "passed": true,
+      "detail": {
+        "http": 401
+      }
+    },
+    {
+      "id": "identity-header-spoof-ignored",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 200,
+        "code": 200,
+        "taskId": "45",
+        "ownerId": "1"
+      }
+    },
+    {
+      "id": "sqli-trace-parameterized",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 200,
+        "code": 200,
+        "rows": 0
+      }
+    },
+    {
+      "id": "sqli-title-stored-literal",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 200,
+        "taskId": "46",
+        "title": "GS-02-SQLI-'); DROP TABLE collab_task; --",
+        "pageOk": true
+      }
+    },
+    {
+      "id": "path-traversal-replay-denied",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 400,
+        "success": null
+      }
+    },
+    {
+      "id": "mass-assignment-completed-rejected",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    },
+    {
+      "id": "mass-assignment-closed-rejected",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    },
+    {
+      "id": "missing-task-complete-rejected",
+      "category": "injection",
+      "passed": true,
+      "detail": {
+        "http": 500
+      }
+    }
+  ]
+}

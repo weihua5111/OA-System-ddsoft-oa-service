@@ -1,0 +1,15 @@
+{
+  "policy": "workbench.layout.pin",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "WorkbenchLayout"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:layout:save' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户无工作台布局权限",
+  "audit": true
+}

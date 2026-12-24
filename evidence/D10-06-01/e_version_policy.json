@@ -1,0 +1,14 @@
+{
+  "task": "D10-06-01",
+  "check": "e_version_policy",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:00+00:00",
+  "ok": true,
+  "semver": "6.0.0",
+  "tagPattern": "v*",
+  "changelog": false,
+  "releaseNotes": 9,
+  "externalGateDrift": {
+    "CHANGELOG.md": "并行线在工作区删除了 CHANGELOG.md，暂以 docs/ai-native/d10-*.md 作为版本说明证据"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "task": "D3-01-01",
+  "status": "passed",
+  "objectType": "D3WorkflowModel",
+  "actions": [
+    "d30101.save",
+    "d30101.publish"
+  ],
+  "events": [
+    "D3WorkflowModelSaved",
+    "D3WorkflowModelPublished"
+  ],
+  "states": [
+    "DRAFT",
+    "ACTIVE",
+    "DEPRECATED"
+  ],
+  "modelSchema": [
+    "modelKey",
+    "modelName",
+    "steps(START/END, unique keys)",
+    "variables(unique keys)",
+    "conditions(stepKey/variableKey refs)",
+    "formKey or formJson"
+  ],
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

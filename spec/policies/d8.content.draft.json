@@ -1,0 +1,15 @@
+{
+  "policy": "d8.content.draft",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8Content"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:notice:add'",
+  "require": [],
+  "deny_message": "当前用户无生成内容草稿权限",
+  "audit": true
+}

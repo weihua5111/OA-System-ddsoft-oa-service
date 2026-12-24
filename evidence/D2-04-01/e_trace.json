@@ -1,0 +1,20 @@
+{
+  "check": "E-TRACE",
+  "outboxTable": "sys_event_outbox",
+  "projectionTable": "sys_d2_ai_projection",
+  "events": [
+    "D2ScheduleCreated"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D2-04-01",
+  "verifiedAt": "2026-12-24T21:14:13+08:00"
+}

@@ -1,0 +1,14 @@
+{
+  "task": "D10-08-01",
+  "check": "e_release_check",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:07+00:00",
+  "ok": true,
+  "checks": {
+    "sha256sums": true,
+    "artifactJar": true,
+    "migrationsZip": true,
+    "secretScan": true,
+    "filesystemSca": true
+  }
+}

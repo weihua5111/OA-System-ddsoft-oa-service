@@ -1,0 +1,38 @@
+{
+  "object_type": "CollabTask",
+  "version": "1.0.0",
+  "display_name": "协作任务",
+  "module": "flowengine-oaproject",
+  "table": "collab_task",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    { "name": "id", "type": "uuid", "required": true, "pii": false },
+    { "name": "title", "type": "string", "required": true, "pii": false },
+    { "name": "description", "type": "text", "required": false, "pii": false },
+    { "name": "status", "type": "enum", "required": true, "values": ["DRAFT", "PENDING", "IN_PROGRESS", "SUBMITTED", "ACCEPTING", "COMPLETED", "PAUSED", "CANCELLED", "CLOSED"] },
+    { "name": "priority", "type": "integer", "required": false, "pii": false },
+    { "name": "progress", "type": "integer", "required": false, "pii": false },
+    { "name": "ownerId", "type": "long", "required": false, "pii": false },
+    { "name": "creatorId", "type": "long", "required": true, "pii": false },
+    { "name": "dueDate", "type": "datetime", "required": false, "pii": false },
+    { "name": "tenantId", "type": "string", "required": true, "pii": false }
+  ],
+  "states": ["DRAFT", "PENDING", "IN_PROGRESS", "SUBMITTED", "ACCEPTING", "COMPLETED", "PAUSED", "CANCELLED", "CLOSED"],
+  "transitions": [
+    { "from": "DRAFT", "to": "PENDING", "action": "collab.task.create" },
+    { "from": "PENDING", "to": "COMPLETED", "action": "collab.task.complete" },
+    { "from": "IN_PROGRESS", "to": "COMPLETED", "action": "collab.task.complete" },
+    { "from": "SUBMITTED", "to": "COMPLETED", "action": "collab.task.complete" },
+    { "from": "ACCEPTING", "to": "COMPLETED", "action": "collab.task.complete" }
+  ],
+  "actions": ["collab.task.create", "collab.task.assign", "collab.task.complete"],
+  "events": ["CollabTaskCreated", "CollabTaskAssigned", "CollabTaskCompleted"],
+  "context_providers": ["collab.task.context.standard"],
+  "relations": [
+    { "name": "owner", "target": "User", "cardinality": "many-to-one" },
+    { "name": "parent", "target": "CollabTask", "cardinality": "many-to-one" }
+  ],
+  "owner": "collab-task-team"
+}

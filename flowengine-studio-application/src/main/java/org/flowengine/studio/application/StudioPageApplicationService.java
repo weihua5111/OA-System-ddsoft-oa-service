@@ -4,10 +4,17 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.studio.domain.NodePatchApplier;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
+import org.flowengine.studio.domain.model.entity.StudioCanvas;
+import org.flowengine.studio.domain.model.entity.StudioMember;
 import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.model.entity.StudioProject;
+import org.flowengine.studio.domain.repository.StudioCanvasRepository;
+import org.flowengine.studio.domain.repository.StudioCollabRepository;
 import org.flowengine.studio.domain.repository.StudioEventRepository;
 import org.flowengine.studio.domain.repository.StudioPageRepository;
+import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.repository.StudioVariableRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +53,10 @@ public class StudioPageApplicationService {
      * 页面写路径本来就已经把项目 ID 读出来了（exist.getProjectId()），不必再回 Controller 猜。
      */
     private final StudioPreviewCacheInvalidator previewCacheInvalidator;
+    /** 能力写入口的项目归属校验（创建人或 studio_member 成员） */
+    private final StudioProjectRepository studioProjectRepository;
+    private final StudioCanvasRepository studioCanvasRepository;
+    private final StudioCollabRepository studioCollabRepository;
 
     /**
      * 单页内容字符数上限。
@@ -196,6 +207,71 @@ public class StudioPageApplicationService {
         // 新增页面改变项目结构，精准失效该项目预览包（不再全清）
         previewCacheInvalidator.evictProject(entity.getProjectId());
         return entity.getId();
+    }
+
+    /**
+     * 以指定员工身份在有权限的项目中新建页面（AI 能力 studio.page.create 的领域写入口）。
+     * <p>
+     * 权限口径与能力 STUDIO_SCOPE 一致：项目创建人或 studio_member 未删除成员；
+     * 与 {@link #insert(StudioPage)} 的差异：创建人取显式 userId、content/background 用能力口径
+     * （'{}' / 'transparent'）、sortOrder 固定 0、revision 1，并挂到项目首个活跃画布（若存在）。
+     *
+     * @return 新页面实体（ID 已由仓储回填）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioPage createOwned(String tenantId, Long userId, Long projectId, String pageName,
+                                  Integer width, Integer height) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioPageApplicationService.createOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (projectId == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        String name = pageName == null ? "" : pageName.trim();
+        if (name.isEmpty()) {
+            throw new ServiceException("页面名称不能为空");
+        }
+        if (name.length() > 200) {
+            throw new ServiceException("页面名称不能超过 200 个字符");
+        }
+        int w = width == null ? 1280 : Math.max(100, Math.min(20000, width));
+        int h = height == null ? 800 : Math.max(100, Math.min(20000, height));
+        String uid = String.valueOf(userId);
+        StudioProject project = studioProjectRepository.selectById(projectId);
+        if (project == null || !canAccessProject(project, uid)) {
+            throw new ServiceException("设计项目不存在或无权访问：" + projectId);
+        }
+        List<StudioCanvas> canvases = studioCanvasRepository.selectListByProject(projectId);
+        Long canvasId = canvases.isEmpty() ? null : canvases.get(0).getId();
+        LocalDateTime now = LocalDateTime.now();
+        StudioPage entity = new StudioPage()
+                .setProjectId(projectId)
+                .setCanvasId(canvasId)
+                .setPageName(name)
+                .setSortOrder(0)
+                .setWidth(w)
+                .setHeight(h)
+                .setBackground("transparent")
+                .setContent("{}")
+                .setRevision(1)
+                .setCreateBy(uid)
+                .setCreateTime(now)
+                .setUpdateBy(uid)
+                .setUpdateTime(now)
+                .setDelFlag("0");
+        studioPageRepository.insert(entity);
+        previewCacheInvalidator.evictProject(projectId);
+        return entity;
+    }
+
+    /** 能力 STUDIO_SCOPE：项目创建人或 studio_member 中未逻辑删除的成员。 */
+    private boolean canAccessProject(StudioProject project, String uid) {
+        if (uid.equals(project.getCreateBy())) {
+            return true;
+        }
+        StudioMember member = studioCollabRepository.findMember(String.valueOf(project.getId()), uid);
+        return member != null && !Integer.valueOf(1).equals(member.getDelFlag());
     }
 
     /**

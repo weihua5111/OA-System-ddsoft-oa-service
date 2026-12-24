@@ -1,0 +1,12 @@
+{
+  "task": "D10-08-01",
+  "check": "e_license",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:07+00:00",
+  "ok": true,
+  "license": "GPL-3.0-only",
+  "baselineCheckRc": 0,
+  "requiredFiles": true,
+  "incompatibleLicenses": [],
+  "baselineOutputTail": "仅在内部使用或仅作为网络服务对外提供而不分发软件副本的，不触发源码公开义务（这是与 AGPL-3.0 的实质差别）。发版前确认 README、NOTICE、COMMERCIAL、pom.xml 口径一致。\n[WARN] 商业许可（闭源分发/嵌入自有产品/白标）只能通过 COMMERCIAL.md 的书面授权取得，不得在开源许可文本里附加限制。\n[OK] 许可与品牌基线校验通过：oa-service"
+}

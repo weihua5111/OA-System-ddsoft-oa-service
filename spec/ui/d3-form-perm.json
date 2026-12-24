@@ -1,0 +1,24 @@
+{
+  "uiSchemaId": "d3-form-perm",
+  "version": "1.0.0",
+  "featureId": "D3-FORM-PERM",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/form-perm",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30202.save",
+        "d30202.act"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d30202.save",
+    "act": "d30202.act",
+    "fallback": "/d3/form-perm"
+  }
+}

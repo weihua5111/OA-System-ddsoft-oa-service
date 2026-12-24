@@ -1,0 +1,20 @@
+{
+  "task": "D0-01-01",
+  "status": "passed",
+  "database": "oa_e2e_d001_20261223",
+  "migration": "script/ddl/postgresql/migrations/V20261231_01__tenant_quota.sql",
+  "checks": {
+    "createTableIdempotent": true,
+    "backfillRows": 2,
+    "backfillMatched": 2,
+    "secondRunInserted": 0,
+    "rollbackDropped": true,
+    "reapplyRows": 2,
+    "tenantQuotaIsolation": true
+  },
+  "sourceTenants": [
+    {"tenantId": "100001", "accountCount": 5, "maxUsers": 5},
+    {"tenantId": "100002", "accountCount": 10, "maxUsers": 10}
+  ],
+  "verifiedAt": "2026-12-24T00:12:00+08:00"
+}

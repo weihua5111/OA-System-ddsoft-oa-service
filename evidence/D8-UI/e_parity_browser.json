@@ -1,0 +1,105 @@
+{
+  "task": "D8-UI",
+  "check": "E-PARITY-BROWSER",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:13:44.185Z",
+  "base": "http://localhost:9527",
+  "routes": [
+    {
+      "name": "route-content",
+      "route": "/info",
+      "label": "信息中心",
+      "status": 200,
+      "ok": true,
+      "title": "信息首页",
+      "textLength": 1744,
+      "elementCount": 2177,
+      "screenshot": "d8-ui-content.png",
+      "newPageErrors": []
+    },
+    {
+      "name": "route-community",
+      "route": "/community",
+      "label": "社区",
+      "status": 200,
+      "ok": true,
+      "title": "文章",
+      "textLength": 69,
+      "elementCount": 2040,
+      "screenshot": "d8-ui-community.png",
+      "newPageErrors": []
+    },
+    {
+      "name": "route-qa",
+      "route": "/answer",
+      "label": "问答",
+      "status": 200,
+      "ok": true,
+      "title": "问答",
+      "textLength": 1962,
+      "elementCount": 2753,
+      "screenshot": "d8-ui-qa.png",
+      "newPageErrors": []
+    },
+    {
+      "name": "route-exam",
+      "route": "/exam",
+      "label": "考试",
+      "status": 200,
+      "ok": true,
+      "title": "工作台",
+      "textLength": 814,
+      "elementCount": 2281,
+      "screenshot": "d8-ui-exam.png",
+      "newPageErrors": []
+    },
+    {
+      "name": "route-knowledge",
+      "route": "/ai/knowledge",
+      "label": "知识库",
+      "status": 200,
+      "ok": true,
+      "title": "知识库",
+      "textLength": 231,
+      "elementCount": 2088,
+      "screenshot": "d8-ui-knowledge.png",
+      "newPageErrors": []
+    }
+  ],
+  "apiChecks": [
+    {
+      "endpoint": "/d8/content/list?contentType=NEWS",
+      "status": 200,
+      "code": 200,
+      "ok": true
+    },
+    {
+      "endpoint": "/d8/community/list",
+      "status": 200,
+      "code": 200,
+      "ok": true
+    },
+    {
+      "endpoint": "/d8/qa/list",
+      "status": 200,
+      "code": 200,
+      "ok": true
+    },
+    {
+      "endpoint": "/d8/exam/list",
+      "status": 200,
+      "code": 200,
+      "ok": true
+    },
+    {
+      "endpoint": "/d8/knowledge/list",
+      "status": 200,
+      "code": 200,
+      "ok": true
+    }
+  ],
+  "httpErrors": [],
+  "pageErrors": [],
+  "consoleErrorCount": 0,
+  "consoleErrors": []
+}

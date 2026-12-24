@@ -1,0 +1,29 @@
+{
+  "task": "D1-03-02",
+  "status": "passed",
+  "hitlStates": [
+    "WAIT_CONFIRM",
+    "WAIT_DUAL_REVIEW",
+    "APPROVED",
+    "REJECTED",
+    "ESCALATED"
+  ],
+  "confirmCard": [
+    "displayName",
+    "businessDefinition",
+    "risk",
+    "parameters",
+    "effects",
+    "preconditions",
+    "dryRunSupported"
+  ],
+  "unitCases": [
+    "dryRunHasNoSideEffectsAndNoIdempotencyRecord",
+    "hitlConfirmAdvancesDualReviewAndRejectsExpired",
+    "idempotentReplayDoesNotReExecuteBusiness",
+    "l3WithoutConfirmationCreatesHitlAndNeverExecutes",
+    "l4AgentAutoExecutionIsForbidden",
+    "l4WithoutHumanApprovalOrWithAgentMustFailManifestValidation",
+    "schemaValidationEnforcesRequiredTypesAndAdditionalProperties"
+  ]
+}

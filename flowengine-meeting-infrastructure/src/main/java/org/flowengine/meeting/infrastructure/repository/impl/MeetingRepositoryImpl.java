@@ -140,7 +140,12 @@ public class MeetingRepositoryImpl implements MeetingRepository {
         po.setRemindMinutes(m.getRemindMinutes());
         po.setSigninCode(m.getSigninCode());
         po.setArchivedAt(m.getArchivedAt());
+        po.setTenantId(m.getTenantId());
         po.setDelFlag(m.getDelFlag() == null ? "0" : m.getDelFlag());
+        po.setCreateBy(m.getCreateBy());
+        po.setCreateTime(m.getCreateTime());
+        po.setUpdateBy(m.getUpdateBy());
+        po.setUpdateTime(m.getUpdateTime());
         return po;
     }
 }

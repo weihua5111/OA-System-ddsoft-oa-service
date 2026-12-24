@@ -1,0 +1,35 @@
+{
+  "uiSchemaId": "d8-knowledge-policy",
+  "version": "1.0.0",
+  "featureId": "D8-KNOWLEDGE-POLICY",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/ai/knowledge",
+    "component": "src/views/ai/knowledge/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d8.knowledge.query",
+      "columns": [
+        "knowledgeType",
+        "sourceId",
+        "sourceVersion",
+        "visibility",
+        "status"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d8.knowledge.register",
+        "d8.knowledge.expire"
+      ]
+    }
+  ],
+  "bindings": {
+    "register": "d8.knowledge.register",
+    "expire": "d8.knowledge.expire",
+    "fallback": "/ai/knowledge"
+  }
+}

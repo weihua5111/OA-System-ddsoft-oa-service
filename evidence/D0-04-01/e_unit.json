@@ -1,0 +1,11 @@
+{
+  "task": "D0-04-01",
+  "status": "passed",
+  "tests": 2,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "aiPublishShouldBeRejectedBeforeInsert",
+    "draftShouldNotPersistOrPublish"
+  ]
+}

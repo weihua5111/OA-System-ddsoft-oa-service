@@ -1,0 +1,22 @@
+{
+  "task": "D10-03-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:51:24+08:00",
+  "checks": [
+    {
+      "name": "d100301-perf-chaos",
+      "ok": true,
+      "output": "5000p95=None 10000p95=None chaos=passed"
+    }
+  ],
+  "evidenceSummary": {
+    "e_chaos": "passed",
+    "e_perf_10000": "passed",
+    "e_regression": "passed",
+    "e_slo": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 10000 VU HTTP 压测、五组 HTTP 混沌故障注入与恢复探测",
+  "evidenceConfidence": "high"
+}

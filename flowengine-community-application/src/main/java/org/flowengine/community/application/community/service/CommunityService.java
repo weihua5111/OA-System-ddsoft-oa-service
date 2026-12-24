@@ -10,6 +10,7 @@ import org.flowengine.community.common.util.CommunityLockKeys;
 import org.flowengine.community.application.community.dto.WeiboPublishDTO;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.flowengine.community.domain.model.community.aggregate.*;
 import org.flowengine.community.domain.repository.community.*;
@@ -119,6 +120,111 @@ public class CommunityService {
             log.info("[Community] 发布文章成功 id={}", article.getId());
             return article.getId();
         });
+    }
+
+    /**
+     * 以指定员工身份创建一篇信息文章（AI 能力 info.article.create 的领域写入口）。
+     * <p>
+     * 语义对齐能力原 SQL：状态 status='1'、互动计数清零、创建人/更新人=当前员工；
+     * 与 {@link #publishArticle(ArticleCreateDTO, String, String, String)} 的区别是不走标题
+     * 分布式锁与异步用户文章数累加（能力原语义不含这两步），并返回回填后的文章 ID。
+     *
+     * @return 新文章 ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long createOwnedArticle(String tenantId, String userId, String userName, String title, String content) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "CommunityService.createOwnedArticle");
+        if (userId == null || userId.isBlank()) {
+            throw CommunityBusinessException.paramRequired("userId");
+        }
+        String articleTitle = title == null ? "" : title.trim();
+        if (articleTitle.isEmpty()) {
+            throw CommunityBusinessException.paramRequired("title");
+        }
+        // 能力参数上限 300，但 article_info.article_title 列宽 200，按列宽校验避免落库报错
+        if (articleTitle.length() > 200) {
+            throw CommunityBusinessException.paramInvalid("title 长度不能超过 200");
+        }
+        String articleContent = content == null ? "" : content.trim();
+        if (articleContent.isEmpty()) {
+            throw CommunityBusinessException.paramRequired("content");
+        }
+        if (articleContent.length() > 50000) {
+            throw CommunityBusinessException.paramInvalid("content 长度不能超过 50000");
+        }
+        String author = userName == null || userName.isBlank() ? userId : userName.trim();
+        if (author.length() > 100) {
+            throw CommunityBusinessException.paramInvalid("userName 长度不能超过 100");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        ArticleInfo article = new ArticleInfo();
+        article.setArticleTitle(articleTitle);
+        article.setArticleContent(articleContent);
+        article.setUserId(userId);
+        article.setUserName(author);
+        article.setReadCount(0);
+        article.setLikeCount(0);
+        article.setCommentCount(0);
+        article.setShareCount(0);
+        article.setStatus("1");
+        article.setCreateBy(userId);
+        article.setCreateTime(now);
+        article.setUpdateBy(userId);
+        article.setUpdateTime(now);
+        article.setDelFlag(CommunityConstants.DEL_FLAG_NORMAL);
+        article.setTenantCode("");
+        articleRepo.insertArticle(article);
+        cacheService.evictArticleListCache();
+        log.info("[Community] 能力创建文章成功 id={}", article.getId());
+        return article.getId();
+    }
+
+    /**
+     * 编辑本人创建的文章（AI 能力 info.article.update 的领域写入口）。
+     * <p>
+     * title / content 传空串表示保持原值，但至少填写一项；仅文章作者本人可编辑，
+     * 不存在与非本人统一按「文章不存在」应答（与 {@link #deleteOwnArticle} 同口径）。
+     *
+     * @return 更新是否成功
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateOwnedArticle(String tenantId, String userId, Long articleId, String title, String content) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "CommunityService.updateOwnedArticle");
+        if (userId == null || userId.isBlank()) {
+            throw CommunityBusinessException.paramRequired("userId");
+        }
+        if (articleId == null) {
+            throw CommunityBusinessException.paramRequired("articleId");
+        }
+        String articleTitle = title == null ? "" : title.trim();
+        if (articleTitle.length() > 200) {
+            throw CommunityBusinessException.paramInvalid("title 长度不能超过 200");
+        }
+        String articleContent = content == null ? "" : content.trim();
+        if (articleContent.length() > 50000) {
+            throw CommunityBusinessException.paramInvalid("content 长度不能超过 50000");
+        }
+        if (articleTitle.isEmpty() && articleContent.isEmpty()) {
+            throw CommunityBusinessException.paramInvalid("title 与 content 至少填写一项");
+        }
+        ArticleInfo article = articleRepo.selectArticleById(articleId);
+        if (article == null || !Objects.equals(article.getUserId(), userId)) {
+            throw CommunityBusinessException.articleNotFound();
+        }
+        if (!articleTitle.isEmpty()) {
+            article.setArticleTitle(articleTitle);
+        }
+        if (!articleContent.isEmpty()) {
+            article.setArticleContent(articleContent);
+        }
+        article.setUpdateBy(userId);
+        article.setUpdateTime(LocalDateTime.now());
+        int rows = articleRepo.updateArticleById(article);
+        if (rows > 0) {
+            cacheService.evictArticleDetail(articleId);
+            cacheService.evictArticleListCache();
+        }
+        return rows > 0;
     }
 
     @Transactional(rollbackFor = Exception.class)

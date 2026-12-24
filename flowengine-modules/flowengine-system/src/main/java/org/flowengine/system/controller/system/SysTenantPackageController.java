@@ -16,6 +16,7 @@ import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.bo.SysTenantPackageBo;
 import org.flowengine.system.domain.vo.SysTenantPackageVo;
 import org.flowengine.system.service.ISysTenantPackageService;
+import org.flowengine.system.service.TenantGovernanceActionPort;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -38,6 +39,7 @@ import java.util.List;
 public class SysTenantPackageController extends BaseController {
 
     private final ISysTenantPackageService tenantPackageService;
+    private final TenantGovernanceActionPort tenantActionPort;
 
     /**
      * 查询租户套餐列表
@@ -96,7 +98,7 @@ public class SysTenantPackageController extends BaseController {
         if (!tenantPackageService.checkPackageNameUnique(bo)) {
             return R.fail("新增套餐'" + bo.getPackageName() + "'失败，套餐名称已存在");
         }
-        return toAjax(tenantPackageService.insertByBo(bo));
+        return toAjax(tenantActionPort.savePackage(bo) != null);
     }
 
     /**
@@ -111,7 +113,7 @@ public class SysTenantPackageController extends BaseController {
         if (!tenantPackageService.checkPackageNameUnique(bo)) {
             return R.fail("修改套餐'" + bo.getPackageName() + "'失败，套餐名称已存在");
         }
-        return toAjax(tenantPackageService.updateByBo(bo));
+        return toAjax(tenantActionPort.savePackage(bo) != null);
     }
 
     /**
@@ -123,7 +125,7 @@ public class SysTenantPackageController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysTenantPackageBo bo) {
-        return toAjax(tenantPackageService.updatePackageStatus(bo));
+        return toAjax(tenantActionPort.changePackageStatus(bo) != null);
     }
 
     /**

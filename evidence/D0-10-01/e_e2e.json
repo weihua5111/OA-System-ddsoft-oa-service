@@ -1,0 +1,13 @@
+{
+  "task": "D0-10-01",
+  "status": "passed",
+  "upgradePreflight": "python scripts/ai-native/ops_drill.py --mode preflight",
+  "rollbackScripts": [
+    "V20270104_01__down.sql",
+    "V20270105_01__down.sql",
+    "V20270106_01__down.sql"
+  ],
+  "backupTool": "java scripts/backup/DbBackup.java <dir>",
+  "verifyRestoreTool": "java scripts/backup/VerifyRestore.java",
+  "destructiveTestNotRun": true
+}

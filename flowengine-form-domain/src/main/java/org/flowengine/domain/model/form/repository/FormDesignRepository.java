@@ -83,6 +83,11 @@ public interface FormDesignRepository {
 
     List<org.flowengine.domain.model.form.aggregate.FormFieldVersion> findFieldVersionsByFormId(String formId);
 
+    /**
+     * 查询某表单字段属性当前最大版本号（不过滤 del_flag）；无记录返回 0
+     */
+    int selectMaxFieldVersionNo(String formId, String fieldProp);
+
     boolean deleteFieldVersion(String id);
 
     // ==================== 报表功能 ====================

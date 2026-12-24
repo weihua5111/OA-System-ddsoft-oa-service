@@ -1,0 +1,7 @@
+{
+  "task": "D3-05-01",
+  "status": "passed",
+  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
+  "invariant": "页面/脚本内容拦截 XSS 与内联事件，版本快照可回滚",
+  "method": "源码与单测断言核对"
+}

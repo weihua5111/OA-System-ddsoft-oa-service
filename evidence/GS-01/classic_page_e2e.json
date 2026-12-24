@@ -1,0 +1,37 @@
+{
+  "task": "GS-01",
+  "check": "classic-page-e2e",
+  "status": "passed",
+  "title": "GS-01-E2E-1798039929375",
+  "createdId": "41",
+  "steps": [
+    {
+      "name": "open-workbench",
+      "ok": true,
+      "url": "http://localhost:15180/collab-task/workbench"
+    },
+    {
+      "name": "create-task",
+      "ok": true,
+      "createdId": "41",
+      "title": "GS-01-E2E-1798039929375"
+    },
+    {
+      "name": "assign-task",
+      "ok": true,
+      "assignee": "李四"
+    },
+    {
+      "name": "complete-task",
+      "ok": true,
+      "completedVisible": true,
+      "completedBy": "test1"
+    }
+  ],
+  "consoleErrors": [
+    "[assignee] Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "[assignee] [request] GET /fe/admin/sys/menu/user/4 -> 403 Request failed with status code 403",
+    "[assignee] WebSocket connection to 'ws://localhost:15180/ws-im-native/websocket/4?ticket=080fb6ed694b44e9ad1cf67f0150552e&userId=4&clientid=e5cd7e4891bf95d1d19206ce24a7b32e&instanceId=a179955d-88da-47c2-af17-9caea4441341&deviceId=a179955d-88da-47c2-af17-9caea4441341&deviceType=WEB' failed: Error during WebSocket handshake: Unexpected response code: 403",
+    "[assignee] WebSocket connection to 'ws://localhost:15180/ws-im-native/websocket/4?ticket=080fb6ed694b44e9ad1cf67f0150552e&userId=4&clientid=e5cd7e4891bf95d1d19206ce24a7b32e&instanceId=a179955d-88da-47c2-af17-9caea4441341&deviceId=a179955d-88da-47c2-af17-9caea4441341&deviceType=WEB' failed: Error during WebSocket handshake: Unexpected response code: 403"
+  ]
+}

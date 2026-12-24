@@ -1,0 +1,18 @@
+{
+  "event": "UserDeleted",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "User",
+  "aggregate_id_field": "userId",
+  "tenant_field": "tenantId",
+  "partition_key": "user:{aggregateId}",
+  "schema": "spec/schema/event/userdeleted.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "search-index",
+    "notification"
+  ],
+  "retention_days": 365
+}

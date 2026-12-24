@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2ExamLearningActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "exam.submit",
+  "permissions": [
+    "exam:manage:query",
+    "exam:take:answer"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-10-02",
+  "verifiedAt": "2026-12-24T21:34:02+08:00"
+}

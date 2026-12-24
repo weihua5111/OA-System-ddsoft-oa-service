@@ -1,0 +1,52 @@
+{
+  "object_type": "Org",
+  "version": "1.0.0",
+  "display_name": "组织",
+  "module": "flowengine-system",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "parentId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "org.tree.query"
+  ],
+  "events": [],
+  "context_providers": [
+    "org.context.tenant-tree"
+  ],
+  "relations": [],
+  "owner": "org-platform-team"
+}

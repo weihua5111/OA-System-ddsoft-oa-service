@@ -1,0 +1,10 @@
+{
+  "task": "D1-11-01",
+  "status": "passed",
+  "pages": [
+    "/knowledge docs",
+    "/knowledge search",
+    "/knowledge ask"
+  ],
+  "aclInherited": true
+}

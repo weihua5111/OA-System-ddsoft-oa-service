@@ -1,0 +1,50 @@
+{
+  "action": "d8.exam.score.review",
+  "version": "1.0.0",
+  "object_type": "D8ExamGovernance",
+  "display_name": "人工复核并发布成绩",
+  "business_definition": "教师复核 AI 评分并录入最终成绩，确认后发布并记录分差审计",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "teacher confirmed",
+    "status in AI_GRADED or REVIEWED"
+  ],
+  "effects": [
+    "D8ExamGovernance.status: AI_GRADED -> REVIEWED -> PUBLISHED",
+    "emit D8ExamScorePublished"
+  ],
+  "dry_run": false,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "exam:manage:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.exam.score.review.input.json",
+  "output_schema": "spec/schema/action/d8.exam.score.review.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8ExamScorePublished"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "dry_run_reason": "COMMAND 类型写操作直接产生业务状态变更，采用人工确认与幂等键控制"
+}

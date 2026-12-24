@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2NoticeActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "notice.publish",
+  "permissions": [
+    "notice:options:query",
+    "notice:options:add"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-07-01",
+  "verifiedAt": "2026-12-24T21:14:23+08:00"
+}

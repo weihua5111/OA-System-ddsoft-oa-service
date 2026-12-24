@@ -1,0 +1,17 @@
+{
+  "rule": "collab.task.complete_requires_assignee",
+  "version": "1.0.0",
+  "display_name": "协作任务完成前必须存在负责人",
+  "scope": {"domain": "collaboration", "org": "*", "effective_from": "2026-01-01"},
+  "kind": "VALIDATION",
+  "facts": ["task.status", "task.ownerId"],
+  "condition": "task.status in ['PENDING','IN_PROGRESS','SUBMITTED','ACCEPTING']",
+  "consequences": [{"require_present": ["task.ownerId"]}],
+  "priority": 100,
+  "owner": "collab-task-team",
+  "tests": [
+    {"given": {"task.status": "PENDING", "task.ownerId": 1}, "expect": {"allowed": true}},
+    {"given": {"task.status": "PENDING", "task.ownerId": null}, "expect": {"allowed": false, "code": "TASK_OWNER_REQUIRED"}}
+  ],
+  "rollback": {"previous_version": "1.0.0", "strategy": "version_switch"}
+}

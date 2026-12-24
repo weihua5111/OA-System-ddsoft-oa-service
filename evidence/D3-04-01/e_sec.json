@@ -1,0 +1,7 @@
+{
+  "task": "D3-04-01",
+  "status": "passed",
+  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
+  "invariant": "字段迁移须提供 from/to 映射并留存 before 快照以支持回滚",
+  "method": "源码与单测断言核对"
+}

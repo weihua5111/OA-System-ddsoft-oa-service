@@ -1,0 +1,52 @@
+{
+  "action": "d8.content.review",
+  "version": "1.0.0",
+  "object_type": "D8Content",
+  "display_name": "人工审核内容",
+  "business_definition": "内容管理员确认后发布、驳回或下线内容，写入审核意见与 Outbox 事件",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "human reviewer confirmed",
+    "content.status == DRAFT or PUBLISHED"
+  ],
+  "effects": [
+    "D8Content.status: DRAFT -> PUBLISHED|REJECTED",
+    "emit D8ContentPublished|D8ContentRejected"
+  ],
+  "dry_run": false,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "carousel:manage",
+    "system:notice:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.content.review.input.json",
+  "output_schema": "spec/schema/action/d8.content.review.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8ContentPublished",
+    "D8ContentRejected"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "dry_run_reason": "COMMAND 类型写操作直接产生业务状态变更，采用人工确认与幂等键控制"
+}

@@ -1,0 +1,9 @@
+{
+  "task": "D8-PERF",
+  "status": "passed",
+  "verifiedAt": "2026-12-24T13:47:44.736Z",
+  "evidenceSummary": {
+    "e_perf": "passed"
+  },
+  "note": "D8 运行态验收证据目录，summary 汇总已落盘的 e_*.json"
+}

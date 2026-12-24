@@ -1,0 +1,8 @@
+{
+  "task": "D1-04-01",
+  "status": "passed",
+  "correlationIdPersisted": true,
+  "traceEndpoint": "GET /events/backbone/trace/{correlationId}",
+  "deadLetterEndpoint": "GET /events/backbone/dead-letters",
+  "replayEndpoint": "POST /events/backbone/{eventId}/replay"
+}

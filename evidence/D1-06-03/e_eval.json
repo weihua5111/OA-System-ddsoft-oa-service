@@ -1,0 +1,16 @@
+{
+  "task": "D1-06-03",
+  "status": "passed",
+  "scenarios": [
+    "approval",
+    "contract",
+    "ticket"
+  ],
+  "flow": [
+    "ensure default agents",
+    "capability+permission matching",
+    "handoff chain",
+    "terminal result"
+  ],
+  "escalation": "no_capable_agent / target_agent_unavailable / permission_denied / loop_guard -> WAITING_HUMAN"
+}

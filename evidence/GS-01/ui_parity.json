@@ -1,0 +1,56 @@
+{
+  "screenshots": [
+    "e2e-after-create.png",
+    "e2e-edit-owner.png",
+    "e2e-after-assign.png",
+    "e2e-completed.png",
+    "e2e-create-form.png",
+    "e2e-owner-selector.png"
+  ],
+  "status": "passed",
+  "classicPageScreenshots": [
+    {
+      "file": "e2e-after-create.png",
+      "exists": true,
+      "bytes": 155201
+    },
+    {
+      "file": "e2e-edit-owner.png",
+      "exists": true,
+      "bytes": 97046
+    },
+    {
+      "file": "e2e-after-assign.png",
+      "exists": true,
+      "bytes": 60324
+    },
+    {
+      "file": "e2e-completed.png",
+      "exists": true,
+      "bytes": 97992
+    },
+    {
+      "file": "e2e-create-form.png",
+      "exists": true,
+      "bytes": 147675
+    },
+    {
+      "file": "e2e-owner-selector.png",
+      "exists": true,
+      "bytes": 141046
+    }
+  ],
+  "check": "UI-PARITY",
+  "verifiedAt": "2026-12-23T23:34:08.0272561+08:00",
+  "task": "GS-01",
+  "aiAndClassicSameSchema": "spec/ui/collab-task.json fallback route uses real workbench and real create/assign/finish endpoints",
+  "staticWiring": {
+    "task": "GS-01",
+    "check": "ui_parity_wiring",
+    "web_root": "D:\\dev\\ddsoft-oa-web",
+    "route": "/collab-task/workbench",
+    "component": "src/views/collab-task/workbench/index.vue",
+    "status": "passed",
+    "errors": []
+  }
+}

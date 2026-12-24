@@ -1,0 +1,21 @@
+{
+  "task": "D0-01-01",
+  "status": "passed",
+  "traditionalEntry": "SysTenantController/SysTenantPackageController -> TenantGovernanceActionPort",
+  "actionEntry": "TenantGovernanceActionService via TenantGovernanceActionPort",
+  "sharedImplementation": true,
+  "outboxEventTypes": [
+    "TenantCreated",
+    "TenantUpdated",
+    "TenantStatusChanged",
+    "TenantContextSwitched",
+    "TenantPackageSaved",
+    "TenantPackageStatusChanged",
+    "TenantPackageSynced",
+    "TenantQuotaUpdated"
+  ],
+  "cases": [
+    "updateQuota_persistsAndEmitsAuditEvent",
+    "updateTenant_canonicalTenantIdAndSyncQuota"
+  ]
+}

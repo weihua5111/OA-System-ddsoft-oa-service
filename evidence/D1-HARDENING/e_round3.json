@@ -1,0 +1,45 @@
+{
+  "task": "D1-HARDENING-ROUND3",
+  "status": "passed",
+  "date": "2026-12-24",
+  "backend": {
+    "runner": "JUnit Platform 6.0.3 standalone runner (13 classes: 11 kernel service tests + D1ControllerMockMvcTest + D1ResilienceAndPerfTest)",
+    "totalTests": 50,
+    "successful": 50,
+    "failed": 0,
+    "coverage": [
+      "D1 MockMvc routes/JSON contract/ActionPort delegation",
+      "GlobalExceptionHandler mapping: malformed JSON 400, type mismatch 400, method not supported 405, ServiceException business envelope, RuntimeException sanitized (no SQL/password/host leak)",
+      "Reflection: all 15 D1 controllers write endpoints declare @SaCheckPermission (>=60 endpoints)",
+      "Reflection: all 15 D1 service classes declare class-level @Transactional(rollbackFor=Exception.class)",
+      "EvalOps real executor: MODEL/PROMPT via ModelGatewayActionPort; AGENT/SKILL/WORKFLOW actions via ActionGatewayActionPort dryRun; match modes equals/contains/regex/notEmpty",
+      "Knowledge 64-dim dense embedding hybrid vector+lexical retrieval and concurrency determinism",
+      "Release shadow/gray/auto-rollback (5-minute due) drill covered by EvalOpsActionServiceTest",
+      "Fault injection: infrastructure exception sanitized to generic message"
+    ],
+    "performance": {
+      "mockMvcConcurrentHttpGet": {"threads": 8, "requests": 800, "elapsedMs": 205, "rps": 3902.4, "p50us": 466, "p95us": 5951, "p99us": 17247},
+      "knowledgeEmbedding": {"calls": 5000, "elapsedMs": 35, "opsPerSec": 142857.1, "p99us": 18},
+      "note": "standalone MockMvc + pure embedding microbenchmark on local Windows host; not a JMeter/Gatling full-stack soak test"
+    },
+    "postgres": {
+      "migration": "V20270131_14__knowledge_embedding.sql",
+      "disposableContainer": "postgres:16-alpine",
+      "embeddingColumnPresent": true,
+      "note": "全量历史迁移在空库执行时存在 147 个依赖既有底座表的旧迁移失败（非 D1 范围）；D1 相关表及 embedding_json 列已在真实 PostgreSQL 16 创建成功"
+    }
+  },
+  "frontend": {
+    "spec": "D:/dev/ddsoft-oa-web/tests/e2e/dual-track-ai-native.spec.ts",
+    "runner": "Playwright (chromium-1243 local executable, existing dev server 9527, mocked /dev-api)",
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "cases": [
+      "传统 HCI：集成工作台保留原布局与快捷入口（新建任务/新建 OKR/新建项目/任务概览/项目概览/OKR 概览）无 Vue 运行时错误",
+      "AI 原生：WorkAi 助手页（工作台/新建会话/助理/自动化/常用模板/资料库·灵感/智能对话）正常渲染无 Vue 错误",
+      "双轨互跳：/workbuddy -> /workbench -> /workbuddy 同一会话内均正常加载"
+    ],
+    "note": "WorkAi 页面存在既有演示数据集 pageerror（'该任务来自演示数据集，尚未保存到服务器'），非本次双轨回归引入，已隔离记录"
+  }
+}

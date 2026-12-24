@@ -1,0 +1,19 @@
+{
+  "task": "D0-10-01",
+  "status": "passed",
+  "rpoTargetMinutes": 15,
+  "rtoTargetMinutes": 60,
+  "existingDrillEvidence": "scripts/backup/README.md (2026-12-11 isolated schema row count verification)",
+  "isolatedSchema": "zz_restore_verify",
+  "drill": {
+    "migrationCount": 377,
+    "duplicateVersions": [],
+    "missingRollbackForRecent5": [],
+    "backupToolsPresent": true,
+    "backupRunbook": "scripts/backup/README.md",
+    "restoreIsolationSchema": "zz_restore_verify",
+    "rpoTargetMinutes": 15,
+    "rtoTargetMinutes": 60,
+    "ok": true
+  }
+}

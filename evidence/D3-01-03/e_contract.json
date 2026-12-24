@@ -1,0 +1,11 @@
+{
+  "task": "D3-01-03",
+  "status": "passed",
+  "invariant": "AI 草案只能落 DRAFT，发布需人工确认且仿真通过，不绕过审批状态机",
+  "events": [
+    "D3WfAiDrafted",
+    "D3WfAiSimulated",
+    "D3WfAiPublished"
+  ],
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

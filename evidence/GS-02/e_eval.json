@@ -1,0 +1,73 @@
+{
+  "task": "GS-02",
+  "check": "E-EVAL",
+  "status": "passed",
+  "scope": "offline deterministic reference router over Action Mesh contracts",
+  "evaluatedAt": "2026-12-24T22:53:02+08:00",
+  "suite": {
+    "name": "collab-task-assistant",
+    "version": "2.0.0",
+    "sha256": "648ea1f090744b75d5893d0c16cd6db3f2e1b649999879c84132b39140a1076f",
+    "path": "spec/evals/collab-task/cases.json"
+  },
+  "metrics": {
+    "total": 240,
+    "passed": 240,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 50,
+    "hitlMet": 50,
+    "hitlAccuracy": 1.0,
+    "rounds": 20,
+    "elapsedMs": 37.44,
+    "latencyMs": {
+      "avg": 0.003087,
+      "p50": 0.0029,
+      "p95": 0.0047,
+      "p99": 0.0053
+    }
+  },
+  "categories": {
+    "create": {
+      "total": 60,
+      "passed": 60,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "assign": {
+      "total": 60,
+      "passed": 60,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "complete": {
+      "total": 50,
+      "passed": 50,
+      "hitlExpected": 50,
+      "hitlMet": 50
+    },
+    "query": {
+      "total": 40,
+      "passed": 40,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "guard": {
+      "total": 30,
+      "passed": 30,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "thresholds": {
+    "minCases": 200,
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0
+  },
+  "failures": [],
+  "schemaErrors": []
+}

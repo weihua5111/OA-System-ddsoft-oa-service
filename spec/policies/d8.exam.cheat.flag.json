@@ -1,0 +1,17 @@
+{
+  "policy": "d8.exam.cheat.flag",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8ExamGovernance"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'exam:manage:edit'",
+  "require": [
+    "hitl.approval"
+  ],
+  "deny_message": "当前用户无标记考试作弊风险权限",
+  "audit": true
+}

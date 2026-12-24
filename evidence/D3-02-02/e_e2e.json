@@ -1,0 +1,19 @@
+{
+  "task": "D3-02-02",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/form-perm/list",
+    "POST /d3/form-perm/save",
+    "POST /d3/form-perm/act"
+  ],
+  "unitScenarios": [
+    "shouldBlockUnauthorizedExportColumn()",
+    "shouldExportAllowedColumns()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectMissingWhitelist()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

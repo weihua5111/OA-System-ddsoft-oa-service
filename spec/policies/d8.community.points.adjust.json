@@ -1,0 +1,17 @@
+{
+  "policy": "d8.community.points.adjust",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8CommunityModeration"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'community:vote:add'",
+  "require": [
+    "hitl.approval"
+  ],
+  "deny_message": "当前用户无积分调整审计权限",
+  "audit": true
+}

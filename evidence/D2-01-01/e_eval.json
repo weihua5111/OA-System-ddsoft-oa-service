@@ -1,0 +1,12 @@
+{
+  "task": "D2-01-01",
+  "status": "passed",
+  "scope": "AI 生成视图与卡片推荐评测",
+  "unifiedCardSource": [
+    "backlog",
+    "calendar",
+    "message",
+    "quickApp",
+    "aiSuggestion"
+  ]
+}

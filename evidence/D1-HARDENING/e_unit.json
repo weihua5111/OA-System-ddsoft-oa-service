@@ -1,0 +1,110 @@
+{
+  "task": "D1-HARDENING",
+  "status": "passed",
+  "totalTests": 50,
+  "suites": [
+    {
+      "task": "D1-03",
+      "testClass": "ActionGatewayActionServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-04",
+      "testClass": "EventBackboneActionServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-08",
+      "testClass": "DigitalEmployeeActionServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-10",
+      "testClass": "MemoryFabricActionServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-11",
+      "testClass": "KnowledgeActionServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-12-01",
+      "testClass": "ModelGatewayActionServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-12-02",
+      "testClass": "PromptSkillActionServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-12-03",
+      "testClass": "AiCompatActionServiceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-13",
+      "testClass": "UiSchemaActionServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-14",
+      "testClass": "EvalOpsActionServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "task": "D1-01",
+      "testClass": "OntologyRegistryActionServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "httpMockMvc": {
+    "testClass": "D1ControllerMockMvcTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0
+  },
+  "postgresIntegration": {
+    "migrationsApplied": 41,
+    "result": "D1_IT_RESULT=PASS"
+  },
+  "independentServicesCovered": [
+    "D1-01",
+    "D1-03",
+    "D1-04",
+    "D1-08",
+    "D1-10",
+    "D1-11",
+    "D1-12-01",
+    "D1-12-02",
+    "D1-12-03",
+    "D1-13",
+    "D1-14"
+  ],
+  "errors": [],
+  "bypassOverallOk": true,
+  "bypassNonD1Violations": []
+}

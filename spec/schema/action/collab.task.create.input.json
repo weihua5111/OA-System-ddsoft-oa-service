@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["title"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "description": { "type": "string", "maxLength": 5000 },
+    "priority": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "ownerId": { "type": "integer", "minimum": 1 },
+    "dueDate": { "type": "string" },
+    "projectId": { "type": "integer", "minimum": 1 }
+  },
+  "additionalProperties": false
+}

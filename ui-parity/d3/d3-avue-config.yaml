@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-04-01 AVUE 配置/绑定/数据/字段迁移/自由流/元数据.
+suite: d3-avue-config
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/avue-config/save"
+    agentAction: d30401.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/avue-config/act"
+    agentAction: d30401.act
+    assert: [state_machine_guarded, tenant_scoped]

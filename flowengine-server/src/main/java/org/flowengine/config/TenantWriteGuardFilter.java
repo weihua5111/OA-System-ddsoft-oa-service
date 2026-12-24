@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.StringUtils;
+import org.slf4j.MDC;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.springframework.beans.factory.annotation.Value;
@@ -91,16 +92,29 @@ public class TenantWriteGuardFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (!"off".equalsIgnoreCase(mode) && shouldGuard(request)) {
-            String reason = "[TenantWriteGuard] 写操作缺少租户上下文，已拒绝落库: {} {}";
-            if ("enforce".equalsIgnoreCase(mode)) {
-                log.warn(reason, request.getMethod(), request.getRequestURI());
-                writeForbidden(response);
-                return;
-            }
-            log.warn(reason + "（当前为 log 模式，仅告警）", request.getMethod(), request.getRequestURI());
+        String tenantId = null;
+        try {
+            tenantId = TenantHelper.getTenantId();
+        } catch (Exception | LinkageError ignore) {
+            // 无租户上下文时保持为空，由守卫逻辑判定
         }
-        chain.doFilter(request, response);
+        if (StringUtils.isNotBlank(tenantId)) {
+            MDC.put("tenantId", tenantId);
+        }
+        try {
+            if (!"off".equalsIgnoreCase(mode) && shouldGuard(request)) {
+                String reason = "[TenantWriteGuard] 写操作缺少租户上下文，已拒绝落库: {} {}";
+                if ("enforce".equalsIgnoreCase(mode)) {
+                    log.warn(reason, request.getMethod(), request.getRequestURI());
+                    writeForbidden(response);
+                    return;
+                }
+                log.warn(reason + "（当前为 log 模式，仅告警）", request.getMethod(), request.getRequestURI());
+            }
+            chain.doFilter(request, response);
+        } finally {
+            MDC.remove("tenantId");
+        }
     }
 
     /**
@@ -167,3 +181,4 @@ public class TenantWriteGuardFilter extends OncePerRequestFilter {
         response.getWriter().write("{\"code\":403,\"msg\":\"当前请求缺少租户上下文，写操作已被拒绝\"}");
     }
 }
+

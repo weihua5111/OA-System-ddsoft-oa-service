@@ -1,0 +1,21 @@
+{
+  "task": "D10-07-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:52:04+08:00",
+  "checks": [
+    {
+      "name": "d100701-observability",
+      "ok": true,
+      "output": "outbox=769 alerts=4 overhead=-0.0395"
+    }
+  ],
+  "evidenceSummary": {
+    "e_alert_drill": "passed",
+    "e_overhead": "passed",
+    "e_trace_cost": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行告警规则演练与 240 次 traceparent 头开销交错实测",
+  "evidenceConfidence": "medium"
+}

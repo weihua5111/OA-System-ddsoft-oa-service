@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "bizKey": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "payloadJson": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string"
+    },
+    "aiOriginated": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

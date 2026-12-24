@@ -1,0 +1,76 @@
+{
+  "object_type": "D3TeableApp",
+  "version": "1.0.0",
+  "display_name": "Teable/低代码/超级业务/应用管理",
+  "module": "flowengine-system",
+  "table": "sys_d3_teable_app",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ACTIVE"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ACTIVE",
+      "action": "d30601.act"
+    }
+  ],
+  "actions": [
+    "d30601.save",
+    "d30601.act"
+  ],
+  "events": [
+    "D3TeableSaved",
+    "D3TeableRecordChecked"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d3-workflow-team"
+}

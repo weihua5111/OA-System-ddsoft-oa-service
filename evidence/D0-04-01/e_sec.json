@@ -1,0 +1,17 @@
+{
+  "task": "D0-04-01",
+  "status": "passed",
+  "aiAutoPublishBlocked": true,
+  "aiDraftPersisted": false,
+  "events": [
+    "NoticePublished",
+    "NoticeUpdated",
+    "NoticeWithdrawn"
+  ],
+  "permissionChecks": [
+    "system:notice:add",
+    "system:notice:edit",
+    "system:notice:remove",
+    "system:notice:query"
+  ]
+}

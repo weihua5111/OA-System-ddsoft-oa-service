@@ -1,0 +1,13 @@
+{
+  "task": "D1-06-02",
+  "status": "passed",
+  "budgets": {
+    "token": "default 8000, cap 200000",
+    "cost": "default 1.0, cap 100",
+    "timeMs": "default 60000, cap 600000",
+    "maxSteps": "1..30"
+  },
+  "cancel": "checked before every step and persisted as CANCELLED",
+  "backoff": "exponential 100ms * 2^(attempt-1), capped 1000ms, maxAttempts=3",
+  "checkpoint": "stale RUNNING steps reset to PENDING on re-entry; WAITING_HUMAN resume continues remaining DAG"
+}

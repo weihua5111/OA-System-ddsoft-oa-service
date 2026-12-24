@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "rule": "d8.knowledge.private_isolation",
+  "display_name": "个人笔记隐私隔离",
+  "scope": {
+    "domain": "D8",
+    "org": "*",
+    "effective_from": "2026-01-01"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "asset.visibility",
+    "asset.ownerId",
+    "subject.userId"
+  ],
+  "condition": "asset.visibility == 'PRIVATE' && asset.ownerId != subject.userId",
+  "consequences": [
+    {
+      "deny": "D8_KNOWLEDGE_PRIVATE_DENIED"
+    }
+  ],
+  "priority": 100,
+  "owner": "knowledge-team",
+  "tests": [
+    {
+      "given": {
+        "visibility": "PRIVATE",
+        "ownerId": 2,
+        "userId": 1
+      },
+      "expect": {
+        "deny": "D8_KNOWLEDGE_PRIVATE_DENIED"
+      }
+    },
+    {
+      "given": {
+        "visibility": "PRIVATE",
+        "ownerId": 1,
+        "userId": 1
+      },
+      "expect": {
+        "deny": null
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

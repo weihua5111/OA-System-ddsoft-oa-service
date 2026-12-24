@@ -6,6 +6,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SnowflakeIdUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.CustomerBatchCmd;
 import org.flowengine.crm.application.cmd.CustomerCmd;
@@ -231,6 +232,7 @@ public class CustomerApplicationService {
         // 新建客户一律不是垃圾客户：垃圾池成员只能由「移入垃圾池」这个动作产生
         entity.setIsTrash(FLAG_OFF);
         entity.setNextFollowupTime(cmd.getNextFollowupTime());
+        entity.setFirstContactPhone(cmd.getFirstContactPhone());
         entity.setRemark(cmd.getRemark());
         // 聚合值由系统维护：允许客户端写入等于允许伪造成交额
         entity.setFollowupCount(0);
@@ -254,6 +256,54 @@ public class CustomerApplicationService {
         recordChangeLog(entity, CrmChangeTypeEnum.CREATE.getCode(), "customerName", null,
                 entity.getCustomerName(), "客户建档");
         return customerId;
+    }
+
+    /**
+     * AI 能力写入口：新建客户（能力处理器不得直写 fe_crm_customer）。
+     * 复用 {@link #create(CustomerCmd)} 的参数校验、编号生成与建档流水。
+     *
+     * <p>contactPhone 对应 {@code fe_crm_customer.first_contact_phone}：
+     * 实体 / PO / Converter 与库列本就存在，此前缺的是命令对象与 create 赋值（已补齐）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FeCrmCustomer createByCapability(String tenantId, String customerName, String customerType,
+                                            String industry, String remark, String contactPhone) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "CustomerApplicationService.createByCapability");
+        String name = customerName == null ? "" : customerName.trim();
+        if (name.isEmpty()) {
+            throw new ServiceException("客户名称不能为空");
+        }
+        if (name.length() > 200) {
+            throw new ServiceException("customerName 长度不能超过 200");
+        }
+        String type = customerType == null ? "" : customerType.trim();
+        if (type.isEmpty()) {
+            type = CustomerTypeEnum.ENTERPRISE.getCode();
+        }
+        if (!CustomerTypeEnum.ENTERPRISE.getCode().equals(type)
+                && !CustomerTypeEnum.INDIVIDUAL.getCode().equals(type)) {
+            throw new ServiceException("customerType 仅支持 enterprise 或 individual");
+        }
+        String industryText = industry == null ? "" : industry.trim();
+        if (industryText.length() > 64) {
+            throw new ServiceException("industry 长度不能超过 64");
+        }
+        String remarkText = remark == null ? "" : remark.trim();
+        if (remarkText.length() > 1000) {
+            throw new ServiceException("remark 长度不能超过 1000");
+        }
+        String contactPhoneText = contactPhone == null ? "" : contactPhone.trim();
+        if (contactPhoneText.length() > 32) {
+            throw new ServiceException("contactPhone 长度不能超过 32");
+        }
+        CustomerCmd cmd = new CustomerCmd();
+        cmd.setCustomerName(name);
+        cmd.setCustomerType(type);
+        cmd.setIndustry(industryText);
+        cmd.setRemark(remarkText);
+        cmd.setFirstContactPhone(contactPhoneText.isEmpty() ? null : contactPhoneText);
+        Long id = create(cmd);
+        return customerRepository.selectById(id);
     }
 
     /**
@@ -311,6 +361,11 @@ public class CustomerApplicationService {
         exist.setProtectStartDate(exist.resolveProtectStart(cmd.getProtectStartDate()));
         exist.setProtectExpireDate(cmd.getProtectExpireDate());
         exist.setNextFollowupTime(cmd.getNextFollowupTime());
+        // 首要联系人电话是新补齐的入参：老前端不会传它，
+        // 无条件覆盖会把库里的值清成 null，故只在显式传入时覆盖。
+        if (StringUtils.isNotBlank(cmd.getFirstContactPhone())) {
+            exist.setFirstContactPhone(cmd.getFirstContactPhone());
+        }
         exist.setRemark(cmd.getRemark());
         exist.validateEnums();
         customerRepository.update(exist);

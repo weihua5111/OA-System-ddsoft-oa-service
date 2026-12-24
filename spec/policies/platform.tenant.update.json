@@ -1,0 +1,17 @@
+{
+  "policy": "platform.tenant.update",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:super_admin"
+  ],
+  "resources": [
+    "Tenant"
+  ],
+  "condition": "subject.isSuperAdmin == true && subject.permissions contains 'system:tenant:edit' && subject.tenantId != ''",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "仅平台超级管理员可执行租户治理动作",
+  "audit": true
+}

@@ -4,11 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.enums.ChangeActionEnum;
+import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveVisibilityEnum;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
@@ -26,10 +28,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -547,6 +551,202 @@ public class ObjectiveApplicationService {
         collaboratorRepository.replace(id, List.of());
         replyRepository.deleteByObjectiveId(id);
         changeRecorder.recordDelete(OkrChangeRecorder.TYPE_OBJECTIVE, id, exist.getCycleId(), exist, null);
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：新建目标（等价 okr.objective.create 直写语义）。
+     *
+     * <p>身份与归属全部走显式入参（tenantId / userId / deptId），不依赖登录态：
+     * 以当前员工作为目标唯一负责人与创建人，落草稿态顶层目标（parent_id=0、level=1）。
+     * <p>周期：未传则按原直写 SQL 同口径取「进行中」周期（is_current='1' 优先，其次开始日期最新）；
+     * 显式传入则必须是存在且未删除的周期。
+     * <p>相对原直写的收紧（按领域不变式走，不放宽领域门禁）：
+     * <ul>
+     *   <li>归档周期拒绝新建（原直写传了 cycleId 时不校验周期状态）；</li>
+     *   <li>同级（同周期同父=顶层）权重合计不得超过 100（原直写只限制单条 0-100）；</li>
+     *   <li>weight 超出 0-100 直接拒绝（原直写静默钳到边界）。</li>
+     * </ul>
+     * <p>落库列：原直写未写 visibility，由列默认值 'dept_sub' 兜底；这里显式取默认档
+     * {@link ObjectiveVisibilityEnum#DEFAULT}，is_public 随之反推为 '0'，落库结果一致。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createFromCapability(String tenantId, Long userId, Long deptId,
+                                                    Long cycleId, String title, String description,
+                                                    BigDecimal weight) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "ObjectiveApplicationService.create");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        String normalizedTitle = normalizeCapabilityText(title, "title", 500);
+        if (normalizedTitle == null) {
+            throw new ServiceException("目标标题不能为空");
+        }
+        String normalizedDescription = normalizeCapabilityText(description, "description", 5000);
+        BigDecimal normalizedWeight = weight == null ? BigDecimal.ZERO : weight;
+        if (normalizedWeight.compareTo(BigDecimal.ZERO) < 0 || normalizedWeight.compareTo(MAX_WEIGHT) > 0) {
+            throw new ServiceException("weight 必须在 0-100 之间");
+        }
+        Long resolvedCycleId = resolveCycleIdForCapability(cycleId);
+
+        FeOkrObjective objective = new FeOkrObjective();
+        objective.setCycleId(resolvedCycleId);
+        objective.setParentId(0L);
+        objective.setTitle(normalizedTitle);
+        objective.setDescription(normalizedDescription);
+        objective.setOwnerId(userId);
+        objective.setDeptId(deptId);
+        objective.setWeight(normalizedWeight);
+        // 原直写显式落 draft / committed / 顶层 / 不公开；
+        // initForCreate 只补空值，故状态在这里显式给定（否则会被补成 active）
+        objective.setStatus(ObjectiveStatusEnum.DRAFT.getCode());
+        objective.setObjectiveType("committed");
+        objective.setSortOrder(0);
+        objective.setVisibility(ObjectiveVisibilityEnum.DEFAULT.getCode());
+        // 能力路径可能无登录态，且 MyBatis-Plus 对 PO 无自动填充：租户、创建人、创建时间显式落库
+        objective.setTenantId(tenantId);
+        objective.setCreateBy(userId);
+        objective.setCreateTime(LocalDateTime.now());
+        Long id = create(objective);
+        // 领域新建不生成 objective_no（界面可后补），这里按原直写口径回填 "O"+id
+        if (StringUtils.isBlank(objective.getObjectiveNo())) {
+            objective.setObjectiveNo("O" + id);
+            objectiveRepository.update(objective);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("objectiveId", String.valueOf(id));
+        out.put("cycleId", String.valueOf(resolvedCycleId));
+        out.put("title", normalizedTitle);
+        out.put("created", true);
+        return out;
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：更新目标基本信息（等价 okr.update 直写语义）。
+     *
+     * <p>仅目标负责人/创建人可改；title/description/status 为空表示不改，progress 为 null 表示不改。
+     * <p>相对原直写的收紧（已在 ADR-002 领域侧差异登记）：
+     * 归档周期拒绝修改；已放弃目标拒绝修改；status 只接受 draft/active/completed，
+     * abandoned 必须走 {@link #abandon(Long, String)} 并填写原因。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateFromCapability(String tenantId, Long userId, Long id,
+                                                    String title, String description,
+                                                    String status, Integer progress) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "ObjectiveApplicationService.update");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        FeOkrObjective exist = requireExists(id);
+        if (!exist.isAuthor(userId)) {
+            throw new ServiceException("目标不存在或仅负责人可更新: id=" + id);
+        }
+        assertCycleWritable(requireCycle(exist.getCycleId()));
+        exist.requireMutable();
+        String newTitle = normalizeCapabilityText(title, "title", 300);
+        String newDescription = normalizeCapabilityText(description, "description", 5000);
+        String newStatus = validateCapabilityStatus(status);
+        if (progress != null && (progress < 0 || progress > 100)) {
+            throw new ServiceException("progress 必须在 0-100 之间");
+        }
+        Map<String, Object> before = changeRecorder.trace(exist);
+        if (newTitle != null) {
+            exist.setTitle(newTitle);
+        }
+        if (newDescription != null) {
+            exist.setDescription(newDescription);
+        }
+        if (newStatus != null) {
+            exist.setStatus(newStatus);
+        }
+        if (progress != null) {
+            exist.setProgress(progress);
+        }
+        exist.setUpdateBy(userId);
+        objectiveRepository.update(exist);
+        changeRecorder.recordFieldChanges(OkrChangeRecorder.TYPE_OBJECTIVE, exist.getId(),
+                exist.getCycleId(), before, exist, null);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("objectiveId", String.valueOf(exist.getId()));
+        out.put("updated", true);
+        return out;
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：删除目标（等价 okr.delete 直写语义）。
+     *
+     * <p>仅目标负责人/创建人可删；复用 {@link #remove(Long)} 的级联软删协作人/回复与留痕。
+     * <p>相对原直写的收紧：目标下仍有 KR 时拒绝删除（原直写会留下孤儿 KR）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteFromCapability(String tenantId, Long userId, Long id) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "ObjectiveApplicationService.delete");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        FeOkrObjective exist = requireExists(id);
+        if (!exist.isAuthor(userId)) {
+            throw new ServiceException("目标不存在或仅负责人可删除: id=" + id);
+        }
+        remove(id);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("objectiveId", String.valueOf(id));
+        out.put("deleted", true);
+        return out;
+    }
+
+    /** 能力入参文本归一：空白视为「未传不改」，否则按上限校验后返回 trim 结果。 */
+    private static String normalizeCapabilityText(String raw, String field, int maxLength) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() > maxLength) {
+            throw new ServiceException(field + " 长度不能超过 " + maxLength);
+        }
+        return trimmed;
+    }
+
+    /** 能力入参状态校验：只接受领域枚举合法码，abandoned 必须走放弃入口（需原因）。 */
+    private static String validateCapabilityStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        String code = status.trim();
+        for (ObjectiveStatusEnum item : ObjectiveStatusEnum.values()) {
+            if (item.getCode().equals(code)) {
+                if (item == ObjectiveStatusEnum.ABANDONED) {
+                    throw new ServiceException("放弃目标必须填写原因，请使用放弃入口");
+                }
+                return item.getCode();
+            }
+        }
+        throw new ServiceException("不支持的目标状态: " + code + "，可选 draft/active/completed");
+    }
+
+    /**
+     * 能力入口的周期解析：显式传入走 {@link #requireCycle(Long)}（存在且未删除，
+     * 归档只读由 {@link #create(FeOkrObjective)} 内的 assertCycleWritable 再判）；
+     * 未传则按原直写 SQL 同口径取进行中周期——is_current='1' 优先，其次开始日期最新
+     * （selectAll 已按 start_date 倒序，稳定流下先筛当前再取第一条即可）。
+     */
+    private Long resolveCycleIdForCapability(Long cycleId) {
+        if (cycleId != null) {
+            requireCycle(cycleId);
+            return cycleId;
+        }
+        List<FeOkrCycle> cycles = cycleRepository.selectAll();
+        FeOkrCycle resolved = cycles.stream()
+                .filter(c -> CycleStatusEnum.ofCode(c.getStatus()) == CycleStatusEnum.ACTIVE)
+                .filter(c -> "1".equals(c.getIsCurrent()))
+                .findFirst()
+                .orElseGet(() -> cycles.stream()
+                        .filter(c -> CycleStatusEnum.ofCode(c.getStatus()) == CycleStatusEnum.ACTIVE)
+                        .findFirst()
+                        .orElse(null));
+        if (resolved == null) {
+            throw new ServiceException("未找到进行中的 OKR 周期，请先创建或传入 cycleId");
+        }
+        return resolved.getId();
     }
 
     /**

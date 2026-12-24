@@ -1,0 +1,16 @@
+{
+  "task": "D2-08-01",
+  "status": "passed",
+  "executionKind": "JUnit5 behavioral unit test (Mockito)",
+  "tests": 6,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "shouldRejectUnsafeInput",
+    "shouldDelegateAndRecordProjection",
+    "shouldFailClosedWhenDelegateMissing",
+    "shouldQueryTenantScopedProjections",
+    "shouldReplayIdempotently",
+    "shouldRejectWithoutPermission"
+  ]
+}

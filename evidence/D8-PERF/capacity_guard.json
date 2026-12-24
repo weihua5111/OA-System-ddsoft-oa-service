@@ -1,0 +1,412 @@
+{
+  "task": "D8-PERF",
+  "check": "E-PERF-CAPACITY-GUARD",
+  "status": "failed",
+  "checkedAt": "2026-12-24T13:37:39.980Z",
+  "scenario": "D8 five Action Mesh read endpoints under closed-loop virtual users",
+  "target": {
+    "host": "localhost",
+    "port": 8083,
+    "front": "http://localhost:9527",
+    "endpoints": [
+      "/d8/content/list?contentType=NEWS",
+      "/d8/community/list",
+      "/d8/qa/list",
+      "/d8/exam/list",
+      "/d8/knowledge/list"
+    ]
+  },
+  "profile": {
+    "concurrency": 5000,
+    "durationSec": 30,
+    "thinkMs": 5000,
+    "model": "closed-loop virtual users with think time"
+  },
+  "load": {
+    "virtualUsers": 5000,
+    "totalRequests": 5750,
+    "peakInFlight": 5000,
+    "errors": 5511,
+    "errorRate": 0.958435,
+    "errorRateBudget": "<0.001",
+    "errorSamples": [
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "content",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      },
+      {
+        "endpoint": "community",
+        "status": 429,
+        "error": null
+      }
+    ]
+  },
+  "steps": [
+    {
+      "name": "content",
+      "path": "/d8/content/list?contentType=NEWS",
+      "count": 1468,
+      "avgMs": 19552.204,
+      "p50Ms": 21803.943,
+      "p95Ms": 26038.332,
+      "p99Ms": 27963.575,
+      "maxMs": 28007.144,
+      "errorSamples": [
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "community",
+      "path": "/d8/community/list",
+      "count": 1149,
+      "avgMs": 19629.452,
+      "p50Ms": 21803.357,
+      "p95Ms": 26019.522,
+      "p99Ms": 26432.623,
+      "maxMs": 27476.381,
+      "errorSamples": [
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "qa",
+      "path": "/d8/qa/list",
+      "count": 1133,
+      "avgMs": 19921.613,
+      "p50Ms": 21827.682,
+      "p95Ms": 26020.477,
+      "p99Ms": 27449.212,
+      "maxMs": 27478.52,
+      "errorSamples": [
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "exam",
+      "path": "/d8/exam/list",
+      "count": 847,
+      "avgMs": 19912.93,
+      "p50Ms": 21812.769,
+      "p95Ms": 26041.798,
+      "p99Ms": 27452.052,
+      "maxMs": 27461.114,
+      "errorSamples": [
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "knowledge",
+      "path": "/d8/knowledge/list",
+      "count": 1153,
+      "avgMs": 19945.324,
+      "p50Ms": 21860.031,
+      "p95Ms": 26099.602,
+      "p99Ms": 27483.815,
+      "maxMs": 28087.138,
+      "errorSamples": [
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        },
+        {
+          "status": 429,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "count": 5750,
+    "avgMs": 19772.395,
+    "p50Ms": 21814.977,
+    "p95Ms": 26027.886,
+    "p99Ms": 27474.967,
+    "maxMs": 28087.138
+  },
+  "budgets": {
+    "p95Ms": 300,
+    "p99Ms": 800,
+    "errorRate": 0.001
+  },
+  "budgetFile": "spec/perf/d8-*.json",
+  "note": "生产默认容量保护开启下的 5000 VU 实测：429 为 L1 全局准入/L2 单用户配额的预期保护行为，非 D8 端点缺陷；单用户 16 在途/20 req/s，全局准入上限 800。"
+}

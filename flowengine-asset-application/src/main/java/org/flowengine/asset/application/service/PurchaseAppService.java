@@ -14,14 +14,17 @@ import org.flowengine.asset.domain.model.entity.AssetAcceptance;
 import org.flowengine.asset.domain.model.entity.AssetInfo;
 import org.flowengine.asset.domain.model.entity.AssetPurchaseOrder;
 import org.flowengine.asset.domain.model.entity.AssetPurchaseOrderItem;
+import org.flowengine.asset.domain.model.entity.Supplier;
 import org.flowengine.asset.domain.model.query.PurchaseOrderQuery;
 import org.flowengine.asset.domain.model.repository.AssetAcceptanceRepository;
 import org.flowengine.asset.domain.model.repository.AssetInfoRepository;
 import org.flowengine.asset.domain.model.repository.AssetPurchaseOrderItemRepository;
 import org.flowengine.asset.domain.model.repository.AssetPurchaseOrderRepository;
+import org.flowengine.asset.domain.model.repository.SupplierRepository;
 import org.flowengine.asset.domain.service.F0Policies;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.domain.model.common.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +53,7 @@ public class PurchaseAppService {
     private final AssetInfoRepository infoRepository;
     private final AssetLogWriter logWriter;
     private final M2EventWriter eventWriter;
+    private final SupplierRepository supplierRepository;
 
     public PageResult<PurchaseOrderVO> page(AssetContext ctx, int pageNum, int pageSize, PurchaseOrderQuery query) {
         return F0Page.map(orderRepository.selectPage(ctx.tenantId(), pageNum, F0Policies.checkPageSize(pageSize), query),
@@ -120,6 +124,74 @@ public class PurchaseAppService {
         logWriter.audit(ctx, "fe_asset_purchase_order", saved.getId(), "ADD", Map.of(),
                 Map.of("orderNo", saved.getOrderNo(), "totalAmount", total));
         return detail(ctx, String.valueOf(saved.getId()));
+    }
+
+    /**
+     * 以指定员工身份直接创建采购单草稿（AI 能力 asset.purchase_order.create 的领域写入口）。
+     * <p>
+     * 与 {@link #create(AssetContext, PurchaseOrderDTO)} 的区别：不接收明细行、供应商按 ID 校验
+     * 同租户未删除后自动带出名称、金额取入参；订单号走领域统一编号生成器（M2EventWriter.nextNo），
+     * 状态使用领域编码 {@link F0Policies#PO_DRAFT}。
+     *
+     * @return 新建的采购单实体（ID 已由仓储回填）
+     */
+    public AssetPurchaseOrder createDraft(String tenantId, Long userId, Long supplierId, String contractNo,
+                                          BigDecimal totalAmount, LocalDate orderDate, LocalDate expectedDate,
+                                          String remark) {
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "PurchaseAppService.createDraft");
+        if (userId == null) {
+            throw new ServiceException("[ASSET_001] 缺少当前员工身份");
+        }
+        String contract = contractNo == null ? "" : contractNo.trim();
+        if (contract.length() > 100) {
+            throw new ServiceException("[ASSET_001] contractNo 长度不能超过 100");
+        }
+        String remarkText = remark == null ? "" : remark.trim();
+        if (remarkText.length() > 1000) {
+            throw new ServiceException("[ASSET_001] remark 长度不能超过 1000");
+        }
+        BigDecimal amount = totalAmount == null ? BigDecimal.ZERO : totalAmount;
+        if (amount.signum() < 0) {
+            throw new ServiceException("[ASSET_001] totalAmount 不能为负数");
+        }
+        String supplierName = "";
+        if (supplierId != null) {
+            Supplier supplier = supplierRepository.findById(supplierId)
+                    .orElseThrow(() -> new ServiceException(
+                            "[ASSET_002] 供应商不存在或不属于当前租户：" + supplierId));
+            if (!tenant.equals(supplier.getTenantId()) || !"0".equals(supplier.getDelFlag())) {
+                throw new ServiceException("[ASSET_002] 供应商不存在或不属于当前租户：" + supplierId);
+            }
+            supplierName = supplier.getSupplierName() == null ? "" : supplier.getSupplierName();
+        }
+        String orderNo = M2EventWriter.nextNo("PO");
+        if (orderRepository.findByOrderNo(tenant, orderNo).isPresent()) {
+            throw new ServiceException("[ASSET_009] 订单编号已存在：" + orderNo);
+        }
+        LocalDateTime now = LocalDateTime.now();
+        AssetPurchaseOrder order = new AssetPurchaseOrder();
+        order.setTenantId(tenant);
+        order.setOrderNo(orderNo);
+        order.setSupplierId(supplierId);
+        order.setSupplierName(supplierName);
+        order.setContractNo(contract);
+        order.setTotalAmount(amount);
+        order.setOrderDate(orderDate == null ? LocalDate.now() : orderDate);
+        order.setExpectedDate(expectedDate);
+        order.setStatus(F0Policies.PO_DRAFT);
+        order.setRemark(remarkText);
+        order.setDelFlag("0");
+        order.setRevision(1);
+        order.setCreateBy(userId);
+        order.setCreateTime(now);
+        order.setUpdateBy(userId);
+        order.setUpdateTime(now);
+        AssetPurchaseOrder saved = orderRepository.save(order);
+        AssetContext ctx = AssetContext.of(tenant, userId, false);
+        logWriter.audit(ctx, "fe_asset_purchase_order", saved.getId(), "ADD", Map.of(),
+                Map.of("orderNo", saved.getOrderNo(), "totalAmount", amount));
+        return saved;
     }
 
     /** 验收：按明细行数量建卡，回写已验收数量与订单状态，全程事务。 */

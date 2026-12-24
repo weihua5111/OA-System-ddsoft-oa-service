@@ -1,0 +1,12 @@
+{
+  "task": "D1-05-01",
+  "status": "passed",
+  "cache": "tenant-scoped active policy cache",
+  "ttlSeconds": 30,
+  "invalidatedOn": [
+    "activate",
+    "rollback"
+  ],
+  "latencyMetric": "latency_us persisted per decision",
+  "decisionLogIndex": "tenant_id, subject_id, decided_at DESC"
+}

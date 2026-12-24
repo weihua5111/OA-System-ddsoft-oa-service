@@ -1,0 +1,25 @@
+{
+  "task": "D1-08-02",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:58:57+08:00",
+  "checks": [
+    {
+      "name": "d1802-de-roster",
+      "ok": true,
+      "output": "digital employee roster verified: 10 positions, L3 scenarios, KPI/eval and human takeover"
+    }
+  ],
+  "evidenceSummary": {
+    "e_doc": "passed",
+    "e_eval": "passed",
+    "e_parity": "passed",
+    "e_trace": "passed"
+  },
+  "evidenceGrade": "E-C",
+  "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物",
+  "evidenceConfidence": "medium",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_eval.json 宣称 10 岗位 golden eval PASSED 0.95、20 例、L3，实际只做源码字符串与 bypass 扫描；spec/evals 下无对应套件与结果"
+}

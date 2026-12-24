@@ -1,0 +1,11 @@
+{
+  "task": "D0-06-01",
+  "status": "passed",
+  "permissionChecks": [
+    "monitor:online:list",
+    "monitor:online:forceLogout"
+  ],
+  "tenantRequired": true,
+  "tokenMaskedInAudit": true,
+  "readOnlyAiDiagnosis": true
+}

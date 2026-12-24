@@ -115,7 +115,7 @@ class CrmRecordScopeConvergenceTest {
                 .thenReturn(PageResult.empty(1, 10));
         FollowupQuery input = new FollowupQuery();
         asUser(() -> {
-            new FollowupApplicationService(followupRepository, null, null, null, null).page(1, 10, input);
+            new FollowupApplicationService(followupRepository, null, null, null, null, null).page(1, 10, input);
             assertEquals(ME, input.getCreatorId());
         });
     }
@@ -127,7 +127,7 @@ class CrmRecordScopeConvergenceTest {
         FollowupQuery input = new FollowupQuery();
         input.setBizId(BIZ_ID);
         asUser(() -> {
-            new FollowupApplicationService(followupRepository, null, null, null, null).page(1, 10, input);
+            new FollowupApplicationService(followupRepository, null, null, null, null, null).page(1, 10, input);
             assertNull(input.getCreatorId(), "按业务对象取数的子页签收敛了会把同事记的跟进藏掉");
         });
     }
@@ -137,7 +137,7 @@ class CrmRecordScopeConvergenceTest {
         when(followupRepository.selectList(any(FollowupQuery.class))).thenReturn(List.of());
         FollowupQuery input = new FollowupQuery();
         asUser(() -> {
-            new FollowupApplicationService(followupRepository, null, null, null, null).list(input);
+            new FollowupApplicationService(followupRepository, null, null, null, null, null).list(input);
             assertEquals(ME, input.getCreatorId());
         });
     }

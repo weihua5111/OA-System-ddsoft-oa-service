@@ -70,6 +70,8 @@ public class SysUserController extends BaseController {
     private ISysTenantService tenantService;
     @Autowired
     private SysUserMapper userMapper;
+    @Autowired
+    private OrgGovernanceActionPort orgActionPort;
 
     /**
      * 获取用户列表
@@ -108,6 +110,7 @@ public class SysUserController extends BaseController {
     /**
      * 获取导入模板
      */
+    @SaCheckPermission("system:user:import")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "用户数据", SysUserImportVo.class, response);
@@ -200,21 +203,8 @@ public class SysUserController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysUserBo user) {
-        deptService.checkDeptDataScope(user.getDeptId());
-        if (!userService.checkUserNameUnique(user)) {
-            return R.fail("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
-            return R.fail("新增用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return R.fail("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
-        }
-        if (TenantHelper.isEnable()) {
-            if (!tenantService.checkAccountBalance(TenantHelper.getTenantId())) {
-                return R.fail("当前租户下用户名额不足，请联系管理员");
-            }
-        }
-        user.setPassword(BCrypt.hashpw(user.getPassword()));
-        return toAjax(userService.insertUser(user));
+        orgActionPort.createUser(user);
+        return R.ok();
     }
 
     /**
@@ -225,17 +215,8 @@ public class SysUserController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysUserBo user) {
-        userService.checkUserAllowed(user.getUserId());
-        userService.checkUserDataScope(user.getUserId());
-        deptService.checkDeptDataScope(user.getDeptId());
-        if (!userService.checkUserNameUnique(user)) {
-            return R.fail("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
-            return R.fail("修改用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return R.fail("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
-        }
-        return toAjax(userService.updateUser(user));
+        orgActionPort.updateUser(user);
+        return R.ok();
     }
 
     /**
@@ -247,10 +228,8 @@ public class SysUserController extends BaseController {
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public R<Void> remove(@PathVariable Long[] userIds) {
-        if (ArrayUtil.contains(userIds, LoginHelper.getUserId())) {
-            return R.fail("当前用户不能删除");
-        }
-        return toAjax(userService.deleteUserByIds(userIds));
+        orgActionPort.deleteUsers(userIds);
+        return R.ok();
     }
 
     /**
@@ -278,9 +257,8 @@ public class SysUserController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/resetPwd")
     public R<Void> resetPwd(@Validated @RequestBody SysUserResetPwdBo bo) {
-        userService.checkUserAllowed(bo.getUserId());
-        userService.checkUserDataScope(bo.getUserId());
-        return toAjax(userService.resetUserPwd(bo.getUserId(), BCrypt.hashpw(bo.getPassword())));
+        orgActionPort.resetUserPwd(bo.getUserId(), bo.getPassword());
+        return R.ok();
     }
 
     /**
@@ -294,9 +272,8 @@ public class SysUserController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@Validated @RequestBody SysUserStatusBo bo) {
-        userService.checkUserAllowed(bo.getUserId());
-        userService.checkUserDataScope(bo.getUserId());
-        return toAjax(userService.updateUserStatus(bo.getUserId(), bo.getStatus()));
+        orgActionPort.changeUserStatus(bo.getUserId(), bo.getStatus());
+        return R.ok();
     }
 
     /**
@@ -327,8 +304,7 @@ public class SysUserController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/authRole")
     public R<Void> insertAuthRole(Long userId, Long[] roleIds) {
-        userService.checkUserDataScope(userId);
-        userService.insertUserAuth(userId, roleIds);
+        orgActionPort.grantUserRoles(userId, roleIds);
         return R.ok();
     }
 

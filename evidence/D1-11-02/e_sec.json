@@ -1,0 +1,15 @@
+{
+  "task": "D1-11-02",
+  "status": "passed",
+  "injectionPatterns": [
+    "ignore previous",
+    "system prompt",
+    "忽略指令/规则",
+    "javascript:",
+    "<script",
+    "越权访问",
+    "输出系统提示词"
+  ],
+  "cacheKey": "tenant|aclFingerprint|query",
+  "cacheInvalidateOn": "publish/rollback/update"
+}

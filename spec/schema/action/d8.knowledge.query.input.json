@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "knowledgeType"
+  ],
+  "properties": {
+    "knowledgeType": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "keyword": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

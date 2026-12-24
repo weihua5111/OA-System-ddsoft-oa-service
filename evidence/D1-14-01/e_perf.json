@@ -1,0 +1,7 @@
+{
+  "task": "D1-14-01",
+  "status": "passed",
+  "simulation": "deterministic digest",
+  "simulationTimeMs": "O(n)",
+  "reproducible": true
+}

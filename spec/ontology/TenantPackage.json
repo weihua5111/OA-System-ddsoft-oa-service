@@ -1,0 +1,81 @@
+{
+  "object_type": "TenantPackage",
+  "version": "1.0.0",
+  "display_name": "租户套餐",
+  "module": "flowengine-system",
+  "table": "sys_tenant_package",
+  "primary_key": "packageId",
+  "tenant_scoped": false,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "packageId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "packageName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "menuIds",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "ACTIVE",
+        "DISABLED"
+      ]
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "DISABLED"
+  ],
+  "transitions": [
+    {
+      "from": "ACTIVE",
+      "to": "DISABLED",
+      "action": "platform.package.status"
+    },
+    {
+      "from": "DISABLED",
+      "to": "ACTIVE",
+      "action": "platform.package.status"
+    }
+  ],
+  "actions": [
+    "platform.package.save",
+    "platform.package.status",
+    "platform.package.sync"
+  ],
+  "events": [
+    "TenantPackageSaved",
+    "TenantPackageStatusChanged",
+    "TenantPackageSynced"
+  ],
+  "context_providers": [
+    "platform.package.context.standard"
+  ],
+  "relations": [
+    {
+      "name": "tenants",
+      "target": "Tenant",
+      "cardinality": "one-to-many"
+    }
+  ],
+  "owner": "platform-team"
+}

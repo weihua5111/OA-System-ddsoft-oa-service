@@ -1,0 +1,57 @@
+{
+  "task": "D10-02-01",
+  "check": "e_code_quality",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:21+00:00",
+  "ok": true,
+  "scope": {
+    "files": 17,
+    "glob": [
+      "d10_*.py",
+      "verify_d100?01.py"
+    ]
+  },
+  "duplication": {
+    "shingleSize": 6,
+    "totalShingles": 5281,
+    "duplicatedShingles": 129,
+    "rate": 0.0244,
+    "budget": 0.03
+  },
+  "complexity": {
+    "functions": 74,
+    "maxCyclomatic": 14,
+    "budget": 15,
+    "top5": [
+      [
+        "d10_sec_gate.py",
+        "audit_chain",
+        14
+      ],
+      [
+        "d10_perf_gate.py",
+        "regression_check",
+        13
+      ],
+      [
+        "d10_quality_gate.py",
+        "_duplication_stats",
+        13
+      ],
+      [
+        "d10_observability_gate.py",
+        "_measure_overhead",
+        11
+      ],
+      [
+        "d10_ci_gate.py",
+        "check_artifact",
+        10
+      ]
+    ]
+  },
+  "lint": {
+    "pyCompileRc": 0,
+    "errors": ""
+  }
+}

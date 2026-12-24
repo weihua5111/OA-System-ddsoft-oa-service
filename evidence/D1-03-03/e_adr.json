@@ -1,0 +1,14 @@
+{
+  "task": "D1-03-03",
+  "status": "passed",
+  "adr": "spec/adr/ADR-004-D1-03-遗留Controller债务清单.md",
+  "policy": "Core write controllers 100% Action Mesh; legacy debt frozen and blocked for new entries",
+  "waves": [
+    "Wave 0 done",
+    "Wave 1 2027-03-31",
+    "Wave 2 2027-06-30",
+    "Wave 3 2027-09-30"
+  ],
+  "legacyBaselineControllers": 683,
+  "newBypassControllers": 0
+}

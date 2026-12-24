@@ -1,0 +1,6 @@
+{
+  "task": "D0-06-01",
+  "status": "passed",
+  "command": "mvnw -pl flowengine-modules/flowengine-system -am -DskipTests compile",
+  "exitCode": 0
+}

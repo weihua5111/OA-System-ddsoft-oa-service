@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-06-01 Teable/低代码/超级业务/应用管理.
+suite: d3-teable-app
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/teable-app/save"
+    agentAction: d30601.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/teable-app/act"
+    agentAction: d30601.act
+    assert: [state_machine_guarded, tenant_scoped]

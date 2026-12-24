@@ -55,4 +55,9 @@ public interface FormDesignContentRepository {
      * 根据表单ID删除所有版本
      */
     boolean deleteByFormId(Integer formId);
+
+    /**
+     * 查询指定表单当前最大版本号（不过滤 del_flag，与除能力外既有 SQL 口径一致）；无记录返回 0
+     */
+    int selectMaxVersionByFormId(Integer formId);
 }

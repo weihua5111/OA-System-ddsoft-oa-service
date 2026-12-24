@@ -1,0 +1,34 @@
+{
+  "uiSchemaId": "d8-qa-bounty",
+  "version": "1.0.0",
+  "featureId": "D8-QA-BOUNTY",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/answer",
+    "component": "src/views/answer/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d8.qa.duplicate.check",
+      "columns": [
+        "questionId",
+        "status",
+        "bountyPoints",
+        "aiGenerated"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d8.qa.draft",
+        "d8.qa.adopt"
+      ]
+    }
+  ],
+  "bindings": {
+    "draft": "d8.qa.draft",
+    "adopt": "d8.qa.adopt",
+    "fallback": "/answer"
+  }
+}

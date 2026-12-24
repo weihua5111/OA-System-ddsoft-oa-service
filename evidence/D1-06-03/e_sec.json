@@ -1,0 +1,7 @@
+{
+  "task": "D1-06-03",
+  "status": "passed",
+  "crossAgentIsolation": "agent selected only when capability and permission both match; handoff enforces target action permission",
+  "ownerCheck": "fromAgent must equal currentAgent",
+  "tenantScoped": true
+}

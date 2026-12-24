@@ -1,0 +1,18 @@
+{
+  "event": "RoleUsersGranted",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "Role",
+  "aggregate_id_field": "roleId",
+  "tenant_field": "tenantId",
+  "partition_key": "role:{aggregateId}",
+  "schema": "spec/schema/event/roleusersgranted.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "search-index",
+    "notification"
+  ],
+  "retention_days": 365
+}

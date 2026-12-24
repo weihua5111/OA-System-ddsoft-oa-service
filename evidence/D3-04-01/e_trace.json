@@ -1,0 +1,12 @@
+{
+  "task": "D3-04-01",
+  "status": "passed",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "D3AvueConfigSaved",
+    "D3AvueFieldMigrated",
+    "D3AvueRolledBack"
+  ],
+  "idempotency": "(tenant_id, request_key)",
+  "method": "源码与契约静态核对"
+}

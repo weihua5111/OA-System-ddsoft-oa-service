@@ -7,16 +7,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.crm.application.cmd.OpportunityCmd;
 import org.flowengine.crm.application.cmd.OpportunityConvertCmd;
 import org.flowengine.crm.application.cmd.OpportunityTransferCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
 import org.flowengine.crm.application.support.CrmScopeGuard;
 import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmOpportunity;
 import org.flowengine.crm.domain.enums.OpportunityStageEnum;
 import org.flowengine.crm.domain.enums.OpportunityStatusEnum;
 import org.flowengine.crm.domain.query.OpportunityQuery;
+import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
 import org.flowengine.crm.domain.repository.FeCrmOpportunityRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +49,9 @@ public class OpportunityApplicationService {
     private final FeCrmOpportunityRepository opportunityRepository;
 
     private final OrderApplicationService orderApplicationService;
+
+    /** 客户仓储：AI 能力建商机时校验客户可见性并回填冗余 customer_name。 */
+    private final FeCrmCustomerRepository customerRepository;
 
     /** 分页上限：超过这个条数的翻页请求一律截断，避免一次拉爆内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -128,6 +134,58 @@ public class OpportunityApplicationService {
         fillAuditFields(opportunity);
         opportunityRepository.insert(opportunity);
         return opportunity.getId();
+    }
+
+    /**
+     * AI 能力写入口：在可见客户下新建商机（能力处理器不得直写 fe_crm_opportunity）。
+     *
+     * <p>语义对齐原能力：客户须存在且未被删除/未进垃圾池，并且归属当前登录人或属于公海；
+     * 负责人取当前登录人，customer_name 由客户主数据回填，probability=0、status=open、amount 默认 0。
+     * 编号沿用领域口径 OPP+雪花 id（原能力为 OPP+id，同源）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FeCrmOpportunity createByCapability(String tenantId, String oppName, Long customerId,
+                                               BigDecimal amount, String stage, String remark) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OpportunityApplicationService.createByCapability");
+        String name = oppName == null ? "" : oppName.trim();
+        if (name.isEmpty()) {
+            throw new ServiceException("商机名称不能为空");
+        }
+        if (name.length() > 200) {
+            throw new ServiceException("oppName 长度不能超过 200");
+        }
+        if (customerId == null) {
+            throw new ServiceException("所属客户不能为空");
+        }
+        Long current = currentUserId();
+        if (current == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        FeCrmCustomer customer = customerRepository.selectById(customerId);
+        if (customer == null || "1".equals(customer.getIsTrash())
+                || !(current.equals(customer.getOwnerId()) || "1".equals(customer.getIsPublic()))) {
+            throw new ServiceException("客户不存在或无权访问：" + customerId);
+        }
+        String stageText = stage == null ? "" : stage.trim();
+        if (stageText.length() > 50) {
+            throw new ServiceException("stage 长度不能超过 50");
+        }
+        String remarkText = remark == null ? "" : remark.trim();
+        if (remarkText.length() > 1000) {
+            throw new ServiceException("remark 长度不能超过 1000");
+        }
+        OpportunityCmd cmd = new OpportunityCmd();
+        cmd.setOppName(name);
+        cmd.setCustomerId(customerId);
+        cmd.setCustomerName(customer.getCustomerName());
+        cmd.setAmount(amount == null ? BigDecimal.ZERO : amount);
+        cmd.setStage(stageText);
+        cmd.setRemark(remarkText);
+        cmd.setOwnerId(current);
+        cmd.setOwnerName(currentUserName());
+        cmd.setDeptId(currentDeptId());
+        Long id = create(cmd);
+        return opportunityRepository.selectById(id);
     }
 
     /**
@@ -336,6 +394,24 @@ public class OpportunityApplicationService {
     private Long currentUserId() {
         try {
             return LoginHelper.getUserId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 当前登录人名称：优先昵称，没有时退回账号 */
+    private String currentUserName() {
+        try {
+            String nickname = LoginHelper.getNickName();
+            return StringUtils.isBlank(nickname) ? LoginHelper.getUsername() : nickname;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Long currentDeptId() {
+        try {
+            return LoginHelper.getDeptId();
         } catch (Exception e) {
             return null;
         }

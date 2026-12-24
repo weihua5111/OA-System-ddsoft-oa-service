@@ -1,0 +1,38 @@
+{
+  "task": "D10-06-01",
+  "check": "e_upgrade_drill",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:00+00:00",
+  "ok": true,
+  "adrCount": 5,
+  "selfScopeRollbackPresent": true,
+  "globalPreflight": {
+    "migrationCount": 426,
+    "duplicateVersions": [],
+    "missingRollbackForRecent5": [
+      "V20270131_12__d3_office_doc.sql",
+      "V20270131_13__d3_desktop_sync.sql",
+      "V20270131_14__knowledge_embedding.sql",
+      "V20270131_15__d3_confirmation.sql",
+      "V20270131_16__d0_d2_d3_d8_hardening.sql"
+    ],
+    "backupToolsPresent": true,
+    "backupRunbook": "scripts/backup/README.md",
+    "restoreIsolationSchema": "zz_restore_verify",
+    "rpoTargetMinutes": 15,
+    "rtoTargetMinutes": 60,
+    "ok": false,
+    "mode": "preflight",
+    "mutatesBusinessData": false
+  },
+  "externalGateDrift": {
+    "missingRollbackForRecent5": [
+      "V20270131_12__d3_office_doc.sql",
+      "V20270131_13__d3_desktop_sync.sql",
+      "V20270131_14__knowledge_embedding.sql",
+      "V20270131_15__d3_confirmation.sql",
+      "V20270131_16__d0_d2_d3_d8_hardening.sql"
+    ],
+    "note": "仅记录并行线迁移回滚缺口，不豁免、不代替其完成"
+  }
+}

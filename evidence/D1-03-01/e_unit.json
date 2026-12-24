@@ -1,0 +1,17 @@
+{
+  "task": "D1-03-01",
+  "status": "passed",
+  "tests": 7,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "dryRunHasNoSideEffectsAndNoIdempotencyRecord",
+    "hitlConfirmAdvancesDualReviewAndRejectsExpired",
+    "idempotentReplayDoesNotReExecuteBusiness",
+    "l3WithoutConfirmationCreatesHitlAndNeverExecutes",
+    "l4AgentAutoExecutionIsForbidden",
+    "l4WithoutHumanApprovalOrWithAgentMustFailManifestValidation",
+    "schemaValidationEnforcesRequiredTypesAndAdditionalProperties"
+  ]
+}

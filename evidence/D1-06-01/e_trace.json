@@ -1,0 +1,18 @@
+{
+  "task": "D1-06-01",
+  "status": "passed",
+  "perStepSpan": [
+    "spanId",
+    "stepKey",
+    "action",
+    "status",
+    "attempt",
+    "durationMs",
+    "startedAt",
+    "finishedAt",
+    "critique",
+    "error"
+  ],
+  "correlationIdPropagated": true,
+  "traceEndpoint": "GET /agent-os/trace?correlationId="
+}

@@ -1,0 +1,17 @@
+{
+  "policy": "platform.quota.get",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:super_admin"
+  ],
+  "resources": [
+    "TenantQuota"
+  ],
+  "condition": "subject.isSuperAdmin == true && subject.permissions contains 'system:tenant:query' && subject.tenantId != ''",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "仅平台超级管理员可执行租户治理动作",
+  "audit": true
+}

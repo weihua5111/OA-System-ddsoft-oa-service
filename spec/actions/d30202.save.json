@@ -1,0 +1,48 @@
+{
+  "action": "d30202.save",
+  "version": "1.0.0",
+  "object_type": "D3FormFieldPerm",
+  "display_name": "字段权限配置",
+  "business_definition": "字段权限配置",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "导入导出列须在字段白名单内，AI 报表不越权"
+  ],
+  "effects": [
+    "D3FormFieldPerm mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "formdata:field:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30202.save.input.json",
+  "output_schema": "spec/schema/action/d30202.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3FormPermSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

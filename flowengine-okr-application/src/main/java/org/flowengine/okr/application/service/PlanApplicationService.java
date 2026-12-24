@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.service.UserService;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.okr.application.cmd.OkrPlanCmd;
 import org.flowengine.okr.application.support.OkrChangeRecorder;
 import org.flowengine.okr.application.support.OkrDataScopeApplier;
@@ -15,6 +16,7 @@ import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.entity.FeOkrPlan;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
+import org.flowengine.okr.domain.gateway.OkrTaskCreateCmd;
 import org.flowengine.okr.domain.gateway.OkrTaskGateway;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -29,6 +31,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -113,6 +116,57 @@ public class PlanApplicationService {
             throw new ServiceException("请求参数不能为空");
         }
         return createPlanWithTasks(requireReadableKeyResult(cmd.getKrId()), cmd);
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：为目标新增行动计划（等价 okr.plan.create 直写语义）。
+     *
+     * <p>领域不变式「计划必须挂在 KR 下」「每个计划至少一条支撑任务」由 {@link #createPlanWithTasks}
+     * 保持（ADR-002 决策 2：能力扩参数补齐 krId + tasks，不放宽领域门禁）。
+     * <p>权限口径与原直写一致：所属目标负责人/创建人，且 KR 必须属于该目标。
+     * <p>列宽收敛：title 上限 200、description 上限 1000（fe_okr_plan 列宽），
+     * 小于能力 schema 的 300/2000（已登记 ADR-002 领域侧差异）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createFromCapability(String tenantId, Long userId, Long objectiveId, Long krId,
+                                                    String title, String description,
+                                                    LocalDate startDate, LocalDate endDate,
+                                                    List<OkrTaskCreateCmd> tasks) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "PlanApplicationService.create");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        if (objectiveId == null) {
+            throw new ServiceException("objectiveId 不能为空");
+        }
+        if (krId == null) {
+            throw new ServiceException("krId 不能为空，计划必须挂在关键结果下");
+        }
+        String normalizedDescription = trimOrNull(description);
+        if (normalizedDescription != null && normalizedDescription.length() > 1000) {
+            throw new ServiceException("description 长度不能超过 1000");
+        }
+        FeOkrObjective objective = objectiveRepository.selectById(objectiveId);
+        if (objective == null || !objective.isAuthor(userId)) {
+            throw new ServiceException("目标不存在或仅负责人可添加行动计划: id=" + objectiveId);
+        }
+        FeOkrKeyResult kr = keyResultRepository.selectById(krId);
+        if (kr == null || !objectiveId.equals(kr.getObjectiveId())) {
+            throw new ServiceException("关键结果不存在或不属于该目标: id=" + krId);
+        }
+        OkrPlanCmd cmd = new OkrPlanCmd();
+        cmd.setKrId(krId);
+        cmd.setTitle(title);
+        cmd.setDescription(normalizedDescription);
+        cmd.setStartDate(startDate);
+        cmd.setEndDate(endDate);
+        cmd.setOwnerId(userId);
+        cmd.setTasks(tasks);
+        Long planId = createPlanWithTasks(kr, cmd);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("planId", String.valueOf(planId));
+        out.put("created", true);
+        return out;
     }
 
     /**

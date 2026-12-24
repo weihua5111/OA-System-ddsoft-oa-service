@@ -1,0 +1,16 @@
+{
+  "task": "D1-02-01",
+  "status": "passed",
+  "snapshotTable": "sys_context_snapshot",
+  "storedFields": [
+    "objectType",
+    "objectId",
+    "purpose",
+    "caller",
+    "tokenBudget",
+    "tokenUsed",
+    "content_json",
+    "checksum"
+  ],
+  "replayEndpoint": "GET /context/snapshot/{snapshotId}"
+}

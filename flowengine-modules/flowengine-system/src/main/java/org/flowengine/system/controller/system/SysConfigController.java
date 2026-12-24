@@ -15,6 +15,8 @@ import org.flowengine.system.domain.bo.SysConfigBo;
 import org.flowengine.system.domain.bo.SysConfigKeyBo;
 import org.flowengine.system.domain.vo.SysConfigVo;
 import org.flowengine.system.service.ISysConfigService;
+import org.flowengine.system.service.ConfigGovernanceActionPort;
+import org.flowengine.system.domain.vo.SysConfigVersionVo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,6 +34,7 @@ import java.util.List;
 public class SysConfigController extends BaseController {
 
     private final ISysConfigService configService;
+    private final ConfigGovernanceActionPort configActionPort;
 
     /**
      * 获取参数配置列表
@@ -86,7 +89,7 @@ public class SysConfigController extends BaseController {
         if (!configService.checkConfigKeyUnique(config)) {
             return R.fail("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
-        configService.insertConfig(config);
+        configActionPort.createConfig(config, false, null);
         return R.ok();
     }
 
@@ -101,7 +104,7 @@ public class SysConfigController extends BaseController {
         if (!configService.checkConfigKeyUnique(config)) {
             return R.fail("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
-        configService.updateConfig(config);
+        configActionPort.updateConfig(config, false, null);
         return R.ok();
     }
 
@@ -119,7 +122,7 @@ public class SysConfigController extends BaseController {
         SysConfigBo config = new SysConfigBo();
         config.setConfigKey(bo.getConfigKey());
         config.setConfigValue(bo.getConfigValue());
-        configService.updateConfig(config);
+        configActionPort.updateConfig(config, false, null);
         return R.ok();
     }
 
@@ -132,7 +135,23 @@ public class SysConfigController extends BaseController {
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
     public R<Void> remove(@PathVariable Long[] configIds) {
-        configService.deleteConfigByIds(Arrays.asList(configIds));
+        configActionPort.deleteConfigs(Arrays.asList(configIds));
+        return R.ok();
+    }
+
+    /** 查询配置版本历史（传统页面与 AI 共用）。 */
+    @SaCheckPermission("system:config:query")
+    @GetMapping("/history/{configId}")
+    public R<List<SysConfigVersionVo>> history(@PathVariable Long configId) {
+        return R.ok(configActionPort.listVersions(configId));
+    }
+
+    /** 回滚到指定历史版本。 */
+    @SaCheckPermission("system:config:edit")
+    @Log(title = "参数管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/rollback/{versionId}")
+    public R<Void> rollback(@PathVariable Long versionId) {
+        configActionPort.rollback(versionId, false, null);
         return R.ok();
     }
 

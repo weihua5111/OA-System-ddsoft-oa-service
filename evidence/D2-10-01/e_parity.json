@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2QaCommunityActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "qa.ai.answer",
+  "permissions": [
+    "answer:question:list",
+    "answer:question:publish"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-10-01",
+  "verifiedAt": "2026-12-24T21:14:30+08:00"
+}

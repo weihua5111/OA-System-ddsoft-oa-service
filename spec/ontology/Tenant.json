@@ -1,0 +1,124 @@
+{
+  "object_type": "Tenant",
+  "version": "1.0.0",
+  "display_name": "租户",
+  "module": "flowengine-system",
+  "table": "sys_tenant",
+  "primary_key": "id",
+  "tenant_scoped": false,
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "companyName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "contactUserName",
+      "type": "string",
+      "required": true,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "contactPhone",
+      "type": "string",
+      "required": true,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "packageId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "expireTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "accountCount",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "ACTIVE",
+        "DISABLED"
+      ]
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "DISABLED"
+  ],
+  "transitions": [
+    {
+      "from": "ACTIVE",
+      "to": "DISABLED",
+      "action": "platform.tenant.status"
+    },
+    {
+      "from": "DISABLED",
+      "to": "ACTIVE",
+      "action": "platform.tenant.status"
+    }
+  ],
+  "actions": [
+    "platform.tenant.query",
+    "platform.tenant.create",
+    "platform.tenant.update",
+    "platform.tenant.status",
+    "platform.tenant.switch"
+  ],
+  "events": [
+    "TenantCreated",
+    "TenantUpdated",
+    "TenantStatusChanged",
+    "TenantContextSwitched"
+  ],
+  "context_providers": [
+    "platform.tenant.context.standard"
+  ],
+  "relations": [
+    {
+      "name": "package",
+      "target": "TenantPackage",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "quota",
+      "target": "TenantQuota",
+      "cardinality": "one-to-one"
+    }
+  ],
+  "owner": "platform-team"
+}

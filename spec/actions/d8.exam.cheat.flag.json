@@ -1,0 +1,49 @@
+{
+  "action": "d8.exam.cheat.flag",
+  "version": "1.0.0",
+  "object_type": "D8ExamGovernance",
+  "display_name": "标记考试作弊风险",
+  "business_definition": "人工确认后标记防作弊异常并冻结答卷成绩发布",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "invigilator confirmed"
+  ],
+  "effects": [
+    "D8ExamGovernance.status: SUBMITTED -> FLAGGED",
+    "emit D8ExamAntiCheatFlagged"
+  ],
+  "dry_run": false,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "exam:manage:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.exam.cheat.flag.input.json",
+  "output_schema": "spec/schema/action/d8.exam.cheat.flag.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8ExamAntiCheatFlagged"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "dry_run_reason": "COMMAND 类型写操作直接产生业务状态变更，采用人工确认与幂等键控制"
+}

@@ -1,0 +1,11 @@
+{
+  "task": "D0-07-01",
+  "status": "passed",
+  "releaseTable": "sys_client_release",
+  "strategies": [
+    "PUBLISHED",
+    "GRAY",
+    "ROLLED_BACK"
+  ],
+  "deterministicBucketing": "deviceId hash mod 100 < grayPercent"
+}

@@ -1,0 +1,103 @@
+{
+  "object_type": "Dept",
+  "version": "1.0.0",
+  "display_name": "部门",
+  "module": "flowengine-system",
+  "primary_key": "deptId",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "parentId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deptName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deptCode",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "0",
+    "1"
+  ],
+  "transitions": [
+    {
+      "from": "0",
+      "to": "1",
+      "action": "org.dept.update"
+    },
+    {
+      "from": "1",
+      "to": "0",
+      "action": "org.dept.update"
+    }
+  ],
+  "actions": [
+    "org.dept.query",
+    "org.dept.create",
+    "org.dept.update",
+    "org.dept.delete"
+  ],
+  "events": [
+    "DeptCreated",
+    "DeptDeleted",
+    "DeptUpdated"
+  ],
+  "context_providers": [
+    "org.context.tenant-tree"
+  ],
+  "relations": [
+    {
+      "name": "parent",
+      "target": "Dept",
+      "cardinality": "one-to-many"
+    }
+  ],
+  "owner": "org-platform-team",
+  "table": "sys_dept"
+}

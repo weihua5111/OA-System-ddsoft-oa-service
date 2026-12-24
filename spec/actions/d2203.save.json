@@ -1,0 +1,47 @@
+{
+  "action": "d2203.save",
+  "version": "1.0.0",
+  "object_type": "D2PersonalItem",
+  "display_name": "个人空间与我的事项受控写入",
+  "business_definition": "个人空间与我的事项受控写入",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "D2PersonalItem mutated by d2203.save",
+    "emit D2PersonalSummaryGenerated"
+  ],
+  "dry_run": true,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workbench:personal:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d2203.save.input.json",
+  "output_schema": "spec/schema/action/d2203.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D2PersonalSummaryGenerated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

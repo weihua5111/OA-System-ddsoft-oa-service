@@ -1,0 +1,69 @@
+{
+  "object_type": "TenantQuota",
+  "version": "1.0.0",
+  "display_name": "租户配额",
+  "module": "flowengine-server",
+  "table": "sys_tenant_quota",
+  "primary_key": "tenant_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "maxUsers",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "maxStorageMb",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "monthlyAiTokens",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "rateLimitPerMinute",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "platform.quota.get",
+    "platform.quota.update"
+  ],
+  "events": [
+    "TenantQuotaUpdated"
+  ],
+  "context_providers": [
+    "platform.quota.context.standard"
+  ],
+  "relations": [
+    {
+      "name": "tenant",
+      "target": "Tenant",
+      "cardinality": "one-to-one"
+    }
+  ],
+  "owner": "platform-team"
+}

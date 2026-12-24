@@ -1,0 +1,10 @@
+{
+  "task": "D1-10-01",
+  "status": "passed",
+  "auditActions": [
+    "WRITE",
+    "CONFLICT_SUPERSEDED",
+    "DELETE"
+  ],
+  "auditEndpoint": "GET /memory/entries/{id}/audit"
+}

@@ -1,0 +1,7 @@
+{
+  "task": "D0-10-01",
+  "status": "passed",
+  "aiOpsAdvice": "existing OpsGovernanceActionService.diagnose suggestions included in read-only snapshot",
+  "opsAuditTable": "sys_ops_action_event",
+  "backupRunbook": "docs/ai-native/d0-10-01-backup-drill.md"
+}

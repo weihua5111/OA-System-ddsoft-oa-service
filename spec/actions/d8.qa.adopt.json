@@ -1,0 +1,52 @@
+{
+  "action": "d8.qa.adopt",
+  "version": "1.0.0",
+  "object_type": "D8QaGovernance",
+  "display_name": "采纳回答并结算悬赏",
+  "business_definition": "人工确认采纳最佳答案并一次性结算悬赏积分，按 requestKey 保证幂等",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "human approver confirmed",
+    "bounty not yet settled"
+  ],
+  "effects": [
+    "D8QaGovernance.status: PENDING -> ADOPTED -> SETTLED",
+    "emit D8QaAnswerAdopted",
+    "emit D8QaBountySettled"
+  ],
+  "dry_run": false,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "answer:admin:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.qa.adopt.input.json",
+  "output_schema": "spec/schema/action/d8.qa.adopt.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8QaAnswerAdopted",
+    "D8QaBountySettled"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "dry_run_reason": "COMMAND 类型写操作直接产生业务状态变更，采用人工确认与幂等键控制"
+}

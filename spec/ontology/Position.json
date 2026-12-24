@@ -1,0 +1,89 @@
+{
+  "object_type": "Position",
+  "version": "1.0.0",
+  "display_name": "岗位",
+  "module": "flowengine-system",
+  "primary_key": "postId",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "postId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "postName",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "postCode",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "states": [
+    "0",
+    "1"
+  ],
+  "transitions": [
+    {
+      "from": "0",
+      "to": "1",
+      "action": "org.position.update"
+    },
+    {
+      "from": "1",
+      "to": "0",
+      "action": "org.position.update"
+    }
+  ],
+  "actions": [
+    "org.position.query",
+    "org.position.create",
+    "org.position.update",
+    "org.position.delete"
+  ],
+  "events": [
+    "PostCreated",
+    "PostDeleted",
+    "PostUpdated"
+  ],
+  "context_providers": [
+    "org.context.tenant-tree"
+  ],
+  "relations": [
+    {
+      "name": "dept",
+      "target": "Dept",
+      "cardinality": "many-to-one"
+    }
+  ],
+  "owner": "org-platform-team",
+  "table": "sys_post"
+}

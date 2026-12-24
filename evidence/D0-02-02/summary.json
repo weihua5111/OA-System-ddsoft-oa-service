@@ -1,0 +1,18 @@
+{
+  "task": "D0-02-02",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T18:21:15+08:00",
+  "checks": [
+    {
+      "name": "d0202-permission-bypass",
+      "ok": true,
+      "output": "permission registry 1686/1686 mapped (feature/policy/dataScope all bound); core write controllers 24/24 Action Mesh, coreMissingPermission=0, newBypass=0; script self-tests OK"
+    }
+  ],
+  "evidenceGrade": "E-B",
+  "method": "扫描 808 个控制器做权限映射与旁路比对，附 8 项脚本自测",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

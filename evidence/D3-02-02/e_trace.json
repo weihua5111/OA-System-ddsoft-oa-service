@@ -1,0 +1,11 @@
+{
+  "task": "D3-02-02",
+  "status": "passed",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "D3FormPermSaved",
+    "D3FormExportChecked"
+  ],
+  "idempotency": "(tenant_id, request_key)",
+  "method": "源码与契约静态核对"
+}

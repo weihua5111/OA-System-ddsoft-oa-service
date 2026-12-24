@@ -8,8 +8,8 @@
 
     <property name="log.path" value="./logs"/>
     <property name="console.log.pattern"
-              value="%cyan(%d{yyyy-MM-dd HH:mm:ss}) %green([%thread]) [%traceId] %highlight(%-5level) %boldMagenta(%logger{36}%n) - %msg%n"/>
-    <property name="log.pattern" value="%d{yyyy-MM-dd HH:mm:ss} [%thread] [%traceId] %-5level %logger{36} - %msg%n"/>
+              value="%cyan(%d{yyyy-MM-dd HH:mm:ss}) %green([%thread]) [%traceId] [tenantId=%X{tenantId}] %highlight(%-5level) %boldMagenta(%logger{36}%n) - %msg%n"/>
+    <property name="log.pattern" value="%d{yyyy-MM-dd HH:mm:ss} [%thread] [%traceId] [tenantId=%X{tenantId}] %-5level %logger{36} - %msg%n"/>
 
     <!-- 控制台输出（仅输出ERROR） -->
     <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
@@ -148,3 +148,4 @@
     </root>
 
 </configuration>
+

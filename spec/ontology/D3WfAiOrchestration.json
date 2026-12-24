@@ -1,0 +1,83 @@
+{
+  "object_type": "D3WfAiOrchestration",
+  "version": "1.0.0",
+  "display_name": "流程 AI 节点、自然语言编排与仿真",
+  "module": "flowengine-system",
+  "table": "sys_d3_wf_ai_orch",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "SIMULATED",
+    "ACTIVE"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "SIMULATED",
+      "action": "d30103.act"
+    },
+    {
+      "from": "SIMULATED",
+      "to": "ACTIVE",
+      "action": "d30103.act"
+    }
+  ],
+  "actions": [
+    "d30103.save",
+    "d30103.act"
+  ],
+  "events": [
+    "D3WfAiDrafted",
+    "D3WfAiSimulated",
+    "D3WfAiPublished"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d3-workflow-team"
+}

@@ -1,0 +1,24 @@
+{
+  "uiSchemaId": "d3-studio-ai",
+  "version": "1.0.0",
+  "featureId": "D3-STUDIO-AI",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/studio-ai",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30502.save",
+        "d30502.act"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d30502.save",
+    "act": "d30502.act",
+    "fallback": "/d3/studio-ai"
+  }
+}

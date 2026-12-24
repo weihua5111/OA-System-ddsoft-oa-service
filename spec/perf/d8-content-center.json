@@ -1,0 +1,29 @@
+{
+  "scenario": "d8-content-center",
+  "dataset": {
+    "contents": 10000,
+    "users": 5000
+  },
+  "steps": [
+    {
+      "name": "query",
+      "p95_ms": 300,
+      "p99_ms": 800
+    },
+    {
+      "name": "draft",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    },
+    {
+      "name": "review",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    }
+  ],
+  "load": {
+    "concurrency": 5000,
+    "duration": "30m",
+    "error_rate": "<0.001"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "task": "D8-05-01",
+  "status": "passed",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "draftShouldBePrivateAndRejectScript",
+    "expireShouldRejectNonOwner",
+    "registerShouldPersistTraceAndEvent",
+    "registerShouldRequireSourceTrace"
+  ]
+}

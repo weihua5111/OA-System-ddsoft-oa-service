@@ -1,0 +1,11 @@
+{
+  "task": "D0-05-02",
+  "status": "passed",
+  "guards": [
+    "MAX_MERGE_CHUNKS=10000",
+    "MAX_MERGED_FILE_SIZE=FileSecurityValidator.DEFAULT_MAX_REQUEST_SIZE",
+    "bounded merge loop",
+    "streaming chunk writes"
+  ],
+  "scope": "static guard and regression-test contract verification; load benchmark deferred to staging"
+}

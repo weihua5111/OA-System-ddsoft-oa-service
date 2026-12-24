@@ -1,0 +1,18 @@
+{
+  "task": "D3-08-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/office-doc/list",
+    "POST /d3/office-doc/save",
+    "POST /d3/office-doc/act"
+  ],
+  "unitScenarios": [
+    "shouldAcceptValidCallback()",
+    "shouldRejectBadCallbackSign()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

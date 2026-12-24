@@ -1,0 +1,15 @@
+{
+  "task": "D0-06-01",
+  "status": "passed",
+  "snapshotFields": [
+    "service",
+    "heapUsedMb",
+    "heapMaxMb",
+    "onlineUsers",
+    "uptimeSeconds",
+    "suggestions",
+    "readOnly"
+  ],
+  "auditTable": "sys_ops_action_event",
+  "scope": "online users force logout + runtime diagnosis + audit event; cache/log/SnailJob use existing endpoints and are included in diagnostic scope"
+}

@@ -1,0 +1,42 @@
+{
+  "task": "GS-01",
+  "status": "passed",
+  "updatedAt": "2026-12-23",
+  "completed": [
+    "OaActionGateway 新增 collab task create/assign/complete 方法",
+    "新增 CollabTaskActionService 作为传统页面与 AI/Agent 共用 Action Mesh 入口，并覆盖传统编辑页负责人变更路径",
+    "OaTaskController 的 create/assign/finish 入口改走 CollabTaskActionService，保留完整 DTO 不做字段裁剪；update 负责人变更与 status→completed 也汇入同一 Action Mesh",
+    "OaActionGatewayImpl 复用 CollabTaskActionService，保留任务成员/日志/通知/应读名单",
+    "OaTaskOkrCapabilities 新增 task.create/task.assign/task.complete 能力并改为经网关执行，task.complete 强制 confirmed=true",
+    "新增 AiEventOutbox 端口与 JdbcAiEventOutbox，修复 PostgreSQL uuid 参数显式 CAST，写入 ai_outbox_event 标准事件",
+    "新增 V20261230_01__ai_event_outbox.sql 迁移并修正 SQL 引号语法",
+    "新增 AiOutboxRelay：定时拉取 PENDING 事件、发布领域事件、标记 PUBLISHED、失败重试与 FAILED 阈值",
+    "新增 AiOutboxTraceService 与 /oa/task/trace/events、/oa/task/trace/replay/{eventId} 追踪与重放接口，实测重放成功",
+    "CollabTaskActionServiceTest 覆盖传统/AI 共用 Action、事件一致、越权分派/完成失败关闭不写事件、租户透传",
+    "OaTaskActionParityContractTest 覆盖传统 HTTP 入口与 AI 路径的创建/分派/完成结果一致",
+    "OaTaskActionSecurityContractTest 锁定 /oa/task 三个写入口的 SaCheckPermission 权限注解",
+    "原页面 E2E：admin 在 /collab-task/workbench 创建任务、编辑分派给李四、李四登录详情页完成，真实浏览器通过",
+    "数据库核验任务 41 状态=已完成(6)、owner_id=4、complete_time 非空；Outbox collab task 41 生成 Created/Assigned/Completed 三条事件且均 PUBLISHED",
+    "E-SEC 实测：非协作者 test1 对 admin 任务分派/完成均失败关闭且 Outbox 仅保留 Created 事件；未登录完成返回 401",
+    "E-TRACE 实测：trace/events 返回三类事件，trace/replay 重放成功并重新 PUBLISHED",
+    "UI Parity：spec/ui/collab-task.json 回退路由/组件真实存在，传统前端 create/assign/finish 端点接线校验 PASS，原页面 6 张 E2E 截图齐备",
+    "后端模块 Maven 编译安装与相关单测/契约测试通过，spec_lint PASS，ui_parity_check PASS"
+  ],
+  "pending": [],
+  "evidence": {
+    "e_parity": "evidence/GS-01/e_parity.json",
+    "classic_page_e2e": "evidence/GS-01/classic_page_e2e.json",
+    "e_sec": "evidence/GS-01/e_sec.json",
+    "e_trace": "evidence/GS-01/e_trace.json",
+    "ui_parity": "evidence/GS-01/ui_parity.json",
+    "ui_parity_wiring": "evidence/GS-01/ui_parity_wiring.json",
+    "screenshots": [
+      "e2e-create-form.png",
+      "e2e-owner-selector.png",
+      "e2e-after-create.png",
+      "e2e-edit-owner.png",
+      "e2e-after-assign.png",
+      "e2e-completed.png"
+    ]
+  }
+}

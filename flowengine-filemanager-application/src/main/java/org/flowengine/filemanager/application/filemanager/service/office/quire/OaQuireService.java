@@ -535,8 +535,7 @@ public class OaQuireService {
     }
 
     private static String tenantId() {
-        String tenantId = LoginHelper.getTenantId();
-        return tenantId == null || tenantId.isBlank() ? "000000" : tenantId;
+        return org.flowengine.common.tenant.helper.TenantIsolationGuard.requireTenantId();
     }
 
     private static String quoteIdent(String ident) {
@@ -556,3 +555,4 @@ public class OaQuireService {
         }
     }
 }
+

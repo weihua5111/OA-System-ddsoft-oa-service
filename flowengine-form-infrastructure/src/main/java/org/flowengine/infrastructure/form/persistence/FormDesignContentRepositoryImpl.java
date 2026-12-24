@@ -80,6 +80,11 @@ public class FormDesignContentRepositoryImpl implements FormDesignContentReposit
         return contentMapper.deleteByFormId(formId) > 0;
     }
 
+    @Override
+    public int selectMaxVersionByFormId(Integer formId) {
+        return contentMapper.selectMaxVersionByFormId(formId);
+    }
+
     private FormDesignContent convertToContent(FormDesignContentPO po) {
         if (po == null) return null;
         return FormDesignContent.builder()

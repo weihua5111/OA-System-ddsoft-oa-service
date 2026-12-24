@@ -1,0 +1,28 @@
+package org.flowengine.workai.infrastructure.ai.gateway;
+
+/**
+ * 协议无关的单次请求参数（已解析好超时）。
+ * 密钥只用于拼接 Authorization 请求头，toString 永不输出任何密钥字符。
+ */
+public record ProtocolRequest(String protocolType, String baseUrl, String apiKey, String modelKey,
+                              long readTimeoutMs) {
+
+    public ProtocolRequest {
+        protocolType = protocolType == null || protocolType.isBlank()
+                ? LlmProtocolRegistry.DEFAULT_PROTOCOL
+                : protocolType.trim();
+        baseUrl = baseUrl == null ? "" : baseUrl;
+        apiKey = apiKey == null ? "" : apiKey;
+        modelKey = modelKey == null ? "" : modelKey;
+        readTimeoutMs = readTimeoutMs > 0 ? readTimeoutMs : 120_000L;
+    }
+
+    @Override
+    public String toString() {
+        return "ProtocolRequest[protocolType=" + protocolType
+                + ", modelKey=" + modelKey
+                + ", baseUrl=" + baseUrl
+                + ", apiKey=" + (apiKey.isBlank() ? "<未配置>" : "***")
+                + ", readTimeoutMs=" + readTimeoutMs + "]";
+    }
+}

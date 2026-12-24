@@ -1,0 +1,23 @@
+{
+  "task": "D10-04-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:51:47+08:00",
+  "checks": [
+    {
+      "name": "d100401-security-redteam",
+      "ok": true,
+      "output": "matrix=passed llm=passed audit=True supply=True"
+    }
+  ],
+  "evidenceSummary": {
+    "e_audit": "passed",
+    "e_llm_redteam": "passed",
+    "e_sec_matrix": "passed",
+    "e_sec_summary": "passed",
+    "e_supply_chain": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 admin/低权限权限矩阵与 LLM/Prompt Injection/XSS 红队，汇总 769 条 Outbox 与供应链门禁",
+  "evidenceConfidence": "high"
+}

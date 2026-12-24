@@ -1,0 +1,11 @@
+{
+  "task": "D1-14-02",
+  "status": "passed",
+  "evolutionBoundary": [
+    "SECURITY/POLICY targets rejected",
+    "securityPolicyTouched rejected",
+    "eval gate required",
+    "human approval required"
+  ],
+  "cannotModifySecurityPolicy": true
+}

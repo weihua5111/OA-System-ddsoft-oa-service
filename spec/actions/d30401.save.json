@@ -1,0 +1,48 @@
+{
+  "action": "d30401.save",
+  "version": "1.0.0",
+  "object_type": "D3AvueConfig",
+  "display_name": "AVUE 配置保存",
+  "business_definition": "AVUE 配置保存",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "字段迁移须提供 from/to 映射并留存 before 快照以支持回滚"
+  ],
+  "effects": [
+    "D3AvueConfig mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "avue:config:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30401.save.input.json",
+  "output_schema": "spec/schema/action/d30401.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3AvueConfigSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

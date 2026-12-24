@@ -1,0 +1,11 @@
+{
+  "task": "D1-14-02",
+  "status": "passed",
+  "flow": [
+    "SHADOW candidate observed baseline served",
+    "advance GRAY 50%",
+    "advance RELEASED",
+    "manual/auto rollback"
+  ],
+  "fallback": "baseline version on rollback"
+}

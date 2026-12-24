@@ -1,0 +1,6 @@
+{
+  "task": "D1-12-02",
+  "status": "passed",
+  "api": "/prompt-skills",
+  "hardcodingRule": "runtime resolve by code, content versioned and checksummed"
+}

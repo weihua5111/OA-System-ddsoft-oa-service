@@ -1,0 +1,25 @@
+{
+  "task": "D1-03-02",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T19:58:28+08:00",
+  "checks": [
+    {
+      "name": "d10302-risk-hitl-idempotency",
+      "ok": true,
+      "output": "five-level risk / HITL / request_key idempotency / compensation verified; unit PASS"
+    }
+  ],
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_e2e": "passed",
+    "e_parity": "passed",
+    "e_sec": "passed"
+  },
+  "evidenceGrade": "E-B",
+  "method": "verify_d10302 源码与迁移 Token 核对 + 同一 surefire 单测 7/7",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_e2e.json 实为状态/字段清单 + 单测用例名，未做端到端真实调用，文件名易被误读为已跑 E2E"
+}

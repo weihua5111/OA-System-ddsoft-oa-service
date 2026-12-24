@@ -1,0 +1,12 @@
+{
+  "task": "D1-11-02",
+  "status": "passed",
+  "flow": [
+    "upload DRAFT",
+    "review",
+    "publish snapshot",
+    "update version",
+    "rollback to previous version"
+  ],
+  "unreviewedPublishBlocked": true
+}

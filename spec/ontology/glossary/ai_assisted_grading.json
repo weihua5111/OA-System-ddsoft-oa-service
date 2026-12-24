@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "term": "ai_assisted_grading",
+  "display_name": "AI 辅助阅卷",
+  "definition": "由模型给出评分建议、最终成绩必须经教师复核确认的阅卷方式",
+  "synonyms": [
+    "智能阅卷"
+  ],
+  "metric_refs": [
+    "d8.exam.review_consistency_rate"
+  ],
+  "related_object_types": [
+    "D8ExamGovernance"
+  ],
+  "owner": "learning-team"
+}

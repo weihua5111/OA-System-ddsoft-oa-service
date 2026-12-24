@@ -1,0 +1,53 @@
+{
+  "action": "d30102.decide",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "Workflow 审批/驳回/撤回/催办/打印",
+  "business_definition": "Workflow 审批/驳回/撤回/催办/打印",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "conditional update enforces RUNNING + assignee/starter"
+  ],
+  "effects": [
+    "D3WorkflowInstance state transition or audit event",
+    "emit D3WorkflowInstanceApproved, D3WorkflowInstanceRejected, D3WorkflowInstanceWithdrawn, D3WorkflowInstanceUrged, D3WorkflowInstancePrinted"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workflow:step:edit",
+    "workflow:task:reject"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30102.decide.input.json",
+  "output_schema": "spec/schema/action/d30102.decide.output.json",
+  "idempotency": {
+    "strategy": "state_machine",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceApproved",
+    "D3WorkflowInstanceRejected",
+    "D3WorkflowInstanceWithdrawn",
+    "D3WorkflowInstanceUrged",
+    "D3WorkflowInstancePrinted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

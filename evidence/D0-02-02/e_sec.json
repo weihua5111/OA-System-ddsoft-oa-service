@@ -1,0 +1,188 @@
+{
+  "task": "D0-02-02",
+  "status": "passed",
+  "bypassScan": {
+    "controllersScanned": 825,
+    "coreControllers": 24,
+    "coreWriteEndpoints": 130,
+    "coreMeshControllers": 24,
+    "coreMissingPermission": 0,
+    "legacyBaselineControllers": 683,
+    "newBypassControllers": 0,
+    "violations": 0
+  },
+  "coreControllers": [
+    {
+      "name": "OpsGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "OpsGovernanceActionPort",
+      "writes": 1,
+      "missingPermission": 0
+    },
+    {
+      "name": "ActionGatewayController.java",
+      "mesh": true,
+      "requiredPort": "ActionGatewayActionPort",
+      "writes": 5,
+      "missingPermission": 0
+    },
+    {
+      "name": "AgentMeshController.java",
+      "mesh": true,
+      "requiredPort": "AgentMeshActionPort",
+      "writes": 4,
+      "missingPermission": 0
+    },
+    {
+      "name": "AgentOsController.java",
+      "mesh": true,
+      "requiredPort": "AgentOsActionPort",
+      "writes": 6,
+      "missingPermission": 0
+    },
+    {
+      "name": "ClientReleaseController.java",
+      "mesh": true,
+      "requiredPort": "ClientReleaseActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "ContextEnvelopeController.java",
+      "mesh": true,
+      "requiredPort": "ContextEnvelopeActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D8CommunityGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D8CommunityActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D8ContentGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D8ContentActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D8ExamGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D8ExamActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D8KnowledgeGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D8KnowledgeActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D8QaGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D8QaActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "DigitalEmployeeController.java",
+      "mesh": true,
+      "requiredPort": "DigitalEmployeeActionPort",
+      "writes": 5,
+      "missingPermission": 0
+    },
+    {
+      "name": "EventBackboneController.java",
+      "mesh": true,
+      "requiredPort": "EventBackboneActionPort",
+      "writes": 5,
+      "missingPermission": 0
+    },
+    {
+      "name": "OntologyRegistryController.java",
+      "mesh": true,
+      "requiredPort": "OntologyRegistryActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "OpenApiGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "OpenApiGovernanceActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "PolicyKernelController.java",
+      "mesh": true,
+      "requiredPort": "PolicyKernelActionPort",
+      "writes": 9,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysConfigController.java",
+      "mesh": true,
+      "requiredPort": "ConfigGovernanceActionPort",
+      "writes": 7,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysDeptController.java",
+      "mesh": true,
+      "requiredPort": "OrgGovernanceActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysPostController.java",
+      "mesh": true,
+      "requiredPort": "OrgGovernanceActionPort",
+      "writes": 4,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysRoleController.java",
+      "mesh": true,
+      "requiredPort": "OrgGovernanceActionPort",
+      "writes": 9,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysTenantController.java",
+      "mesh": true,
+      "requiredPort": "TenantGovernanceActionPort",
+      "writes": 6,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysTenantPackageController.java",
+      "mesh": true,
+      "requiredPort": "TenantGovernanceActionPort",
+      "writes": 5,
+      "missingPermission": 0
+    },
+    {
+      "name": "SysUserController.java",
+      "mesh": true,
+      "requiredPort": "OrgGovernanceActionPort",
+      "writes": 10,
+      "missingPermission": 0
+    },
+    {
+      "name": "OaTaskController.java",
+      "mesh": true,
+      "requiredPort": "CollabTaskActionService",
+      "writes": 28,
+      "missingPermission": 0
+    }
+  ],
+  "legacyDebtTracked": 683,
+  "newBypass": 0,
+  "securityFix": "SysUserController POST /system/user/importTemplate now requires system:user:import",
+  "dataScopeContract": "every permission has scope TENANT or DEPT_AND_CHILD_OR_CUSTOM and enforcement binding"
+}

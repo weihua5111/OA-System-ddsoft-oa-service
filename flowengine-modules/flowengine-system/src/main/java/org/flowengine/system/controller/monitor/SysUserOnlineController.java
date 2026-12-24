@@ -16,6 +16,7 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.SysUserOnline;
+import org.flowengine.system.service.OpsGovernanceActionPort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -33,6 +34,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/monitor/online")
 public class SysUserOnlineController extends BaseController {
+
+    private final OpsGovernanceActionPort opsActionPort;
 
     /**
      * 获取在线用户监控列表
@@ -97,7 +100,7 @@ public class SysUserOnlineController extends BaseController {
     @DeleteMapping("/{tokenId}")
     public R<Void> forceLogout(@PathVariable String tokenId) {
         try {
-            StpUtil.kickoutByTokenValue(tokenId);
+            opsActionPort.forceLogout(tokenId);
         } catch (Exception e) {
             // API禁用或token无效时，直接删除Redis中的损坏数据
             // 日志Token截断，修复SEC-H7明文Token泄露

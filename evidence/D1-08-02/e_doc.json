@@ -1,0 +1,7 @@
+{
+  "task": "D1-08-02",
+  "status": "passed",
+  "bootstrap": "POST /digital-employees/bootstrap",
+  "catalog": "GET /digital-employees",
+  "docs": "docs/ai-native/d1-08-digital-employee.md"
+}

@@ -1,0 +1,20 @@
+{
+  "task": "D1-03-01",
+  "status": "passed",
+  "auditTable": "sys_action_invocation",
+  "appendOnly": true,
+  "storedFields": [
+    "tenant_id",
+    "request_key",
+    "action_code",
+    "risk",
+    "caller",
+    "agent_allowed",
+    "status",
+    "params_digest",
+    "result_digest",
+    "duration_ms",
+    "trace_id"
+  ],
+  "piiStored": false
+}

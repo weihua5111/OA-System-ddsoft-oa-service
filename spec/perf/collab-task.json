@@ -1,0 +1,11 @@
+{
+  "scenario": "collab-task-workbench",
+  "dataset": { "tasks": 10000, "users": 5000 },
+  "steps": [
+    { "name": "page", "p95_ms": 300, "p99_ms": 800 },
+    { "name": "create", "p95_ms": 500, "p99_ms": 1500 },
+    { "name": "assign", "p95_ms": 500, "p99_ms": 1500 },
+    { "name": "complete", "p95_ms": 800, "p99_ms": 2000 }
+  ],
+  "load": { "concurrency": 5000, "duration": "30m", "error_rate": "<0.001" }
+}

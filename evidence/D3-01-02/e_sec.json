@@ -1,0 +1,13 @@
+{
+  "task": "D3-01-02",
+  "status": "passed",
+  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 条件更新带 tenant_id",
+  "permissions": [
+    "workflow:task:query",
+    "workflow:step:edit",
+    "workflow:task:reject",
+    "workflow:task:forward"
+  ],
+  "stateMachine": "审批/驳回/转办仅当前审批人，撤回仅发起人，禁止自转办；条件更新无 TOCTOU 竞态",
+  "method": "源码与单测断言核对"
+}

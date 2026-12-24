@@ -1,0 +1,21 @@
+{
+  "task": "D3-01-03",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/wf-ai-orch/list",
+    "POST /d3/wf-ai-orch/save",
+    "POST /d3/wf-ai-orch/act"
+  ],
+  "unitScenarios": [
+    "shouldForbidAiPublish()",
+    "shouldPublishAfterConfirm()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectDraftWithoutNodes()",
+    "shouldRejectHighRiskActionWithoutConfirmToken()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()",
+    "shouldSimulateDraft()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

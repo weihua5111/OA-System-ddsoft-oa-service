@@ -1,0 +1,11 @@
+{
+  "task": "D10-05-01",
+  "check": "e_community",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:53+00:00",
+  "ok": true,
+  "missing": [],
+  "specLintRc": 0,
+  "specLintTail": "[spec-lint] objects=41 actions=110 events=93 policies=108 agents=1 ui=32 features=33\n[spec-lint] PASS",
+  "contributionDrillFiles": 10
+}

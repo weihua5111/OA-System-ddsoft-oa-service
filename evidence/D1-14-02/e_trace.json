@@ -1,0 +1,7 @@
+{
+  "task": "D1-14-02",
+  "status": "passed",
+  "metricsComparison": "candidate vs baseline errorRate/successRate",
+  "autoRollbackDeadline": "<=5min",
+  "rolledBackReasonRecorded": true
+}

@@ -14,6 +14,8 @@ import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.bo.SysNoticeBo;
 import org.flowengine.system.domain.vo.SysNoticeVo;
 import org.flowengine.system.service.ISysNoticeService;
+import org.flowengine.system.service.NoticeGovernanceActionPort;
+import org.flowengine.system.domain.vo.SysNoticeEventVo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,6 +31,7 @@ public class SysNoticeController extends BaseController {
 
     private final ISysNoticeService noticeService;
     private final DictService dictService;
+    private final NoticeGovernanceActionPort noticeActionPort;
 
     /**
      * 获取通知公告列表
@@ -58,7 +61,7 @@ public class SysNoticeController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysNoticeBo notice) {
-        int rows = noticeService.insertNotice(notice);
+        int rows = noticeActionPort.publish(notice, false);
         if (rows <= 0) {
             return R.fail();
         }
@@ -75,7 +78,21 @@ public class SysNoticeController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysNoticeBo notice) {
-        return toAjax(noticeService.updateNotice(notice));
+        return toAjax(noticeActionPort.update(notice));
+    }
+
+    /** 查询公告事件流（发布/更新/撤回统一事件）。 */
+    @SaCheckPermission("system:notice:query")
+    @GetMapping("/events/{noticeId}")
+    public R<java.util.List<SysNoticeEventVo>> events(@PathVariable Long noticeId) {
+        return R.ok(noticeActionPort.listEvents(noticeId));
+    }
+
+    /** AI 生成公告草稿，不落库不发布。 */
+    @SaCheckPermission("system:notice:add")
+    @PostMapping("/draft")
+    public R<org.flowengine.system.domain.bo.SysNoticeBo> draft(@RequestBody org.flowengine.system.domain.bo.SysNoticeBo notice) {
+        return R.ok(noticeActionPort.draft(notice.getNoticeTitle(), notice.getNoticeContent(), notice.getNoticeType()));
     }
 
     /**
@@ -87,6 +104,6 @@ public class SysNoticeController extends BaseController {
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
     public R<Void> remove(@PathVariable Long[] noticeIds) {
-        return toAjax(noticeService.deleteNoticeByIds(noticeIds));
+        return toAjax(noticeActionPort.remove(noticeIds));
     }
 }

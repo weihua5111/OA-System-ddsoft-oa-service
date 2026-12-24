@@ -1,0 +1,15 @@
+{
+  "policy": "d30901.act",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D3DesktopSync"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'system:desktop:list' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户无操作权限或违反核心不变量",
+  "audit": true
+}

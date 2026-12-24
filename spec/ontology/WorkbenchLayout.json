@@ -1,0 +1,79 @@
+{
+  "object_type": "WorkbenchLayout",
+  "version": "1.0.0",
+  "display_name": "工作台布局（双轨）",
+  "module": "flowengine-system",
+  "table": "sys_workbench_layout",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "userId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "viewMode",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "CLASSIC",
+        "AI"
+      ]
+    },
+    {
+      "name": "cardsJson",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "CLASSIC",
+    "AI"
+  ],
+  "transitions": [
+    {
+      "from": "CLASSIC",
+      "to": "AI",
+      "action": "workbench.layout.save"
+    },
+    {
+      "from": "AI",
+      "to": "CLASSIC",
+      "action": "workbench.layout.pin"
+    }
+  ],
+  "actions": [
+    "workbench.layout.cards",
+    "workbench.layout.save",
+    "workbench.layout.pin"
+  ],
+  "events": [
+    "WorkbenchLayoutSaved",
+    "WorkbenchAiViewPinned"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

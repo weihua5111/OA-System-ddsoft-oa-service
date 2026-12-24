@@ -1,0 +1,13 @@
+{
+  "task": "D1-13-02",
+  "status": "passed",
+  "flow": [
+    "save published",
+    "pin",
+    "share with acl+expiry",
+    "resolve token",
+    "update invalidates old share",
+    "revoke"
+  ],
+  "fallbackToClassic": true
+}

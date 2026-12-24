@@ -1,0 +1,9 @@
+{
+  "task": "D1-10-01",
+  "status": "passed",
+  "budgetClamp": [
+    200,
+    8000
+  ],
+  "index": "tenant_id,memory_type,subject_id,memory_key"
+}

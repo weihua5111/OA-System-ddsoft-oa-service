@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-meeting",
+  "version": "1.0.0",
+  "featureId": "D2-MEETING-CENTER",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/meeting",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2205.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2205.save",
+    "fallback": "/d2/meeting"
+  }
+}

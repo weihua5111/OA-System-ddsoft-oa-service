@@ -1,0 +1,9 @@
+{
+  "task": "D8-UI",
+  "status": "passed",
+  "verifiedAt": "2026-12-24T14:13:44.185Z",
+  "evidenceSummary": {
+    "e_parity_browser": "passed"
+  },
+  "note": "D8 运行态验收证据目录，summary 汇总已落盘的 e_*.json"
+}

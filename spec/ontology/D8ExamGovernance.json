@@ -1,0 +1,121 @@
+{
+  "object_type": "D8ExamGovernance",
+  "display_name": "D8 考试治理对象",
+  "module": "flowengine-system",
+  "table": "sys_d8_exam_governance",
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "examId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "answerSheetId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "action",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "GENERATE",
+        "SUBMIT",
+        "AI_GRADE",
+        "REVIEW",
+        "FLAG_CHEAT"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "DRAFT",
+        "SUBMITTED",
+        "AI_GRADED",
+        "REVIEWED",
+        "PUBLISHED",
+        "FLAGGED",
+        "VOID"
+      ]
+    },
+    {
+      "name": "aiScore",
+      "type": "number",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "humanScore",
+      "type": "number",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "SUBMITTED",
+    "AI_GRADED",
+    "REVIEWED",
+    "PUBLISHED",
+    "FLAGGED",
+    "VOID"
+  ],
+  "transitions": [
+    {
+      "from": "SUBMITTED",
+      "to": "AI_GRADED",
+      "action": "d8.exam.grade.ai"
+    },
+    {
+      "from": "AI_GRADED",
+      "to": "REVIEWED",
+      "action": "d8.exam.score.review"
+    },
+    {
+      "from": "REVIEWED",
+      "to": "PUBLISHED",
+      "action": "d8.exam.score.review"
+    },
+    {
+      "from": "SUBMITTED",
+      "to": "FLAGGED",
+      "action": "d8.exam.cheat.flag"
+    }
+  ],
+  "version": "1.0.0",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "actions": [
+    "d8.exam.grade.ai",
+    "d8.exam.score.review",
+    "d8.exam.cheat.flag",
+    "d8.exam.query"
+  ],
+  "events": [
+    "D8ExamAiGraded",
+    "D8ExamScorePublished",
+    "D8ExamAntiCheatFlagged"
+  ],
+  "context_providers": [
+    "d8examgovernance.context.standard"
+  ],
+  "relations": [],
+  "owner": "learning-team"
+}

@@ -1,0 +1,7 @@
+{
+  "task": "D1-11-02",
+  "status": "passed",
+  "reviewGate": "DRAFT->REVIEWED->PUBLISHED only",
+  "freshness": "expiresAt filter",
+  "versionRollback": "sys_knowledge_version snapshot"
+}

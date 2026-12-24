@@ -1,0 +1,42 @@
+{
+  "task": "D10-04-01",
+  "check": "e_supply_chain",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:47+00:00",
+  "ok": true,
+  "gates": {
+    "prod-secret-defaults": {
+      "ok": true,
+      "rc": 0,
+      "output": "scanned_prod_configs=1 public_secret_defaults=6 baseline=6 new=0 stale=0"
+    },
+    "anonymous-endpoints": {
+      "ok": false,
+      "rc": 1,
+      "output": "troller/AssetOpenV1Controller.java#AssetOpenV1Controller.createBill\n未登记：flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.loginByGet\n未登记：flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiOpenController.java#AiOpenController.hook"
+    },
+    "bypass-scan": {
+      "ok": true,
+      "rc": 0,
+      "output": "[bypass-scan] controllers=857 core=56 coreMesh=56 coreMissingPerm=0 legacyBaseline=683 newBypass=0 violations=0\n[bypass-scan] PASS"
+    },
+    "half-done-scan": {
+      "ok": true,
+      "rc": 0,
+      "output": "[half-done] violations=0"
+    }
+  },
+  "supply": {
+    "ciSecretScan": true,
+    "ciFilesystemScan": true,
+    "licenseBaseline": "GPL-3.0-only",
+    "requiredLicenseFiles": true
+  },
+  "externalGateDrift": {
+    "anonymous-endpoints": {
+      "ok": false,
+      "rc": 1,
+      "output": "troller/AssetOpenV1Controller.java#AssetOpenV1Controller.createBill\n未登记：flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.loginByGet\n未登记：flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiOpenController.java#AiOpenController.hook"
+    }
+  }
+}

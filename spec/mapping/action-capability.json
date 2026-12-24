@@ -1,0 +1,1148 @@
+{
+  "generatedBy": "scripts/ai-native/mapping_seed.py",
+  "decidedAt": "2026-12-24",
+  "notes": [
+    "mappings 为人工确认的契约动作与运行时能力码对应关系；命名不同源：契约用 domain.object.verb，运行时用 domain.verb。",
+    "unimplemented_actions 为已声明的规划态契约，不计入门禁红项，但必须写明原因。",
+    "unmapped_capabilities 为已声明暂未纳入契约的运行时能力。",
+    "task.create 保留 OaActionGateway 版本（OaTaskOkrCapabilities），OaBizCapabilities 的直写版本已删除。",
+    "form.template.list 已拆为 org.form.template.list（form_design）与 project.form.template.list（fe_form_template）。"
+  ],
+  "sentinelToolCodes": [
+    {
+      "code": "workflow.confirm",
+      "note": "AI 工作流人工确认节点的哨兵 tool_code，不是能力码；AiApprovalAppService 特判，不走能力执行"
+    }
+  ],
+  "mappings": [
+    {
+      "action": "collab.task.assign",
+      "capability_code": "task.assign"
+    },
+    {
+      "action": "collab.task.complete",
+      "capability_code": "task.complete"
+    },
+    {
+      "action": "collab.task.create",
+      "capability_code": "task.create"
+    },
+    {
+      "action": "form.design.publish",
+      "capability_code": "form.design.publish"
+    }
+  ],
+  "unimplemented_actions": [
+    {
+      "action": "notice.publish",
+      "status": "planned",
+      "reason": "规划态：运行时 notice.send 语义为向指定员工发送站内通知(fe_oa_notice)，与系统公告(system:notice:edit)不同，不可映射"
+    },
+    {
+      "action": "org.dept.create",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.dept.delete",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.dept.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.dept.update",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.position.create",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.position.delete",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.position.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.position.update",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.auth-user.grant",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.auth-user.revoke",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.create",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.data-scope",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.delete",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.status",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.role.update",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.tree.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.create",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.delete",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.reset-password",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.role.grant",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.role.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.status",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "org.user.update",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.package.save",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.package.status",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.package.sync",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.quota.get",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.quota.update",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.tenant.create",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.tenant.query",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.tenant.status",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.tenant.switch",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "platform.tenant.update",
+      "status": "planned",
+      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+    },
+    {
+      "action": "d8.community.appeal",
+      "status": "planned",
+      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.community.moderate",
+      "status": "planned",
+      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.community.points.adjust",
+      "status": "planned",
+      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.community.query",
+      "status": "planned",
+      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.content.draft",
+      "status": "planned",
+      "reason": "规划态：D8 内容域运行时无任何 AI 能力（123 个能力码中无 content 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.content.query",
+      "status": "planned",
+      "reason": "规划态：D8 内容域运行时无任何 AI 能力（123 个能力码中无 content 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.content.review",
+      "status": "planned",
+      "reason": "规划态：D8 内容域运行时无任何 AI 能力（123 个能力码中无 content 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.qa.adopt",
+      "status": "planned",
+      "reason": "规划态：D8 问答域运行时无任何 AI 能力（123 个能力码中无 qa 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.qa.draft",
+      "status": "planned",
+      "reason": "规划态：D8 问答域运行时无任何 AI 能力（123 个能力码中无 qa 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.qa.duplicate.check",
+      "status": "planned",
+      "reason": "规划态：D8 问答域运行时无任何 AI 能力（123 个能力码中无 qa 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.exam.cheat.flag",
+      "status": "planned",
+      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.exam.grade.ai",
+      "status": "planned",
+      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.exam.query",
+      "status": "planned",
+      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.exam.score.review",
+      "status": "planned",
+      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.knowledge.draft",
+      "status": "planned",
+      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.knowledge.expire",
+      "status": "planned",
+      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.knowledge.query",
+      "status": "planned",
+      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "d8.knowledge.register",
+      "status": "planned",
+      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
+    },
+    {
+      "action": "workbench.layout.cards",
+      "status": "planned",
+      "reason": "规划态：D2 工作台域运行时无任何 AI 能力（123 个能力码中无 workbench/layout/cards 能力），契约先行，运行时实现待 D2 切片落地"
+    },
+    {
+      "action": "workbench.layout.pin",
+      "status": "planned",
+      "reason": "规划态：D2 工作台域运行时无任何 AI 能力（123 个能力码中无 workbench/layout/cards 能力），契约先行，运行时实现待 D2 切片落地"
+    },
+    {
+      "action": "workbench.layout.save",
+      "status": "planned",
+      "reason": "规划态：D2 工作台域运行时无任何 AI 能力（123 个能力码中无 workbench/layout/cards 能力），契约先行，运行时实现待 D2 切片落地"
+    },
+    {
+      "action": "d2202.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2CollabTaskLifecycle 通用查询能力；相邻只读能力 task.list 的权限与数据范围同契约（workbench:task:list）不等价，不强行映射，待 D2 切片落地"
+    },
+    {
+      "action": "d2202.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2CollabTaskLifecycle 通用受控写入能力；task.create/task.update/task.status.update/task.complete 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+    },
+    {
+      "action": "d2203.query",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无个人空间（D2PersonalItem）域任何能力，契约先行，待 D2 切片落地"
+    },
+    {
+      "action": "d2203.save",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无个人空间（D2PersonalItem）域任何能力，契约先行，待 D2 切片落地"
+    },
+    {
+      "action": "d2204.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2Schedule 通用查询能力；相邻只读能力 calendar.event.list 的权限与数据范围同契约（workbench:schedule:list）不等价，不强行映射，待 D2 切片落地"
+    },
+    {
+      "action": "d2204.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2Schedule 通用受控写入能力；calendar.event.create 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+    },
+    {
+      "action": "d2205.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2Meeting 通用查询能力；相邻只读能力 meeting.list 的权限与数据范围同契约（workbench:meeting:list）不等价，不强行映射，待 D2 切片落地"
+    },
+    {
+      "action": "d2205.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2Meeting 通用受控写入能力；meeting.create/meeting.cancel 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+    },
+    {
+      "action": "d2206.query",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无会议室预定（D2RoomBooking）域任何能力，契约先行，待 D2 切片落地"
+    },
+    {
+      "action": "d2206.save",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无会议室预定（D2RoomBooking）域任何能力，契约先行，待 D2 切片落地"
+    },
+    {
+      "action": "d2207.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2ImMessage 查询能力（im 域仅 im.message.send 一个发送能力），契约先行，待 D2 切片落地"
+    },
+    {
+      "action": "d2207.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2ImMessage 通用受控写入能力；im.message.send 为单条发送语义，不可替代契约的通用 save，待 D2 切片落地"
+    },
+    {
+      "action": "d2208.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2NoticePolicy 通用查询能力；notice.unread.list 为未读计数语义，与契约（workbench:notice:list）不等价，不强行映射，待 D2 切片落地"
+    },
+    {
+      "action": "d2208.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2NoticePolicy 通用受控写入能力；notice.send 为指定员工站内通知语义，与公告策略不同（与 notice.publish 同理），待 D2 切片落地"
+    },
+    {
+      "action": "d2209.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2FileAsset 通用查询能力；相邻只读能力 file.list/file.detail 的权限与数据范围同契约（workbench:file:list）不等价，不强行映射，待 D2 切片落地"
+    },
+    {
+      "action": "d2209.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2FileAsset 通用受控写入能力；file.rename/file.move/file.delete/file.folder.create 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+    },
+    {
+      "action": "d2210.query",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2InfoContent 通用查询能力；相邻只读能力 info.article.list/info.article.detail 的权限与数据范围同契约（workbench:info:list）不等价，不强行映射，待 D2 切片落地"
+    },
+    {
+      "action": "d2210.save",
+      "status": "planned",
+      "reason": "规划态：运行时无 D2InfoContent 通用受控写入能力；info.article.create/info.article.update 为文章专用语义，不可替代契约的通用 save，待 D2 切片落地"
+    },
+    {
+      "action": "d2211.query",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无问答（D2QaPost）域任何能力；与已登记的 d8.qa.query 契约语义重叠，落地前须先合并契约面，避免双份实现"
+    },
+    {
+      "action": "d2211.save",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无问答（D2QaPost）域任何能力；与已登记的 d8.qa.draft/d8.qa.adopt 契约语义重叠，落地前须先合并契约面，避免双份实现"
+    },
+    {
+      "action": "d2212.query",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无考试（D2ExamRecord）域任何能力；与已登记的 d8.exam.query 契约语义重叠，落地前须先合并契约面，避免双份实现"
+    },
+    {
+      "action": "d2212.save",
+      "status": "planned",
+      "reason": "规划态：运行时 122 个能力码中无考试（D2ExamRecord）域任何能力；与已登记的 d8.exam.grade.ai/d8.exam.score.review 契约语义重叠，落地前须先合并契约面，避免双份实现"
+    }
+  ],
+  "unmapped_capabilities": [
+    {
+      "code": "asset.category.list",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.detail",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.info.update",
+      "domain": "资产",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.inventory_task.detail",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.inventory_task.list",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.list",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.purchase_order.create",
+      "domain": "资产",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.purchase_order.detail",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.purchase_order.list",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "asset.supplier.list",
+      "domain": "资产",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "calendar.event.create",
+      "domain": "日程",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "calendar.event.list",
+      "domain": "日程",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.contact.list",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.customer.create",
+      "domain": "客户",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.customer.detail",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.customer.list",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.followup.create",
+      "domain": "客户",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.followup.list",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.opportunity.create",
+      "domain": "客户",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.opportunity.list",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.order.list",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "crm.product.list",
+      "domain": "客户",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "file.delete",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "file.detail",
+      "domain": "文件",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "file.folder.create",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "file.list",
+      "domain": "文件",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "file.move",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "file.rename",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.data.save",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.design.create",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.design.delete",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.design.detail",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.design.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.design.update",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.design.version.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.field.version.create",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.field.version.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.instance.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.table.create",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "form.table.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "hr.attendance.list",
+      "domain": "考勤",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "hr.leave.balance.list",
+      "domain": "考勤",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "hr.leave.list",
+      "domain": "考勤",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "hr.leave.submit",
+      "domain": "考勤",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "im.message.send",
+      "domain": "消息",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "info.article.create",
+      "domain": "信息系统",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "info.article.detail",
+      "domain": "信息系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "info.article.list",
+      "domain": "信息系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "info.article.update",
+      "domain": "信息系统",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "meeting.cancel",
+      "domain": "会议",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "meeting.create",
+      "domain": "会议",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "meeting.detail",
+      "domain": "会议",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "meeting.list",
+      "domain": "会议",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "meeting.participant.list",
+      "domain": "会议",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "meeting.participant.reply",
+      "domain": "会议",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "notice.send",
+      "domain": "消息",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "notice.unread.list",
+      "domain": "消息",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.checkin.create",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.checkin.list",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.cycle.list",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.delete",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.detail",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.kr.create",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.kr.list",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.kr.update",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.objective.create",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.objective.list",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.plan.create",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.plan.list",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.review.list",
+      "domain": "OKR",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "okr.update",
+      "domain": "OKR",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "org.dept.list",
+      "domain": "组织",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "org.form.template.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "org.post.list",
+      "domain": "组织",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "org.user.detail",
+      "domain": "",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "org.user.search",
+      "domain": "组织",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.create",
+      "domain": "项目",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.detail",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.form.template.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.issue.create",
+      "domain": "项目",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.issue.list",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.list",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.member.add",
+      "domain": "项目",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.member.list",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.milestone.list",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.risk.list",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.stage.list",
+      "domain": "项目",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "project.update",
+      "domain": "项目",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.asset.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.component.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.page.create",
+      "domain": "设计系统",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.page.detail",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.page.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.project.create",
+      "domain": "设计系统",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.project.detail",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.project.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "studio.version.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "system.time.now",
+      "domain": "系统",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.checklist.add",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.checklist.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.checklist.toggle",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.comment.add",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.comment.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.delete",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.detail",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.member.add",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.member.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.status.update",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "task.update",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.done.list",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.initiated.list",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.inst.detail",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.instance.start",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.instance.withdraw",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.task.approve",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.task.reject",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.task.transfer",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    },
+    {
+      "code": "workflow.todo.list",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
+    }
+  ]
+}

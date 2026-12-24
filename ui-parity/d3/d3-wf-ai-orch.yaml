@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-01-03 流程 AI 节点、自然语言编排与仿真.
+suite: d3-wf-ai-orch
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/wf-ai-orch/save"
+    agentAction: d30103.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/wf-ai-orch/act"
+    agentAction: d30103.act
+    assert: [state_machine_guarded, tenant_scoped]

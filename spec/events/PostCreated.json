@@ -1,0 +1,18 @@
+{
+  "event": "PostCreated",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "Post",
+  "aggregate_id_field": "postId",
+  "tenant_field": "tenantId",
+  "partition_key": "post:{aggregateId}",
+  "schema": "spec/schema/event/postcreated.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "search-index",
+    "notification"
+  ],
+  "retention_days": 365
+}

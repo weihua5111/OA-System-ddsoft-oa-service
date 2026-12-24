@@ -1,0 +1,21 @@
+{
+  "check": "E-TRACE",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "D8CommunityAppealRaised",
+    "D8CommunityModerated",
+    "D8CommunityPointsAdjusted"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D8-02-01",
+  "verifiedAt": "2026-12-24T21:50:58+08:00"
+}

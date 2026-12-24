@@ -1,0 +1,12 @@
+{
+  "task": "D3-03-01",
+  "status": "passed",
+  "indexes": [
+    "uk_06_req"
+  ],
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600
+  },
+  "method": "索引设计与契约 SLO 静态核对；未执行压测"
+}

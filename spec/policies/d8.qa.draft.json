@@ -1,0 +1,15 @@
+{
+  "policy": "d8.qa.draft",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8QaGovernance"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'answer:answer:publish'",
+  "require": [],
+  "deny_message": "当前用户无生成 AI 回答草稿权限",
+  "audit": true
+}

@@ -1,0 +1,22 @@
+{
+  "task": "D1-06-03",
+  "status": "passed",
+  "pathFields": [
+    "seq",
+    "from",
+    "to",
+    "action",
+    "messageId",
+    "status"
+  ],
+  "blackboardItems": [
+    "messageId",
+    "agent",
+    "action",
+    "payload"
+  ],
+  "endpoints": [
+    "GET /agent-mesh/collabs/{collabId}",
+    "GET /agent-mesh/collabs"
+  ]
+}

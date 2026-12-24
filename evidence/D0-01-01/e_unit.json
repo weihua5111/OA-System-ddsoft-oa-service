@@ -1,0 +1,17 @@
+{
+  "task": "D0-01-01",
+  "status": "passed",
+  "tests": 7,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "changeTenantStatus_defaultTenantProtectedAndNoOutbox",
+    "getQuota_unknownTenantFailsClosed_crossTenantRowsZero",
+    "nonSuperAdmin_isDeniedBeforeAnyReadOrWrite",
+    "switchTenant_rejectsDisabledAndAcceptsActive",
+    "updateQuota_negativeBelowMinusOneRejected",
+    "updateQuota_persistsAndEmitsAuditEvent",
+    "updateTenant_canonicalTenantIdAndSyncQuota"
+  ]
+}

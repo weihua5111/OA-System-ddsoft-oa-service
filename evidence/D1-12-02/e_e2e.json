@@ -1,0 +1,12 @@
+{
+  "task": "D1-12-02",
+  "status": "passed",
+  "flow": [
+    "register DRAFT",
+    "submitEval",
+    "approve -> GRAY 10%",
+    "gray percent 100 -> ACTIVE, old DEPRECATED",
+    "rollback -> ROLLED_BACK + target ACTIVE"
+  ],
+  "rollbackSlaSeconds": 300
+}

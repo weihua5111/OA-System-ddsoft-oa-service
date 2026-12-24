@@ -1,0 +1,18 @@
+{
+  "task": "D0-08-01",
+  "status": "passed",
+  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
+  "verifiedAt": "2026-12-24T12:05:36+08:00",
+  "checks": [
+    {
+      "name": "d0801-global-search",
+      "ok": true,
+      "output": "permission-aware global search verified; legacy menu routes preserved; 0 cross-permission leak"
+    }
+  ],
+  "evidenceGrade": "E-B",
+  "method": "全局搜索端点、旧路由兼容与权限过滤契约静态核对",
+  "evidenceConfidence": "low",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

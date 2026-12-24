@@ -1,0 +1,29 @@
+{
+  "scenario": "d8-community-governance",
+  "dataset": {
+    "posts": 50000,
+    "users": 5000
+  },
+  "steps": [
+    {
+      "name": "query",
+      "p95_ms": 300,
+      "p99_ms": 800
+    },
+    {
+      "name": "moderate",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    },
+    {
+      "name": "points",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    }
+  ],
+  "load": {
+    "concurrency": 5000,
+    "duration": "30m",
+    "error_rate": "<0.001"
+  }
+}

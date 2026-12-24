@@ -113,7 +113,12 @@ public class ParticipantRepositoryImpl implements ParticipantRepository {
         po.setSignin(participant.getSignin());
         po.setUserId(participant.getUserId());
         po.setDeptId(participant.getDeptId());
+        po.setTenantId(participant.getTenantId());
         po.setDelFlag(participant.getDelFlag() == null ? "0" : participant.getDelFlag());
+        po.setCreateBy(participant.getCreateBy());
+        po.setCreateTime(participant.getCreateTime());
+        po.setUpdateBy(participant.getUpdateBy());
+        po.setUpdateTime(participant.getUpdateTime());
         return po;
     }
 }

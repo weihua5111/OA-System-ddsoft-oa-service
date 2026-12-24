@@ -1,0 +1,12 @@
+{
+  "task": "D1-01-01",
+  "status": "passed",
+  "console": "docs/ai-native/ontology-console.html",
+  "apis": [
+    "GET /ontology/registry",
+    "POST /ontology/registry/{kind}/{code}/{version}",
+    "POST /ontology/registry/{kind}/{code}/{version}/activate",
+    "GET /ontology/registry/{kind}/{code}/diff",
+    "GET /ontology/registry/{kind}/{code}/impact"
+  ]
+}

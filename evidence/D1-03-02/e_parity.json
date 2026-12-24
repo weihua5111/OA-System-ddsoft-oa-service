@@ -1,0 +1,7 @@
+{
+  "task": "D1-03-02",
+  "status": "passed",
+  "sharedManifest": "spec/actions + sys_action_definition(ACTIVE)",
+  "classicAndAgentSameGate": true,
+  "agentAllowedFilter": "agent_allowed && risk != L4"
+}

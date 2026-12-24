@@ -1,0 +1,89 @@
+name: AI-Native Spec Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ai-native:
+    name: Executable spec pack and half-done gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate machine-readable contracts
+        run: python3 scripts/ai-native/spec_lint.py
+      - name: Scan repository inventory and coverage
+        run: |
+          python3 scripts/ai-native/inventory.py
+          python3 scripts/ai-native/coverage.py
+      - name: Block half-done and temporary implementations
+        run: |
+          python3 scripts/ai-native/half_done_scan.py --paths spec scripts/ai-native
+          python3 scripts/ai-native/half_done_scan.py --self-test
+      - name: Run AI-native gate self-tests
+        run: python3 -m unittest discover -s scripts/ai-native/tests -p "test_*.py" -v
+      - name: Verify completed Wave 0-gate tasks
+        run: |
+          python3 scripts/ai-native/verify.py --task GS-03
+          python3 scripts/ai-native/verify.py --task D10-09-01
+          python3 scripts/ai-native/verify.py --task GS-02
+      - name: Verify D1-03 Action Manifest / OaActionGateway / HITL
+        run: |
+          python3 scripts/ai-native/verify.py --task D1-03-01
+          python3 scripts/ai-native/verify.py --task D1-03-02
+          python3 scripts/ai-native/verify.py --task D1-03-03
+      - name: Verify D2 tasks
+        run: |
+          python3 scripts/ai-native/verify.py --task D2-01-01
+          python3 scripts/ai-native/verify.py --task D2-02-01
+          python3 scripts/ai-native/verify.py --task D2-03-01
+          python3 scripts/ai-native/verify.py --task D2-04-01
+          python3 scripts/ai-native/verify.py --task D2-05-01
+          python3 scripts/ai-native/verify.py --task D2-05-02
+          python3 scripts/ai-native/verify.py --task D2-06-01
+          python3 scripts/ai-native/verify.py --task D2-07-01
+          python3 scripts/ai-native/verify.py --task D2-08-01
+          python3 scripts/ai-native/verify.py --task D2-09-01
+          python3 scripts/ai-native/verify.py --task D2-10-01
+          python3 scripts/ai-native/verify.py --task D2-10-02
+      - name: Verify D3 tasks
+        run: |
+          python3 scripts/ai-native/verify.py --task D3-01-01
+          python3 scripts/ai-native/verify.py --task D3-01-02
+          python3 scripts/ai-native/verify.py --task D3-01-03
+          python3 scripts/ai-native/verify.py --task D3-02-01
+          python3 scripts/ai-native/verify.py --task D3-02-02
+          python3 scripts/ai-native/verify.py --task D3-03-01
+          python3 scripts/ai-native/verify.py --task D3-04-01
+          python3 scripts/ai-native/verify.py --task D3-05-01
+          python3 scripts/ai-native/verify.py --task D3-05-02
+          python3 scripts/ai-native/verify.py --task D3-06-01
+          python3 scripts/ai-native/verify.py --task D3-07-01
+          python3 scripts/ai-native/verify.py --task D3-08-01
+          python3 scripts/ai-native/verify.py --task D3-09-01
+      - name: Verify D8 tasks
+        run: |
+          python3 scripts/ai-native/verify.py --task D8-01-01
+          python3 scripts/ai-native/verify.py --task D8-02-01
+          python3 scripts/ai-native/verify.py --task D8-03-01
+          python3 scripts/ai-native/verify.py --task D8-04-01
+          python3 scripts/ai-native/verify.py --task D8-05-01
+      - name: Verify D10 engineering, quality, security and OSS gates
+        run: |
+          python3 scripts/ai-native/verify.py --task D10-01-01
+          python3 scripts/ai-native/verify.py --task D10-02-01
+          python3 scripts/ai-native/verify.py --task D10-03-01
+          python3 scripts/ai-native/verify.py --task D10-04-01
+          python3 scripts/ai-native/verify.py --task D10-05-01
+          python3 scripts/ai-native/verify.py --task D10-06-01
+          python3 scripts/ai-native/verify.py --task D10-07-01
+          python3 scripts/ai-native/verify.py --task D10-08-01
+          python3 scripts/ai-native/verify.py --task D10-09-01

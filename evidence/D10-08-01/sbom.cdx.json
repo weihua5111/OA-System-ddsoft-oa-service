@@ -1,0 +1,1924 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "oa-service",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ]
+    },
+    "tools": [
+      {
+        "name": "d10_oss_gate.py"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:maven/org.codehaus.mojo:extra-enforcer-rules@1.7.0",
+      "type": "library",
+      "name": "org.codehaus.mojo:extra-enforcer-rules",
+      "version": "1.7.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNKNOWN"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.springframework.data:spring-data-redis@3.5.10",
+      "type": "library",
+      "name": "org.springframework.data:spring-data-redis",
+      "version": "3.5.10",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.github.jsqlparser:jsqlparser@5.2",
+      "type": "library",
+      "name": "com.github.jsqlparser:jsqlparser",
+      "version": "5.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNKNOWN"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/com.github.yulichang:mybatis-plus-join-boot-starter@1.5.9",
+      "type": "library",
+      "name": "com.github.yulichang:mybatis-plus-join-boot-starter",
+      "version": "1.5.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.springframework.retry:spring-retry@2.0.13",
+      "type": "library",
+      "name": "org.springframework.retry:spring-retry",
+      "version": "2.0.13",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-system@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-system",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-exception@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-exception",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-ratelimit@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-ratelimit",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-idempotent@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-idempotent",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-monitor@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-monitor",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-result@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-result",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-satoken@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-satoken",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-core@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-core",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-security@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-security",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-mybatis@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-mybatis",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-log@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-log",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-web@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-web",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-redis@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-redis",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-tenant@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-tenant",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-sensitive@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-sensitive",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-excel@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-excel",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-mail@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-mail",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-oss@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-oss",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-sms@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-sms",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-social@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-social",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-translation@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-translation",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-json@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-json",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-websocket@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-websocket",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-common-sse@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-common-sse",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-monitor-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-monitor-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-form-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-form-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-im-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-im-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-community-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-community-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-home-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-home-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-home-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-home-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-oaproject-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-oaproject-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-oaproject-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-oaproject-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workflow-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workflow-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-cqrs@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-cqrs",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-monitor-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-monitor-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-form-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-form-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-im-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-im-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-community-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-community-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workflow-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workflow-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-application-monitor@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-application-monitor",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-monitor-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-monitor-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-home-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-home-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-oaproject-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-oaproject-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-community-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-community-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workflow-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workflow-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-im-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-im-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-admin-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-admin-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-form-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-form-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-im-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-im-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-community-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-community-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-notice-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-notice-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-notice-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-notice-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-notice-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-notice-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-avue-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-avue-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-avue-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-avue-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-avue-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-avue-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-avue-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-avue-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-pm-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-pm-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-pm-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-pm-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-pm-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-pm-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-pm-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-pm-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-exam-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-exam-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-exam-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-exam-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-exam-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-exam-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-exam-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-exam-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-super-form-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-super-form-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-super-form-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-super-form-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-super-form-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-super-form-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-super-form-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-super-form-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-reservation-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-reservation-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-reservation-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-reservation-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-reservation-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-reservation-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-reservation-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-reservation-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-okr-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-okr-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-okr-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-okr-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-okr-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-okr-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-okr-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-okr-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-answer-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-answer-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-answer-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-answer-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-answer-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-answer-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-answer-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-answer-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workai-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workai-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workai-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workai-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workai-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workai-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workai-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workai-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-crm-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-crm-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-crm-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-crm-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-crm-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-crm-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-crm-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-crm-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-partner-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-partner-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-partner-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-partner-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-partner-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-partner-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-partner-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-partner-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-indicator-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-indicator-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-indicator-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-indicator-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-indicator-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-indicator-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-indicator-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-indicator-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-dataquery-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-dataquery-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-dataquery-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-dataquery-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-dataquery-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-dataquery-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-dataquery-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-dataquery-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-hr-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-hr-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-hr-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-hr-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-hr-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-hr-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-hr-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-hr-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-studio-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-studio-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-studio-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-studio-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-studio-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-studio-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-studio-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-studio-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-notice-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-notice-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-oaproject-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-oaproject-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-configuration-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-configuration-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-carousel-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-carousel-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-filemanager-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-filemanager-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-filemanager-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-filemanager-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-filemanager-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-filemanager-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-filemanager-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-filemanager-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-workflow-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-workflow-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-configuration-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-configuration-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-configuration-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-configuration-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-configuration-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-configuration-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-carousel-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-carousel-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-carousel-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-carousel-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-carousel-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-carousel-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-home-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-home-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-database@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-database",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-teable@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-teable",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-app-admin@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-app-admin",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-form-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-form-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-meeting-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-meeting-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-meeting-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-meeting-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-meeting-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-meeting-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-meeting-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-meeting-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-asset-domain@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-asset-domain",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-asset-infrastructure@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-asset-infrastructure",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-asset-application@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-asset-application",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:maven/org.flowengine:flowengine-asset-api@6.0.0",
+      "type": "library",
+      "name": "org.flowengine:flowengine-asset-api",
+      "version": "6.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache License 2.0"
+          }
+        }
+      ]
+    }
+  ]
+}

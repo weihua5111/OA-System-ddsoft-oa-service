@@ -1,0 +1,32 @@
+{
+  "uiSchemaId": "d3-workflow-instance",
+  "version": "1.0.0",
+  "featureId": "D3-WORKFLOW-INSTANCE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/workflow-instance",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30102.start",
+        "d30102.decide",
+        "d30102.transfer"
+      ]
+    },
+    {
+      "type": "TodoList",
+      "actions": [
+        "d30102.decide"
+      ]
+    }
+  ],
+  "bindings": {
+    "start": "d30102.start",
+    "decide": "d30102.decide",
+    "transfer": "d30102.transfer",
+    "fallback": "/d3/workflow-instance"
+  }
+}

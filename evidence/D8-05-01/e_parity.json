@@ -1,0 +1,12 @@
+{
+  "check": "E-PARITY",
+  "classicRoute": "/ai/knowledge",
+  "sharedPort": "D8KnowledgeActionPort.java",
+  "parityCases": 3,
+  "uiSchema": "spec/ui/d8-knowledge-policy.json",
+  "paritySuite": "ui-parity/d8/d8-knowledge-policy/d8-knowledge-policy.yaml",
+  "errors": [],
+  "status": "passed",
+  "task": "D8-05-01",
+  "verifiedAt": "2026-12-24T21:51:14+08:00"
+}

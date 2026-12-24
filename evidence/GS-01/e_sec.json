@@ -1,0 +1,33 @@
+{
+  "task": "GS-01",
+  "check": "E-SEC",
+  "status": "passed",
+  "checkedAt": "2026-12-23T15:33:53.546Z",
+  "adminCreate": {
+    "status": 200,
+    "code": 200,
+    "taskId": "43"
+  },
+  "assignByNonCollaborator": {
+    "http": 500,
+    "code": null,
+    "message": null,
+    "denied": true,
+    "outboxTypes": [
+      "CollabTaskCreated"
+    ]
+  },
+  "completeByNonCollaborator": {
+    "http": 500,
+    "code": null,
+    "message": null,
+    "denied": true
+  },
+  "unauthenticatedComplete": {
+    "http": 401,
+    "denied": true
+  },
+  "failClosedNoExtraOutbox": [
+    "CollabTaskCreated"
+  ]
+}

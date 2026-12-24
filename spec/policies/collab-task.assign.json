@@ -1,0 +1,11 @@
+{
+  "policy": "collab.task.assign",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["CollabTask"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:task:assign' && resource.isCollaborator",
+  "require": [],
+  "deny_message": "仅任务协作者可分派任务",
+  "audit": true
+}

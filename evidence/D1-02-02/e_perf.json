@@ -1,0 +1,9 @@
+{
+  "task": "D1-02-02",
+  "status": "passed",
+  "cache": "Redis",
+  "ttlSeconds": 5,
+  "hitRatioEndpoint": "GET /context/cache/stats",
+  "targetHitRatio": 0.85,
+  "sourceLevel": "cacheGet before provider/db query"
+}

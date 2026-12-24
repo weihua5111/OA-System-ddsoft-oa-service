@@ -145,6 +145,8 @@ docs/env/*.env.bak-*
 **/*.sql
 !**/db/**
 !/script/ddl/postgresql/migrations/**/*.sql
+# N-1 回滚脚本只含 DDL，须随制品入库以支持 5 分钟回滚
+!/script/ddl/postgresql/rollbacks/**/*.sql
 
 # N4-08：显式排除 migrations/backup 子树。本条必须排在上面的
 # !/script/ddl/postgresql/migrations/**/*.sql 放行规则之后（gitignore 后匹配者胜）；

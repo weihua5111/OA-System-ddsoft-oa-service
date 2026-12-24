@@ -1,0 +1,24 @@
+{
+  "uiSchemaId": "d3-desktop-sync",
+  "version": "1.0.0",
+  "featureId": "D3-DESKTOP-SYNC",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/desktop-sync",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30901.save",
+        "d30901.act"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d30901.save",
+    "act": "d30901.act",
+    "fallback": "/d3/desktop-sync"
+  }
+}

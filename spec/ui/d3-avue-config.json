@@ -1,0 +1,24 @@
+{
+  "uiSchemaId": "d3-avue-config",
+  "version": "1.0.0",
+  "featureId": "D3-AVUE-CONFIG",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/avue-config",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30401.save",
+        "d30401.act"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d30401.save",
+    "act": "d30401.act",
+    "fallback": "/d3/avue-config"
+  }
+}

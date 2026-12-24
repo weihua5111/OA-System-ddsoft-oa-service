@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/glossary.schema.json",
+  "title": "GlossaryTerm",
+  "type": "object",
+  "required": ["term", "version", "display_name", "definition", "owner"],
+  "properties": {
+    "term": {"type": "string", "pattern": "^[a-z][a-z0-9_]+$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "display_name": {"type": "string", "minLength": 1},
+    "definition": {"type": "string", "minLength": 1},
+    "synonyms": {"type": "array", "items": {"type": "string"}},
+    "metric_refs": {"type": "array", "items": {"type": "string"}},
+    "related_object_types": {"type": "array", "items": {"type": "string"}},
+    "owner": {"type": "string", "minLength": 2}
+  },
+  "additionalProperties": false
+}

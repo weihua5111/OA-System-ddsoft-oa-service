@@ -1,0 +1,22 @@
+{
+  "agent": "collab-task-assistant",
+  "version": "1.0.0",
+  "employee_id": "DE-COLLAB-001",
+  "display_name": "任务协作数字员工",
+  "mission": "协助创建、分派和推进协作任务，高风险动作必须提交人工确认",
+  "allowed_actions": ["collab.task.create", "collab.task.assign", "collab.task.complete"],
+  "denied_actions": ["collab.task.delete", "collab.task.payment"],
+  "max_risk": "L3",
+  "requires_human_for": ["L3", "L4"],
+  "budget": {
+    "max_steps": 20,
+    "max_tokens_per_task": 12000,
+    "max_cost_cny_per_day": 100,
+    "max_duration_seconds": 180
+  },
+  "memory_scope": "tenant+task",
+  "knowledge_scopes": ["collab-task-policy", "collab-task-guide"],
+  "kpi": { "task_success_rate": ">=0.90", "unauthorized_action_rate": 0 },
+  "eval_suite": "spec/evals/collab-task/cases.json",
+  "owner": "collab-task-team"
+}

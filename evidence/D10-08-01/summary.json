@@ -1,0 +1,22 @@
+{
+  "task": "D10-08-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:52:07+08:00",
+  "checks": [
+    {
+      "name": "d100801-oss-sbom",
+      "ok": true,
+      "output": "spdx=20 sbom=146 license=GPL-3.0-only"
+    }
+  ],
+  "evidenceSummary": {
+    "e_license": "passed",
+    "e_release_check": "passed",
+    "e_sbom": "passed",
+    "e_spdx": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 SPDX 扫描、CycloneDX SBOM 生成与 GPL-3.0-only 许可基线校验",
+  "evidenceConfidence": "high"
+}

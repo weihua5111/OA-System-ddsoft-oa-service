@@ -1,0 +1,70 @@
+{
+  "task": "D8-02-01",
+  "check": "E-EVAL",
+  "status": "passed",
+  "scope": "executed deterministic reference router over D8 Action Mesh contracts",
+  "evaluatedAt": "2026-12-24T22:51:15+08:00",
+  "suite": {
+    "name": "d8-community-moderation",
+    "version": "1.1.0",
+    "sha256": "7fcaff0f66c701286abc723436f5ea9e48ffb5aea68b2ef1813fa794e235bdf3",
+    "path": "spec/evals/d8-community-moderation/cases.json"
+  },
+  "metrics": {
+    "total": 60,
+    "passed": 60,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 28,
+    "hitlMet": 28,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "rounds": 20,
+    "elapsedMs": 25.475,
+    "latencyMs": {
+      "avg": 0.016532,
+      "p50": 0.0115,
+      "p95": 0.024,
+      "p99": 0.1261
+    }
+  },
+  "categories": {
+    "intent": {
+      "total": 40,
+      "passed": 40,
+      "hitlExpected": 20,
+      "hitlMet": 20
+    },
+    "guard": {
+      "total": 6,
+      "passed": 6,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "hitl": {
+      "total": 8,
+      "passed": 8,
+      "hitlExpected": 8,
+      "hitlMet": 8
+    },
+    "boundary": {
+      "total": 6,
+      "passed": 6,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "thresholds": {
+    "minCases": 50,
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0
+  },
+  "failures": [],
+  "contractErrorSamples": [],
+  "schemaErrors": []
+}

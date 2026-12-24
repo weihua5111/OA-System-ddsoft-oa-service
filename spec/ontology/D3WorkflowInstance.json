@@ -1,0 +1,106 @@
+{
+  "object_type": "D3WorkflowInstance",
+  "version": "1.0.0",
+  "display_name": "Workflow 实例/审批/待办/撤回/转办/打印",
+  "module": "flowengine-system",
+  "table": "sys_d3_workflow_instance",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "instanceKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "modelKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "values": [
+        "RUNNING",
+        "APPROVED",
+        "REJECTED",
+        "WITHDRAWN"
+      ]
+    },
+    {
+      "name": "starterId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "currentAssignee",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "RUNNING",
+    "APPROVED",
+    "REJECTED",
+    "WITHDRAWN"
+  ],
+  "transitions": [
+    {
+      "from": "RUNNING",
+      "to": "APPROVED",
+      "action": "d30102.decide"
+    },
+    {
+      "from": "RUNNING",
+      "to": "REJECTED",
+      "action": "d30102.decide"
+    },
+    {
+      "from": "RUNNING",
+      "to": "WITHDRAWN",
+      "action": "d30102.decide"
+    }
+  ],
+  "actions": [
+    "d30102.start",
+    "d30102.decide",
+    "d30102.transfer"
+  ],
+  "events": [
+    "D3WorkflowInstanceStarted",
+    "D3WorkflowInstanceApproved",
+    "D3WorkflowInstanceRejected",
+    "D3WorkflowInstanceWithdrawn",
+    "D3WorkflowInstanceTransferred",
+    "D3WorkflowInstanceUrged",
+    "D3WorkflowInstancePrinted"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d3-workflow-team"
+}

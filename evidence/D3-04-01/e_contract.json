@@ -1,0 +1,11 @@
+{
+  "task": "D3-04-01",
+  "status": "passed",
+  "invariant": "字段迁移须提供 from/to 映射并留存 before 快照以支持回滚",
+  "events": [
+    "D3AvueConfigSaved",
+    "D3AvueFieldMigrated",
+    "D3AvueRolledBack"
+  ],
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

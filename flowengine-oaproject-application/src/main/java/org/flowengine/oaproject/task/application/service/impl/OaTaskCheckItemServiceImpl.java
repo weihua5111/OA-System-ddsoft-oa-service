@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckItemVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCheckProgressVO;
@@ -16,8 +17,10 @@ import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.domain.model.CollabTaskCheckRecord;
 import org.flowengine.oaproject.task.domain.model.CollabTaskChecklist;
 import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskMember;
 import org.flowengine.oaproject.task.domain.repository.CollabTaskCheckRecordStorePort;
 import org.flowengine.oaproject.task.domain.repository.CollabTaskChecklistStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskMemberStorePort;
 import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -70,15 +74,18 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     private final CollabTaskCheckRecordStorePort recordPort;
     private final CollabTaskStorePort taskPort;
     private final OaTaskLogService taskLogService;
+    private final CollabTaskMemberStorePort memberPort;
 
     public OaTaskCheckItemServiceImpl(CollabTaskChecklistStorePort checklistPort,
                                       CollabTaskCheckRecordStorePort recordPort,
                                       CollabTaskStorePort taskPort,
-                                      OaTaskLogService taskLogService) {
+                                      OaTaskLogService taskLogService,
+                                      CollabTaskMemberStorePort memberPort) {
         this.checklistPort = checklistPort;
         this.recordPort = recordPort;
         this.taskPort = taskPort;
         this.taskLogService = taskLogService;
+        this.memberPort = memberPort;
     }
 
     @Override
@@ -288,6 +295,92 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
                         po.getCheckByName(),
                         formatDateTime(po.getCreateTime())))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> addCheckItemFromCapability(String tenantId, Long userId, String userName,
+                                                          Long taskId, String title, Long subTaskId,
+                                                          String checkCycle, String dueDate) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OaTaskCheckItemService.addCheckItem");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        if (taskId == null) {
+            throw new ServiceException("taskId 不能为空");
+        }
+        if (title == null || title.trim().isEmpty()) {
+            throw new ServiceException("检查项标题不能为空");
+        }
+        // 库列 collab_task_checklist.title 为 varchar(255)，能力 schema 上限 300 需以库列宽收敛
+        if (title.length() > 255) {
+            throw new ServiceException("检查项标题不能超过 255 字");
+        }
+        CollabTask task = taskPort.selectById(taskId);
+        if (task == null) {
+            throw new ServiceException("任务不存在: id=" + taskId);
+        }
+        if (!isTaskScopeVisible(task, userId)) {
+            throw new ServiceException("无权访问该任务: id=" + taskId);
+        }
+        assertSubTaskBelongsToTask(taskId, subTaskId);
+
+        CollabTaskChecklist po = checklistPort.create();
+        po.setTaskId(taskId);
+        po.setTitle(title);
+        po.setChecked(0);
+        po.setSubTaskId(subTaskId);
+        po.setCheckCycle(normalizeCycle(checkCycle));
+        // 与原直写语义一致：未显式给下次检查日时不落值（库中为 NULL），
+        // 区别于界面新建的「默认今天到期」；需要节奏时由检查记录顺延或显式传入
+        po.setNextCheckDate(null);
+        po.setDueDate(parseDate(dueDate, "截止日期"));
+        po.setSortOrder(nextSortOrder(taskId));
+        po.setCreateBy(userId);
+        checklistPort.insert(po);
+        taskLogService.record(taskId, "checklist", "新建检查事项", null, title, userId, userName);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("itemId", String.valueOf(po.getId()));
+        out.put("created", true);
+        return out;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> toggleCheckItemFromCapability(String tenantId, Long userId, String userName, Long itemId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OaTaskCheckItemService.toggleCheckItem");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        if (itemId == null) {
+            throw new ServiceException("itemId 不能为空");
+        }
+        CollabTaskChecklist po = checklistPort.selectById(itemId);
+        if (po == null) {
+            throw new ServiceException("检查项不存在或无权操作: id=" + itemId);
+        }
+        CollabTask task = taskPort.selectById(po.getTaskId());
+        if (task == null || !isTaskScopeVisible(task, userId)) {
+            throw new ServiceException("检查项不存在或无权操作: id=" + itemId);
+        }
+        boolean currentlyChecked = po.getChecked() != null && po.getChecked() == 1;
+        toggleCheckItem(itemId, !currentlyChecked, userId, userName);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("itemId", String.valueOf(itemId));
+        out.put("toggled", true);
+        return out;
+    }
+
+    /** 能力侧 TASK_SCOPE 可见性：负责人 / 创建人 / createBy / 任务成员。 */
+    private boolean isTaskScopeVisible(CollabTask task, Long userId) {
+        if (Objects.equals(task.getOwnerId(), userId)
+                || Objects.equals(task.getCreatorId(), userId)
+                || Objects.equals(task.getCreateBy(), userId)) {
+            return true;
+        }
+        return memberPort.selectCount(new QueryWrapper<CollabTaskMember>()
+                .eq("task_id", task.getId())
+                .eq("user_id", userId)) > 0;
     }
 
     /** 按任务查全部检查事项（排序：sortOrder 优先，其次 id 保证稳定）。 */

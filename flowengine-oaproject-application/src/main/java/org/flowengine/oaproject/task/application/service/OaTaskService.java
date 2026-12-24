@@ -3,7 +3,9 @@ package org.flowengine.oaproject.task.application.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.oaproject.task.application.dto.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public interface OaTaskService {
 
@@ -25,6 +27,9 @@ public interface OaTaskService {
     List<OaTaskVO> getChildren(Long taskId);
 
     Long createTask(OaTaskCreateDTO dto, Long userId, String userName);
+
+    /** 当前负责人（供 Action Mesh 判断更新任务时是否发生分派）。 */
+    Long getTaskOwnerId(Long id);
 
     void updateTask(OaTaskUpdateDTO dto, Long userId, String userName);
 
@@ -133,4 +138,24 @@ public interface OaTaskService {
     void removeFavorite(Long id, Long userId);
 
     boolean isFavorite(Long id, Long userId);
+
+    /**
+     * AI 能力 task.update 的领域写入口：租户守卫 + 负责人/创建人校验 + 参数校验 + 事务。
+     * status 为领域 9 态编码（1～9），经状态机流转；title/description 空串视为不改。
+     */
+    Map<String, Object> updateTaskFromCapability(String tenantId, Long userId, String userName, Long id,
+                                                 String title, String description, Integer status,
+                                                 Integer priority, Integer progress, LocalDateTime dueDate);
+
+    /**
+     * AI 能力 task.delete 的领域写入口：租户守卫 + 事务。
+     * 按领域语义执行（协作者可删、级联子树软删与日志，ADR-002 行为变更已备案）。
+     */
+    Map<String, Object> deleteTaskFromCapability(String tenantId, Long userId, String userName, Long id);
+
+    /**
+     * AI 能力 task.member.add 的领域写入口：租户守卫 + 负责人/创建人校验 + 用户校验 + 幂等。
+     */
+    Map<String, Object> addTaskMemberFromCapability(String tenantId, Long userId, String userName,
+                                                    Long taskId, Long memberUserId);
 }

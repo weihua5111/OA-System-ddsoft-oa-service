@@ -1,0 +1,15 @@
+{
+  "policy": "d8.knowledge.register",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8KnowledgeAsset"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'ai:knowledge:add'",
+  "require": [],
+  "deny_message": "当前用户无登记知识资产与版本权限",
+  "audit": true
+}

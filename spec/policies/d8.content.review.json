@@ -1,0 +1,17 @@
+{
+  "policy": "d8.content.review",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8Content"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'carousel:manage'",
+  "require": [
+    "hitl.approval"
+  ],
+  "deny_message": "当前用户无人工审核内容权限",
+  "audit": true
+}

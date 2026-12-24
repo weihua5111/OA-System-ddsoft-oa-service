@@ -1,0 +1,15 @@
+{
+  "check": "E-PARITY",
+  "sharedPort": "D2PersonalSpaceActionPort",
+  "businessDelegate": "D2ActionDelegateImpl",
+  "action": "personal.items.summary",
+  "permissions": [
+    "portal:layout:query",
+    "portal:layout:query"
+  ],
+  "aiOwnsBusinessState": false,
+  "errors": [],
+  "status": "passed",
+  "task": "D2-03-01",
+  "verifiedAt": "2026-12-24T21:14:10+08:00"
+}

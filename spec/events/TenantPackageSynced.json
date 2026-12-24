@@ -1,0 +1,17 @@
+{
+  "event": "TenantPackageSynced",
+  "version": "1.0.0",
+  "producer": "flowengine-server",
+  "aggregate": "Tenant",
+  "aggregate_id_field": "tenantId",
+  "tenant_field": "tenantId",
+  "partition_key": "tenant:{tenantId}",
+  "schema": "spec/schema/event/tenantpackagesynced.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit",
+    "permission-sync"
+  ],
+  "retention_days": 365
+}

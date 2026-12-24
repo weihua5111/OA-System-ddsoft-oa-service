@@ -1,0 +1,19 @@
+{
+  "policy": "org.position.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:super_admin",
+    "role:admin",
+    "role:org_admin"
+  ],
+  "resources": [
+    "Position"
+  ],
+  "condition": "subject.tenantId != '' && subject.permissions contains 'system:post:query'",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "缺少组织治理权限：system:post:query",
+  "audit": true
+}

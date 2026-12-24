@@ -2,7 +2,9 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.OaTaskCommentCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskCommentVO;
@@ -12,12 +14,16 @@ import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskNotifyService;
 import org.flowengine.oaproject.task.domain.model.CollabTaskComment;
 import org.flowengine.oaproject.task.domain.model.CollabTask;
+import org.flowengine.oaproject.task.domain.model.CollabTaskMember;
 import org.flowengine.oaproject.task.domain.repository.CollabTaskCommentStorePort;
+import org.flowengine.oaproject.task.domain.repository.CollabTaskMemberStorePort;
 import org.flowengine.oaproject.task.domain.repository.CollabTaskStorePort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -39,15 +45,18 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     private final CollabTaskStorePort taskPort;
     private final OaTaskNotifyService notifyService;
     private final OaTaskLogService taskLogService;
+    private final CollabTaskMemberStorePort memberPort;
 
     public OaTaskCommentServiceImpl(CollabTaskCommentStorePort commentPort,
                                     CollabTaskStorePort taskPort,
                                     OaTaskNotifyService notifyService,
-                                    OaTaskLogService taskLogService) {
+                                    OaTaskLogService taskLogService,
+                                    CollabTaskMemberStorePort memberPort) {
         this.commentPort = commentPort;
         this.taskPort = taskPort;
         this.notifyService = notifyService;
         this.taskLogService = taskLogService;
+        this.memberPort = memberPort;
     }
 
     @Override
@@ -182,6 +191,48 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
                         userId, LoginHelper.getUsername());
             }
         }
+    }
+
+    @Override
+    public Map<String, Object> addCommentFromCapability(String tenantId, Long userId, String userName,
+                                                        Long taskId, String content) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "OaTaskCommentService.addComment");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        if (taskId == null) {
+            throw new ServiceException("taskId 不能为空");
+        }
+        if (content == null || content.trim().isEmpty()) {
+            throw new ServiceException("评论内容不能为空");
+        }
+        if (content.length() > 5000) {
+            throw new ServiceException("评论内容不能超过 5000 字");
+        }
+        CollabTask task = taskPort.selectById(taskId);
+        if (task == null) {
+            throw new ServiceException("任务不存在: id=" + taskId);
+        }
+        if (!isTaskScopeVisible(task, userId)) {
+            throw new ServiceException("无权访问该任务: id=" + taskId);
+        }
+        Long commentId = createComment(new OaTaskCommentCreateDTO(taskId, content, null), userId, userName, null);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("commentId", String.valueOf(commentId));
+        out.put("created", true);
+        return out;
+    }
+
+    /** 能力侧 TASK_SCOPE 可见性：负责人 / 创建人 / createBy / 任务成员。 */
+    private boolean isTaskScopeVisible(CollabTask task, Long userId) {
+        if (Objects.equals(task.getOwnerId(), userId)
+                || Objects.equals(task.getCreatorId(), userId)
+                || Objects.equals(task.getCreateBy(), userId)) {
+            return true;
+        }
+        return memberPort.selectCount(new QueryWrapper<CollabTaskMember>()
+                .eq("task_id", task.getId())
+                .eq("user_id", userId)) > 0;
     }
 
     /** 按任务 + 父评论 + 分页查询评论。 */

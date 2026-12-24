@@ -1,0 +1,29 @@
+{
+  "scenario": "d8-knowledge-policy",
+  "dataset": {
+    "assets": 30000,
+    "users": 5000
+  },
+  "steps": [
+    {
+      "name": "query",
+      "p95_ms": 300,
+      "p99_ms": 800
+    },
+    {
+      "name": "register",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    },
+    {
+      "name": "expire",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    }
+  ],
+  "load": {
+    "concurrency": 5000,
+    "duration": "30m",
+    "error_rate": "<0.001"
+  }
+}

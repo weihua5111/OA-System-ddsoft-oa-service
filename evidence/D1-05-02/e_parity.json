@@ -1,0 +1,16 @@
+{
+  "task": "D1-05-02",
+  "status": "passed",
+  "legacySources": [
+    "menuPermission",
+    "rolePermission",
+    "superAdmin"
+  ],
+  "fallbackPolicy": "legacy.rbac@1.0.0",
+  "parity": "same allow result as legacy RBAC when no policy matches",
+  "dataScope": {
+    "superAdmin": "ALL",
+    "otherAuthenticated": "DEPT",
+    "enforcedDeclaratively": true
+  }
+}

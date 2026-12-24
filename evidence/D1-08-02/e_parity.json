@@ -1,0 +1,6 @@
+{
+  "task": "D1-08-02",
+  "status": "passed",
+  "traditionalParity": true,
+  "humanTakeover": "/agent-os/tasks/{taskId}/resume"
+}

@@ -1,0 +1,10 @@
+{
+  "task": "D0-08-01",
+  "status": "passed",
+  "endpoint": "GET /search/global?q=&route=&source=",
+  "cases": [
+    "classic menu click",
+    "agent intent source=agent",
+    "legacy url route mapping"
+  ]
+}

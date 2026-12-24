@@ -1,0 +1,107 @@
+{
+  "task": "D8-PERF",
+  "check": "E-PERF",
+  "status": "passed",
+  "checkedAt": "2026-12-24T13:47:44.736Z",
+  "scenario": "D8 five Action Mesh read endpoints under closed-loop virtual users",
+  "target": {
+    "host": "localhost",
+    "port": 8083,
+    "front": "http://localhost:9527",
+    "endpoints": [
+      "/d8/content/list?contentType=NEWS",
+      "/d8/community/list",
+      "/d8/qa/list",
+      "/d8/exam/list",
+      "/d8/knowledge/list"
+    ]
+  },
+  "profile": {
+    "concurrency": 5000,
+    "durationSec": 60,
+    "thinkMs": 30000,
+    "model": "closed-loop virtual users with think time"
+  },
+  "load": {
+    "virtualUsers": 5000,
+    "totalRequests": 10085,
+    "peakInFlight": 69,
+    "errors": 0,
+    "errorRate": 0,
+    "errorRateBudget": "<0.001",
+    "errorSamples": []
+  },
+  "steps": [
+    {
+      "name": "content",
+      "path": "/d8/content/list?contentType=NEWS",
+      "count": 2580,
+      "avgMs": 46.395,
+      "p50Ms": 27.443,
+      "p95Ms": 187.766,
+      "p99Ms": 299.259,
+      "maxMs": 433.307,
+      "errorSamples": []
+    },
+    {
+      "name": "community",
+      "path": "/d8/community/list",
+      "count": 2006,
+      "avgMs": 45.425,
+      "p50Ms": 26.794,
+      "p95Ms": 161.819,
+      "p99Ms": 282.151,
+      "maxMs": 403.11,
+      "errorSamples": []
+    },
+    {
+      "name": "qa",
+      "path": "/d8/qa/list",
+      "count": 2030,
+      "avgMs": 43.595,
+      "p50Ms": 27.037,
+      "p95Ms": 168.575,
+      "p99Ms": 294.397,
+      "maxMs": 363.207,
+      "errorSamples": []
+    },
+    {
+      "name": "exam",
+      "path": "/d8/exam/list",
+      "count": 1469,
+      "avgMs": 42.692,
+      "p50Ms": 26.509,
+      "p95Ms": 166.432,
+      "p99Ms": 280.338,
+      "maxMs": 375.283,
+      "errorSamples": []
+    },
+    {
+      "name": "knowledge",
+      "path": "/d8/knowledge/list",
+      "count": 2000,
+      "avgMs": 44.659,
+      "p50Ms": 27.889,
+      "p95Ms": 180.596,
+      "p99Ms": 311.593,
+      "maxMs": 440.95,
+      "errorSamples": []
+    }
+  ],
+  "overall": {
+    "count": 10085,
+    "avgMs": 44.755,
+    "p50Ms": 27.194,
+    "p95Ms": 174.587,
+    "p99Ms": 296.244,
+    "maxMs": 440.95
+  },
+  "budgets": {
+    "p95Ms": 300,
+    "p99Ms": 800,
+    "errorRate": 0.001
+  },
+  "budgetFile": "spec/perf/d8-*.json",
+  "capacityGuard": "disabled for benchmark (-Dflowengine.capacity.enabled=false); production default is enabled and verified separately in capacity_guard.json",
+  "note": "5000 虚拟用户错峰进入（think=30000ms，与 GS-02 同模型）；单节点容量保护关闭以测量 D8 端点本身性能。生产默认容量保护开启时 5000 VU 会触发预期 429，见 capacity_guard.json。"
+}

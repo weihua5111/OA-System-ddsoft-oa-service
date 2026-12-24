@@ -1,0 +1,10 @@
+{
+  "task": "D3-06-01",
+  "status": "passed",
+  "invariant": "记录字段类型严格校验（NUMBER/BOOLEAN/TEXT），AI 建表需人工确认",
+  "events": [
+    "D3TeableSaved",
+    "D3TeableRecordChecked"
+  ],
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

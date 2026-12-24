@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "term": "knowledge_source_trace",
+  "display_name": "知识来源追踪",
+  "definition": "记录知识条目来源系统、文档标识、版本与责任人的可审计元数据",
+  "synonyms": [
+    "来源溯源"
+  ],
+  "metric_refs": [
+    "d8.knowledge.traceability_rate"
+  ],
+  "related_object_types": [
+    "D8KnowledgeAsset"
+  ],
+  "owner": "knowledge-team"
+}

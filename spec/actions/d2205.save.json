@@ -1,0 +1,47 @@
+{
+  "action": "d2205.save",
+  "version": "1.0.0",
+  "object_type": "D2Meeting",
+  "display_name": "会议中心受控写入",
+  "business_definition": "会议中心受控写入",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "D2Meeting mutated by d2205.save",
+    "emit D2MeetingArchived"
+  ],
+  "dry_run": true,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workbench:meeting:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d2205.save.input.json",
+  "output_schema": "spec/schema/action/d2205.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D2MeetingArchived"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

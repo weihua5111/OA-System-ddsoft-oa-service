@@ -1,0 +1,19 @@
+{
+  "uiSchemaId": "d3-workflow-model",
+  "version": "1.0.0",
+  "featureId": "D3-WORKFLOW-MODEL",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/workflow-model",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {"type": "ActionBar", "actions": ["d30101.save", "d30101.publish"]},
+    {"type": "ModelDesigner", "actions": ["d30101.save"]}
+  ],
+  "bindings": {
+    "save": "d30101.save",
+    "publish": "d30101.publish",
+    "fallback": "/d3/workflow-model"
+  }
+}

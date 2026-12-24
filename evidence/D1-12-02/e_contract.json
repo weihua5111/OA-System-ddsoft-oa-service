@@ -1,0 +1,11 @@
+{
+  "task": "D1-12-02",
+  "status": "passed",
+  "kinds": [
+    "PROMPT",
+    "SKILL"
+  ],
+  "semver": true,
+  "checksum": "SHA-256 content",
+  "resolve": "deterministic bucket 0..99, only PASSED ACTIVE/GRAY"
+}

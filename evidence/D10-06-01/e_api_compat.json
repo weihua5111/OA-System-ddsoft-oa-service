@@ -1,0 +1,24 @@
+{
+  "task": "D10-06-01",
+  "check": "e_api_compat",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:00+00:00",
+  "ok": true,
+  "checks": {
+    "contract-compat-self-test": {
+      "ok": true,
+      "rc": 0,
+      "output": "est] 删端点: breaking=1 additive=0 expect=1/0 OK\n[self-test] 删方法: breaking=1 additive=0 expect=1/0 OK\n[self-test] 删字段: breaking=1 additive=0 expect=1/0 OK\n[self-test] 改类型: breaking=1 additive=0 expect=1/0 OK\n[self-test] 纯新增: breaking=0 additive=2 expect=0/2 OK\n[self-test] major 解析 OK\nself_test_failed=0"
+    },
+    "api-export-self-test": {
+      "ok": true,
+      "rc": 0,
+      "output": "self-test ok"
+    },
+    "flyway-integrity": {
+      "ok": true,
+      "rc": 0,
+      "output": " 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24]\n  note 20261116 的 _NN 序号不连续：[25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 61, 62, 63]\n  note 20270122 的 _NN 序号不连续：[0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"
+    }
+  }
+}

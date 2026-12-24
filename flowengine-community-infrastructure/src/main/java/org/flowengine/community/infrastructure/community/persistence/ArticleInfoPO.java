@@ -73,6 +73,9 @@ public class ArticleInfoPO {
     /** 审核人ID */
     private String auditUserId;
 
+    /** 状态 */
+    private String status;
+
     /** 创建人 */
     @TableField(fill = FieldFill.INSERT)
     private String createBy;
@@ -254,6 +257,14 @@ public class ArticleInfoPO {
 
     public void setAuditUserId(String auditUserId) {
         this.auditUserId = auditUserId;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public String getCreateBy() {

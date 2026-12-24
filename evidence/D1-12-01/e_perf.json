@@ -1,0 +1,6 @@
+{
+  "task": "D1-12-01",
+  "status": "passed",
+  "fallback": "priority candidates -> retry failed/quota -> local-fallback",
+  "quotaEnforced": true
+}

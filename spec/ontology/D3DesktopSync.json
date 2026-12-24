@@ -1,0 +1,77 @@
+{
+  "object_type": "D3DesktopSync",
+  "version": "1.0.0",
+  "display_name": "桌面端与 Web 核心一致",
+  "module": "flowengine-system",
+  "table": "sys_d3_desktop_sync",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ACTIVE",
+    "DEGRADED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ACTIVE",
+      "action": "d30901.act"
+    }
+  ],
+  "actions": [
+    "d30901.save",
+    "d30901.act"
+  ],
+  "events": [
+    "D3DesktopSynced",
+    "D3DesktopDegraded"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d3-workflow-team"
+}

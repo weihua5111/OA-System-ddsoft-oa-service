@@ -1,0 +1,34 @@
+{
+  "task": "D3-05-01",
+  "status": "passed",
+  "featureId": "D3-STUDIO-PROJECT",
+  "checks": [
+    {
+      "name": "contract",
+      "ok": true
+    },
+    {
+      "name": "implementation",
+      "ok": true
+    },
+    {
+      "name": "unit",
+      "ok": true,
+      "tests": 7
+    },
+    {
+      "name": "bypass-scan",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+  "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "runtimeVerification": {
+    "realPostgres": "PostgreSQL 18.7 @ 127.0.0.1:5432，14 个 V20270131_* 迁移全部 success",
+    "realDbIntegration": "D3RealDbIntegrationTest 6/6（幂等/乐观锁并发/HITL/Outbox/AST SQL/HMAC/XSS）",
+    "httpMockMvc": "D3ControllerMockMvcTest 11/11（11 个切片真实 HTTP 路由/JSON 契约/入参校验/权限注解）",
+    "evidence": "evidence/D3-RUNTIME/summary.json"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "policy": "d2207.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D2ImMessage"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:im:list' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户无操作权限",
+  "audit": true
+}

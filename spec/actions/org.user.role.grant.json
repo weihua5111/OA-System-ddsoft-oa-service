@@ -1,0 +1,48 @@
+{
+  "action": "org.user.role.grant",
+  "version": "1.0.0",
+  "object_type": "User",
+  "display_name": "用户授权角色",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:user:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/org-user-role-grant.input.json",
+  "output_schema": "spec/schema/action/org-user-role-grant.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "UserRolesGranted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行用户授权角色，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "user_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:user:edit"
+  ],
+  "effects": [
+    "User state mutated by org.user.role.grant",
+    "emit UserRolesGranted"
+  ],
+  "dry_run": true
+}

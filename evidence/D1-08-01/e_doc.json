@@ -1,0 +1,16 @@
+{
+  "task": "D1-08-01",
+  "status": "passed",
+  "catalogEndpoint": "GET /digital-employees",
+  "manifestFields": [
+    "code",
+    "name",
+    "owner",
+    "version",
+    "permissions",
+    "kpis",
+    "evalSuite",
+    "budget",
+    "rollbackVersion"
+  ]
+}

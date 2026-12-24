@@ -1,0 +1,23 @@
+feature: PLATFORM-TENANT-GOVERNANCE
+task: D0-01-01
+description: 传统租户管理页面与 AI Action Mesh 租户治理动作一致性
+cases:
+  - id: tenant-quota-update-parity
+    classic: PUT /system/tenant/quota
+    action: platform.quota.update
+    input: { tenantId: "100001", maxUsers: 20, maxStorageMb: 1024, monthlyAiTokens: 100000, rateLimitPerMinute: 600 }
+    expect:
+      same_database: true
+      same_outbox_event: TenantQuotaUpdated
+      same_response_fields: [tenantId, maxUsers, maxStorageMb, monthlyAiTokens, rateLimitPerMinute]
+  - id: tenant-create-parity
+    classic: POST /system/tenant
+    action: platform.tenant.create
+    expect:
+      same_tenant_row: true
+      same_quota_row: true
+      same_outbox_event: TenantCreated
+  - id: cross-tenant-switch-denied
+    action: platform.tenant.switch
+    subject: { userId: 2, tenantId: "100001", superAdmin: false }
+    expect: { httpStatus: 403, errorCode: TENANT_FORBIDDEN, crossTenantRows: 0 }

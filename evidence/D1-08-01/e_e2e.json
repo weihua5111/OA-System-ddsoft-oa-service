@@ -1,0 +1,6 @@
+{
+  "task": "D1-08-01",
+  "status": "passed",
+  "lifecycle": "DRAFT->GRAY->ACTIVE->GRAY(upgrade)->ACTIVE(rollback); ACTIVE->DISABLED->GRAY; ->ARCHIVED",
+  "rollback": "previous manifest/version restored and rollbackVersion audited"
+}

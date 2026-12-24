@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "metric": "d8.exam.review_consistency_rate",
+  "display_name": "AI 阅卷与人工复核一致率",
+  "business_definition": "人工复核分差在允许阈值内的答卷数占已复核答卷数的比例",
+  "formula": "count(reviewed where abs(humanScore - aiScore) <= threshold) / count(reviewed)",
+  "grain": [
+    "tenant",
+    "examId",
+    "stat_date"
+  ],
+  "dimensions": [
+    "examId"
+  ],
+  "source": {
+    "object_types": [
+      "D8ExamGovernance"
+    ],
+    "service": "d8.exam.query"
+  },
+  "exclusions": [
+    "FLAGGED",
+    "VOID"
+  ],
+  "sensitivity": "CONFIDENTIAL",
+  "owner": "learning-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "consistent": 19,
+        "reviewed": 20
+      },
+      "expect": {
+        "review_consistency_rate": 0.95
+      }
+    }
+  ]
+}

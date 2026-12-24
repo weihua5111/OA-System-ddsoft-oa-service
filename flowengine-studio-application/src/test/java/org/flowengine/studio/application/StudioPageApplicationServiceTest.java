@@ -4,8 +4,11 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.repository.StudioCanvasRepository;
+import org.flowengine.studio.domain.repository.StudioCollabRepository;
 import org.flowengine.studio.domain.repository.StudioEventRepository;
 import org.flowengine.studio.domain.repository.StudioPageRepository;
+import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.repository.StudioVariableRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +61,15 @@ class StudioPageApplicationServiceTest {
     @Mock
     private StudioPreviewCacheInvalidator previewCacheInvalidator;
 
+    @Mock
+    private StudioProjectRepository projectRepository;
+
+    @Mock
+    private StudioCanvasRepository canvasRepository;
+
+    @Mock
+    private StudioCollabRepository collabRepository;
+
     private StudioPageApplicationService service;
     private MockedStatic<LoginHelper> loginHelper;
 
@@ -66,7 +78,7 @@ class StudioPageApplicationServiceTest {
         loginHelper = mockStatic(LoginHelper.class);
         loginHelper.when(LoginHelper::getUserIdStr).thenReturn("1001");
         service = new StudioPageApplicationService(pageRepository, eventRepository, variableRepository,
-                accessGuard, previewCacheInvalidator);
+                accessGuard, previewCacheInvalidator, projectRepository, canvasRepository, collabRepository);
     }
 
     @AfterEach

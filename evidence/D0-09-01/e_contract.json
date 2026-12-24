@@ -1,0 +1,11 @@
+{
+  "task": "D0-09-01",
+  "status": "passed",
+  "newEndpoints": [
+    "POST /open/api/keys",
+    "POST /open/api/keys/{id}/rotate",
+    "DELETE /open/api/keys/{id}"
+  ],
+  "legacyApiCompatible": true,
+  "additiveMigration": "V20270106_01__open_api_governance.sql"
+}

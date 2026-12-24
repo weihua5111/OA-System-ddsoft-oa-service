@@ -1,0 +1,36 @@
+{
+  "object_type": "D3WorkflowModel",
+  "version": "1.0.0",
+  "display_name": "Workflow 模型/设计器/步骤/变量/权限",
+  "module": "flowengine-system",
+  "table": "sys_d3_workflow_model",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false},
+    {"name": "modelKey", "type": "string", "required": true, "pii": false},
+    {"name": "modelName", "type": "string", "required": true, "pii": false},
+    {"name": "version", "type": "int", "required": true, "pii": false},
+    {"name": "status", "type": "string", "required": true, "pii": false, "values": ["DRAFT", "ACTIVE", "DEPRECATED"]},
+    {"name": "origin", "type": "string", "required": true, "pii": false, "values": ["HUMAN", "AI_DRAFT", "LEGACY"]},
+    {"name": "formKey", "type": "string", "required": false, "pii": false},
+    {"name": "stepsJson", "type": "string", "required": true, "pii": false},
+    {"name": "variablesJson", "type": "string", "required": true, "pii": false},
+    {"name": "modelEditorJson", "type": "string", "required": false, "pii": false},
+    {"name": "modelSvgXml", "type": "string", "required": false, "pii": false},
+    {"name": "formJson", "type": "string", "required": false, "pii": false},
+    {"name": "requestKey", "type": "string", "required": false, "pii": false}
+  ],
+  "states": ["DRAFT", "ACTIVE", "DEPRECATED"],
+  "transitions": [
+    {"from": "DRAFT", "to": "ACTIVE", "action": "d30101.publish"},
+    {"from": "ACTIVE", "to": "DEPRECATED", "action": "d30101.publish"}
+  ],
+  "actions": ["d30101.save", "d30101.publish"],
+  "events": ["D3WorkflowModelSaved", "D3WorkflowModelPublished"],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d3-workflow-team"
+}

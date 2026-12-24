@@ -1,0 +1,45 @@
+{
+  "task": "D8-DB",
+  "check": "DB-REGRESSION",
+  "status": "passed",
+  "checkedAt": "2026-12-24T19:53:02+08:00",
+  "database": "postgresql://127.0.0.1:5432/postgres",
+  "method": "executed D8 CREATE TABLE/INDEX IF NOT EXISTS scripts directly; flyway_schema_history untouched",
+  "migrations": [
+    "migrations\\V20270130_01__d8_content_governance.sql",
+    "migrations\\V20270130_02__d8_community_governance.sql",
+    "migrations\\V20270130_03__d8_qa_governance.sql",
+    "migrations\\V20270130_04__d8_exam_governance.sql",
+    "migrations\\V20270130_05__d8_knowledge_governance.sql"
+  ],
+  "tablesBefore": 1350,
+  "tablesAfter": 1355,
+  "flywayVersion": "20270106.01",
+  "flywayVersionAfter": "20270106.01",
+  "expectedTables": {
+    "sys_d8_content_governance": [
+      "uk_d8_content_req",
+      "idx_d8_content_status"
+    ],
+    "sys_d8_community_governance": [
+      "uk_d8_community_req",
+      "idx_d8_community_subject"
+    ],
+    "sys_d8_qa_governance": [
+      "uk_d8_qa_req",
+      "uk_d8_qa_settle",
+      "idx_d8_qa_question"
+    ],
+    "sys_d8_exam_governance": [
+      "uk_d8_exam_req",
+      "uk_d8_exam_publish",
+      "idx_d8_exam_sheet"
+    ],
+    "sys_d8_knowledge_governance": [
+      "uk_d8_knowledge_req",
+      "idx_d8_knowledge_owner"
+    ]
+  },
+  "smoke": "request_key unique constraint enforced; smoke row rolled back",
+  "errors": []
+}

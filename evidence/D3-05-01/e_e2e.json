@@ -1,0 +1,19 @@
+{
+  "task": "D3-05-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/studio-project/list",
+    "POST /d3/studio-project/save",
+    "POST /d3/studio-project/act"
+  ],
+  "unitScenarios": [
+    "shouldBlockXss()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectHighRiskActionWithoutConfirmToken()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldRollbackSnapshot()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

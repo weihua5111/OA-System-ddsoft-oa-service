@@ -1,0 +1,15 @@
+{
+  "policy": "d8.community.moderate",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8CommunityModeration"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'community:group:add'",
+  "require": [],
+  "deny_message": "当前用户无社区内容审核权限",
+  "audit": true
+}

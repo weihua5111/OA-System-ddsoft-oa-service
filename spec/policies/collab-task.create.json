@@ -1,0 +1,11 @@
+{
+  "policy": "collab.task.create",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": ["role:authenticated"],
+  "resources": ["CollabTask"],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:task:add'",
+  "require": [],
+  "deny_message": "当前用户无创建任务权限",
+  "audit": true
+}

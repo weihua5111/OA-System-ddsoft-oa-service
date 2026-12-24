@@ -1,0 +1,19 @@
+{
+  "policy": "org.role.status",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:super_admin",
+    "role:admin",
+    "role:org_admin"
+  ],
+  "resources": [
+    "Role"
+  ],
+  "condition": "subject.tenantId != '' && subject.permissions contains 'system:role:edit'",
+  "require": [
+    "tenant_context"
+  ],
+  "deny_message": "缺少组织治理权限：system:role:edit",
+  "audit": true
+}

@@ -1,0 +1,20 @@
+{
+  "task": "D10-01-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:50:47+08:00",
+  "checks": [
+    {
+      "name": "d100101-ci-cd-artifact",
+      "ok": true,
+      "output": "workflows=8 checks, failed=[], artifact=8a140662677f6ccd6fab321066660abb797c1f8eeaa5e73522abf6b32d98a15d"
+    }
+  ],
+  "evidenceSummary": {
+    "e_artifact": "passed",
+    "e_ci_gate": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 CI 工作流门禁解析与 6.0.0 可执行 jar SHA256 计算",
+  "evidenceConfidence": "high"
+}

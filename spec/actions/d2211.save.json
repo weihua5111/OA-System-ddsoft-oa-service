@@ -1,0 +1,47 @@
+{
+  "action": "d2211.save",
+  "version": "1.0.0",
+  "object_type": "D2QaPost",
+  "display_name": "问答与社区受控写入",
+  "business_definition": "问答与社区受控写入",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "D2QaPost mutated by d2211.save",
+    "emit D2QaAiAnswerDrafted"
+  ],
+  "dry_run": true,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workbench:qa:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d2211.save.input.json",
+  "output_schema": "spec/schema/action/d2211.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D2QaAiAnswerDrafted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

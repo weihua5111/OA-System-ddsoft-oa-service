@@ -1,0 +1,30 @@
+{
+  "task": "D0-05-02",
+  "status": "passed",
+  "checks": {
+    "chunkUpload": [
+      "bounded chunk count",
+      "bounded merged file size",
+      "path segment validation",
+      "resume/exists/chunk endpoints preserved"
+    ],
+    "onlyOffice": [
+      "service present",
+      "config builder present (callback/download/editor URLs)"
+    ],
+    "watermark": [
+      "watermark config controller/service preserved"
+    ],
+    "largeFile": [
+      "request size ceiling shared with chunk merge",
+      "FileUploadSlice domain model present"
+    ]
+  },
+  "classicEndpointsPreserved": [
+    "/admin/file_upload/check-exists",
+    "/admin/file_upload/check-resume",
+    "/admin/file_upload/chunk",
+    "/admin/file_upload/merge"
+  ],
+  "onlyOfficeAndWatermarkUntouched": true
+}

@@ -1,0 +1,12 @@
+{
+  "task": "D0-09-01",
+  "status": "passed",
+  "auditFields": [
+    "keyId",
+    "prefix",
+    "rotatedFrom",
+    "status"
+  ],
+  "deadLetterTable": "sys_webhook_dead_letter",
+  "redaction": "api key plaintext never logged"
+}

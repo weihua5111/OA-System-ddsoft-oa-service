@@ -1,0 +1,15 @@
+{
+  "policy": "d8.exam.grade.ai",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D8ExamGovernance"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'exam:take:answer'",
+  "require": [],
+  "deny_message": "当前用户无AI 辅助阅卷权限",
+  "audit": true
+}

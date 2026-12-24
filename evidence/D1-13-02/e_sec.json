@@ -1,0 +1,8 @@
+{
+  "task": "D1-13-02",
+  "status": "passed",
+  "xss": "dangerous schema/input rejected",
+  "injection": "prompt injection strings rejected on generate",
+  "noArbitraryHtml": true,
+  "noScriptOrExternalLinks": true
+}

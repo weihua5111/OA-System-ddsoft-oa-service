@@ -310,6 +310,13 @@ public class GlobalExceptionHandler {
         log.error("请求地址'{}',响应序列化失败.", requestURI, e);
     }
 
+    /** 数字格式错误（请求体中的数字字段传入非数字）按客户端参数错误返回 400。 */
+    @ExceptionHandler(NumberFormatException.class)
+    public R<Void> handleNumberFormatException(NumberFormatException e, HttpServletRequest request) {
+        log.warn("请求地址'{}',数字参数格式错误: {}", request.getRequestURI(), e.getMessage());
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST, "请求参数格式错误");
+    }
+
     /**
      * 拦截未知的运行时异常
      */

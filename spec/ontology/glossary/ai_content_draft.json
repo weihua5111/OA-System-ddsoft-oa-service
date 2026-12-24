@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "term": "ai_content_draft",
+  "display_name": "AI 内容草稿",
+  "definition": "由智能体生成、带 AI 标识且必须经人工审核才可发布的内容记录",
+  "synonyms": [
+    "智能草稿",
+    "AI 稿件"
+  ],
+  "metric_refs": [
+    "d8.content.published_count"
+  ],
+  "related_object_types": [
+    "D8Content"
+  ],
+  "owner": "content-team"
+}

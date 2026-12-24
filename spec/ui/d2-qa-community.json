@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-qa-community",
+  "version": "1.0.0",
+  "featureId": "D2-QA-COMMUNITY",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/qa-community",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2211.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2211.save",
+    "fallback": "/d2/qa-community"
+  }
+}

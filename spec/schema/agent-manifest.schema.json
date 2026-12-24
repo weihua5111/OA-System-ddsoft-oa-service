@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ddsoft-oa.local/spec/schema/agent-manifest.schema.json",
+  "title": "AgentManifest",
+  "type": "object",
+  "required": [
+    "agent", "version", "employee_id", "display_name", "mission", "allowed_actions",
+    "denied_actions", "max_risk", "requires_human_for", "budget", "memory_scope",
+    "knowledge_scopes", "kpi", "eval_suite", "owner"
+  ],
+  "properties": {
+    "agent": { "type": "string", "pattern": "^[a-z][a-z0-9-]+$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "employee_id": { "type": "string", "pattern": "^DE-[A-Z0-9-]+$" },
+    "display_name": { "type": "string" },
+    "mission": { "type": "string", "minLength": 8 },
+    "allowed_actions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "denied_actions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "max_risk": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "requires_human_for": { "type": "array", "items": { "type": "string" } },
+    "budget": {
+      "type": "object",
+      "required": ["max_steps", "max_tokens_per_task", "max_cost_cny_per_day", "max_duration_seconds"],
+      "properties": {
+        "max_steps": { "type": "integer", "minimum": 1 },
+        "max_tokens_per_task": { "type": "integer", "minimum": 100 },
+        "max_cost_cny_per_day": { "type": "number", "minimum": 0 },
+        "max_duration_seconds": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "memory_scope": { "type": "string" },
+    "knowledge_scopes": { "type": "array", "items": { "type": "string" } },
+    "kpi": { "type": "object" },
+    "eval_suite": { "type": "string" },
+    "owner": { "type": "string" }
+  },
+  "additionalProperties": false
+}

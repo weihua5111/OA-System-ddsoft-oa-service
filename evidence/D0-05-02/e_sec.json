@@ -1,0 +1,10 @@
+{
+  "task": "D0-05-02",
+  "status": "passed",
+  "checks": [
+    "fileHash/fileName path segment validation",
+    "merged size ceiling",
+    "OnlyOffice URL config and access locks tests present",
+    "watermark config access preserved"
+  ]
+}

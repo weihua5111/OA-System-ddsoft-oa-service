@@ -3,6 +3,7 @@ package org.flowengine.infrastructure.form.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.flowengine.infrastructure.form.persistence.FormDesignContentPO;
 import org.flowengine.infrastructure.form.persistence.FormDesignPO;
 
@@ -45,4 +46,10 @@ public interface FormDesignContentMapper extends BaseMapper<FormDesignContentPO>
     List<FormDesignContentPO> selectByFormIdWithPage(@Param("formId") Integer formId, 
                                                       @Param("offset") int offset, 
                                                       @Param("limit") int limit);
+
+    /**
+     * 查询指定表单当前最大版本号（不过滤 del_flag，tenant_id 由多租户拦截器追加）；无记录返回 0
+     */
+    @Select("SELECT COALESCE(MAX(form_version), 0) FROM form_design_content WHERE form_id = #{formId}")
+    int selectMaxVersionByFormId(@Param("formId") Integer formId);
 }

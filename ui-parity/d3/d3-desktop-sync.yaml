@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-09-01 桌面端与 Web 核心一致.
+suite: d3-desktop-sync
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/desktop-sync/save"
+    agentAction: d30901.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/desktop-sync/act"
+    agentAction: d30901.act
+    assert: [state_machine_guarded, tenant_scoped]

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "修改角色入参",
+  "properties": {
+    "tenantId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "long"
+    }
+  },
+  "additionalProperties": true
+}

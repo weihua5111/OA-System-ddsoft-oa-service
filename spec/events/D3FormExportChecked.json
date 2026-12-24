@@ -1,0 +1,16 @@
+{
+  "event": "D3FormExportChecked",
+  "version": "1.0.0",
+  "producer": "flowengine-system",
+  "aggregate": "D3FormFieldPerm",
+  "aggregate_id_field": "aggregateId",
+  "tenant_field": "tenantId",
+  "partition_key": "aggregate_id",
+  "schema": "spec/schema/event/d3formexportchecked.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": [
+    "audit"
+  ],
+  "retention_days": 180
+}

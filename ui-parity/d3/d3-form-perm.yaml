@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity for D3-02-02 表单权限/生命周期/报表/导入导出.
+suite: d3-form-perm
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/form-perm/save"
+    agentAction: d30202.save
+    assert: [invariant_guarded, audit_present]
+  - id: parity-act
+    classic: "POST /d3/form-perm/act"
+    agentAction: d30202.act
+    assert: [state_machine_guarded, tenant_scoped]

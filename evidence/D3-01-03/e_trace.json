@@ -1,0 +1,12 @@
+{
+  "task": "D3-01-03",
+  "status": "passed",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "D3WfAiDrafted",
+    "D3WfAiSimulated",
+    "D3WfAiPublished"
+  ],
+  "idempotency": "(tenant_id, request_key)",
+  "method": "源码与契约静态核对"
+}

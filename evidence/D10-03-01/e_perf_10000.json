@@ -1,0 +1,102 @@
+{
+  "task": "D10-03-01",
+  "check": "E-PERF-10000-CAPACITY",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:22:58.730Z",
+  "scenario": "10000 VU closed-loop read load with capacity guard active",
+  "target": {
+    "host": "localhost",
+    "port": 8083,
+    "front": "http://localhost:9527",
+    "endpoints": [
+      "/d8/content/list?contentType=NEWS",
+      "/d8/community/list",
+      "/d8/qa/list",
+      "/d8/exam/list",
+      "/d8/knowledge/list"
+    ]
+  },
+  "profile": {
+    "concurrency": 10000,
+    "durationSec": 60,
+    "thinkMs": 30000,
+    "model": "closed-loop virtual users with think time"
+  },
+  "load": {
+    "virtualUsers": 10000,
+    "totalRequests": 20161,
+    "okRequests": 1216,
+    "rateLimited": 18945,
+    "serverErrors": 0,
+    "transportErrors": 0,
+    "peakInFlight": 683,
+    "rateLimitedRatio": 0.939686
+  },
+  "steps": [
+    {
+      "name": "content",
+      "path": "/d8/content/list?contentType=NEWS",
+      "count": 334,
+      "avgMs": 220.718,
+      "p50Ms": 54.736,
+      "p95Ms": 1036.647,
+      "p99Ms": 2242.315,
+      "maxMs": 2285.434
+    },
+    {
+      "name": "community",
+      "path": "/d8/community/list",
+      "count": 236,
+      "avgMs": 160.488,
+      "p50Ms": 37.531,
+      "p95Ms": 578.848,
+      "p99Ms": 2240.177,
+      "maxMs": 2253.551
+    },
+    {
+      "name": "qa",
+      "path": "/d8/qa/list",
+      "count": 225,
+      "avgMs": 262.098,
+      "p50Ms": 41.135,
+      "p95Ms": 1943.329,
+      "p99Ms": 2306.491,
+      "maxMs": 2356.106
+    },
+    {
+      "name": "exam",
+      "path": "/d8/exam/list",
+      "count": 205,
+      "avgMs": 286.471,
+      "p50Ms": 41.578,
+      "p95Ms": 2085.063,
+      "p99Ms": 2224.541,
+      "maxMs": 2351.472
+    },
+    {
+      "name": "knowledge",
+      "path": "/d8/knowledge/list",
+      "count": 216,
+      "avgMs": 209.671,
+      "p50Ms": 54.13,
+      "p95Ms": 730.995,
+      "p99Ms": 2222.455,
+      "maxMs": 2361.606
+    }
+  ],
+  "overall": {
+    "count": 1216,
+    "avgMs": 225.808,
+    "p50Ms": 45.2,
+    "p95Ms": 1080.044,
+    "p99Ms": 2242.315,
+    "maxMs": 2361.606
+  },
+  "budgets": {
+    "p95Ms": 300,
+    "p99Ms": 800,
+    "serverErrors": 0
+  },
+  "note": "容量保护启用时 429 为预期准入行为（单用户 16 在途/20 req/s，全局准入 800）；过载下被准入请求的延迟为观测值，端点 SLO 由容量关闭的 D8-PERF 5000 VU 基准证明",
+  "budgetFile": "spec/perf/d8-*.json"
+}

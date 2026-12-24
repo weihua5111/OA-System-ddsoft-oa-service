@@ -1,0 +1,21 @@
+{
+  "task": "D10-02-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:51:21+08:00",
+  "checks": [
+    {
+      "name": "d100201-test-pyramid-quality",
+      "ok": true,
+      "output": "unit=334 gate=8 eval=300 parity=5/5 dup=0.0244 maxCC=14"
+    }
+  ],
+  "evidenceSummary": {
+    "e_code_quality": "passed",
+    "e_parity_harness": "passed",
+    "e_test_pyramid": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实读取 Surefire 291+ 单测、执行门禁自测/D8 评测/Playwright 真机 Parity 并度量重复率与圈复杂度",
+  "evidenceConfidence": "high"
+}

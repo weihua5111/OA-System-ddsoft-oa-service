@@ -20,13 +20,16 @@ import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.bo.SysTenantBo;
+import org.flowengine.system.domain.bo.TenantQuotaBo;
 import org.flowengine.system.domain.vo.SysTenantVo;
 import org.flowengine.system.service.ISysTenantService;
+import org.flowengine.system.service.TenantGovernanceActionPort;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 租户管理
@@ -40,6 +43,7 @@ import java.util.List;
 public class SysTenantController extends BaseController {
 
     private final ISysTenantService tenantService;
+    private final TenantGovernanceActionPort tenantActionPort;
 
     /**
      * 查询租户列表
@@ -89,7 +93,7 @@ public class SysTenantController extends BaseController {
         if (!tenantService.checkCompanyNameUnique(bo)) {
             return R.fail("新增租户'" + bo.getCompanyName() + "'失败，企业名称已存在");
         }
-        return toAjax(TenantHelper.ignore(() -> tenantService.insertByBo(bo)));
+        return toAjax(tenantActionPort.createTenant(bo) != null);
     }
 
     /**
@@ -105,7 +109,7 @@ public class SysTenantController extends BaseController {
         if (!tenantService.checkCompanyNameUnique(bo)) {
             return R.fail("修改租户'" + bo.getCompanyName() + "'失败，公司名称已存在");
         }
-        return toAjax(tenantService.updateByBo(bo));
+        return toAjax(tenantActionPort.updateTenant(bo) != null);
     }
 
     /**
@@ -118,7 +122,7 @@ public class SysTenantController extends BaseController {
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysTenantBo bo) {
         tenantService.checkTenantAllowed(bo.getTenantId());
-        return toAjax(tenantService.updateTenantStatus(bo));
+        return toAjax(tenantActionPort.changeTenantStatus(bo) != null);
     }
 
     /**
@@ -143,7 +147,7 @@ public class SysTenantController extends BaseController {
     @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @GetMapping("/dynamic/{tenantId}")
     public R<Void> dynamicTenant(@NotBlank(message = "租户ID不能为空") @PathVariable String tenantId) {
-        TenantHelper.setDynamic(tenantId, true);
+        tenantActionPort.switchTenant(tenantId);
         return R.ok();
     }
 
@@ -170,7 +174,31 @@ public class SysTenantController extends BaseController {
     @GetMapping("/syncTenantPackage")
     public R<Void> syncTenantPackage(@NotBlank(message = "租户ID不能为空") String tenantId,
                                      @NotNull(message = "套餐ID不能为空") Long packageId) {
-        return toAjax(TenantHelper.ignore(() -> tenantService.syncTenantPackage(tenantId, packageId)));
+        return toAjax(tenantActionPort.syncTenantPackage(tenantId, packageId) != null);
+    }
+
+    /**
+     * 查询租户配额与实时用量（platform.quota.get）。
+     */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
+    @SaCheckPermission("system:tenant:query")
+    @GetMapping("/quota/{tenantId}")
+    public R<Map<String, Object>> getQuota(@NotBlank(message = "租户ID不能为空") @PathVariable String tenantId) {
+        return R.ok(tenantActionPort.getQuota(tenantId));
+    }
+
+    /**
+     * 调整租户配额（platform.quota.update）：同步用户名额并写审计事件。
+     */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
+    @SaCheckPermission("system:tenant:edit")
+    @Log(title = "租户配额", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping("/quota")
+    public R<Void> updateQuota(@Validated @RequestBody TenantQuotaBo bo) {
+        tenantActionPort.updateQuota(bo.getTenantId(), bo.getMaxUsers(), bo.getMaxStorageMb(),
+                bo.getMonthlyAiTokens(), bo.getRateLimitPerMinute());
+        return R.ok();
     }
 
     /**

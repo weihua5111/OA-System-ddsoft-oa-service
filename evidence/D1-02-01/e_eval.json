@@ -1,0 +1,8 @@
+{
+  "task": "D1-02-01",
+  "status": "passed",
+  "relevanceStrategy": "focus match on field name +40 / value +30, required +10",
+  "relevanceFloor": 0.95,
+  "tokenBudgetDefault": 1200,
+  "maxRelations": 3
+}

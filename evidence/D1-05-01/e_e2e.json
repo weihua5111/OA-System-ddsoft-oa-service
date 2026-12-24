@@ -1,0 +1,27 @@
+{
+  "task": "D1-05-01",
+  "status": "passed",
+  "lifecycle": [
+    "createDraft -> DRAFT",
+    "submit -> PENDING_APPROVAL",
+    "approve#1 -> approved_by_1",
+    "approve#2 -> ACTIVE + old ACTIVE DEPRECATED",
+    "rollback -> target ACTIVE"
+  ],
+  "capabilityToken": {
+    "prefix": "cap_",
+    "ttlMinutes": 5,
+    "boundTo": [
+      "action",
+      "resourceId",
+      "tenantId"
+    ]
+  },
+  "unitTests": [
+    "dual approval self-approval rejected",
+    "conflict detection",
+    "DSL test evaluation",
+    "capability token verify scope",
+    "policy deny overrides lower priority allow"
+  ]
+}

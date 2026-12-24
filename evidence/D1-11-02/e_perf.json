@@ -1,0 +1,6 @@
+{
+  "task": "D1-11-02",
+  "status": "passed",
+  "cacheTtlSeconds": 30,
+  "statsEndpoint": "GET /knowledge/cache/stats"
+}

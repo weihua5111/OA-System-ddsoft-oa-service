@@ -377,6 +377,11 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
     }
 
     @Override
+    public int selectMaxFieldVersionNo(String formId, String fieldProp) {
+        return fieldVersionRepository.selectMaxVersionNo(formId, fieldProp);
+    }
+
+    @Override
     public boolean deleteFieldVersion(String id) {
         return fieldVersionRepository.deleteById(id);
     }

@@ -1,0 +1,7 @@
+{
+  "task": "D1-06-02",
+  "status": "passed",
+  "budgetBypass": "server-side min/max clamp; client cannot exceed caps",
+  "override": "human resume marks HUMAN_OVERRIDE and degraded=true with persisted audit",
+  "deadLetterReplay": "permission-protected, tenant-scoped, bounded budget extension"
+}

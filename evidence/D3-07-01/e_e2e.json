@@ -1,0 +1,19 @@
+{
+  "task": "D3-07-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/query-def/list",
+    "POST /d3/query-def/save",
+    "POST /d3/query-def/act"
+  ],
+  "unitScenarios": [
+    "shouldBlockDmlSql()",
+    "shouldExecuteAfterConfirm()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectHighRiskActionWithoutConfirmToken()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

@@ -1,0 +1,15 @@
+suite: d8-content-center-parity
+version: "1.0.0"
+cases:
+  - id: parity-01
+    classic: "/info"
+    agentAction: d8.content.draft
+    assert: ["classic content publish/carousel/column tree", object_fields_equal, audit_present, event_present]
+  - id: parity-02
+    classic: "/info"
+    agentAction: d8.content.draft
+    assert: ["agent draft + human review", object_fields_equal, audit_present, event_present]
+  - id: parity-03
+    classic: "/info"
+    agentAction: d8.content.draft
+    assert: ["column permission and legacy link", object_fields_equal, audit_present, event_present]

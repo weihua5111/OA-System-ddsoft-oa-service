@@ -1,0 +1,12 @@
+{
+  "task": "D10-04-01",
+  "check": "e_audit",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:47+00:00",
+  "ok": true,
+  "outboxPublished": 769,
+  "publishRate": 1.0,
+  "d8EventEnvelopeSuites": 5,
+  "appendOnlyConstraint": true,
+  "immutabilityScope": "D8 写路径仅 INSERT sys_event_outbox，无 DELETE/UPDATE；完整库级不可篡改性由部署审计策略保障"
+}

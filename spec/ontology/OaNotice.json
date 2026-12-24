@@ -1,0 +1,24 @@
+{
+  "object_type": "OaNotice",
+  "version": "1.0.0",
+  "display_name": "OA 公告",
+  "module": "flowengine-notice-api",
+  "table": "fe_oa_notice",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {"name": "id", "type": "long", "required": true, "pii": false},
+    {"name": "title", "type": "string", "required": true, "pii": false},
+    {"name": "content", "type": "text", "required": false, "pii": false},
+    {"name": "status", "type": "enum", "required": true, "values": ["DRAFT", "PUBLISHED"]},
+    {"name": "tenantId", "type": "string", "required": true, "pii": false}
+  ],
+  "states": ["DRAFT", "PUBLISHED"],
+  "transitions": [{"from": "DRAFT", "to": "PUBLISHED", "action": "notice.publish"}],
+  "actions": ["notice.publish"],
+  "events": ["NoticePublished"],
+  "context_providers": ["notice.context.standard"],
+  "relations": [],
+  "owner": "notice-team"
+}

@@ -1,0 +1,14 @@
+{
+  "task": "D0-01-02",
+  "status": "passed",
+  "cases": [
+    "aiContextAndOutbox_shouldRejectBlankTenant",
+    "collabTaskCrossTenantAction_shouldRejectBeforeWriteAndOutbox",
+    "crossTenantRequest_shouldBeRejectedAndAudited",
+    "crossTenantResource_shouldBeRejected",
+    "missingTenantContext_shouldBeRejectedAndAudited",
+    "requestFilter_shouldExposeTenantIdInMdcAndClearAfterChain",
+    "sameTenantAndExplicitBind_shouldPass"
+  ],
+  "detail": "tests=7, failures=0, errors=0, skipped=0, missing=[]"
+}

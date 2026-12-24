@@ -1,0 +1,9 @@
+{
+  "task": "D1-02-01",
+  "status": "passed",
+  "maskBeforeSerialize": true,
+  "piiMaskForNonAdmin": "***",
+  "permissionFiltered": true,
+  "tenantIsolated": true,
+  "unauthorizedFieldCount": 0
+}

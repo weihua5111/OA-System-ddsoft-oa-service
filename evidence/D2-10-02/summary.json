@@ -1,0 +1,26 @@
+{
+  "task": "D2-10-02",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T21:34:02+08:00",
+  "checks": [
+    {
+      "name": "d21002-d2",
+      "ok": true,
+      "output": "D2-10-02 verified: dual-track surefire 6/6 PASS; delegate wired; permissions registered; spec-lint PASS; bypass violations=0; executable evidence e_e2e/e_parity/e_sec/e_trace/e_perf PASS"
+    }
+  ],
+  "evidenceSummary": {
+    "e_e2e": "passed",
+    "e_parity": "passed",
+    "e_perf": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed",
+    "e_unit": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

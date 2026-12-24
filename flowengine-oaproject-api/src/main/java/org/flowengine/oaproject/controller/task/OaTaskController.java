@@ -6,10 +6,12 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.oaproject.task.application.dto.*;
+import org.flowengine.oaproject.task.application.service.CollabTaskActionService;
 import org.flowengine.oaproject.task.application.service.OaTaskCalendarService;
 import org.flowengine.oaproject.task.application.service.OaTaskLoadService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskConstants;
+import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * OA任务管理Controller
@@ -34,13 +37,16 @@ public class OaTaskController extends OaTaskBaseController {
     private final OaTaskService taskService;
     private final OaTaskCalendarService calendarService;
     private final OaTaskLoadService loadService;
+    private final CollabTaskActionService actionService;
 
     public OaTaskController(OaTaskService taskService,
                             OaTaskCalendarService calendarService,
-                            OaTaskLoadService loadService) {
+                            OaTaskLoadService loadService,
+                            CollabTaskActionService actionService) {
         this.taskService = taskService;
         this.calendarService = calendarService;
         this.loadService = loadService;
+        this.actionService = actionService;
     }
 
     // ==================== 任务基础CRUD ====================
@@ -104,7 +110,8 @@ public class OaTaskController extends OaTaskBaseController {
         long start = System.currentTimeMillis();
         Long userId = getCurrentUserId();
         String userName = getCurrentUserUserName();
-        Long id = taskService.createTask(dto, userId, userName);
+        Map<String, Object> result = actionService.create(userId, userName, dto);
+        Long id = ((Number) result.get("taskId")).longValue();
         log.info("[Performance] Task created, id={}, cost={}ms", id, System.currentTimeMillis() - start);
         return R.ok(id);
     }
@@ -119,7 +126,7 @@ public class OaTaskController extends OaTaskBaseController {
         long start = System.currentTimeMillis();
         Long userId = getCurrentUserId();
         String userName = getCurrentUserUserName();
-        taskService.updateTask(dto, userId, userName);
+        actionService.update(userId, userName, dto);
         log.info("[Performance] Task updated, id={}, cost={}ms", dto.id(), System.currentTimeMillis() - start);
         return R.ok();
     }
@@ -159,6 +166,10 @@ public class OaTaskController extends OaTaskBaseController {
     @SaCheckPermission("task:task:edit")
     public R<?> updateStatus(@PathVariable Long id, @RequestParam Integer status,
                              @RequestParam(required = false) String reason) {
+        if (status != null && status == OaTaskStatus.COMPLETED) {
+            actionService.complete(getCurrentUserId(), getCurrentUserUserName(), id);
+            return R.ok();
+        }
         taskService.updateTaskStatus(id, status, reason, getCurrentUserId(), getCurrentUserUserName());
         return R.ok();
     }
@@ -181,7 +192,7 @@ public class OaTaskController extends OaTaskBaseController {
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:task:finish")
     public R<?> finishTask(@PathVariable Long id) {
-        taskService.finishTask(id, getCurrentUserId(), getCurrentUserUserName());
+        actionService.complete(getCurrentUserId(), getCurrentUserUserName(), id);
         return R.ok();
     }
 
@@ -270,7 +281,7 @@ public class OaTaskController extends OaTaskBaseController {
     @SaCheckPermission("task:task:assign")
     public R<?> assignExecutor(@PathVariable Long id, @RequestParam Long executorId,
                               @RequestParam String executorName) {
-        taskService.assignExecutor(id, executorId, executorName, getCurrentUserId(), getCurrentUserUserName());
+        actionService.assign(getCurrentUserId(), getCurrentUserUserName(), id, executorId, executorName);
         return R.ok();
     }
 

@@ -1,0 +1,19 @@
+{
+  "task": "D3-01-03",
+  "status": "passed",
+  "tests": 9,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "shouldForbidAiPublish()",
+    "shouldPublishAfterConfirm()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectDraftWithoutNodes()",
+    "shouldRejectHighRiskActionWithoutConfirmToken()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()",
+    "shouldSimulateDraft()"
+  ],
+  "method": "JUnit Platform Console Standalone 真实执行 Mockito 单测"
+}

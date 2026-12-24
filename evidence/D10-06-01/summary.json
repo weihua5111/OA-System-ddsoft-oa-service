@@ -1,0 +1,22 @@
+{
+  "task": "D10-06-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:52:00+08:00",
+  "checks": [
+    {
+      "name": "d100601-version-compat",
+      "ok": true,
+      "output": "semver=6.0.0 rollback=[True, True, True, True, True] adr=5"
+    }
+  ],
+  "evidenceSummary": {
+    "e_api_compat": "passed",
+    "e_rollback": "passed",
+    "e_upgrade_drill": "passed",
+    "e_version_policy": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 API 兼容/Flyway 完整性/回滚脚本与升级预检门禁",
+  "evidenceConfidence": "medium"
+}

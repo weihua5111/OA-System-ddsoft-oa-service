@@ -1,0 +1,15 @@
+{
+  "policy": "d8.community.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D8CommunityModeration"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'community:group:query'",
+  "require": [],
+  "deny_message": "当前用户无查询社区治理记录权限",
+  "audit": true
+}

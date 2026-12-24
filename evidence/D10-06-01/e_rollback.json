@@ -1,0 +1,30 @@
+{
+  "task": "D10-06-01",
+  "check": "e_rollback",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:00+00:00",
+  "ok": true,
+  "versions": [
+    "V20270130_01",
+    "V20270130_02",
+    "V20270130_03",
+    "V20270130_04",
+    "V20270130_05"
+  ],
+  "forwardOnly": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "rollbackScripts": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "featureFlagsPresent": true,
+  "rollbackTargetMinutes": 5
+}

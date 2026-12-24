@@ -1,0 +1,49 @@
+{
+  "action": "d8.content.draft",
+  "version": "1.0.0",
+  "object_type": "D8Content",
+  "display_name": "生成内容草稿",
+  "business_definition": "按栏目与内容类型生成文章/轮播/公告草稿，拦截脚本注入，不自动发布",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "XSS check passed"
+  ],
+  "effects": [
+    "D8Content.status: DRAFT",
+    "emit D8ContentDrafted"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "system:notice:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.content.draft.input.json",
+  "output_schema": "spec/schema/action/d8.content.draft.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8ContentDrafted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

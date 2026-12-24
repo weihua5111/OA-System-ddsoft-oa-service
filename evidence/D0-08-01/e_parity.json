@@ -1,0 +1,9 @@
+{
+  "task": "D0-08-01",
+  "status": "passed",
+  "menuRoutesPreserved": true,
+  "breadcrumb": true,
+  "legacyRouteParam": true,
+  "intentAction": "navigate",
+  "compatLegacyUrl": true
+}

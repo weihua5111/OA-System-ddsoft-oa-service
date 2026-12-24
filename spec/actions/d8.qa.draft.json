@@ -1,0 +1,49 @@
+{
+  "action": "d8.qa.draft",
+  "version": "1.0.0",
+  "object_type": "D8QaGovernance",
+  "display_name": "生成 AI 回答草稿",
+  "business_definition": "生成带 AI 标识的回答草稿并计算与既有回答的重复度，不直接采纳或结算",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "XSS check passed"
+  ],
+  "effects": [
+    "D8QaGovernance.status: DRAFT",
+    "emit D8QaDraftCreated"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "answer:answer:publish"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.qa.draft.input.json",
+  "output_schema": "spec/schema/action/d8.qa.draft.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D8QaDraftCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

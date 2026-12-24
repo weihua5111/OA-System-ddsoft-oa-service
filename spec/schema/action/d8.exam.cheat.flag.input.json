@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "examId"
+  ],
+  "properties": {
+    "examId": {
+      "type": "string"
+    },
+    "answerSheetId": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

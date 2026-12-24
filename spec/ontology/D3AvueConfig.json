@@ -1,0 +1,77 @@
+{
+  "object_type": "D3AvueConfig",
+  "version": "1.0.0",
+  "display_name": "AVUE 配置/绑定/数据/字段迁移/自由流/元数据",
+  "module": "flowengine-system",
+  "table": "sys_d3_avue_config",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ACTIVE"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ACTIVE",
+      "action": "d30401.act"
+    }
+  ],
+  "actions": [
+    "d30401.save",
+    "d30401.act"
+  ],
+  "events": [
+    "D3AvueConfigSaved",
+    "D3AvueFieldMigrated",
+    "D3AvueRolledBack"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d3-workflow-team"
+}

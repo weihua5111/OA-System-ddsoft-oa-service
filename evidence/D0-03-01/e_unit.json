@@ -1,0 +1,13 @@
+{
+  "task": "D0-03-01",
+  "status": "passed",
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "aiUpdateWithConfirmShouldWriteAndRecordVersion",
+    "aiUpdateWithoutConfirmShouldFailBeforeWriteAndVersion",
+    "withoutPermissionShouldRejectWithConfigForbidden"
+  ]
+}

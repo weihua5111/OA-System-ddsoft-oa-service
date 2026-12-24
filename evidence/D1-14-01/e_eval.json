@@ -1,0 +1,15 @@
+{
+  "task": "D1-14-01",
+  "status": "passed",
+  "goldenSet": "suite cases expected/actual",
+  "targets": [
+    "MODEL",
+    "PROMPT",
+    "SKILL",
+    "AGENT",
+    "WORKFLOW"
+  ],
+  "ciGate": "latest run must PASSED and gatePassed",
+  "failureRegressionWindow": "24h",
+  "traceReplay": "replayRun preserves score/status reproducible"
+}

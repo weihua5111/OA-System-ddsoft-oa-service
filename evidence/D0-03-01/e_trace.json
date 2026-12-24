@@ -1,0 +1,22 @@
+{
+  "task": "D0-03-01",
+  "status": "passed",
+  "auditStore": "sys_config_version",
+  "fields": [
+    "version_no",
+    "change_type",
+    "rollback_from",
+    "created_by",
+    "created_at",
+    "config_key",
+    "config_value"
+  ],
+  "changeTypes": [
+    "INSERT",
+    "BEFORE_UPDATE",
+    "UPDATE",
+    "BEFORE_DELETE",
+    "ROLLBACK"
+  ],
+  "rollbackSupported": true
+}

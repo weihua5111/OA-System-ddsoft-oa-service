@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-personal-space",
+  "version": "1.0.0",
+  "featureId": "D2-PERSONAL-SPACE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/personal-space",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2203.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2203.save",
+    "fallback": "/d2/personal-space"
+  }
+}

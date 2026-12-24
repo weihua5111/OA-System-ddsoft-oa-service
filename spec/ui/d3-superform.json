@@ -1,0 +1,24 @@
+{
+  "uiSchemaId": "d3-superform",
+  "version": "1.0.0",
+  "featureId": "D3-SUPERFORM",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/superform",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30301.save",
+        "d30301.act"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d30301.save",
+    "act": "d30301.act",
+    "fallback": "/d3/superform"
+  }
+}

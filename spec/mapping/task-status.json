@@ -1,0 +1,71 @@
+{
+  "generatedBy": "人工维护（契约层）",
+  "decidedAt": "2026-12-24",
+  "purpose": "任务状态编码的单一事实源：领域 9 态、允许流转、以及 AI 能力侧读写编码的口径。",
+  "domainEnum": {
+    "source": "flowengine-oaproject-domain/src/main/java/org/flowengine/oaproject/task/common/constant/OaTaskStatus.java",
+    "states": [
+      { "code": 1, "name": "草稿", "constant": "DRAFT" },
+      { "code": 2, "name": "待开始", "constant": "PENDING" },
+      { "code": 3, "name": "进行中", "constant": "IN_PROGRESS" },
+      { "code": 4, "name": "待提交", "constant": "SUBMITTED" },
+      { "code": 5, "name": "待验收", "constant": "ACCEPTING" },
+      { "code": 6, "name": "已完成", "constant": "COMPLETED" },
+      { "code": 7, "name": "已暂停", "constant": "PAUSED" },
+      { "code": 8, "name": "已取消", "constant": "CANCELLED" },
+      { "code": 9, "name": "已结束(作废)", "constant": "CLOSED" }
+    ],
+    "allowedTransitions": {
+      "1": [2, 8, 9],
+      "2": [3, 8, 9],
+      "3": [4, 7, 8, 9],
+      "4": [5, 3, 9],
+      "5": [6, 3, 9],
+      "6": [3],
+      "7": [3, 9],
+      "8": [],
+      "9": []
+    },
+    "notes": [
+      "领域 updateTaskStatus 对任务负责人放宽流转限制（负责人可跳态），非负责人按上表校验。",
+      "置为 6(已完成) 时领域会写 complete_time / actual_end / progress=100；由 6 重开时清除这些字段。",
+      "置为 3(进行中) 时领域会校验前置任务是否已完成。"
+    ]
+  },
+  "capabilitySide": {
+    "read": {
+      "capabilities": ["task.list", "task.detail"],
+      "behavior": "直接返回数据库 status 原始值（领域 9 态编码），未返回状态名。",
+      "evidence": [
+        "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaBizCapabilities.java:47",
+        "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java:129"
+      ]
+    },
+    "write": {
+      "capabilities": ["task.status.update", "task.update"],
+      "schemaDescription": "status 仅描述为「新状态值」，minimum 0 / maximum 20，未枚举任何取值含义。",
+      "legacyBehavior": "直写 SQL 把 status=3 当作「已完成」：写 complete_time=NOW() 且 progress=100。",
+      "evidence": [
+        "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java:190-199"
+      ]
+    },
+    "conflict": "同一能力读写编码不一致：读侧 3=进行中，写侧 3=已完成。模型读到「进行中(3)」后写回 3，会把任务直接标成已完成。",
+    "severity": "高（会写坏任务状态，且模型无法从 schema 察觉）"
+  },
+  "resolution": {
+    "status": "已决策（2026-12-24）",
+    "decision": "写侧统一为领域 9 态编码（恒等映射），读侧补 statusName 字段；废弃写侧「3=已完成」的旧语义。",
+    "rationale": "能力侧并不存在稳定可保留的外部编码——写侧 schema 从未枚举取值，唯一的特殊语义只有「3=已完成」，而它与读侧直接冲突。保留它等于保留一个会写坏数据的缺陷。",
+    "rejected": "保留旧编码并用映射表把 3 转为 6：模型读到的 3 是「进行中」，写回 3 仍会被转成「已完成」，缺陷不消除。",
+    "implemented": [
+      "task.status.update 改为经 OaActionGateway → CollabTaskActionService#updateStatus → OaTaskService#updateTaskStatus，status 校验收敛为 1～9，schema 描述枚举 9 个状态",
+      "task.list / task.detail 增加 statusName 字段（OaCapabilitySupport#taskStatusName）",
+      "流转合法性、负责人跳态放宽、前置任务校验、完成态副作用（完成时间/进度=100）与重开清理全部交由领域服务"
+    ],
+    "followUps": [
+      "状态变更暂未追加 Outbox 事件：契约包 spec/events 尚无状态变更事件，避免产生无契约事件；补契约后再接",
+      "OaCapabilitySupport#taskStatusName 镜像了领域枚举 OaTaskStatus，领域变更时需同步，建议门禁补一致性校验",
+      "task.update 仍为直写（其 status 参数同样是旧语义），下一批改造"
+    ]
+  }
+}

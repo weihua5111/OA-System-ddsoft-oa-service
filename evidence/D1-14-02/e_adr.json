@@ -1,0 +1,10 @@
+{
+  "task": "D1-14-02",
+  "status": "passed",
+  "adr": "docs/adr/ADR-EVAL-001-shadow-rollback-self-evolution.md",
+  "approvalRecord": [
+    "approver",
+    "status",
+    "rejectReason"
+  ]
+}

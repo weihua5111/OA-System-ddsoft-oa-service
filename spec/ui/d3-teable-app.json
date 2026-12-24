@@ -1,0 +1,24 @@
+{
+  "uiSchemaId": "d3-teable-app",
+  "version": "1.0.0",
+  "featureId": "D3-TEABLE-APP",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d3/teable-app",
+    "component": "src/views/d3/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d30601.save",
+        "d30601.act"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d30601.save",
+    "act": "d30601.act",
+    "fallback": "/d3/teable-app"
+  }
+}

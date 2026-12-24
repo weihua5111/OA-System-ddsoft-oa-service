@@ -1,0 +1,48 @@
+{
+  "action": "d30102.start",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "Workflow 实例发起",
+  "business_definition": "Workflow 实例发起",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "conditional update enforces RUNNING + assignee/starter"
+  ],
+  "effects": [
+    "D3WorkflowInstance state transition or audit event",
+    "emit D3WorkflowInstanceStarted"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workflow:step:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30102.start.input.json",
+  "output_schema": "spec/schema/action/d30102.start.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceStarted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

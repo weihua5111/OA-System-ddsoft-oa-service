@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DDSOFT OA 文档站</title>
+  <style>
+    :root { --bg:#f7f8fa; --ink:#1a1d22; --muted:#57606a; --line:#e2e5ea; --accent:#2457a6; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:960px; margin:0 auto; padding:40px 24px 64px; }
+    h1 { font-size:26px; margin:0 0 8px; letter-spacing:.01em; }
+    p.lead { color:var(--muted); margin:0 0 32px; }
+    section { border-top:1px solid var(--line); padding:20px 0; }
+    h2 { font-size:16px; margin:0 0 12px; }
+    ul { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:8px 20px; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    li { padding:4px 0; }
+    code { font:12px/1.4 ui-monospace,Consolas,monospace; color:var(--muted); }
+    footer { border-top:1px solid var(--line); padding-top:16px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DDSOFT OA 文档站</h1>
+  <p class="lead">架构规划、可执行契约、SDK 与工程门禁的统一索引。所有链接指向仓库内真实文件。</p>
+
+  <section data-group="architecture">
+    <h2>架构与可执行规范</h2>
+    <ul>
+      <li><a href="../../docs/ai-native/DDSOFT-OA-AI原生OA架构规划与实施验收标准-v5.md">AI 原生 OA 架构规划与实施验收标准 v5</a></li>
+      <li><a href="../../spec/README.md">可执行规范包索引</a></li>
+      <li><a href="../../spec/cmd-entrypoints.md">命令入口与双轨边界</a></li>
+      <li><a href="../../spec/coverage-semantics.md">覆盖语义与豁免口径</a></li>
+      <li><a href="../../spec/adr/ADR-001-能力码唯一性与同名Bean静默覆盖.md">ADR-001 能力码唯一性</a></li>
+      <li><a href="../../spec/adr/ADR-002-AI写能力一律经领域应用服务.md">ADR-002 AI 写能力经领域服务</a></li>
+      <li><a href="../../spec/adr/ADR-003-契约运行时映射与规划态.md">ADR-003 契约映射与规划态</a></li>
+    </ul>
+  </section>
+
+  <section data-group="deploy">
+    <h2>部署与运维</h2>
+    <ul>
+      <li><a href="../../README.md">部署与启动总览</a></li>
+      <li><a href="../../PRODUCTION-SECURITY.md">生产安全配置</a></li>
+      <li><a href="../../scripts/backup/README.md">备份与恢复演练</a></li>
+      <li><a href="../../script/ddl/postgresql/baseline/README.md">数据库基线说明</a></li>
+      <li><a href="../../docs/ai-native/d0-10-01-backup-drill.md">D0-10-01 备份与升级预检</a></li>
+      <li><a href="../../docs/ai-native/d10-01-01-ci-cd.md">D10-01-01 CI/CD 与制品管理</a></li>
+      <li><a href="../../docs/ai-native/d10-06-01-version-compat.md">D10-06-01 版本兼容与回滚</a></li>
+      <li><a href="../../docs/ai-native/d10-07-01-observability.md">D10-07-01 可观测性与成本</a></li>
+    </ul>
+  </section>
+
+  <section data-group="sdk">
+    <h2>开发、SDK 与示例</h2>
+    <ul>
+      <li><a href="../../examples/action-gateway/sdk/ActionGatewayClient.java">Java Action Gateway SDK</a></li>
+      <li><a href="../../examples/action-gateway/sdk/actionGateway.ts">TypeScript Action Gateway SDK</a></li>
+      <li><a href="../../examples/action-gateway/call_d8_list.mjs">Node.js 调用示例</a></li>
+      <li><a href="../../examples/action-gateway/README.md">示例与 Conformance 指南</a></li>
+      <li><a href="../../CONTRIBUTING.md">贡献指南</a></li>
+      <li><a href="../../docs/ai-native/d10-05-01-docsite-sdk.md">D10-05-01 文档站与社区入口</a></li>
+    </ul>
+  </section>
+
+  <section data-group="quality">
+    <h2>质量、安全与开源合规</h2>
+    <ul>
+      <li><a href="../../docs/ai-native/d10-02-01-quality-harness.md">D10-02-01 测试金字塔与质量门禁</a></li>
+      <li><a href="../../docs/ai-native/d10-03-01-perf-chaos.md">D10-03-01 性能、容量与混沌</a></li>
+      <li><a href="../../docs/ai-native/d10-04-01-security.md">D10-04-01 安全、隐私与红队</a></li>
+      <li><a href="../../docs/ai-native/d10-08-01-oss-compliance.md">D10-08-01 开源合规与 SBOM</a></li>
+      <li><a href="../../SECURITY.md">漏洞报告流程</a></li>
+      <li><a href="../../THIRD_PARTY_NOTICES.md">第三方声明</a></li>
+      <li><a href="../../evidence/GS-02/trace_cost_dashboard.md">成本与 Trace 看板说明</a></li>
+    </ul>
+  </section>
+
+  <footer>© DDSOFT OA · GPL-3.0-only · 商业许可见 <code>COMMERCIAL.md</code></footer>
+</main>
+</body>
+</html>

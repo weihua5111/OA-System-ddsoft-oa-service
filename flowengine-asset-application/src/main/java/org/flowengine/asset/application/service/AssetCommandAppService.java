@@ -11,6 +11,7 @@ import org.flowengine.asset.domain.service.AssetEditPolicy;
 import org.flowengine.asset.domain.enums.EventType;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 台账写入编排。20261219-chenweihua：请求体按 Map 接，先逐字段白名单校验，
@@ -50,6 +52,77 @@ public class AssetCommandAppService {
         logWriter.audit(ctx, "fe_asset_info", saved.getId(), "EDIT", before, fields(saved));
         logWriter.event(ctx, saved, EventType.EDITED.code(), before.toString(), fields(saved).toString(), null);
         return queryAppService.detail(ctx, String.valueOf(saved.getId()));
+    }
+
+    /**
+     * 由资产负责人/保管人更新状态、使用状态、存放位置与备注（AI 能力 asset.info.update 的领域写入口）。
+     * <p>
+     * 语义对齐能力原 SQL：空串不覆盖原值；授权条件为负责人、保管人或创建人；
+     * 与 {@link #edit(AssetContext, String, Map)} 的区别是这几类字段不在 AssetEditPolicy
+     * 可编辑白名单内，且不要求调用方传 revision（走仓储乐观锁的当前版本）。
+     *
+     * @return 更新后的资产实体
+     */
+    public AssetInfo updateOwnedInfo(String tenantId, Long userId, Long id, String status, String useStatus,
+                                     String locationPath, String remark) {
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "AssetCommandAppService.updateOwnedInfo");
+        if (userId == null) {
+            throw new ServiceException("[ASSET_001] 缺少当前员工身份");
+        }
+        if (id == null) {
+            throw new ServiceException("[ASSET_001] 资产ID不能为空");
+        }
+        String newStatus = bounded(status, 64, "status");
+        String newUseStatus = bounded(useStatus, 64, "useStatus");
+        String newLocation = bounded(locationPath, 300, "locationPath");
+        String newRemark = bounded(remark, 1000, "remark");
+        AssetContext ctx = AssetContext.of(tenant, userId, false);
+        AssetInfo info = accessGuard.require(ctx, id);
+        String uidText = String.valueOf(userId);
+        boolean allowed = Objects.equals(info.getOwnerUserId(), userId)
+                || Objects.equals(info.getKeeperUserId(), userId)
+                || (info.getCreateBy() != null && uidText.equals(String.valueOf(info.getCreateBy())));
+        if (!allowed) {
+            throw new ServiceException("[ASSET_002] 资产不存在或仅负责人/保管人可更新：" + id);
+        }
+        Map<String, Object> before = ownedFields(info);
+        if (!newStatus.isEmpty()) {
+            info.setStatus(newStatus);
+        }
+        if (!newUseStatus.isEmpty()) {
+            info.setUseStatus(newUseStatus);
+        }
+        if (!newLocation.isEmpty()) {
+            info.setLocationPath(newLocation);
+        }
+        if (!newRemark.isEmpty()) {
+            info.setRemark(newRemark);
+        }
+        info.setUpdateBy(userId);
+        info.setUpdateTime(LocalDateTime.now());
+        AssetInfo saved = infoRepository.save(info);
+        logWriter.audit(ctx, "fe_asset_info", saved.getId(), "EDIT", before, ownedFields(saved));
+        logWriter.event(ctx, saved, EventType.EDITED.code(), before.toString(),
+                ownedFields(saved).toString(), null);
+        return saved;
+    }
+
+    private static String bounded(String value, int max, String field) {
+        String text = value == null ? "" : value.trim();
+        if (text.length() > max) {
+            throw new ServiceException("[ASSET_001] " + field + " 长度不能超过 " + max);
+        }
+        return text;
+    }
+
+    private static Map<String, Object> ownedFields(AssetInfo info) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("status", info.getStatus());
+        fields.put("useStatus", info.getUseStatus());
+        fields.put("locationPath", info.getLocationPath());
+        fields.put("remark", info.getRemark());
+        return fields;
     }
 
     public BatchResultVO batchUpdate(AssetContext ctx, List<String> ids, Map<String, Object> patch) {

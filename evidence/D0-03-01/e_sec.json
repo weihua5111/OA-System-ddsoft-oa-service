@@ -1,0 +1,14 @@
+{
+  "task": "D0-03-01",
+  "status": "passed",
+  "aiDirectWriteBlocked": true,
+  "aiConfirmRule": "AI-CONFIRM:<configKey>",
+  "permissionDeniedCases": 1,
+  "checks": [
+    "AI update without confirm rejected before write/version ([CONFIG_CONFIRM_REQUIRED])",
+    "non-superAdmin without system:config:edit rejected ([CONFIG_FORBIDDEN])",
+    "tenant context required via TenantIsolationGuard",
+    "classic controllers require @SaCheckPermission"
+  ],
+  "configCoreBypass": 0
+}

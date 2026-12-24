@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "instanceKey": {
+      "type": "string"
+    },
+    "modelKey": {
+      "type": "string"
+    },
+    "assignee": {
+      "type": "integer"
+    },
+    "toUserId": {
+      "type": "integer"
+    },
+    "comment": {
+      "type": "string"
+    },
+    "requestKey": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,10 @@
+{
+  "task": "D1-04-01",
+  "status": "passed",
+  "dispatchBatchCap": 500,
+  "defaultBatch": 100,
+  "indexes": [
+    "status,outbox_id",
+    "tenant_id,correlation_id"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "uiSchemaId": "platform-tenant-governance",
+  "version": "1.0.0",
+  "featureId": "PLATFORM-TENANT-GOVERNANCE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/system/tenant",
+    "component": "src/views/system/tenant/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "platform.tenant.query",
+      "columns": [
+        "tenantId",
+        "companyName",
+        "packageId",
+        "accountCount",
+        "status"
+      ]
+    },
+    {
+      "type": "QuotaPanel",
+      "source": "platform.quota.get",
+      "fields": [
+        "maxUsers",
+        "maxStorageMb",
+        "monthlyAiTokens",
+        "rateLimitPerMinute"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "platform.tenant.create",
+        "platform.tenant.update",
+        "platform.tenant.status",
+        "platform.quota.update"
+      ]
+    }
+  ],
+  "bindings": {
+    "create": "platform.tenant.create",
+    "edit": "platform.tenant.update",
+    "changeStatus": "platform.tenant.status",
+    "quota": "platform.quota.get",
+    "quotaUpdate": "platform.quota.update"
+  }
+}

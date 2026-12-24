@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>DDSOFT OA · Trace & Cost Dashboard (GS-02)</title>
+<style>
+body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:24px 32px;border-bottom:1px solid #1e293b} h1{margin:0;font-size:20px} .sub{color:#94a3b8;font-size:12px}
+main{padding:24px 32px;max-width:1280px} .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:#172033;border:1px solid #26334d;border-radius:12px;padding:16px 18px} .label{color:#94a3b8;font-size:12px}
+.value{font-size:26px;font-weight:600;margin-top:4px} .ok{color:#4ade80} .warn{color:#fbbf24} .bad{color:#f87171}
+section{background:#172033;border:1px solid #26334d;border-radius:12px;padding:18px;margin-bottom:20px}
+h2{font-size:15px;margin:0 0 12px} table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #26334d}
+th{color:#94a3b8;font-weight:500;font-size:12px} .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#334155} .badge.published{background:#14532d;color:#86efac}
+.badge.failed{background:#7f1d1d;color:#fecaca} .badge.pending{background:#78350f;color:#fde68a}
+.notice{color:#94a3b8;font-size:12px;margin-top:8px}
+</style></head><body>
+<header><h1>DDSOFT OA · Trace &amp; Cost Dashboard</h1>
+<div class="sub">GS-02 Golden Slice · DB oa_e2e_gs01_20261223 · generated 2026-12-23T23:51:51+08</div></header>
+<main>
+<div class="grid">
+  <div class="card"><div class="label">Outbox 事件总量</div><div class="value">769</div></div>
+  <div class="card"><div class="label">投递成功率</div><div class="value ok">100.00%</div></div>
+  <div class="card"><div class="label">PENDING / FAILED</div><div class="value">0 / 0</div></div>
+  <div class="card"><div class="label">平均最大投递延迟</div><div class="value">1.234s</div></div>
+  <div class="card"><div class="label">AI 运行次数</div><div class="value">42</div></div>
+  <div class="card"><div class="label">Token 总量</div><div class="value">0</div></div>
+  <div class="card"><div class="label">累计成本（元）</div><div class="value">0.000000</div></div>
+  <div class="card"><div class="label">平均耗时</div><div class="value">10.50ms</div></div>
+</div>
+<section><h2>Outbox 事件类型 / 状态</h2><table><thead><tr><th>Event Type</th><th>Status</th><th>Count</th><th>Avg Publish Lag</th></tr></thead><tbody><tr><td>CollabTaskAssigned</td><td>PUBLISHED</td><td>191</td><td>1.065s</td></tr>
+<tr><td>CollabTaskCompleted</td><td>PUBLISHED</td><td>190</td><td>1.139s</td></tr>
+<tr><td>CollabTaskCreated</td><td>PUBLISHED</td><td>388</td><td>1.234s</td></tr></tbody></table></section>
+<section><h2>AI 运行成本（按状态）</h2><table><thead><tr><th>Status</th><th>Runs</th><th>Tokens</th><th>Cost (CNY)</th></tr></thead><tbody><tr><td>PAUSED</td><td>5</td><td>0</td><td>0.000000</td></tr>
+<tr><td>SUCCESS</td><td>37</td><td>0</td><td>0.000000</td></tr></tbody></table>
+<div class="notice">成本口径：fe_ai_run.cost（CNY），Token 来自 prompt_tokens / completion_tokens；无模型调用的事件驱动路径记为 0。</div></section>
+<section><h2>最近 20 条 Trace 事件</h2><table><thead><tr><th>Event ID</th><th>Type</th><th>Aggregate</th><th>Status</th><th>Created</th><th>Published</th></tr></thead><tbody><tr><td class='mono'>3fa28702-785a-46bc-8584-ae5afaf6ec19</td><td>CollabTaskCompleted</td><td>CollabTask#427</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>8f1d6e8c-7173-4d23-9d6b-c9cbf9c19bc4</td><td>CollabTaskCompleted</td><td>CollabTask#426</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>23afa3db-e34c-4c8e-b651-c4958dbd5448</td><td>CollabTaskCompleted</td><td>CollabTask#425</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>c11274c6-5767-47a0-93d9-05c54b6ae96f</td><td>CollabTaskCompleted</td><td>CollabTask#424</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>2e5ea92d-178a-4f9e-9b36-f11c83abba4f</td><td>CollabTaskCompleted</td><td>CollabTask#421</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>80863573-cc9b-4da0-bad2-78892a96d246</td><td>CollabTaskCompleted</td><td>CollabTask#419</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>d64e3245-dfd1-4dda-8aa9-f6548b762387</td><td>CollabTaskCompleted</td><td>CollabTask#418</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>2663772b-8817-42c6-bfbd-a825cc66c815</td><td>CollabTaskCompleted</td><td>CollabTask#420</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>0f7630f7-68f0-4409-8fbc-a839c50c80c7</td><td>CollabTaskCompleted</td><td>CollabTask#416</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>e16b3e33-7ee0-41d1-935b-0a2f16948b99</td><td>CollabTaskCompleted</td><td>CollabTask#417</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>a282d338-ff23-414b-946e-1d2c06021b70</td><td>CollabTaskCompleted</td><td>CollabTask#412</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>3f5a7121-462f-4ac1-b24b-ce2d68dfee05</td><td>CollabTaskCompleted</td><td>CollabTask#422</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>ac9cca35-af5a-412f-b915-128af4ca9223</td><td>CollabTaskCompleted</td><td>CollabTask#423</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>447b4f47-8cd9-48b9-90e4-19c8d2ccc9d6</td><td>CollabTaskCompleted</td><td>CollabTask#415</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>aaaa6e3f-5379-4560-9f1e-122cb67cb21b</td><td>CollabTaskCompleted</td><td>CollabTask#414</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>31bdd09c-a3bb-44ad-aae6-db939ffc8b30</td><td>CollabTaskCompleted</td><td>CollabTask#410</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>995f1c98-d6fe-4fcd-9754-339206490d09</td><td>CollabTaskCompleted</td><td>CollabTask#413</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>5cd4201f-ee7f-4eb3-9df8-7858945eb091</td><td>CollabTaskCreated</td><td>CollabTask#427</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>f5351c6e-68e4-46c2-a080-1307120f32ef</td><td>CollabTaskCompleted</td><td>CollabTask#411</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr>
+<tr><td class='mono'>3712c021-4e34-4ad7-93cb-09c552e63039</td><td>CollabTaskCompleted</td><td>CollabTask#409</td><td><span class='badge published'>PUBLISHED</span></td><td>2026-12-23 23:50:39</td><td>2026-12-23 23:50:40</td></tr></tbody></table></section>
+<div class="notice">数据来源：ai_outbox_event / fe_ai_run / fe_ai_model；API 追踪入口 GET /oa/task/trace/events。</div>
+</main></body></html>

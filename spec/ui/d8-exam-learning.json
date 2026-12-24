@@ -1,0 +1,34 @@
+{
+  "uiSchemaId": "d8-exam-learning",
+  "version": "1.0.0",
+  "featureId": "D8-EXAM-LEARNING",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/exam",
+    "component": "src/views/exam/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d8.exam.query",
+      "columns": [
+        "examId",
+        "status",
+        "aiScore",
+        "humanScore"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d8.exam.grade.ai",
+        "d8.exam.score.review"
+      ]
+    }
+  ],
+  "bindings": {
+    "grade": "d8.exam.grade.ai",
+    "review": "d8.exam.score.review",
+    "fallback": "/exam"
+  }
+}

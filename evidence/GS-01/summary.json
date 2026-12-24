@@ -1,0 +1,33 @@
+{
+  "task": "GS-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T22:52:59+08:00",
+  "checks": [
+    {
+      "name": "spec-lint",
+      "ok": true,
+      "output": "[spec-lint] objects=41 actions=110 events=93 policies=108 agents=1 ui=32 features=33\n[spec-lint] PASS"
+    },
+    {
+      "name": "ui-parity-wiring",
+      "ok": true,
+      "output": "{\"task\": \"GS-01\", \"check\": \"ui_parity_wiring\", \"web_root\": \"D:\\\\dev\\\\ddsoft-oa-web\", \"route\": \"/collab-task/workbench\", \"component\": \"src/views/collab-task/workbench/index.vue\", \"status\": \"passed\", \"errors\": []}"
+    },
+    {
+      "name": "gs01-evidence",
+      "ok": true,
+      "output": "E-PARITY / classic-page E2E / E-SEC / E-TRACE / UI Parity evidence all passed"
+    }
+  ],
+  "evidenceSummary": {
+    "e_parity": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实浏览器 E2E + 真实 HTTP 调用 + Outbox 追踪重放实测",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+}

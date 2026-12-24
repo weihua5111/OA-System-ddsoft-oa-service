@@ -1,0 +1,16 @@
+# Legacy UI / Agent parity for D3-01-01 Workflow 模型/设计器/步骤/变量/权限.
+suite: d3-workflow-model
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d3/workflow-model/save"
+    agentAction: d30101.save
+    assert: [model_schema_valid, event_D3WorkflowModelSaved, audit_present]
+  - id: parity-publish
+    classic: "POST /d3/workflow-model/publish"
+    agentAction: d30101.publish
+    assert: [human_confirmation_required, previous_active_deprecated, event_D3WorkflowModelPublished]
+  - id: parity-render
+    classic: "GET /d3/workflow-model/render"
+    agentAction: d30101.save
+    assert: [legacy_editor_json_verbatim, legacy_svg_xml_verbatim, form_json_verbatim]

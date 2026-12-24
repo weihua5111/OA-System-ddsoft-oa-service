@@ -1,0 +1,76 @@
+{
+  "task": "D10-07-01",
+  "check": "e_alert_drill",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:52:04+00:00",
+  "ok": true,
+  "rules": [
+    {
+      "id": "SLO-D8-P95",
+      "severity": "P1",
+      "metric": "http.server.requests.p95_ms",
+      "op": ">",
+      "threshold": 300,
+      "source": "evidence/D8-PERF/e_perf.json",
+      "action": "触发容量准入复核并阻断性能退化 >10% 的发布"
+    },
+    {
+      "id": "SLO-D8-ERROR-RATE",
+      "severity": "P0",
+      "metric": "http.server.requests.error_rate",
+      "op": ">=",
+      "threshold": 0.001,
+      "source": "evidence/D8-PERF/e_perf.json",
+      "action": "立即回滚最近发布并通知值班"
+    },
+    {
+      "id": "OUTBOX-PUBLISH-RATE",
+      "severity": "P1",
+      "metric": "event.outbox.publish_rate",
+      "op": "<",
+      "threshold": 0.99,
+      "source": "evidence/GS-02/e_trace_cost.json",
+      "action": "检查 Outbox 重试队列与消费者状态"
+    },
+    {
+      "id": "AI-COST-RUN-AVERAGE",
+      "severity": "P2",
+      "metric": "ai.cost.total_cost",
+      "op": ">",
+      "threshold": 100,
+      "source": "evidence/GS-02/e_trace_cost.json",
+      "action": "按租户/Agent 归集成本并复核预算上限"
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "SLO-D8-P95",
+      "actual": 174.587,
+      "threshold": 300,
+      "firesOnActual": false,
+      "firesOnInjectedBreach": true
+    },
+    {
+      "id": "SLO-D8-ERROR-RATE",
+      "actual": 0.0,
+      "threshold": 0.001,
+      "firesOnActual": false,
+      "firesOnInjectedBreach": true
+    },
+    {
+      "id": "OUTBOX-PUBLISH-RATE",
+      "actual": 1.0,
+      "threshold": 0.99,
+      "firesOnActual": false,
+      "firesOnInjectedBreach": true
+    },
+    {
+      "id": "AI-COST-RUN-AVERAGE",
+      "actual": 0.0,
+      "threshold": 100,
+      "firesOnActual": false,
+      "firesOnInjectedBreach": true
+    }
+  ],
+  "scope": "规则按真实 SLO 取值不误报，并按注入越界值触发；告警通道为 CI 门禁阻断"
+}

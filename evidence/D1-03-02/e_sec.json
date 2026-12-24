@@ -1,0 +1,17 @@
+{
+  "task": "D1-03-02",
+  "status": "passed",
+  "riskLevels": [
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "l3PlusNoConfirmBlocked": true,
+  "l4AgentAutoBlocked": true,
+  "dualReviewDistinctApprovers": true,
+  "confirmExpireHours": 24,
+  "escalateOnTimeout": "ESCALATED",
+  "tenantIsolationGuard": true
+}

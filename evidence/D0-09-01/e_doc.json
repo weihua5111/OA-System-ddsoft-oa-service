@@ -1,0 +1,11 @@
+{
+  "task": "D0-09-01",
+  "status": "passed",
+  "doc": "docs/ai-native/d0-09-01-open-api-governance.md",
+  "covers": [
+    "curl examples",
+    "key rotation",
+    "webhook signature header",
+    "error codes"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "object_type": "D8KnowledgeAsset",
+  "display_name": "D8 统一知识对象",
+  "module": "flowengine-system",
+  "table": "sys_d8_knowledge_governance",
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "knowledgeType",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "NOTE",
+        "KNOWLEDGE",
+        "POLICY",
+        "DOCUMENT"
+      ]
+    },
+    {
+      "name": "sourceId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "sourceVersion",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "visibility",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "PRIVATE",
+        "DEPARTMENT",
+        "TENANT"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "DRAFT",
+        "ACTIVE",
+        "EXPIRED",
+        "ARCHIVED"
+      ]
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ACTIVE",
+    "EXPIRED",
+    "ARCHIVED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ACTIVE",
+      "action": "d8.knowledge.register"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "EXPIRED",
+      "action": "d8.knowledge.expire"
+    },
+    {
+      "from": "EXPIRED",
+      "to": "ACTIVE",
+      "action": "d8.knowledge.register"
+    }
+  ],
+  "version": "1.0.0",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "actions": [
+    "d8.knowledge.draft",
+    "d8.knowledge.register",
+    "d8.knowledge.expire",
+    "d8.knowledge.query"
+  ],
+  "events": [
+    "D8KnowledgeDrafted",
+    "D8KnowledgeRegistered",
+    "D8KnowledgeExpired"
+  ],
+  "context_providers": [
+    "d8knowledgeasset.context.standard"
+  ],
+  "relations": [],
+  "owner": "knowledge-team"
+}

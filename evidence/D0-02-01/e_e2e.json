@@ -1,0 +1,37 @@
+{
+  "task": "D0-02-01",
+  "status": "passed",
+  "method": "classic controller route preservation + controller delegation contract verification",
+  "classicEndpointsPreserved": {
+    "dept": [
+      "GET /system/dept/list",
+      "POST /system/dept",
+      "PUT /system/dept",
+      "DELETE /system/dept/{deptId}"
+    ],
+    "post": [
+      "GET /system/post/list",
+      "POST /system/post",
+      "PUT /system/post",
+      "DELETE /system/post/{postIds}"
+    ],
+    "user": [
+      "GET /system/user/list",
+      "POST /system/user",
+      "PUT /system/user",
+      "PUT /system/user/authRole"
+    ],
+    "role": [
+      "GET /system/role/list",
+      "POST /system/role",
+      "PUT /system/role/dataScope",
+      "PUT /system/role/authUser/selectAll"
+    ]
+  },
+  "pages": [
+    "/system/dept",
+    "/system/post",
+    "/system/user",
+    "/system/role"
+  ]
+}

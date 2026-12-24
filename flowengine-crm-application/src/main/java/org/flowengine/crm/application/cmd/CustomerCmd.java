@@ -103,5 +103,12 @@ public class CustomerCmd implements Serializable {
     /** 下次跟进时间，由业务人员设定 */
     private LocalDateTime nextFollowupTime;
 
+    /**
+     * 首要联系人电话（对应 fe_crm_customer.first_contact_phone）。
+     * 实体、PO、Converter 与库列都已有该字段，此前命令对象与应用层赋值缺失，
+     * 导致经应用服务建档时该字段被静默丢弃——本字段即为补齐该缺口。
+     */
+    private String firstContactPhone;
+
     private String remark;
 }

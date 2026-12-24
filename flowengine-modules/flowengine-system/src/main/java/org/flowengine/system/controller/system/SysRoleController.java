@@ -22,6 +22,7 @@ import org.flowengine.system.domain.vo.SysUserVo;
 import org.flowengine.system.service.ISysDeptService;
 import org.flowengine.system.service.ISysRoleService;
 import org.flowengine.system.service.ISysUserService;
+import org.flowengine.system.service.OrgGovernanceActionPort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,6 +41,7 @@ public class SysRoleController extends BaseController {
     private final ISysRoleService roleService;
     private final ISysUserService userService;
     private final ISysDeptService deptService;
+    private final OrgGovernanceActionPort orgActionPort;
 
     /**
      * 获取角色信息列表
@@ -69,8 +71,7 @@ public class SysRoleController extends BaseController {
     @SaCheckPermission("system:role:query")
     @GetMapping(value = "/{roleId}")
     public R<SysRoleVo> getInfo(@PathVariable Long roleId) {
-        roleService.checkRoleDataScope(roleId);
-        return R.ok(roleService.selectRoleById(roleId));
+        return R.ok(orgActionPort.queryRole(roleId));
     }
 
     /**
@@ -81,14 +82,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysRoleBo role) {
-        roleService.checkRoleAllowed(role);
-        if (!roleService.checkRoleNameUnique(role)) {
-            return R.fail("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(role)) {
-            return R.fail("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
-        }
-        return toAjax(roleService.insertRole(role));
-
+        orgActionPort.createRole(role);
+        return R.ok();
     }
 
     /**
@@ -99,19 +94,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysRoleBo role) {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(role)) {
-            return R.fail("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(role)) {
-            return R.fail("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
-        }
-
-        if (roleService.updateRole(role) > 0) {
-            roleService.cleanOnlineUserByRole(role.getRoleId());
-            return R.ok();
-        }
-        return R.fail("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+        orgActionPort.updateRole(role);
+        return R.ok();
     }
 
     /**
@@ -126,9 +110,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/dataScope")
     public R<Void> dataScope(@RequestBody SysRoleBo role) {
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        return toAjax(roleService.authDataScope(role));
+        orgActionPort.saveRoleDataScope(role);
+        return R.ok();
     }
 
     /**
@@ -142,12 +125,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@Validated @RequestBody SysRoleStatusBo bo) {
-        SysRoleBo role = new SysRoleBo();
-        role.setRoleId(bo.getRoleId());
-        role.setStatus(bo.getStatus());
-        roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(bo.getRoleId());
-        return toAjax(roleService.updateRoleStatus(bo.getRoleId(), bo.getStatus()));
+        orgActionPort.changeRoleStatus(bo.getRoleId(), bo.getStatus());
+        return R.ok();
     }
 
     /**
@@ -159,7 +138,8 @@ public class SysRoleController extends BaseController {
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
     public R<Void> remove(@PathVariable Long[] roleIds) {
-        return toAjax(roleService.deleteRoleByIds(List.of(roleIds)));
+        orgActionPort.deleteRoles(List.of(roleIds));
+        return R.ok();
     }
 
     /**
@@ -199,9 +179,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/authUser/cancel")
     public R<Void> cancelAuthUser(@RequestBody SysUserRole userRole) {
-        // R2-E 修复：取消授权前校验角色数据范围，禁止越权取消非管辖角色的用户授权
-        roleService.checkRoleDataScope(userRole.getRoleId());
-        return toAjax(roleService.deleteAuthUser(userRole));
+        orgActionPort.cancelRoleUser(userRole);
+        return R.ok();
     }
 
     /**
@@ -215,9 +194,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/authUser/cancelAll")
     public R<Void> cancelAuthUserAll(Long roleId, Long[] userIds) {
-        // R2-E 修复：批量取消授权前校验角色数据范围
-        roleService.checkRoleDataScope(roleId);
-        return toAjax(roleService.deleteAuthUsers(roleId, userIds));
+        orgActionPort.cancelRoleUsers(roleId, userIds);
+        return R.ok();
     }
 
     /**
@@ -231,8 +209,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/authUser/selectAll")
     public R<Void> selectAuthUserAll(Long roleId, Long[] userIds) {
-        roleService.checkRoleDataScope(roleId);
-        return toAjax(roleService.insertAuthUsers(roleId, userIds));
+        orgActionPort.grantRoleUsers(roleId, userIds);
+        return R.ok();
     }
 
     /**

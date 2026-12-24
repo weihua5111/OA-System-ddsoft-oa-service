@@ -1,0 +1,6738 @@
+{
+  "version": "1.0.0",
+  "adr": "ADR-ONT-001",
+  "tables": {
+    "ai_outbox_event": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "article_info": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "article_reply_content": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "article_reply_info": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_checkin_record": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_config": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_daily_summary": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_group": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_group_user": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_location": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_outside_checkin": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_rule": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "attendance_user": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "avue_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "avue_field_ref": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "bak_f6_inst_info_20261213": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "bak_f6_step_setting_legacy_20261213": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_tag": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_acceptance": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_attachment": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_automation": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_automation_log": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_baseline": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_check_record": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_checklist": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_claim": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_comment": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_cost": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_dependency": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_favorite": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_field_def": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_file_version": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_form": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_log": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_member": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_metric_daily": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_notify": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_notify_rule": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_read": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_recurrence": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_relation": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_report": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_report_def": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_review_action": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_risk": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_segment": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_set": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_share": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_share_log": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_skill_tag": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_status_config": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_submit_audit": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_tag": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_template": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_view": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "collab_task_worklog": {
+      "owner": "collab-task-team",
+      "reason": "协作任务域扩展表，随 D2 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_activity": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_activity_registration": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_activity_signin": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_activity_work": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_article_collection": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_article_like": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_article_read": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_notice": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_points_account": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_points_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_user_info": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "community_weibo": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_acceptance": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_activity": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_attachment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_automation": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_automation_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_baseline": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_baseline_item": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_check_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_checklist": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_comment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_comment_at": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_cost": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_dependency": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_favorite": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_field_def": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_member": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_metric_daily": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_notify": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_notify_rule": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_progress": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_progress_notify": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_read_receipt": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_recurrence": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_relation": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_risk": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_set": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_share": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_share_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_status": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_status_scheme": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_tag": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_tag_rel": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_task": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_template": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_transition": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_type": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_view": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ct_worklog": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "db_data_audit_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "domain_event_migrations": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "domain_event_snapshots": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "domain_events": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ec_access_monitor_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ec_audio_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ec_bookmark": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ec_browse_history": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ec_user_lock": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_audit_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_candidate": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_candidate_rel": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_category": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_cert_template": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_certificate": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_exam": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_grading_task": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_paper": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_question": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_score": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_session": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "exam_settings": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_acl_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_agent": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_agent_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_approval": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_audit_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_automation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_capability": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_conversation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_conversation_state": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_eval_case": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_eval_run": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_knowledge": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_knowledge_chunk": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_knowledge_doc": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_memory": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_message": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_model": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_prompt": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_prompt_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_provider": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_run": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_run_step": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_skill": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_workflow": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_ai_workflow_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_app": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_app_classify": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_app_classify_permission": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_app_quickly": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_acceptance": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_api_call_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_api_key": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_attachment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_audit_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_bill": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_bill_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_bom": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_bom_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_brand": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_budget": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_budget_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_cable": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_category_attr": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_change_impact": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_ci_relation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_code_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_code_seq": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_compliance_device": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_depreciation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_depreciation_period": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_event": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_group": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_group_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_info": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_inspection_certificate": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_inspection_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_inspection_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_inspection_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_inspection_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_integration_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_inventory_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_ip_addr": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_ip_subnet": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_knowledge_base": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_knowledge_usage": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_label": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_location": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_maint_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_model": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_oee_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_pm_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_port": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_purchase_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_purchase_order_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_rack": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_rack_unit": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_self_service_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_sla_policy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_sla_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_spare_part": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_spare_txn": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_stock_in": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_stock_in_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_supplier": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_topo_edge": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_topo_node": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_webhook_subscription": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_asset_wo_metric": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_async_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_avue_binding": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_avue_field_migration": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_avue_freeflow_cc": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_avue_freeflow_inst": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_avue_freeflow_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_approval": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_approval_flow": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_biz_change_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_blessing_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_blessing_holiday": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_call_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_campaign": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_campaign_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_competitor": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_contact": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_customer": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_customer_care": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_customer_ownership": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_email_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_email_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_expense": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_export_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_followup": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_import_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_invoice": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_lead": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_opportunity": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_payment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_payment_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_product": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_product_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_refund": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_reimbursement": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_schedule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_sms_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_sms_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_sms_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_target": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_task_comment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_task_comment_like": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_template_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_work_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_crm_work_report": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_query": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_query_data": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_query_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_query_source": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_query_usage": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_selector_logs": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_data_selector_user": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_alert_event": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_change_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_data_permission": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_device_ext": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_discovery_diff": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_discovery_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_dual_control": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_duty_roster": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_energy_metric": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_floorplan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_lifecycle_event": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_maint_contract": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_monitor_point": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_out_of_band_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_rack_cap": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_report": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_space_node": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_dcim_visitor_booking": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_desktop_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_excel_cell_position": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_excel_subtable": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_comment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_convert_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_copy_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_filtering_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_manager": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_manager_auth": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_manager_auth_bak_20261106_05": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_manager_recycle": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_manager_share": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_manager_share_user": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_preview_cache": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_quota": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_reading_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_storage_object": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_tag": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_upload_slice": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_user_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_file_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_form_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_form_comment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_form_market_bak_20261109_04": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_form_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_form_template_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_ddl_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_field_meta": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_field_rename_map": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_migration_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_physical_table": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_sub_table": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_frm_table_sync_status": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_home_carousel": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_home_panel": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_im_auto_reply_expand_setting": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_market_product": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_market_product_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_market_product_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_market_product_price": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_market_product_price_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_appendix_rel": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_auth": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_content": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_label": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_share": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_note_total": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_calendar_collaborator": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_calendar_event": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_calendar_reply": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_contract": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_contract_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_contract_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_contract_seal": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_doc_sum_day": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_doc_sum_month": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_doc_sum_quarter": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_doc_sum_week": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_form_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_form_template_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_notice_module": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_notice_options": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_product": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_product_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_product_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_oa_product_price": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_office_pdf_conversion": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_blocker": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_change_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_checkin": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_checkin_bak_20261106_02": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_cycle": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_cycle_bak_20261106_02": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_key_result": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_key_result_bak_20261106_02": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_objective": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_objective_bak_20261106_02": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_objective_collaborator": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_objective_reply": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_relation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_report": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_review": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_score": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_okr_task_link": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_online_form": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_online_form_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_admission": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_approval_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_asn": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_audit_finding": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_audit_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_auth_renewal": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_authorization": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_award": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_blacklist": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_certification": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_change_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_change_request": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_channel_node": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_channel_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_commission": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_contact": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_contract_rel": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_contribution": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_credit": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_deal_registration": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_delivery_milestone": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_eco_cert": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_engagement_metric": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_exam_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_exit_case": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_finance": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_follow": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_grade_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_identity_register": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_incentive_accrual": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_incentive_policy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_incentive_txn": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_integration": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_invitation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_invoice": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_joint_opportunity": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_joint_solution": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_knowledge": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_lead": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_marketing_campaign": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_mdf_apply": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_message": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_milestone": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_monitor_alert": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_off_portal_deal": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_opportunity": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_order_change": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_payment_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_performance": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_portal_after_sales": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_portal_course": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_portal_enrollment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_portal_inquiry": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_portal_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_portal_qual": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_pos_import": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_pos_monthly": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_agreement": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_change": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_policy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_protection": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_rebate_policy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_price_violation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_purchase_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_qbr_review": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_qualification": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_quality_check": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_quota": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_quota_change_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_quota_usage": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_rebate_policy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_rebate_settlement": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_reconciliation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_recovery_item": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_relation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_requisition": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_return_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_review_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_rfq": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_rfq_quote": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_sales_target": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_sample_check": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_scorecard": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_sell_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_sell_out": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_sellout_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_sensitive_change": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_service_ticket": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_settlement_po": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_settlement_receipt": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_stock_report": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_stock_snapshot": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_store": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_successor_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_tag": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_terminal_store": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_ticket": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_tier": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_training": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_training_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_partner_win_review": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_price": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_price_audit": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_recruit_post": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_resume": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_access_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_asset": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_bi_metric": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_bi_panel": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_blacklist": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_catalog": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_checkin": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_credential": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_dispatch_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_external_applicant": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_fault_code": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_flow_step": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_flow_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_form_def": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_grab_pool": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_kb": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_maint_plan": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_notification": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_notify_tpl": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_change": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_confirm": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_dispatch": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_pay": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_resource": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_review": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_slot": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_order_trace": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_part": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_pay_channel": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_portal": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_portal_i18n": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_queue_ticket": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_recurring_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_resource": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_resource_leave": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_resource_tag": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_scene": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_service": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_service_area": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_service_attachment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_service_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_service_result": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_service_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_sla_policy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_slot": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_slot_exception": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_slot_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_stat_snapshot": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_ticket_prio_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_rsv_waiting": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_search_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_search_history": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_studio_template": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_template_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_audit": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_award": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_bid": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_contact": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_deposit": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_document": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_evaluation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_expert": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_feedback": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_help": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_lot": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_news": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_notice": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_opening": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_project": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_registration": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_tender_supplier": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_user_browse": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_user_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_user_follow": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_user_group": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_user_group_user": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_user_often": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_attachment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_button_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_cc": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_comment": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_condition_expr": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_data_operation": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_draft": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_end_event_cc": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_form_design": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_form_field_link": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_form_macro": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_form_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_forward_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_guide_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_historic_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_back": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_cc": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_hold_up": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_info": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_step": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_subscribe": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_inst_urge": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_instance_draft": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_instance_participant": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_instinfo_ueditor": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_instinfo_ueditor_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_instinfo_ueditor_stamp": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_ledger_column": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_ledger_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_model": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_model_bak_20261109_04": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_model_op_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_monitor_stat": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_more_form": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_oa_step": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_oa_vstep": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_operate_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_opinion": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_proc_def": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_proc_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_proc_info": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_proc_info_bak_20261105": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_process_authority": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_process_definition": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_process_instance": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_serial_number": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_serial_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_setting": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_signal_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_stamp_usage": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_start_event_cc": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_definition": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_form_datasource": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_instance": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_operation_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_setting_legacy": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_setting_legacy_bak_20261105": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_setting_legacy_bak_20261105_02": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_setting_legacy_bak_20261105_03": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_sign_user": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_step_timeout_fired": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_stepsetting_ueditor": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_submit_snapshot": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_subscribe": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_subscribe_notify": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_task": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_temp_sign_user": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_timing_submit": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_timing_submit_rule": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_urge_record": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_urgency_change_log": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_user_stamp_png": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wf_work_name_config": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wiki_article": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wiki_category": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wiki_favorite": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wiki_like": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wiki_space": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_wiki_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_badge": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_bookmark": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_opinion_score": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_quick_opinion": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_quick_opinion_group": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_related_data": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_stamp": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_stamp_usage": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_step_definition": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "fe_workflow_work_name_expression": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "flow_timing_submit": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "form_design_bak_20261109_04": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "form_design_content": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "form_design_group": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "form_field_version": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "form_follow_with_interest": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "form_warning": {
+      "owner": "workflow-form-team",
+      "reason": "表单/低代码域扩展表，随 D3 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "forward_articles": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_att_request": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_attendance_daily": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_attendance_group": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_attendance_monthly": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_blacklist": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_candidate": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_certificate": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_change_log": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_contract": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_course": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_education": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_family": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_handover_item": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_headcount": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_headcount_log": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_interview": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_job_level": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_job_posting": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_leave_balance": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_leave_balance_log": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_leave_type": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_checkin": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_contract": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_daily": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_employee": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_employee_work": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_group": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_group_user": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_wage": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_mig_bak_wage_item": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_offboarding": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_offer": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_onboarding": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_payroll_detail": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_payroll_run": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_perf_indicator": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_perf_plan": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_perf_task": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_punch_record": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_recruit_demand": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_regularization": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_reminder": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_reminder_rule": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_reward_punishment": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_salary_history": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_salary_item": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_salary_profile": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_salary_profile_version": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_salary_structure": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_schedule": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_shift": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_social_enrollment": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_social_scheme": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_talent": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_talent_follow": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_tax_deduction": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_training_enrollment": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_training_plan": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_transfer": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "hr_work_exp": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "if": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_assistant_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_attention_user": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_auto_reply_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_auto_welcome": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_auto_welcome_user_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_conversation_read_cursor": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_custom": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_custom_list": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_custom_list_user": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_group": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_group_announcement": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_group_announcement_read": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_group_invite": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_group_member": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_group_user": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_message": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_message_audit_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_message_mention": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_message_read_receipt": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_message_report": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_monitoring_operation": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_msg_forbidde_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_msg_jinyan_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_msg_monitoring_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_msg_recall_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_msg_save_setting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_reply_rating": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_sensitive_word": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_session": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_session_key": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_settings_corner": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_settings_custom_list": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_sync_device": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_sync_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_sys_message": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_sys_msg_content": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_top_left_corner": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_topping_user": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_unread_count": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_user_blacklist": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "im_user_public_key": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_alert_inhibition": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_alert_result": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_alert_route": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_alert_rule": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_alert_silence": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_assess_score": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_caliber": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_caliber_version": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_compose": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_favorite": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_hint": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_home_stat": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_indicator": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_lineage_edge": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_lineage_node": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_meta_user": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_notice": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_ops_ingest": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_ops_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_ops_trace": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_org": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_quality_issue": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_quality_matrix": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_quality_rule": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_realtime": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_relation": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_rule_template": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_scene": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_scene_follow": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_series_value": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_subscription": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_supervision": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_ticket": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_ticket_flow": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_todo_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_unit_conversion": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "ind_unit_value": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_collection": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_like": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_read": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_reply": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_reply_content": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_article_reply_like": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_class": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_column": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_notice": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_notice_read": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "info_system_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "market_app": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "market_question": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "market_wiki_entry": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "monitor_alert": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "monitor_alert_history": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_agenda": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_material": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_meeting": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_minutes": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_participant": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_reservation": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_room": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_signin": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "mt_task": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_app": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_app_layout": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_app_permission": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_category": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_my_app": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_page_settings": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_quick_app": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_recent_app": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "newtab_topic": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_collected_work": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_collected_work_chapter": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_employee": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_employee_education": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_employee_family": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_employee_work": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_agenda": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_dept": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_dept_person": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_log": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_minutes": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_minutes_agenda": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_person": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_room": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_meeting_room_bak_20261218_02": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_office_collab_room": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_personnel_contract": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_quire_doc": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_quire_field_perm": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_topic": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_wage": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "oa_wage_item": {
+      "owner": "hcm-admin-team",
+      "reason": "人力行政域扩展表，随 D6 任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_activity": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_attachment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_baseline": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_baseline_item": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_budget_item": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_calendar": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_capacity": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_change": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_comment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_cost_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_daily_snapshot": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_doc_dir": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_doc_version": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_document": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_issue": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_iteration": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_job_run": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_leave": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_member": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_milestone": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_notification": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_program": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_project": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_project_type": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_rate": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_recycle": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_risk": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_rule": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_stage": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_stakeholder": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_tag": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_task": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_task_dep": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_task_user": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_view_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "pm_worklog": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.fe_app_recently_used": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.fe_wf_hall_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.im_message_favorite": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.im_message_search_history": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.im_message_state": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.studio_ai_provider": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.studio_canvas": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.studio_folder": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_app_admin_classify": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_app_tabbar": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_case_progress": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_change": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_change_diff": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_dispute": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_evidence": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_invoice": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_payment_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_plan": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_risk": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_risk_case": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_risk_rule": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_settlement": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_task": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_task_comment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_work_order": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_contract_work_order_reply": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "public.sys_wecom_services_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_answer": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_category": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_collect": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_comment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_invite": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_like": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_question": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_question_tag": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "qa_tag": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "questionnaire_user_answer": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "service_column": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_asset": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_collab_op": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_collab_snapshot": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_comment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_component": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_component_set": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_event": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_member": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_page": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_project": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_project_bak_20261109_04": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_project_preference": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_share": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_token_collection": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_user_preference": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_variable": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_version": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "studio_view_session": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_comment": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_instance": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_instance_log": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_instance_record": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_instance_share": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "super_form_table_def": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_address_permission": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_address_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_app_business_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_app_classify": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_app_icon": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_app_page_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_area": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_business_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_business_entrance": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_carousel": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_carousel_image": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_checkin_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_client": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_cms_article": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_company_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_configuration": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_context_menu": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_context_menu_item": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_contract_file": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_contract_info": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_contract_member": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_css_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_custom_program": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_database_backup_record": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_database_backup_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_database_connection": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_demo_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_dept_extend": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_dept_scope_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_desktop_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_desktop_menu": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_desktop_toolbar": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_device_credential": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_device_license": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_dict_data": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_dict_type": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_faapp_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_icon": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_icon_collection": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_im_assistant": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_im_helper_reply": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_im_helper_reply_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_im_helper_tip": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_im_helper_welcome": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_im_settings": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_index_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_interface_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_ip_whitelist": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_jvm_pause": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_login_page_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_logininfor": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_market_app_classify": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_market_major_app": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_market_quickly_app": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_menu": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_menu_extend": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_menu_popup_stat": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_menu_scope_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_menu_type": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_menu_type_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_mobile_app_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_mobile_tabbar": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_monitor_alert": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_monitor_cleanup_history": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_monitor_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_notice": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_notification_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_oa_planning": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_oper_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_order_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_oss": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_oss_access_url": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_oss_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_payment_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_personal_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_personal_information": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_personnel": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_portal_atlas": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_portal_panel": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_portal_user_layout": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_project_task_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_role_dept": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_role_extend": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_role_menu": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_role_scope_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_service_page_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_social": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_sql_execute_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_theme_option": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_contact": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_degree": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_extend": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_extension": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_job": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_online": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_post": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_relation": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_role": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_user_scope_setting": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_websocket_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_websocket_connection_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_weibo_config": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_access_monitoring_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_basic_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_blacklist_whitelist_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_contextmenu_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_float_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_tabbar_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_theme_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_user_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "system_watermark_config": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "testpaper": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "testpaper_question": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "testpaper_user_answer": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "vote": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "vote_list": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "vote_user_answer": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "weibo_users_follow": {
+      "owner": "domain-owners",
+      "reason": "业务域扩展表，随所属域任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_action_definition": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_action_hitl": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_action_invocation": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_agent_os_dead_letter": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_agent_os_step": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_agent_os_task": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_client_release": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_config_version": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_context_snapshot": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_digital_employee": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_event_consume_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_event_outbox": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_event_schema": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_file_recycle": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_knowledge_chunk": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_knowledge_doc": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_knowledge_version": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_memory_audit": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_memory_entry": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_mesh_agent": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_mesh_collab": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_model_endpoint": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_model_usage": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_notice_event": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_ontology_definition": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_open_api_key": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_ops_action_event": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_oss_version": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_policy_decision_log": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_policy_definition": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_prompt_skill": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_webhook_dead_letter": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_eval_run": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_eval_suite": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_evolution_proposal": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_release_plan": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_ui_schema_view": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    }
+  }
+}

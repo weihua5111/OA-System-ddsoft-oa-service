@@ -1,0 +1,13 @@
+{
+  "task": "D1-11-01",
+  "status": "passed",
+  "acl": [
+    "public",
+    "users",
+    "depts",
+    "roles"
+  ],
+  "superAdmin": true,
+  "tenantScoped": true,
+  "unauthorizedRetrieval": 0
+}

@@ -1,0 +1,30 @@
+{
+  "task": "D10-01-01",
+  "check": "e_artifact",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:50:47+00:00",
+  "ok": true,
+  "scope": "Reproducible release artifact identity and digest traceability",
+  "artifact": {
+    "exists": true,
+    "path": "flowengine-server/target/flowengine-server.jar",
+    "sizeBytes": 217122377,
+    "sha256": "8a140662677f6ccd6fab321066660abb797c1f8eeaa5e73522abf6b32d98a15d",
+    "semver": "6.0.0",
+    "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+    "generatedAt": "2026-12-24T14:50:47+00:00",
+    "migrationCount": 426,
+    "migrationChecksums": {
+      "V20270131_07__d3_avue_config.sql": "8e103227e9a6c4f9e37ca3869924417f27fb2eb3ae70168883af394ff5a9eb4f",
+      "V20270131_08__d3_studio_project.sql": "221af6641d7b03b43c8d8755d3017ce0634e54eaed109d51df87b4163c35bff6",
+      "V20270131_09__d3_studio_ai_gen.sql": "88abbe25db82e39bf4ddff3bc3c0fc9f70170c387269aa0c70ab6f3e70ac187e",
+      "V20270131_10__d3_teable_app.sql": "f829c702390b80f8f70670b492b672cf828ca3859b682e01bb0787a2d6744a63",
+      "V20270131_11__d3_query_def.sql": "80bdf3f1c4bd5f01dbfd5986487bf4ed8f0bdacae166882970f7fb41ab263c33",
+      "V20270131_12__d3_office_doc.sql": "cbe23e31ab998415e6a5e1a98b283854a3285c86178cda95b019012c7bf1b8b1",
+      "V20270131_13__d3_desktop_sync.sql": "d8f28a635f1384d6544918c0bb847bfbf01018be7a759a565a4c7ef19611ea53",
+      "V20270131_14__knowledge_embedding.sql": "14338faca03b64a8e94c4f3bafa72832a9aa8ad4cfbd7808c64014b3eefe76e3",
+      "V20270131_15__d3_confirmation.sql": "28ed8abe31baa4338392519a52cc9b5d9cc308f6e8c506c9f66767eb25ffc03b",
+      "V20270131_16__d0_d2_d3_d8_hardening.sql": "f96993215dba1c41e4a677b8ce12b4567fe83468948eb6b0ebc165bb9d2f4f46"
+    }
+  }
+}

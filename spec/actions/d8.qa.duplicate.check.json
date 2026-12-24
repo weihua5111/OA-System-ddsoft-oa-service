@@ -1,0 +1,44 @@
+{
+  "action": "d8.qa.duplicate.check",
+  "version": "1.0.0",
+  "object_type": "D8QaGovernance",
+  "display_name": "问答重复检测",
+  "business_definition": "按租户与问题维度检查重复回答与重复提问风险",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present"
+  ],
+  "effects": [
+    "read-only"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "answer:question:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.qa.duplicate.check.input.json",
+  "output_schema": "spec/schema/action/d8.qa.duplicate.check.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

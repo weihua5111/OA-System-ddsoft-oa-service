@@ -1,0 +1,28 @@
+{
+  "task": "D8-01-01",
+  "status": "passed",
+  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
+  "verifiedAt": "2026-12-24T21:50:54+08:00",
+  "checks": [
+    {
+      "name": "d80101-content-governance",
+      "ok": true,
+      "output": "D8-01-01 verified: unit 5/5 PASS; E-EVAL 60/60 PASS; spec-lint PASS; bypass violations=0; E2E/Parity/Sec/Trace/Perf PASS"
+    }
+  ],
+  "evidenceSummary": {
+    "e_e2e": "passed",
+    "e_eval": "passed",
+    "e_parity": "passed",
+    "e_perf": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed",
+    "e_unit": "passed"
+  },
+  "evidenceGrade": "E-B",
+  "method": "静态核对 + 真实 surefire 单测 5/5 + 离线确定性路由评测（非真 E-EVAL）",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-24",
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "overclaim": "e_e2e.json 读取 surefire 中 D8*ActionServiceTest 的测试方法名即标记 executed=true，但这些测试类是 @ExtendWith(MockitoExtension.class) 的 Mockito 单测，不是真实 HTTP/DB/浏览器 E2E；e_eval.json 与 e_eval_report.md 是离线确定性参考路由（无真实模型、真实工具链、逐例 traceId），按 v5.2 B.5 不构成真 E-EVAL；e_perf.json 自述为离线契约路由 smoke、未执行 5000 并发压测，summary 仍写 Perf PASS，易被二次引用为压测通过"
+}

@@ -1,0 +1,16 @@
+# Legacy UI / Agent parity for D3-01-02 Workflow 实例/审批/待办/撤回/转办/打印.
+suite: d3-workflow-instance
+version: "1.0.0"
+cases:
+  - id: parity-decide
+    classic: "POST /d3/workflow-instance/approve"
+    agentAction: d30102.decide
+    assert: [state_machine_guarded, event_D3WorkflowInstanceApproved, audit_present]
+  - id: parity-transfer
+    classic: "POST /d3/workflow-instance/transfer"
+    agentAction: d30102.transfer
+    assert: [assignee_changed, event_D3WorkflowInstanceTransferred, forbid_self_transfer]
+  - id: parity-todo
+    classic: "GET /d3/workflow-instance/todo"
+    agentAction: d30102.decide
+    assert: [tenant_scoped, current_assignee_filtered]

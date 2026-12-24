@@ -1,0 +1,65 @@
+{
+  "object_type": "D2CollabTaskLifecycle",
+  "version": "1.0.0",
+  "display_name": "collab-task 任务生命周期",
+  "module": "flowengine-system",
+  "table": "sys_collab_task_lifecycle",
+  "sensitive_level": "INTERNAL",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizKey",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "DRAFT",
+    "ARCHIVED",
+    "PENDING_REVIEW"
+  ],
+  "transitions": [],
+  "actions": [
+    "d2202.query",
+    "d2202.save"
+  ],
+  "events": [
+    "D2CollabTaskTransitioned"
+  ],
+  "context_providers": [],
+  "relations": [],
+  "owner": "d2-workbench-team"
+}

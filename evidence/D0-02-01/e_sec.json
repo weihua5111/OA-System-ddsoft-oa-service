@@ -1,0 +1,11 @@
+{
+  "task": "D0-02-01",
+  "status": "passed",
+  "unauthorizedActionSuccesses": 0,
+  "checks": [
+    "missing permission denied before write ([ORG_FORBIDDEN])",
+    "missing tenant context denied ([TENANT_CONTEXT_MISSING])",
+    "permission required for createUser and enforced via menuPermission",
+    "all writes append tenant-scoped Outbox events"
+  ]
+}

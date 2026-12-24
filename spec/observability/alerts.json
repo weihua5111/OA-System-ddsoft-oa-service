@@ -1,0 +1,47 @@
+{
+  "schema": "ai-native-alerts/v1",
+  "slo": {
+    "p95Ms": 300,
+    "p99Ms": 800,
+    "errorRate": 0.001,
+    "outboxPublishRate": 0.99
+  },
+  "rules": [
+    {
+      "id": "SLO-D8-P95",
+      "severity": "P1",
+      "metric": "http.server.requests.p95_ms",
+      "op": ">",
+      "threshold": 300,
+      "source": "evidence/D8-PERF/e_perf.json",
+      "action": "触发容量准入复核并阻断性能退化 >10% 的发布"
+    },
+    {
+      "id": "SLO-D8-ERROR-RATE",
+      "severity": "P0",
+      "metric": "http.server.requests.error_rate",
+      "op": ">=",
+      "threshold": 0.001,
+      "source": "evidence/D8-PERF/e_perf.json",
+      "action": "立即回滚最近发布并通知值班"
+    },
+    {
+      "id": "OUTBOX-PUBLISH-RATE",
+      "severity": "P1",
+      "metric": "event.outbox.publish_rate",
+      "op": "<",
+      "threshold": 0.99,
+      "source": "evidence/GS-02/e_trace_cost.json",
+      "action": "检查 Outbox 重试队列与消费者状态"
+    },
+    {
+      "id": "AI-COST-RUN-AVERAGE",
+      "severity": "P2",
+      "metric": "ai.cost.total_cost",
+      "op": ">",
+      "threshold": 100,
+      "source": "evidence/GS-02/e_trace_cost.json",
+      "action": "按租户/Agent 归集成本并复核预算上限"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "task": "D1-HARDENING-ROUND2",
+  "status": "passed",
+  "date": "2026-12-24",
+  "runner": "JUnit Platform 6.0.3 (standalone runner; Maven test-compile blocked by concurrent non-D1 test sources WorkbenchActionServiceTest/D3*ActionServiceTest)",
+  "suites": [
+    {"class": "EvalOpsActionServiceTest", "tests": 6, "failed": 0, "notes": "kernel model gateway executor + matcher modes + auto rollback + evolution boundary"},
+    {"class": "KnowledgeActionServiceTest", "tests": 4, "failed": 0, "notes": "64d dense embedding index, cosine hybrid retrieval, concurrency determinism"},
+    {"class": "D1ControllerMockMvcTest", "tests": 4, "failed": 0, "notes": "MockMvc routes/contracts/delegation + all 15 D1 controllers write endpoints @SaCheckPermission"}
+  ],
+  "totalTests": 15,
+  "passed": 15,
+  "failed": 0,
+  "changes": [
+    "D1ControllerMockMvcTest: standalone MockMvc for EvalOps/UiSchema/AiCompat/PromptSkill controllers and reflection coverage of every D1 write endpoint permission annotation",
+    "EvalOpsActionService.runSuite: real kernel execution via ModelGatewayActionPort when case has prompt/input, supports equals/contains/regex/notEmpty, reports executionMode=executor",
+    "KnowledgeActionService: 64-dim signed feature-hashing dense embedding serialized into sys_knowledge_chunk.embedding_json, hybrid cosine+lexical scoring, deterministic under concurrency",
+    "migration V20270131_14__knowledge_embedding.sql adds embedding_json column"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "task": "D1-01-01",
+  "status": "passed",
+  "kinds": [
+    "OBJECT",
+    "ACTION",
+    "EVENT",
+    "POLICY",
+    "METRIC",
+    "GLOSSARY",
+    "RULE"
+  ],
+  "versionRule": "SemVer",
+  "checksum": "SHA-256",
+  "schemaLint": {
+    "ontology": 41,
+    "actions": 110,
+    "events": 93,
+    "policies": 108,
+    "agents": 1,
+    "ui": 32,
+    "metrics": 6,
+    "glossary": 6,
+    "rules": 6,
+    "features": 33
+  },
+  "registeredDomains": {
+    "D0": [
+      "Tenant",
+      "User",
+      "Dept",
+      "Role",
+      "Position"
+    ],
+    "D2": [
+      "OaNotice"
+    ],
+    "D3": [
+      "FormDesign"
+    ],
+    "GS": [
+      "CollabTask"
+    ]
+  }
+}

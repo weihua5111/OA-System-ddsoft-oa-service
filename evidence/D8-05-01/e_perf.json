@@ -1,0 +1,13 @@
+{
+  "check": "E-PERF",
+  "scope": "offline contract routing smoke; live 5000-concurrency load test not executed",
+  "iterations": 500,
+  "p95_ms": 0.0055,
+  "p99_ms": 1.0354,
+  "budget_p95_ms": 300.0,
+  "budget_p99_ms": 800.0,
+  "elapsed_ms": 3.547,
+  "status": "passed",
+  "task": "D8-05-01",
+  "verifiedAt": "2026-12-24T21:51:14+08:00"
+}

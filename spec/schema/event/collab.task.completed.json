@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["eventId", "event", "occurredAt", "tenantId", "taskId", "correlationId"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "event": { "type": "string", "const": "CollabTaskCompleted" },
+    "occurredAt": { "type": "string" },
+    "tenantId": { "type": "string" },
+    "taskId": { "type": "integer" },
+    "correlationId": { "type": "string" }
+  },
+  "additionalProperties": true
+}

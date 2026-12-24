@@ -1,0 +1,47 @@
+{
+  "action": "workbench.layout.pin",
+  "version": "1.0.0",
+  "object_type": "WorkbenchLayout",
+  "display_name": "将 AI 生成视图固定为传统卡片",
+  "business_definition": "将 AI 生成视图固定为传统卡片",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "WorkbenchLayout layout mutated by workbench.layout.pin",
+    "emit WorkbenchAiViewPinned"
+  ],
+  "dry_run": true,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "workbench:layout:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workbench.layout.pin.input.json",
+  "output_schema": "spec/schema/action/workbench.layout.pin.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "WorkbenchAiViewPinned"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

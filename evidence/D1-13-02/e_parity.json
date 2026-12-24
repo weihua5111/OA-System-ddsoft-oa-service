@@ -1,0 +1,12 @@
+{
+  "task": "D1-13-02",
+  "status": "passed",
+  "aclInherited": [
+    "public",
+    "users",
+    "depts",
+    "roles"
+  ],
+  "ownerAccess": true,
+  "tenantScoped": true
+}

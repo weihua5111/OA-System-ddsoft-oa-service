@@ -1,0 +1,12 @@
+{
+  "check": "E-PARITY",
+  "classicRoute": "/answer",
+  "sharedPort": "D8QaActionPort.java",
+  "parityCases": 3,
+  "uiSchema": "spec/ui/d8-qa-bounty.json",
+  "paritySuite": "ui-parity/d8/d8-qa-bounty/d8-qa-bounty.yaml",
+  "errors": [],
+  "status": "passed",
+  "task": "D8-03-01",
+  "verifiedAt": "2026-12-24T21:51:04+08:00"
+}

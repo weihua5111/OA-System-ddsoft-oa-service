@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.crm.application.cmd.BizChangeLogCmd;
 import org.flowengine.crm.application.cmd.FollowupCmd;
 import org.flowengine.crm.application.support.CrmDataScopeResolver;
@@ -14,6 +15,7 @@ import org.flowengine.crm.domain.entity.FeCrmContact;
 import org.flowengine.crm.domain.entity.FeCrmCustomer;
 import org.flowengine.crm.domain.entity.FeCrmFollowup;
 import org.flowengine.crm.domain.entity.FeCrmLead;
+import org.flowengine.crm.domain.entity.FeCrmOpportunity;
 import org.flowengine.crm.domain.enums.CrmChangeTypeEnum;
 import org.flowengine.crm.domain.enums.FollowBizTypeEnum;
 import org.flowengine.crm.domain.enums.FollowTypeEnum;
@@ -22,6 +24,7 @@ import org.flowengine.crm.domain.repository.FeCrmContactRepository;
 import org.flowengine.crm.domain.repository.FeCrmCustomerRepository;
 import org.flowengine.crm.domain.repository.FeCrmFollowupRepository;
 import org.flowengine.crm.domain.repository.FeCrmLeadRepository;
+import org.flowengine.crm.domain.repository.FeCrmOpportunityRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +70,9 @@ public class FollowupApplicationService {
      * 才能看到「谁在什么时候写了一条跟进」。
      */
     private final CrmBizChangeLogApplicationService bizChangeLogApplicationService;
+
+    /** 商机仓储：AI 能力建跟进时校验商机可见性并回填冗余 biz_name。 */
+    private final FeCrmOpportunityRepository opportunityRepository;
 
     /** 分页上限：防止 pageSize 传成十万把整表拉进内存 */
     private static final int MAX_PAGE_SIZE = 200;
@@ -143,6 +149,111 @@ public class FollowupApplicationService {
         adjustCustomerCounter(entity, 1);
         recordFollowup(entity);
         return id;
+    }
+
+    /**
+     * AI 能力写入口：为可见客户或商机新增跟进记录（能力处理器不得直写 fe_crm_followup）。
+     *
+     * <p>语义对齐原能力：bizType 支持 CUSTOMER / OPPORTUNITY（大小写不敏感，落库按领域小写枚举 code）；
+     * 客户须归属当前登录人或属于公海且未进垃圾池，商机须归属当前登录人或归属可见客户；
+     * biz_name 取业务对象主数据。复用 {@link #create(FollowupCmd)} 的落库、客户计数与流水。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FeCrmFollowup createByCapability(String tenantId, String bizType, Long bizId, String followType,
+                                            String content, String nextContent, LocalDateTime nextTime) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "FollowupApplicationService.createByCapability");
+        Long current = currentUserId();
+        if (current == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (bizId == null) {
+            throw new ServiceException("跟进对象不能为空");
+        }
+        String contentText = content == null ? "" : content.trim();
+        if (contentText.isEmpty()) {
+            throw new ServiceException("跟进内容不能为空");
+        }
+        if (contentText.length() > 5000) {
+            throw new ServiceException("content 长度不能超过 5000");
+        }
+        String nextContentText = nextContent == null ? "" : nextContent.trim();
+        if (nextContentText.length() > 1000) {
+            throw new ServiceException("nextContent 长度不能超过 1000");
+        }
+        String followTypeText = followType == null ? "" : followType.trim();
+        if (followTypeText.length() > 50) {
+            throw new ServiceException("followType 长度不能超过 50");
+        }
+        String type = bizType == null ? "" : bizType.trim().toUpperCase();
+        String bizCode;
+        String bizName;
+        if ("CUSTOMER".equals(type)) {
+            FeCrmCustomer customer = requireVisibleCustomer(bizId);
+            bizCode = FollowBizTypeEnum.CUSTOMER.getCode();
+            bizName = customer.getCustomerName();
+        } else if ("OPPORTUNITY".equals(type)) {
+            FeCrmOpportunity opportunity = opportunityRepository.selectById(bizId);
+            if (opportunity == null
+                    || !(current.equals(opportunity.getOwnerId())
+                    || isVisibleCustomer(opportunity.getCustomerId()))) {
+                throw new ServiceException("商机不存在或无权访问：" + bizId);
+            }
+            bizCode = FollowBizTypeEnum.OPPORTUNITY.getCode();
+            bizName = opportunity.getOppName();
+        } else {
+            throw new ServiceException("bizType 仅支持 CUSTOMER 或 OPPORTUNITY");
+        }
+        FollowupCmd cmd = new FollowupCmd();
+        cmd.setBizType(bizCode);
+        cmd.setBizId(bizId);
+        cmd.setBizName(bizName);
+        cmd.setFollowType(resolveFollowType(followTypeText));
+        cmd.setContent(contentText);
+        cmd.setNextContent(nextContentText);
+        cmd.setNextFollowupTime(nextTime);
+        Long id = create(cmd);
+        return followupRepository.selectById(id);
+    }
+
+    /** 能力口径的客户可见性：未删除、未进垃圾池，且归属当前登录人或属于公海。 */
+    private FeCrmCustomer requireVisibleCustomer(Long customerId) {
+        FeCrmCustomer customer = customerRepository.selectById(customerId);
+        if (customer == null || "1".equals(customer.getIsTrash())
+                || !isVisibleCustomer(customer)) {
+            throw new ServiceException("客户不存在或无权访问：" + customerId);
+        }
+        return customer;
+    }
+
+    private boolean isVisibleCustomer(FeCrmCustomer customer) {
+        if (customer == null || "1".equals(customer.getIsTrash())) {
+            return false;
+        }
+        Long current = currentUserId();
+        return current != null && (current.equals(customer.getOwnerId()) || "1".equals(customer.getIsPublic()));
+    }
+
+    private boolean isVisibleCustomer(Long customerId) {
+        return customerId != null && isVisibleCustomer(customerRepository.selectById(customerId));
+    }
+
+    /**
+     * 跟进方式归一化：空白默认电话；兼容能力侧传中文标签（如「电话」）映射到领域枚举 code；
+     * 其余原样交给领域 validateEnums 校验，非法值统一报「跟进方式取值不合法」。
+     */
+    private String resolveFollowType(String followType) {
+        if (StringUtils.isBlank(followType)) {
+            return FollowTypeEnum.PHONE.getCode();
+        }
+        if (FollowTypeEnum.ofCode(followType) != null) {
+            return followType;
+        }
+        for (FollowTypeEnum item : FollowTypeEnum.values()) {
+            if (item.getLabel().equals(followType)) {
+                return item.getCode();
+            }
+        }
+        return followType;
     }
 
     /**

@@ -1,0 +1,15 @@
+{
+  "policy": "d30202.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D3FormFieldPerm"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'formdata:field:edit' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户无操作权限或违反核心不变量",
+  "audit": true
+}

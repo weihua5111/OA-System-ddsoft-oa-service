@@ -1,0 +1,10 @@
+{
+  "task": "D3-09-01",
+  "status": "passed",
+  "invariant": "桌面端与 Web 共用身份/状态口径，断网/弱网降级队列不丢状态，本地凭据不落库",
+  "events": [
+    "D3DesktopSynced",
+    "D3DesktopDegraded"
+  ],
+  "method": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）"
+}

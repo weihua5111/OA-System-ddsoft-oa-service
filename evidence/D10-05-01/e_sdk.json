@@ -1,0 +1,18 @@
+{
+  "task": "D10-05-01",
+  "check": "e_sdk",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:53+00:00",
+  "ok": true,
+  "files": {
+    "examples/action-gateway/sdk/ActionGatewayClient.java": true,
+    "examples/action-gateway/sdk/actionGateway.ts": true
+  },
+  "contractTokens": {
+    "request_key": true,
+    "risk": true,
+    "hitl": true
+  },
+  "exampleSyntaxRc": 0,
+  "exampleReadme": true
+}

@@ -1,0 +1,12 @@
+{
+  "task": "D1-14-01",
+  "status": "passed",
+  "api": [
+    "POST /evalops/suites",
+    "POST /evalops/suites/{code}/run",
+    "POST /evalops/runs/{runId}/replay",
+    "GET /evalops/gate",
+    "GET /evalops/failures",
+    "POST /evalops/simulate"
+  ]
+}

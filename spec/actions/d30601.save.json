@@ -1,0 +1,48 @@
+{
+  "action": "d30601.save",
+  "version": "1.0.0",
+  "object_type": "D3TeableApp",
+  "display_name": "表格/应用创建",
+  "business_definition": "表格/应用创建",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "记录字段类型严格校验（NUMBER/BOOLEAN/TEXT），AI 建表需人工确认"
+  ],
+  "effects": [
+    "D3TeableApp mutated",
+    "emit Outbox event"
+  ],
+  "dry_run": false,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "teable:table:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d30601.save.input.json",
+  "output_schema": "spec/schema/action/d30601.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 200,
+    "p99_ms": 600,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3TeableSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

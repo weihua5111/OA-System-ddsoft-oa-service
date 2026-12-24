@@ -436,8 +436,7 @@ public class OaQuireSchemaPublisher {
 
     /** 当前租户：动态表默认值恒为 000000，这里显式写入登录租户，避免跨租户数据落错 */
     private static String tenantId() {
-        String tenantId = LoginHelper.getTenantId();
-        return tenantId == null || tenantId.isBlank() ? "000000" : tenantId;
+        return org.flowengine.common.tenant.helper.TenantIsolationGuard.requireTenantId();
     }
 
     // ==================== SQL 工具 ====================
@@ -452,3 +451,4 @@ public class OaQuireSchemaPublisher {
         return "'" + value.replace("'", "''") + "'";
     }
 }
+

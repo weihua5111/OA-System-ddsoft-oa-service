@@ -1,0 +1,21 @@
+{
+  "check": "E-TRACE",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    "D8QaAnswerAdopted",
+    "D8QaBountySettled",
+    "D8QaDraftCreated"
+  ],
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId"
+  ],
+  "errors": [],
+  "status": "passed",
+  "task": "D8-03-01",
+  "verifiedAt": "2026-12-24T21:51:04+08:00"
+}

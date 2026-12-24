@@ -1,0 +1,22 @@
+{
+  "uiSchemaId": "d2-exam-learning",
+  "version": "1.0.0",
+  "featureId": "D2-EXAM-LEARNING",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d2/exam-learning",
+    "component": "src/views/d2/index.vue"
+  },
+  "components": [
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d2212.save"
+      ]
+    }
+  ],
+  "bindings": {
+    "save": "d2212.save",
+    "fallback": "/d2/exam-learning"
+  }
+}

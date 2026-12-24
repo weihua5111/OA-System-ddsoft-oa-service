@@ -1,0 +1,17 @@
+{
+  "policy": "d30102.decide",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D3WorkflowInstance"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workflow:step:edit' || subject.isSuperAdmin) && (action == 'd30102.start' || (resource.status == 'RUNNING' && (subject.actorId == resource.currentAssignee || subject.actorId == resource.starterId)))",
+  "require": [
+    "human_confirmation"
+  ],
+  "deny_message": "当前用户无流程实例操作权限或非指定审批人/发起人",
+  "audit": true
+}

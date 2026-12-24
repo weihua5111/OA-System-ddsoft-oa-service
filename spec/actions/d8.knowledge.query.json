@@ -1,0 +1,45 @@
+{
+  "action": "d8.knowledge.query",
+  "version": "1.0.0",
+  "object_type": "D8KnowledgeAsset",
+  "display_name": "权限内知识检索",
+  "business_definition": "按租户、可见范围与所有者裁剪后返回知识条目，笔记隐私严格隔离",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated"
+  ],
+  "effects": [
+    "read-only"
+  ],
+  "dry_run": true,
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "ai:knowledge:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d8.knowledge.query.input.json",
+  "output_schema": "spec/schema/action/d8.knowledge.query.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

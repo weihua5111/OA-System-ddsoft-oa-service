@@ -1,0 +1,15 @@
+{
+  "policy": "d2212.save",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D2ExamRecord"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:exam:save' || subject.isSuperAdmin)",
+  "require": [],
+  "deny_message": "当前用户无操作权限",
+  "audit": true
+}

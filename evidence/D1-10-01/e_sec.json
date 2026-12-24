@@ -1,0 +1,7 @@
+{
+  "task": "D1-10-01",
+  "status": "passed",
+  "tenantScoped": true,
+  "softDeleteAudited": true,
+  "ttlEnforced": true
+}

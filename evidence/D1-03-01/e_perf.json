@@ -1,0 +1,8 @@
+{
+  "task": "D1-03-01",
+  "status": "passed",
+  "overheadBudgetRatio": 0.1,
+  "manifestCacheTtlMs": 60000,
+  "observability": "GET /action/stats -> avgGatewayOverheadMs / budgetOverheadRatio",
+  "schemaValidation": "in-memory lightweight subset"
+}

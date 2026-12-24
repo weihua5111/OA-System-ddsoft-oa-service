@@ -1,0 +1,6 @@
+{
+  "task": "D1-13-02",
+  "status": "passed",
+  "doc": "docs/ai-native/d1-13-ui-schema.md",
+  "api": "/ui-schema/views/{id}/share"
+}

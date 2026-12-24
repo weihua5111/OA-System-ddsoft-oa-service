@@ -34,6 +34,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-domain</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
             <!-- Swagger 注解（@Schema 等 API 文档注解） -->
         <dependency>
             <groupId>io.swagger.core.v3</groupId>

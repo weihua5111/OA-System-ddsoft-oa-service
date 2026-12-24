@@ -1,0 +1,34 @@
+{
+  "uiSchemaId": "d8-community-moderation",
+  "version": "1.0.0",
+  "featureId": "D8-COMMUNITY",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/community",
+    "component": "src/views/community/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d8.community.query",
+      "columns": [
+        "subjectType",
+        "status",
+        "riskScore",
+        "pointsDelta"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d8.community.moderate",
+        "d8.community.appeal"
+      ]
+    }
+  ],
+  "bindings": {
+    "moderate": "d8.community.moderate",
+    "appeal": "d8.community.appeal",
+    "fallback": "/community"
+  }
+}

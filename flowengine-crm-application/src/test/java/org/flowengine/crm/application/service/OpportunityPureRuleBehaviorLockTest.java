@@ -58,7 +58,7 @@ class OpportunityPureRuleBehaviorLockTest {
     private OrderApplicationService orderApplicationService;
 
     private OpportunityApplicationService service() {
-        return new OpportunityApplicationService(opportunityRepository, orderApplicationService);
+        return new OpportunityApplicationService(opportunityRepository, orderApplicationService, null);
     }
 
     private static void asLogin(Long userId, Long deptId, Runnable action) {

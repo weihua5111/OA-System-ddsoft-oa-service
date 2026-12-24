@@ -1,0 +1,13 @@
+{
+  "task": "D8-03-01",
+  "status": "passed",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    "adoptShouldEmitAdoptAndBountyEvents",
+    "aiDraftShouldBeLabeledAndScored",
+    "settledQuestionShouldRejectSecondBounty",
+    "xssDraftShouldBeBlocked"
+  ]
+}

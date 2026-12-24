@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>D10 SLO 与成本看板</title>
+<style>body{font:14px/1.6 -apple-system,sans-serif;background:#f7f8fa;color:#1a1d22;margin:0;padding:32px}
+main{max-width:880px;margin:0 auto}h1{font-size:22px}table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #e2e5ea;padding:8px 10px;text-align:left}th{background:#f0f2f5}
+code{color:#57606a}</style></head><body><main>
+<h1>D10 SLO、Trace 与成本归集看板</h1>
+<p>事件 Outbox 总数 <strong>769</strong>，发布率 <strong>1.0</strong>；
+AI 运行 <strong>42</strong> 次，累计成本 <strong>0.0</strong>。</p>
+<p>Trace 头透传开销 <strong>0.0205</strong>（预算 &lt; 0.05，鉴权前置路径 HTTP 头透传开销（401 响应，不含业务查询））。</p>
+<h2>告警规则实测</h2><table><thead><tr><th>规则</th><th>实测值</th><th>阈值</th><th>状态</th></tr></thead>
+<tbody><tr><td>SLO-D8-P95</td><td>174.587</td><td>300</td><td>正常</td></tr><tr><td>SLO-D8-ERROR-RATE</td><td>0.0</td><td>0.001</td><td>正常</td></tr><tr><td>OUTBOX-PUBLISH-RATE</td><td>1.0</td><td>0.99</td><td>正常</td></tr><tr><td>AI-COST-RUN-AVERAGE</td><td>0.0</td><td>100</td><td>正常</td></tr></tbody></table>
+<p>详见 <code>evidence/GS-02/dashboard.html</code> 与 <code>spec/observability/alerts.json</code>。</p>
+</main></body></html>

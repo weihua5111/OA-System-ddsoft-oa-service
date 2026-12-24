@@ -3,6 +3,7 @@ package org.flowengine.okr.application.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
@@ -14,9 +15,11 @@ import org.flowengine.okr.application.support.OkrDataScopeApplier;
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.application.support.OkrKeyResultVisibility;
 import org.flowengine.okr.domain.enums.CheckinGranularityEnum;
+import org.flowengine.okr.domain.enums.ConfidenceEnum;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.domain.service.ProgressCalculator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -26,6 +29,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -154,6 +158,102 @@ public class CheckinApplicationService {
             backfillKeyResult(kr, checkin.getCurrentValue());
         }
         return id;
+    }
+
+    /**
+     * AI 能力入口（OKR 域 G3）：为本人负责的 KR 记录进展并同步当前值与进度（等价 okr.checkin.create 直写语义）。
+     *
+     * <p>权限口径与原直写一致：所属目标的负责人/创建人（{@link FeOkrObjective#isAuthor(Long)}），
+     * 不依赖登录态（避免无登录上下文时数据范围解析 fail-closed 误拒）。
+     * <p>粒度取日卡（{@code granularity=day}，cycle_week 落 0），对应原直写省略 cycle_week（库默认 0）的语义；
+     * 打卡日取今天。日卡同一天重复打卡会被领域拒绝（原直写允许同日多条）。
+     * <p>plans/tasks 门禁：领域「KR 有打卡要关联计划任务」规则在 {@link #assertPlanTaskMatched} 保持生效；
+     * 能力参数扩展 planId/taskId 后带计划 KR 才可打卡（ADR-002 决策 2：扩参数不动领域门禁）。
+     * <p>与原直写的差异（已登记 ADR-002 领域侧差异）：
+     * confidence 接收领域枚举码（on_track/at_risk/off_track），原能力为 0-1 数值，数值→枚举映射由网关处理；
+     * 本入口在打卡后**同步回写** KR.confidence 与 fe_okr_objective.progress 快照列——
+     * 读侧（看板健康率/三档卡片/风险干预扫描、目标列表与对齐树、全局搜索）直接读这两列，
+     * 不回写就会出现「打卡成功但界面停在旧值」。目标进度用领域加权口径，而非原直写的 AVG。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createFromCapability(String tenantId, Long userId, Long krId,
+                                                    BigDecimal currentValue, String confidence,
+                                                    String progressDesc, Long planId, Long taskId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "CheckinApplicationService.create");
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        Long validatedKrId = krId;
+        if (validatedKrId == null) {
+            throw new ServiceException("krId 不能为空");
+        }
+        if (currentValue == null) {
+            throw new ServiceException("currentValue 不能为空");
+        }
+        String normalizedConfidence = confidence == null || confidence.isBlank()
+                ? ConfidenceEnum.ON_TRACK.getCode() : confidence.trim();
+        FeOkrCheckin.validateConfidence(normalizedConfidence);
+        String normalizedDesc = progressDesc == null || progressDesc.isBlank() ? null : progressDesc.trim();
+        if (normalizedDesc != null && normalizedDesc.length() > 2000) {
+            throw new ServiceException("progressDesc 长度不能超过 2000");
+        }
+
+        FeOkrKeyResult kr = keyResultRepository.selectById(validatedKrId);
+        FeOkrObjective objective = kr == null || kr.getObjectiveId() == null
+                ? null : objectiveRepository.selectById(kr.getObjectiveId());
+        if (kr == null || objective == null || !objective.isAuthor(userId)) {
+            throw new ServiceException("KR 不存在或仅目标负责人可打卡: id=" + validatedKrId);
+        }
+        FeOkrCycle cycle = requireCycle(kr.getCycleId(), null);
+        if (cycle.isArchived()) {
+            throw new ServiceException("周期已归档，不能再打卡");
+        }
+
+        FeOkrCheckin checkin = new FeOkrCheckin();
+        checkin.setKeyResultId(validatedKrId);
+        checkin.setCurrentValue(currentValue);
+        checkin.setConfidence(normalizedConfidence);
+        checkin.setProgressDesc(normalizedDesc);
+        checkin.setPlanId(planId);
+        checkin.setTaskId(taskId);
+        checkin.setGranularity(CheckinGranularityEnum.DAY.getCode());
+        checkin.setCheckinDate(LocalDate.now());
+        checkin.setOwnerId(kr.getOwnerId() == null ? userId : kr.getOwnerId());
+        // 领域门禁：KR 一旦上了计划层，打卡必须带归属正确的 planId/taskId
+        assertPlanTaskMatched(checkin, kr);
+
+        List<FeOkrCheckin> krHistory = checkinRepository.selectByKeyResultId(validatedKrId);
+        LocalDate theDay = checkin.getCheckinDate();
+        boolean duplicated = krHistory.stream()
+                .anyMatch(c -> CheckinGranularityEnum.ofCode(c.getGranularity()) == CheckinGranularityEnum.DAY
+                        && theDay.equals(c.getCheckinDate()));
+        if (duplicated) {
+            throw new ServiceException("该关键结果当天已打卡，请修改原记录而不是重复打卡");
+        }
+        boolean backfill = FeOkrCheckin.isFreshestReading(krHistory, theDay);
+
+        kr.requireMetricValue(currentValue);
+        checkin.initForSubmit(kr, CheckinGranularityEnum.DAY);
+        Long id = checkinRepository.insert(checkin);
+        if (backfill) {
+            backfillKeyResult(kr, currentValue);
+        }
+        // 读侧仍直接读这两列的落库快照（看板健康率与三档卡片、风险干预扫描读 KR.confidence；
+        // 目标列表/树/详情、统计对齐树、全局搜索读 fe_okr_objective.progress），
+        // AI 打卡路径若不同步回写，就会出现「打卡成功但看板与目标进度停在旧值」。
+        // 目标进度用领域统一的加权口径（与对齐树的 avgProgress、/progress 接口一致），
+        // 而不是原直写的 AVG(progress)——两套算法并存正是读侧长期背离的来源。
+        kr.setConfidence(normalizedConfidence);
+        keyResultRepository.update(kr);
+        objective.setProgress(ProgressCalculator.weightedPercent(
+                keyResultRepository.selectByObjectiveId(objective.getId())));
+        objectiveRepository.update(objective);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("checkinId", String.valueOf(id));
+        out.put("progress", backfill ? kr.getProgress() : null);
+        out.put("currentValue", currentValue);
+        out.put("created", true);
+        return out;
     }
 
     /**

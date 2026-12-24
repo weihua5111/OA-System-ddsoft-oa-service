@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "metric": "d8.content.published_count",
+  "display_name": "已发布内容数",
+  "business_definition": "统计周期内经人工审核发布且未下线的文章/轮播/公告数量",
+  "formula": "count(D8Content where status == 'PUBLISHED' and published_at in [start, end])",
+  "grain": [
+    "tenant",
+    "columnCode",
+    "stat_date"
+  ],
+  "dimensions": [
+    "contentType",
+    "origin"
+  ],
+  "source": {
+    "object_types": [
+      "D8Content"
+    ],
+    "service": "d8.content.query"
+  },
+  "exclusions": [
+    "DRAFT",
+    "REJECTED",
+    "OFFLINE"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "content-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "status": "PUBLISHED",
+        "count": 3
+      },
+      "expect": {
+        "published_count": 3
+      }
+    }
+  ]
+}

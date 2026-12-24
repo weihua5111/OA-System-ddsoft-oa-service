@@ -1,0 +1,18 @@
+{
+  "task": "D3-03-01",
+  "status": "passed",
+  "governanceEndpoints": [
+    "GET /d3/superform/list",
+    "POST /d3/superform/save",
+    "POST /d3/superform/act"
+  ],
+  "unitScenarios": [
+    "shouldCollaborateWithExpectedVersion()",
+    "shouldRejectCrossTenant()",
+    "shouldRejectVersionConflict()",
+    "shouldRejectVersionConflictOnConcurrentUpdate()",
+    "shouldRejectWithoutPermission()",
+    "shouldSaveAndBeIdempotent()"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

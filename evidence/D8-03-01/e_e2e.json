@@ -1,0 +1,34 @@
+{
+  "check": "E-E2E",
+  "scope": "问答/悬赏/评论/邀请",
+  "executed": true,
+  "testClass": "D8QaActionServiceTest",
+  "tests": 4,
+  "failures": 0,
+  "errors": [],
+  "steps": [
+    {
+      "method": "aiDraftShouldBeLabeledAndScored",
+      "scenario": "AI 回答草稿带显式标识与重复度评分",
+      "ok": true
+    },
+    {
+      "method": "xssDraftShouldBeBlocked",
+      "scenario": "回答草稿 XSS 拦截",
+      "ok": true
+    },
+    {
+      "method": "settledQuestionShouldRejectSecondBounty",
+      "scenario": "悬赏单次结算拒绝重复发放",
+      "ok": true
+    },
+    {
+      "method": "adoptShouldEmitAdoptAndBountyEvents",
+      "scenario": "采纳与结算事件写入 Outbox",
+      "ok": true
+    }
+  ],
+  "status": "passed",
+  "task": "D8-03-01",
+  "verifiedAt": "2026-12-24T21:51:04+08:00"
+}

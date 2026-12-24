@@ -1,0 +1,48 @@
+{
+  "action": "org.user.delete",
+  "version": "1.0.0",
+  "object_type": "User",
+  "display_name": "删除用户",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "permissions": [
+    "system:user:remove"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/org-user-delete.input.json",
+  "output_schema": "spec/schema/action/org-user-delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "UserDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行删除用户，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "user_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:user:remove"
+  ],
+  "effects": [
+    "User state mutated by org.user.delete",
+    "emit UserDeleted"
+  ],
+  "dry_run": true
+}

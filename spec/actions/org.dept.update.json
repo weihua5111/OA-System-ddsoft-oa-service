@@ -1,0 +1,48 @@
+{
+  "action": "org.dept.update",
+  "version": "1.0.0",
+  "object_type": "Dept",
+  "display_name": "修改部门",
+  "risk": "L2",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "permissions": [
+    "system:dept:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/org-dept-update.input.json",
+  "output_schema": "spec/schema/action/org-dept-update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "DeptUpdated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行修改部门，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "dept_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:dept:edit"
+  ],
+  "effects": [
+    "Dept state mutated by org.dept.update",
+    "emit DeptUpdated"
+  ],
+  "dry_run": true
+}

@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "metric": "d8.knowledge.traceability_rate",
+  "display_name": "知识来源可追溯率",
+  "business_definition": "具备来源标识、版本与来源追踪信息的生效知识条目占比",
+  "formula": "count(ACTIVE where sourceId != '' and sourceVersion != '' and sourceTrace != '') / count(ACTIVE)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "dimensions": [
+    "knowledgeType"
+  ],
+  "source": {
+    "object_types": [
+      "D8KnowledgeAsset"
+    ],
+    "service": "d8.knowledge.query"
+  },
+  "exclusions": [
+    "DRAFT",
+    "EXPIRED",
+    "ARCHIVED"
+  ],
+  "sensitivity": "INTERNAL",
+  "owner": "knowledge-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "traced": 49,
+        "active": 50
+      },
+      "expect": {
+        "traceability_rate": 0.98
+      }
+    }
+  ]
+}

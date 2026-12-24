@@ -1,0 +1,48 @@
+{
+  "action": "org.position.delete",
+  "version": "1.0.0",
+  "object_type": "Position",
+  "display_name": "删除岗位",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "permissions": [
+    "system:post:remove"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/org-position-delete.input.json",
+  "output_schema": "spec/schema/action/org-position-delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "PostDeleted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "capability_type": "COMMAND",
+  "business_definition": "以当前登录员工身份执行删除岗位，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+  "audience": [
+    "post_admin"
+  ],
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:post:remove"
+  ],
+  "effects": [
+    "Position state mutated by org.position.delete",
+    "emit PostDeleted"
+  ],
+  "dry_run": true
+}

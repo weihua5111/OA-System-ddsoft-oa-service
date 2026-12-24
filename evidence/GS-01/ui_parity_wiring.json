@@ -1,0 +1,9 @@
+{
+  "task": "GS-01",
+  "check": "ui_parity_wiring",
+  "web_root": "D:\\dev\\ddsoft-oa-web",
+  "route": "/collab-task/workbench",
+  "component": "src/views/collab-task/workbench/index.vue",
+  "status": "passed",
+  "errors": []
+}

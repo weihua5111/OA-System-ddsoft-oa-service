@@ -1,0 +1,34 @@
+{
+  "uiSchemaId": "d8-content-center",
+  "version": "1.0.0",
+  "featureId": "D8-CONTENT-CENTER",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/info",
+    "component": "src/views/info/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d8.content.query",
+      "columns": [
+        "title",
+        "contentType",
+        "status",
+        "columnCode"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d8.content.draft",
+        "d8.content.review"
+      ]
+    }
+  ],
+  "bindings": {
+    "draft": "d8.content.draft",
+    "review": "d8.content.review",
+    "fallback": "/info"
+  }
+}

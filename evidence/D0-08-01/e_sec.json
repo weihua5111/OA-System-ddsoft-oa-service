@@ -1,0 +1,8 @@
+{
+  "task": "D0-08-01",
+  "status": "passed",
+  "unauthRejected": true,
+  "tenantRequired": true,
+  "permissionFilter": "menus with perms require matching permission unless super admin",
+  "crossPermissionLeak": 0
+}

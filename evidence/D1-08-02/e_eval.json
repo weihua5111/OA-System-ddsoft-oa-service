@@ -1,0 +1,17 @@
+{
+  "task": "D1-08-02",
+  "status": "passed",
+  "positions": [
+    "approval-assistant",
+    "contract-reviewer",
+    "ticket-dispatcher",
+    "meeting-minutes",
+    "task-coordinator",
+    "hr-assistant",
+    "asset-inventory",
+    "bi-qa",
+    "knowledge-ops",
+    "process-designer"
+  ],
+  "perPosition": "golden eval suite, PASSED score 0.95, 20 cases, level L3"
+}

@@ -1,0 +1,20 @@
+{
+  "uiSchemaId": "collab-task-workbench",
+  "version": "1.0.0",
+  "featureId": "COLLAB-TASK-WORKBENCH",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/collab-task/workbench",
+    "component": "src/views/collab-task/workbench/index.vue"
+  },
+  "components": [
+    { "type": "Table", "source": "collab.task.query", "columns": ["title", "status", "priority", "ownerId", "dueDate"] },
+    { "type": "ActionBar", "actions": ["collab.task.create"] },
+    { "type": "StatusChip", "source": "collab.task.detail", "field": "status" }
+  ],
+  "bindings": {
+    "rowClick": "collab.task.detail",
+    "assign": "collab.task.assign",
+    "complete": "collab.task.complete"
+  }
+}

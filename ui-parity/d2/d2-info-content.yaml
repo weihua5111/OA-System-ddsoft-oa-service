@@ -1,0 +1,8 @@
+# Legacy UI / Agent parity for D2-09-01 信息中心与内容安全.
+suite: d2-info-content
+version: "1.0.0"
+cases:
+  - id: parity-save
+    classic: "POST /d2/info-content/save"
+    agentAction: d2210.save
+    assert: [biz_key_equal, event_D2InfoAiDrafted, audit_present]

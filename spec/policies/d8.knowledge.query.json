@@ -1,0 +1,15 @@
+{
+  "policy": "d8.knowledge.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D8KnowledgeAsset"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'ai:knowledge:list'",
+  "require": [],
+  "deny_message": "当前用户无权限内知识检索权限",
+  "audit": true
+}

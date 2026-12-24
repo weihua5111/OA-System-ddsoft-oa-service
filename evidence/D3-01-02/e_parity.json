@@ -1,0 +1,13 @@
+{
+  "task": "D3-01-02",
+  "status": "passed",
+  "sharedPort": "D3WorkflowInstanceGovernanceController -> D3WorkflowInstanceActionPort -> D3WorkflowInstanceActionService",
+  "legacyFields": [
+    "flowSvgXml",
+    "printJson",
+    "nodesJson",
+    "lastComment"
+  ],
+  "compatibility": "保留原待办/审批页面字段与意图，flowChart/print 只读不改状态",
+  "method": "源码与契约静态核对；未执行真机浏览器 Parity"
+}

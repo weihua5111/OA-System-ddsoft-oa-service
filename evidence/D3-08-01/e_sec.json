@@ -1,0 +1,7 @@
+{
+  "task": "D3-08-01",
+  "status": "passed",
+  "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
+  "invariant": "OnlyOffice 回调须校验签名，AI 修改需人工修订确认，版本递增可追溯",
+  "method": "源码与单测断言核对"
+}

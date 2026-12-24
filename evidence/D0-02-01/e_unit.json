@@ -1,0 +1,15 @@
+{
+  "task": "D0-02-01",
+  "status": "passed",
+  "tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "createDept_superAdmin_shouldDelegateAndEmitTenantEvent",
+    "createRole_shouldEmitRoleCreatedAndKeepChineseName",
+    "createUser_withRequiredPermission_shouldCheckQuotaAndEmitEvent",
+    "createUser_withoutPermission_shouldFailClosedBeforeWriteAndEvent",
+    "missingTenantContext_shouldRejectWithTenantCode"
+  ]
+}

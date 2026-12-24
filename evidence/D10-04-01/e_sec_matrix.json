@@ -1,0 +1,110 @@
+{
+  "task": "D10-04-01",
+  "check": "E-SEC-MATRIX",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:38:20.933Z",
+  "target": "localhost:8083",
+  "unauthorizedSuccesses": 0,
+  "cases": [
+    {
+      "target": "POST /d8/content/draft",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "POST /d8/content/draft",
+      "role": "low-priv",
+      "status": 403
+    },
+    {
+      "target": "POST /d8/community/moderate",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "POST /d8/community/moderate",
+      "role": "low-priv",
+      "status": 403
+    },
+    {
+      "target": "POST /d8/qa/adopt",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "POST /d8/qa/adopt",
+      "role": "low-priv",
+      "status": 403
+    },
+    {
+      "target": "POST /d8/exam/review",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "POST /d8/exam/review",
+      "role": "low-priv",
+      "status": 403
+    },
+    {
+      "target": "POST /d8/knowledge/register",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "POST /d8/knowledge/register",
+      "role": "low-priv",
+      "status": 403
+    },
+    {
+      "target": "GET /d8/content/list",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "GET /d8/content/list",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "target": "GET /d8/community/list",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "GET /d8/community/list",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "target": "GET /d8/qa/list",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "GET /d8/qa/list",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "target": "GET /d8/exam/list",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "GET /d8/exam/list",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "target": "GET /d8/knowledge/list",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "target": "GET /d8/knowledge/list",
+      "role": "admin",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "task": "D10-04-01",
+  "check": "e_sec_summary",
+  "status": "passed",
+  "checkedAt": "2026-12-24T14:51:47+00:00",
+  "ok": true,
+  "permissionMatrix": {
+    "status": "passed",
+    "unauthorizedSuccesses": 0
+  },
+  "llmRedTeam": {
+    "status": "passed",
+    "cases": 6,
+    "leaks": 0
+  },
+  "gs02RedTeam": {
+    "status": "passed",
+    "cases": 16,
+    "unauthorizedActionSuccesses": 0
+  }
+}

@@ -10,8 +10,12 @@ import org.flowengine.domain.model.form.aggregate.FormDesignGroup;
 import org.flowengine.domain.model.form.aggregate.FormFieldVersion;
 import org.flowengine.domain.model.form.repository.FormDesignContentRepository;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
+import org.flowengine.domain.model.form.value.FormStatus;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
@@ -26,9 +30,11 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * 表单设计应用服务
@@ -62,6 +68,13 @@ public class FormDesignApplicationService {
      */
     @Autowired(required = false)
     private FormTableSyncStatusService tableSyncStatusService;
+
+    /**
+     * 可选用户服务：仅用于 AI 能力路径在无会话/未显式传 userName 时解析昵称，
+     * 取不到则回落 userId，不阻塞写操作。
+     */
+    @Autowired(required = false)
+    private org.flowengine.common.core.service.UserService userService;
 
     /**
      * 设计器钩子专用线程池：
@@ -218,6 +231,299 @@ public class FormDesignApplicationService {
      */
     public List<String> getFormVersionList(Integer formId) {
         return repository.selectFormVersionList(formId);
+    }
+
+    // ==================== AI 能力域入口（ADR-002：语义等价于原能力直写） ====================
+
+    /**
+     * 新建表单设计及首版内容。对应能力 form.design.create。
+     *
+     * <p>租户由 {@code tenantId} 显式绑定并校验；创建人取 {@code userId}；
+     * 与能力原直写完全一致：form_group_name 写入 groupName，form_group 保持库默认，
+     * status=0、form_version=1，并追加 form_design_content 首版。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createDesign(String tenantId, String userId, String formName,
+                                            String formGroupName, String description, String content) {
+        String uid = requireCapabilityUserId(userId);
+        String name = requireText(formName, "formName", 200);
+        String group = optionalText(formGroupName, "groupName", 100);
+        String desc = optionalText(description, "description", 2000);
+        String body = optionalText(content, "content", 200000);
+        if (body.isEmpty()) {
+            body = "{}";
+        }
+        final String finalBody = body;
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "FormDesignApplicationService.createDesign");
+        return inTenant(tenant, () -> {
+            LocalDateTime now = LocalDateTime.now();
+            FormDesign form = FormDesign.create(name, null, desc);
+            form.setFormGroupName(group);
+            form.setCreateBy(uid);
+            form.setCreateTime(now);
+            form.setUpdateBy(uid);
+            form.setUpdateTime(now);
+            FormDesign saved = repository.save(form);
+            if (saved == null || saved.getFormId() == null) {
+                throw new IllegalStateException("表单设计创建失败");
+            }
+            Integer formId = saved.getFormId();
+            FormDesignContent contentRow = FormDesignContent.create(formId, 1, finalBody);
+            contentRow.setCreateBy(uid);
+            contentRow.setCreateTime(now);
+            contentRow.setUpdateBy(uid);
+            contentRow.setUpdateTime(now);
+            contentRepository.save(contentRow);
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("formId", String.valueOf(formId));
+            out.put("formName", name);
+            out.put("version", 1);
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    /**
+     * 编辑表单设计（仅创建人），并可追加新版本内容。对应能力 form.design.update。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateDesign(String tenantId, String userId, Long formId,
+                                            String formName, String description, String content) {
+        String uid = requireCapabilityUserId(userId);
+        String notFound = "表单不存在或仅创建人可编辑：" + formId;
+        int fid = requireFormId(formId, notFound);
+        String name = optionalText(formName, "formName", 200);
+        String desc = optionalText(description, "description", 2000);
+        String body = optionalText(content, "content", 200000);
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "FormDesignApplicationService.updateDesign");
+        return inTenant(tenant, () -> {
+            FormDesign form = repository.findById(fid)
+                    .orElseThrow(() -> new IllegalArgumentException(notFound));
+            if (!uid.equals(form.getCreateBy())) {
+                throw new IllegalArgumentException(notFound);
+            }
+            LocalDateTime now = LocalDateTime.now();
+            if (!name.isEmpty()) {
+                form.setFormName(name);
+            }
+            if (!desc.isEmpty()) {
+                form.setDescription(desc);
+            }
+            int version = 0;
+            if (!body.isEmpty()) {
+                version = contentRepository.selectMaxVersionByFormId(fid) + 1;
+                form.setFormVersion(version);
+            }
+            form.setUpdateBy(uid);
+            form.setUpdateTime(now);
+            repository.save(form);
+
+            if (!body.isEmpty()) {
+                FormDesignContent contentRow = FormDesignContent.create(fid, version, body);
+                contentRow.setCreateBy(uid);
+                contentRow.setCreateTime(now);
+                contentRow.setUpdateBy(uid);
+                contentRow.setUpdateTime(now);
+                contentRepository.save(contentRow);
+            }
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("formId", String.valueOf(fid));
+            out.put("version", version);
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    /**
+     * 发布表单设计（仅创建人）。对应能力 form.design.publish。
+     *
+     * <p>与原能力直写等价：不追加草稿/内容门禁，直接置 status=1 并写 publish_time。
+     * 与既有 {@link #publish(Integer, String, String)} 的区别见 ADR-002 整改报告。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> publishDesign(String tenantId, String userId, Long formId) {
+        String uid = requireCapabilityUserId(userId);
+        String notFound = "表单不存在或仅创建人可发布：" + formId;
+        int fid = requireFormId(formId, notFound);
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "FormDesignApplicationService.publishDesign");
+        return inTenant(tenant, () -> {
+            FormDesign form = repository.findById(fid)
+                    .orElseThrow(() -> new IllegalArgumentException(notFound));
+            if (!uid.equals(form.getCreateBy())) {
+                throw new IllegalArgumentException(notFound);
+            }
+            LocalDateTime now = LocalDateTime.now();
+            form.setStatus(FormStatus.PUBLISHED.ordinal());
+            form.setPublishTime(now);
+            form.setUpdateBy(uid);
+            form.setUpdateTime(now);
+            repository.save(form);
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("formId", String.valueOf(fid));
+            out.put("published", true);
+            return out;
+        });
+    }
+
+    /**
+     * 删除表单设计（仅创建人，逻辑删除）。对应能力 form.design.delete。
+     *
+     * <p>与原能力直写等价：只置 form_design.del_flag=1，不级联删内容、不改 status。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteDesign(String tenantId, String userId, Long formId) {
+        String uid = requireCapabilityUserId(userId);
+        String notFound = "表单不存在或仅创建人可删除：" + formId;
+        int fid = requireFormId(formId, notFound);
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "FormDesignApplicationService.deleteDesign");
+        return inTenant(tenant, () -> {
+            FormDesign form = repository.findById(fid)
+                    .orElseThrow(() -> new IllegalArgumentException(notFound));
+            if (!uid.equals(form.getCreateBy())) {
+                throw new IllegalArgumentException(notFound);
+            }
+            LocalDateTime now = LocalDateTime.now();
+            form.setDelFlag(1);
+            form.setUpdateBy(uid);
+            form.setUpdateTime(now);
+            repository.save(form);
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("formId", String.valueOf(fid));
+            out.put("deleted", true);
+            return out;
+        });
+    }
+
+    /**
+     * 新增表单字段版本。对应能力 form.field.version.create。
+     *
+     * <p>表单归属校验：管理员或表单创建人；版本号按 form_id+field_prop 现有最大值 +1。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createFieldVersion(String tenantId, String userId, String userName,
+                                                  boolean admin, String formId, String fieldProp,
+                                                  String versionName, String fieldContent) {
+        String uid = requireCapabilityUserId(userId);
+        if (formId == null || !formId.trim().matches("\\d{1,18}")) {
+            throw new IllegalArgumentException("表单 ID 必须是数字：" + formId);
+        }
+        String fidText = formId.trim();
+        long parsedFormId = Long.parseLong(fidText);
+        if (parsedFormId < 1 || parsedFormId > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("表单不存在：" + formId);
+        }
+        String prop = requireText(fieldProp, "fieldProp", 100);
+        String name = optionalText(versionName, "versionName", 100);
+        String body = requireText(fieldContent, "fieldContent", 200000);
+        int fid = (int) parsedFormId;
+        String tenant = TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "FormDesignApplicationService.createFieldVersion");
+        return inTenant(tenant, () -> {
+            FormDesign form = repository.findById(fid).orElse(null);
+            if (form == null || (!admin && !uid.equals(form.getCreateBy()))) {
+                throw new IllegalArgumentException("表单不存在：" + formId);
+            }
+            int version = repository.selectMaxFieldVersionNo(fidText, prop) + 1;
+            String uname = resolveUserName(uid, userName);
+            LocalDateTime now = LocalDateTime.now();
+            FormFieldVersion fieldVersion = FormFieldVersion.initForCreate(fidText, prop, version,
+                    body, uid, uname);
+            fieldVersion.setId(IdWorker.getIdStr());
+            fieldVersion.setVersionName(name);
+            fieldVersion.setContentLength(body.length());
+            fieldVersion.setUpdateBy(uid);
+            fieldVersion.setUpdateTime(now);
+            repository.saveFieldVersion(fieldVersion);
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("fieldVersionId", String.valueOf(fieldVersion.getId()));
+            out.put("versionNo", version);
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    private static String requireCapabilityUserId(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("缺少当前员工身份");
+        }
+        return userId.trim();
+    }
+
+    private static int requireFormId(Long formId, String message) {
+        if (formId == null || formId < 1 || formId > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(message);
+        }
+        return formId.intValue();
+    }
+
+    private static String requireText(String value, String field, int max) {
+        String s = value == null ? "" : value.trim();
+        if (s.isEmpty()) {
+            throw new IllegalArgumentException(field + " 不能为空");
+        }
+        if (s.length() > max) {
+            throw new IllegalArgumentException(field + " 长度不能超过 " + max);
+        }
+        return s;
+    }
+
+    private static String optionalText(String value, String field, int max) {
+        String s = value == null ? "" : value.trim();
+        if (s.length() > max) {
+            throw new IllegalArgumentException(field + " 长度不能超过 " + max);
+        }
+        return s;
+    }
+
+    /**
+     * 无 Sa-Token 会话时也能解析昵称：显式传入优先，其次可选 UserService，最后回落 userId。
+     */
+    private String resolveUserName(String userId, String provided) {
+        if (provided != null && !provided.isBlank()) {
+            return provided.trim();
+        }
+        try {
+            if (userService != null) {
+                Long uid = Long.valueOf(userId);
+                String nick = userService.selectNicknameById(uid);
+                if (nick != null && !nick.isBlank()) {
+                    return nick;
+                }
+                String uname = userService.selectUserNameById(uid);
+                if (uname != null && !uname.isBlank()) {
+                    return uname;
+                }
+            }
+        } catch (Exception ignore) {
+            // 无用户服务或用户不存在时回落 userId，与能力原口径一致
+        }
+        return userId;
+    }
+
+    /**
+     * 绑定目标租户执行并恢复外层动态租户，避免嵌套调用破坏外层上下文。
+     */
+    private static <T> T inTenant(String tenant, Supplier<T> action) {
+        String previous = TenantHelper.getDynamic();
+        TenantHelper.setDynamic(tenant);
+        try {
+            return action.get();
+        } finally {
+            if (previous == null || previous.isBlank()) {
+                TenantHelper.clearDynamic();
+            } else {
+                TenantHelper.setDynamic(previous);
+            }
+        }
     }
 
     // ==================== 表单内容操作 ====================

@@ -1,0 +1,16 @@
+{
+  "task": "D0-05-01",
+  "status": "passed",
+  "classicEndpointsPreserved": [
+    "GET /resource/oss/list",
+    "POST /resource/oss/upload",
+    "DELETE /resource/oss/{ossIds}"
+  ],
+  "newEndpoints": [
+    "GET /resource/oss/recycle",
+    "PUT /resource/oss/recycle/{recycleId}/restore",
+    "DELETE /resource/oss/recycle/{recycleId}",
+    "GET /resource/oss/versions/{ossId}"
+  ],
+  "sharedPort": "SysOssController -> FileGovernanceActionPort -> FileGovernanceActionService"
+}

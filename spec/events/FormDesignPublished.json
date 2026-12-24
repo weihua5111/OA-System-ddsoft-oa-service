@@ -1,0 +1,14 @@
+{
+  "event": "FormDesignPublished",
+  "version": "1.0.0",
+  "producer": "flowengine-form",
+  "aggregate": "FormDesign",
+  "aggregate_id_field": "formId",
+  "tenant_field": "tenantId",
+  "partition_key": "aggregate_id",
+  "schema": "spec/schema/event/form.design.published.json",
+  "delivery": "at-least-once",
+  "ordering": "per-aggregate",
+  "consumers": ["workflow", "audit"],
+  "retention_days": 180
+}

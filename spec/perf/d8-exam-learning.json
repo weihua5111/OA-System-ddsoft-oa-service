@@ -1,0 +1,29 @@
+{
+  "scenario": "d8-exam-learning",
+  "dataset": {
+    "answer_sheets": 50000,
+    "users": 5000
+  },
+  "steps": [
+    {
+      "name": "query",
+      "p95_ms": 300,
+      "p99_ms": 800
+    },
+    {
+      "name": "ai_grade",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    },
+    {
+      "name": "review",
+      "p95_ms": 500,
+      "p99_ms": 1500
+    }
+  ],
+  "load": {
+    "concurrency": 5000,
+    "duration": "30m",
+    "error_rate": "<0.001"
+  }
+}

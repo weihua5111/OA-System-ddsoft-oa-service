@@ -2,6 +2,7 @@ package org.flowengine.meeting.application.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.meeting.application.dto.MeetingSaveDTO;
 import org.flowengine.meeting.application.vo.AgendaVO;
@@ -33,6 +34,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -130,6 +133,149 @@ public class MeetingAppService {
             logWriter.append(saved.getId(), "创建会议", "创建会议：" + saved.getTitle());
         }
         return assembler.meeting(saved);
+    }
+
+    /**
+     * AI 能力写入口：新建会议草稿并加入主持人参与人（能力处理器不得直写 mt_meeting / mt_participant）。
+     *
+     * <p>语义对齐原能力：标题必填不超过 200；日期/起止时间可空，起止都传时结束须晚于开始；
+     * 类型为空默认 regular；主持人取传入姓名（空则退化为用户 id）；状态 draft、提醒 15 分钟、参与人 role=host。
+     * 会议编号沿用领域口径 MT+yyyyMMdd+3 位序号（原能力为 MT+id，格式差异见交付报告）。
+     */
+    public Meeting createByCapability(String tenantId, String title, LocalDate useDate, LocalTime startTime,
+                                      LocalTime endTime, String content, String type,
+                                      Long hostUserId, String hostName) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "MeetingAppService.createByCapability");
+        if (hostUserId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        String titleText = title == null ? "" : title.trim();
+        if (titleText.isEmpty()) {
+            throw new ServiceException("会议标题不能为空");
+        }
+        if (titleText.length() > 200) {
+            throw new ServiceException("title 长度不能超过 200");
+        }
+        if (startTime != null && endTime != null && !endTime.isAfter(startTime)) {
+            throw new ServiceException("endTime 必须晚于 startTime");
+        }
+        String contentText = content == null ? "" : content.trim();
+        if (contentText.length() > 5000) {
+            throw new ServiceException("content 长度不能超过 5000");
+        }
+        String typeText = type == null ? "" : type.trim();
+        if (typeText.isEmpty()) {
+            typeText = "regular";
+        }
+        if (typeText.length() > 50) {
+            throw new ServiceException("type 长度不能超过 50");
+        }
+        String host = hostName == null || hostName.isBlank() ? String.valueOf(hostUserId) : hostName.trim();
+        String operator = String.valueOf(hostUserId);
+        LocalDateTime now = LocalDateTime.now();
+        Meeting meeting = new Meeting();
+        meeting.setCode(nextCode());
+        meeting.setStatus(MeetingStateMachine.DRAFT);
+        meeting.setTitle(titleText);
+        meeting.setType(typeText);
+        meeting.setUseDate(useDate);
+        meeting.setStartTime(startTime);
+        meeting.setEndTime(endTime);
+        meeting.setHost(host);
+        meeting.setContent(contentText);
+        meeting.setNoticeChannels(List.of());
+        meeting.setRemindMinutes(15);
+        meeting.setDelFlag("0");
+        meeting.setCreateBy(operator);
+        meeting.setCreateTime(now);
+        Meeting saved;
+        try {
+            saved = meetingRepository.save(meeting);
+        } catch (DuplicateKeyException e) {
+            throw new ServiceException("会议编号生成冲突，请稍后重试");
+        }
+        logWriter.append(saved.getId(), "创建会议", "创建会议：" + saved.getTitle());
+        Participant hostParticipant = new Participant();
+        hostParticipant.setMeetingId(saved.getId());
+        hostParticipant.setName(host);
+        hostParticipant.setRole("host");
+        hostParticipant.setReply("pending");
+        hostParticipant.setSignin(false);
+        hostParticipant.setUserId(hostUserId);
+        hostParticipant.setDelFlag("0");
+        hostParticipant.setCreateBy(operator);
+        hostParticipant.setCreateTime(now);
+        participantRepository.save(hostParticipant);
+        return saved;
+    }
+
+    /**
+     * AI 能力写入口：由会议主持人或创建人取消会议（能力处理器不得直写 mt_meeting）。
+     *
+     * <p>权限口径对齐原能力（host = 当前用户名 或 create_by = 当前用户 id）；
+     * 状态流转走领域状态机（仅 draft/published/ongoing 可取消，已完成/已归档会议拒绝取消）。
+     */
+    public Meeting cancelByHostOrCreator(String tenantId, Long meetingId, Long userId, String userName) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "MeetingAppService.cancelByHostOrCreator");
+        if (meetingId == null) {
+            throw new ServiceException("会议 id 不能为空");
+        }
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        Meeting meeting = meetingRepository.findById(meetingId)
+                .orElseThrow(() -> new ServiceException("会议不存在或仅主持人/创建人可取消：" + meetingId));
+        String name = userName == null || userName.isBlank() ? String.valueOf(userId) : userName.trim();
+        boolean hostMatch = meeting.getHost() != null && meeting.getHost().equals(name);
+        boolean creatorMatch = String.valueOf(userId).equals(meeting.getCreateBy());
+        if (!hostMatch && !creatorMatch) {
+            throw new ServiceException("会议不存在或仅主持人/创建人可取消：" + meetingId);
+        }
+        MeetingStateMachine.requireTransition(meeting.getStatus(), MeetingStateMachine.CANCELLED);
+        meeting.setStatus(MeetingStateMachine.CANCELLED);
+        meetingRepository.save(meeting);
+        logWriter.append(meetingId, "取消会议", "取消会议：" + meeting.getTitle());
+        return meeting;
+    }
+
+    /**
+     * AI 能力写入口：当前用户提交会议参会回执（能力处理器不得直写 mt_participant）。
+     *
+     * <p>领域原将 reply 定为只读（前端无写入口），此方法承载 AI 能力的显式写语义：
+     * 仅允许修改本人（user_id = 当前用户）在有效会议下的参与人回执。
+     */
+    public Participant replyByParticipant(String tenantId, Long meetingId, Long userId, String reply) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "MeetingAppService.replyByParticipant");
+        if (meetingId == null) {
+            throw new ServiceException("会议 id 不能为空");
+        }
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        String replyText = reply == null ? "" : reply.trim();
+        if (replyText.isEmpty()) {
+            throw new ServiceException("reply 不能为空");
+        }
+        // mt_participant.reply 实库与迁移都是 VARCHAR(16)：
+        // 按 32 放行会让 17~32 字符先过校验、再在数据库层报「value too long」并回滚整个事务，
+        // 故这里与列宽对齐（回执语义本身也只是状态词，不需要自由文本）。
+        if (replyText.length() > 16) {
+            throw new ServiceException("reply 长度不能超过 16");
+        }
+        if (meetingRepository.findById(meetingId).isEmpty()) {
+            throw new ServiceException("会议不存在或无权访问：" + meetingId);
+        }
+        Participant mine = participantRepository.findByMeetingId(meetingId).stream()
+                .filter(item -> userId.equals(item.getUserId()))
+                .findFirst()
+                .orElse(null);
+        if (mine == null) {
+            throw new ServiceException("您不是该会议参与人，无法提交回执");
+        }
+        mine.setReply(replyText);
+        mine.setUpdateBy(String.valueOf(userId));
+        mine.setUpdateTime(LocalDateTime.now());
+        return participantRepository.save(mine);
     }
 
     public void publish(Long id) {

@@ -1,0 +1,12 @@
+# Legacy UI / Agent parity cases for D2-01-01 workbench dual track.
+suite: d2-workbench-dual-track
+version: "1.0.0"
+cases:
+  - id: parity-save-layout
+    classic: "POST /fe/home/panel"
+    agentAction: workbench.layout.save
+    assert: [card_whitelist_equal, event_WorkbenchLayoutSaved, audit_present]
+  - id: parity-pin-ai-view
+    classic: "POST /fe/home/panel"
+    agentAction: workbench.layout.pin
+    assert: [view_mode_classic, event_WorkbenchAiViewPinned, audit_present]
