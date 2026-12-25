@@ -1,0 +1,67 @@
+{
+  "task": "D9-01-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:02+00:00",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "wecom_ticket_hmac_verified",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "wecom_nonce_replay_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "wecom_tampered_signature_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "wecom_expired_timestamp_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "sync_ack_persisted_and_idempotent",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "mobile_workbench_projection",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "web_mobile_wecom_parity",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "mobile_channel_whitelist",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "mobile_permission_enforced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "outbox_envelope_complete",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "e_perf_budget",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "method": "真实 HTTP 请求调用 D9HttpHarness → 生产 ActionService → 真实 PostgreSQL"
+}

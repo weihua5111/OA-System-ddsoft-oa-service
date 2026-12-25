@@ -1,0 +1,47 @@
+{
+  "action": "d9-identity-federation.create",
+  "version": "1.0.0",
+  "object_type": "D9IdentityLink",
+  "display_name": "创建统一身份适配与映射审计",
+  "business_definition": "以当前用户身份创建统一身份适配与映射审计（写操作）",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:identity:query"
+  ],
+  "effects": [
+    "D9IdentityLink state mutated by d9-identity-federation.create",
+    "emit D9IdentityLinkCreated"
+  ],
+  "dry_run": true,
+  "permissions": [
+    "system:identity:query",
+    "system:identity:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d9-identity-federation.create.input.json",
+  "output_schema": "spec/schema/action/d9-identity-federation.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D9IdentityLinkCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "compensation": "撤销本次 d9-identity-federation.create 产生的变更并写入审计"
+}

@@ -1,0 +1,21 @@
+{
+  "task": "D9-03-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:03+00:00",
+  "cases": [
+    {
+      "case": "payment_query_concurrency",
+      "requests": 24,
+      "p95Ms": 93.731,
+      "p99Ms": 96.09,
+      "maxMs": 96.09,
+      "minMs": 12.527,
+      "budget": {
+        "p95Ms": 300,
+        "p99Ms": 800
+      },
+      "status": "PASS"
+    }
+  ],
+  "measurement": "真实 HTTP 并发（8 线程）"
+}

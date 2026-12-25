@@ -1,0 +1,7 @@
+suite: d9-identity-federation-parity
+version: "1.0.0"
+cases:
+  - id: parity-create
+    classic: "/d9/identity"
+    agentAction: d9-identity-federation.create
+    assert: [object_fields_equal, audit_present, event_present]

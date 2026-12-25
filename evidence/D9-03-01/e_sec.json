@@ -1,0 +1,32 @@
+{
+  "task": "D9-03-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:03+00:00",
+  "cases": [
+    {
+      "case": "callback_tamper_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "callback_expired_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ai_funds_action_forbidden",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "order_query_no_secret_leak",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "payment_permission_enforced",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

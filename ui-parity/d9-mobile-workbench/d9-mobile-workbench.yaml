@@ -1,0 +1,7 @@
+suite: d9-mobile-workbench-parity
+version: "1.0.0"
+cases:
+  - id: parity-create
+    classic: "/d9/mobile"
+    agentAction: d9-mobile-workbench.create
+    assert: [object_fields_equal, audit_present, event_present]

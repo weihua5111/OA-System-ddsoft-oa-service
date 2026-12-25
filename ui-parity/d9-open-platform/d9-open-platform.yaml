@@ -1,0 +1,7 @@
+suite: d9-open-platform-parity
+version: "1.0.0"
+cases:
+  - id: parity-create
+    classic: "/d9/open"
+    agentAction: d9-open-platform.create
+    assert: [object_fields_equal, audit_present, event_present]

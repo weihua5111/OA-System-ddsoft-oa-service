@@ -1,0 +1,29 @@
+{
+  "uiSchemaId": "d9-mobile-workbench-workbench",
+  "version": "1.0.0",
+  "featureId": "D9-MOBILE-WORKBENCH",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d9/mobile",
+    "component": "src/views/d9/mobile/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d9-mobile-workbench.query",
+      "columns": [
+        "title",
+        "status"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d9-mobile-workbench.create"
+      ]
+    }
+  ],
+  "bindings": {
+    "create": "d9-mobile-workbench.create"
+  }
+}

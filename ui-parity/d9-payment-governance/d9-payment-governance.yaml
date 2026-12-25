@@ -1,0 +1,7 @@
+suite: d9-payment-governance-parity
+version: "1.0.0"
+cases:
+  - id: parity-create
+    classic: "/d9/payment"
+    agentAction: d9-payment-governance.create
+    assert: [object_fields_equal, audit_present, event_present]

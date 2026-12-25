@@ -1,0 +1,57 @@
+{
+  "task": "D9-02-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:02+00:00",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "challenge_no_plaintext_code",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "challenge_hash_only_in_db",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "identity_link_and_idempotency",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "challenge_consumed_once",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "identity_resolve_parity",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "identity_unlink",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "identity_provider_whitelist",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "identity_permission_enforced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "outbox_envelope_complete",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "method": "真实 HTTP 请求调用 D9HttpHarness → 生产 ActionService → 真实 PostgreSQL"
+}

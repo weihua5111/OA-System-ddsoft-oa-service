@@ -1,0 +1,15 @@
+{
+  "policy": "d9-mobile-workbench.create",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D9MobileWorkbench"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:mobile:query'",
+  "require": [],
+  "deny_message": "当前用户无移动与企微工作台后端治理操作权限",
+  "audit": true
+}

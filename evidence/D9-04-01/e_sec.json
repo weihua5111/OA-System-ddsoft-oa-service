@@ -1,0 +1,37 @@
+{
+  "task": "D9-04-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:03+00:00",
+  "cases": [
+    {
+      "case": "plugin_bad_signature_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "plugin_forbidden_scope_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "mcp_forbidden_action_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "a2a_wrong_protocol_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "webhook_internal_target_blocked",
+      "status": "PASS",
+      "detail": "[D9_WEBHOOK_URL_INVALID] targetUrl 必须为公网 https 地址"
+    },
+    {
+      "case": "open_platform_permission_enforced",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "policy": "d9-payment-governance.create",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D9PaymentOrder"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:payment:query'",
+  "require": [],
+  "deny_message": "当前用户无支付订单对账退款人工审批治理操作权限",
+  "audit": true
+}

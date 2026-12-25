@@ -1,0 +1,60 @@
+{
+  "object_type": "D9PaymentOrder",
+  "version": "1.0.0",
+  "display_name": "支付订单对账退款人工审批治理",
+  "module": "d9-payment-governance",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "uuid",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "ACTIVE",
+        "ARCHIVED"
+      ],
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "ARCHIVED"
+  ],
+  "transitions": [
+    {
+      "from": "ACTIVE",
+      "to": "ARCHIVED",
+      "action": "d9-payment-governance.create"
+    }
+  ],
+  "actions": [
+    "d9-payment-governance.create"
+  ],
+  "events": [
+    "D9PaymentOrderCreated"
+  ],
+  "context_providers": [
+    "d9-payment-governance.context.standard"
+  ],
+  "owner": "d9-multi-end-team"
+}

@@ -1,0 +1,14 @@
+{
+  "task": "D9-01-01",
+  "status": "passed",
+  "commit": "6c2749eb867a71b4dc73fefc5e8edb17aaa718d0",
+  "verifiedAt": "2026-12-25T14:50:05+08:00",
+  "checks": [
+    {
+      "name": "d90101-mobile-wecom-workbench",
+      "ok": true,
+      "output": ""
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

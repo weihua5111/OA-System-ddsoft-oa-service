@@ -1,0 +1,47 @@
+{
+  "action": "d9-payment-governance.create",
+  "version": "1.0.0",
+  "object_type": "D9PaymentOrder",
+  "display_name": "创建支付订单对账退款人工审批治理",
+  "business_definition": "以当前用户身份创建支付订单对账退款人工审批治理（写操作）",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:payment:query"
+  ],
+  "effects": [
+    "D9PaymentOrder state mutated by d9-payment-governance.create",
+    "emit D9PaymentOrderCreated"
+  ],
+  "dry_run": true,
+  "permissions": [
+    "system:payment:query",
+    "system:payment:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d9-payment-governance.create.input.json",
+  "output_schema": "spec/schema/action/d9-payment-governance.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D9PaymentOrderCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "compensation": "撤销本次 d9-payment-governance.create 产生的变更并写入审计"
+}

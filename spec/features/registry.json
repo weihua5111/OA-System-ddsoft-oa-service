@@ -1928,5 +1928,401 @@
     ],
     "owner": "d3-workflow-team",
     "status": "done"
+  },
+  {
+    "feature_id": "D9-MOBILE-WORKBENCH",
+    "domain": "D9",
+    "name": "移动与企微工作台后端治理",
+    "priority": "P1",
+    "risk_tier": "medium",
+    "classic_hci": {
+      "menu": "d9-mobile-workbench:list",
+      "route": "/d9/mobile",
+      "component": "src/views/d9/mobile/index.vue",
+      "permissions": [
+        "system:mobile:query",
+        "system:mobile:edit"
+      ],
+      "apis": [
+        "POST /d9/mobile/create"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "创建移动与企微工作台后端治理"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d9-mobile-workbench.json"
+    },
+    "object_types": [
+      "D9MobileWorkbench"
+    ],
+    "actions": [
+      "d9-mobile-workbench.create"
+    ],
+    "events": [
+      "D9MobileWorkbenchCreated"
+    ],
+    "policies": [
+      "d9-mobile-workbench.create"
+    ],
+    "tasks": [
+      "D9-01-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d9-mobile-workbench/d9-mobile-workbench.yaml"
+    ],
+    "owner": "d9-multi-end-team",
+    "status": "todo",
+    "gates": {
+      "N-01": {
+        "status": "passed"
+      },
+      "N-02": {
+        "status": "passed"
+      },
+      "N-03": {
+        "status": "passed"
+      },
+      "N-04": {
+        "status": "pending"
+      },
+      "N-05": {
+        "status": "pending"
+      },
+      "N-06": {
+        "status": "passed"
+      },
+      "N-07": {
+        "status": "pending"
+      },
+      "N-08": {
+        "status": "passed"
+      },
+      "N-09": {
+        "status": "passed"
+      },
+      "N-10": {
+        "status": "not_applicable"
+      },
+      "N-11": {
+        "status": "pending"
+      },
+      "N-12": {
+        "status": "pending"
+      },
+      "N-13": {
+        "status": "pending"
+      },
+      "N-14": {
+        "status": "pending"
+      },
+      "N-15": {
+        "status": "passed"
+      },
+      "N-16": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "feature_id": "D9-IDENTITY-FEDERATION",
+    "domain": "D9",
+    "name": "统一身份适配与映射审计",
+    "priority": "P1",
+    "risk_tier": "high",
+    "classic_hci": {
+      "menu": "d9-identity-federation:list",
+      "route": "/d9/identity",
+      "component": "src/views/d9/identity/index.vue",
+      "permissions": [
+        "system:identity:query",
+        "system:identity:edit"
+      ],
+      "apis": [
+        "POST /d9/identity/create"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "创建统一身份适配与映射审计"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d9-identity-federation.json"
+    },
+    "object_types": [
+      "D9IdentityLink"
+    ],
+    "actions": [
+      "d9-identity-federation.create"
+    ],
+    "events": [
+      "D9IdentityLinkCreated"
+    ],
+    "policies": [
+      "d9-identity-federation.create"
+    ],
+    "tasks": [
+      "D9-02-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d9-identity-federation/d9-identity-federation.yaml"
+    ],
+    "owner": "d9-multi-end-team",
+    "status": "todo",
+    "gates": {
+      "N-01": {
+        "status": "passed"
+      },
+      "N-02": {
+        "status": "passed"
+      },
+      "N-03": {
+        "status": "passed"
+      },
+      "N-04": {
+        "status": "pending"
+      },
+      "N-05": {
+        "status": "pending"
+      },
+      "N-06": {
+        "status": "passed"
+      },
+      "N-07": {
+        "status": "pending"
+      },
+      "N-08": {
+        "status": "passed"
+      },
+      "N-09": {
+        "status": "passed"
+      },
+      "N-10": {
+        "status": "not_applicable"
+      },
+      "N-11": {
+        "status": "pending"
+      },
+      "N-12": {
+        "status": "pending"
+      },
+      "N-13": {
+        "status": "pending"
+      },
+      "N-14": {
+        "status": "pending"
+      },
+      "N-15": {
+        "status": "passed"
+      },
+      "N-16": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "feature_id": "D9-PAYMENT-GOVERNANCE",
+    "domain": "D9",
+    "name": "支付订单对账退款人工审批治理",
+    "priority": "P1",
+    "risk_tier": "high",
+    "classic_hci": {
+      "menu": "d9-payment-governance:list",
+      "route": "/d9/payment",
+      "component": "src/views/d9/payment/index.vue",
+      "permissions": [
+        "system:payment:query",
+        "system:payment:edit"
+      ],
+      "apis": [
+        "POST /d9/payment/create"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "创建支付订单对账退款人工审批治理"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d9-payment-governance.json"
+    },
+    "object_types": [
+      "D9PaymentOrder"
+    ],
+    "actions": [
+      "d9-payment-governance.create"
+    ],
+    "events": [
+      "D9PaymentOrderCreated"
+    ],
+    "policies": [
+      "d9-payment-governance.create"
+    ],
+    "tasks": [
+      "D9-03-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d9-payment-governance/d9-payment-governance.yaml"
+    ],
+    "owner": "d9-multi-end-team",
+    "status": "todo",
+    "gates": {
+      "N-01": {
+        "status": "passed"
+      },
+      "N-02": {
+        "status": "passed"
+      },
+      "N-03": {
+        "status": "passed"
+      },
+      "N-04": {
+        "status": "pending"
+      },
+      "N-05": {
+        "status": "pending"
+      },
+      "N-06": {
+        "status": "passed"
+      },
+      "N-07": {
+        "status": "pending"
+      },
+      "N-08": {
+        "status": "passed"
+      },
+      "N-09": {
+        "status": "passed"
+      },
+      "N-10": {
+        "status": "not_applicable"
+      },
+      "N-11": {
+        "status": "pending"
+      },
+      "N-12": {
+        "status": "pending"
+      },
+      "N-13": {
+        "status": "pending"
+      },
+      "N-14": {
+        "status": "pending"
+      },
+      "N-15": {
+        "status": "passed"
+      },
+      "N-16": {
+        "status": "passed"
+      }
+    }
+  },
+  {
+    "feature_id": "D9-OPEN-PLATFORM",
+    "domain": "D9",
+    "name": "开放平台插件与MCP/A2A治理",
+    "priority": "P1",
+    "risk_tier": "high",
+    "classic_hci": {
+      "menu": "d9-open-platform:list",
+      "route": "/d9/open",
+      "component": "src/views/d9/open/index.vue",
+      "permissions": [
+        "system:client:query",
+        "system:client:edit"
+      ],
+      "apis": [
+        "POST /d9/open/create"
+      ]
+    },
+    "ai_native": {
+      "intents": [
+        "创建开放平台插件与MCP/A2A治理"
+      ],
+      "entry": [
+        "intent",
+        "page-copilot"
+      ],
+      "ui_schema": "spec/ui/d9-open-platform.json"
+    },
+    "object_types": [
+      "D9OpenPlugin"
+    ],
+    "actions": [
+      "d9-open-platform.create"
+    ],
+    "events": [
+      "D9OpenPluginCreated"
+    ],
+    "policies": [
+      "d9-open-platform.create"
+    ],
+    "tasks": [
+      "D9-04-01"
+    ],
+    "parity_cases": [
+      "ui-parity/d9-open-platform/d9-open-platform.yaml"
+    ],
+    "owner": "d9-multi-end-team",
+    "status": "todo",
+    "gates": {
+      "N-01": {
+        "status": "passed"
+      },
+      "N-02": {
+        "status": "passed"
+      },
+      "N-03": {
+        "status": "passed"
+      },
+      "N-04": {
+        "status": "pending"
+      },
+      "N-05": {
+        "status": "pending"
+      },
+      "N-06": {
+        "status": "passed"
+      },
+      "N-07": {
+        "status": "pending"
+      },
+      "N-08": {
+        "status": "passed"
+      },
+      "N-09": {
+        "status": "passed"
+      },
+      "N-10": {
+        "status": "not_applicable"
+      },
+      "N-11": {
+        "status": "pending"
+      },
+      "N-12": {
+        "status": "pending"
+      },
+      "N-13": {
+        "status": "pending"
+      },
+      "N-14": {
+        "status": "pending"
+      },
+      "N-15": {
+        "status": "passed"
+      },
+      "N-16": {
+        "status": "passed"
+      }
+    }
   }
 ]

@@ -92,6 +92,10 @@ GRADES = {
     "D2-09-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
     "D2-10-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
     "D2-10-02": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
+    "D9-01-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 11/11（企微 HMAC/防重放/幂等/三端 Parity/并发预算）+ 44 项 JUnit 实测", "high", None),
+    "D9-02-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 9/9（一次性挑战/映射冲突/解绑/租户隔离/Outbox）+ 44 项 JUnit 实测", "high", None),
+    "D9-03-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 12/12（回调验签防篡改/幂等/AI 资金拒绝/L4 人工审批/对账差异/并发预算）+ 44 项 JUnit 实测", "high", None),
+    "D9-04-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 14/14（插件签名升级回滚/MCP-A2A 白名单/Webhook 内网拦截/Outbox）+ 44 项 JUnit 实测", "high", None),
     "D8-DB": ("E-B", "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志", "medium", None),
 }
 

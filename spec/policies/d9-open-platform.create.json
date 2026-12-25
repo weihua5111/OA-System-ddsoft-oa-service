@@ -1,0 +1,15 @@
+{
+  "policy": "d9-open-platform.create",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D9OpenPlugin"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:client:query'",
+  "require": [],
+  "deny_message": "当前用户无开放平台插件与MCP/A2A治理操作权限",
+  "audit": true
+}

@@ -1,0 +1,46 @@
+{
+  "action": "d9-mobile-workbench.create",
+  "version": "1.0.0",
+  "object_type": "D9MobileWorkbench",
+  "display_name": "创建移动与企微工作台后端治理",
+  "business_definition": "以当前用户身份创建移动与企微工作台后端治理（写操作）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:mobile:query"
+  ],
+  "effects": [
+    "D9MobileWorkbench state mutated by d9-mobile-workbench.create",
+    "emit D9MobileWorkbenchCreated"
+  ],
+  "dry_run": true,
+  "permissions": [
+    "system:mobile:query",
+    "system:mobile:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d9-mobile-workbench.create.input.json",
+  "output_schema": "spec/schema/action/d9-mobile-workbench.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D9MobileWorkbenchCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,0 +1,29 @@
+{
+  "uiSchemaId": "d9-identity-federation-workbench",
+  "version": "1.0.0",
+  "featureId": "D9-IDENTITY-FEDERATION",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d9/identity",
+    "component": "src/views/d9/identity/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d9-identity-federation.query",
+      "columns": [
+        "title",
+        "status"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d9-identity-federation.create"
+      ]
+    }
+  ],
+  "bindings": {
+    "create": "d9-identity-federation.create"
+  }
+}

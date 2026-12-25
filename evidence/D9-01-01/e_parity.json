@@ -1,0 +1,12 @@
+{
+  "task": "D9-01-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:02+00:00",
+  "cases": [
+    {
+      "case": "web_mobile_wecom_parity",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

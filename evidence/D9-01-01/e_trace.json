@@ -1,0 +1,23 @@
+{
+  "task": "D9-01-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:02+00:00",
+  "outboxTable": "sys_event_outbox",
+  "outboxEvents": 1,
+  "envelope": [
+    "eventId",
+    "event",
+    "occurredAt",
+    "tenantId",
+    "aggregateId",
+    "correlationId",
+    "body"
+  ],
+  "cases": [
+    {
+      "case": "outbox_envelope_complete",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

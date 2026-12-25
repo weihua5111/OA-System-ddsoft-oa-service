@@ -62,6 +62,10 @@ from verify_d80201 import verify_d80201
 from verify_d80301 import verify_d80301
 from verify_d80401 import verify_d80401
 from verify_d80501 import verify_d80501
+from verify_d90101 import verify_d90101
+from verify_d90201 import verify_d90201
+from verify_d90301 import verify_d90301
+from verify_d90401 import verify_d90401
 from verify_d20101 import verify_d20101
 from verify_d220201 import verify_d220201
 from verify_d220301 import verify_d220301
@@ -473,6 +477,10 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
     "D3-07-01": [("d30701-d3-query-def", verify_d30701)],
     "D3-08-01": [("d30801-d3-office-doc", verify_d30801)],
     "D3-09-01": [("d30901-d3-desktop-sync", verify_d30901)],
+    "D9-01-01": [("d90101-mobile-wecom-workbench", verify_d90101)],
+    "D9-02-01": [("d90201-identity-federation", verify_d90201)],
+    "D9-03-01": [("d90301-payment-governance", verify_d90301)],
+    "D9-04-01": [("d90401-open-platform", verify_d90401)],
     "D9-05-01": [("d90501-multi-end-parity-perf-signature", _check_d90501)],
 }
 
@@ -554,7 +562,7 @@ def main() -> int:
     for check in check_list:
         mark = "PASS" if check["ok"] else "FAIL"
         print(f"[verify:{args.task}] {mark} {check['name']}")
-        if not check["ok"] and check["output"]:
+        if not check["ok"] and check.get("output"):
             print(check["output"])
     if summary["status"] == "unsupported":
         print(f"[verify:{args.task}] {summary['message']}")

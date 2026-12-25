@@ -1,0 +1,72 @@
+{
+  "task": "D9-03-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:03+00:00",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "order_created_hitl_and_idempotent",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "callback_signature_and_idempotency",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "callback_tamper_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "callback_expired_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ai_funds_action_forbidden",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "hitl_approval_required",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "human_approved_refund",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "reconciliation_mismatch_recorded",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "order_query_no_secret_leak",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "payment_permission_enforced",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "outbox_envelope_complete",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "e_perf_budget",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "failures": [],
+  "method": "真实 HTTP 请求调用 D9HttpHarness → 生产 ActionService → 真实 PostgreSQL"
+}

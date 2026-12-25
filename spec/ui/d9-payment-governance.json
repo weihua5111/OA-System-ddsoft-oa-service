@@ -1,0 +1,29 @@
+{
+  "uiSchemaId": "d9-payment-governance-workbench",
+  "version": "1.0.0",
+  "featureId": "D9-PAYMENT-GOVERNANCE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d9/payment",
+    "component": "src/views/d9/payment/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d9-payment-governance.query",
+      "columns": [
+        "title",
+        "status"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d9-payment-governance.create"
+      ]
+    }
+  ],
+  "bindings": {
+    "create": "d9-payment-governance.create"
+  }
+}

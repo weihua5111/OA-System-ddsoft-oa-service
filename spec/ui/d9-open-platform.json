@@ -1,0 +1,29 @@
+{
+  "uiSchemaId": "d9-open-platform-workbench",
+  "version": "1.0.0",
+  "featureId": "D9-OPEN-PLATFORM",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/d9/open",
+    "component": "src/views/d9/open/index.vue"
+  },
+  "components": [
+    {
+      "type": "Table",
+      "source": "d9-open-platform.query",
+      "columns": [
+        "title",
+        "status"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d9-open-platform.create"
+      ]
+    }
+  ],
+  "bindings": {
+    "create": "d9-open-platform.create"
+  }
+}

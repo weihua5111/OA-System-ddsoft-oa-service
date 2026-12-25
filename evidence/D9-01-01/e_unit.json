@@ -1,0 +1,17 @@
+{
+  "task": "D9-01-01",
+  "status": "passed",
+  "testClasses": [
+    "org.flowengine.system.service.impl.D9IdentityActionServiceTest",
+    "org.flowengine.system.service.impl.D9MobileActionServiceTest",
+    "org.flowengine.system.service.impl.D9OpenPlatformActionServiceTest",
+    "org.flowengine.system.service.impl.D9PaymentActionServiceTest"
+  ],
+  "tests": 44,
+  "passed": 44,
+  "failed": 0,
+  "skipped": 0,
+  "javac": "PASS",
+  "junit": "PASS",
+  "sourceFiles": 38
+}

@@ -1,0 +1,40 @@
+{
+  "task": "D9-03-01",
+  "status": "passed",
+  "commit": "6c2749eb867a71b4dc73fefc5e8edb17aaa718d0",
+  "verifiedAt": "2026-12-25T14:50:10+08:00",
+  "checks": [
+    {
+      "name": "d90301-payment-governance",
+      "ok": true,
+      "output": ""
+    }
+  ],
+  "evidenceSummary": {
+    "e_e2e": "PASS",
+    "e_perf": "PASS",
+    "e_sec": "PASS",
+    "e_trace": "PASS",
+    "e_unit": "passed",
+    "e_verify": "passed"
+  },
+  "timestamp": "2026-12-25T06:50:03+00:00",
+  "evidenceGrade": "E-A",
+  "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测",
+  "evidenceConfidence": "high",
+  "measured": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "outboxEvents": 3
+  },
+  "verifierChecks": [
+    {
+      "name": "d9-d9-03-01-gate",
+      "ok": true,
+      "output": "",
+      "verifiedAt": "2026-12-25T06:50:10+00:00"
+    }
+  ],
+  "verdict": "PASS"
+}

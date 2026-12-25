@@ -1,0 +1,27 @@
+{
+  "task": "D9-01-01",
+  "status": "PASS",
+  "timestamp": "2026-12-25T06:50:02+00:00",
+  "cases": [
+    {
+      "case": "wecom_nonce_replay_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "wecom_tampered_signature_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "wecom_expired_timestamp_blocked",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "mobile_permission_enforced",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}
