@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/ai-native/evidence_claim_check.py",
-  "generatedAt": "2026-12-25T13:33:19+08:00",
+  "generatedAt": "2026-12-25T14:06:46+08:00",
   "mode": "strict",
   "declarationSource": "spec/tasks/declared-evidence.json",
   "rule": "声明为 E2E / 评测 / 压测 / 真机验收的任务，不接受 E-C 证据（v5.2 B.5 / 9.2 / B.11 W0-02）",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "scripts/ai-native/status_source.py",
-  "generatedAt": "2026-12-25T13:33:18+08:00",
+  "generatedAt": "2026-12-25T14:06:45+08:00",
   "sources": {
     "evidence": "evidence/",
     "summaries": "evidence/*/summary.json",
@@ -1113,7 +1113,7 @@
       "claimCheckVerdict": "PASS",
       "overclaim": false,
       "feature": null,
-      "updatedAt": "2026-12-25T13:33:02+08:00"
+      "updatedAt": "2026-12-25T14:06:45+08:00"
     },
     {
       "id": "GS-01",

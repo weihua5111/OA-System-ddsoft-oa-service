@@ -1,8 +1,8 @@
 {
   "task": "D9-05-01",
   "status": "passed",
-  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
-  "verifiedAt": "2026-12-25T13:33:02+08:00",
+  "commit": "42ec8cf4fdefdac0c4a16c2265655b8bebd49d64",
+  "verifiedAt": "2026-12-25T14:06:45+08:00",
   "checks": {
     "E_E2E_MATRIX": {
       "status": "PASS",
@@ -11,7 +11,7 @@
         "total": 30,
         "pass": 30,
         "fail": 0,
-        "totalDurationMs": 4496
+        "totalDurationMs": 2344
       },
       "artifacts": [
         "D:/dev/ddsoft-oa-web/evidence/ai-native/matrix.json"
@@ -28,13 +28,13 @@
         "rationale": "FCP≤800ms / LCP≤2000ms 对齐 Google Core Web Vitals Good 区间；首屏可交互≤1200ms（LCP 预算的 60%，覆盖组件挂载与事件绑定）；首屏脚本≤500KB 防止主线程解析阻塞。按本机 Chrome 每个组合 5 次独立加载取中位数，原始值全量留证；阈值不放宽，dev 模式观测作为 advisory 不替代生产等价预算判定。"
       },
       "measured": {
-        "maxFcpMs": 144,
-        "maxLcpMs": 144,
-        "maxInteractiveMs": 123.2,
-        "maxFirstScreenScriptBytes": 129706,
-        "maxAllScriptBytesIncludingDevInfra": 129706,
+        "maxFcpMs": 76,
+        "maxLcpMs": 108,
+        "maxInteractiveMs": 74.7,
+        "maxFirstScreenScriptBytes": 129698,
+        "maxAllScriptBytesIncludingDevInfra": 129698,
         "maxDevOnlyScriptBytes": 0,
-        "coldStartAdvisoryFcpMs": 272,
+        "coldStartAdvisoryFcpMs": 172,
         "pass": 6,
         "fail": 0
       },
@@ -91,7 +91,7 @@
   "verdict": "PASS",
   "evidenceGrade": "E-A",
   "method": "Chrome 多端矩阵 + 生产等价性能采集 + Web/桌面契约 Parity + ECDSA-P256 验签实测，verify_d90501.py --check 复核",
-  "timestamp": "2026-12-25T05:32:07.776Z",
+  "timestamp": "2026-12-25T06:06:07.962Z",
   "browser": {
     "name": "Chrome",
     "version": "159.0.8154.58"

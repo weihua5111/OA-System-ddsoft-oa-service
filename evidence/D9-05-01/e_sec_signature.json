@@ -1,7 +1,7 @@
 {
   "task": "D9-05-01",
   "criterion": "E-SEC 客户端更新签名",
-  "timestamp": "2026-12-25T05:28:01.017Z",
+  "timestamp": "2026-12-25T06:06:07.536Z",
   "fileExists": true,
   "artifact": {
     "path": "D:/dev/ddsoft-oa-desktop/evidence/ai-native/desktop-update.json",
