@@ -1,0 +1,25 @@
+{
+  "task": "D9-05-01",
+  "timestamp": "2026-12-25T05:06:48+00:00",
+  "command": "PLAYWRIGHT_CHROME_EXECUTABLE=C:/Program Files/Google/Chrome/Application/chrome.exe playwright test tests/e2e/ai-native-shell.spec.ts --project=chromium --reporter=line --output=D:/dev/_tmp_d90501_e2e",
+  "browser": "Chrome 159.0.8154.58",
+  "result": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 2,
+    "total": 6
+  },
+  "passedCases": [
+    "真机浏览器：白名单渲染计划产出确定性文本节点",
+    "E-SEC：恶意 Schema 在真机浏览器不产生 DOM 注入",
+    "E-PARITY：同源双轨投影与人工接手上下文一致",
+    "E-SEC：渲染器模板无 v-html 与 innerHTML 注入面"
+  ],
+  "skippedCases": [
+    "E-API：真实后端登录 → generate → validate → 送入白名单渲染器",
+    "E-ROUTE：真实打开 /ai-native-shell 渲染 AiNativeShell 并保留确认门禁"
+  ],
+  "skipReason": "官方 spec 使用 test.skip(!readCredentials()) 在无测试账号凭证时跳过真实后端联调；本任务要求所有证据不得出现任何凭证，因此不注入凭证。8083 后端在并行线 clean 重建期间离线，本卡 E-A 判定以 matrix.json 的 30 个真机 Chrome 浏览器用例为准。",
+  "advisory": true,
+  "credentialsInEvidence": false
+}

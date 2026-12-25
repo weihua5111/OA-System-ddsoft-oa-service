@@ -18,6 +18,7 @@ from spec_lint import lint_spec
 from verify_d001 import verify_d001
 from verify_d002 import verify_d002
 from verify_d0201 import verify_d0201
+from verify_w0 import PROFILES as W0_PROFILES
 from verify_d0202 import verify_d0202
 from verify_d0301 import verify_d0301
 from verify_d10301 import verify_d10301
@@ -193,6 +194,11 @@ def _run(args: list[str], cwd: Path) -> tuple[bool, str]:
     return proc.returncode == 0, output.strip()
 
 
+def _check_d90501(root: Path) -> tuple[bool, str]:
+    # 多端矩阵、页面预算、双端 Parity 与客户端更新签名证据需独立复核，不能只靠 summary 自述
+    return _run([sys.executable, "scripts/ai-native/verify_d90501.py", "--check"], root)
+
+
 def _check_spec_lint(root: Path) -> tuple[bool, str]:
     return _run([sys.executable, "scripts/ai-native/spec_lint.py"], root)
 
@@ -331,6 +337,7 @@ def _check_gs02_evidence(root: Path) -> tuple[bool, str]:
 
 
 PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
+    **W0_PROFILES,
     "GS-02": [
         ("spec-lint", _check_spec_lint),
         ("golden-eval", _check_gs02_golden),
@@ -466,6 +473,7 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
     "D3-07-01": [("d30701-d3-query-def", verify_d30701)],
     "D3-08-01": [("d30801-d3-office-doc", verify_d30801)],
     "D3-09-01": [("d30901-d3-desktop-sync", verify_d30901)],
+    "D9-05-01": [("d90501-multi-end-parity-perf-signature", _check_d90501)],
 }
 
 
@@ -499,17 +507,32 @@ def verify_task(task: str, root: Path | None = None, write_evidence: bool = True
                 for p in files
             }
     if write_evidence:
-        summary_path = root / "evidence" / task / "summary.json"
-        # 判级字段由 evidence_grade.py 增补，重跑 verify 不得把它们冲掉
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        # 每次 verify 落一份可核验的运行记录，避免「只有 summary 自述、无产物可查」
+        dump_json(evidence_dir / "e_verify.json", {
+            "task": task,
+            "status": summary["status"],
+            "commit": summary["commit"],
+            "verifiedAt": summary["verifiedAt"],
+            "checks": checks,
+            "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile",
+        })
+        summary_path = evidence_dir / "summary.json"
+        # 判级与复核注解由 evidence_grade.py / 复核脚本增补，重跑 verify 不得把它们冲掉。
+        # verify 自己拥有的字段只有下面这几个，其余旧字段一律保留。
+        own_keys = {"task", "status", "commit", "verifiedAt", "checks", "evidenceSummary"}
         preserved = {}
         if summary_path.exists():
             try:
                 old = json.loads(summary_path.read_text(encoding="utf-8-sig"))
                 if isinstance(old, dict):
-                    for key in ("evidenceGrade", "method", "evidenceConfidence",
-                                "gradedAt", "gradedBy", "baseline", "overclaim", "externalGateDrift"):
-                        if key in old:
-                            preserved[key] = old[key]
+                    # 证据汇总可能用 checks 字典记录各验收维度明细，不能让 verifier profile 的列表覆盖
+                    if isinstance(old.get("checks"), dict) and isinstance(summary.get("checks"), list):
+                        summary["verifierChecks"] = summary["checks"]
+                        summary["checks"] = old["checks"]
+                    for key, value in old.items():
+                        if key not in own_keys and key not in summary:
+                            preserved[key] = value
             except (ValueError, OSError):
                 preserved = {}
         summary.update(preserved)
@@ -523,7 +546,12 @@ def main() -> int:
     parser.add_argument("--no-evidence", action="store_true")
     args = parser.parse_args()
     summary = verify_task(args.task, write_evidence=not args.no_evidence)
-    for check in summary.get("checks", []):
+    # 证据汇总可能把 checks 用作维度明细字典，profile 执行结果保存在 verifierChecks
+    check_list = summary.get("verifierChecks")
+    if not isinstance(check_list, list):
+        raw = summary.get("checks", [])
+        check_list = raw if isinstance(raw, list) else []
+    for check in check_list:
         mark = "PASS" if check["ok"] else "FAIL"
         print(f"[verify:{args.task}] {mark} {check['name']}")
         if not check["ok"] and check["output"]:

@@ -1,0 +1,35 @@
+{
+  "task": "D9-05-01",
+  "criterion": "E-SEC 客户端更新签名",
+  "timestamp": "2026-12-25T05:28:01.017Z",
+  "fileExists": true,
+  "artifact": {
+    "path": "D:/dev/ddsoft-oa-desktop/evidence/ai-native/desktop-update.json",
+    "sha256": "becd744b4bd34414256b9d6705ec546559a6cce069fee3234b91ad32841b7c7e",
+    "size": 5395,
+    "mtime": "2026-12-25T04:54:04.017Z"
+  },
+  "algorithm": "ECDSA-P256-SHA256-IEEE-P1363",
+  "publicKeyFingerprint": "f1482fa6f3b7d3e05228355ac9a8fa8eeba2a2b9dcf7bfe11254af192c699e85",
+  "command": "ai_native_verify_update",
+  "checks": {
+    "ecdsaNonDegraded": true,
+    "commandRegisteredInMain": true,
+    "rustVerifierPresent": true,
+    "webcryptoVerifierPresent": true,
+    "noPrivateKeyInRepo": true,
+    "offlineBuildPass": true,
+    "signatureCasesDeclared": true,
+    "independentNodeTestPass": true
+  },
+  "nodeTest": {
+    "command": "node --test ui/ai-native-shell.test.mjs",
+    "pass": 14,
+    "fail": 0,
+    "status": "PASS"
+  },
+  "declaredTestSummary": "node --test ui/ai-native-shell.test.mjs -> 14/14 PASS (0 fail)，含既有 7 项全绿与新增 7 项 E-SEC/E-PERF 用例",
+  "rustUnitTests": "CARGO_TARGET_DIR=C:/Users/45113/AppData/Local/Temp/oa-desktop-cargo-test cargo test --offline --manifest-path src-tauri/Cargo.toml ai_native_update -> 6/6 PASS (0 fail)：合法签名通过、公钥指纹一致、篡改摘要拒绝、错误签名拒绝、错误版本拒绝、缺字段拒绝",
+  "failedChecks": [],
+  "status": "PASS"
+}
