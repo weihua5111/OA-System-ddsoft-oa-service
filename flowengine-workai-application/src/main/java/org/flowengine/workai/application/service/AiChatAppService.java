@@ -206,8 +206,32 @@ public class AiChatAppService {
         chatRepo.insertMessage(tenant, new Message(assistantMessageId, conv.id(), ctx.userId(), "assistant", "", null,
                 null, null, null, null, 0, 0, null, null, null, now));
         chatRepo.touchConversation(tenant, conv.id(), ctx.userId(), null);
+        // 20261229-chenweihua：原智能工作台的技能标签与模型选择已融合进智能助手，这里统一拼入提示词/解析模型覆盖
+        String extraSystemPrompt = buildEmbedContext(body);
+        String skillLabel = AiJson.trimStr(body, "skillLabel");
+        if (!skillLabel.isEmpty()) {
+            String skillPrompt = "## 当前使用技能\n" + AiRules.truncate(skillLabel, 60);
+            extraSystemPrompt = extraSystemPrompt == null ? skillPrompt : extraSystemPrompt + "\n\n" + skillPrompt;
+        }
+        Long modelOverrideId = resolveModelOverride(tenant, body);
         return engine.chat(ctx, agent, versionId, conv.id(), assistantMessageId, history, content, images, "CHAT",
-                null, sink, buildEmbedContext(body));
+                null, sink, extraSystemPrompt, modelOverrideId);
+    }
+
+    /** 20261229-chenweihua：解析前端选择的模型（providerKey + modelKey），未选择返回 null 走智能体默认绑定模型 */
+    private Long resolveModelOverride(String tenant, Map<String, Object> body) {
+        String modelKey = AiJson.trimStr(body, "modelKey");
+        if (modelKey.isEmpty()) {
+            return null;
+        }
+        String providerKey = AiJson.trimStr(body, "providerKey");
+        return modelRepo.listConnections(tenant, null, "CHAT", true).stream()
+                .map(c -> c.model())
+                .filter(m -> modelKey.equals(m.modelKey()))
+                .filter(m -> providerKey.isEmpty() || providerKey.equals(m.providerCode()))
+                .map(m -> m.id())
+                .findFirst()
+                .orElseThrow(() -> new ServiceException("[AI_CHAT_011] 所选模型不可用或已停用，请刷新模型列表后重试"));
     }
 
     public void feedback(AiContext ctx, Long messageId, Map<String, Object> body) {

@@ -90,6 +90,17 @@ public class AiChatEngine {
     public ChatResult chat(AiContext user, Agent agent, Long agentVersionId, Long conversationId, Long messageId,
                            List<HistoryItem> history, String input, List<String> images, String triggerType,
                            Long automationId, AiChatSink rawSink, String extraSystemPrompt) {
+        return chat(user, agent, agentVersionId, conversationId, messageId, history, input, images, triggerType,
+                automationId, rawSink, extraSystemPrompt, null);
+    }
+
+    /**
+     * 20261229-chenweihua：新增 modelOverrideId，支持智能助手页面手动选择模型覆盖智能体默认绑定模型；
+     * 仅非工作流智能体生效，未传时保持原有逻辑。
+     */
+    public ChatResult chat(AiContext user, Agent agent, Long agentVersionId, Long conversationId, Long messageId,
+                           List<HistoryItem> history, String input, List<String> images, String triggerType,
+                           Long automationId, AiChatSink rawSink, String extraSystemPrompt, Long modelOverrideId) {
         AiChatSink rawOut = rawSink == null ? AiChatSink.silent() : rawSink;
         AiChatSink sink = agent.outputSafety() ? new MaskingChatSink(rawOut) : rawOut;
         String tenant = user.tenantId();
@@ -121,10 +132,19 @@ public class AiChatEngine {
         List<Map<String, Object>> citations = new ArrayList<>();
         ModelConnection conn = null;
         try {
-            conn = resolveConn(tenant, agent.modelId());
+            Long effectiveModelId = modelOverrideId != null && agent.workflowId() == null
+                    ? modelOverrideId : agent.modelId();
+            conn = resolveConn(tenant, effectiveModelId);
             if (conn == null) {
-                throw new WaChatException(WaErrorCode.AI_PROVIDER_UNCONFIGURED,
-                        "该智能体未配置可用模型，请联系管理员在「模型服务」中配置并启用");
+                String msg;
+                if (modelOverrideId != null && agent.workflowId() == null) {
+                    msg = "所选模型已停用或不存在，请刷新模型列表后重试，或在「模型配置」中检查模型状态";
+                } else {
+                    msg = agent.modelId() != null
+                            ? "该智能体绑定的模型已停用或不存在，请在「模型配置」中检查或重新绑定"
+                            : "未配置可用的对话模型，请先在「模型配置」接入并启用模型";
+                }
+                throw new WaChatException(WaErrorCode.AI_PROVIDER_UNCONFIGURED, msg);
             }
             if (agent.workflowId() != null) {
                 Workflow wf = contentRepo.findWorkflow(tenant, agent.workflowId());
