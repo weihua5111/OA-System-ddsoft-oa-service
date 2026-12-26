@@ -1,0 +1,51 @@
+{
+  "action": "studio.ai.draft.apply",
+  "version": "1.0.0",
+  "object_type": "D3StudioAiGen",
+  "display_name": "应用 AI 生成草稿",
+  "business_definition": "人工确认后把草稿补丁应用到页面，并创建应用前后版本快照（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "project member or admin",
+    "draft baseRevision equals page revision"
+  ],
+  "effects": [
+    "studio_page patched by studio.ai.draft.apply",
+    "studio_version snapshot created",
+    "emit D3StudioAiApplied"
+  ],
+  "dry_run": true,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.ai.draft.apply.input.json",
+  "output_schema": "spec/schema/action/studio.ai.draft.apply.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 1500,
+    "p99_ms": 5000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioAiApplied"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

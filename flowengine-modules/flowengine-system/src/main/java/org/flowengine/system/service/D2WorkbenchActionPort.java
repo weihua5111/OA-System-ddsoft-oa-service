@@ -13,4 +13,10 @@ public interface D2WorkbenchActionPort {
     Map<String, Object> save(String bizKey, String payloadJson, String requestKey);
 
     Map<String, Object> applyAiView(String viewMode, String cardsJson, String requestKey);
+
+    /**
+     * 将 AI 生成视图固定为传统卡片（workbench.layout.pin）：
+     * viewMode 固定 CLASSIC，委派既有工作台保存链路并落 AI 侧投影与 WorkbenchAiViewPinned 事件。
+     */
+    Map<String, Object> pin(String cardsJson, String requestKey);
 }

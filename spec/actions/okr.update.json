@@ -1,0 +1,45 @@
+{
+  "action": "okr.update",
+  "version": "1.0.0",
+  "object_type": "OkrObjective",
+  "display_name": "更新目标",
+  "business_definition": "由目标负责人更新目标标题、描述、状态或进度（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: okr:goal:edit"
+  ],
+  "effects": [
+    "Oa resource mutated by okr.update"
+  ],
+  "dry_run": true,
+  "audience": [
+    "okr_admin"
+  ],
+  "permissions": [
+    "okr:goal:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/okr.update.input.json",
+  "output_schema": "spec/schema/action/okr.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

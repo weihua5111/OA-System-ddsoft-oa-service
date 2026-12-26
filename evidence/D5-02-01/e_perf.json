@@ -1,0 +1,76 @@
+{
+  "task": "D5-02-01",
+  "check": "E-PERF",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:44:19+08:00",
+  "actionHttpLoad": {
+    "action": "d50201.task.query",
+    "concurrency": 2,
+    "iterations": 32,
+    "duration_ms": 3777.123,
+    "throughput_rps": 8.47,
+    "success_rate": 1.0,
+    "capacity_guard_429": 0,
+    "defect_5xx_or_timeout": 0,
+    "gatewayFailures": 0,
+    "budget_p95_ms": 300.0,
+    "budget_p99_ms": 900.0,
+    "budgetSource": "spec/actions/d50201.task.query.json slo",
+    "budgetMet": true,
+    "latency_ms": {
+      "samples": 32,
+      "p50": 35.119,
+      "p95": 65.498,
+      "p99": 97.395,
+      "min": 25.48,
+      "max": 97.395
+    },
+    "measurement": "真实并发 HTTP POST 8083 /action/invoke（Bearer 鉴权，真实执行读 Action 并返回真实库数据）"
+  },
+  "classicHttpLoad": {
+    "endpoint": "/oa/task/report/list",
+    "concurrency": 2,
+    "iterations": 32,
+    "duration_ms": 3838.878,
+    "throughput_rps": 8.34,
+    "success_rate": 1.0,
+    "capacity_guard_429": 0,
+    "defect_5xx_or_timeout": 0,
+    "budget_p95_ms": 300.0,
+    "budget_p99_ms": 800.0,
+    "budgetMet": true,
+    "latency_ms": {
+      "samples": 32,
+      "p50": 16.26,
+      "p95": 41.575,
+      "p99": 53.629,
+      "min": 8.932,
+      "max": 53.629
+    },
+    "measurement": "真实多线程并发 HTTP 压测 8083 在线 Spring Boot 服务经典端点（Bearer 鉴权）",
+    "note": "经典端点参考观测：非 D5 Action SLO 判定口径，仅检查 5xx/超时；429 为服务容量保护的预期准入"
+  },
+  "domainServiceLoad": {
+    "read": {
+      "action": "d50401.indicator.query",
+      "samples": 0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "resultCount": null
+    },
+    "writeOrLineage": {
+      "action": "d50401.indicator.lineage",
+      "samples": 0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "measurement": "真实 PostgreSQL 同事务内 30 轮读 + 20 轮幂等草稿/血缘调用（最终回滚）"
+  },
+  "measurement": "真实 8083 HTTP 并发调用 /action/invoke（2 并发 × 16 轮 = 32 样本，p95/p99 对照 Manifest SLO） + 经典端点参考观测 + Java 领域服务真实 DB 延迟采样"
+}

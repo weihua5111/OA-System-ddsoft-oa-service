@@ -1,0 +1,14 @@
+{
+  "task": "D3-01-01",
+  "status": "passed",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T01:26:59+08:00",
+  "checks": [
+    {
+      "name": "d30101-workflow-model",
+      "ok": true,
+      "output": "D3-01-01 verified: unit 7/7 PASS; spec-lint PASS; D3 bypass violations=0; evidence 7 files"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

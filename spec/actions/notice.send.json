@@ -1,0 +1,45 @@
+{
+  "action": "notice.send",
+  "version": "1.0.0",
+  "object_type": "OaStationNotice",
+  "display_name": "发送站内通知",
+  "business_definition": "以当前员工身份向指定员工发送一条站内通知（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:notice:add"
+  ],
+  "effects": [
+    "OaStationNotice record created for recipient"
+  ],
+  "dry_run": true,
+  "audience": [
+    "tenant_operator"
+  ],
+  "permissions": [
+    "system:notice:add"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/notice.send.input.json",
+  "output_schema": "spec/schema/action/notice.send.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

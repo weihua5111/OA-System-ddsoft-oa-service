@@ -1,0 +1,15 @@
+{
+  "policy": "meeting.participant.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D2Meeting"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'portal:layout:query'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：portal:layout:query，无法执行 meeting.participant.list",
+  "audit": true
+}

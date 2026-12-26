@@ -5,7 +5,9 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-@Data @TableName("sys_eval_run")
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
+@Data @TableName(value = "sys_eval_run", autoResultMap = true)
 public class SysEvalRun implements Serializable {
     @Serial private static final long serialVersionUID = 1L;
     @TableId(value="run_id",type=IdType.AUTO) private Long runId;
@@ -16,8 +18,8 @@ public class SysEvalRun implements Serializable {
     private String status;
     private BigDecimal score;
     private Boolean gatePassed;
-    private String reportJson;
-    private String failuresJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String reportJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String failuresJson;
     private String traceRef;
     private Long replayOf;
     private LocalDateTime createdAt;

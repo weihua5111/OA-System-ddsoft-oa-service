@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "draftId",
+    "pageId",
+    "status",
+    "preview"
+  ],
+  "properties": {
+    "draftId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "pageId": {
+      "type": "string"
+    },
+    "taskType": {
+      "type": "string"
+    },
+    "uiMode": {
+      "type": "string"
+    },
+    "providerId": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "baseRevision": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string"
+    },
+    "result": {
+      "type": "object"
+    },
+    "preview": {
+      "type": "object"
+    },
+    "appliedRevision": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rollbackVersionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "appliedVersionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": "integer"
+    },
+    "createdBy": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updateTime": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

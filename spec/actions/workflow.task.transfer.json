@@ -1,0 +1,49 @@
+{
+  "action": "workflow.task.transfer",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "转办任务",
+  "business_definition": "以当前员工身份将指定待办任务转办给其他员工（写操作，需要审批）",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:forward"
+  ],
+  "effects": [
+    "D3WorkflowInstance state mutated by workflow.task.transfer",
+    "emit D3WorkflowInstanceTransferred",
+    "human confirmation required before execution"
+  ],
+  "dry_run": true,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:forward"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.task.transfer.input.json",
+  "output_schema": "spec/schema/action/workflow.task.transfer.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceTransferred"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

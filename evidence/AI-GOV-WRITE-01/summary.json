@@ -1,0 +1,50 @@
+{
+  "task": "AI-GOV-WRITE-01",
+  "title": "AI 治理中心后端写链路实测与 Action 网关调用权限码迁移",
+  "status": "passed",
+  "verifiedAt": "2026-12-26T08:47:57+08:00",
+  "environment": {
+    "backend": "http://localhost:8083（dev profile，Java 25，PostgreSQL 18.6）",
+    "database": "postgres@127.0.0.1:5432",
+    "flywayMaxBefore": "20270212.02（459 条迁移）"
+  },
+  "checks": [
+    {
+      "name": "action-manifest-write-chain",
+      "ok": true,
+      "output": "POST /action/manifest/register -> 200/200；POST /action/manifest/{code}/{version}/activate -> 200；GET /action/manifest/{code}?version=0.0.1 返回已激活清单（status=ACTIVE, risk=L1）；GET /action/manifest total 由 319 变为 320（spec/actions + sys_action_definition ACTIVE）"
+    },
+    {
+      "name": "ontology-registry-write-chain",
+      "ok": true,
+      "output": "POST /ontology/registry/GLOSSARY/{code}/0.0.1 -> 200/200；activate -> 200；GET /ontology/registry?code=... 返回 1 条 ACTIVE，含 definitionId=1、checksum、createdAt/activatedAt"
+    },
+    {
+      "name": "agent-mesh-write-chain",
+      "ok": true,
+      "output": "POST /agent-mesh/agents -> 200/200（agent_id=15, ACTIVE）；GET /agent-mesh/agents?capability=crm.customer.query 返回该 Agent，matchedCapability=crm.customer.query，actionAllowed=true"
+    },
+    {
+      "name": "probe-cleanup",
+      "ok": true,
+      "output": "探针记录（sys_action_definition 1 / sys_ontology_definition 1 / sys_mesh_agent 1）已从数据库删除；复核计数恢复为 0 / 0 / 14，sys_action_invocation 0 条"
+    },
+    {
+      "name": "migration-V20270212_03",
+      "ok": true,
+      "output": "新增 V20270212_03__action_gateway_invoke_permission.sql：补登缺失的 system:action:invoke 权限码（menu_id=1992000000000009001，挂在参数设置 106 下，类型 F）；实库应用 1 行，重复执行 0 行（幂等）；复核 sys_menu 该行 perms/status/del_flag 正确"
+    }
+  ],
+  "findings": [
+    "ActionGatewayController#invoke 校验 @SaCheckPermission(\"system:action:invoke\")，但 sys_menu 与所有既有迁移均未登记该权限码，非超管角色无法被授予动作调用权限；已由 V20270212_03 迁移补齐",
+    "sys_action_definition / sys_ontology_definition 此前为空表：Action 目录主要来自 spec/actions（319 条），本体登记与 Agent Mesh 写接口可用但尚无 UI 调用入口",
+    "治理台账页（/ai/system-registry、/ai/fde-delivery）仍是既有契约的只读投影，未新增业务表；本次未改 Java 代码"
+  ],
+  "files": [
+    "script/ddl/postgresql/migrations/V20270212_03__action_gateway_invoke_permission.sql"
+  ],
+  "notes": [
+    "迁移已直接应用于本地库用于验证；后端下次启动时 Flyway 会再次执行同一幂等 SQL 并记录版本（0 行插入，不报错）",
+    "写链路验证通过临时 Node 探针完成，探针脚本已在验证后删除"
+  ]
+}

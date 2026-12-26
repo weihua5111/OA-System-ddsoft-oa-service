@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "deptId": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "deptName": {
+            "type": "string"
+          },
+          "deptCode": {
+            "type": "string"
+          },
+          "leader": {
+            "type": "string"
+          },
+          "orderNum": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

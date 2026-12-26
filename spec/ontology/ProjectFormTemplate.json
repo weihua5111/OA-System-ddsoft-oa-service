@@ -1,0 +1,77 @@
+{
+  "object_type": "ProjectFormTemplate",
+  "version": "1.0.0",
+  "display_name": "项目表单模板",
+  "module": "flowengine-form",
+  "table": "fe_form_template",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "publishStatus",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "useCount",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "project.form.template.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "workflow-form-team"
+}

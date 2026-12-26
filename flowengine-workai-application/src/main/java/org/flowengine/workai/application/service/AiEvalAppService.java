@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workai.application.support.AiChatSink;
@@ -200,8 +202,29 @@ public class AiEvalAppService {
         if (cases.isEmpty()) {
             throw new ServiceException("[AI_EVAL_010] 没有启用的评测用例");
         }
-        String batchId = String.valueOf(AiIds.next());
         Map<Long, AiAgentAppService.PublishedAgent> resolved = new HashMap<>();
+        // 评测前先确认目标智能体都有可用对话模型：无模型属于配置问题，整批直接失败提示，不产生大量失败用例记录。
+        for (EvalCase c : cases) {
+            if (resolved.containsKey(c.agentId())) {
+                continue;
+            }
+            try {
+                AiAgentAppService.PublishedAgent pa = resolveAgent(tenant, c.agentId(), versionId);
+                resolved.put(c.agentId(), pa);
+                if (!engine.hasAvailableModel(tenant, pa.agent().modelId())) {
+                    throw new ServiceException("[AI_EVAL_004] 智能体「" + pa.agent().name()
+                            + "」未配置可用对话模型，请先在「模型配置」接入并启用模型后再评测");
+                }
+            } catch (ServiceException e) {
+                if (e.getMessage() != null && e.getMessage().startsWith("[AI_EVAL_004]")) {
+                    throw e;
+                }
+                // 目标未发布/下线等由逐用例结果记录，保持原有行为
+            } catch (Exception ignore) {
+                // 解析异常留给逐用例捕获并记录
+            }
+        }
+        String batchId = String.valueOf(AiIds.next());
         List<Map<String, Object>> results = new ArrayList<>();
         int passed = 0;
         for (EvalCase c : cases) {
@@ -285,9 +308,9 @@ public class AiEvalAppService {
         if (c.expectedText() == null || c.expectedText().isBlank()) {
             passed = "SUCCESS".equals(r.status());
         } else if ("NOT_CONTAINS".equalsIgnoreCase(c.matchMode())) {
-            passed = !answer.contains(c.expectedText()) && "SUCCESS".equals(r.status());
+            passed = !evalContains(answer, c.expectedText()) && "SUCCESS".equals(r.status());
         } else {
-            passed = answer.contains(c.expectedText()) && "SUCCESS".equals(r.status());
+            passed = evalContains(answer, c.expectedText()) && "SUCCESS".equals(r.status());
         }
         String err = r.error();
         if (!passed && err == null) {
@@ -463,5 +486,69 @@ public class AiEvalAppService {
         m.put("errorMessage", r.errorMessage());
         m.put("createTime", r.createTime());
         return m;
+    }
+
+    private static final Pattern CN_NUMBER = Pattern.compile("[零〇一二两三四五六七八九十百千万]+");
+
+    /** 评测文本归一化：全角数字、千分位、空白与中文数字与阿拉伯数字等价，避免模型表述差异造成误判。 */
+    private static boolean evalContains(String answer, String expected) {
+        return normalizeEvalText(answer).contains(normalizeEvalText(expected));
+    }
+
+    private static String normalizeEvalText(String text) {
+        if (text == null) return "";
+        StringBuilder half = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch >= '０' && ch <= '９') ch = (char) ('0' + (ch - '０'));
+            half.append(ch);
+        }
+        String compact = half.toString().replaceAll("(?<=\\d)[,，](?=\\d)", "").replaceAll("\\s+", "");
+        Matcher matcher = CN_NUMBER.matcher(compact);
+        StringBuilder out = new StringBuilder(compact.length());
+        while (matcher.find()) {
+            matcher.appendReplacement(out, Matcher.quoteReplacement(String.valueOf(cnToLong(matcher.group()))));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static long cnToLong(String s) {
+        long total = 0;
+        long section = 0;
+        int digit = 0;
+        boolean hasDigit = false;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            int d = switch (ch) {
+                case '零', '〇' -> 0;
+                case '一' -> 1;
+                case '二', '两' -> 2;
+                case '三' -> 3;
+                case '四' -> 4;
+                case '五' -> 5;
+                case '六' -> 6;
+                case '七' -> 7;
+                case '八' -> 8;
+                case '九' -> 9;
+                default -> -1;
+            };
+            if (d >= 0) {
+                digit = d;
+                hasDigit = true;
+                continue;
+            }
+            if (ch == '万') {
+                section += hasDigit ? digit : 0;
+                total += (section == 0 ? 1 : section) * 10000L;
+                section = 0;
+            } else {
+                long unit = ch == '十' ? 10L : ch == '百' ? 100L : 1000L;
+                section += (hasDigit && digit != 0 ? digit : 1) * unit;
+            }
+            digit = 0;
+            hasDigit = false;
+        }
+        return total + section + (hasDigit ? digit : 0);
     }
 }

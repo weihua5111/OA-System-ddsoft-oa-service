@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "milestoneId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plannedDate": {
+            "type": "string"
+          },
+          "actualDate": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "deliverable": {
+            "type": "string"
+          },
+          "acceptanceStatus": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

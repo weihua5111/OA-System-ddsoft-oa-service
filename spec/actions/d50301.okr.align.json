@@ -1,0 +1,48 @@
+{
+  "action": "d50301.okr.align",
+  "version": "1.0.0",
+  "object_type": "D5OkrRelation",
+  "display_name": "建立OKR目标对齐",
+  "business_definition": "建立目标对齐关系并执行有向无环校验，写审计与 Outbox；按 requestKey 幂等",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: okr:relation:add"
+  ],
+  "effects": [
+    "D5OkrRelation state mutated by d50301.okr.align",
+    "emit D5OkrAligned"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 影响预览，正式执行须人工确认与幂等键控制",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "okr:relation:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50301.okr.align.input.json",
+  "output_schema": "spec/schema/action/d50301.okr.align.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5OkrAligned"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

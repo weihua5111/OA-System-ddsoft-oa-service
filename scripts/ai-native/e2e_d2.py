@@ -350,9 +350,32 @@ def run_task(root: Path, task: str, *, unit_ready: bool = False) -> dict[str, di
     for name, (ok, payload) in checks.items():
         payload["task"] = task
         payload["verifiedAt"] = datetime.now().astimezone().isoformat(timespec="seconds")
-        dump_json(out / f"{name}.json", payload)
+        target = out / f"{name}.json"
+        if _has_live_artifact(target):
+            # 真实运行层产物（e2e_claim_live.py 对 8083 的 HTTP 测量）优先级高于离线组装结果：
+            # 离线产物改写为 <name>.offline.json 保留，不覆盖真实测量值（v5.2 B.5 只增补、不改写）。
+            dump_json(out / f"{name}.offline.json", payload)
+        else:
+            dump_json(target, payload)
         results[name] = payload
     return results
+
+
+def _has_live_artifact(path: Path) -> bool:
+    """判断已有证据文件是否为 e2e_claim_live.py 产出的真实 HTTP 测量。
+
+    真实 E2E 产物含 authenticated / unauthenticated 对照，真实压测产物含 throughput_rps；
+    离线组装产物则是 httpE2e/dbE2e/browserE2e/executionKind/scope 口径。
+    """
+    if not path.exists():
+        return False
+    try:
+        data = load_json(path)
+    except (ValueError, OSError):
+        return False
+    if not isinstance(data, dict):
+        return False
+    return bool(data.get("authenticated") or data.get("throughput_rps"))
 
 
 def main() -> int:

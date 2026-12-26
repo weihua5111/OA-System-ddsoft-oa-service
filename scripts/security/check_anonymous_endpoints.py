@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "ANONYMOUS-ENDPOINTS.md"
-REVIEW_DATE = "2026-11-30"
+REVIEW_DATE = "2026-12-25"
 EXCLUDED_DIRS = {".git", "target", "node_modules", "kkfileview", ".workbuddy", "scripts"}
 
 CLASS_NOTES = {
@@ -38,6 +38,33 @@ CLASS_NOTES = {
     "ExternalUseController": ("匿名流程申请与表单配置", "外部申请人在登录前提交", "表单字段白名单、频率限制、敏感字段过滤"),
     "StepSettingChangeStreamController": ("步骤设置变更推送", "前端监听配置变化", "仅推送状态、需复核是否可收窄为登录可见"),
     "WorkflowMiscController": ("流程服务健康检查", "登录前后均需探测可用性", "只返回健康状态、不暴露版本信息"),
+    "AssetOpenV1Controller": ("资产对外开放 REST API（列表/详情/建单）", "外部系统使用 API Key 而非 OA 登录态调用", "X-Api-Key/X-Api-Secret 鉴权、scope 校验（asset.read / bill.write）、401 拒绝、全量调用审计、建单申请人取调用方兜底"),
+    "AiOpenController": ("自动化 Webhook 触发入口", "外部系统回调无法持有 OA 登录态", "不可猜测 webhookKey 校验、仅已启用且 triggerType=WEBHOOK 的自动化可触发、input <= 4000 字、绑定 POST"),
+    "ScanUploadController": ("表单附件扫码上传的手机端入口", "手机扫二维码时没有 OA 会话，也不依赖我们的 App", "一次性令牌（10 分钟、仅存 Redis）、令牌只能上传不能读文件、单会话 10 个文件、每令牌每分钟 20 次限流、与统一上传同一套文件安全校验、模块固定 form"),
+}
+
+# 方法级说明优先于类级说明：同一控制器里不同匿名端点的理由可能不同。
+METHOD_NOTES = {
+    "AuthController.loginByGet": (
+        "GET 误用登录端点的明确提示",
+        "前端/浏览器直接打开 GET /auth/login 时应得到明确提示而不是 401",
+        "不执行登录、不读写任何业务数据，固定返回 405 提示",
+    ),
+    "AiOpenController.hook": (
+        "自动化 Webhook 触发入口",
+        "外部系统回调无法持有 OA 登录态，凭不可猜测的 webhookKey 触发",
+        "webhookKey 校验、仅已启用且 triggerType=WEBHOOK 的自动化可触发、input <= 4000 字、绑定 POST",
+    ),
+    "SigninController.check": (
+        "会议扫码签到链接校验",
+        "扫码落地页手机端无 OA 会话",
+        "签到码派生校验、状态门禁、只读会议摘要",
+    ),
+    "SigninController.signin": (
+        "会议扫码签到提交",
+        "扫码落地页手机端无 OA 会话",
+        "匿名强制校验签到码、同名去重、状态门禁",
+    ),
 }
 
 METHOD_PATTERN = re.compile(
@@ -105,7 +132,10 @@ def scan(root: Path = ROOT) -> list[tuple[str, str]]:
 
 
 def describe(key):
-    class_name = key.split("#")[1].split(".")[0]
+    member = key.split("#", 1)[1].split("@", 1)[0]
+    if member in METHOD_NOTES:
+        return METHOD_NOTES[member]
+    class_name = member.split(".", 1)[0]
     return CLASS_NOTES.get(class_name, ("待复核", "待复核匿名必要性", "待复核风险控制手段"))
 
 
@@ -134,21 +164,40 @@ def generate(items: list[tuple[str, str]], doc: Path = DOC) -> None:
     doc.write_text("\n".join(lines), encoding="utf-8")
 
 
+def _documented_rows(text: str) -> dict[str, list[str]]:
+    rows: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        match = re.match(r"^\| `([^`]+)` \|(.*)\|\s*$", line)
+        if not match:
+            continue
+        rows[match.group(1)] = [cell.strip() for cell in match.group(2).split("|")]
+    return rows
+
+
 def check(items: list[tuple[str, str]], doc: Path = DOC) -> bool:
     if not doc.exists():
         print(f"缺少清单文件：{doc}")
         return False
     text = doc.read_text(encoding="utf-8")
-    documented = set(re.findall(r"^\| `([^`]+)` \|", text, re.MULTILINE))
+    documented_rows = _documented_rows(text)
+    documented = set(documented_rows)
     actual = {key for key, _ in items}
     missing = sorted(actual - documented)
     extra = sorted(documented - actual)
+    incomplete = []
+    for key in sorted(actual & documented):
+        cells = documented_rows[key]
+        # 列：端点 | 用途 | 匿名必要性 | 风险控制手段 | 最近复核日期
+        if len(cells) < 5 or any(not cell or "待复核" in cell for cell in cells[1:4]):
+            incomplete.append(key)
     print(f"匿名端点：源码 {len(actual)} 项，清单 {len(documented)} 项")
     for key in missing:
         print(f"未登记：{key}")
     for key in extra:
         print(f"清单多余：{key}")
-    return not missing and not extra
+    for key in incomplete:
+        print(f"登记理由不完整（用途/匿名必要性/风险控制手段不得为空或待复核）：{key}")
+    return not missing and not extra and not incomplete
 
 
 def self_test() -> int:
@@ -167,12 +216,21 @@ def self_test() -> int:
         source.write_text(first, encoding="utf-8")
         items = scan(root)
         assert len(items) == 1, items
-        generate(items, doc)
-        assert check(items, doc), "self-test failed: generated doc should match"
-        source.write_text(second, encoding="utf-8")
-        items = scan(root)
-        assert len(items) == 2, items
-        assert not check(items, doc), "self-test failed: new @SaIgnore was not detected"
+        # 夹具补充说明，验证生成的清单含真实理由；同时验证「待复核」占位会被判失败
+        CLASS_NOTES["DemoController"] = ("示例匿名入口", "登录前需访问", "仅测试用途、不读写业务数据")
+        try:
+            generate(items, doc)
+            assert check(items, doc), "self-test failed: generated doc should match"
+            placeholder = doc.read_text(encoding="utf-8").replace("登录前需访问", "待复核匿名必要性")
+            doc.write_text(placeholder, encoding="utf-8")
+            assert not check(items, doc), "self-test failed: placeholder rationale was accepted"
+            generate(items, doc)
+            source.write_text(second, encoding="utf-8")
+            items = scan(root)
+            assert len(items) == 2, items
+            assert not check(items, doc), "self-test failed: new @SaIgnore was not detected"
+        finally:
+            CLASS_NOTES.pop("DemoController", None)
     print("self-test OK")
     return 0
 

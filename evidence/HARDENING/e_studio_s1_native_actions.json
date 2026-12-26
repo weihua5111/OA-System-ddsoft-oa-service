@@ -1,0 +1,99 @@
+{
+  "check": "STUDIO-AI-NATIVE-S1",
+  "run": "STUDIO-S1-20261225",
+  "batch": "S1 核心编辑 Action 面",
+  "status": "passed",
+  "executedAt": "2026-12-25T09:22:31+08:00",
+  "scope": {
+    "actions": [
+      "studio.project.update",
+      "studio.page.update",
+      "studio.page.patch",
+      "studio.version.create",
+      "studio.version.restore"
+    ],
+    "contractFiles": {
+      "actions": 5,
+      "policies": 5,
+      "schemas": 10,
+      "mappingUpdated": "spec/mapping/action-capability.json"
+    },
+    "applicationServiceMethods": [
+      "StudioAccessGuard.assertAccessibleOwned",
+      "StudioProjectApplicationService.updateOwned",
+      "StudioPageApplicationService.updateOwned",
+      "StudioPageApplicationService.patchOwned",
+      "StudioPageApplicationService.selectOwned",
+      "StudioVersionApplicationService.createSnapshotOwned",
+      "StudioVersionApplicationService.restoreOwned"
+    ],
+    "capabilities": 5,
+    "capabilityAccessLevel": "WRITE"
+  },
+  "verification": [
+    {
+      "name": "studio-application-unit-tests",
+      "command": "mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -pl flowengine-studio-application test",
+      "testsRun": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "build": "SUCCESS",
+      "log": "evidence/HARDENING/studio_s1_app_tests.log"
+    },
+    {
+      "name": "studio-capability-handler-tests",
+      "command": "mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -pl flowengine-workai-infrastructure -Dtest=StudioActionCapabilitiesTest test",
+      "testsRun": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "build": "SUCCESS",
+      "log": "evidence/HARDENING/studio_s1_capability_tests.log"
+    },
+    {
+      "name": "studio-gateway-and-service-integration-tests",
+      "command": "mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -pl flowengine-server -Dtest=StudioActionGatewayTest,OaActionGatewayImplExecuteTest,StudioNativeActionServiceIntegrationTest test",
+      "testsRun": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "build": "SUCCESS",
+      "breakdown": {
+        "OaActionGatewayImplExecuteTest": 41,
+        "StudioActionGatewayTest": 6,
+        "StudioNativeActionServiceIntegrationTest": 1
+      },
+      "log": "evidence/HARDENING/studio_s1_server_tests.log"
+    },
+    {
+      "name": "spec-lint",
+      "command": "python scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "log": "evidence/HARDENING/studio_s1_spec_lint.log"
+    }
+  ],
+  "acceptance": {
+    "specLintPassed": true,
+    "mappingComplete": true,
+    "unitTestsCovered": [
+      "成功路径",
+      "权限拒绝",
+      "乐观锁冲突",
+      "内容清洗与超限",
+      "补丁合并",
+      "版本恢复走页面服务",
+      "WRITE 能力审批判定"
+    ],
+    "serviceLevelIntegration": "StudioNativeActionServiceIntegrationTest：Action 网关 -> 应用服务 -> 仓储边界，验证项目更新、页面补丁、内容清洗、缓存失效、版本创建与恢复闭环",
+    "writeApprovalChain": "5 个能力均为 WRITE，进入统一审批/审计/Outbox 治理链，审批通过后以申请人显式 userId 执行一次"
+  },
+  "evidenceFiles": [
+    "evidence/HARDENING/e_studio_s1_native_actions.json",
+    "evidence/HARDENING/studio_s1_app_tests.log",
+    "evidence/HARDENING/studio_s1_capability_tests.log",
+    "evidence/HARDENING/studio_s1_server_tests.log",
+    "evidence/HARDENING/studio_s1_spec_lint.log"
+  ]
+}

@@ -1,7 +1,30 @@
 {
   "task": "D1-03-02",
-  "status": "passed",
-  "sharedManifest": "spec/actions + sys_action_definition(ACTIVE)",
-  "classicAndAgentSameGate": true,
-  "agentAllowedFilter": "agent_allowed && risk != L4"
+  "check": "E-PARITY 传统审批结果一致",
+  "runId": "20261225163604",
+  "generatedAt": "2026-12-25T16:36:07+08:00",
+  "startedAt": "2026-12-25T16:36:04+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10302_e2e.py",
+  "status": "not_covered",
+  "executionKind": "live_http_observation",
+  "observed": {
+    "actionHitlStates": {
+      "l3PendingCreated": true,
+      "stateMachineObserved": [
+        "WAIT_CONFIRM",
+        "WAIT_DUAL_REVIEW",
+        "APPROVED",
+        "REJECTED",
+        "ESCALATED"
+      ]
+    }
+  },
+  "assertions": {
+    "traditional_approval_equivalence_tested": false
+  },
+  "notCovered": [
+    "E-PARITY 传统审批一致：未构造既有工作流审批与 Action HITL 的等价对照链路（非本卡 E2E 声明维度）"
+  ],
+  "measurement": "仅记录本轮真实观察到的 HITL 状态机与数据库行；未做传统审批对照时如实标 not_covered"
 }

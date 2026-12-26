@@ -1,6 +1,781 @@
 {
   "task": "D1-12-01",
+  "check": "E-PERF 模型网关真实调用时延样本 / 配额 / 降级 / 路由",
   "status": "passed",
-  "fallback": "priority candidates -> retry failed/quota -> local-fallback",
-  "quotaEnforced": true
+  "executionKind": "live_http_model_gateway_perf",
+  "scope": "live HTTP performance sampling through kernel Model Gateway (/model-gateway/invoke) on 8083 with real upstream model calls; plus quota failover, all-failed local fallback and routing assertions",
+  "runId": "20261225092538",
+  "generatedAt": "2026-12-25T09:25:54+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11201_perf.py",
+  "modelVersion": "deepseek-v4.1-flash-1214",
+  "baseUrlHost": "token-plan.cn-beijing.maas.aliyuncs.com",
+  "apiKeyRef": "env://WORKAI_AI_API_KEY",
+  "endpointCode": "d11201-perf-20261225092538",
+  "lowQuotaEndpointCode": "d11201-lowquota-20261225092538",
+  "agentCode": "d11201-perf-20261225092538",
+  "taskId": 88092538,
+  "auth": {
+    "method": "POST /auth/login",
+    "http": 200,
+    "tokenAcquired": true
+  },
+  "samples": [
+    {
+      "i": 0,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 865.66,
+      "serverLatencyMs": "746",
+      "promptTokens": "42",
+      "completionTokens": "31",
+      "totalTokens": 73,
+      "cost": "0.000730",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 1,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 784.05,
+      "serverLatencyMs": "617",
+      "promptTokens": "42",
+      "completionTokens": "34",
+      "totalTokens": 76,
+      "cost": "0.000760",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 2,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 786.25,
+      "serverLatencyMs": "578",
+      "promptTokens": "42",
+      "completionTokens": "26",
+      "totalTokens": 68,
+      "cost": "0.000680",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 3,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 714.8,
+      "serverLatencyMs": "613",
+      "promptTokens": "42",
+      "completionTokens": "34",
+      "totalTokens": 76,
+      "cost": "0.000760",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 4,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 611.47,
+      "serverLatencyMs": "554",
+      "promptTokens": "42",
+      "completionTokens": "38",
+      "totalTokens": 80,
+      "cost": "0.000800",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 5,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 1396.73,
+      "serverLatencyMs": "1247",
+      "promptTokens": "42",
+      "completionTokens": "26",
+      "totalTokens": 68,
+      "cost": "0.000680",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 6,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 787.63,
+      "serverLatencyMs": "633",
+      "promptTokens": "42",
+      "completionTokens": "35",
+      "totalTokens": 77,
+      "cost": "0.000770",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    },
+    {
+      "i": 7,
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "clientMs": 706.25,
+      "serverLatencyMs": "543",
+      "promptTokens": "42",
+      "completionTokens": "24",
+      "totalTokens": 66,
+      "cost": "0.000660",
+      "degraded": false,
+      "mode": "live",
+      "measured": true,
+      "endpoint": "d11201-perf-20261225092538",
+      "model": "deepseek-v4.1-flash-1214",
+      "probe": null,
+      "outputTail": "2",
+      "promptAuditHash": "30fe4c7f6e262014e510f983e7f22bd3ff9da6739948169d122c20f4d30e19b4",
+      "success": true
+    }
+  ],
+  "latencySummary": {
+    "iterations": 8,
+    "successes": 8,
+    "errors": 0,
+    "wallMs": 8256.31,
+    "clientLatencyMs": {
+      "count": 8,
+      "p50": 784.05,
+      "p95": 1396.73,
+      "p99": 1396.73,
+      "min": 611.47,
+      "max": 1396.73,
+      "mean": 831.605
+    },
+    "serverLatencyMs": {
+      "count": 8,
+      "p50": 613.0,
+      "p95": 1247.0,
+      "p99": 1247.0,
+      "min": 543.0,
+      "max": 1247.0,
+      "mean": 691.375
+    },
+    "totalTokens": 584,
+    "averageTokensPerCall": 73.0,
+    "budgetReadP95Ms": 300.0
+  },
+  "routing": {
+    "sensitiveCN": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "data": {
+        "capability": "chat",
+        "sensitiveData": true,
+        "requiredRegion": "CN",
+        "candidates": [
+          "d11201-perf-20261225092538",
+          "dashscope-kernel-20261225085310"
+        ],
+        "degraded": false,
+        "endpoint": {
+          "code": "d11201-perf-20261225092538",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "capabilities": [
+            "chat"
+          ],
+          "priority": "5000",
+          "status": "ACTIVE",
+          "apiKeyRef": "env://WORKAI_AI_API_KEY",
+          "apiKeyMasked": true,
+          "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dataRegion": "CN",
+          "quotaTokens": "500000",
+          "costPer1k": "0.010000"
+        }
+      },
+      "ms": 111.17,
+      "retry429": 0
+    },
+    "unknownCapability": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "data": {
+        "capability": "embedding-unknown-20261225092538",
+        "sensitiveData": false,
+        "requiredRegion": "CN",
+        "candidates": [],
+        "degraded": true,
+        "endpoint": null,
+        "fallback": "local-rules"
+      },
+      "ms": 104.69,
+      "retry429": 0
+    }
+  },
+  "quota": {
+    "lowQuotaTokens": 1,
+    "call1": {
+      "http": 200,
+      "code": 200,
+      "endpoint": "d11201-lowquota-20261225092538",
+      "degraded": false,
+      "attempts": [
+        "d11201-lowquota-20261225092538:OK"
+      ],
+      "tokens": 66
+    },
+    "call2": {
+      "http": 200,
+      "code": 200,
+      "endpoint": "d11201-perf-20261225092538",
+      "degraded": false,
+      "attempts": [
+        "d11201-lowquota-20261225092538:QUOTA_EXCEEDED",
+        "d11201-perf-20261225092538:OK"
+      ]
+    }
+  },
+  "degradation": {
+    "http": 200,
+    "code": 200,
+    "endpoint": "local-fallback",
+    "degraded": true,
+    "fallback": "local-rules",
+    "attempts": [
+      "d11201-lowquota-20261225092538:QUOTA_EXCEEDED",
+      "d11201-perf-20261225092538:FAILED",
+      "dashscope-kernel-20261225085310:FAILED",
+      "local-fallback:DEGRADED"
+    ],
+    "measured": false,
+    "reason": "all_endpoints_unavailable_or_quota_exceeded"
+  },
+  "usage": {
+    "api": {
+      "tenantId": "000000",
+      "agentCode": "d11201-perf-20261225092538",
+      "taskId": null,
+      "calls": "8",
+      "totalTokens": "584",
+      "totalCost": "0.005840",
+      "degradedOrFailedCalls": "0",
+      "byEndpoint": {
+        "d11201-perf-20261225092538": {
+          "tokens": "584",
+          "promptTokens": "336",
+          "completionTokens": "248",
+          "cost": "0.005840",
+          "calls": "8",
+          "degradedOrFailedCalls": "0"
+        }
+      },
+      "byAgent": {
+        "d11201-perf-20261225092538": {
+          "tokens": "584",
+          "promptTokens": "336",
+          "completionTokens": "248",
+          "cost": "0.005840",
+          "calls": "8",
+          "degradedOrFailedCalls": "0"
+        }
+      },
+      "byTask": {
+        "88092538": {
+          "tokens": "584",
+          "promptTokens": "336",
+          "completionTokens": "248",
+          "cost": "0.005840",
+          "calls": "8",
+          "degradedOrFailedCalls": "0"
+        }
+      },
+      "promptAuditHashScope": "per-call sha256(prompt+userId+agentCode) returned by invoke and persisted to sys_ops_action_event(model.invoke); raw prompt not persisted"
+    },
+    "dbReadback": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "calls": 8,
+          "tokens": 584,
+          "cost": 0.00584,
+          "failed": 0
+        }
+      ]
+    },
+    "endpointDbRows": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "code": "d11201-lowquota-20261225092538",
+          "status": "ACTIVE",
+          "data_region": "CN",
+          "quota_tokens": 1,
+          "priority": 9999,
+          "has_base_url": true
+        },
+        {
+          "code": "d11201-perf-20261225092538",
+          "status": "ACTIVE",
+          "data_region": "CN",
+          "quota_tokens": 500000,
+          "priority": 5000,
+          "has_base_url": true
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step": "gate_before",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "targetType": "MODEL",
+          "targetVersion": "deepseek-v4.1-flash-1214",
+          "allowed": true,
+          "runId": "9",
+          "reason": "eval_gate_passed",
+          "allChangesRequireEval": false,
+          "evalGateReusable": true,
+          "gateWiredPaths": [
+            "PromptSkill.approve",
+            "DigitalEmployee.transition(activate)",
+            "ModelGateway.registerEndpoint(ACTIVE)"
+          ],
+          "gatePendingPaths": [
+            "D3WfAiOrchestration.publish"
+          ],
+          "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+          "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+        },
+        "ms": 49.06,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "register_endpoint_active",
+      "request": {
+        "code": "d11201-perf-20261225092538",
+        "provider": "aliyun-dashscope",
+        "model": "deepseek-v4.1-flash-1214",
+        "apiKeyRef": "env://WORKAI_AI_API_KEY",
+        "capabilities": [
+          "chat"
+        ],
+        "dataRegion": "CN",
+        "quotaTokens": 500000,
+        "costPer1k": 0.01,
+        "priority": 5000,
+        "status": "ACTIVE"
+      },
+      "baseUrlHost": "token-plan.cn-beijing.maas.aliyuncs.com",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "code": "d11201-perf-20261225092538",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "capabilities": [
+            "chat"
+          ],
+          "priority": "5000",
+          "status": "ACTIVE",
+          "apiKeyRef": "env://WORKAI_AI_API_KEY",
+          "apiKeyMasked": true,
+          "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dataRegion": "CN",
+          "quotaTokens": "500000",
+          "costPer1k": "0.01",
+          "evalGate": {
+            "targetType": "MODEL",
+            "targetVersion": "deepseek-v4.1-flash-1214",
+            "allowed": true,
+            "runId": "9",
+            "reason": "eval_gate_passed",
+            "allChangesRequireEval": false,
+            "evalGateReusable": true,
+            "gateWiredPaths": [
+              "PromptSkill.approve",
+              "DigitalEmployee.transition(activate)",
+              "ModelGateway.registerEndpoint(ACTIVE)"
+            ],
+            "gatePendingPaths": [
+              "D3WfAiOrchestration.publish"
+            ],
+            "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+            "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+          },
+          "statusDowngraded": false,
+          "routable": true
+        },
+        "ms": 186.59,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "route_sensitive_CN",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "capability": "chat",
+          "sensitiveData": true,
+          "requiredRegion": "CN",
+          "candidates": [
+            "d11201-perf-20261225092538",
+            "dashscope-kernel-20261225085310"
+          ],
+          "degraded": false,
+          "endpoint": {
+            "code": "d11201-perf-20261225092538",
+            "provider": "aliyun-dashscope",
+            "model": "deepseek-v4.1-flash-1214",
+            "capabilities": [
+              "chat"
+            ],
+            "priority": "5000",
+            "status": "ACTIVE",
+            "apiKeyRef": "env://WORKAI_AI_API_KEY",
+            "apiKeyMasked": true,
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "dataRegion": "CN",
+            "quotaTokens": "500000",
+            "costPer1k": "0.010000"
+          }
+        },
+        "ms": 111.17,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "route_unknown_capability",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "capability": "embedding-unknown-20261225092538",
+          "sensitiveData": false,
+          "requiredRegion": "CN",
+          "candidates": [],
+          "degraded": true,
+          "endpoint": null,
+          "fallback": "local-rules"
+        },
+        "ms": 104.69,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "register_low_quota_endpoint",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "code": "d11201-lowquota-20261225092538",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "capabilities": [
+            "chat"
+          ],
+          "priority": "9999",
+          "status": "ACTIVE",
+          "apiKeyRef": "env://WORKAI_AI_API_KEY",
+          "apiKeyMasked": true,
+          "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dataRegion": "CN",
+          "quotaTokens": "1",
+          "costPer1k": "0.01",
+          "evalGate": {
+            "targetType": "MODEL",
+            "targetVersion": "deepseek-v4.1-flash-1214",
+            "allowed": true,
+            "runId": "9",
+            "reason": "eval_gate_passed",
+            "allChangesRequireEval": false,
+            "evalGateReusable": true,
+            "gateWiredPaths": [
+              "PromptSkill.approve",
+              "DigitalEmployee.transition(activate)",
+              "ModelGateway.registerEndpoint(ACTIVE)"
+            ],
+            "gatePendingPaths": [
+              "D3WfAiOrchestration.publish"
+            ],
+            "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+            "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+          },
+          "statusDowngraded": false,
+          "routable": true
+        },
+        "ms": 277.35,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "quota_call_1",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "endpoint": "d11201-lowquota-20261225092538",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "degraded": false,
+          "attempts": [
+            "d11201-lowquota-20261225092538:OK"
+          ],
+          "apiKeyMasked": true,
+          "dataRegion": "CN",
+          "promptAuditHash": "53c0f8ceb191ac4e1d0c5cf500c759174df33aa7fdad9c1e27c4d8e215012e74",
+          "output": "2",
+          "reasoning": "我们需要回答用户中文问题，要求只输出数字。1+1=2。只输出数字。",
+          "promptTokens": "42",
+          "completionTokens": "24",
+          "cost": "0.000660",
+          "mode": "live",
+          "stub": false,
+          "measured": true,
+          "latencyMs": "727",
+          "protocol": "OPENAI_COMPATIBLE",
+          "finishReason": "stop"
+        },
+        "ms": 885.54,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "quota_call_2",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "endpoint": "d11201-perf-20261225092538",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "degraded": false,
+          "attempts": [
+            "d11201-lowquota-20261225092538:QUOTA_EXCEEDED",
+            "d11201-perf-20261225092538:OK"
+          ],
+          "apiKeyMasked": true,
+          "dataRegion": "CN",
+          "promptAuditHash": "53c0f8ceb191ac4e1d0c5cf500c759174df33aa7fdad9c1e27c4d8e215012e74",
+          "output": "2",
+          "reasoning": "我们要只输出数字。1+1=2。需要输出 \"2\"。",
+          "promptTokens": "42",
+          "completionTokens": "19",
+          "cost": "0.000610",
+          "mode": "live",
+          "stub": false,
+          "measured": true,
+          "latencyMs": "479",
+          "protocol": "OPENAI_COMPATIBLE",
+          "finishReason": "stop"
+        },
+        "ms": 683.74,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "degrade_simulate_failure",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "endpoint": "local-fallback",
+          "provider": "builtin",
+          "model": "rules-v1",
+          "output": "",
+          "promptTokens": "0",
+          "completionTokens": "0",
+          "cost": "0",
+          "degraded": true,
+          "fallback": "local-rules",
+          "attempts": [
+            "d11201-lowquota-20261225092538:QUOTA_EXCEEDED",
+            "d11201-perf-20261225092538:FAILED",
+            "dashscope-kernel-20261225085310:FAILED",
+            "local-fallback:DEGRADED"
+          ],
+          "mode": "live",
+          "stub": false,
+          "measured": false,
+          "measurementReason": "degraded_local_fallback",
+          "latencyMs": "0",
+          "reason": "all_endpoints_unavailable_or_quota_exceeded",
+          "apiKeyMasked": true,
+          "promptAuditHash": "83b4d93f6e43195bbf60cc8162fc4695a6d4ee568e61c09e4cef032faa7970fd"
+        },
+        "ms": 427.07,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "usage_by_agent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "tenantId": "000000",
+          "agentCode": "d11201-perf-20261225092538",
+          "taskId": null,
+          "calls": "8",
+          "totalTokens": "584",
+          "totalCost": "0.005840",
+          "degradedOrFailedCalls": "0",
+          "byEndpoint": {
+            "d11201-perf-20261225092538": {
+              "tokens": "584",
+              "promptTokens": "336",
+              "completionTokens": "248",
+              "cost": "0.005840",
+              "calls": "8",
+              "degradedOrFailedCalls": "0"
+            }
+          },
+          "byAgent": {
+            "d11201-perf-20261225092538": {
+              "tokens": "584",
+              "promptTokens": "336",
+              "completionTokens": "248",
+              "cost": "0.005840",
+              "calls": "8",
+              "degradedOrFailedCalls": "0"
+            }
+          },
+          "byTask": {
+            "88092538": {
+              "tokens": "584",
+              "promptTokens": "336",
+              "completionTokens": "248",
+              "cost": "0.005840",
+              "calls": "8",
+              "degradedOrFailedCalls": "0"
+            }
+          },
+          "promptAuditHashScope": "per-call sha256(prompt+userId+agentCode) returned by invoke and persisted to sys_ops_action_event(model.invoke); raw prompt not persisted"
+        },
+        "ms": 227.42,
+        "retry429": 0
+      }
+    },
+    {
+      "step": "cleanup_test_endpoints",
+      "cleanup": [
+        {
+          "code": "d11201-lowquota-20261225092538",
+          "http": 200,
+          "codeStatus": 200,
+          "msg": "操作成功",
+          "newStatus": "INACTIVE"
+        },
+        {
+          "code": "d11201-perf-20261225092538",
+          "http": 200,
+          "codeStatus": 200,
+          "msg": "操作成功",
+          "newStatus": "INACTIVE"
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "login_ok": true,
+    "model_eval_gate_allowed": true,
+    "endpoint_registered_active": true,
+    "routing_sensitive_requires_CN_and_unknown_degrades": true,
+    "real_invoke_all_success": true,
+    "tokens_measured_positive": true,
+    "quota_exceeded_triggers_failover": true,
+    "all_failed_degrades_to_local_fallback": true,
+    "usage_api_aggregates_by_endpoint_agent_task": true,
+    "usage_db_readback_matches_api": true
+  },
+  "measurement": "对 8083 在线服务真实执行：/model-gateway/invoke 连续 8 次真实上游调用（记录每次客户端/服务端时延与 tokens，取 p50/p95）、/model-gateway/route 路由断言、低配额端点配额耗尽切流、simulateFailure 全失败降级 local-fallback、/model-gateway/usage 与 psql 回读 sys_model_usage / sys_model_endpoint 对账",
+  "note": "凭据只经 env://WORKAI_AI_API_KEY 引用，证据不含密钥明文，baseUrl 仅保留主机名。",
+  "cleanup": [
+    {
+      "code": "d11201-lowquota-20261225092538",
+      "http": 200,
+      "codeStatus": 200,
+      "msg": "操作成功",
+      "newStatus": "INACTIVE"
+    },
+    {
+      "code": "d11201-perf-20261225092538",
+      "http": 200,
+      "codeStatus": 200,
+      "msg": "操作成功",
+      "newStatus": "INACTIVE"
+    }
+  ]
 }

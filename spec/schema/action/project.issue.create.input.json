@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "issueType": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string"
+    },
+    "targetDate": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "projectId",
+    "title",
+    "targetDate"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,136 @@
+{
+  "object_type": "OaStationNotice",
+  "version": "1.0.0",
+  "display_name": "站内通知（站内信）",
+  "module": "flowengine-notice-api",
+  "table": "fe_oa_notice",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "toUserId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "content",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "moduleCode",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "functionCode",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "readFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "readDate",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "contentUrl",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "appContentUrl",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "updateBy",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "updateTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "tenantCode",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "UNREAD",
+    "READ"
+  ],
+  "transitions": [],
+  "actions": [
+    "notice.unread.list",
+    "notice.send"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "notice-team"
+}

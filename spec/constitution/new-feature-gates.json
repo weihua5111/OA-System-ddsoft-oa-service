@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "doc/03-指南/20261224-AI原生重构总体方案与可执行架构规范-v5.2.md §8.1（N-01～N-16）与 §2.2（风险分层）",
+  "riskTiers": {
+    "high": {
+      "label": "高风险",
+      "criteria": "L3/L4 写；涉金额、权限、跨人、不可逆",
+      "rank": 2,
+      "required": [
+        "N-01", "N-02", "N-03", "N-04", "N-05", "N-06", "N-07", "N-08",
+        "N-09", "N-10", "N-11", "N-12", "N-13", "N-14", "N-15", "N-16"
+      ],
+      "optional": [],
+      "notApplicable": [],
+      "thresholds": { "goldenSetMinCases": 200 },
+      "relaxations": {}
+    },
+    "medium": {
+      "label": "中风险",
+      "criteria": "L1/L2 写；可逆",
+      "rank": 1,
+      "required": [
+        "N-01", "N-02", "N-03", "N-04", "N-05", "N-06", "N-07", "N-08",
+        "N-09", "N-10", "N-11", "N-12", "N-13", "N-14", "N-15", "N-16"
+      ],
+      "optional": [],
+      "notApplicable": [],
+      "thresholds": { "goldenSetMinCases": 50 },
+      "relaxations": {
+        "N-08": "Parity 范围可按域裁剪（需 ADR）",
+        "N-11": "Golden Set ≥50 条",
+        "N-14": "压测冒烟"
+      }
+    },
+    "low": {
+      "label": "低风险",
+      "criteria": "只读查询、解释、检索",
+      "rank": 0,
+      "required": [
+        "N-01", "N-02", "N-03", "N-05", "N-06", "N-07", "N-08",
+        "N-11", "N-12", "N-13", "N-15", "N-16"
+      ],
+      "optional": ["N-04", "N-09"],
+      "notApplicable": ["N-10"],
+      "thresholds": { "goldenSetMinCases": 20 },
+      "relaxations": {
+        "N-03": "仅 QUERY 类",
+        "N-04": "事件可选",
+        "N-07": "简化",
+        "N-08": "Parity 抽样",
+        "N-09": "入口可选",
+        "N-10": "不适用",
+        "N-11": "Golden Set ≥20 条"
+      }
+    }
+  },
+  "alwaysRequired": ["N-05", "N-12", "N-13", "N-16"],
+  "universalInvariants": [
+    "任何层级都不得省略权限与数据范围（N-05）、安全评审（N-12）、可观测（N-13）、语义登记（N-16）与兜底路径（N-09/ui fallback）"
+  ],
+  "gates": [
+    {
+      "id": "N-01",
+      "name": "功能登记",
+      "requirement": "功能归属/Owner/优先级/任务编号已登记到 registry。",
+      "automatedCheck": "registry_metadata",
+      "manualRemainder": "Owner 与归属团队的组织归属关系、优先级合理性需评审确认。",
+      "fixHint": "在 spec/features/registry.json 为本功能补齐 feature_id/domain/name/priority/owner/tasks。"
+    },
+    {
+      "id": "N-02",
+      "name": "ObjectType 注册",
+      "requirement": "ObjectType 已注册（属性/状态机/关系/敏感级）。",
+      "automatedCheck": "object_type_manifests",
+      "manualRemainder": "状态迁移语义、关系基数与敏感级是否真正的业务口径需评审确认。",
+      "fixHint": "在 spec/ontology/<ObjectType>.json 补齐 properties/states/transitions/sensitive_level，并登记到 FeatureRecord.object_types 与 actions 引用。"
+    },
+    {
+      "id": "N-03",
+      "name": "Action Manifest 注册",
+      "requirement": "Action Manifest 已注册（Schema/业务口径/前置条件/状态影响/风险/权限/幂等/补偿/DRY-RUN/SLO）。",
+      "automatedCheck": "action_manifests",
+      "manualRemainder": "业务口径、前置条件与状态影响的语义正确性需评审确认；L3/L4 补偿动作的实际可执行性需演练验证。",
+      "fixHint": "在 spec/actions/<action>.json 补齐 business_definition/preconditions/effects/risk/permissions/idempotency/compensation/dry_run/slo/audit/input_schema/output_schema；高/中风险 L3/L4 动作必须有 compensation。"
+    },
+    {
+      "id": "N-04",
+      "name": "Event Envelope 与 Outbox",
+      "requirement": "Event Envelope 已定义并写 Outbox。",
+      "automatedCheck": "event_envelope_and_outbox_evidence",
+      "manualRemainder": "Outbox 投递语义（至少一次、按聚合有序）的运行时行为需端到端验证。",
+      "fixHint": "补齐 spec/events/<Event>.json 与 payload schema，并提供 evidence/<task>/e_trace.json（status=passed，含 outboxTable/events/envelope）。"
+    },
+    {
+      "id": "N-05",
+      "name": "Policy-as-Code 与测试",
+      "requirement": "Policy-as-Code 规则 + 允许/拒绝/边界测试。",
+      "automatedCheck": "policy_manifests_and_security_evidence",
+      "manualRemainder": "策略表达式的业务边界覆盖度需评审确认。",
+      "fixHint": "每个 action 在 spec/policies/<action>.json 登记 policy（condition 非空、audit=true），并提供 evidence/<task>/e_sec.json（status=passed 且含允许/拒绝/越权测试内容）。"
+    },
+    {
+      "id": "N-06",
+      "name": "ContextProvider 与脱敏",
+      "requirement": "ContextProvider + 权限裁剪 + 敏感字段脱敏。",
+      "automatedCheck": "context_providers_and_pii_flags",
+      "manualRemainder": "权限裁剪逻辑与脱敏实现需代码评审/测试验证。",
+      "fixHint": "为 object manifest 增加非空 context_providers，并为 properties 每项标注 pii 或 sensitive 布尔值。"
+    },
+    {
+      "id": "N-07",
+      "name": "Memory/Knowledge 治理",
+      "requirement": "Memory/Knowledge 范围、TTL、隔离、删除策略明确。",
+      "automatedCheck": "attestation_only",
+      "manualRemainder": "范围、TTL、租户/用户隔离与删除策略属于设计声明，无自动推导来源，必须人工确认。",
+      "fixHint": "在 FeatureRecord.gates.N-07 以 status=passed + evidence 指向策略文档/agent manifest（含 memory_scope/knowledge_scopes/TTL/隔离/删除策略），或先保持 pending 并在 PR 说明缺口。"
+    },
+    {
+      "id": "N-08",
+      "name": "传统工作台兼容与 UI Parity",
+      "requirement": "传统工作台页面/路由/表单/按钮/快捷键/导出/打印兼容，并建立 UI Parity。",
+      "automatedCheck": "classic_hci_and_parity_files",
+      "manualRemainder": "快捷键、导出、打印等交互兼容需 E2E/Parity 实测证据。",
+      "fixHint": "补齐 FeatureRecord.classic_hci（menu/route/component/permissions/apis）与非空 parity_cases 文件。"
+    },
+    {
+      "id": "N-09",
+      "name": "AI 原生入口与兜底",
+      "requirement": "AI 原生入口（意图/Copilot/Agent 至少一个）与确定性确认/回退页；低置信度可转人工。",
+      "automatedCheck": "ai_entry_ui_fallback_and_confirmation",
+      "manualRemainder": "低置信度转人工策略需评测/产品确认。",
+      "fixHint": "补齐 ai_native.intents/entry 与 ui_schema（含 fallback.classicRoute/component）；L2/L3 动作 requires_confirmation=true，L4 动作 requires_human_approval=true。"
+    },
+    {
+      "id": "N-10",
+      "name": "Agent Manifest",
+      "requirement": "Agent Manifest（如涉及）：权限上限、预算、KPI、评测、人工升级。",
+      "automatedCheck": "agent_manifest_coverage",
+      "manualRemainder": "权限上限、预算与人工升级阈值需评审确认。",
+      "fixHint": "ai_native.entry 含 agent 时，新增 spec/agents/<agent>.json，allowed_actions 覆盖本功能动作，并登记 max_risk/requires_human_for/budget/kpi/eval_suite。"
+    },
+    {
+      "id": "N-11",
+      "name": "Golden Set 与阈值",
+      "requirement": "Golden Set ≥50 条（核心 ≥200 条）与阈值。",
+      "automatedCheck": "golden_set_case_count",
+      "manualRemainder": "评测阈值合理性与用例覆盖质量需评测负责人确认。",
+      "fixHint": "按风险层补足 Golden Set 样例数（high≥200 / medium≥50 / low≥20），并产出 evidence/<task>/e_eval.json（status=passed）或 spec/evals/<suite>/cases.json。"
+    },
+    {
+      "id": "N-12",
+      "name": "安全评审",
+      "requirement": "安全评审：越权/PII/注入/XSS/重放/审计。",
+      "automatedCheck": "security_evidence",
+      "manualRemainder": "PII/XSS/重放等人工安全评审结论需安全负责人签字。",
+      "fixHint": "提供 evidence/<task>/e_sec.json（status=passed，且含越权/注入/审计等实测用例内容）。"
+    },
+    {
+      "id": "N-13",
+      "name": "可观测与成本",
+      "requirement": "Trace/指标/告警/成本可归集。",
+      "automatedCheck": "observability_evidence_and_alerts",
+      "manualRemainder": "告警阈值与成本归集口径需运维确认。",
+      "fixHint": "提供 evidence/<task>/e_trace.json 或 e_trace_cost.json（status=passed），并确保 spec/observability/alerts.json 存在。"
+    },
+    {
+      "id": "N-14",
+      "name": "性能预算与压测",
+      "requirement": "性能预算与降级方案，且通过压测冒烟。",
+      "automatedCheck": "perf_evidence",
+      "manualRemainder": "降级方案与容量结论需评审确认。",
+      "fixHint": "提供 evidence/<task>/e_perf.json（status=passed，中风险可压测冒烟）并登记性能预算 path。"
+    },
+    {
+      "id": "N-15",
+      "name": "发布与合规文档",
+      "requirement": "SPDX/依赖许可证/SBOM/API/ADR/升级回滚/CHANGELOG/用户文档齐全。",
+      "automatedCheck": "release_artifacts",
+      "manualRemainder": "单特性的 CHANGELOG、API 变更说明、升级回滚步骤仍需在 PR 中确认。",
+      "requiredArtifacts": [
+        "LICENSE",
+        "NOTICE",
+        "THIRD_PARTY_NOTICES.md",
+        "SECURITY.md",
+        "PRODUCTION-SECURITY.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "spec/site/index.html",
+        "examples/action-gateway/README.md",
+        "evidence/D10-08-01/sbom.cdx.json"
+      ],
+      "requiredGlobs": ["spec/adr/*.md"],
+      "fixHint": "补齐仓库级许可证/NOTICE/SBOM/安全文档/ADR/用户文档站点与示例 README。"
+    },
+    {
+      "id": "N-16",
+      "name": "语义登记",
+      "requirement": "语义登记（v5.0）：涉及的指标、术语、规则、状态机已登记（3.11 / 3.12），口径唯一，测试样例通过。",
+      "automatedCheck": "semantic_registry_and_state_machine",
+      "manualRemainder": "是否遗漏应登记的新指标/术语/规则需语义负责人评审确认。",
+      "fixHint": "在 spec/ontology/metrics|glossary|rules 登记语义契约（规则需带 tests），并为每个 ObjectType 补全 states/transitions 状态机。"
+    }
+  ]
+}

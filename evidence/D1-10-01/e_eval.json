@@ -1,13 +1,1143 @@
 {
   "task": "D1-10-01",
+  "check": "E-EVAL Memory Fabric 与 Context Graph 真实评测（真实 HTTP + psql 回读）",
   "status": "passed",
-  "types": [
-    "WORK",
-    "EPISODIC",
-    "SEMANTIC",
-    "PROCEDURAL",
-    "ORG"
+  "timestamp": "2026-12-25T09:18:24+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11001_memory.py",
+  "subjectId": "mem-eval-1798161493",
+  "retrievalBasis": "SQL LIKE + 关键词（无 pgvector/embedding）；命中率为真实检索路径结果，不宣称语义召回",
+  "summary": {
+    "retrievalCases": 9,
+    "retrievalPassed": 9,
+    "keywordHitRate": 1.0,
+    "writtenEntries": 12,
+    "auditRows": 23,
+    "graphRelevance": "1.0",
+    "graphTokensUsed": "26",
+    "graphBaselineTokens": "26",
+    "truncationTokensUsed": "278",
+    "truncationBaselineTokens": "1112"
+  },
+  "assertions": {
+    "all_five_types_written": true,
+    "conflict_superseded_versioning": true,
+    "ttl_expired_not_retrievable_and_ttl_valid_retrievable": true,
+    "keyword_retrieval_hit_rate_computed": true,
+    "search_returns_trace_and_audit_hit": true,
+    "context_graph_real_fields": true,
+    "context_graph_budget_truncated": true,
+    "delete_soft_and_audited": true,
+    "superseded_old_audit_recorded": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "retrievalEvaluation": {
+    "cases": 9,
+    "passed": 9,
+    "hitRate": 1.0,
+    "results": [
+      {
+        "name": "keyword_hit_work",
+        "query": "审批流程超时升级规则",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "60"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "eab913eb-d6bf-4147-8382-dc4f537a184d"
+        ],
+        "passed": true,
+        "latencyMs": 48.498
+      },
+      {
+        "name": "keyword_hit_episodic",
+        "query": "差旅报销标准",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "56"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "7e26ab3a-72e1-46df-bb4a-c9f1d07ca79f"
+        ],
+        "passed": true,
+        "latencyMs": 39.182
+      },
+      {
+        "name": "keyword_hit_semantic",
+        "query": "客户回访周期",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "57"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "4f22aed6-c096-447d-8e30-845f6ef919ce"
+        ],
+        "passed": true,
+        "latencyMs": 55.233
+      },
+      {
+        "name": "keyword_hit_procedural",
+        "query": "发布回滚检查清单",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "58"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "200cb3ca-f914-45b0-b542-c81806c7bef9"
+        ],
+        "passed": true,
+        "latencyMs": 218.189
+      },
+      {
+        "name": "keyword_hit_org",
+        "query": "组织架构调整公告",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "59"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "30658e5b-e4cc-47ee-ba76-8321acc02bf7"
+        ],
+        "passed": true,
+        "latencyMs": 208.219
+      },
+      {
+        "name": "ttl_valid_hit",
+        "query": "有效记忆关键词TTLVALID",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "62"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "2dedd03a-2d37-45db-a90a-024e3a5c9184"
+        ],
+        "passed": true,
+        "latencyMs": 205.659
+      },
+      {
+        "name": "ttl_expired_excluded",
+        "query": "过期测试关键词TTLZERO",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [],
+        "returnedCount": 0,
+        "traceIds": [],
+        "passed": true,
+        "latencyMs": 54.401
+      },
+      {
+        "name": "superseded_excluded",
+        "query": "审批流程超时升级规则",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [
+          "60"
+        ],
+        "returnedCount": 1,
+        "traceIds": [
+          "194603ea-a025-4ee9-a5bf-b2b780aca694"
+        ],
+        "passed": true,
+        "latencyMs": 66.098
+      },
+      {
+        "name": "negative_query_no_hit",
+        "query": "完全不存在的关键词ZZZ1798161493",
+        "http": 200,
+        "code": 200,
+        "returnedIds": [],
+        "returnedCount": 0,
+        "traceIds": [],
+        "passed": true,
+        "latencyMs": 40.112
+      }
+    ]
+  },
+  "contextGraph": {
+    "response": {
+      "subjectId": "mem-eval-1798161493",
+      "nodes": {
+        "objects": [],
+        "events": [],
+        "memories": [
+          "60"
+        ],
+        "knowledge": [
+          {
+            "docId": "5",
+            "title": "w5-公开制度-w5-e6e5a3bd",
+            "version": "1"
+          },
+          {
+            "docId": "4",
+            "title": "w5-私密制度-w5-e6e5a3bd",
+            "version": "1"
+          },
+          {
+            "docId": "3",
+            "title": "w5-公开制度-w5-669532fa",
+            "version": "1"
+          },
+          {
+            "docId": "2",
+            "title": "w5-私密制度-w5-669532fa",
+            "version": "1"
+          }
+        ]
+      },
+      "nodesSource": {
+        "objects": "ontology_registry:OBJECT:ACTIVE",
+        "knowledge": "knowledge_documents:PUBLISHED",
+        "events": "ontology_registry:EVENT:ACTIVE"
+      },
+      "memories": [
+        {
+          "memoryId": "60",
+          "memoryType": "WORK",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-WORK",
+          "content": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+          "summary": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+          "confidence": "0.9500",
+          "source": "live-eval-conflict",
+          "version": "2",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "tokens": "26"
+        }
+      ],
+      "tokenBudget": "400",
+      "tokensUsed": "26",
+      "truncated": false,
+      "relevance": "1.0",
+      "relevanceBasis": "query_term_hit_ratio",
+      "relevanceTerms": [
+        "审批",
+        "批流",
+        "流程",
+        "程超",
+        "超时",
+        "时升",
+        "升级",
+        "级规",
+        "规则"
+      ],
+      "relevanceMethod": "cjk_bigram_or_word_token_hit_ratio_avg_per_memory",
+      "baselineTokens": "26",
+      "baselineBasis": "fetched_candidates_untruncated",
+      "candidateFetchLimit": "50",
+      "candidateCount": "1",
+      "retrievalTrace": {
+        "traceId": "2b57d95a-d096-464f-a1e0-9fb57ca8ed54",
+        "source": "contextGraph",
+        "queryTerms": [
+          "审批",
+          "批流",
+          "流程",
+          "程超",
+          "超时",
+          "时升",
+          "升级",
+          "级规",
+          "规则"
+        ],
+        "hitMemoryIds": [
+          "60"
+        ],
+        "hitCount": "1",
+        "candidateCount": "1"
+      }
+    },
+    "truncationResponse": {
+      "subjectId": "mem-eval-1798161493",
+      "nodes": {
+        "objects": [],
+        "events": [],
+        "memories": [
+          "66"
+        ],
+        "knowledge": [
+          {
+            "docId": "5",
+            "title": "w5-公开制度-w5-e6e5a3bd",
+            "version": "1"
+          },
+          {
+            "docId": "4",
+            "title": "w5-私密制度-w5-e6e5a3bd",
+            "version": "1"
+          },
+          {
+            "docId": "3",
+            "title": "w5-公开制度-w5-669532fa",
+            "version": "1"
+          },
+          {
+            "docId": "2",
+            "title": "w5-私密制度-w5-669532fa",
+            "version": "1"
+          }
+        ]
+      },
+      "nodesSource": {
+        "objects": "ontology_registry:OBJECT:ACTIVE",
+        "knowledge": "knowledge_documents:PUBLISHED",
+        "events": "ontology_registry:EVENT:ACTIVE"
+      },
+      "memories": [
+        {
+          "memoryId": "66",
+          "memoryType": "SEMANTIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "long-3",
+          "content": "[1798161493] 长上下文预算测试 条目3：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。",
+          "summary": "[1798161493] 长上下文预算测试 条目3：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为",
+          "confidence": "0.8000",
+          "source": "live-eval-long",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:22",
+          "tokens": "278"
+        }
+      ],
+      "tokenBudget": "300",
+      "tokensUsed": "278",
+      "truncated": true,
+      "relevance": "1.0",
+      "relevanceBasis": "query_term_hit_ratio",
+      "relevanceTerms": [
+        "长上",
+        "上下",
+        "下文",
+        "文预",
+        "预算",
+        "算测",
+        "测试"
+      ],
+      "relevanceMethod": "cjk_bigram_or_word_token_hit_ratio_avg_per_memory",
+      "baselineTokens": "1112",
+      "baselineBasis": "fetched_candidates_untruncated",
+      "candidateFetchLimit": "50",
+      "candidateCount": "4",
+      "retrievalTrace": {
+        "traceId": "a0424d38-46ad-4306-a7e6-eec74f80100d",
+        "source": "contextGraph",
+        "queryTerms": [
+          "长上",
+          "上下",
+          "下文",
+          "文预",
+          "预算",
+          "算测",
+          "测试"
+        ],
+        "hitMemoryIds": [
+          "66"
+        ],
+        "hitCount": "1",
+        "candidateCount": "4"
+      }
+    }
+  },
+  "auditReadback": {
+    "oldWorkAudit": [
+      {
+        "action": "WRITE",
+        "actor": "1",
+        "detail": "WORK",
+        "createdAt": "2026-12-25 09:18:14"
+      },
+      {
+        "action": "CONFLICT_SUPERSEDED",
+        "actor": "1",
+        "detail": "by memory 60",
+        "createdAt": "2026-12-25 09:18:14"
+      }
+    ],
+    "newWorkAudit": [
+      {
+        "action": "WRITE",
+        "actor": "1",
+        "detail": "WORK",
+        "createdAt": "2026-12-25 09:18:14"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=search;traceId=eab913eb-d6bf-4147-8382-dc4f537a184d;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:15"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=search;traceId=194603ea-a025-4ee9-a5bf-b2b780aca694;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:21"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=contextGraph;traceId=2b57d95a-d096-464f-a1e0-9fb57ca8ed54;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:23"
+      }
+    ],
+    "deletedOrgAudit": [
+      {
+        "action": "WRITE",
+        "actor": "1",
+        "detail": "ORG",
+        "createdAt": "2026-12-25 09:18:14"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=search;traceId=30658e5b-e4cc-47ee-ba76-8321acc02bf7;terms=[组织, 织架, 架构, 构调, 调整, 整公, 公告];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:21"
+      },
+      {
+        "action": "DELETE",
+        "actor": "1",
+        "detail": "soft delete + audit",
+        "createdAt": "2026-12-25 09:18:23"
+      }
+    ],
+    "actionsObserved": {
+      "oldWork": [
+        "WRITE",
+        "CONFLICT_SUPERSEDED"
+      ],
+      "newWork": [
+        "WRITE",
+        "RETRIEVAL_HIT",
+        "RETRIEVAL_HIT",
+        "RETRIEVAL_HIT"
+      ],
+      "deletedOrg": [
+        "WRITE",
+        "RETRIEVAL_HIT",
+        "DELETE"
+      ]
+    }
+  },
+  "dbReadback": {
+    "entries": [
+      {
+        "memoryId": 55,
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-WORK",
+        "status": "SUPERSEDED",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 56,
+        "memoryType": "EPISODIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-EPISODIC",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 57,
+        "memoryType": "SEMANTIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-SEMANTIC",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 58,
+        "memoryType": "PROCEDURAL",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-PROCEDURAL",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 59,
+        "memoryType": "ORG",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-ORG",
+        "status": "DELETED",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 60,
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-WORK",
+        "status": "ACTIVE",
+        "version": 2,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 61,
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "ttl-expired",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": "2026-12-25 09:18:14.195658"
+      },
+      {
+        "memoryId": 62,
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "ttl-valid",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": "2026-12-25 10:18:15.227635"
+      },
+      {
+        "memoryId": 63,
+        "memoryType": "SEMANTIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "long-0",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 64,
+        "memoryType": "SEMANTIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "long-1",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 65,
+        "memoryType": "SEMANTIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "long-2",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      },
+      {
+        "memoryId": 66,
+        "memoryType": "SEMANTIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "long-3",
+        "status": "ACTIVE",
+        "version": 1,
+        "expiresAt": null
+      }
+    ],
+    "deletedOrgStatus": [
+      [
+        "DELETED"
+      ]
+    ],
+    "ttlExpiredRow": [
+      [
+        "ACTIVE",
+        "2026-12-25 09:18:14.195658"
+      ]
+    ],
+    "auditRowCount": [
+      [
+        "23"
+      ]
+    ]
+  },
+  "requestLog": [
+    {
+      "op": "write_WORK",
+      "request": {
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-WORK",
+        "content": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则，用于真实检索评测",
+        "source": "live-eval",
+        "confidence": 0.9
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "55",
+          "memoryType": "WORK",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-WORK",
+          "content": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则，用于真实检索评测",
+          "summary": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则，用于真实检索评测",
+          "confidence": "0.9",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_EPISODIC",
+      "request": {
+        "memoryType": "EPISODIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-EPISODIC",
+        "content": "[1798161493][EPISODIC] 记忆测试条目：差旅报销标准，用于真实检索评测",
+        "source": "live-eval",
+        "confidence": 0.9
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "56",
+          "memoryType": "EPISODIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-EPISODIC",
+          "content": "[1798161493][EPISODIC] 记忆测试条目：差旅报销标准，用于真实检索评测",
+          "summary": "[1798161493][EPISODIC] 记忆测试条目：差旅报销标准，用于真实检索评测",
+          "confidence": "0.9",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_SEMANTIC",
+      "request": {
+        "memoryType": "SEMANTIC",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-SEMANTIC",
+        "content": "[1798161493][SEMANTIC] 记忆测试条目：客户回访周期，用于真实检索评测",
+        "source": "live-eval",
+        "confidence": 0.9
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "57",
+          "memoryType": "SEMANTIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-SEMANTIC",
+          "content": "[1798161493][SEMANTIC] 记忆测试条目：客户回访周期，用于真实检索评测",
+          "summary": "[1798161493][SEMANTIC] 记忆测试条目：客户回访周期，用于真实检索评测",
+          "confidence": "0.9",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_PROCEDURAL",
+      "request": {
+        "memoryType": "PROCEDURAL",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-PROCEDURAL",
+        "content": "[1798161493][PROCEDURAL] 记忆测试条目：发布回滚检查清单，用于真实检索评测",
+        "source": "live-eval",
+        "confidence": 0.9
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "58",
+          "memoryType": "PROCEDURAL",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-PROCEDURAL",
+          "content": "[1798161493][PROCEDURAL] 记忆测试条目：发布回滚检查清单，用于真实检索评测",
+          "summary": "[1798161493][PROCEDURAL] 记忆测试条目：发布回滚检查清单，用于真实检索评测",
+          "confidence": "0.9",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_ORG",
+      "request": {
+        "memoryType": "ORG",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-ORG",
+        "content": "[1798161493][ORG] 记忆测试条目：组织架构调整公告，用于真实检索评测",
+        "source": "live-eval",
+        "confidence": 0.9
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "59",
+          "memoryType": "ORG",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-ORG",
+          "content": "[1798161493][ORG] 记忆测试条目：组织架构调整公告，用于真实检索评测",
+          "summary": "[1798161493][ORG] 记忆测试条目：组织架构调整公告，用于真实检索评测",
+          "confidence": "0.9",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_conflict",
+      "request": {
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "k-WORK",
+        "content": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+        "source": "live-eval-conflict",
+        "confidence": 0.95
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "60",
+          "memoryType": "WORK",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "k-WORK",
+          "content": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+          "summary": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+          "confidence": "0.95",
+          "source": "live-eval-conflict",
+          "version": "2",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": "CONFLICT_SUPERSEDED"
+        }
+      }
+    },
+    {
+      "op": "write_ttl_expired",
+      "request": {
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "ttl-expired",
+        "content": "[1798161493] 即将过期的记忆：过期测试关键词TTLZERO",
+        "source": "live-eval",
+        "ttlSeconds": 0
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "61",
+          "memoryType": "WORK",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "ttl-expired",
+          "content": "[1798161493] 即将过期的记忆：过期测试关键词TTLZERO",
+          "summary": "[1798161493] 即将过期的记忆：过期测试关键词TTLZERO",
+          "confidence": "0.8",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": "2026-12-25 09:18:14",
+          "updatedAt": "2026-12-25 09:18:14",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_ttl_valid",
+      "request": {
+        "memoryType": "WORK",
+        "subjectId": "mem-eval-1798161493",
+        "memoryKey": "ttl-valid",
+        "content": "[1798161493] 带TTL有效记忆：有效记忆关键词TTLVALID，保留一小时",
+        "source": "live-eval",
+        "ttlSeconds": 3600
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "62",
+          "memoryType": "WORK",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "ttl-valid",
+          "content": "[1798161493] 带TTL有效记忆：有效记忆关键词TTLVALID，保留一小时",
+          "summary": "[1798161493] 带TTL有效记忆：有效记忆关键词TTLVALID，保留一小时",
+          "confidence": "0.8",
+          "source": "live-eval",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": "2026-12-25 10:18:15",
+          "updatedAt": "2026-12-25 09:18:15",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_long_0",
+      "request": {
+        "memoryKey": "long-0",
+        "contentLength": 557
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "63",
+          "memoryType": "SEMANTIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "long-0",
+          "content": "[1798161493] 长上下文预算测试 条目0：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。",
+          "summary": "[1798161493] 长上下文预算测试 条目0：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为",
+          "confidence": "0.8",
+          "source": "live-eval-long",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:21",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_long_1",
+      "request": {
+        "memoryKey": "long-1",
+        "contentLength": 557
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "64",
+          "memoryType": "SEMANTIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "long-1",
+          "content": "[1798161493] 长上下文预算测试 条目1：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。",
+          "summary": "[1798161493] 长上下文预算测试 条目1：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为",
+          "confidence": "0.8",
+          "source": "live-eval-long",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:21",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_long_2",
+      "request": {
+        "memoryKey": "long-2",
+        "contentLength": 557
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "65",
+          "memoryType": "SEMANTIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "long-2",
+          "content": "[1798161493] 长上下文预算测试 条目2：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。",
+          "summary": "[1798161493] 长上下文预算测试 条目2：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为",
+          "confidence": "0.8",
+          "source": "live-eval-long",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:22",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "write_long_3",
+      "request": {
+        "memoryKey": "long-3",
+        "contentLength": 557
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "memoryId": "66",
+          "memoryType": "SEMANTIC",
+          "subjectId": "mem-eval-1798161493",
+          "memoryKey": "long-3",
+          "content": "[1798161493] 长上下文预算测试 条目3：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。",
+          "summary": "[1798161493] 长上下文预算测试 条目3：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为",
+          "confidence": "0.8",
+          "source": "live-eval-long",
+          "version": "1",
+          "status": "ACTIVE",
+          "expiresAt": null,
+          "updatedAt": "2026-12-25 09:18:22",
+          "conflict": null
+        }
+      }
+    },
+    {
+      "op": "context_graph_query",
+      "endpoint": "/memory/context-graph?subjectId=mem-eval-1798161493&query=%E5%AE%A1%E6%89%B9%E6%B5%81%E7%A8%8B%E8%B6%85%E6%97%B6%E5%8D%87%E7%BA%A7%E8%A7%84%E5%88%99&budgetTokens=400",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "subjectId": "mem-eval-1798161493",
+          "nodes": {
+            "objects": [],
+            "events": [],
+            "memories": [
+              "60"
+            ],
+            "knowledge": [
+              {
+                "docId": "5",
+                "title": "w5-公开制度-w5-e6e5a3bd",
+                "version": "1"
+              },
+              {
+                "docId": "4",
+                "title": "w5-私密制度-w5-e6e5a3bd",
+                "version": "1"
+              },
+              {
+                "docId": "3",
+                "title": "w5-公开制度-w5-669532fa",
+                "version": "1"
+              },
+              {
+                "docId": "2",
+                "title": "w5-私密制度-w5-669532fa",
+                "version": "1"
+              }
+            ]
+          },
+          "nodesSource": {
+            "objects": "ontology_registry:OBJECT:ACTIVE",
+            "knowledge": "knowledge_documents:PUBLISHED",
+            "events": "ontology_registry:EVENT:ACTIVE"
+          },
+          "memories": [
+            {
+              "memoryId": "60",
+              "memoryType": "WORK",
+              "subjectId": "mem-eval-1798161493",
+              "memoryKey": "k-WORK",
+              "content": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+              "summary": "[1798161493][WORK] 记忆测试条目：审批流程超时升级规则（已更新：超时 2 小时自动升级）",
+              "confidence": "0.9500",
+              "source": "live-eval-conflict",
+              "version": "2",
+              "status": "ACTIVE",
+              "expiresAt": null,
+              "updatedAt": "2026-12-25 09:18:14",
+              "tokens": "26"
+            }
+          ],
+          "tokenBudget": "400",
+          "tokensUsed": "26",
+          "truncated": false,
+          "relevance": "1.0",
+          "relevanceBasis": "query_term_hit_ratio",
+          "relevanceTerms": [
+            "审批",
+            "批流",
+            "流程",
+            "程超",
+            "超时",
+            "时升",
+            "升级",
+            "级规",
+            "规则"
+          ],
+          "relevanceMethod": "cjk_bigram_or_word_token_hit_ratio_avg_per_memory",
+          "baselineTokens": "26",
+          "baselineBasis": "fetched_candidates_untruncated",
+          "candidateFetchLimit": "50",
+          "candidateCount": "1",
+          "retrievalTrace": {
+            "traceId": "2b57d95a-d096-464f-a1e0-9fb57ca8ed54",
+            "source": "contextGraph",
+            "queryTerms": [
+              "审批",
+              "批流",
+              "流程",
+              "程超",
+              "超时",
+              "时升",
+              "升级",
+              "级规",
+              "规则"
+            ],
+            "hitMemoryIds": [
+              "60"
+            ],
+            "hitCount": "1",
+            "candidateCount": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "context_graph_truncation",
+      "endpoint": "/memory/context-graph?subjectId=mem-eval-1798161493&query=%E9%95%BF%E4%B8%8A%E4%B8%8B%E6%96%87%E9%A2%84%E7%AE%97%E6%B5%8B%E8%AF%95&budgetTokens=300",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "subjectId": "mem-eval-1798161493",
+          "nodes": {
+            "objects": [],
+            "events": [],
+            "memories": [
+              "66"
+            ],
+            "knowledge": [
+              {
+                "docId": "5",
+                "title": "w5-公开制度-w5-e6e5a3bd",
+                "version": "1"
+              },
+              {
+                "docId": "4",
+                "title": "w5-私密制度-w5-e6e5a3bd",
+                "version": "1"
+              },
+              {
+                "docId": "3",
+                "title": "w5-公开制度-w5-669532fa",
+                "version": "1"
+              },
+              {
+                "docId": "2",
+                "title": "w5-私密制度-w5-669532fa",
+                "version": "1"
+              }
+            ]
+          },
+          "nodesSource": {
+            "objects": "ontology_registry:OBJECT:ACTIVE",
+            "knowledge": "knowledge_documents:PUBLISHED",
+            "events": "ontology_registry:EVENT:ACTIVE"
+          },
+          "memories": [
+            {
+              "memoryId": "66",
+              "memoryType": "SEMANTIC",
+              "subjectId": "mem-eval-1798161493",
+              "memoryKey": "long-3",
+              "content": "[1798161493] 长上下文预算测试 条目3：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。",
+              "summary": "[1798161493] 长上下文预算测试 条目3：这是一段用于验证 Context Graph token 预算截断行为的长文本内容，确保单条记忆 token 数较大。这是一段用于验证 Context Graph token 预算截断行为",
+              "confidence": "0.8000",
+              "source": "live-eval-long",
+              "version": "1",
+              "status": "ACTIVE",
+              "expiresAt": null,
+              "updatedAt": "2026-12-25 09:18:22",
+              "tokens": "278"
+            }
+          ],
+          "tokenBudget": "300",
+          "tokensUsed": "278",
+          "truncated": true,
+          "relevance": "1.0",
+          "relevanceBasis": "query_term_hit_ratio",
+          "relevanceTerms": [
+            "长上",
+            "上下",
+            "下文",
+            "文预",
+            "预算",
+            "算测",
+            "测试"
+          ],
+          "relevanceMethod": "cjk_bigram_or_word_token_hit_ratio_avg_per_memory",
+          "baselineTokens": "1112",
+          "baselineBasis": "fetched_candidates_untruncated",
+          "candidateFetchLimit": "50",
+          "candidateCount": "4",
+          "retrievalTrace": {
+            "traceId": "a0424d38-46ad-4306-a7e6-eec74f80100d",
+            "source": "contextGraph",
+            "queryTerms": [
+              "长上",
+              "上下",
+              "下文",
+              "文预",
+              "预算",
+              "算测",
+              "测试"
+            ],
+            "hitMemoryIds": [
+              "66"
+            ],
+            "hitCount": "1",
+            "candidateCount": "4"
+          }
+        }
+      }
+    },
+    {
+      "op": "delete_org",
+      "endpoint": "DELETE /memory/entries/59",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "auditable": true,
+          "status": "DELETED",
+          "memoryId": "59"
+        }
+      }
+    }
   ],
-  "contextGraph": "objects+events+memories+knowledge with token budget",
-  "baselineComparison": "tokensUsed vs baselineTokens"
+  "notCovered": [
+    "语义/向量检索（pgvector + embedding）未实现：当前实现为 SQL LIKE + 关键词分词命中率，本证据不宣称语义召回率（Recall@k），仅报告真实实现的检索命中与负例/过期/已删除排除结果",
+    "跨租户隔离矩阵未用第二租户令牌实测：代码以 TenantIsolationGuard.requireTenantId 约束读写，本轮实测了无效 token 401 与同租户作用域（subjectId）过滤"
+  ]
 }

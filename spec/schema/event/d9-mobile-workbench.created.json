@@ -15,7 +15,7 @@
     },
     "event": {
       "type": "string",
-      "const": "D9MobileWorkbenchCreated"
+      "const": "D9MobileSynced"
     },
     "occurredAt": {
       "type": "string"
@@ -28,6 +28,9 @@
     },
     "correlationId": {
       "type": "string"
+    },
+    "body": {
+      "type": "object"
     }
   },
   "additionalProperties": true

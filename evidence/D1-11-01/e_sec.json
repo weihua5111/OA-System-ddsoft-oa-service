@@ -1,13 +1,138 @@
 {
   "task": "D1-11-01",
+  "check": "E-SEC ACL 与权限拒绝（真实运行）",
   "status": "passed",
-  "acl": [
-    "public",
-    "users",
-    "depts",
-    "roles"
+  "runId": "20261225092019-c45ed1",
+  "generatedAt": "2026-12-25T09:20:20+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5-a977cfb2",
+  "executionKind": "real HTTP ACL/permission attempts against live 8083 service",
+  "aclModelObserved": {
+    "privateDoc": {
+      "acl": {
+        "depts": [],
+        "roles": [],
+        "users": [
+          "1"
+        ],
+        "public": false
+      },
+      "docId": "8"
+    },
+    "publicDoc": {
+      "acl": {
+        "public": true
+      },
+      "docId": "9"
+    }
+  },
+  "attempts": [
+    {
+      "name": "probe_role3_search_private_before_public",
+      "http": 200,
+      "code": 200,
+      "count": 5,
+      "resultsLen": 5,
+      "privateDocHits": 0
+    },
+    {
+      "name": "probe_role3_search_private_after_public",
+      "http": 200,
+      "code": 200,
+      "count": 5,
+      "privateDocReturned": false
+    },
+    {
+      "name": "probe_role3_search_public",
+      "http": 200,
+      "code": 200,
+      "publicDocReturned": true
+    },
+    {
+      "name": "probe_role3_ask_private",
+      "http": 200,
+      "code": 200,
+      "privateCitationReturned": false
+    },
+    {
+      "name": "roleless_search",
+      "http": 403,
+      "code": 403,
+      "msg": "权限不足：无此权限：system:config:list"
+    },
+    {
+      "name": "roleless_upload",
+      "http": 403,
+      "code": 403,
+      "msg": "权限不足：无此权限：system:config:edit"
+    },
+    {
+      "name": "invalid_token_search",
+      "http": 401,
+      "code": 401
+    }
   ],
-  "superAdmin": true,
-  "tenantScoped": true,
-  "unauthorizedRetrieval": 0
+  "probeUsers": {
+    "probeRole3": {
+      "username": "kp_w5-a977cfb2",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 94.399,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 607
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "knr_w5-a977cfb2",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 89.316,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 609
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "assertions": {
+    "unauthorized_private_retrieval_zero": true,
+    "no_private_leak_after_public": true,
+    "public_doc_visible_by_acl": true,
+    "roleless_denied": true,
+    "invalid_token_denied": true
+  }
 }

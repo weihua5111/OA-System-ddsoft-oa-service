@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** 上下文快照：页面与 Agent 同语义，权限裁剪后落盘可回放。 */
 @Data
-@TableName("sys_context_snapshot")
+@TableName(value = "sys_context_snapshot", autoResultMap = true)
 public class SysContextSnapshot implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -24,7 +26,7 @@ public class SysContextSnapshot implements Serializable {
     private String caller;
     private Integer tokenBudget;
     private Integer tokenUsed;
-    private String contentJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String contentJson;
     private String checksum;
     private Long createdBy;
     private LocalDateTime createdAt;

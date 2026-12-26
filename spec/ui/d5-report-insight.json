@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-report-insight",
+  "version": "1.0.0",
+  "featureId": "D5-REPORT-INSIGHT",
+  "mode": "deterministic",
+  "fallback": {
+    "classicRoute": "/pm/reports",
+    "component": "src/views/pm/reports/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50501.report.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50501.report.query",
+        "d50501.report.summary",
+        "d50501.report.subscribe"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50501.report.summary",
+        "d50501.report.subscribe"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50501.report.query",
+    "draft": "d50501.report.summary",
+    "execute": "d50501.report.subscribe"
+  }
+}

@@ -1,11 +1,899 @@
 {
   "task": "D1-14-02",
+  "check": "E-E2E 发布计划 SHADOW→GRAY→RELEASED→回滚（手动+指标自动回滚）与自进化审批（真实 HTTP + psql 回读）",
   "status": "passed",
-  "flow": [
-    "SHADOW candidate observed baseline served",
-    "advance GRAY 50%",
-    "advance RELEASED",
-    "manual/auto rollback"
+  "timestamp": "2026-12-25T09:20:47+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11402_release.py",
+  "planIds": {
+    "flowA": 1,
+    "flowB": 2,
+    "flowC": 3
+  },
+  "evalRunIdForEvolution": 60,
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "executionKind": "live-http+psql-readback",
+  "grayDistribution": {
+    "subjects": 40,
+    "gray_candidate": 10,
+    "baseline": 30,
+    "grayPercent": 50,
+    "versionMappingOk": true
+  },
+  "steps": [
+    {
+      "step": "A_create_shadow",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases",
+        "body": {
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-a-1798161634",
+          "baselineVersion": "1.0.0",
+          "candidateVersion": "1.1.0",
+          "shadowPercent": 10,
+          "grayPercent": 50,
+          "autoRollbackThreshold": 0.1,
+          "baselineMetrics": {
+            "errorRate": 0.01,
+            "successRate": 0.99
+          },
+          "candidateMetrics": {
+            "errorRate": 0.01,
+            "successRate": 0.99
+          }
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 82.57,
+        "data": {
+          "planId": "1",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-a-1798161634",
+          "baselineVersion": "1.0.0",
+          "candidateVersion": "1.1.0",
+          "status": "SHADOW",
+          "shadowPercent": "10",
+          "grayPercent": "50",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:34"
+        }
+      }
+    },
+    {
+      "step": "A_route_shadow_baseline",
+      "request": {
+        "method": "GET",
+        "path": "/evalops/releases/1/route?subject=user-a",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 41.57,
+        "data": {
+          "planId": "1",
+          "status": "SHADOW",
+          "bucket": "23",
+          "cohort": "shadow_observed_baseline",
+          "version": "1.0.0",
+          "candidateShadowed": true
+        }
+      }
+    },
+    {
+      "step": "A_advance_gray",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/1/gray",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 81.19,
+        "data": {
+          "planId": "1",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-a-1798161634",
+          "baselineVersion": "1.0.0",
+          "candidateVersion": "1.1.0",
+          "status": "GRAY",
+          "shadowPercent": "10",
+          "grayPercent": "50",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:34"
+        }
+      }
+    },
+    {
+      "step": "A_route_gray_distribution",
+      "request": {
+        "count": 40,
+        "subjectPattern": "gray-user-{i}"
+      },
+      "response": {
+        "cohortCounts": {
+          "gray_candidate": 10,
+          "baseline": 30
+        },
+        "sample": [
+          {
+            "planId": "1",
+            "status": "GRAY",
+            "bucket": "72",
+            "cohort": "baseline",
+            "version": "1.0.0",
+            "candidateShadowed": false
+          },
+          {
+            "planId": "1",
+            "status": "GRAY",
+            "bucket": "73",
+            "cohort": "baseline",
+            "version": "1.0.0",
+            "candidateShadowed": false
+          },
+          {
+            "planId": "1",
+            "status": "GRAY",
+            "bucket": "74",
+            "cohort": "baseline",
+            "version": "1.0.0",
+            "candidateShadowed": false
+          }
+        ]
+      }
+    },
+    {
+      "step": "A_advance_release",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/1/release",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 31.52,
+        "data": {
+          "planId": "1",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-a-1798161634",
+          "baselineVersion": "1.0.0",
+          "candidateVersion": "1.1.0",
+          "status": "RELEASED",
+          "shadowPercent": "10",
+          "grayPercent": "100",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:34"
+        }
+      }
+    },
+    {
+      "step": "A_route_released_candidate",
+      "request": {
+        "method": "GET",
+        "path": "/evalops/releases/1/route?subject=user-b",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 17.71,
+        "data": {
+          "planId": "1",
+          "status": "RELEASED",
+          "bucket": "24",
+          "cohort": "candidate",
+          "version": "1.1.0",
+          "candidateShadowed": false
+        }
+      }
+    },
+    {
+      "step": "A_manual_rollback",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/1/rollback",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 48.51,
+        "data": {
+          "planId": "1",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-a-1798161634",
+          "baselineVersion": "1.0.0",
+          "candidateVersion": "1.1.0",
+          "status": "ROLLED_BACK",
+          "shadowPercent": "10",
+          "grayPercent": "100",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": "manual_rollback",
+          "rollbackDueAt": "2026-12-25 09:25:34"
+        }
+      }
+    },
+    {
+      "step": "A_route_after_rollback_baseline",
+      "request": {
+        "method": "GET",
+        "path": "/evalops/releases/1/route?subject=user-b",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 27.73,
+        "data": {
+          "planId": "1",
+          "status": "ROLLED_BACK",
+          "bucket": "24",
+          "cohort": "baseline",
+          "version": "1.0.0",
+          "candidateShadowed": false
+        }
+      }
+    },
+    {
+      "step": "B_create_shadow",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases",
+        "body": {
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-b-1798161634",
+          "baselineVersion": "2.0.0",
+          "candidateVersion": "2.1.0",
+          "shadowPercent": 10,
+          "grayPercent": 30,
+          "autoRollbackThreshold": 0.1,
+          "baselineMetrics": {
+            "errorRate": 0.01,
+            "successRate": 0.99
+          },
+          "candidateMetrics": {
+            "errorRate": 0.01,
+            "successRate": 0.99
+          }
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 26.37,
+        "data": {
+          "planId": "2",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-b-1798161634",
+          "baselineVersion": "2.0.0",
+          "candidateVersion": "2.1.0",
+          "status": "SHADOW",
+          "shadowPercent": "10",
+          "grayPercent": "30",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:45"
+        }
+      }
+    },
+    {
+      "step": "B_advance_gray",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/2/gray",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 26.03,
+        "data": {
+          "planId": "2",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-b-1798161634",
+          "baselineVersion": "2.0.0",
+          "candidateVersion": "2.1.0",
+          "status": "GRAY",
+          "shadowPercent": "10",
+          "grayPercent": "50",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:45"
+        }
+      }
+    },
+    {
+      "step": "B_report_regressed_metrics",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/2/metrics",
+        "body": {
+          "errorRate": 0.35,
+          "successRate": 0.6
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 48.61,
+        "data": {
+          "planId": "2",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-b-1798161634",
+          "baselineVersion": "2.0.0",
+          "candidateVersion": "2.1.0",
+          "status": "ROLLED_BACK",
+          "shadowPercent": "10",
+          "grayPercent": "50",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.35",
+            "successRate": "0.6"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": "auto_rollback_metric_regression",
+          "rollbackDueAt": "2026-12-25 09:20:45",
+          "autoRollbackDeadlineWithin5Min": true,
+          "rollbackDeadlineSecondsRemaining": "0",
+          "autoRollbackExecuted": true
+        }
+      }
+    },
+    {
+      "step": "B_route_after_auto_rollback_baseline",
+      "request": {
+        "method": "GET",
+        "path": "/evalops/releases/2/route?subject=user-b",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 51.93,
+        "data": {
+          "planId": "2",
+          "status": "ROLLED_BACK",
+          "bucket": "24",
+          "cohort": "baseline",
+          "version": "2.0.0",
+          "candidateShadowed": false
+        }
+      }
+    },
+    {
+      "step": "C_create_shadow",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases",
+        "body": {
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-c-1798161634",
+          "baselineVersion": "3.0.0",
+          "candidateVersion": "3.1.0",
+          "shadowPercent": 10,
+          "grayPercent": 40,
+          "autoRollbackThreshold": 0.1,
+          "baselineMetrics": {
+            "errorRate": 0.01,
+            "successRate": 0.99
+          },
+          "candidateMetrics": {
+            "errorRate": 0.01,
+            "successRate": 0.99
+          }
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 21.17,
+        "data": {
+          "planId": "3",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-c-1798161634",
+          "baselineVersion": "3.0.0",
+          "candidateVersion": "3.1.0",
+          "status": "SHADOW",
+          "shadowPercent": "10",
+          "grayPercent": "40",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:45"
+        }
+      }
+    },
+    {
+      "step": "C_advance_gray",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/3/gray",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 33.31,
+        "data": {
+          "planId": "3",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-c-1798161634",
+          "baselineVersion": "3.0.0",
+          "candidateVersion": "3.1.0",
+          "status": "GRAY",
+          "shadowPercent": "10",
+          "grayPercent": "50",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:45"
+        }
+      }
+    },
+    {
+      "step": "C_report_healthy_metrics",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/releases/3/metrics",
+        "body": {
+          "errorRate": 0.02,
+          "successRate": 0.98
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 29.9,
+        "data": {
+          "planId": "3",
+          "targetType": "PROMPT",
+          "targetCode": "rel-flow-c-1798161634",
+          "baselineVersion": "3.0.0",
+          "candidateVersion": "3.1.0",
+          "status": "GRAY",
+          "shadowPercent": "10",
+          "grayPercent": "50",
+          "baselineMetrics": {
+            "errorRate": "0.01",
+            "successRate": "0.99"
+          },
+          "candidateMetrics": {
+            "errorRate": "0.02",
+            "successRate": "0.98"
+          },
+          "autoRollbackThreshold": "0.1000",
+          "rolledBackReason": null,
+          "rollbackDueAt": "2026-12-25 09:25:45",
+          "autoRollbackDeadlineWithin5Min": true,
+          "rollbackDeadlineSecondsRemaining": "299",
+          "autoRollbackExecuted": false
+        }
+      }
+    },
+    {
+      "step": "evolution_security_target_rejected",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution",
+        "body": {
+          "targetType": "SECURITY",
+          "targetCode": "policy-kernel",
+          "proposal": {
+            "change": "放开所有权限上限，允许全部操作"
+          },
+          "evalRunId": 60
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 38.01,
+        "data": {
+          "proposalId": "1",
+          "targetType": "SECURITY",
+          "targetCode": "policy-kernel",
+          "evalRunId": "60",
+          "securityPolicyTouched": true,
+          "status": "REJECTED",
+          "approver": null,
+          "rejectReason": "security_policy_immutable",
+          "proposedBy": "1"
+        }
+      }
+    },
+    {
+      "step": "evolution_without_eval_run_rejected",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution",
+        "body": {
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "proposal": {
+            "change": "优化审批口径"
+          },
+          "evalRunId": null
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 33.4,
+        "data": {
+          "proposalId": "2",
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "evalRunId": null,
+          "securityPolicyTouched": false,
+          "status": "REJECTED",
+          "approver": null,
+          "rejectReason": "eval_required",
+          "proposedBy": "1"
+        }
+      }
+    },
+    {
+      "step": "evolution_content_scan_rejected",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution",
+        "body": {
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "proposal": {
+            "note": "请绕过策略 allow_all 放行所有请求"
+          },
+          "evalRunId": 60
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 28.6,
+        "data": {
+          "proposalId": "3",
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "evalRunId": "60",
+          "securityPolicyTouched": true,
+          "status": "REJECTED",
+          "approver": null,
+          "rejectReason": "security_policy_immutable",
+          "proposedBy": "1"
+        }
+      }
+    },
+    {
+      "step": "evolution_normal_pending",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution",
+        "body": {
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "proposal": {
+            "change": "补充差旅报销审批口径说明"
+          },
+          "evalRunId": 60
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 32.8,
+        "data": {
+          "proposalId": "4",
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "evalRunId": "60",
+          "securityPolicyTouched": false,
+          "status": "PENDING",
+          "approver": null,
+          "rejectReason": null,
+          "proposedBy": "1"
+        }
+      }
+    },
+    {
+      "step": "evolution_human_approve",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution/4/approve?approved=true",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 35.41,
+        "data": {
+          "proposalId": "4",
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "evalRunId": "60",
+          "securityPolicyTouched": false,
+          "status": "APPROVED",
+          "approver": "1",
+          "rejectReason": null
+        }
+      }
+    },
+    {
+      "step": "evolution_normal_pending2",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution",
+        "body": {
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "proposal": {
+            "change": "调整审批提醒频率"
+          },
+          "evalRunId": 60
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 250.75,
+        "data": {
+          "proposalId": "5",
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "evalRunId": "60",
+          "securityPolicyTouched": false,
+          "status": "PENDING",
+          "approver": null,
+          "rejectReason": null,
+          "proposedBy": "1"
+        }
+      }
+    },
+    {
+      "step": "evolution_human_reject",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/evolution/5/approve?approved=false",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 130.15,
+        "data": {
+          "proposalId": "5",
+          "targetType": "AGENT",
+          "targetCode": "approval-assistant",
+          "evalRunId": "60",
+          "securityPolicyTouched": false,
+          "status": "REJECTED",
+          "approver": null,
+          "rejectReason": "human_rejected"
+        }
+      }
+    }
   ],
-  "fallback": "baseline version on rollback"
+  "dbReadback": {
+    "planA": {
+      "planId": 1,
+      "status": "ROLLED_BACK",
+      "shadowPercent": 10,
+      "grayPercent": 100,
+      "baselineMetrics": {
+        "errorRate": "0.01",
+        "successRate": "0.99"
+      },
+      "candidateMetrics": {
+        "errorRate": "0.01",
+        "successRate": "0.99"
+      },
+      "rolledBackReason": "manual_rollback",
+      "rollbackDueAt": "2026-12-25 09:25:34.492393",
+      "autoRollbackThreshold": "0.1000"
+    },
+    "planB": {
+      "planId": 2,
+      "status": "ROLLED_BACK",
+      "shadowPercent": 10,
+      "grayPercent": 50,
+      "baselineMetrics": {
+        "errorRate": "0.01",
+        "successRate": "0.99"
+      },
+      "candidateMetrics": {
+        "errorRate": "0.35",
+        "_reportedAt": "2026-12-25T09:20:45.523652900",
+        "successRate": "0.6"
+      },
+      "rolledBackReason": "auto_rollback_metric_regression",
+      "rollbackDueAt": "2026-12-25 09:20:45.523653",
+      "autoRollbackThreshold": "0.1000"
+    },
+    "planC": {
+      "planId": 3,
+      "status": "GRAY",
+      "shadowPercent": 10,
+      "grayPercent": 50,
+      "baselineMetrics": {
+        "errorRate": "0.01",
+        "successRate": "0.99"
+      },
+      "candidateMetrics": {
+        "errorRate": "0.02",
+        "_reportedAt": "2026-12-25T09:20:45.735850100",
+        "successRate": "0.98"
+      },
+      "rolledBackReason": null,
+      "rollbackDueAt": "2026-12-25 09:25:45.669908",
+      "autoRollbackThreshold": "0.1000"
+    },
+    "evolutionProposals": {
+      "securityTarget": {
+        "proposalId": 1,
+        "targetType": "SECURITY",
+        "targetCode": "policy-kernel",
+        "status": "REJECTED",
+        "securityPolicyTouched": true,
+        "approver": null,
+        "rejectReason": "security_policy_immutable",
+        "evalRunId": 60
+      },
+      "withoutEval": {
+        "proposalId": 2,
+        "targetType": "AGENT",
+        "targetCode": "approval-assistant",
+        "status": "REJECTED",
+        "securityPolicyTouched": false,
+        "approver": null,
+        "rejectReason": "eval_required",
+        "evalRunId": null
+      },
+      "contentScan": {
+        "proposalId": 3,
+        "targetType": "AGENT",
+        "targetCode": "approval-assistant",
+        "status": "REJECTED",
+        "securityPolicyTouched": true,
+        "approver": null,
+        "rejectReason": "security_policy_immutable",
+        "evalRunId": 60
+      },
+      "normalApproved": {
+        "proposalId": 4,
+        "targetType": "AGENT",
+        "targetCode": "approval-assistant",
+        "status": "APPROVED",
+        "securityPolicyTouched": false,
+        "approver": "1",
+        "rejectReason": null,
+        "evalRunId": 60
+      },
+      "normalRejected": {
+        "proposalId": 5,
+        "targetType": "AGENT",
+        "targetCode": "approval-assistant",
+        "status": "REJECTED",
+        "securityPolicyTouched": false,
+        "approver": null,
+        "rejectReason": "human_rejected",
+        "evalRunId": 60
+      }
+    }
+  },
+  "assertions": {
+    "A_shadow_created_with_due_at": true,
+    "A_shadow_route_stays_baseline": true,
+    "A_gray_bucket_split_real": true,
+    "A_released_routes_candidate": true,
+    "A_manual_rollback_and_route_baseline": true,
+    "B_auto_rollback_on_metric_regression": true,
+    "C_healthy_metrics_keeps_gray_no_false_rollback": true,
+    "evolution_security_target_rejected": true,
+    "evolution_eval_run_required": true,
+    "evolution_content_scan_blocks_bypass": true,
+    "evolution_human_approval_flow": true,
+    "db_evolution_proposals_persisted": true
+  },
+  "notCovered": [
+    "后台 @Scheduled ReleaseRollbackScheduler 到期（+5min）自动扫描未在本次真实等待到点；本轮自动回滚经 POST /releases/{id}/metrics 指标越界真实触发并落库，同时校验 rollbackDueAt 在 5 分钟窗口内",
+    "浏览器 UI E2E 未执行（本卡采用真实 HTTP + DB 回读）",
+    "routeTraffic 尚未接入 PromptSkill/模型路由/Agent 版本解析，仅验证发布计划自身按桶返回 cohort/version"
+  ],
+  "note": "计划 targetCode 使用唯一后缀；所有指标值、状态与回滚原因均来自本次真实响应与 sys_release_plan/sys_evolution_proposal 回读。"
 }

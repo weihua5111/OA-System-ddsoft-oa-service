@@ -1,13 +1,48 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "新增岗位入参",
+  "description": "新增岗位入参（写操作；deptId、postCode、postName、postSort 必填，需 system:post:add 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
+    },
+    "deptId": {
+      "type": ["string", "integer"],
+      "description": "所属部门ID，必填"
+    },
+    "postCode": {
+      "type": "string",
+      "description": "岗位编码，必填"
+    },
+    "postName": {
+      "type": "string",
+      "description": "岗位名称，必填"
+    },
+    "postSort": {
+      "type": "integer",
+      "description": "显示顺序，必填"
+    },
+    "belongDeptId": {
+      "type": ["string", "integer"],
+      "description": "归属部门ID"
+    },
+    "postCategory": {
+      "type": "string",
+      "description": "岗位类别编码"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态：0正常 1停用，缺省 0"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
     }
   },
   "additionalProperties": true

@@ -1,0 +1,987 @@
+{
+  "task": "D1-03-02",
+  "check": "E-E2E 确认/审批/超时",
+  "status": "passed",
+  "executionKind": "live_http_e2e",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "runId": "20261225163604",
+  "generatedAt": "2026-12-25T16:36:34+08:00",
+  "startedAt": "2026-12-25T16:36:04+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10302_e2e.py",
+  "auth": {
+    "method": "POST /auth/login",
+    "http": 200,
+    "tokenAcquired": true
+  },
+  "endpoints": [
+    "POST /oa/task/create",
+    "GET /oa/task/detail/{id}",
+    "POST /action/invoke",
+    "POST /action/hitl/{id}/confirm",
+    "POST /action/invocation/{id}/compensate"
+  ],
+  "steps": [
+    {
+      "step": "setup_task_l3",
+      "request": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 227.16,
+        "data": "444"
+      },
+      "taskId": "444"
+    },
+    {
+      "step": "l3_invoke_without_confirm_code",
+      "request": "POST /action/invoke collab.task.complete (no confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 311.5,
+        "data": {
+          "status": "PENDING_CONFIRMATION",
+          "hitlId": "30",
+          "invocationId": "501",
+          "confirmCode": "HITL-858e8f12dddeb932f124",
+          "action": "collab.task.complete",
+          "risk": "L3",
+          "state": "WAIT_CONFIRM",
+          "requiresHumanApproval": true,
+          "dualReviewRequired": false,
+          "expireTime": "2026-12-26 16:36:09",
+          "confirmCard": {
+            "displayName": "完成协作任务",
+            "businessDefinition": "以当前登录员工身份执行完成协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+            "risk": "L3",
+            "parameters": {
+              "taskId": "444"
+            },
+            "effects": [
+              "CollabTask state mutated by collab.task.complete",
+              "emit CollabTaskCompleted"
+            ],
+            "preconditions": [
+              "tenant context present",
+              "subject authenticated",
+              "permission: task:task:finish"
+            ],
+            "dryRunSupported": true
+          }
+        }
+      }
+    },
+    {
+      "step": "task_detail_before_confirm",
+      "request": "GET /oa/task/detail/444",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 140.85
+      },
+      "taskStatus": "2"
+    },
+    {
+      "step": "l3_invoke_with_wrong_confirm_code_should_deny",
+      "request": "POST /action/invoke collab.task.complete (wrong confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 323.28,
+        "data": {
+          "status": "FAILED",
+          "code": "CONFIRM_INVALID",
+          "message": "HITL 闸门拒绝: DENIED_CONFIRM_INVALID"
+        }
+      }
+    },
+    {
+      "step": "l3_invoke_with_unapproved_confirm_code_should_stay_pending",
+      "request": "POST /action/invoke collab.task.complete (confirmCode before approval)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 205.81,
+        "data": {
+          "status": "PENDING_CONFIRMATION",
+          "hitlId": "30",
+          "invocationId": "501",
+          "confirmCode": "HITL-858e8f12dddeb932f124",
+          "action": "collab.task.complete",
+          "risk": "L3",
+          "state": "WAIT_CONFIRM",
+          "requiresHumanApproval": true,
+          "dualReviewRequired": false,
+          "expireTime": "2026-12-26 16:36:09",
+          "confirmCard": {
+            "displayName": "完成协作任务",
+            "businessDefinition": "以当前登录员工身份执行完成协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+            "risk": "L3",
+            "parameters": {
+              "taskId": "444"
+            },
+            "effects": [
+              "CollabTask state mutated by collab.task.complete",
+              "emit CollabTaskCompleted"
+            ],
+            "preconditions": [
+              "tenant context present",
+              "subject authenticated",
+              "permission: task:task:finish"
+            ],
+            "dryRunSupported": true
+          }
+        }
+      }
+    },
+    {
+      "step": "l3_confirm_first_approver_100",
+      "request": "POST /action/hitl/{id}/confirm APPROVE approverId=100 dualReview=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 611.65,
+        "data": {
+          "hitlId": "30",
+          "action": "collab.task.complete",
+          "state": "WAIT_DUAL_REVIEW",
+          "risk": "L3"
+        }
+      }
+    },
+    {
+      "step": "l3_confirm_same_approver_again_should_reject",
+      "request": "POST /action/hitl/{id}/confirm APPROVE approverId=100 again",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_DUAL_REVIEW_REQUIRED] 双人复核不得由同一审批人完成",
+        "ms": 453.71,
+        "data": null
+      }
+    },
+    {
+      "step": "l3_confirm_second_approver_101",
+      "request": "POST /action/hitl/{id}/confirm APPROVE approverId=101 dualReview=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 371.31,
+        "data": {
+          "hitlId": "30",
+          "action": "collab.task.complete",
+          "state": "APPROVED",
+          "risk": "L3"
+        }
+      }
+    },
+    {
+      "step": "l3_invoke_with_approved_confirm_code",
+      "request": "POST /action/invoke collab.task.complete (approved confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1042.07,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "501",
+          "action": "collab.task.complete",
+          "version": "1.0.0",
+          "risk": "L3",
+          "idempotentReplay": false,
+          "confirmation": "CONFIRMED",
+          "result": {
+            "success": true,
+            "taskId": "444",
+            "status": "COMPLETED"
+          },
+          "policyDecisionId": "3323",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "eventsPublished": [
+            "CollabTaskCompleted"
+          ]
+        }
+      }
+    },
+    {
+      "step": "task_detail_after_execute",
+      "request": "GET /oa/task/detail/444",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 301.57
+      },
+      "taskStatus": "6"
+    },
+    {
+      "step": "idempotent_replay_same_request_key",
+      "request": "POST /action/invoke same requestKey & args",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 500.2,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "501",
+          "action": "collab.task.complete",
+          "version": "1.0.0",
+          "risk": "L3",
+          "idempotentReplay": true,
+          "resultDigest": "e439aa7e51a5c1a6b5c885c5859ba5745283a41045bd95036a68ef56973df827",
+          "message": "幂等重放：相同 request_key 不重复执行业务"
+        }
+      }
+    },
+    {
+      "step": "same_request_key_different_args_should_conflict",
+      "request": "POST /action/invoke same requestKey different args",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 177.34,
+        "data": {
+          "status": "FAILED",
+          "code": "ACTION_IDEMPOTENCY_CONFLICT",
+          "message": "request_key 复用且参数摘要不一致"
+        }
+      }
+    },
+    {
+      "step": "compensate_without_args_should_be_rejected",
+      "request": "POST /action/invocation/{id}/compensate empty body",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_COMPENSATION_ARGS_REQUIRED] 调用单只存参数摘要不存原文（不落 PII），补偿须回传原调用入参并通过摘要校验",
+        "ms": 157.25,
+        "data": null
+      }
+    },
+    {
+      "step": "compensate_with_mismatched_args_should_be_rejected",
+      "request": "POST /action/invocation/{id}/compensate mismatched args",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_COMPENSATION_ARGS_MISMATCH] 回传参数与原调用摘要不一致，拒绝补偿",
+        "ms": 122.18,
+        "data": null
+      }
+    },
+    {
+      "step": "compensate_successful_invocation",
+      "request": "POST /action/invocation/{id}/compensate original args",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 444.42,
+        "data": {
+          "invocationId": "501",
+          "action": "collab.task.complete",
+          "compensation": "collab.task.unfinish",
+          "status": "COMPENSATED",
+          "argsDigestVerified": true,
+          "result": {
+            "success": true,
+            "taskId": "444",
+            "status": "3",
+            "statusName": "进行中"
+          }
+        }
+      }
+    },
+    {
+      "step": "setup_task_timeout",
+      "request": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 385.84,
+        "data": "445"
+      },
+      "taskId": "445"
+    },
+    {
+      "step": "timeout_invoke_without_confirm_code",
+      "request": "POST /action/invoke collab.task.complete (fresh pending card)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 67.72,
+        "data": {
+          "status": "PENDING_CONFIRMATION",
+          "hitlId": "31",
+          "invocationId": "502",
+          "confirmCode": "HITL-0f2cc9209677cd8d558c",
+          "action": "collab.task.complete",
+          "risk": "L3",
+          "state": "WAIT_CONFIRM",
+          "requiresHumanApproval": true,
+          "dualReviewRequired": false,
+          "expireTime": "2026-12-26 16:36:17",
+          "confirmCard": {
+            "displayName": "完成协作任务",
+            "businessDefinition": "以当前登录员工身份执行完成协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+            "risk": "L3",
+            "parameters": {
+              "taskId": "445"
+            },
+            "effects": [
+              "CollabTask state mutated by collab.task.complete",
+              "emit CollabTaskCompleted"
+            ],
+            "preconditions": [
+              "tenant context present",
+              "subject authenticated",
+              "permission: task:task:finish"
+            ],
+            "dryRunSupported": true
+          }
+        }
+      }
+    },
+    {
+      "step": "timeout_confirm_after_expire_should_reject",
+      "request": "POST /action/hitl/{expired id}/confirm",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_CONFIRM_EXPIRED] 确认已超时并升级人工处理",
+        "ms": 119.5,
+        "data": null
+      }
+    },
+    {
+      "step": "db_readback_timeout_hitl_after_confirm",
+      "query": "select ... from sys_action_hitl where hitl_id=31",
+      "rows": [
+        {
+          "hitl_id": 31,
+          "state": "ESCALATED",
+          "expire_time": "2026-12-25 16:31:19"
+        }
+      ]
+    },
+    {
+      "step": "timeout_invoke_with_expired_confirm_code_should_deny",
+      "request": "POST /action/invoke with expired confirmCode",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 157.99,
+        "data": {
+          "status": "FAILED",
+          "code": "CONFIRM_EXPIRED",
+          "message": "HITL 闸门拒绝: DENIED_CONFIRM_EXPIRED"
+        }
+      }
+    },
+    {
+      "step": "db_readback_timeout_hitl_after_expired_invoke",
+      "query": "select ... from sys_action_hitl where hitl_id=31",
+      "rows": [
+        {
+          "hitl_id": 31,
+          "state": "ESCALATED",
+          "expire_time": "2026-12-25 16:31:19"
+        }
+      ]
+    },
+    {
+      "step": "setup_task_reject",
+      "request": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 191.14,
+        "data": "446"
+      },
+      "taskId": "446"
+    },
+    {
+      "step": "reject_invoke_without_confirm_code",
+      "request": "POST /action/invoke collab.task.complete (fresh pending card)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 151.7,
+        "data": {
+          "status": "PENDING_CONFIRMATION",
+          "hitlId": "32",
+          "invocationId": "503",
+          "confirmCode": "HITL-c5e7d90fd273442650ff",
+          "action": "collab.task.complete",
+          "risk": "L3",
+          "state": "WAIT_CONFIRM",
+          "requiresHumanApproval": true,
+          "dualReviewRequired": false,
+          "expireTime": "2026-12-26 16:36:25",
+          "confirmCard": {
+            "displayName": "完成协作任务",
+            "businessDefinition": "以当前登录员工身份执行完成协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+            "risk": "L3",
+            "parameters": {
+              "taskId": "446"
+            },
+            "effects": [
+              "CollabTask state mutated by collab.task.complete",
+              "emit CollabTaskCompleted"
+            ],
+            "preconditions": [
+              "tenant context present",
+              "subject authenticated",
+              "permission: task:task:finish"
+            ],
+            "dryRunSupported": true
+          }
+        }
+      }
+    },
+    {
+      "step": "reject_confirm_decision_reject",
+      "request": "POST /action/hitl/{id}/confirm decision=REJECT",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 44.9,
+        "data": {
+          "hitlId": "32",
+          "action": "collab.task.complete",
+          "state": "REJECTED",
+          "risk": "L3"
+        }
+      }
+    },
+    {
+      "step": "reject_invoke_with_rejected_confirm_code_should_deny",
+      "request": "POST /action/invoke with rejected confirmCode",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 92.65,
+        "data": {
+          "status": "FAILED",
+          "code": "CONFIRM_REJECTED",
+          "message": "HITL 闸门拒绝: DENIED_CONFIRM_REJECTED"
+        }
+      }
+    },
+    {
+      "step": "setup_folder_l4",
+      "request": "POST /action/invoke file.folder.create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 114.94,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "504",
+          "action": "file.folder.create",
+          "version": "1.0.0",
+          "risk": "L1",
+          "idempotentReplay": false,
+          "confirmation": "NOT_REQUIRED",
+          "result": {
+            "success": true,
+            "fileId": "470",
+            "fileName": "d10302-l4-tmp-20261225163604",
+            "folder": true
+          },
+          "policyDecisionId": "3330",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          }
+        }
+      }
+    },
+    {
+      "step": "l4_agent_auto_execute_attempt_should_deny",
+      "request": "POST /action/invoke file.delete agent=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 45.03,
+        "data": {
+          "status": "FAILED",
+          "code": "ACTION_AGENT_FORBIDDEN",
+          "message": "L4 或 agent_allowed=false 的能力禁止 Agent 自动执行: file.delete"
+        }
+      }
+    },
+    {
+      "step": "l4_invoke_without_confirm_code",
+      "request": "POST /action/invoke file.delete (no confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 130.38,
+        "data": {
+          "status": "PENDING_CONFIRMATION",
+          "hitlId": "33",
+          "invocationId": "505",
+          "confirmCode": "HITL-2b8d6b61c1329904f066",
+          "action": "file.delete",
+          "risk": "L4",
+          "state": "WAIT_CONFIRM",
+          "requiresHumanApproval": true,
+          "dualReviewRequired": true,
+          "expireTime": "2026-12-26 16:36:26",
+          "confirmCard": {
+            "displayName": "删除文件",
+            "businessDefinition": "删除本人创建的文件至回收站（写操作，需审批）",
+            "risk": "L4",
+            "parameters": {
+              "id": "470"
+            },
+            "effects": [
+              "D2FileAsset state mutated by file.delete",
+              "irreversible delete requires human approval and dual review"
+            ],
+            "preconditions": [
+              "tenant context present",
+              "subject authenticated",
+              "permission: workbench:file:save"
+            ],
+            "dryRunSupported": true
+          }
+        }
+      }
+    },
+    {
+      "step": "l4_confirm_first_approver_200",
+      "request": "POST /action/hitl/{id}/confirm APPROVE approverId=200 dualReview=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 160.48,
+        "data": {
+          "hitlId": "33",
+          "action": "file.delete",
+          "state": "WAIT_DUAL_REVIEW",
+          "risk": "L4"
+        }
+      }
+    },
+    {
+      "step": "l4_confirm_same_approver_again_should_reject",
+      "request": "POST /action/hitl/{id}/confirm APPROVE approverId=200 again",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_DUAL_REVIEW_REQUIRED] 双人复核不得由同一审批人完成",
+        "ms": 118.8,
+        "data": null
+      }
+    },
+    {
+      "step": "l4_confirm_second_approver_201",
+      "request": "POST /action/hitl/{id}/confirm APPROVE approverId=201 dualReview=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 119.11,
+        "data": {
+          "hitlId": "33",
+          "action": "file.delete",
+          "state": "APPROVED",
+          "risk": "L4"
+        }
+      }
+    },
+    {
+      "step": "l4_invoke_with_approved_confirm_code",
+      "request": "POST /action/invoke file.delete (approved confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 283.93,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "505",
+          "action": "file.delete",
+          "version": "1.0.0",
+          "risk": "L4",
+          "idempotentReplay": false,
+          "confirmation": "CONFIRMED",
+          "result": {
+            "fileId": "470",
+            "deleted": true
+          },
+          "policyDecisionId": "3333",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          }
+        }
+      }
+    },
+    {
+      "step": "db_readback_l4_file_recycled",
+      "query": "select id, file_name, recycle_flag, del_flag, create_by from fe_file_manager where id=470",
+      "rows": [
+        {
+          "id": 470,
+          "file_name": "d10302-l4-tmp-20261225163604",
+          "recycle_flag": "1",
+          "del_flag": "0",
+          "create_by": "1"
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "l3_without_confirm_creates_pending_card_not_executed": true,
+    "pending_does_not_execute_task": true,
+    "wrong_confirm_code_denied": true,
+    "unapproved_confirm_code_not_executed": true,
+    "l3_first_approve_enters_wait_dual_review": true,
+    "l3_same_approver_second_approve_rejected": true,
+    "l3_second_approve_is_approved": true,
+    "l3_invoke_with_confirm_code_succeeds": true,
+    "task_completed_after_execute": true,
+    "timeout_pending_card_created": true,
+    "timeout_confirm_returns_confirm_expired": true,
+    "timeout_confirm_escalates_hitl_in_db": true,
+    "timeout_expired_confirm_code_denied": true,
+    "timeout_db_state_escalated": true,
+    "reject_confirm_sets_rejected": true,
+    "rejected_confirm_code_denied": true,
+    "l4_agent_auto_execute_denied": true,
+    "l4_without_confirm_creates_pending_card_not_executed": true,
+    "l4_first_approve_enters_wait_dual_review": true,
+    "l4_same_approver_second_approve_rejected": true,
+    "l4_second_approve_is_approved": true,
+    "l4_invoke_with_confirm_code_succeeds": true,
+    "l4_file_recycled_in_db": true
+  },
+  "timeoutFixture": {
+    "purpose": "构造过期确认单以触发超时升级（仅更新本轮自建 hitl 行）",
+    "sql": "UPDATE sys_action_hitl SET expire_time = now() - interval '5 minutes', updated_at = now() WHERE hitl_id = 31 AND state = 'WAIT_CONFIRM'",
+    "result": {
+      "available": true,
+      "ok": true,
+      "output": "UPDATE 1"
+    },
+    "observedDbStates": {
+      "afterConfirmReturnedExpired": "ESCALATED",
+      "afterExpiredInvokeDenied": "ESCALATED"
+    },
+    "note": "confirm 过期分支经 REQUIRES_NEW 独立事务将确认单置 ESCALATED 后抛出 ACTION_CONFIRM_EXPIRED，psql 回读 confirm 后即为 ESCALATED（W9 修复）；随后携过期确认码 invoke 被拒且状态保持 ESCALATED。"
+  },
+  "dbReadback": {
+    "sys_action_hitl": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "hitl_id": 22,
+          "tenant_id": "000000",
+          "invocation_id": 344,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-26da263e8cfff20168f4",
+          "state": "ESCALATED",
+          "first_approver_id": null,
+          "second_approver_id": null,
+          "approve1_at": null,
+          "approve2_at": null,
+          "expire_time": "2026-12-25 09:18:00",
+          "created_at": "2026-12-25 09:22:57"
+        },
+        {
+          "hitl_id": 23,
+          "tenant_id": "000000",
+          "invocation_id": 345,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-4827b8264b43188cb36b",
+          "state": "REJECTED",
+          "first_approver_id": null,
+          "second_approver_id": null,
+          "approve1_at": null,
+          "approve2_at": null,
+          "expire_time": "2026-12-26 09:23:05",
+          "created_at": "2026-12-25 09:23:05"
+        },
+        {
+          "hitl_id": 24,
+          "tenant_id": "000000",
+          "invocation_id": 347,
+          "action_code": "file.delete",
+          "risk": "L4",
+          "confirm_code": "HITL-9a88ae9801d79d464b8d",
+          "state": "APPROVED",
+          "first_approver_id": 200,
+          "second_approver_id": 201,
+          "approve1_at": "2026-12-25 09:23:06",
+          "approve2_at": "2026-12-25 09:23:06",
+          "expire_time": "2026-12-26 09:23:06",
+          "created_at": "2026-12-25 09:23:06"
+        },
+        {
+          "hitl_id": 25,
+          "tenant_id": "000000",
+          "invocation_id": 495,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-190d45d11fdaa0e84408",
+          "state": "APPROVED",
+          "first_approver_id": 100,
+          "second_approver_id": 101,
+          "approve1_at": "2026-12-25 16:27:47",
+          "approve2_at": "2026-12-25 16:27:48",
+          "expire_time": "2026-12-26 16:27:42",
+          "created_at": "2026-12-25 16:27:42"
+        },
+        {
+          "hitl_id": 26,
+          "tenant_id": "000000",
+          "invocation_id": 496,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-87f6c7dbf2c6af3da2db",
+          "state": "ESCALATED",
+          "first_approver_id": null,
+          "second_approver_id": null,
+          "approve1_at": null,
+          "approve2_at": null,
+          "expire_time": "2026-12-25 16:23:51",
+          "created_at": "2026-12-25 16:28:41"
+        },
+        {
+          "hitl_id": 27,
+          "tenant_id": "000000",
+          "invocation_id": 497,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-f6cde458d9c3eea4d8e9",
+          "state": "REJECTED",
+          "first_approver_id": null,
+          "second_approver_id": null,
+          "approve1_at": null,
+          "approve2_at": null,
+          "expire_time": "2026-12-26 16:29:17",
+          "created_at": "2026-12-25 16:29:17"
+        },
+        {
+          "hitl_id": 28,
+          "tenant_id": "000000",
+          "invocation_id": 499,
+          "action_code": "file.delete",
+          "risk": "L4",
+          "confirm_code": "HITL-b56a103b6b643023b4bf",
+          "state": "APPROVED",
+          "first_approver_id": 200,
+          "second_approver_id": 201,
+          "approve1_at": "2026-12-25 16:30:01",
+          "approve2_at": "2026-12-25 16:30:03",
+          "expire_time": "2026-12-26 16:30:00",
+          "created_at": "2026-12-25 16:30:00"
+        },
+        {
+          "hitl_id": 29,
+          "tenant_id": "000000",
+          "invocation_id": 500,
+          "action_code": "form.design.delete",
+          "risk": "L4",
+          "confirm_code": "HITL-65e30778bfa37d943311",
+          "state": "APPROVED",
+          "first_approver_id": 300,
+          "second_approver_id": 301,
+          "approve1_at": "2026-12-25 16:35:40",
+          "approve2_at": "2026-12-25 16:35:40",
+          "expire_time": "2026-12-26 16:35:40",
+          "created_at": "2026-12-25 16:35:40"
+        },
+        {
+          "hitl_id": 30,
+          "tenant_id": "000000",
+          "invocation_id": 501,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-858e8f12dddeb932f124",
+          "state": "APPROVED",
+          "first_approver_id": 100,
+          "second_approver_id": 101,
+          "approve1_at": "2026-12-25 16:36:11",
+          "approve2_at": "2026-12-25 16:36:12",
+          "expire_time": "2026-12-26 16:36:09",
+          "created_at": "2026-12-25 16:36:09"
+        },
+        {
+          "hitl_id": 31,
+          "tenant_id": "000000",
+          "invocation_id": 502,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-0f2cc9209677cd8d558c",
+          "state": "ESCALATED",
+          "first_approver_id": null,
+          "second_approver_id": null,
+          "approve1_at": null,
+          "approve2_at": null,
+          "expire_time": "2026-12-25 16:31:19",
+          "created_at": "2026-12-25 16:36:17"
+        },
+        {
+          "hitl_id": 32,
+          "tenant_id": "000000",
+          "invocation_id": 503,
+          "action_code": "collab.task.complete",
+          "risk": "L3",
+          "confirm_code": "HITL-c5e7d90fd273442650ff",
+          "state": "REJECTED",
+          "first_approver_id": null,
+          "second_approver_id": null,
+          "approve1_at": null,
+          "approve2_at": null,
+          "expire_time": "2026-12-26 16:36:25",
+          "created_at": "2026-12-25 16:36:25"
+        },
+        {
+          "hitl_id": 33,
+          "tenant_id": "000000",
+          "invocation_id": 505,
+          "action_code": "file.delete",
+          "risk": "L4",
+          "confirm_code": "HITL-2b8d6b61c1329904f066",
+          "state": "APPROVED",
+          "first_approver_id": 200,
+          "second_approver_id": 201,
+          "approve1_at": "2026-12-25 16:36:26",
+          "approve2_at": "2026-12-25 16:36:27",
+          "expire_time": "2026-12-26 16:36:26",
+          "created_at": "2026-12-25 16:36:26"
+        }
+      ]
+    },
+    "sys_action_invocation": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "invocation_id": 501,
+          "request_key": "d10302-20261225163604-l3-complete",
+          "action_code": "collab.task.complete",
+          "status": "COMPENSATED",
+          "caller": "classic",
+          "agent_allowed": false,
+          "params_digest": "d677b53e502580a05250d031e92cfc644c5db829afe05af1e82129c1639c22f8",
+          "result_digest": "e439aa7e51a5c1a6b5c885c5859ba5745283a41045bd95036a68ef56973df827",
+          "error_message": null,
+          "duration_ms": 753,
+          "trace_id": "d10302-20261225163604-l3-complete",
+          "created_at": "2026-12-25 16:36:09"
+        },
+        {
+          "invocation_id": 502,
+          "request_key": "d10302-20261225163604-timeout-complete",
+          "action_code": "collab.task.complete",
+          "status": "PENDING_CONFIRMATION",
+          "caller": "classic",
+          "agent_allowed": false,
+          "params_digest": "fa60543aec9f39f57038babcd9b19f0b93616a5561610a7475d96f00c9bf2887",
+          "result_digest": "",
+          "error_message": null,
+          "duration_ms": 0,
+          "trace_id": "d10302-20261225163604-timeout-complete",
+          "created_at": "2026-12-25 16:36:17"
+        },
+        {
+          "invocation_id": 503,
+          "request_key": "d10302-20261225163604-reject-complete",
+          "action_code": "collab.task.complete",
+          "status": "PENDING_CONFIRMATION",
+          "caller": "classic",
+          "agent_allowed": false,
+          "params_digest": "bdf36d12f37d76290f874bf3032b1ac9652383e4daab780a7474387ba281b9fb",
+          "result_digest": "",
+          "error_message": null,
+          "duration_ms": 0,
+          "trace_id": "d10302-20261225163604-reject-complete",
+          "created_at": "2026-12-25 16:36:25"
+        },
+        {
+          "invocation_id": 504,
+          "request_key": "d10302-20261225163604-l4-folder",
+          "action_code": "file.folder.create",
+          "status": "SUCCESS",
+          "caller": "classic",
+          "agent_allowed": false,
+          "params_digest": "39d6bafb19c78b3577847753397c2fd67dec0076424c9b8d60f4079456325c5c",
+          "result_digest": "f62d6a2328345039d9d49cfa1ee335bb77a5c91171eb6d4b995b352634411b19",
+          "error_message": null,
+          "duration_ms": 67,
+          "trace_id": "d10302-20261225163604-l4-folder",
+          "created_at": "2026-12-25 16:36:26"
+        },
+        {
+          "invocation_id": 505,
+          "request_key": "d10302-20261225163604-l4-delete",
+          "action_code": "file.delete",
+          "status": "SUCCESS",
+          "caller": "classic",
+          "agent_allowed": false,
+          "params_digest": "d71d0690eb25031c3e42b09d3bc9b332b089e90f80b8044c32cc1585d76aa75a",
+          "result_digest": "30456c7a47234d5367ff99ef3e60c8103d6c30aeee571214696b3adede4dbfe7",
+          "error_message": null,
+          "duration_ms": 100,
+          "trace_id": "d10302-20261225163604-l4-delete",
+          "created_at": "2026-12-25 16:36:26"
+        }
+      ]
+    }
+  },
+  "requestSummary": {
+    "totalHttpCalls": 37,
+    "httpErrors": 4
+  },
+  "measurement": "真实 HTTP 调用 8083 在线服务：L3(collab.task.complete) 与 L4(file.delete) 无确认码生成确认卡、双人复核（同一审批人二次批准被拒）、携确认码执行；L4 待删对象为本轮经 L1 file.folder.create 新建的临时文件夹，执行后 psql 回读 fe_file_manager.recycle_flag='1'；幂等重放/参数冲突、补偿；超时路径用 psql 将本轮自建确认单 expire_time 置为过去后调确认接口验证 ACTION_CONFIRM_EXPIRED，随后携过期确认码 invoke 被拒并 psql 回读 ESCALATED；拒绝路径验证 REJECTED 与拒绝后不可执行；并用 psql 回读 sys_action_hitl / sys_action_invocation",
+  "knownDefects": [
+    "collab.task.delete 执行期 SQL 报 column s.tenant_id does not exist（CollabTaskMapper.selectSubtreeIds 递归 CTE 被 MyBatis-Plus 租户拦截器追加 s.tenant_id 条件，CTE 别名 s 无该列）；本卡 L4 路径改用同为 L4 的 file.delete 验证，未修改该 Java 文件，需另行修复并构建验证",
+    "form.design.delete 返回 SUCCESS/deleted=true，但 psql 回读 form_design.del_flag 仍为 0（FormDesignPO.delFlag 带 @TableLogic，updateById 不会更新逻辑删除列）；未修改该 Java 文件",
+    "confirm 超时分支置 ESCALATED 后抛 ServiceException，类级 @Transactional 导致该次 update 回滚；过期确认码被拒的 invoke 路径会再次置 ESCALATED 并正常提交，见 timeoutFixture.observedDbStates"
+  ],
+  "notCovered": [
+    "E-PARITY 传统审批结果一致：未构造既有工作流审批与 Action HITL 的等价对照链路（非本卡 E2E 声明维度）",
+    "浏览器/前端页面：本卡 E2E 为后端 HTTP + DB 级，browserE2e=false"
+  ]
+}

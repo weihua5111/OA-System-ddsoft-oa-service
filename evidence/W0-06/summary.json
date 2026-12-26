@@ -1,0 +1,26 @@
+{
+  "task": "W0-06",
+  "status": "passed",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T09:04:24+08:00",
+  "checks": [
+    {
+      "name": "w006-d1-tri-state",
+      "ok": true,
+      "output": "D1 卡复用判定回写 25 处（>=25）、B.3.1 判定表在位、ADR-006 已记录"
+    },
+    {
+      "name": "w006-live-verify",
+      "ok": true,
+      "output": "真实执行 verify.py --task W0-06 与 verify_w006() exit=0；独立复算 复用判定（W0-06） 命中 25 处、B.3.1 存在、ADR-006 含 W0-06，见 e_verify.json（含命令 stdout/耗时/文件 sha256）"
+    }
+  ],
+  "evidenceSummary": {
+    "e_verify": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 scripts/ai-native/live_w0_verify.py --task W0-06：运行 verify.py --task W0-06、verify_w006() 并记录真实 stdout/exitCode/文件 sha256，独立脚本复算文档复用判定命中数(25)、B.3.1 存在性、ADR-006 记录；产物 evidence/W0-06/e_verify.json",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实执行校验命令并落盘实际输出（e_verify.json，executionKind=live_command_execution）"
+}

@@ -1,18 +1,25 @@
 {
   "task": "D3-09-01",
+  "check": "E-E2E",
   "status": "passed",
-  "governanceEndpoints": [
-    "GET /d3/desktop-sync/list",
-    "POST /d3/desktop-sync/save",
-    "POST /d3/desktop-sync/act"
-  ],
-  "unitScenarios": [
-    "shouldBlockPlaintextCredential()",
-    "shouldDegradeWithoutLosingState()",
-    "shouldRejectCrossTenant()",
-    "shouldRejectVersionConflictOnConcurrentUpdate()",
-    "shouldRejectWithoutPermission()",
-    "shouldSaveAndBeIdempotent()"
-  ],
-  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+  "endpoint": "/d3/desktop-sync/list",
+  "method": "GET",
+  "timestamp": "2026-12-25T01:20:13+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 126.572,
+    "response_bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

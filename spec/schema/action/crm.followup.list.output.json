@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "followupId": {
+            "type": "string"
+          },
+          "bizType": {
+            "type": "string"
+          },
+          "bizId": {
+            "type": "string"
+          },
+          "bizName": {
+            "type": "string"
+          },
+          "followType": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "followTime": {
+            "type": "string"
+          },
+          "nextTime": {
+            "type": "string"
+          },
+          "nextContent": {
+            "type": "string"
+          },
+          "creatorName": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

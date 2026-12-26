@@ -145,13 +145,26 @@ public class MybatisPlusConfig {
         // 用 ObjectProvider 而不是强制依赖：单测/窄上下文里没有 DemoModeGuard Bean 时保持原行为，
         // 真实应用里该 Bean 由 common-core 的 @Component 扫描注册。
         DemoModeGuard demoModeGuard = demoModeGuardProvider.getIfAvailable();
+        java.util.List<org.apache.ibatis.plugin.Interceptor> plugins = new java.util.ArrayList<>();
+        plugins.add(mybatisPlusInterceptor());
+        plugins.add(new SlowSqlInterceptor());
+        plugins.add(new SlowSqlStatementInterceptor());
         if (demoModeGuard == null) {
             log.warn("[DemoMode] 未装配 DemoModeGuard Bean，演示模式写拦截不生效");
-            factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor(), new SlowSqlStatementInterceptor());
         } else {
-            factoryBean.setPlugins(mybatisPlusInterceptor(), new SlowSqlInterceptor(),
-                    new SlowSqlStatementInterceptor(), new DemoWriteGuardInterceptor(demoModeGuard));
+            plugins.add(new DemoWriteGuardInterceptor(demoModeGuard));
         }
+        // GS-02 WP-6 故障注入 DB 拦截器：按 bean 名懒查（common-mybatis 不反向依赖 system 模块）。
+        // 未装配（默认配置/窄上下文）时插件链与改动前完全一致。
+        try {
+            Object faultDb = SpringUtils.getBean("faultDbInterceptor");
+            if (faultDb instanceof org.apache.ibatis.plugin.Interceptor fi) {
+                plugins.add(fi);
+            }
+        } catch (RuntimeException e) {
+            log.debug("[MyBatis] faultDbInterceptor 未装配，故障注入 DB 拦截不生效");
+        }
+        factoryBean.setPlugins(plugins.toArray(new org.apache.ibatis.plugin.Interceptor[0]));
 
         // 注册 Mapper XML 文件位置
         factoryBean.setMapperLocations(resolveMapperLocations());

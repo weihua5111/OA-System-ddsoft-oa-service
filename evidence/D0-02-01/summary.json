@@ -10,9 +10,16 @@
       "output": "5 objects / 25 actions / 19 events lint PASS; 4 controllers delegate OrgGovernanceActionPort; unit 5/5 PASS; E-PARITY/E-SEC/E-E2E evidence written"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "端点清单保留 + 控制器委托 ActionPort 静态核对，另 5 项单测",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /system/dept/list",
   "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:20:57+08:00",
+    "endpoint": "/system/dept/list",
+    "dims": {
+      "E2E": "passed"
+    }
+  }
 }

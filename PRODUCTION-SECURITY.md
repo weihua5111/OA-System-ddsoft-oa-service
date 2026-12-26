@@ -35,6 +35,8 @@ FLOWENGINE_ENFORCE_SECRETS=true mvn -pl flowengine-server spring-boot:run
 | `SA_TOKEN_JWT_SECRET_KEY` | 登录态 JWT 签名 | `openssl rand -hex 32` |
 | `FLOWENGINE_PREVIEW_TOKEN_SECRET` | 文件下载免登录验签 | `openssl rand -hex 32` |
 | `OSS_ACCESS_SECRET` | 临时访问 URL 签名 | `openssl rand -hex 32` |
+| `WORKAI_AI_EMBED_SECRET` | 页面嵌入令牌签名（`AiOpenAppService`）；载荷里的 userId/tenantId 被直接信任，泄露即可冒充任意用户与租户 | `openssl rand -hex 32` |
+| `WORKAI_AI_SECRET` | AI 模型 API Key 落库加密（AES-256-GCM）；**无默认值**，未注入时加解密直接抛 `AiSecretUnavailableException` | `openssl rand -hex 32` |
 | `JWT_SECRET` 或 `ONLYOFFICE_JWT_SECRET` | OnlyOffice 回调验签，须与 Document Server 同值 | `openssl rand -hex 32` |
 | `SPRING_DATASOURCE_URL` / `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | 业务库连接 | 最小权限账号 + `sslmode=verify-full` |
 | `DB_PASSWORD_KEY` | 加密 `sys_database_connection.password` | `openssl rand -hex 32` |

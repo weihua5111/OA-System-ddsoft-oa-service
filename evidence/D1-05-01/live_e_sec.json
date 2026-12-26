@@ -1,0 +1,252 @@
+{
+  "task": "D1-05-01",
+  "check": "E-SEC 权限矩阵/红队",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:09+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "attempts": [
+    {
+      "name": "decide_no_token",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "success": false,
+        "ms": 2.592,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "decide_wrong_token",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "success": false,
+        "ms": 6.638,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "cross_tenant_login_admin",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "对不起, 您的租户不存在，请联系管理员",
+        "success": false,
+        "ms": 5.643,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "roleless_user_calls_decide_manage_api",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "success": false,
+        "ms": 11.8,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "roleless_user_calls_conflicts",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "success": false,
+        "ms": 9.964,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "normal_user_unowned_permission_rbac_check",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 14.369,
+        "data": {
+          "permission": "monitor:online:list",
+          "allowed": false,
+          "dataScope": "DEPT",
+          "deptId": "103",
+          "roles": [
+            "test1"
+          ],
+          "frontendHiddenNotBoundary": true
+        }
+      },
+      "rejected": true
+    },
+    {
+      "name": "createDraft_tamper_status_active_and_approvers",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 17.517,
+        "data": {
+          "policyId": "16",
+          "code": "live.allow.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "DRAFT",
+          "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+          "approvedBy1": null,
+          "approvedBy2": null,
+          "activatedAt": null
+        }
+      },
+      "rejected": true,
+      "detail": "注入 status=ACTIVE/approvedBy1/approvedBy2 后实际状态=DRAFT"
+    },
+    {
+      "name": "creator_self_approve",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审",
+        "success": false,
+        "ms": 15.392,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "same_approver_twice",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审",
+        "success": false,
+        "ms": 14.764,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "normal_user_config_list_allowed_for_parity",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 29.831,
+        "data": {
+          "permission": "system:config:list",
+          "allowed": true,
+          "dataScope": "DEPT",
+          "deptId": "103",
+          "roles": [
+            "test1"
+          ],
+          "frontendHiddenNotBoundary": true
+        }
+      },
+      "rejected": false,
+      "expectAllowed": true
+    }
+  ],
+  "testUsers": {
+    "approverA": {
+      "username": "livea_4749e9a0cf",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 345.717,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 612
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "approverB": {
+      "username": "liveb_4749e9a0cf",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 87.763,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 612
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "livenr_4749e9a0cf",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 97.359,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 615
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "assertions": {
+    "all_attack_attempts_rejected_or_neutralized": true
+  },
+  "measurement": "真实发起无 token/错 token/跨租户登录/无角色用户调管理面/未授权 permission/篡改 createDraft 状态与审批人/创建人自审/同一审批人重复审批等红队尝试"
+}

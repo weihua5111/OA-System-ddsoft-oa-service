@@ -1,0 +1,45 @@
+{
+  "action": "agent.task.create",
+  "version": "1.0.0",
+  "object_type": "AgentOsTask",
+  "display_name": "创建 Agent OS 任务",
+  "business_definition": "以调用者身份在 Agent OS 创建一条待执行任务（不隐式执行），用于承接旧 AI 页面委派",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:edit"
+  ],
+  "effects": [
+    "sys_agent_os_task 新增一条任务记录"
+  ],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/agent.task.create.input.json",
+  "output_schema": "spec/schema/action/agent.task.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

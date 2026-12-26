@@ -1,0 +1,48 @@
+{
+  "action": "studio.comment.delete",
+  "version": "1.0.0",
+  "object_type": "D3StudioAiGen",
+  "display_name": "删除设计评论",
+  "business_definition": "批量删除评论，顶层评论会连带其回复（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "project member or admin"
+  ],
+  "effects": [
+    "studio workspace mutated by studio.comment.delete"
+  ],
+  "dry_run": true,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.comment.delete.input.json",
+  "output_schema": "spec/schema/action/studio.comment.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 1500,
+    "p99_ms": 5000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioAiApplied"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

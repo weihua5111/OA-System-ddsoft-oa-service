@@ -2,24 +2,137 @@
   "task": "D1-06-03",
   "status": "passed",
   "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:58:49+08:00",
+  "verifiedAt": "2026-12-25T09:30:11+08:00",
   "checks": [
     {
       "name": "d1603-agent-mesh",
       "ok": true,
-      "output": "agent mesh verified: discovery, 3 cross-module scenarios, blackboard CAS, loop guard, permission isolation"
+      "output": "agent mesh live verified: wildcard registry rejection, discover capability/permission isolation (actionAllowed), 7 cross-module real /action/invoke delegations via gateway, blackboard CAS (version merge + conflict), truthful WAITING_HUMAN escalation on unsupported scenario / read-direct handoff; loop guard & messageId idempotency verified by mocked AgentMeshActionServiceTest only (positive startCollab path not reachable on live service)"
     }
   ],
   "evidenceSummary": {
+    "e_e2e": "passed",
     "e_eval": "passed",
     "e_perf": "passed",
     "e_sec": "passed",
-    "e_trace": "passed"
+    "e_trace": "passed",
+    "e_unit": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，eval/perf 为脚本字面量",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_eval.json 声明 3 个跨模块场景，无单测类、无 surefire、无运行产物"
+  "evidenceGrade": "E-A",
+  "method": "真实运行：对 8083 在线服务执行 Agent 注册（通配拒绝/显式能力码）/发现（能力过滤 + actionAllowed 隔离）/7 个跨模块已映射动作经 /action/invoke 真实执行（capability.roster、model.route、knowledge.search、personal.memory.context、agent.task.create、automation.run、workai.entry）/startCollab 真实结果/共享黑板 CAS（版本自增+冲突拒绝）；并用 psql SELECT 回读 sys_mesh_agent/sys_mesh_collab/sys_action_invocation/sys_agent_os_task。E-EVAL 为对 18 个真实 HTTP 结果用例逐条比对的确定性契约/协作评测 passRate=1.00（非 LLM 成功率）；E-PERF 为 30 次 discover + 20 次真实 /action/invoke + 10 次协作查询的真实延迟分布与 /action/stats、psql 计数核对（runId=20261225092929-f1b2de，2026-12-25T09:30:11+08:00）。脚本 scripts/ai-native/live_d10603_agent_mesh.py",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实运行证据升级（2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:30:11+08:00",
+    "runId": "20261225092929-f1b2de",
+    "endpoint": "/agent-mesh/agents",
+    "dims": {
+      "EVAL": "passed",
+      "PERF": "passed",
+      "E2E": "passed",
+      "SEC": "passed",
+      "TRACE": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 EVAL/PERF 运行层证据；端点 /agent-mesh/agents",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_eval.json 声明 3 个跨模块场景，无单测类、无 surefire、无运行产物"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:30:11+08:00",
+    "runId": "20261225092929-f1b2de",
+    "base": "http://127.0.0.1:8083",
+    "script": "scripts/ai-native/live_d10603_agent_mesh.py",
+    "evidenceFiles": [
+      "evidence/D1-06-03/e_e2e.json",
+      "evidence/D1-06-03/e_eval.json",
+      "evidence/D1-06-03/e_perf.json",
+      "evidence/D1-06-03/e_sec.json",
+      "evidence/D1-06-03/e_trace.json",
+      "evidence/D1-06-03/e_unit.json"
+    ],
+    "observed": {
+      "evalCases": 18,
+      "evalPassed": 18,
+      "evalPassRate": 1.0,
+      "perfDiscover": {
+        "count": 30,
+        "p50": 120.877,
+        "p95": 309.497,
+        "p99": 405.915,
+        "min": 41.98,
+        "max": 405.915
+      },
+      "perfInvoke": {
+        "count": 20,
+        "p50": 109.857,
+        "p95": 745.766,
+        "p99": 745.766,
+        "min": 60.207,
+        "max": 745.766
+      },
+      "perfCollabDetail": {
+        "count": 10,
+        "p50": 138.383,
+        "p95": 239.358,
+        "p99": 239.358,
+        "min": 65.245,
+        "max": 239.358
+      },
+      "gatewayCallsDelta": 20.0,
+      "delegateActions": [
+        "capability.roster",
+        "model.route",
+        "knowledge.search",
+        "personal.memory.context",
+        "agent.task.create",
+        "automation.run",
+        "workai.entry"
+      ],
+      "createdTaskIds": [
+        "191",
+        "192"
+      ],
+      "collabId": "9",
+      "collabStatus": "WAITING_HUMAN",
+      "collabEscalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+      "collabHops": 0.0,
+      "blackboardVersions": {
+        "v0": 0.0,
+        "v1": 1.0,
+        "v2": 2.0
+      },
+      "unitTests": {
+        "class": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "notCovered": [
+      "真实大模型驱动的多 Agent 协作评测未执行：本机无模型凭据，E-EVAL 为确定性契约/协作评测而非 LLM 成功率",
+      "合同/工单协作场景在当前实现中显式拒绝（MESH_SCENARIO_UNSUPPORTED：映射表中无对应能力码），本轮以真实 HTTP 断言该拒绝行为，未虚构场景",
+      "浏览器级 E2E 未执行：794/9527 前端未启动，本轮为真实 HTTP + psql 回读"
+    ],
+    "knownIssues": [
+      "AgentMeshActionService.startCollab 的 handoffInternal 固定 payload 含 goal/capability/agent/action 字段，与 approval/task/meeting 场景目标动作（workflow.todo.list/collab.task.list/meeting.list 等）冲突：严格 schema 动作报 ACTION_SCHEMA_INVALID，且这些只读动作在 /action/invoke 执行器侧抛 ACTION_READ_DIRECT（只读 Action 由领域查询服务直供）。真实运行下 startCollab(approval) 实际结果为 WAITING_HUMAN + escalation=gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID + hops=0 + path=[]（如实升级人工，未伪造边）；AgentMeshActionServiceTest 因 mock 网关所以全绿。",
+      "因 startCollab 无法进入 RUNNING/SUCCEEDED，正向 handoff 路径（经网关执行目标动作并记录 path/blackboard）在真实运行环境不可达；本轮只验证了非 RUNNING 协作 handoff 被拒 MESH_NOT_RUNNING 与黑板 CAS。"
+    ],
+    "assertions": {
+      "allPassed": true,
+      "failed": []
+    }
+  },
+  "eAUpgrade": {
+    "at": "2026-12-25T09:30:11+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "basis": "真实 HTTP Agent Mesh 注册/发现/7 个跨模块动作委托/黑板 CAS + psql 回读 + 30/20/10 真实延迟分布与计数 + surefire 真实单测"
+  }
 }

@@ -1,0 +1,15 @@
+{
+  "policy": "d50301.okr.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5OkrObjective"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'okr:goal:query'",
+  "require": [],
+  "deny_message": "当前用户无查询OKR周期目标与对齐权限",
+  "audit": true
+}

@@ -1,13 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "查询用户授权角色入参",
+  "description": "查询用户授权角色入参（只读；userId 可空，缺省当前员工）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
+    },
+    "userId": {
+      "type": ["string", "integer"],
+      "description": "用户ID，缺省为当前员工"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "description": "最多返回条数，默认20，最大30"
     }
   },
   "additionalProperties": true

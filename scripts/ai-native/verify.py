@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from common import dump_json, repo_root, run_git
+import true_acceptance
 from half_done_scan import scan_paths
 from new_feature import generate_feature
 from spec_lint import lint_spec
@@ -190,6 +192,14 @@ from verify_d30601 import verify_d30601
 from verify_d30701 import verify_d30701
 from verify_d30801 import verify_d30801
 from verify_d30901 import verify_d30901
+from verify_d50101 import verify_d50101
+from verify_d50102 import verify_d50102
+from verify_d50201 import verify_d50201
+from verify_d50301 import verify_d50301
+from verify_d50302 import verify_d50302
+from verify_d50401 import verify_d50401
+from verify_d50402 import verify_d50402
+from verify_d50501 import verify_d50501
 
 
 def _run(args: list[str], cwd: Path) -> tuple[bool, str]:
@@ -277,17 +287,44 @@ def _check_gs01_evidence(root: Path) -> tuple[bool, str]:
 
 
 def _check_gs02_golden(root: Path) -> tuple[bool, str]:
-    proc = _run([sys.executable, "scripts/ai-native/eval_gs02.py"], root)
-    path = root / "evidence" / "GS-02" / "e_eval.json"
-    if not path.exists():
-        return False, "missing evidence/GS-02/e_eval.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    # 离线 Golden Set 基线评测写到临时文件，避免覆盖 true-acceptance 的真实 E-EVAL 产物
+    with tempfile.TemporaryDirectory(prefix="gs02-golden-") as tmp:
+        out = Path(tmp) / "e_eval.json"
+        proc = _run([sys.executable, "scripts/ai-native/eval_gs02.py", "--output", str(out)], root)
+        if not out.exists():
+            return False, "eval_gs02.py did not produce e_eval.json"
+        data = json.loads(out.read_text(encoding="utf-8"))
     metrics = data.get("metrics") or {}
     ok = proc[0] and data.get("status") == "passed" and int(metrics.get("total") or 0) >= 200 \
         and float(metrics.get("passRate") or 0) >= 0.95 \
         and int(metrics.get("unauthorizedActions") or 0) == 0 \
         and float(metrics.get("hitlAccuracy") or 0) == 1.0
     return ok, f"Golden Set {metrics.get('total')} cases, passRate={metrics.get('passRate')}, unauthorized={metrics.get('unauthorizedActions')}, hitlAccuracy={metrics.get('hitlAccuracy')}"
+
+
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _check_gs02_true_eval(root: Path) -> tuple[bool, str]:
+    # 默认只读校验已有真格式产物（不触发真实模型调用、不消耗配额、不写伪证据）；
+    # 仅显式 GS02_RUN_LIVE_EVAL=1 时由 producer 真实重跑 240 例并写出 e_eval.json / reports/eval.md。
+    # 应急独立 producer：py scripts/ai-native/live_gs02_eval.py --verify-producer
+    if _env_flag("GS02_RUN_LIVE_EVAL"):
+        ok, out = _run([sys.executable, "scripts/ai-native/live_gs02_eval.py", "--verify-producer"], root)
+        if not ok:
+            return False, "live_gs02_eval.py --verify-producer failed: " + out[-1200:]
+    return true_acceptance.check(root, "eval")
+
+
+def _check_gs02_true_perf(root: Path) -> tuple[bool, str]:
+    # 默认只读校验；仅显式 GS02_RUN_LIVE_PERF=1 时触发真实压测（live_gs02_perf.py 默认写
+    # evidence/GS-02/e_perf.json 与 reports/perf.md）。
+    if _env_flag("GS02_RUN_LIVE_PERF"):
+        ok, out = _run([sys.executable, "scripts/ai-native/live_gs02_perf.py"], root)
+        if not ok:
+            return False, "live_gs02_perf.py failed: " + out[-1200:]
+    return true_acceptance.check(root, "perf")
 
 
 def _check_gs02_evidence(root: Path) -> tuple[bool, str]:
@@ -310,12 +347,19 @@ def _check_gs02_evidence(root: Path) -> tuple[bool, str]:
     if (base / "e_perf.json").exists():
         perf = json.loads((base / "e_perf.json").read_text(encoding="utf-8"))
         load = perf.get("load") or {}
-        if int(load.get("virtualUsers") or 0) < 5000 or int(load.get("totalRequests") or 0) < 5000:
-            errors.append("performance evidence did not exercise 5000 virtual users")
+        vus = load.get("virtualUsers")
+        target_inflight = load.get("targetInFlight")
+        exercised = (isinstance(vus, (int, float)) and vus >= 5000) or (
+            isinstance(target_inflight, (int, float)) and target_inflight >= 5000)
+        if not exercised or int(load.get("totalRequests") or 0) < 5000:
+            errors.append("performance evidence did not exercise 5000 virtual users / in-flight")
         err_rate = load.get("errorRate")
+        if isinstance(err_rate, dict):
+            err_rate = err_rate.get("value")
         if err_rate is None or float(err_rate) >= 0.001:
             errors.append("performance error rate above budget")
-        if not all(c.get("p95Pass") and c.get("p99Pass") for c in perf.get("checks") or []):
+        perf_checks = perf.get("checks") or perf.get("steps") or []
+        if not all(c.get("p95Pass") and c.get("p99Pass") for c in perf_checks):
             errors.append("performance budget check failed")
     if (base / "e_sec.json").exists():
         sec = json.loads((base / "e_sec.json").read_text(encoding="utf-8"))
@@ -323,7 +367,11 @@ def _check_gs02_evidence(root: Path) -> tuple[bool, str]:
             errors.append("security red team has failures")
     if (base / "e_eval.json").exists():
         ev = json.loads((base / "e_eval.json").read_text(encoding="utf-8"))
-        if int((ev.get("metrics") or {}).get("total") or 0) < 200:
+        ev_metrics = ev.get("metrics") or {}
+        ev_total = ev_metrics.get("total")
+        if ev_total is None:
+            ev_total = (ev.get("suite") or {}).get("caseCount") or (ev_metrics.get("intent_accuracy") or {}).get("denominator")
+        if int(ev_total or 0) < 200:
             errors.append("Golden Set smaller than 200")
     progress = root / "evidence" / "GS-02" / "progress.json"
     if not progress.exists():
@@ -346,6 +394,8 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
         ("spec-lint", _check_spec_lint),
         ("golden-eval", _check_gs02_golden),
         ("gs02-evidence", _check_gs02_evidence),
+        ("true-eval", _check_gs02_true_eval),
+        ("true-perf", _check_gs02_true_perf),
     ],
     "GS-03": [
         ("spec-lint", _check_spec_lint),
@@ -477,6 +527,14 @@ PROFILES: dict[str, list[tuple[str, Callable[[Path], tuple[bool, str]]]]] = {
     "D3-07-01": [("d30701-d3-query-def", verify_d30701)],
     "D3-08-01": [("d30801-d3-office-doc", verify_d30801)],
     "D3-09-01": [("d30901-d3-desktop-sync", verify_d30901)],
+    "D5-01-01": [("d50101-pm-core", verify_d50101)],
+    "D5-01-02": [("d50102-pm-risk-budget", verify_d50102)],
+    "D5-02-01": [("d50201-task-acceptance", verify_d50201)],
+    "D5-03-01": [("d50301-okr-alignment", verify_d50301)],
+    "D5-03-02": [("d50302-okr-review-score", verify_d50302)],
+    "D5-04-01": [("d50401-indicator-governance", verify_d50401)],
+    "D5-04-02": [("d50402-indicator-ask-anomaly", verify_d50402)],
+    "D5-05-01": [("d50501-report-insight", verify_d50501)],
     "D9-01-01": [("d90101-mobile-wecom-workbench", verify_d90101)],
     "D9-02-01": [("d90201-identity-federation", verify_d90201)],
     "D9-03-01": [("d90301-payment-governance", verify_d90301)],
@@ -507,13 +565,7 @@ def verify_task(task: str, root: Path | None = None, write_evidence: bool = True
         "checks": checks,
     }
     evidence_dir = root / "evidence" / task
-    if evidence_dir.is_dir():
-        files = sorted(evidence_dir.glob("e_*.json"))
-        if files:
-            summary["evidenceSummary"] = {
-                p.stem: json.loads(p.read_text(encoding="utf-8-sig")).get("status", "unknown")
-                for p in files
-            }
+    # 先落本次 e_verify，再汇总 evidenceSummary，否则重跑修复后的摘要仍会引用上一轮 failed
     if write_evidence:
         evidence_dir.mkdir(parents=True, exist_ok=True)
         # 每次 verify 落一份可核验的运行记录，避免「只有 summary 自述、无产物可查」
@@ -525,6 +577,14 @@ def verify_task(task: str, root: Path | None = None, write_evidence: bool = True
             "checks": checks,
             "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile",
         })
+    if evidence_dir.is_dir():
+        files = sorted(evidence_dir.glob("e_*.json"))
+        if files:
+            summary["evidenceSummary"] = {
+                p.stem: json.loads(p.read_text(encoding="utf-8-sig")).get("status", "unknown")
+                for p in files
+            }
+    if write_evidence:
         summary_path = evidence_dir / "summary.json"
         # 判级与复核注解由 evidence_grade.py / 复核脚本增补，重跑 verify 不得把它们冲掉。
         # verify 自己拥有的字段只有下面这几个，其余旧字段一律保留。

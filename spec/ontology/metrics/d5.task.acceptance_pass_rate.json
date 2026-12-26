@@ -1,0 +1,31 @@
+{
+  "metric": "d5.task.acceptance_pass_rate",
+  "version": "1.0.0",
+  "display_name": "D5 任务验收通过率",
+  "business_definition": "验收通过的协同任务验收单数占验收单总数比例",
+  "formula": "count(collab_task_acceptance where result=1) / count(collab_task_acceptance)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "D5CollabTaskAcceptance"
+    ],
+    "service": "d5.d5.task.acceptance_pass_rate"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "collab-task-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sample": 10,
+        "matched": 8
+      },
+      "expect": {
+        "ratio": 0.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "instance",
+    "steps",
+    "opinions"
+  ],
+  "properties": {
+    "instance": {
+      "type": "object",
+      "properties": {
+        "instId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "processName": {
+          "type": "string"
+        },
+        "sn": {
+          "type": "string"
+        },
+        "starter": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "currentStepName": {
+          "type": "string"
+        },
+        "businessType": {
+          "type": "string"
+        },
+        "businessKey": {
+          "type": "string"
+        },
+        "startTime": {
+          "type": "string"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stepName": {
+            "type": "string"
+          },
+          "sortNo": {
+            "type": "integer"
+          },
+          "receiveTime": {
+            "type": "string"
+          },
+          "dealTime": {
+            "type": "string"
+          },
+          "dealUser": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "opinions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "stepName": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "approvalResult": {
+            "type": "string"
+          },
+          "postTime": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

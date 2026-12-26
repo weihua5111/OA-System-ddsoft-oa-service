@@ -1,6 +1,8 @@
 {
   "task": "D3-02-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
   "invariant": "表单 schema 字段唯一且带类型，AI 草案需校验试用，发布后字段版本可追踪",
   "events": [
     "D3FormDrafted",

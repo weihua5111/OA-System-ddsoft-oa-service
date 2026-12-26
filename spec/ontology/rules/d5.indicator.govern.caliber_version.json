@@ -1,0 +1,50 @@
+{
+  "rule": "d5.indicator.govern.caliber_version",
+  "version": "1.0.0",
+  "display_name": "D5 指标口径治理版本递增",
+  "scope": {
+    "domain": "D5",
+    "org": "*",
+    "effective_from": "2026-12-25"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "indicator.caliber",
+    "indicator.version"
+  ],
+  "condition": "d50401.indicator.govern invoked",
+  "consequences": [
+    {
+      "require_version_increment": [
+        "indicator.version"
+      ]
+    }
+  ],
+  "priority": 90,
+  "owner": "indicator-team",
+  "tests": [
+    {
+      "given": {
+        "indicator.version": 2,
+        "indicator.caliber": "v2"
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "indicator.version": 2,
+        "indicator.caliber": ""
+      },
+      "expect": {
+        "allowed": false,
+        "code": "D5_CALIBER_REQUIRED"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

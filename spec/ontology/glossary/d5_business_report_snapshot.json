@@ -1,0 +1,14 @@
+{
+  "term": "d5_business_report_snapshot",
+  "version": "1.0.0",
+  "display_name": "D5 经营报表快照",
+  "definition": "经营日报与管理透视的确定性数据快照，预算成本与 EVM 的单一口径来源",
+  "metric_refs": [
+    "d5.report.cost_variance"
+  ],
+  "related_object_types": [
+    "D5PmDailySnapshot",
+    "D5IndicatorSubscription"
+  ],
+  "owner": "ai-native-team"
+}

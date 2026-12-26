@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "description": "待办任务ID"
+    },
+    "opinion": {
+      "type": "string",
+      "description": "审批意见，不超过500字"
+    },
+    "variables": {
+      "type": "object",
+      "description": "提交时附加流程变量，可空"
+    }
+  },
+  "required": [
+    "taskId"
+  ],
+  "additionalProperties": false
+}

@@ -1,6 +1,8 @@
 {
   "task": "D3-06-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
   "invariant": "记录字段类型严格校验（NUMBER/BOOLEAN/TEXT），AI 建表需人工确认",
   "events": [
     "D3TeableSaved",

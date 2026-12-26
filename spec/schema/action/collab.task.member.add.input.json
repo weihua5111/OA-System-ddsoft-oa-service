@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "description": "任务ID"
+    },
+    "userId": {
+      "type": "string",
+      "description": "用户ID"
+    }
+  },
+  "required": [
+    "taskId",
+    "userId"
+  ],
+  "additionalProperties": false
+}

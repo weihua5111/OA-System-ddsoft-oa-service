@@ -1,6 +1,8 @@
 {
   "task": "D3-01-02",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "源码与单测断言核对",
   "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 条件更新带 tenant_id",
   "permissions": [
     "workflow:task:query",

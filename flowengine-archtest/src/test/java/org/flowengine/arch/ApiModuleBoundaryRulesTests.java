@@ -97,7 +97,7 @@ class ApiModuleBoundaryRulesTests {
 
     /** 仓库里全部四件套业务域（与 M1/M2 的清单保持一致） */
     private static final List<String> DOMAINS = List.of(
-            "answer", "asset", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "answer", "asset", "audit", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
             "meeting", "monitor", "reservation", "studio", "super-form", "workai", "workflow");

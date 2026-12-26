@@ -1,0 +1,157 @@
+{
+  "object_type": "PmProject",
+  "version": "1.0.0",
+  "display_name": "项目管理项目",
+  "module": "flowengine-oaproject",
+  "table": "pm_project",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "projectCode",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "projectKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "priority",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "visibility",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "health",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "progress",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "plannedStart",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "plannedEnd",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "budgetTotal",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "version",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "managerId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "managerName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "sponsorId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "INIT",
+    "IN_PROGRESS",
+    "COMPLETED",
+    "CANCELLED",
+    "ARCHIVED"
+  ],
+  "transitions": [],
+  "actions": [
+    "project.list",
+    "project.create",
+    "project.update",
+    "project.detail",
+    "project.member.list",
+    "project.member.add",
+    "project.stage.list",
+    "project.milestone.list",
+    "project.issue.list",
+    "project.issue.create",
+    "project.risk.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "pm-team"
+}

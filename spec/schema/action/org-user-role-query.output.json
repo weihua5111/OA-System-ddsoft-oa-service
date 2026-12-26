@@ -1,12 +1,44 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询用户授权角色出参（items 为角色列表；只读能力不返回 success）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回条数"
+    },
+    "items": {
+      "type": "array",
+      "description": "用户已授权角色列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "description": "角色ID"
+          },
+          "roleName": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "roleKey": {
+            "type": "string",
+            "description": "角色权限字符"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

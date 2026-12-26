@@ -1,0 +1,159 @@
+{
+  "object_type": "D5PmRisk",
+  "display_name": "D5 PM 项目风险与问题",
+  "module": "flowengine-pm",
+  "table": "pm_risk",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "pm-team",
+  "context_providers": [
+    "d5.pm.risk.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "projectId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "riskCode",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "probability",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "impact",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "score",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "level",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "strategy",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "triggerCondition",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "open",
+    "mitigating",
+    "resolved",
+    "closed"
+  ],
+  "transitions": [
+    {
+      "from": "open",
+      "to": "mitigating",
+      "action": "d50102.risk.mitigate"
+    },
+    {
+      "from": "mitigating",
+      "to": "resolved",
+      "action": "d50102.risk.mitigate"
+    },
+    {
+      "from": "resolved",
+      "to": "closed",
+      "action": "d50102.risk.mitigate"
+    }
+  ],
+  "actions": [
+    "d50102.risk.query",
+    "d50102.risk.mitigate"
+  ],
+  "events": [
+    "D5RiskMitigated"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

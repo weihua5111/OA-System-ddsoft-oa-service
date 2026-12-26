@@ -1,0 +1,45 @@
+{
+  "action": "collab.task.comment.add",
+  "version": "1.0.0",
+  "object_type": "CollabTask",
+  "display_name": "添加任务评论",
+  "business_definition": "在可见任务下发表评论（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:comment:add"
+  ],
+  "effects": [
+    "CollabTask state mutated by collab.task.comment.add"
+  ],
+  "dry_run": true,
+  "audience": [
+    "task_member"
+  ],
+  "permissions": [
+    "task:comment:add"
+  ],
+  "data_scope": "tenant_and_task_collaborator",
+  "input_schema": "spec/schema/action/collab.task.comment.add.input.json",
+  "output_schema": "spec/schema/action/collab.task.comment.add.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -307,6 +307,9 @@ public class JdbcAiChatRepository implements AiChatRepository {
         if (triggerType != null && !triggerType.isBlank()) {
             sb.append(" AND r.trigger_type = :f_trigger");
             p.addValue("f_trigger", triggerType);
+        } else {
+            // 评测执行复用 fe_ai_run 落轨迹，但属于离线质量任务，不得混入用户运行历史与活跃统计
+            sb.append(" AND (r.trigger_type IS NULL OR r.trigger_type <> 'EVAL')");
         }
         if (from != null) {
             sb.append(" AND r.create_time >= :f_from");
@@ -576,11 +579,11 @@ public class JdbcAiChatRepository implements AiChatRepository {
         return jdbc.queryForMap("SELECT "
                 + "(SELECT count(*) FROM fe_ai_agent WHERE tenant_id = :t AND del_flag = '0') AS agent_total, "
                 + "(SELECT count(*) FROM fe_ai_agent WHERE tenant_id = :t AND del_flag = '0' AND status = 'PUBLISHED') AS agent_published, "
-                + "(SELECT count(*) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today) AS today_runs, "
-                + "(SELECT count(DISTINCT user_id) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today) AS today_users, "
-                + "(SELECT count(*) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today AND status = 'FAILED') AS today_failed, "
-                + "(SELECT COALESCE(sum(total_tokens), 0) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today) AS today_tokens, "
-                + "(SELECT COALESCE(sum(cost), 0) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today) AS today_cost, "
+                + "(SELECT count(*) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today AND (trigger_type IS NULL OR trigger_type <> 'EVAL')) AS today_runs, "
+                + "(SELECT count(DISTINCT user_id) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today AND (trigger_type IS NULL OR trigger_type <> 'EVAL')) AS today_users, "
+                + "(SELECT count(*) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today AND status = 'FAILED' AND (trigger_type IS NULL OR trigger_type <> 'EVAL')) AS today_failed, "
+                + "(SELECT COALESCE(sum(total_tokens), 0) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today AND (trigger_type IS NULL OR trigger_type <> 'EVAL')) AS today_tokens, "
+                + "(SELECT COALESCE(sum(cost), 0) FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :today AND (trigger_type IS NULL OR trigger_type <> 'EVAL')) AS today_cost, "
                 + "(SELECT count(*) FROM fe_ai_audit_log WHERE tenant_id = :t AND create_time >= :today) AS today_tools, "
                 + "(SELECT count(*) FROM fe_ai_approval WHERE tenant_id = :t AND del_flag = '0' AND status = 'PENDING') AS pending_approvals, "
                 + "(SELECT count(*) FROM fe_ai_knowledge WHERE tenant_id = :t AND del_flag = '0') AS knowledge_total", p);
@@ -591,7 +594,7 @@ public class JdbcAiChatRepository implements AiChatRepository {
         return jdbc.queryForList("SELECT to_char(create_time::date, 'MM-DD') AS day, count(*) AS runs, "
                 + "count(DISTINCT user_id) AS users, COALESCE(sum(total_tokens), 0) AS tokens, "
                 + "COALESCE(sum(cost), 0) AS cost, sum(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) AS failed "
-                + "FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :from GROUP BY create_time::date "
+                + "FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :from AND (trigger_type IS NULL OR trigger_type <> 'EVAL') GROUP BY create_time::date "
                 + "ORDER BY create_time::date", new MapSqlParameterSource("t", tenantId).addValue("from", from));
     }
 
@@ -600,7 +603,8 @@ public class JdbcAiChatRepository implements AiChatRepository {
         return jdbc.queryForList("SELECT COALESCE(model_name, '-') AS name, count(*) AS calls, "
                 + "COALESCE(sum(total_tokens), 0) AS tokens, COALESCE(sum(cost), 0) AS cost, "
                 + "sum(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) AS failed FROM fe_ai_run "
-                + "WHERE tenant_id = :t AND create_time >= :from AND create_time <= :to GROUP BY model_name "
+                + "WHERE tenant_id = :t AND create_time >= :from AND create_time <= :to "
+                + "AND (trigger_type IS NULL OR trigger_type <> 'EVAL') GROUP BY model_name "
                 + "ORDER BY tokens DESC LIMIT 50", rangeParams(tenantId, from, to));
     }
 
@@ -611,6 +615,7 @@ public class JdbcAiChatRepository implements AiChatRepository {
                 + "sum(CASE WHEN r.status = 'FAILED' THEN 1 ELSE 0 END) AS failed FROM fe_ai_run r "
                 + "LEFT JOIN fe_ai_agent a ON a.id = r.agent_id AND a.tenant_id = r.tenant_id "
                 + "WHERE r.tenant_id = :t AND r.create_time >= :from AND r.create_time <= :to "
+                + "AND (r.trigger_type IS NULL OR r.trigger_type <> 'EVAL') "
                 + "GROUP BY a.name ORDER BY tokens DESC LIMIT 50", rangeParams(tenantId, from, to));
     }
 
@@ -620,6 +625,7 @@ public class JdbcAiChatRepository implements AiChatRepository {
                 + "count(*) AS calls, COALESCE(sum(r.total_tokens), 0) AS tokens, COALESCE(sum(r.cost), 0) AS cost "
                 + "FROM fe_ai_run r LEFT JOIN sys_user u ON u.user_id = r.user_id "
                 + "WHERE r.tenant_id = :t AND r.create_time >= :from AND r.create_time <= :to "
+                + "AND (r.trigger_type IS NULL OR r.trigger_type <> 'EVAL') "
                 + "GROUP BY u.nick_name, r.user_id ORDER BY tokens DESC LIMIT 50", rangeParams(tenantId, from, to));
     }
 
@@ -630,6 +636,7 @@ public class JdbcAiChatRepository implements AiChatRepository {
                 + "sum(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) AS failed, "
                 + "COALESCE(round(avg(duration_ms)), 0) AS avg_duration_ms FROM fe_ai_run "
                 + "WHERE tenant_id = :t AND create_time >= :from AND create_time <= :to "
+                + "AND (trigger_type IS NULL OR trigger_type <> 'EVAL') "
                 + "GROUP BY create_time::date ORDER BY create_time::date", rangeParams(tenantId, from, to));
     }
 
@@ -641,6 +648,7 @@ public class JdbcAiChatRepository implements AiChatRepository {
                 + "FROM fe_ai_run r LEFT JOIN sys_user u ON u.user_id = r.user_id "
                 + "LEFT JOIN sys_dept d ON d.dept_id = u.dept_id "
                 + "WHERE r.tenant_id = :t AND r.create_time >= :from AND r.create_time <= :to "
+                + "AND (r.trigger_type IS NULL OR r.trigger_type <> 'EVAL') "
                 + "GROUP BY d.dept_name ORDER BY tokens DESC LIMIT 100", rangeParams(tenantId, from, to));
     }
 
@@ -651,7 +659,8 @@ public class JdbcAiChatRepository implements AiChatRepository {
                 + "COALESCE(sum(total_tokens), 0) AS tokens, COALESCE(sum(cost), 0) AS cost, "
                 + "COALESCE(round(avg(duration_ms)), 0) AS avg_duration_ms, "
                 + "count(DISTINCT user_id) AS active_users, count(DISTINCT agent_id) AS active_agents "
-                + "FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :from AND create_time <= :to",
+                + "FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :from AND create_time <= :to "
+                + "AND (trigger_type IS NULL OR trigger_type <> 'EVAL')",
                 rangeParams(tenantId, from, to));
     }
 
@@ -660,7 +669,8 @@ public class JdbcAiChatRepository implements AiChatRepository {
         return jdbc.queryForMap("SELECT count(*) AS runs, "
                 + "COALESCE(sum(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END), 0) AS failed_runs, "
                 + "COALESCE(sum(total_tokens), 0) AS tokens FROM fe_ai_run "
-                + "WHERE tenant_id = :t AND user_id = :uid AND create_time >= :from AND create_time <= :to",
+                + "WHERE tenant_id = :t AND user_id = :uid AND create_time >= :from AND create_time <= :to "
+                + "AND (trigger_type IS NULL OR trigger_type <> 'EVAL')",
                 rangeParams(tenantId, from, to).addValue("uid", userId));
     }
 
@@ -674,6 +684,7 @@ public class JdbcAiChatRepository implements AiChatRepository {
                 + "WHEN error_message ILIKE '%model%' OR error_message ILIKE '%模型%' OR error_message ILIKE '%api key%' OR error_message ILIKE '%401%' THEN '模型配置' "
                 + "ELSE '其他' END AS category, count(*) AS calls, MAX(error_message) AS sample_error "
                 + "FROM fe_ai_run WHERE tenant_id = :t AND create_time >= :from AND create_time <= :to "
+                + "AND (trigger_type IS NULL OR trigger_type <> 'EVAL') "
                 + "AND status = 'FAILED' GROUP BY 1 ORDER BY calls DESC", rangeParams(tenantId, from, to));
     }
 

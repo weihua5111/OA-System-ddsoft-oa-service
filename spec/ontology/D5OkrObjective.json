@@ -1,0 +1,162 @@
+{
+  "object_type": "D5OkrObjective",
+  "display_name": "D5 OKR 目标",
+  "module": "flowengine-okr",
+  "table": "fe_okr_objective",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "okr-team",
+  "context_providers": [
+    "d5.okr.objective.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "cycleId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "parentId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "objectiveNo",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "level",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "weight",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "progress",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "objectiveType",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "isPublic",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "draft",
+    "active",
+    "completed",
+    "abandoned"
+  ],
+  "transitions": [
+    {
+      "from": "draft",
+      "to": "active",
+      "action": "d50301.okr.draft"
+    },
+    {
+      "from": "active",
+      "to": "completed",
+      "action": "d50302.okr.score.finalize"
+    }
+  ],
+  "actions": [
+    "d50301.okr.query",
+    "d50301.okr.draft"
+  ],
+  "events": [
+    "D5OkrDrafted",
+    "D5OkrAligned"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

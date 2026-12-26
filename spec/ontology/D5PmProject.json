@@ -1,0 +1,209 @@
+{
+  "object_type": "D5PmProject",
+  "display_name": "D5 PM 项目",
+  "module": "flowengine-pm",
+  "table": "pm_project",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "pm-team",
+  "context_providers": [
+    "d5.pm.project.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "projectCode",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "projectKey",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "priority",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "health",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "progress",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "budgetTotal",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "plannedStart",
+      "type": "date",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "plannedEnd",
+      "type": "date",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "managerId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "managerName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "sponsorId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "sponsorName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "reviewNote",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "draft",
+    "in_progress",
+    "review",
+    "completed",
+    "cancelled",
+    "archived"
+  ],
+  "transitions": [
+    {
+      "from": "draft",
+      "to": "in_progress",
+      "action": "d50101.project.status.transit"
+    },
+    {
+      "from": "in_progress",
+      "to": "review",
+      "action": "d50101.project.status.transit"
+    },
+    {
+      "from": "review",
+      "to": "completed",
+      "action": "d50101.project.status.transit"
+    },
+    {
+      "from": "in_progress",
+      "to": "cancelled",
+      "action": "d50101.project.status.transit"
+    },
+    {
+      "from": "completed",
+      "to": "archived",
+      "action": "d50101.project.status.transit"
+    }
+  ],
+  "actions": [
+    "d50101.project.query",
+    "d50101.project.plan.draft",
+    "d50101.project.status.transit",
+    "d50501.report.summary"
+  ],
+  "events": [
+    "D5ProjectPlanDrafted",
+    "D5ProjectStatusTransited"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

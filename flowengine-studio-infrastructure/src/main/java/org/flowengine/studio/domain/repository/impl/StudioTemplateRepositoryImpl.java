@@ -48,6 +48,16 @@ public class StudioTemplateRepositoryImpl implements StudioTemplateRepository {
     }
 
     @Override
+    public List<StudioTemplate> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<StudioTemplatePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(StudioTemplatePO::getId, ids);
+        return StudioTemplateConverter.toDomainList(studioTemplateMapper.selectList(wrapper));
+    }
+
+    @Override
     public int insert(StudioTemplate entity) {
         StudioTemplatePO po = StudioTemplateConverter.toPO(entity);
         int rows = studioTemplateMapper.insert(po);

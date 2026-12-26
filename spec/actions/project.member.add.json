@@ -1,0 +1,45 @@
+{
+  "action": "project.member.add",
+  "version": "1.0.0",
+  "object_type": "PmProject",
+  "display_name": "添加项目成员",
+  "business_definition": "由项目经理/创建人添加项目成员（写操作，需审批；已是成员时幂等返回 added=false）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:project:edit"
+  ],
+  "effects": [
+    "PmProject member added"
+  ],
+  "dry_run": true,
+  "audience": [
+    "project_admin"
+  ],
+  "permissions": [
+    "pm:project:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/project.member.add.input.json",
+  "output_schema": "spec/schema/action/project.member.add.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

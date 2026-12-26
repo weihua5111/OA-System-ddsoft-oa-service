@@ -1,13 +1,86 @@
 {
   "task": "D1-06-02",
+  "check": "E-PERF Agent 预算/取消真实延迟分布与退避/死信计数",
+  "runId": "20261225092237-2e9e52",
+  "generatedAt": "2026-12-25T09:22:38+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "de99d932",
   "status": "passed",
-  "budgets": {
-    "token": "default 8000, cap 200000",
-    "cost": "default 1.0, cap 100",
-    "timeMs": "default 60000, cap 600000",
-    "maxSteps": "1..30"
+  "scope": "real HTTP against live 8083: 30 createTask + 30 budget GET + 10 cancel latency distribution; retry backoff 100/200ms and dead-letter/replay counts",
+  "samples": {
+    "create": {
+      "requested": 30,
+      "success": 30,
+      "failures": [],
+      "latencyMs": {
+        "count": 30,
+        "p50": 149.343,
+        "p95": 307.742,
+        "p99": 334.213,
+        "min": 37.583,
+        "max": 334.213
+      }
+    },
+    "budget": {
+      "requested": 30,
+      "success": 30,
+      "failures": [],
+      "latencyMs": {
+        "count": 30,
+        "p50": 66.855,
+        "p95": 270.261,
+        "p99": 272.235,
+        "min": 18.876,
+        "max": 272.235
+      }
+    },
+    "cancel": {
+      "requested": 10,
+      "success": 10,
+      "failures": [],
+      "latencyMs": {
+        "count": 10,
+        "p50": 122.263,
+        "p95": 234.022,
+        "p99": 234.022,
+        "min": 83.691,
+        "max": 234.022
+      }
+    }
   },
-  "cancel": "checked before every step and persisted as CANCELLED",
-  "backoff": "exponential 100ms * 2^(attempt-1), capped 1000ms, maxAttempts=3",
-  "checkpoint": "stale RUNNING steps reset to PENDING on re-entry; WAITING_HUMAN resume continues remaining DAG"
+  "counters": {
+    "backoffMsObserved": [
+      100,
+      200
+    ],
+    "attemptsObserved": [
+      1,
+      2,
+      3
+    ],
+    "deadLetters": {
+      "TOKEN_BUDGET_EXCEEDED": 1,
+      "TIME_BUDGET_EXCEEDED": 1,
+      "RETRY_EXHAUSTED": 1
+    },
+    "replayCount": 1,
+    "perfTasksPersisted": 30,
+    "tokensUsedTightTask": 2500.0
+  },
+  "rateLimit": {
+    "source": "UserQuotaInterceptor 单用户令牌桶",
+    "retry429": 10,
+    "pacing": "请求间隔 >=130ms；429 按 Retry-After:1 退避重试并计数"
+  },
+  "measurement": "逐次真实调用记录客户端耗时，分位为本次样本实测；计数来自真实响应与 psql 回读",
+  "assertions": {
+    "perf_30_create_success": true,
+    "perf_30_budget_success": true,
+    "perf_10_cancel_success": true,
+    "perf_zero_failures": true,
+    "perf_latencies_measured": true,
+    "backoff_counts_observed": true,
+    "dead_letter_counts_observed": true,
+    "replay_counted": true
+  }
 }

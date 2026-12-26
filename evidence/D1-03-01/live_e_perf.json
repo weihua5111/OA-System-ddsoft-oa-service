@@ -1,0 +1,2004 @@
+{
+  "task": "D1-03-01",
+  "check": "E-PERF 网关开销 <10%；动作清单/网关管理性能；TTL 与预算实测",
+  "status": "measured_budget_exceeded",
+  "executionKind": "live_http_perf",
+  "scope": "live HTTP perf measurement on running 8083 service: action manifest list/detail, management endpoints, concurrent burst, gateway vs direct overhead, TTL idle probe",
+  "runId": "20261225091723",
+  "generatedAt": "2026-12-25T09:19:01+08:00",
+  "startedAt": "2026-12-25T09:17:23+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10301_perf_sdk.py",
+  "auth": {
+    "http": 200,
+    "code": 200,
+    "ms": 933.61,
+    "tokenAcquired": true
+  },
+  "requestSummary": {
+    "requests": 214,
+    "success": 214,
+    "error": 0,
+    "rateLimited429Retries": 37
+  },
+  "scenarios": {
+    "manifestList": {
+      "endpoint": "GET /action/manifest",
+      "warmupRounds": 3,
+      "rounds": 20,
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "retry429": 13,
+      "latencyMs": {
+        "count": 20,
+        "p50": 36.11,
+        "p95": 265.5,
+        "p99": 436.7,
+        "min": 9.99,
+        "max": 436.7,
+        "mean": 91.317
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 79.84,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 42.15,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 39.3,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 65.28,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 17.12,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 51.24,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 24.86,
+          "attempts": 3,
+          "retry429": 2,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 235.42,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 436.7,
+          "attempts": 3,
+          "retry429": 2,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 265.5,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "http": 200,
+          "code": 200,
+          "ms": 222.21,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 11,
+          "http": 200,
+          "code": 200,
+          "ms": 201.53,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 12,
+          "http": 200,
+          "code": 200,
+          "ms": 18.51,
+          "attempts": 4,
+          "retry429": 3,
+          "ok": true
+        },
+        {
+          "i": 13,
+          "http": 200,
+          "code": 200,
+          "ms": 17.17,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 14,
+          "http": 200,
+          "code": 200,
+          "ms": 19.79,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 15,
+          "http": 200,
+          "code": 200,
+          "ms": 15.03,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 16,
+          "http": 200,
+          "code": 200,
+          "ms": 13.41,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 17,
+          "http": 200,
+          "code": 200,
+          "ms": 36.11,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 18,
+          "http": 200,
+          "code": 200,
+          "ms": 9.99,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 19,
+          "http": 200,
+          "code": 200,
+          "ms": 15.19,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        }
+      ],
+      "failures": []
+    },
+    "manifestDetail": {
+      "endpoint": "GET /action/manifest/collab.task.comment.add",
+      "warmupRounds": 3,
+      "rounds": 20,
+      "requests": 20,
+      "successes": 20,
+      "errors": 0,
+      "retry429": 0,
+      "latencyMs": {
+        "count": 20,
+        "p50": 11.08,
+        "p95": 15.96,
+        "p99": 19.35,
+        "min": 7.7,
+        "max": 19.35,
+        "mean": 11.819
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 12.25,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 13.56,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 10.44,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 10.44,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 9.52,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 9.15,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 12.67,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 9.91,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 11.22,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 11.45,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "http": 200,
+          "code": 200,
+          "ms": 11.2,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 11,
+          "http": 200,
+          "code": 200,
+          "ms": 9.66,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 12,
+          "http": 200,
+          "code": 200,
+          "ms": 10.91,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 13,
+          "http": 200,
+          "code": 200,
+          "ms": 7.7,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 14,
+          "http": 200,
+          "code": 200,
+          "ms": 9.78,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 15,
+          "http": 200,
+          "code": 200,
+          "ms": 19.35,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 16,
+          "http": 200,
+          "code": 200,
+          "ms": 15.54,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 17,
+          "http": 200,
+          "code": 200,
+          "ms": 15.96,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 18,
+          "http": 200,
+          "code": 200,
+          "ms": 14.6,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 19,
+          "http": 200,
+          "code": 200,
+          "ms": 11.08,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        }
+      ],
+      "failures": []
+    },
+    "actionStats": {
+      "endpoint": "GET /action/stats",
+      "warmupRounds": 2,
+      "rounds": 10,
+      "requests": 10,
+      "successes": 10,
+      "errors": 0,
+      "retry429": 0,
+      "latencyMs": {
+        "count": 10,
+        "p50": 9.01,
+        "p95": 33.06,
+        "p99": 33.06,
+        "min": 6.13,
+        "max": 33.06,
+        "mean": 12.538
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 22.59,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 6.13,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 13.67,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 6.46,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 6.46,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 9.83,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 9.01,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 33.06,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 9.94,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 8.23,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        }
+      ],
+      "failures": []
+    },
+    "actionAudit": {
+      "endpoint": "GET /action/audit?limit=20",
+      "warmupRounds": 2,
+      "rounds": 10,
+      "requests": 10,
+      "successes": 10,
+      "errors": 0,
+      "retry429": 0,
+      "latencyMs": {
+        "count": 10,
+        "p50": 16.81,
+        "p95": 40.14,
+        "p99": 40.14,
+        "min": 9.31,
+        "max": 40.14,
+        "mean": 20.322
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 20.69,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 21.02,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 25.01,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 15.8,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 16.26,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 40.14,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 26.46,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 11.72,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 16.81,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 9.31,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        }
+      ],
+      "failures": []
+    }
+  },
+  "concurrentManifestDetail": {
+    "endpoint": "GET /action/manifest/collab.task.comment.add",
+    "concurrency": 4,
+    "requests": 32,
+    "perWorkerRequests": 8,
+    "successes": 32,
+    "errors": 0,
+    "retry429": 4,
+    "wallMs": 2127.73,
+    "throughputRps": 15.04,
+    "latencyMs": {
+      "count": 32,
+      "p50": 12.99,
+      "p95": 115.38,
+      "p99": 152.55,
+      "min": 7.75,
+      "max": 152.55,
+      "mean": 24.005
+    },
+    "samples": [
+      {
+        "i": 0,
+        "http": 200,
+        "code": 200,
+        "ms": 115.38,
+        "attempts": 2,
+        "retry429": 1,
+        "ok": true
+      },
+      {
+        "i": 1,
+        "http": 200,
+        "code": 200,
+        "ms": 152.55,
+        "attempts": 2,
+        "retry429": 1,
+        "ok": true
+      },
+      {
+        "i": 2,
+        "http": 200,
+        "code": 200,
+        "ms": 12.65,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 3,
+        "http": 200,
+        "code": 200,
+        "ms": 30.68,
+        "attempts": 3,
+        "retry429": 2,
+        "ok": true
+      },
+      {
+        "i": 4,
+        "http": 200,
+        "code": 200,
+        "ms": 13.4,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 5,
+        "http": 200,
+        "code": 200,
+        "ms": 12.1,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 6,
+        "http": 200,
+        "code": 200,
+        "ms": 9.8,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 7,
+        "http": 200,
+        "code": 200,
+        "ms": 38.0,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 8,
+        "http": 200,
+        "code": 200,
+        "ms": 23.2,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 9,
+        "http": 200,
+        "code": 200,
+        "ms": 11.41,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 10,
+        "http": 200,
+        "code": 200,
+        "ms": 9.07,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 11,
+        "http": 200,
+        "code": 200,
+        "ms": 26.33,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 12,
+        "http": 200,
+        "code": 200,
+        "ms": 9.42,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 13,
+        "http": 200,
+        "code": 200,
+        "ms": 10.33,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 14,
+        "http": 200,
+        "code": 200,
+        "ms": 13.21,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 15,
+        "http": 200,
+        "code": 200,
+        "ms": 26.03,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 16,
+        "http": 200,
+        "code": 200,
+        "ms": 10.98,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 17,
+        "http": 200,
+        "code": 200,
+        "ms": 10.47,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 18,
+        "http": 200,
+        "code": 200,
+        "ms": 7.75,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 19,
+        "http": 200,
+        "code": 200,
+        "ms": 35.06,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 20,
+        "http": 200,
+        "code": 200,
+        "ms": 11.92,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 21,
+        "http": 200,
+        "code": 200,
+        "ms": 30.84,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 22,
+        "http": 200,
+        "code": 200,
+        "ms": 8.66,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 23,
+        "http": 200,
+        "code": 200,
+        "ms": 10.36,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 24,
+        "http": 200,
+        "code": 200,
+        "ms": 28.81,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 25,
+        "http": 200,
+        "code": 200,
+        "ms": 18.43,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 26,
+        "http": 200,
+        "code": 200,
+        "ms": 12.22,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 27,
+        "http": 200,
+        "code": 200,
+        "ms": 11.1,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 28,
+        "http": 200,
+        "code": 200,
+        "ms": 14.06,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 29,
+        "http": 200,
+        "code": 200,
+        "ms": 17.63,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 30,
+        "http": 200,
+        "code": 200,
+        "ms": 12.99,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      },
+      {
+        "i": 31,
+        "http": 200,
+        "code": 200,
+        "ms": 13.33,
+        "attempts": 1,
+        "retry429": 0,
+        "ok": true
+      }
+    ],
+    "errorSamples": []
+  },
+  "gatewayOverhead": {
+    "action": "collab.task.comment.add",
+    "directPath": "POST /oa/task/comment/create",
+    "gatewayPath": "POST /action/invoke",
+    "setupTask": {
+      "endpoint": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 251.71
+      },
+      "taskId": "94"
+    },
+    "direct": {
+      "warmupRounds": 5,
+      "rounds": 30,
+      "requests": 30,
+      "successes": 30,
+      "errors": 0,
+      "retry429": 6,
+      "coldFirstCallMs": 142.85,
+      "latencyMs": {
+        "count": 30,
+        "p50": 27.0,
+        "p95": 157.68,
+        "p99": 207.66,
+        "min": 15.07,
+        "max": 207.66,
+        "mean": 44.347
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 37.71,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 34.35,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 21.8,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 53.62,
+          "bodyStatus": null,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 57.34,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 27.52,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 33.65,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 64.38,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 73.47,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 16.76,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "http": 200,
+          "code": 200,
+          "ms": 17.51,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 11,
+          "http": 200,
+          "code": 200,
+          "ms": 19.94,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 12,
+          "http": 200,
+          "code": 200,
+          "ms": 24.47,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 13,
+          "http": 200,
+          "code": 200,
+          "ms": 20.51,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 14,
+          "http": 200,
+          "code": 200,
+          "ms": 15.07,
+          "bodyStatus": null,
+          "attempts": 3,
+          "retry429": 2,
+          "ok": true
+        },
+        {
+          "i": 15,
+          "http": 200,
+          "code": 200,
+          "ms": 46.49,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 16,
+          "http": 200,
+          "code": 200,
+          "ms": 27.0,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 17,
+          "http": 200,
+          "code": 200,
+          "ms": 29.1,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 18,
+          "http": 200,
+          "code": 200,
+          "ms": 57.37,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 19,
+          "http": 200,
+          "code": 200,
+          "ms": 22.03,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 20,
+          "http": 200,
+          "code": 200,
+          "ms": 105.32,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 21,
+          "http": 200,
+          "code": 200,
+          "ms": 207.66,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 22,
+          "http": 200,
+          "code": 200,
+          "ms": 157.68,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 23,
+          "http": 200,
+          "code": 200,
+          "ms": 23.15,
+          "bodyStatus": null,
+          "attempts": 3,
+          "retry429": 2,
+          "ok": true
+        },
+        {
+          "i": 24,
+          "http": 200,
+          "code": 200,
+          "ms": 19.71,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 25,
+          "http": 200,
+          "code": 200,
+          "ms": 22.33,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 26,
+          "http": 200,
+          "code": 200,
+          "ms": 34.38,
+          "bodyStatus": null,
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 27,
+          "http": 200,
+          "code": 200,
+          "ms": 18.99,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 28,
+          "http": 200,
+          "code": 200,
+          "ms": 18.23,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 29,
+          "http": 200,
+          "code": 200,
+          "ms": 22.88,
+          "bodyStatus": null,
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        }
+      ],
+      "failures": []
+    },
+    "gatewayDryRun": {
+      "warmupRounds": 5,
+      "rounds": 30,
+      "requests": 30,
+      "successes": 30,
+      "errors": 0,
+      "retry429": 4,
+      "coldFirstCallMs": 76.21,
+      "latencyMs": {
+        "count": 30,
+        "p50": 25.59,
+        "p95": 155.52,
+        "p99": 243.13,
+        "min": 14.03,
+        "max": 243.13,
+        "mean": 45.577
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 20.21,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 22.68,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 48.99,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 49.34,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 57.44,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 27.02,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 18.86,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 76.56,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 76.32,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 18.12,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "http": 200,
+          "code": 200,
+          "ms": 15.48,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 11,
+          "http": 200,
+          "code": 200,
+          "ms": 73.29,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 12,
+          "http": 200,
+          "code": 200,
+          "ms": 19.48,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 13,
+          "http": 200,
+          "code": 200,
+          "ms": 15.78,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 14,
+          "http": 200,
+          "code": 200,
+          "ms": 14.03,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 15,
+          "http": 200,
+          "code": 200,
+          "ms": 30.68,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 16,
+          "http": 200,
+          "code": 200,
+          "ms": 51.41,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 17,
+          "http": 200,
+          "code": 200,
+          "ms": 17.67,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 18,
+          "http": 200,
+          "code": 200,
+          "ms": 55.55,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 19,
+          "http": 200,
+          "code": 200,
+          "ms": 21.83,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 20,
+          "http": 200,
+          "code": 200,
+          "ms": 155.52,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 21,
+          "http": 200,
+          "code": 200,
+          "ms": 27.2,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 22,
+          "http": 200,
+          "code": 200,
+          "ms": 243.13,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 23,
+          "http": 200,
+          "code": 200,
+          "ms": 81.35,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 24,
+          "http": 200,
+          "code": 200,
+          "ms": 31.43,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 25,
+          "http": 200,
+          "code": 200,
+          "ms": 25.59,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 26,
+          "http": 200,
+          "code": 200,
+          "ms": 18.34,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 27,
+          "http": 200,
+          "code": 200,
+          "ms": 17.94,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 28,
+          "http": 200,
+          "code": 200,
+          "ms": 18.17,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 29,
+          "http": 200,
+          "code": 200,
+          "ms": 17.89,
+          "bodyStatus": "DRY_RUN",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        }
+      ],
+      "failures": []
+    },
+    "gatewayFull": {
+      "warmupRounds": 5,
+      "rounds": 30,
+      "requests": 30,
+      "successes": 30,
+      "errors": 0,
+      "retry429": 3,
+      "coldFirstCallMs": 156.68,
+      "latencyMs": {
+        "count": 30,
+        "p50": 58.64,
+        "p95": 268.73,
+        "p99": 384.3,
+        "min": 27.61,
+        "max": 384.3,
+        "mean": 93.322
+      },
+      "samples": [
+        {
+          "i": 0,
+          "http": 200,
+          "code": 200,
+          "ms": 126.7,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "http": 200,
+          "code": 200,
+          "ms": 58.51,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "http": 200,
+          "code": 200,
+          "ms": 37.0,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "http": 200,
+          "code": 200,
+          "ms": 48.58,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "http": 200,
+          "code": 200,
+          "ms": 241.52,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "http": 200,
+          "code": 200,
+          "ms": 41.74,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "http": 200,
+          "code": 200,
+          "ms": 106.42,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "http": 200,
+          "code": 200,
+          "ms": 113.3,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "http": 200,
+          "code": 200,
+          "ms": 105.08,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "http": 200,
+          "code": 200,
+          "ms": 90.74,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "http": 200,
+          "code": 200,
+          "ms": 27.61,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 11,
+          "http": 200,
+          "code": 200,
+          "ms": 30.52,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 12,
+          "http": 200,
+          "code": 200,
+          "ms": 30.93,
+          "bodyStatus": "SUCCESS",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 13,
+          "http": 200,
+          "code": 200,
+          "ms": 35.53,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 14,
+          "http": 200,
+          "code": 200,
+          "ms": 33.37,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 15,
+          "http": 200,
+          "code": 200,
+          "ms": 68.97,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 16,
+          "http": 200,
+          "code": 200,
+          "ms": 101.39,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 17,
+          "http": 200,
+          "code": 200,
+          "ms": 45.77,
+          "bodyStatus": "SUCCESS",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 18,
+          "http": 200,
+          "code": 200,
+          "ms": 71.97,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 19,
+          "http": 200,
+          "code": 200,
+          "ms": 208.49,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 20,
+          "http": 200,
+          "code": 200,
+          "ms": 122.79,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 21,
+          "http": 200,
+          "code": 200,
+          "ms": 92.88,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 22,
+          "http": 200,
+          "code": 200,
+          "ms": 384.3,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 23,
+          "http": 200,
+          "code": 200,
+          "ms": 268.73,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 24,
+          "http": 200,
+          "code": 200,
+          "ms": 31.59,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 25,
+          "http": 200,
+          "code": 200,
+          "ms": 31.73,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 26,
+          "http": 200,
+          "code": 200,
+          "ms": 58.64,
+          "bodyStatus": "SUCCESS",
+          "attempts": 2,
+          "retry429": 1,
+          "ok": true
+        },
+        {
+          "i": 27,
+          "http": 200,
+          "code": 200,
+          "ms": 98.24,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 28,
+          "http": 200,
+          "code": 200,
+          "ms": 34.79,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        },
+        {
+          "i": 29,
+          "http": 200,
+          "code": 200,
+          "ms": 51.83,
+          "bodyStatus": "SUCCESS",
+          "attempts": 1,
+          "retry429": 0,
+          "ok": true
+        }
+      ],
+      "failures": []
+    },
+    "overhead": {
+      "budgetRatio": 0.1,
+      "directP50Ms": 27.0,
+      "gatewayDryRunP50Ms": 25.59,
+      "gatewayFullP50Ms": 58.64,
+      "totalGatewayOverheadMs": 31.64,
+      "dryRunOverheadMs": -1.41,
+      "postExecuteGovernanceMs": 33.05,
+      "gatewayOverheadRatioVsDirect": 1.1719,
+      "gatewayOverheadPercentVsDirect": 117.19,
+      "pairedFullMinusDirectMedianMs": 20.39,
+      "pairedCount": 30,
+      "budgetMet": false,
+      "note": "开销比例 = (网关完整执行 p50 - 直连 p50) / 直连 p50；交替成对测量抵消负载漂移，规范强制同步写（策略决策日志/调用单/Outbox 事件）不可异步化，实测是否达到 <10% 预算如实记录"
+    }
+  },
+  "ttlAndBudget": {
+    "manifestCacheTtlMs": 30000,
+    "specCacheTtlMs": 60000,
+    "schemaCacheTtlMs": 60000,
+    "ttlSource": "ActionGatewayActionService.MANIFEST_CACHE_TTL_MS/SPEC_CACHE_TTL_MS/SCHEMA_CACHE_TTL_MS",
+    "coldFirstDetailCallMs": 12.25,
+    "cachedDetailP50Ms": 11.08,
+    "idleBeyondManifestTtlSeconds": 31,
+    "postTtlDetailCallMs": 17.27,
+    "postTtlHttp": 200,
+    "statsBudgetOverheadRatio": "0.1",
+    "statsBefore": {
+      "calls": "140",
+      "replays": "1",
+      "denied": "18",
+      "avgGatewayOverheadMs": "39.4884",
+      "budgetOverheadRatio": "0.1",
+      "specManifestCount": "196"
+    },
+    "statsAfter": {
+      "calls": "213",
+      "replays": "1",
+      "denied": "18",
+      "avgGatewayOverheadMs": "33.1256",
+      "budgetOverheadRatio": "0.1",
+      "specManifestCount": "196"
+    },
+    "note": "服务端未暴露缓存命中/未命中计数器；TTL 行为以「冷启动首调用 / 稳态缓存调用 / 空闲超过 TTL 后调用」三段延迟如实记录，不据此伪造命中率"
+  },
+  "assertions": {
+    "login_ok": true,
+    "manifest_list_all_success": true,
+    "manifest_detail_all_success": true,
+    "management_stats_all_success": true,
+    "management_audit_all_success": true,
+    "concurrent_manifest_no_errors": true,
+    "manifest_read_p95_within_300ms": true,
+    "manifest_detail_p95_within_300ms": true,
+    "gateway_direct_all_success": true,
+    "gateway_dry_run_all_success": true,
+    "gateway_full_all_success": true,
+    "gateway_overhead_within_10_percent": false,
+    "stats_budget_ratio_reported": true,
+    "post_ttl_call_success": true
+  },
+  "measurement": "真实 HTTP 于 2026-12-25T09:17:23+08:00 对 8083 执行：清单/详情/管理端点串行测量（80ms 节奏）、4 线程×8 请求并发突发、同一动作 collab.task.comment.add 的直连 vs 网关 dry-run vs 网关完整执行各 5 轮预热+30 轮测量、空闲 31s 后 TTL 复调用；延迟取客户端观测 p50/p95/p99，失败与 429 重试单独计数",
+  "notCovered": [
+    "网关开销 <10% 预算当前未达成时如实记录（budgetMet=false），不粉饰",
+    "服务端内部各步骤分段计时未加埋点（避免为取证改生产代码）"
+  ]
+}

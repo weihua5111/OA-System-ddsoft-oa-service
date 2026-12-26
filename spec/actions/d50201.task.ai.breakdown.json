@@ -1,0 +1,49 @@
+{
+  "action": "d50201.task.ai.breakdown",
+  "version": "1.0.0",
+  "object_type": "D5CollabTask",
+  "display_name": "生成任务拆分草稿",
+  "business_definition": "将父任务目标拆分为子任务草稿并返回待人工确认清单，不直接写入子任务业务状态",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:task:add"
+  ],
+  "effects": [
+    "生成 D5CollabTask 草稿并返回待确认结果",
+    "emit D5TaskBreakdownDrafted"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "草稿动作仅生成待确认预览，不直接提交业务状态",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "task:task:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50201.task.ai.breakdown.input.json",
+  "output_schema": "spec/schema/action/d50201.task.ai.breakdown.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5TaskBreakdownDrafted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

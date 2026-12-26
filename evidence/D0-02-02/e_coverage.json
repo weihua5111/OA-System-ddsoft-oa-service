@@ -2,14 +2,14 @@
   "task": "D0-02-02",
   "status": "passed",
   "permissionRegistry": {
-    "total": 1686,
-    "featureBound": 1686,
-    "policyBound": 1686,
-    "dataScopeBound": 1686,
+    "total": 1688,
+    "featureBound": 1688,
+    "policyBound": 1688,
+    "dataScopeBound": 1688,
     "unmapped": 0,
     "unknown": 0
   },
-  "registryTotal": 1686,
+  "registryTotal": 1688,
   "featureRecords": [
     {
       "feature_id": "COLLAB-TASK-WORKBENCH",
@@ -1927,6 +1927,18 @@
       ],
       "modules": [
         "teable"
+      ]
+    },
+    {
+      "feature_id": "MODULE:workbench",
+      "feature_class": "module_feature_record",
+      "status": "in_progress",
+      "permissions": [
+        "workbench:file:list",
+        "workbench:file:save"
+      ],
+      "modules": [
+        "workbench"
       ]
     },
     {

@@ -9,7 +9,9 @@ import java.util.List;
 import org.flowengine.workai.application.support.AiAgentSnapshots;
 import org.flowengine.workai.domain.model.ai.AiModels.Agent;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
+@Tag("local")
 class AiAgentSnapshotsTest {
 
     @Test

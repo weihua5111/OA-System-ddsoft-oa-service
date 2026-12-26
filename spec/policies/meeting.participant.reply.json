@@ -1,0 +1,15 @@
+{
+  "policy": "meeting.participant.reply",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D2Meeting"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'portal:panel:edit'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：portal:panel:edit，无法执行 meeting.participant.reply",
+  "audit": true
+}

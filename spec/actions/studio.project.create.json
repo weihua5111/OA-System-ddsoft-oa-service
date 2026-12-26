@@ -1,0 +1,48 @@
+{
+  "action": "studio.project.create",
+  "version": "1.0.0",
+  "object_type": "D3StudioProject",
+  "display_name": "创建设计项目",
+  "business_definition": "以当前用户身份新建设计项目（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save"
+  ],
+  "effects": [
+    "D3StudioProject state mutated by studio.project.create",
+    "emit D3StudioSaved"
+  ],
+  "dry_run": true,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.project.create.input.json",
+  "output_schema": "spec/schema/action/studio.project.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

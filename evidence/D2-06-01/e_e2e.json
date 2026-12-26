@@ -1,48 +1,25 @@
 {
-  "check": "E-E2E",
-  "scope": "即时消息回复草稿",
-  "executionKind": "JUnit5 behavioral unit test (Mockito) against dual-track invariants",
-  "httpE2e": false,
-  "dbE2e": false,
-  "browserE2e": false,
-  "executed": true,
-  "testClass": "D2ImActionServiceTest",
-  "tests": 6,
-  "failures": 0,
-  "errors": [],
-  "steps": [
-    {
-      "method": "shouldRejectWithoutPermission",
-      "scenario": "无权限拒绝委派",
-      "ok": true
-    },
-    {
-      "method": "shouldReplayIdempotently",
-      "scenario": "request_key 幂等重放",
-      "ok": true
-    },
-    {
-      "method": "shouldRejectUnsafeInput",
-      "scenario": "脚本注入内容拦截",
-      "ok": true
-    },
-    {
-      "method": "shouldFailClosedWhenDelegateMissing",
-      "scenario": "委派未装配显式失败",
-      "ok": true
-    },
-    {
-      "method": "shouldDelegateAndRecordProjection",
-      "scenario": "委派既有IM服务并写投影/事件",
-      "ok": true
-    },
-    {
-      "method": "shouldQueryTenantScopedProjections",
-      "scenario": "租户范围投影查询",
-      "ok": true
-    }
-  ],
-  "status": "passed",
   "task": "D2-06-01",
-  "verifiedAt": "2026-12-24T21:14:21+08:00"
+  "check": "E-E2E",
+  "status": "passed",
+  "endpoint": "/d2/im/list",
+  "method": "GET",
+  "timestamp": "2026-12-25T00:37:00+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 64.253,
+    "response_bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

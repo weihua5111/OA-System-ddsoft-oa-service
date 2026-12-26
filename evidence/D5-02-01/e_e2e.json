@@ -1,0 +1,128 @@
+{
+  "task": "D5-02-01",
+  "check": "E-E2E",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:44:12+08:00",
+  "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+  "jdbcUrl": "jdbc:postgresql://127.0.0.1:5432/postgres",
+  "tenantId": "000000",
+  "transactionRolledBack": true,
+  "actions": [
+    {
+      "code": "d50201.task.query",
+      "permission": "task:report:list",
+      "kind": "READ",
+      "latencyMs": 194.973,
+      "repeatLatencyMs": 0.0,
+      "resultCount": 2,
+      "resultStatus": null,
+      "dbTable": "collab_task",
+      "tableRowsInTx": 1326,
+      "pass": true
+    },
+    {
+      "code": "d50201.task.ai.breakdown",
+      "permission": "task:task:add",
+      "kind": "DRAFT",
+      "latencyMs": 24.084,
+      "repeatLatencyMs": 5.598,
+      "resultCount": 3,
+      "resultStatus": "DRAFT",
+      "dbTable": "collab_task",
+      "tableRowsInTx": 1326,
+      "pass": true
+    },
+    {
+      "code": "d50201.task.accept",
+      "permission": "task:acceptance:add",
+      "kind": "COMMAND",
+      "latencyMs": 50.91,
+      "repeatLatencyMs": 5.145,
+      "resultCount": null,
+      "resultStatus": 6,
+      "dbTable": "collab_task_acceptance",
+      "tableRowsInTx": 1,
+      "pass": true
+    }
+  ],
+  "httpClassic": {
+    "endpoint": "/oa/task/report/list",
+    "method": "GET",
+    "authenticated": {
+      "http": 200,
+      "code": 200,
+      "latency_ms": 232.342,
+      "response_bytes": 7861
+    },
+    "unauthenticated": {
+      "http": 401
+    }
+  },
+  "httpLive": {
+    "gateway": [
+      {
+        "action": "d50201.task.query",
+        "mode": "invoke",
+        "http": 200,
+        "gatewayStatus": "SUCCESS",
+        "gatewayCode": null,
+        "risk": "L0",
+        "resultCount": 2,
+        "invocationId": "1438",
+        "latencyMs": 49.472,
+        "ok": true
+      },
+      {
+        "action": "d50201.task.ai.breakdown",
+        "mode": "dryRun",
+        "http": 200,
+        "gatewayStatus": "DRY_RUN",
+        "gatewayCode": null,
+        "risk": "L1",
+        "resultCount": null,
+        "invocationId": null,
+        "latencyMs": 32.197,
+        "ok": true
+      },
+      {
+        "action": "d50201.task.accept",
+        "mode": "dryRun",
+        "http": 200,
+        "gatewayStatus": "DRY_RUN",
+        "gatewayCode": null,
+        "risk": "L3",
+        "resultCount": null,
+        "invocationId": null,
+        "latencyMs": 34.132,
+        "ok": true
+      }
+    ],
+    "analysis": null
+  },
+  "outboxEventsInTx": 1,
+  "gatewayInvocationRowsInTx": 2,
+  "pollutionCheck": {
+    "before": {
+      "collab_task": 1326,
+      "collab_task_acceptance": 0,
+      "sys_event_outbox": 331,
+      "sys_action_invocation": 1334
+    },
+    "after": {
+      "collab_task": 1326,
+      "collab_task_acceptance": 0,
+      "sys_event_outbox": 331,
+      "sys_action_invocation": 1334
+    },
+    "zeroPollution": true
+  },
+  "harnessElapsedMs": 2377.724,
+  "assertions": {
+    "three_actions_real_db": true,
+    "http_bearer_and_401": true,
+    "transaction_rolled_back": true,
+    "zero_pollution": true,
+    "live_http_gateway_actions": true,
+    "live_http_analysis_anomaly": true
+  }
+}

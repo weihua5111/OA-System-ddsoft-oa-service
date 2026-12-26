@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "日程标题，不超过200字"
+    },
+    "startTime": {
+      "type": "string",
+      "description": "开始时间 yyyy-MM-dd HH:mm"
+    },
+    "endTime": {
+      "type": "string",
+      "description": "结束时间 yyyy-MM-dd HH:mm，可空"
+    },
+    "content": {
+      "type": "string",
+      "description": "日程内容，可空"
+    },
+    "location": {
+      "type": "string",
+      "description": "地点，可空"
+    },
+    "allDay": {
+      "type": "boolean",
+      "description": "是否全天，默认否"
+    }
+  },
+  "required": [
+    "title",
+    "startTime"
+  ],
+  "additionalProperties": false
+}

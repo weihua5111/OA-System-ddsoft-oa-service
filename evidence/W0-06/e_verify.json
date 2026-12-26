@@ -1,0 +1,40 @@
+{
+  "task": "W0-06",
+  "check": "E-VERIFY(real-run)",
+  "status": "passed",
+  "executedAt": "2026-12-25T09:04:24+08:00",
+  "executionKind": "live_command_execution",
+  "commands": [
+    {
+      "command": "C:\\Users\\45113\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/ai-native/verify.py --task W0-06",
+      "exitCode": 0,
+      "durationMs": 1393,
+      "stdoutTail": "[verify:W0-06] PASS w006-d1-tri-state\n[verify:W0-06] PASSED\n",
+      "stderrTail": ""
+    },
+    {
+      "command": "C:\\Users\\45113\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -c import importlib.util,pathlib; p=pathlib.Path('scripts/ai-native/verify_w0.py'); s=importlib.util.spec_from_file_location('vw0', p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.verify_w006())",
+      "exitCode": 0,
+      "durationMs": 205,
+      "stdoutTail": "(True, 'D1 卡复用判定回写 25 处（>=25）、B.3.1 判定表在位、ADR-006 已记录')\n",
+      "stderrTail": ""
+    }
+  ],
+  "independentChecks": {
+    "docExists": true,
+    "docSha256": "9e4209a0d1cc4c2bdde90bfd706c32206ce1e32943fa6961aa55b6bda72f3bcb",
+    "reuseWritebackHits": 25,
+    "b331SectionPresent": true,
+    "adr006Exists": true,
+    "adr006Sha256": "37ca9f8af3dd97eda62eb68610eefe72fb514c196a2e0ef8a722a98b53124b78",
+    "adr006MentionsW006": true
+  },
+  "assertions": {
+    "reuse_writeback_at_least_25": true,
+    "b331_section_present": true,
+    "adr006_records_w006": true,
+    "verification_commands_exit_zero": true
+  },
+  "measurement": "真实执行 verify.py 与 verify_w006()，并以独立脚本复算文档复用判定命中数、B.3.1 与 ADR-006 记录",
+  "note": "证据等级说明：本卡为文档/流程一致性卡，E-A 指校验命令真实执行并记录实际 stdout/exitCode/文件哈希，而非仅阅读文本自述。"
+}

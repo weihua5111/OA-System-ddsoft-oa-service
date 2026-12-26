@@ -1,0 +1,46 @@
+{
+  "action": "workflow.inst.detail",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "流程详情与审批记录",
+  "business_definition": "按流程实例ID查询流程基本信息、步骤进度和审批意见（仅限本人发起或本人参与办理的流程）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:query"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.inst.detail.input.json",
+  "output_schema": "spec/schema/action/workflow.inst.detail.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

@@ -1,0 +1,194 @@
+{
+  "task": "D1-12-01",
+  "check": "E-E2E 模型端点上线评测门禁（fail-closed）真实链路",
+  "generatedAt": "2026-12-25T07:15:10+08:00",
+  "base": "http://127.0.0.1:8083",
+  "endpointCode": "live-gate-endpoint-1798154106",
+  "steps": [
+    {
+      "step": "register_explicit_active_should_be_denied",
+      "request": {
+        "code": "live-gate-endpoint-1798154106",
+        "provider": "live-provider",
+        "model": "live-model-v1",
+        "apiKeyRef": "secret://live-gate",
+        "capabilities": [
+          "chat"
+        ],
+        "dataRegion": "CN",
+        "quotaTokens": 1000,
+        "costPer1k": 0.01,
+        "status": "ACTIVE"
+      },
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MODEL_EVAL_GATE_FAILED] 模型端点未通过评测门禁，不得上线: no_eval_run",
+        "data": null,
+        "ms": 35.1
+      }
+    },
+    {
+      "step": "db_readback_after_denied",
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "step": "register_without_status_should_downgrade_to_gray",
+      "request": {
+        "code": "live-gate-endpoint-1798154106",
+        "provider": "live-provider",
+        "model": "live-model-v1",
+        "apiKeyRef": "secret://live-gate",
+        "capabilities": [
+          "chat"
+        ],
+        "dataRegion": "CN",
+        "quotaTokens": 1000,
+        "costPer1k": 0.01
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "code": "live-gate-endpoint-1798154106",
+          "provider": "live-provider",
+          "model": "live-model-v1",
+          "capabilities": [
+            "chat"
+          ],
+          "priority": "100",
+          "status": "GRAY",
+          "apiKeyRef": "secret://live-gate",
+          "apiKeyMasked": true,
+          "dataRegion": "CN",
+          "quotaTokens": "1000",
+          "costPer1k": "0.01",
+          "evalGate": {
+            "targetType": "MODEL",
+            "targetVersion": "live-model-v1",
+            "allowed": false,
+            "runId": null,
+            "reason": "no_eval_run",
+            "allChangesRequireEval": false,
+            "evalGateReusable": true,
+            "gateWiredPaths": [
+              "PromptSkill.approve",
+              "DigitalEmployee.transition(activate)",
+              "ModelGateway.registerEndpoint(ACTIVE)"
+            ],
+            "gatePendingPaths": [
+              "D3WfAiOrchestration.publish"
+            ],
+            "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+            "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+          },
+          "statusDowngraded": true,
+          "routable": false
+        },
+        "ms": 36.11
+      }
+    },
+    {
+      "step": "db_readback",
+      "rows": [
+        [
+          "live-gate-endpoint-1798154106",
+          "GRAY",
+          "CN"
+        ]
+      ]
+    },
+    {
+      "step": "route_should_not_pick_unevaluated_endpoint",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "capability": "chat",
+          "sensitiveData": false,
+          "requiredRegion": "CN",
+          "candidates": [],
+          "degraded": true,
+          "endpoint": null,
+          "fallback": "local-rules"
+        },
+        "ms": 15.94
+      }
+    },
+    {
+      "step": "endpoints_list",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": [
+          {
+            "code": "live-gate-endpoint-1798139801",
+            "provider": "live-provider",
+            "model": "live-model-v1",
+            "capabilities": [
+              "chat"
+            ],
+            "priority": "100",
+            "status": "GRAY",
+            "apiKeyRef": "secret://live-gate",
+            "apiKeyMasked": true,
+            "dataRegion": "CN",
+            "quotaTokens": "1000",
+            "costPer1k": "0.010000"
+          },
+          {
+            "code": "live-gate-endpoint-1798141762",
+            "provider": "live-provider",
+            "model": "live-model-v1",
+            "capabilities": [
+              "chat"
+            ],
+            "priority": "100",
+            "status": "GRAY",
+            "apiKeyRef": "secret://live-gate",
+            "apiKeyMasked": true,
+            "dataRegion": "CN",
+            "quotaTokens": "1000",
+            "costPer1k": "0.010000"
+          },
+          {
+            "code": "live-gate-endpoint-1798154106",
+            "provider": "live-provider",
+            "model": "live-model-v1",
+            "capabilities": [
+              "chat"
+            ],
+            "priority": "100",
+            "status": "GRAY",
+            "apiKeyRef": "secret://live-gate",
+            "apiKeyMasked": true,
+            "dataRegion": "CN",
+            "quotaTokens": "1000",
+            "costPer1k": "0.010000"
+          }
+        ],
+        "ms": 18.94
+      }
+    }
+  ],
+  "assertions": {
+    "explicit_active_denied_by_eval_gate": true,
+    "denied_request_persisted_nothing": true,
+    "implicit_register_downgraded_to_gray": true,
+    "response_reports_gate_and_routable": true,
+    "db_row_status_gray": true,
+    "route_excludes_unevaluated_endpoint": true
+  },
+  "notCovered": [
+    "门禁通过路径（落 ACTIVE）：需真实 MODEL 评测 run（PASSED + gatePassed），本机 5 个 WORKAI_AI_* 凭据全空，无法产生",
+    "E-PERF 路由/调用性能：本轮未测",
+    "多协议/重试/限流：非本卡本次取证范围"
+  ]
+}

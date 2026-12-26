@@ -30,6 +30,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -49,16 +51,25 @@ import static org.mockito.Mockito.mockStatic;
 @Tag("local")
 class D3RealDbIntegrationTest {
 
-    private static final String JDBC = "jdbc:postgresql://127.0.0.1:5432/postgres";
-    private static final String USER = "postgres";
-    private static final String PWD = "1258zaq";
-    private static final String SECRET = "it-signing-secret-key-0123456789-prod";
+    private static final String JDBC = setting("d3.it.jdbc", "D3_IT_JDBC",
+            "jdbc:postgresql://127.0.0.1:5432/postgres");
+    private static final String USER = setting("d3.it.user", "D3_IT_USER", "postgres");
+    // 密码与签名密钥不写死在代码里：只从系统属性或环境变量读取，缺省则整类跳过。
+    private static final String PWD = setting("d3.it.password", "D3_IT_PASSWORD", null);
+    private static final String SECRET = setting("d3.it.signingSecret", "D3_IT_SIGNING_SECRET", null);
     private static final String TENANT = "D3IT";
 
     private static SqlSessionFactory factory;
     private static PooledDataSource ds;
     private static final ObjectMapper OM = new ObjectMapper();
-    private static final D3SecuritySupport SEC = new D3SecuritySupport(SECRET);
+    private static D3SecuritySupport SEC;
+
+    private static String setting(String property, String env, String fallback) {
+        String value = System.getProperty(property);
+        if (value == null || value.isBlank()) value = System.getenv(env);
+        if (value == null || value.isBlank()) return fallback;
+        return value;
+    }
 
     private static final Set<String> PERMS = new HashSet<>(List.of(
             "dataquery:manage:list", "dataquery:manage:add", "database:sql:execute",
@@ -68,6 +79,10 @@ class D3RealDbIntegrationTest {
 
     @BeforeAll
     static void initDb() {
+        assumeTrue(PWD != null && SECRET != null,
+                "D3 real DB integration skipped: set -Dd3.it.password / -Dd3.it.signingSecret "
+                        + "or env D3_IT_PASSWORD / D3_IT_SIGNING_SECRET (credentials are never hardcoded)");
+        SEC = new D3SecuritySupport(SECRET);
         ds = new PooledDataSource("org.postgresql.Driver", JDBC, USER, PWD);
         ds.setPoolMaximumActiveConnections(40);
         MybatisConfiguration cfg = new MybatisConfiguration();
@@ -88,6 +103,7 @@ class D3RealDbIntegrationTest {
 
     @AfterAll
     static void closeDb() {
+        if (factory == null) return;
         try (SqlSession s = factory.openSession(true)) {
             s.getConnection().createStatement().execute(
                     "DELETE FROM sys_d3_confirmation WHERE tenant_id = '" + TENANT + "'");
@@ -101,8 +117,9 @@ class D3RealDbIntegrationTest {
                     "DELETE FROM sys_d3_teable_app WHERE tenant_id = '" + TENANT + "'");
         } catch (Exception ignored) {
             // 清理失败不影响验收结论
+        } finally {
+            if (ds != null) ds.forceCloseAll();
         }
-        ds.forceCloseAll();
     }
 
     private static LoginUser loginUser() {

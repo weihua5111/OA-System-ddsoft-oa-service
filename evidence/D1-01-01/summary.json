@@ -1,8 +1,8 @@
 {
   "task": "D1-01-01",
   "status": "passed",
-  "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
-  "verifiedAt": "2026-12-24T22:52:39+08:00",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-24T23:26:34+08:00",
   "checks": [
     {
       "name": "d1101-ontology-registry",
@@ -15,9 +15,13 @@
     "e_doc": "passed",
     "e_sec": "passed"
   },
-  "evidenceGrade": "E-B",
-  "method": "本体元模型清单、schemaLint 计数与端点契约静态核对",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实执行 --task --task D1-01-01（退出码 0，PASSED）+ 8083 在线服务运行态核对",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:26:06+08:00",
+    "verify": "PASSED"
+  }
 }

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "formName": {
+      "type": "string",
+      "description": "表单名称"
+    },
+    "groupName": {
+      "type": "string",
+      "description": "分组名称，可空"
+    },
+    "description": {
+      "type": "string",
+      "description": "说明，可空"
+    },
+    "content": {
+      "type": "string",
+      "description": "表单设计 JSON 内容，默认 {}"
+    }
+  },
+  "required": [
+    "formName"
+  ],
+  "additionalProperties": false
+}

@@ -1,12 +1,974 @@
 {
   "task": "D1-12-02",
+  "check": "E-E2E Prompt/Skill 注册-评测-灰度-回滚",
   "status": "passed",
-  "flow": [
-    "register DRAFT",
-    "submitEval",
-    "approve -> GRAY 10%",
-    "gray percent 100 -> ACTIVE, old DEPRECATED",
-    "rollback -> ROLLED_BACK + target ACTIVE"
+  "executionKind": "live_http_e2e",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "runId": "20261225094038",
+  "generatedAt": "2026-12-25T09:40:39+08:00",
+  "startedAt": "2026-12-25T09:40:38+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11202_prompt_eval.py",
+  "promptCode": "d11202-prompt-20261225094038",
+  "skillCode": "d11202-skill-20261225094038",
+  "evalSuites": {
+    "promptV1": "d11202-suite-p1-20261225094038",
+    "promptV2": "d11202-suite-p2-20261225094038",
+    "skill": "d11202-suite-sk-20261225094038"
+  },
+  "evalRunIds": {
+    "promptV1": "64",
+    "promptV2": "65",
+    "skill": "66"
+  },
+  "grayBuckets": {
+    "lowKey": "d11202-bucket-13",
+    "lowBucket": 0,
+    "highKey": "d11202-bucket-0",
+    "highBucket": 82
+  },
+  "rollback": {
+    "elapsedMs": 155.12,
+    "budgetSeconds": "300",
+    "rolledBackFrom": "1.1.0",
+    "version": "1.0.0",
+    "status": "ACTIVE"
+  },
+  "steps": [
+    {
+      "step": "setup_task_for_skill_eval",
+      "request": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 2359.3,
+        "data": "103"
+      }
+    },
+    {
+      "step": "register_prompt_v1_eval_suite",
+      "request": "POST /evalops/suites",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 89.1,
+        "data": {
+          "code": "d11202-suite-p1-20261225094038",
+          "name": "D1-12-02 PROMPT v1.0.0 评测套件",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "1.0"
+        }
+      }
+    },
+    {
+      "step": "run_prompt_v1_eval_suite_real_model",
+      "request": "POST /evalops/suites/{code}/run",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1689.23,
+        "data": {
+          "runId": "64",
+          "suiteCode": "d11202-suite-p1-20261225094038",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "1.0000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "1772d1522cfede2b6441e3898772be705096c0aaefaa3fcc966eade4cb4f47fa"
+        }
+      }
+    },
+    {
+      "step": "register_prompt_v1_draft",
+      "request": "POST /prompt-skills",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 34.37,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-p1-20261225094038",
+          "evalStatus": "PENDING",
+          "evalScore": "0",
+          "trafficPercent": "0",
+          "status": "DRAFT",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approvedBy": null,
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "negative_submit_score_only_rejected",
+      "request": "POST /prompt-skills/{code}/{version}/eval {score}",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[PS_EVAL_REQUIRED] 不再接受调用方传入评测分数，必须提交真实评测运行 evalRunId",
+        "ms": 20.59,
+        "data": null
+      }
+    },
+    {
+      "step": "negative_approve_before_eval_rejected",
+      "request": "POST /prompt-skills/{code}/{version}/approve",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[PS_EVAL_NOT_PASSED] 未评测通过不得上线",
+        "ms": 23.99,
+        "data": null
+      }
+    },
+    {
+      "step": "negative_submit_unknown_eval_run_rejected",
+      "request": "POST /prompt-skills/{code}/{version}/eval unknown runId",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[PS_EVAL_RUN_NOT_FOUND] 评测运行不存在: 999999999",
+        "ms": 50.99,
+        "data": null
+      }
+    },
+    {
+      "step": "submit_prompt_v1_eval_with_real_run",
+      "request": "POST /prompt-skills/{code}/1.0.0/eval {evalRunId}",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 70.2,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-p1-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "0",
+          "status": "REVIEWED",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approvedBy": null,
+          "rolledBackFrom": null,
+          "evalRunId": "64",
+          "runStatus": "PASSED",
+          "passed": true
+        }
+      }
+    },
+    {
+      "step": "approve_prompt_v1_gray_10",
+      "request": "POST /prompt-skills/{code}/1.0.0/approve",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 45.73,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-p1-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "10",
+          "status": "GRAY",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approvedBy": "1",
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "gray_prompt_v1_to_100_active",
+      "request": "POST /prompt-skills/{code}/1.0.0/gray {percent:100}",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 75.06,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-p1-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "100",
+          "status": "ACTIVE",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approvedBy": "1",
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "resolve_prompt_v1_active",
+      "request": "GET /prompt-skills/{code}/resolve?bucketKey=...",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 40.09,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "content": "你是 OA 助手 v1，请简洁回答。",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "trafficPercent": "100",
+          "bucket": "82",
+          "evalStatus": "PASSED",
+          "source": "ACTIVE",
+          "traceable": true,
+          "traceTable": "sys_ops_action_event"
+        }
+      }
+    },
+    {
+      "step": "register_prompt_v2_eval_suite",
+      "request": "POST /evalops/suites",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 78.3,
+        "data": {
+          "code": "d11202-suite-p2-20261225094038",
+          "name": "D1-12-02 PROMPT v1.1.0 评测套件",
+          "targetType": "PROMPT",
+          "targetVersion": "1.1.0",
+          "cases": "2",
+          "threshold": "1.0"
+        }
+      }
+    },
+    {
+      "step": "run_prompt_v2_eval_suite_real_model",
+      "request": "POST /evalops/suites/{code}/run",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1658.88,
+        "data": {
+          "runId": "65",
+          "suiteCode": "d11202-suite-p2-20261225094038",
+          "targetType": "PROMPT",
+          "targetVersion": "1.1.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "1.0000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "270f958e66e07e16e7eb9194983387e55bce3afd5a418838c762e6520a3eef93"
+        }
+      }
+    },
+    {
+      "step": "register_prompt_v2_draft",
+      "request": "POST /prompt-skills",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 55.66,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v2",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "evalSuite": "d11202-suite-p2-20261225094038",
+          "evalStatus": "PENDING",
+          "evalScore": "0",
+          "trafficPercent": "0",
+          "status": "DRAFT",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "approvedBy": null,
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "submit_prompt_v2_eval_with_real_run",
+      "request": "POST /prompt-skills/{code}/1.1.0/eval {evalRunId}",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 79.72,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v2",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "evalSuite": "d11202-suite-p2-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "0",
+          "status": "REVIEWED",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "approvedBy": null,
+          "rolledBackFrom": null,
+          "evalRunId": "65",
+          "runStatus": "PASSED",
+          "passed": true
+        }
+      }
+    },
+    {
+      "step": "approve_prompt_v2_gray_10",
+      "request": "POST /prompt-skills/{code}/1.1.0/approve",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 96.78,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v2",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "evalSuite": "d11202-suite-p2-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "10",
+          "status": "GRAY",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "approvedBy": "1",
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "resolve_gray_bucket_in_10",
+      "request": "GET /prompt-skills/{code}/resolve?bucketKey=d11202-bucket-13",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 175.41,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "content": "你是 OA 助手 v1.1，请简洁回答并标注版本号。",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "trafficPercent": "10",
+          "bucket": "0",
+          "evalStatus": "PASSED",
+          "source": "GRAY",
+          "traceable": true,
+          "traceTable": "sys_ops_action_event"
+        }
+      }
+    },
+    {
+      "step": "resolve_active_bucket_out_10",
+      "request": "GET /prompt-skills/{code}/resolve?bucketKey=d11202-bucket-0",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 133.12,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "content": "你是 OA 助手 v1，请简洁回答。",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "trafficPercent": "100",
+          "bucket": "82",
+          "evalStatus": "PASSED",
+          "source": "ACTIVE",
+          "traceable": true,
+          "traceTable": "sys_ops_action_event"
+        }
+      }
+    },
+    {
+      "step": "gray_prompt_v2_to_100_active",
+      "request": "POST /prompt-skills/{code}/1.1.0/gray {percent:100}",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 100.17,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v2",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "evalSuite": "d11202-suite-p2-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "100",
+          "status": "ACTIVE",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "approvedBy": "1",
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "versions_after_v2_active",
+      "request": "GET /prompt-skills/versions?code=...",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 44.73,
+        "data": [
+          {
+            "code": "d11202-prompt-20261225094038",
+            "name": "D1-12-02 Prompt v2",
+            "kind": "PROMPT",
+            "version": "1.1.0",
+            "evalSuite": "d11202-suite-p2-20261225094038",
+            "evalStatus": "PASSED",
+            "evalScore": "1.0000",
+            "trafficPercent": "100",
+            "status": "ACTIVE",
+            "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+            "approvedBy": "1",
+            "rolledBackFrom": null
+          },
+          {
+            "code": "d11202-prompt-20261225094038",
+            "name": "D1-12-02 Prompt v1",
+            "kind": "PROMPT",
+            "version": "1.0.0",
+            "evalSuite": "d11202-suite-p1-20261225094038",
+            "evalStatus": "PASSED",
+            "evalScore": "1.0000",
+            "trafficPercent": "0",
+            "status": "DEPRECATED",
+            "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+            "approvedBy": "1",
+            "rolledBackFrom": null
+          }
+        ]
+      }
+    },
+    {
+      "step": "rollback_prompt_to_v1",
+      "request": "POST /prompt-skills/{code}/rollback?toVersion=1.0.0",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 54.43,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-p1-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "100",
+          "status": "ACTIVE",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approvedBy": "1",
+          "rolledBackFrom": "1.1.0",
+          "rollbackTimeBudgetSeconds": "300"
+        }
+      }
+    },
+    {
+      "step": "versions_after_rollback",
+      "request": "GET /prompt-skills/versions?code=...",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 19.48,
+        "data": [
+          {
+            "code": "d11202-prompt-20261225094038",
+            "name": "D1-12-02 Prompt v2",
+            "kind": "PROMPT",
+            "version": "1.1.0",
+            "evalSuite": "d11202-suite-p2-20261225094038",
+            "evalStatus": "PASSED",
+            "evalScore": "1.0000",
+            "trafficPercent": "0",
+            "status": "ROLLED_BACK",
+            "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+            "approvedBy": "1",
+            "rolledBackFrom": null
+          },
+          {
+            "code": "d11202-prompt-20261225094038",
+            "name": "D1-12-02 Prompt v1",
+            "kind": "PROMPT",
+            "version": "1.0.0",
+            "evalSuite": "d11202-suite-p1-20261225094038",
+            "evalStatus": "PASSED",
+            "evalScore": "1.0000",
+            "trafficPercent": "100",
+            "status": "ACTIVE",
+            "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+            "approvedBy": "1",
+            "rolledBackFrom": "1.1.0"
+          }
+        ]
+      }
+    },
+    {
+      "step": "resolve_after_rollback_bucket_in_10",
+      "request": "GET /prompt-skills/{code}/resolve?bucketKey=d11202-bucket-13",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 47.23,
+        "data": {
+          "code": "d11202-prompt-20261225094038",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "content": "你是 OA 助手 v1，请简洁回答。",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "trafficPercent": "100",
+          "bucket": "0",
+          "evalStatus": "PASSED",
+          "source": "ACTIVE",
+          "traceable": true,
+          "traceTable": "sys_ops_action_event"
+        }
+      }
+    },
+    {
+      "step": "register_skill_eval_suite",
+      "request": "POST /evalops/suites",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 80.8,
+        "data": {
+          "code": "d11202-suite-sk-20261225094038",
+          "name": "D1-12-02 SKILL v1.0.0 评测套件",
+          "targetType": "SKILL",
+          "targetVersion": "1.0.0",
+          "cases": "1",
+          "threshold": "1.0"
+        }
+      }
+    },
+    {
+      "step": "run_skill_eval_suite_via_action_gateway_dryrun",
+      "request": "POST /evalops/suites/{code}/run",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 135.11,
+        "data": {
+          "runId": "66",
+          "suiteCode": "d11202-suite-sk-20261225094038",
+          "targetType": "SKILL",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "1",
+            "passed": "1",
+            "failed": "0",
+            "threshold": "1.0000",
+            "score": "1.0000",
+            "executed": "1",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_action_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "dce6156c34b6dfbee42e8f94526259f7e15532196b04443951c24e53cad838fe"
+        }
+      }
+    },
+    {
+      "step": "register_skill_draft",
+      "request": "POST /prompt-skills",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 38.3,
+        "data": {
+          "code": "d11202-skill-20261225094038",
+          "name": "D1-12-02 Skill v1",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-sk-20261225094038",
+          "evalStatus": "PENDING",
+          "evalScore": "0",
+          "trafficPercent": "0",
+          "status": "DRAFT",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "approvedBy": null,
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "submit_skill_eval_with_real_run",
+      "request": "POST /prompt-skills/{code}/1.0.0/eval {evalRunId}",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 36.41,
+        "data": {
+          "code": "d11202-skill-20261225094038",
+          "name": "D1-12-02 Skill v1",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-sk-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "0",
+          "status": "REVIEWED",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "approvedBy": null,
+          "rolledBackFrom": null,
+          "evalRunId": "66",
+          "runStatus": "PASSED",
+          "passed": true
+        }
+      }
+    },
+    {
+      "step": "approve_skill_gray_10",
+      "request": "POST /prompt-skills/{code}/1.0.0/approve",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 43.85,
+        "data": {
+          "code": "d11202-skill-20261225094038",
+          "name": "D1-12-02 Skill v1",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-sk-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "10",
+          "status": "GRAY",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "approvedBy": "1",
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "gray_skill_to_100_active",
+      "request": "POST /prompt-skills/{code}/1.0.0/gray {percent:100}",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 32.41,
+        "data": {
+          "code": "d11202-skill-20261225094038",
+          "name": "D1-12-02 Skill v1",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "evalSuite": "d11202-suite-sk-20261225094038",
+          "evalStatus": "PASSED",
+          "evalScore": "1.0000",
+          "trafficPercent": "100",
+          "status": "ACTIVE",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "approvedBy": "1",
+          "rolledBackFrom": null
+        }
+      }
+    },
+    {
+      "step": "resolve_skill_active",
+      "request": "GET /prompt-skills/{code}/resolve?bucketKey=...",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 27.4,
+        "data": {
+          "code": "d11202-skill-20261225094038",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "content": "{\"skill\":\"d11202\",\"steps\":[\"collab.task.comment.add\"]}",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "trafficPercent": "100",
+          "bucket": "0",
+          "evalStatus": "PASSED",
+          "source": "ACTIVE",
+          "traceable": true,
+          "traceTable": "sys_ops_action_event"
+        }
+      }
+    }
   ],
-  "rollbackSlaSeconds": 300
+  "assertions": {
+    "prompt_v1_real_eval_passed": true,
+    "prompt_v1_registered_draft": true,
+    "submit_score_only_rejected": true,
+    "approve_before_eval_rejected": true,
+    "submit_unknown_eval_run_rejected": true,
+    "prompt_v1_submit_eval_backfills_passed_from_run": true,
+    "prompt_v1_approve_enters_gray_10": true,
+    "prompt_v1_gray_to_100_active": true,
+    "resolve_prompt_v1_active_and_traceable": true,
+    "prompt_v2_real_eval_passed": true,
+    "prompt_v2_registered_draft": true,
+    "prompt_v2_submit_eval_passed": true,
+    "prompt_v2_approve_gray_10": true,
+    "gray_resolve_bucket_in_10_hits_v2": true,
+    "gray_resolve_bucket_out_10_hits_v1": true,
+    "prompt_v2_active_and_v1_deprecated": true,
+    "rollback_to_v1_restores_active_within_budget": true,
+    "rollback_marks_v2_rolled_back": true,
+    "resolve_after_rollback_returns_v1": true,
+    "skill_real_eval_passed_via_action_dryrun": true,
+    "skill_submit_eval_approve_active_resolve": true,
+    "db_readback_prompt_skill_consistent": true,
+    "resolve_trace_rows_persisted": true
+  },
+  "dbReadback": {
+    "sys_prompt_skill": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "ps_id": 12,
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "eval_suite": "d11202-suite-p1-20261225094038",
+          "eval_status": "PASSED",
+          "eval_score": 1.0,
+          "traffic_percent": 100,
+          "status": "ACTIVE",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approved_by": 1,
+          "rolled_back_from": "1.1.0",
+          "created_at": "2026-12-25 09:40:43"
+        },
+        {
+          "ps_id": 13,
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v2",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "eval_suite": "d11202-suite-p2-20261225094038",
+          "eval_status": "PASSED",
+          "eval_score": 1.0,
+          "traffic_percent": 0,
+          "status": "ROLLED_BACK",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "approved_by": 1,
+          "rolled_back_from": null,
+          "created_at": "2026-12-25 09:40:46"
+        },
+        {
+          "ps_id": 14,
+          "code": "d11202-skill-20261225094038",
+          "name": "D1-12-02 Skill v1",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "eval_suite": "d11202-suite-sk-20261225094038",
+          "eval_status": "PASSED",
+          "eval_score": 1.0,
+          "traffic_percent": 100,
+          "status": "ACTIVE",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "approved_by": 1,
+          "rolled_back_from": null,
+          "created_at": "2026-12-25 09:40:49"
+        }
+      ]
+    },
+    "sys_eval_run": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "run_id": 64,
+          "suite_code": "d11202-suite-p1-20261225094038",
+          "target_type": "PROMPT",
+          "target_version": "1.0.0",
+          "status": "PASSED",
+          "score": 1.0,
+          "gate_passed": true,
+          "report_json": {
+            "score": "1.0000",
+            "total": "2",
+            "failed": "0",
+            "passed": "2",
+            "executed": "2",
+            "threshold": "1.0000",
+            "unexecuted": "0",
+            "executionMode": "kernel_model_gateway_executor",
+            "missingActual": "0",
+            "suppliedActual": "0"
+          },
+          "created_at": "2026-12-25 09:40:43"
+        },
+        {
+          "run_id": 65,
+          "suite_code": "d11202-suite-p2-20261225094038",
+          "target_type": "PROMPT",
+          "target_version": "1.1.0",
+          "status": "PASSED",
+          "score": 1.0,
+          "gate_passed": true,
+          "report_json": {
+            "score": "1.0000",
+            "total": "2",
+            "failed": "0",
+            "passed": "2",
+            "executed": "2",
+            "threshold": "1.0000",
+            "unexecuted": "0",
+            "executionMode": "kernel_model_gateway_executor",
+            "missingActual": "0",
+            "suppliedActual": "0"
+          },
+          "created_at": "2026-12-25 09:40:46"
+        },
+        {
+          "run_id": 66,
+          "suite_code": "d11202-suite-sk-20261225094038",
+          "target_type": "SKILL",
+          "target_version": "1.0.0",
+          "status": "PASSED",
+          "score": 1.0,
+          "gate_passed": true,
+          "report_json": {
+            "score": "1.0000",
+            "total": "1",
+            "failed": "0",
+            "passed": "1",
+            "executed": "1",
+            "threshold": "1.0000",
+            "unexecuted": "0",
+            "executionMode": "kernel_action_gateway_executor",
+            "missingActual": "0",
+            "suppliedActual": "0"
+          },
+          "created_at": "2026-12-25 09:40:48"
+        }
+      ]
+    },
+    "sys_ops_action_event": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "event_id": 211,
+          "action": "prompt.resolve",
+          "target": "d11202-skill-20261225094038",
+          "result": "SUCCESS",
+          "detail": "{\"code\":\"d11202-skill-20261225094038\",\"fallback\":false,\"bucketKeyHash\":\"2fef0bf92c425165\",\"kind\":\"SKILL\",\"version\":\"1.0.0\",\"checksum\":\"a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de\",\"source\":\"ACTIVE\",\"trafficPercent\":100,\"bucket\":0}",
+          "occurred_at": "2026-12-25 09:40:49"
+        },
+        {
+          "event_id": 210,
+          "action": "prompt.resolve",
+          "target": "d11202-prompt-20261225094038",
+          "result": "SUCCESS",
+          "detail": "{\"code\":\"d11202-prompt-20261225094038\",\"fallback\":false,\"bucketKeyHash\":\"2fef0bf92c425165\",\"kind\":\"PROMPT\",\"version\":\"1.0.0\",\"checksum\":\"4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40\",\"source\":\"ACTIVE\",\"trafficPercent\":100,\"bucket\":0}",
+          "occurred_at": "2026-12-25 09:40:48"
+        },
+        {
+          "event_id": 209,
+          "action": "prompt.resolve",
+          "target": "d11202-prompt-20261225094038",
+          "result": "SUCCESS",
+          "detail": "{\"code\":\"d11202-prompt-20261225094038\",\"fallback\":false,\"bucketKeyHash\":\"be526f3d3aa28206\",\"kind\":\"PROMPT\",\"version\":\"1.0.0\",\"checksum\":\"4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40\",\"source\":\"ACTIVE\",\"trafficPercent\":100,\"bucket\":82}",
+          "occurred_at": "2026-12-25 09:40:47"
+        },
+        {
+          "event_id": 208,
+          "action": "prompt.resolve",
+          "target": "d11202-prompt-20261225094038",
+          "result": "SUCCESS",
+          "detail": "{\"code\":\"d11202-prompt-20261225094038\",\"fallback\":false,\"bucketKeyHash\":\"2fef0bf92c425165\",\"kind\":\"PROMPT\",\"version\":\"1.1.0\",\"checksum\":\"327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e\",\"source\":\"GRAY\",\"trafficPercent\":10,\"bucket\":0}",
+          "occurred_at": "2026-12-25 09:40:47"
+        },
+        {
+          "event_id": 205,
+          "action": "prompt.resolve",
+          "target": "d11202-prompt-20261225094038",
+          "result": "SUCCESS",
+          "detail": "{\"code\":\"d11202-prompt-20261225094038\",\"fallback\":false,\"bucketKeyHash\":\"be526f3d3aa28206\",\"kind\":\"PROMPT\",\"version\":\"1.0.0\",\"checksum\":\"4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40\",\"source\":\"ACTIVE\",\"trafficPercent\":100,\"bucket\":82}",
+          "occurred_at": "2026-12-25 09:40:44"
+        }
+      ]
+    }
+  },
+  "requestSummary": {
+    "totalHttpCalls": 30,
+    "httpErrors": 0,
+    "rateLimited429Retries": 0
+  },
+  "measurement": "真实 HTTP 调用 8083 在线服务：/evalops/suites 注册并运行 PROMPT(v1/v1.1) 与 SKILL 评测套件（PROMPT 用例经模型网关真实调用上游模型；SKILL 用例经 Action 网关 dry-run 真实执行），/prompt-skills 注册版本、提交真实 evalRunId 回填评分、approve 进入 10% 灰度、gray 100% 全量、resolve 按 bucketKey 分流断言、rollback 计时回滚；psql 回读 sys_prompt_skill / sys_eval_run / sys_ops_action_event",
+  "notCovered": [
+    "浏览器/前端页面未纳入本卡 E2E（browserE2e=false）",
+    "rollback 计时为 8083 HTTP 实测耗时，未做故障注入与并发回滚压测"
+  ],
+  "knownDefects": [
+    "EvalOpsActionService 为类级 @Transactional：executeSuite 的 action 用例在 try/catch 中调用 actionGateway.invoke，一旦 Action 网关抛异常（如显式传 actionVersion 命中 sys_action_definition 空表返回 ACTION_VERSION_NOT_FOUND），共享事务被标记 rollback-only，即使 catch 后 runSuite 提交仍抛 UnexpectedRollbackException，导致 HTTP 200/code 500 且 sys_eval_run 无记录（本次未改 Java，改为不传 actionVersion 由 spec 契约解析验证通过）",
+    "sys_action_definition 表为空，Action 契约实际由 spec/actions 文件加载；显式按版本号解析会失败"
+  ]
 }

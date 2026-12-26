@@ -57,11 +57,31 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         wrapper.eq(StringUtils.isNotBlank(projectType), StudioProjectPO::getProjectType, projectType);
         wrapper.eq(StringUtils.isNotBlank(starred), StudioProjectPO::getStarred, starred);
         // 非管理员列表只返回本人创建的项目，防止跨用户越权枚举
-        wrapper.eq(userId != null, StudioProjectPO::getCreateBy, userId);
+        // create_by 为 varchar，必须绑定字符串，否则 PostgreSQL 会报 varchar = bigint 无匹配操作符
+        wrapper.eq(userId != null, StudioProjectPO::getCreateBy, userId == null ? null : String.valueOf(userId));
         wrapper.orderByDesc(StudioProjectPO::getUpdateTime);
         IPage<StudioProjectPO> result = studioProjectMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
         return PageResult.of(StudioProjectConverter.toDomainList(result.getRecords()),
                 result.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public List<StudioProject> selectAccessibleList(String projectName, Long userId, int limit) {
+        if (userId == null || limit <= 0) {
+            return List.of();
+        }
+        String uid = String.valueOf(userId);
+        LambdaQueryWrapper<StudioProjectPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioProjectPO::getDelFlag, NOT_DELETED)
+               .like(StringUtils.isNotBlank(projectName), StudioProjectPO::getProjectName, projectName)
+               .and(w -> w.eq(StudioProjectPO::getCreateBy, uid)
+                       .or()
+                       .exists("SELECT 1 FROM studio_member m WHERE m.project_id = CAST(studio_project.id AS VARCHAR) "
+                               + "AND m.user_id = {0} AND COALESCE(m.del_flag, '0') = '0'", uid))
+               .orderByDesc(StudioProjectPO::getUpdateTime)
+               .orderByDesc(StudioProjectPO::getId);
+        Page<StudioProjectPO> page = new Page<>(1, limit, false);
+        return StudioProjectConverter.toDomainList(studioProjectMapper.selectPage(page, wrapper).getRecords());
     }
 
     @Override

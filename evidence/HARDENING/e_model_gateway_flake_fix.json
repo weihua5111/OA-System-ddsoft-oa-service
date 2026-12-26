@@ -1,0 +1,17 @@
+{
+  "id": "model-gateway-flake-fix-20261225",
+  "fixedAt": "2026-12-25T08:25:00+08:00",
+  "target": "flowengine-server/src/test/java/org/flowengine/system/integration/ModelGatewayLocalStubIntegrationTest.java",
+  "test": "timeoutPolicyIsEnforcedAndDegradesWithoutRetry",
+  "rootCause": "客户端 150ms 读超时可能在本地 HttpServer 工作线程执行 hits.incrementAndGet() 前返回，测试直接断言 hits==1 导致高负载下偶发 expected 1 but was 0；同时耗时上限 600ms 对并行构建负载过于敏感。",
+  "fix": [
+    "增加 CountDownLatch requestArrived：服务端受理请求后 countDown，测试在客户端降级返回后 await(5s) 再断言 hits==1，确保验证的是“已到达上游且未重试”。",
+    "上游模拟延迟从 700ms 提升到 1500ms，超时耗时断言上限从 600ms 调整为 1000ms，保留读超时 150ms 的明确区分度并降低调度抖动误判。"
+  ],
+  "verification": {
+    "compile": "javac -encoding UTF-8（JDK 25.0.4.1）编译通过",
+    "singleRun": "JUnit Platform：8 tests found, 8 successful, 0 failed, 0 skipped",
+    "stress": "连续 10 轮运行：10/10 轮成功，0 失败",
+    "environmentNote": "当前原仓库 flowengine-server 单模块 Maven 编译被其他 AI 并行改动 D2NoticeActionPort/D2ActionDelegateImpl 阻塞；本轮使用当前编译产物与 JUnit Platform 直接验证该测试类。"
+  }
+}

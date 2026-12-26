@@ -1,22 +1,236 @@
 {
   "task": "D1-06-03",
+  "check": "E-TRACE Agent Mesh / Action 网关 调用链与 psql 回读",
+  "runId": "20261225092929-f1b2de",
+  "generatedAt": "2026-12-25T09:29:30+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "03f800e2",
   "status": "passed",
-  "pathFields": [
-    "seq",
-    "from",
-    "to",
-    "action",
-    "messageId",
-    "status"
-  ],
-  "blackboardItems": [
-    "messageId",
-    "agent",
-    "action",
-    "payload"
-  ],
-  "endpoints": [
-    "GET /agent-mesh/collabs/{collabId}",
-    "GET /agent-mesh/collabs"
-  ]
+  "httpE2e": true,
+  "dbE2e": true,
+  "executionKind": "real HTTP responses + psql SELECT readback",
+  "dbReadback": {
+    "sys_mesh_agent": [
+      {
+        "agent_id": 12,
+        "code": "mesh_live_03f800e2_a",
+        "name": "Mesh 探针全能 Agent",
+        "owner": "live-probe",
+        "status": "ACTIVE",
+        "version": "1.0.0",
+        "capabilities": [
+          "capability.roster",
+          "model.route",
+          "knowledge.search",
+          "personal.memory.context",
+          "agent.task.create",
+          "automation.run",
+          "workai.entry"
+        ],
+        "permissions": [
+          "capability.roster",
+          "model.route",
+          "knowledge.search",
+          "personal.memory.context",
+          "agent.task.create",
+          "automation.run",
+          "workai.entry"
+        ],
+        "created_at": "2026-12-25 09:29:31"
+      },
+      {
+        "agent_id": 13,
+        "code": "mesh_live_03f800e2_b",
+        "name": "Mesh 探针有限权限 Agent",
+        "owner": "live-probe",
+        "status": "ACTIVE",
+        "version": "1.0.0",
+        "capabilities": [
+          "capability.roster"
+        ],
+        "permissions": [],
+        "created_at": "2026-12-25 09:29:31"
+      },
+      {
+        "agent_id": 14,
+        "code": "mesh_live_03f800e2_c",
+        "name": "Mesh 探针会议 Agent",
+        "owner": "live-probe",
+        "status": "ACTIVE",
+        "version": "1.0.0",
+        "capabilities": [
+          "meeting.list"
+        ],
+        "permissions": [
+          "meeting.list"
+        ],
+        "created_at": "2026-12-25 09:29:31"
+      }
+    ],
+    "sys_mesh_collab": [
+      {
+        "collab_id": 9,
+        "scenario": "approval",
+        "goal": "Agent Mesh 审批协作演练 03f800e2",
+        "status": "WAITING_HUMAN",
+        "initiator_agent": "orchestrator",
+        "current_agent": "orchestrator",
+        "version": 2,
+        "hops": 0,
+        "max_hops": 8,
+        "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+        "correlation_id": "05f29511-34c7-4c02-90a0-4dd213fdd72a",
+        "blackboard_json": {
+          "step": "cas2",
+          "items": [],
+          "liveProbe": "03f800e2",
+          "seenMessages": []
+        },
+        "path_json": [],
+        "result_json": {
+          "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+          "escalation": "human_review"
+        },
+        "created_at": "2026-12-25 09:29:35",
+        "updated_at": "2026-12-25 09:29:37"
+      }
+    ],
+    "sys_action_invocation_functional": [
+      {
+        "invocation_id": 402,
+        "request_key": "mesh-20261225092929-f1b2de-fn-00-roster",
+        "action_code": "capability.roster",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 56,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-00-roster",
+        "params_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "result_digest": "d9e48daddda9a577d826d2047198b18c3ff11929f4681d01581780abea60cfd3",
+        "created_at": "2026-12-25 09:29:32"
+      },
+      {
+        "invocation_id": 403,
+        "request_key": "mesh-20261225092929-f1b2de-fn-01-model",
+        "action_code": "model.route",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 45,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-01-model",
+        "params_digest": "1c7a1040e24957ea4b038a65a28dbc0b8e2e03524dee3c02a0c59c4f588c1965",
+        "result_digest": "fb87d17fe4a027823d45b5910595ff90e7f4a6dbcfdd8682d49c3e311149c9f6",
+        "created_at": "2026-12-25 09:29:32"
+      },
+      {
+        "invocation_id": 404,
+        "request_key": "mesh-20261225092929-f1b2de-fn-02-kb",
+        "action_code": "knowledge.search",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 73,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-02-kb",
+        "params_digest": "9dcf8c082a70e9f5f83d141d2664f710d33f0d0fd36e0d5be88da44d1e456e7d",
+        "result_digest": "967e764dc61b59086c30d89bf9d8487a880799b219ceb037744d098188b6e9e7",
+        "created_at": "2026-12-25 09:29:33"
+      },
+      {
+        "invocation_id": 405,
+        "request_key": "mesh-20261225092929-f1b2de-fn-03-memory",
+        "action_code": "personal.memory.context",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 102,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-03-memory",
+        "params_digest": "bc0d9e9bfd5d6819e5197214a8cfd1dfe6507f5324d915f7efdd7445955f170c",
+        "result_digest": "f41d06f820006c2089b2088d2e3432c1c60082ebea451d9053837e08f3ac7232",
+        "created_at": "2026-12-25 09:29:33"
+      },
+      {
+        "invocation_id": 406,
+        "request_key": "mesh-20261225092929-f1b2de-fn-04-agent_task",
+        "action_code": "agent.task.create",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 95,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-04-agent_task",
+        "params_digest": "fc8eea00f96b4843bb02a52665e4df188b68d796ab557b45ceecb477fc14d361",
+        "result_digest": "e030af49f438f073352fdc0c4965212696204d7b53b0106972960f32cd6efc57",
+        "created_at": "2026-12-25 09:29:33"
+      },
+      {
+        "invocation_id": 407,
+        "request_key": "mesh-20261225092929-f1b2de-fn-05-automation",
+        "action_code": "automation.run",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 150,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-05-automation",
+        "params_digest": "60ed0e51fb983f6db0aadfa6de85bf7b0ac810523ba54695e5d294a6a96aa340",
+        "result_digest": "e8a636d6e35e10c2de321167ccb69260a3838ebdcf5e68070a324747c981dcc0",
+        "created_at": "2026-12-25 09:29:34"
+      },
+      {
+        "invocation_id": 408,
+        "request_key": "mesh-20261225092929-f1b2de-fn-06-workai",
+        "action_code": "workai.entry",
+        "status": "SUCCESS",
+        "caller": "agent-mesh-live",
+        "agent_allowed": false,
+        "duration_ms": 80,
+        "trace_id": "mesh-20261225092929-f1b2de-fn-06-workai",
+        "params_digest": "f303b8ece1f611d1b69695cddf987a0d1c674bcda5d79b7d93843a862162dd31",
+        "result_digest": "5824605e68c79aca56abcbc596b6d0c6897744317da1eb33163e5999848ea42b",
+        "created_at": "2026-12-25 09:29:34"
+      }
+    ],
+    "sys_agent_os_task_created": [
+      {
+        "task_id": 191,
+        "task_type": "generic",
+        "intent": "live.mesh.delegate",
+        "goal": "Mesh 跨模块委托任务 03f800e2",
+        "status": "CREATED",
+        "token_budget": 8000,
+        "created_at": "2026-12-25 09:29:33"
+      },
+      {
+        "task_id": 192,
+        "task_type": "generic",
+        "intent": "generic",
+        "goal": "Mesh 自动化委托 03f800e2",
+        "status": "CREATED",
+        "token_budget": 8000,
+        "created_at": "2026-12-25 09:29:34"
+      }
+    ]
+  },
+  "auditEndpoint": {
+    "http": 200,
+    "code": 200,
+    "msg": "操作成功",
+    "ms": 240.979,
+    "data": {
+      "_truncated": true,
+      "bytes": 4407,
+      "_preview": "{\"total\": \"10\", \"piiStored\": false, \"items\": [{\"invocationId\": \"428\", \"action\": \"capability.roster\", \"version\": \"1.0.0\", \"risk\": \"L0\", \"caller\": \"agent-mesh-perf\", \"agentAllowed\": false, \"status\": \"SUCCESS\", \"paramsDigest\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"resultDigest\": \"d9e48daddda9a577d826d2047198b18c3ff11929f4681d01581780abea60cfd3\", \"durationMs\": \"112\", \"traceId\": \"mesh-20261225092929-f1b2de-perf-19\", \"createdAt\": \"2026-12-25 09:29:53\"}, {\"invocationId\": \"427\", \"action\": \"capability.roster\", \"version\": \"1.0.0\", \"risk\": \"L0\", \"caller\": \"agent-mesh-perf\", \"agentAllowed\": false, \"status\": \"SUCCESS\", \"paramsDigest\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"resultDigest\": \"d9e48daddda9a577d826d2047198b18c3ff11929f4681d01581780abea60cfd3\", \"durationMs\": \"48\", \"traceId\": \"mesh-20261225092929-f1b2de-perf-18\", \"createdAt\": \"2026-12-25 09:29:53\"}, {\"invocationId\": \"426\", \"action\": \"capability.roster\", \"version\": \"1.0.0\", \"risk\": \"L0\", \"caller\": \"agent-mesh-perf\", \"agentAllowed\": false, \"status\": \"SUCCESS\", \"paramsDigest\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\", \"resultDigest\": \"d9e48daddda9a577d8"
+    }
+  },
+  "assertions": {
+    "psql_agents_readback_ok": true,
+    "psql_agent_a_caps_and_perms_explicit_no_wildcard": true,
+    "psql_agent_b_empty_permissions": true,
+    "psql_collab_row_matches_http": true,
+    "psql_collab_blackboard_version_and_keys": true,
+    "psql_collab_no_fake_path_when_escalated": true,
+    "psql_invocation_success_rows_all_7_actions": true,
+    "psql_invocation_digests_and_trace_present": true,
+    "psql_created_agent_tasks_persisted": true,
+    "action_audit_readback": true
+  },
+  "measurement": "psql 只读回读本轮自建 Agent/协作/调用/任务行，与真实 HTTP 响应字段逐项比对"
 }

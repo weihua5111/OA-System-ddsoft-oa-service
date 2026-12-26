@@ -1,6 +1,390 @@
 {
   "task": "D1-12-03",
+  "check": "E-SEC AiCompat 鉴权边界与内核权限一致性",
   "status": "passed",
-  "legacyPermissionsRetained": true,
-  "kernelBoundaryEnforced": true
+  "executionKind": "live_http_e2e",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "runId": "20261225094250",
+  "generatedAt": "2026-12-25T09:42:50+08:00",
+  "startedAt": "2026-12-25T09:42:50+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11203_e2e.py",
+  "securityProbes": [
+    {
+      "name": "unauth_get_features",
+      "request": "GET /ai-compat/features (no token)",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 7.94
+      }
+    },
+    {
+      "name": "unauth_post_route_execute",
+      "request": "POST /ai-compat/route execute=true (no token)",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 8.52
+      }
+    },
+    {
+      "name": "badtoken_post_route_execute",
+      "request": "POST /ai-compat/route execute=true (invalid token)",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 243.72
+      }
+    },
+    {
+      "name": "badtoken_get_regression",
+      "request": "GET /ai-compat/regression (invalid token)",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 122.43
+      }
+    },
+    {
+      "name": "unknown_feature",
+      "request": "POST /ai-compat/route unknown feature (admin token)",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[AI_COMPAT_FEATURE_UNKNOWN]",
+        "ms": 383.09
+      }
+    },
+    {
+      "name": "ghost_event",
+      "request": "POST /ai-compat/route open.api.call ghost eventId (admin token)",
+      "response": {
+        "http": 200,
+        "apiCode": 200,
+        "delegateStatus": "REJECTED",
+        "delegateRejectCode": "ACTION_EXECUTION_FAILED",
+        "delegateRejectMessage": "[ACTION_EXECUTION_FAILED] [EVENT_NOT_FOUND] 事件不存在: ghost-event-20261225094250"
+      }
+    },
+    {
+      "name": "default_dry_run_no_side_effect",
+      "request": "POST /ai-compat/route (execute 未传)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "delegateDryRun": true,
+        "delegated": false,
+        "delegateStatus": "DRY_RUN",
+        "gatewayStatus": "DRY_RUN",
+        "dbInvocationRow": null
+      }
+    }
+  ],
+  "legacyPermissions": [
+    {
+      "feature": "agent",
+      "legacyController": "AiAgentController",
+      "legacyPermissions": [
+        "ai:agent:add",
+        "ai:agent:edit",
+        "ai:agent:execute",
+        "ai:agent:list",
+        "ai:agent:publish",
+        "ai:agent:remove"
+      ],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/agent-os/tasks",
+      "kernelAction": "agent.task.create"
+    },
+    {
+      "feature": "assistant",
+      "legacyController": "AiAssistantController",
+      "legacyPermissions": [],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/agent-os/tasks",
+      "kernelAction": "assistant.chat.delegate"
+    },
+    {
+      "feature": "automation",
+      "legacyController": "AiAutomationController",
+      "legacyPermissions": [
+        "ai:automation:add",
+        "ai:automation:edit",
+        "ai:automation:execute",
+        "ai:automation:list",
+        "ai:automation:remove"
+      ],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/agent-os/tasks",
+      "kernelAction": "automation.run"
+    },
+    {
+      "feature": "capability",
+      "legacyController": "AiCapabilityController",
+      "legacyPermissions": [
+        "ai:acl:add",
+        "ai:acl:edit",
+        "ai:acl:list",
+        "ai:acl:remove",
+        "ai:capability:edit",
+        "ai:capability:execute",
+        "ai:capability:list"
+      ],
+      "permission": "system:config:list",
+      "kernelEndpoint": "/digital-employees",
+      "kernelAction": "capability.roster"
+    },
+    {
+      "feature": "knowledge",
+      "legacyController": "AiKnowledgeController",
+      "legacyPermissions": [
+        "ai:knowledge:add",
+        "ai:knowledge:edit",
+        "ai:knowledge:execute",
+        "ai:knowledge:list",
+        "ai:knowledge:remove",
+        "ai:knowledge:upload"
+      ],
+      "permission": "system:config:list",
+      "kernelEndpoint": "/knowledge/docs",
+      "kernelAction": "knowledge.search"
+    },
+    {
+      "feature": "model",
+      "legacyController": "AiModelController",
+      "legacyPermissions": [
+        "ai:model:add",
+        "ai:model:edit",
+        "ai:model:execute",
+        "ai:model:list",
+        "ai:model:remove",
+        "ai:provider:add",
+        "ai:provider:edit",
+        "ai:provider:execute",
+        "ai:provider:list",
+        "ai:provider:remove"
+      ],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/model-gateway/endpoints",
+      "kernelAction": "model.route"
+    },
+    {
+      "feature": "open",
+      "legacyController": "AiOpenController",
+      "legacyPermissions": [],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/events/backbone/consume",
+      "kernelAction": "open.api.call"
+    },
+    {
+      "feature": "ops",
+      "legacyController": "AiOpsController",
+      "legacyPermissions": [
+        "ai:approval:approve",
+        "ai:approval:list",
+        "ai:approval:reject",
+        "ai:audit:export",
+        "ai:audit:list",
+        "ai:overview:list",
+        "ai:run:list"
+      ],
+      "permission": "monitor:online:list",
+      "kernelEndpoint": "/monitor/ops/diagnose",
+      "kernelAction": "ops.diagnose"
+    },
+    {
+      "feature": "personal",
+      "legacyController": "AiPersonalController",
+      "legacyPermissions": [
+        "ai:memory:add",
+        "ai:memory:list",
+        "ai:memory:remove"
+      ],
+      "permission": "system:config:list",
+      "kernelEndpoint": "/memory/context-graph",
+      "kernelAction": "personal.memory.context"
+    },
+    {
+      "feature": "prompt",
+      "legacyController": "AiPromptController",
+      "legacyPermissions": [
+        "ai:prompt:add",
+        "ai:prompt:edit",
+        "ai:prompt:list",
+        "ai:prompt:remove"
+      ],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/prompt-skills",
+      "kernelAction": "prompt.resolve"
+    },
+    {
+      "feature": "skill",
+      "legacyController": "AiSkillController",
+      "legacyPermissions": [
+        "ai:skill:add",
+        "ai:skill:edit",
+        "ai:skill:list",
+        "ai:skill:publish",
+        "ai:skill:remove"
+      ],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/prompt-skills",
+      "kernelAction": "skill.resolve"
+    },
+    {
+      "feature": "workflow",
+      "legacyController": "AiWorkflowController",
+      "legacyPermissions": [
+        "ai:workflow:add",
+        "ai:workflow:edit",
+        "ai:workflow:execute",
+        "ai:workflow:list",
+        "ai:workflow:publish",
+        "ai:workflow:remove"
+      ],
+      "permission": "system:config:edit",
+      "kernelEndpoint": "/agent-os/tasks",
+      "kernelAction": "workflow.ai.step"
+    },
+    {
+      "feature": "eval",
+      "legacyController": "AiEvalController",
+      "legacyPermissions": [
+        "ai:eval:add",
+        "ai:eval:edit",
+        "ai:eval:execute",
+        "ai:eval:list",
+        "ai:eval:remove"
+      ],
+      "permission": "system:config:list",
+      "kernelEndpoint": "/evalops/runs",
+      "kernelAction": "eval.case.run"
+    },
+    {
+      "feature": "workai",
+      "legacyController": "WorkAiController",
+      "legacyPermissions": [],
+      "permission": "system:config:list",
+      "kernelEndpoint": "/agent-os/tasks",
+      "kernelAction": "workai.entry"
+    }
+  ],
+  "regressionPermissionChecks": [
+    {
+      "feature": "agent",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "assistant",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "automation",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "capability",
+      "permission": "system:config:list",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "knowledge",
+      "permission": "system:config:list",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "model",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "open",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "ops",
+      "permission": "monitor:online:list",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "personal",
+      "permission": "system:config:list",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "prompt",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "skill",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "workflow",
+      "permission": "system:config:edit",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "eval",
+      "permission": "system:config:list",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    },
+    {
+      "feature": "workai",
+      "permission": "system:config:list",
+      "permissionConsistent": true,
+      "kernelAvailable": true
+    }
+  ],
+  "legacyPermissionSummary": {
+    "annotatedCount": 11,
+    "emptyAnnotationFeatures": [
+      "assistant",
+      "open",
+      "workai"
+    ],
+    "note": "legacyPermissions 来自反射读取存量 Controller 方法级 @SaCheckPermission；assistant/open/workai 三个存量 Controller 未反射到方法级权限注解（非本轮改动，如实记录）"
+  },
+  "assertions": {
+    "unauth_features_rejected": true,
+    "unauth_route_rejected": true,
+    "badtoken_route_rejected": true,
+    "badtoken_regression_rejected": true,
+    "all_security_probes_401": true,
+    "unknown_feature_rejected": true,
+    "ghost_event_rejected": true,
+    "permissions_consistent_all_14": true,
+    "legacy_permissions_annotated_at_least_11": true
+  },
+  "measurement": "真实 HTTP 探针：无 token / 错误 token 访问 /ai-compat/features、/ai-compat/route(execute=true)、/ai-compat/regression 均须 401；未知 feature 拒绝 AI_COMPAT_FEATURE_UNKNOWN；ghost event 拒绝 EVENT_NOT_FOUND；默认 dry-run 不产生调用记录；/ai-compat/regression 逐个 feature 核对 permissionConsistent；/ai-compat/features 反射核对 legacyPermissions",
+  "notCovered": [
+    "未用非超管账号做 execute=true 的权限拒绝实测（服务层 require('system:config:edit') 仅做代码核对与超管正向验证）",
+    "assistant/open/workai 三个存量 Controller 未反射到方法级 @SaCheckPermission 注解，其存量权限边界未在本轮实测"
+  ]
 }

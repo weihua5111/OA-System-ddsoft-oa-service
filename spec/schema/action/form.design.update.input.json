@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "表单ID"
+    },
+    "formName": {
+      "type": "string",
+      "description": "新名称，可空"
+    },
+    "description": {
+      "type": "string",
+      "description": "新说明，可空"
+    },
+    "content": {
+      "type": "string",
+      "description": "新版本表单 JSON，可空则仅改元数据"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "pageId": {
+      "type": "string"
+    },
+    "upserts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "deleteIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "projectId",
+    "pageId"
+  ],
+  "additionalProperties": false
+}

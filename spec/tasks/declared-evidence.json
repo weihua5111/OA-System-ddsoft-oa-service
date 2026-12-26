@@ -1,0 +1,805 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/ai-native/_gen_declared_snapshot.py",
+  "generatedAt": "2026-12-25T00:56:18+08:00",
+  "source": "doc/03-指南/20261224-AI原生重构总体方案与可执行架构规范-v5.2.md",
+  "note": "由 evidence_claim_check.parse_task_cards 同一解析器生成；CI 只读本快照。",
+  "tasks": {
+    "D0-01-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D0-01-02": {
+      "declared": [],
+      "checked": true
+    },
+    "D0-02-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D0-02-02": {
+      "declared": [],
+      "checked": true
+    },
+    "D0-03-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D0-04-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D0-05-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D0-05-02": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D0-06-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D0-07-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D0-08-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D0-09-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D0-10-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D1-01-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D1-01-02": {
+      "declared": [],
+      "checked": true
+    },
+    "D1-02-01": {
+      "declared": [
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D1-02-02": {
+      "declared": [
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D1-03-01": {
+      "declared": [
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D1-03-02": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D1-03-03": {
+      "declared": [],
+      "checked": true
+    },
+    "D1-04-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D1-05-01": {
+      "declared": [
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D1-05-02": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D1-06-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D1-06-02": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-06-03": {
+      "declared": [
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-08-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D1-08-02": {
+      "declared": [
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D1-10-01": {
+      "declared": [
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-11-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-11-02": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-12-01": {
+      "declared": [
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-12-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D1-12-03": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D1-13-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D1-13-02": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D1-14-01": {
+      "declared": [
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D1-14-02": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D10-01-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D10-02-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D10-03-01": {
+      "declared": [
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D10-04-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D10-05-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D10-06-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D10-07-01": {
+      "declared": [
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D10-08-01": {
+      "declared": [],
+      "checked": true
+    },
+    "D10-09-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "D2-01-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-04-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-05-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-05-02": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D2-06-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D2-07-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-08-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "D2-09-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-10-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D2-10-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": true
+    },
+    "D3-01-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D3-01-02": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D3-01-03": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D3-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D3-02-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D3-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D3-04-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D3-05-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D3-05-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D3-06-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D3-07-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D3-08-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D3-09-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D4-01-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-02-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-04-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-04-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-04-03": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-05-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D4-06-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D5-01-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-01-02": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-03-02": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-04-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-04-02": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D5-05-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D6-01-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D6-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D6-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D6-04-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D6-05-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D6-06-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D7-01-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D7-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D7-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D7-03-02": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D7-04-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D7-04-02": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D7-05-01": {
+      "declared": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D8-01-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D8-02-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D8-03-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D8-04-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D8-05-01": {
+      "declared": [
+        "E2E",
+        "EVAL"
+      ],
+      "checked": false
+    },
+    "D9-01-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D9-02-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D9-03-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "D9-04-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": false
+    },
+    "D9-05-01": {
+      "declared": [
+        "E2E",
+        "PERF"
+      ],
+      "checked": false
+    },
+    "GS-01": {
+      "declared": [
+        "E2E"
+      ],
+      "checked": true
+    },
+    "GS-02": {
+      "declared": [
+        "EVAL",
+        "PERF"
+      ],
+      "checked": true
+    },
+    "GS-03": {
+      "declared": [],
+      "checked": true
+    },
+    "W0-01": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-02": {
+      "declared": [],
+      "checked": true
+    },
+    "W0-03": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-04": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-05": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-06": {
+      "declared": [],
+      "checked": true
+    },
+    "W0-07": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-08": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-09": {
+      "declared": [],
+      "checked": false
+    },
+    "W0-10": {
+      "declared": [
+        "EVAL"
+      ],
+      "checked": true
+    }
+  }
+}

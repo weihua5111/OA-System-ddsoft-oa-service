@@ -74,6 +74,9 @@ class EventBackboneActionServiceTest {
             login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit"));
             login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            SysEventOutbox existing = new SysEventOutbox();
+            existing.setEventId("e1"); existing.setStatus("PUBLISHED");
+            when(outboxMapper.selectOne(any())).thenReturn(existing);
             when(consumeMapper.selectCount(any())).thenReturn(1L);
             Map<String, Object> dup = service().consumeOnce("c1", "e1");
             assertEquals(Boolean.TRUE, dup.get("duplicate"));
@@ -92,6 +95,47 @@ class EventBackboneActionServiceTest {
             assertEquals("NEW", replayed.get("status"));
             assertEquals(0, row.getRetryCount());
             assertEquals(null, row.getLastError());
+        }
+    }
+
+    /**
+     * 回归：消费一个 Outbox 中不存在的事件必须拒绝，不得写消费记录、不得返回 executed=true。
+     * 修复前该路径对伪造 eventId 返回成功（假成功），经 Action 网关 open.api.call 暴露给调用方。
+     */
+    @Test
+    void consumeOnceMustRejectEventMissingFromOutbox() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            when(outboxMapper.selectOne(any())).thenReturn(null);
+            ServiceException ex = assertThrows(ServiceException.class, () -> service().consumeOnce("c1", "ghost-event"));
+            assertTrue(ex.getMessage().contains("EVENT_NOT_FOUND"));
+            verify(consumeMapper, never()).insert(any(SysEventConsumeLog.class));
+        }
+    }
+
+    @Test
+    void publishRuntimeAllowsAuthenticatedNonConfigUserAndStillUsesOutbox() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            when(schemaMapper.selectOne(any())).thenReturn(null);
+            Map<String, Object> out = service().publishRuntime("AiCapabilityWriteSucceeded", "1.0.0",
+                "CollabTask", "101", Map.of("capability", "task.complete"), "corr-rt");
+            assertEquals("NEW", out.get("status"));
+            ArgumentCaptor<SysEventOutbox> cap = ArgumentCaptor.forClass(SysEventOutbox.class);
+            verify(outboxMapper).insert(cap.capture());
+            assertEquals("AiCapabilityWriteSucceeded", cap.getValue().getEventType());
+            assertEquals("CollabTask", cap.getValue().getAggregateType());
+            assertEquals("101", cap.getValue().getAggregateId());
+            assertEquals("corr-rt", cap.getValue().getCorrelationId());
+            // 管理端 publish 仍要求 system:config:edit（运行时入口不削弱控制台边界）
+            assertTrue(assertThrows(ServiceException.class, () -> service().publish("Evt", "1.0.0", "Agg", "1",
+                Map.of("id", "1"), "c")).getMessage().contains("EVENT_FORBIDDEN"));
         }
     }
 }

@@ -162,6 +162,13 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-partner-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-partner-api</artifactId><version>${project.version}</version></dependency>
 
+        <!-- 20261225-chenweihua：内控审计子系统四模块（与 partner 同布局，org.flowengine.audit.* 同根）。
+             必须显式声明，否则 ArchUnit 导入空集、规则以 failOnEmptyShould 假红。 -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- 20261126-chenweihua：问答系统四模块（照 okr 模式 C，建域即纳入强校验）。
              同样必须显式声明，否则 ArchUnit importPackages("org.flowengine.answer..") 导入空集，
              规则以 failOnEmptyShould 报「failed to check any classes」假红。 -->

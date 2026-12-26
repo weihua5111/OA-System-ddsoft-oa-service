@@ -8,8 +8,8 @@
   "resources": [
     "D2ImMessage"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:im:save' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'portal:layout:query' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无门户布局查询权限",
   "audit": true
 }

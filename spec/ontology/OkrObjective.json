@@ -1,0 +1,129 @@
+{
+  "object_type": "OkrObjective",
+  "version": "1.0.0",
+  "display_name": "OKR 目标与关键结果",
+  "module": "flowengine-okr",
+  "table": "fe_okr_objective",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "objectiveNo",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "cycleId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "level",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "progress",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "isPublic",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "weight",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "draft",
+    "active",
+    "completed",
+    "abandoned"
+  ],
+  "transitions": [],
+  "actions": [
+    "okr.objective.list",
+    "okr.objective.create",
+    "okr.detail",
+    "okr.update",
+    "okr.delete",
+    "okr.kr.list",
+    "okr.kr.create",
+    "okr.kr.update",
+    "okr.cycle.list",
+    "okr.checkin.list",
+    "okr.checkin.create",
+    "okr.review.list",
+    "okr.plan.list",
+    "okr.plan.create"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "okr-team"
+}

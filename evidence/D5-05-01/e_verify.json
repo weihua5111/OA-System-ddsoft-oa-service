@@ -1,0 +1,14 @@
+{
+  "task": "D5-05-01",
+  "status": "passed",
+  "commit": "dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c",
+  "verifiedAt": "2026-12-26T01:20:55+08:00",
+  "checks": [
+    {
+      "name": "d50501-report-insight",
+      "ok": true,
+      "output": "D5-05-01 E-A: 3 Action 真跑 latency=[232.295, 30.98, 35.706] ms; DB 回读 [886, 25, 6]; Outbox 0; Golden 9/9; JUnit 17/17; 8083 /pm/report/portfolio-dashboard 95.459ms; 8083 /action/invoke 3/3 ok"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

@@ -1,0 +1,176 @@
+{
+  "object_type": "D5CollabTask",
+  "display_name": "D5 协同任务",
+  "module": "flowengine-oaproject",
+  "table": "collab_task",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "collab-task-team",
+  "context_providers": [
+    "d5.task.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "taskNo",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "priority",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "parentId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "creatorId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "deptId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "projectId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "dueDate",
+      "type": "datetime",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "progress",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "acceptanceCriteria",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "delFlag",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "PENDING",
+    "IN_PROGRESS",
+    "SUBMITTED",
+    "ACCEPTING",
+    "COMPLETED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "PENDING",
+      "action": "d50201.task.ai.breakdown"
+    },
+    {
+      "from": "SUBMITTED",
+      "to": "ACCEPTING",
+      "action": "d50201.task.accept"
+    },
+    {
+      "from": "ACCEPTING",
+      "to": "COMPLETED",
+      "action": "d50201.task.accept"
+    }
+  ],
+  "actions": [
+    "d50201.task.query",
+    "d50201.task.ai.breakdown"
+  ],
+  "events": [
+    "D5TaskBreakdownDrafted",
+    "D5TaskAccepted"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

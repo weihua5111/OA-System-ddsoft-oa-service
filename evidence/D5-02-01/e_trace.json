@@ -1,0 +1,25 @@
+{
+  "task": "D5-02-01",
+  "check": "E-TRACE",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:44:19+08:00",
+  "outboxTable": "sys_event_outbox",
+  "events": [
+    {
+      "eventId": "211f63ac-0944-4309-bc51-70da989f53ae",
+      "eventType": "D5TaskAccepted",
+      "aggregateType": "D5CollabTaskAcceptance",
+      "aggregateId": "2136624076522500097",
+      "correlationId": "68af5d60-7de8-4c74-b8c1-57f211cdb6e4",
+      "status": "NEW",
+      "envelopeComplete": true
+    }
+  ],
+  "expectedEventTypes": [
+    "D5TaskAccepted"
+  ],
+  "gatewayInvocationRowsInTx": 2,
+  "transactionRolledBack": true,
+  "note": "COMMAND 真实写入 sys_event_outbox 并校验 8 字段 Envelope，事务最终回滚",
+  "measurement": "事务内回读 sys_event_outbox 新增事件并解析 payload Envelope；回滚后行数不变"
+}

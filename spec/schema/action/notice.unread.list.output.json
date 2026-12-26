@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "notices"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "noticeId": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "createTime": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

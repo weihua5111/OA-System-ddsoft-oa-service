@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "model.route input",
+  "type": "object",
+  "properties": {
+    "capability": {
+      "type": "string",
+      "description": "能力标识，必填"
+    },
+    "sensitiveData": {
+      "type": "boolean",
+      "description": "是否涉及敏感数据"
+    },
+    "requiredRegion": {
+      "type": "string",
+      "description": "区域约束"
+    },
+    "feature": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧功能标识"
+    },
+    "legacyRoute": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧路由"
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的关联 ID（同时作为幂等键）"
+    }
+  },
+  "required": [
+    "capability"
+  ]
+}

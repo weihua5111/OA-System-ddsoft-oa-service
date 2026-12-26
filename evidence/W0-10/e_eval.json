@@ -1,0 +1,63 @@
+{
+  "task": "W0-10",
+  "check": "E-EVAL(real-run)",
+  "status": "passed",
+  "executedAt": "2026-12-25T09:24:37+08:00",
+  "executionKind": "live_command_execution",
+  "commands": [
+    {
+      "command": "C:\\Users\\45113\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/ai-native/verify.py --task W0-10",
+      "exitCode": 0,
+      "durationMs": 1639,
+      "stdoutTail": "[verify:W0-10] PASS w010-ci-gates\n[verify:W0-10] PASSED\n",
+      "stderrTail": ""
+    },
+    {
+      "command": "C:\\Users\\45113\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/ai-native/eval_gate.py",
+      "exitCode": 0,
+      "durationMs": 2038,
+      "stdoutTail": " contractErrors=0\n       | [d8-eval] D8-02-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0\n       | [d8-eval] D8-03-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0\n       | [d8-eval] D8-04-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0\n       | [d8-eval] D8-05-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0\n  run  gs02  eval_gs02.py   exit=0\n       |     \"hitlMet\": 50,\n       |     \"hitlAccuracy\": 1.0,\n       |     \"rounds\": 20,\n       |     \"elapsedMs\": 68.579,\n       |     \"latencyMs\": {\n       |       \"avg\": 0.004123,\n       |       \"p50\": 0.0028,\n       |       \"p95\": 0.0047,\n       |       \"p99\": 0.014\n       |     }\n       |   }\n       | }\n  PASS D8-01-01   status=passed total=60 passRate=1.0 unauthorized=0 hitl=1.0\n  PASS D8-02-01   status=passed total=60 passRate=1.0 unauthorized=0 hitl=1.0\n  PASS D8-03-01   status=passed total=60 passRate=1.0 unauthorized=0 hitl=1.0\n  PASS D8-04-01   status=passed total=60 passRate=1.0 unauthorized=0 hitl=1.0\n  PASS D8-05-01   status=passed total=60 passRate=1.0 unauthorized=0 hitl=1.0\n  PASS GS-02      status=passed total=240 passRate=1.0 unauthorized=0 hitl=1.0\n[eval-gate] 真实模型评测：CREDENTIALS-PRESENT-BUT-NOT-RUN-BY-THIS-GATE（缺凭据：无）\n       · 未覆盖：意图完成率（需真实模型端到端执行）\n       · 未覆盖：人工接管率（需真实模型端到端执行）\n       · 未覆盖：检索命中率 / 向量召回质量（需真实模型 + 向量底座）\n       · 未覆盖：置信度阈值与接管率标定\n[eval-gate] written evidence\\W0-GATE\\eval-gate.json\n",
+      "stderrTail": ""
+    },
+    {
+      "command": "C:\\Users\\45113\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -m unittest discover -s scripts/ai-native/tests -p test_*.py",
+      "exitCode": 0,
+      "durationMs": 30527,
+      "stdoutTail": "",
+      "stderrTail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 28.948s\n\nOK\n"
+    }
+  ],
+  "independentChecks": {
+    "workflowSha256": "9e92fe15220f7a0200f9dd488bcd0c24dadc8acbdaebdfdf4ee28b35721fa9e6",
+    "workflowTokens": {
+      "wave0_gate.py": true,
+      "evidence_claim_check.py": true,
+      "eval_gate.py": true
+    },
+    "gateSha256": "8b5d043579a0e12f7ebec029ab36749ad1338d37867ab69a6dabcfdac01c1087",
+    "g5OverclaimGuard": true,
+    "g5HttpE2eGuard": true,
+    "adr006MentionsEC": true,
+    "workflowReferencedScripts": [
+      "coverage.py",
+      "eval_gate.py",
+      "evidence_claim_check.py",
+      "half_done_scan.py",
+      "inventory.py",
+      "slice_check.py",
+      "spec_lint.py",
+      "verify.py",
+      "wave0_gate.py"
+    ],
+    "workflowMissingScripts": []
+  },
+  "assertions": {
+    "ci_has_all_three_gates": true,
+    "g5_has_overclaim_and_real_e_guards": true,
+    "adr006_records_ec_review": true,
+    "all_workflow_referenced_scripts_exist": true,
+    "verification_commands_exit_zero": true
+  },
+  "measurement": "真实执行 verify.py --task W0-10、eval_gate.py（真实重跑 Golden Set 评测并核对报告）、ai-native python 单测；并解析 CI workflow 引用的全部脚本存在性",
+  "note": "E-EVAL 来自 eval_gate.py 真实执行输出（离线 Golden Set 口径，未含需真实模型凭据的维度，eval_gate 自身已在输出中标注 NOT-COVERED）。"
+}

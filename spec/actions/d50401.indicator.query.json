@@ -1,0 +1,46 @@
+{
+  "action": "d50401.indicator.query",
+  "version": "1.0.0",
+  "object_type": "D5Indicator",
+  "display_name": "查询指标定义与口径",
+  "business_definition": "按关键词、领域与状态只读查询指标定义、计算口径与元数据",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: indicator:indicator:list"
+  ],
+  "effects": [
+    "只读查询 D5Indicator，不修改业务状态"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "indicator:indicator:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50401.indicator.query.input.json",
+  "output_schema": "spec/schema/action/d50401.indicator.query.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 900,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

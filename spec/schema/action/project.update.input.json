@@ -1,0 +1,28 @@
+{
+  "": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "项目ID"
+    },
+    "name": {
+      "type": "string",
+      "description": "新名称，可空"
+    },
+    "description": {
+      "type": "string",
+      "description": "新描述，可空"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "乐观锁版本号，必填（须与项目当前 version 一致）"
+    }
+  },
+  "required": [
+    "id",
+    "version"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-okr-alignment",
+  "version": "1.0.0",
+  "featureId": "D5-OKR-ALIGNMENT",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/okr/objective",
+    "component": "src/views/okr/objective/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50301.okr.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50301.okr.query",
+        "d50301.okr.draft",
+        "d50301.okr.align"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50301.okr.draft",
+        "d50301.okr.align"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50301.okr.query",
+    "draft": "d50301.okr.draft",
+    "execute": "d50301.okr.align"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "action": "d50302.okr.score.suggest",
+  "version": "1.0.0",
+  "object_type": "D5OkrScore",
+  "display_name": "生成OKR评分建议",
+  "business_definition": "基于 KR 完成度确定性生成评分建议草稿，不落最终分数",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: okr:score:list"
+  ],
+  "effects": [
+    "生成 D5OkrScore 草稿并返回待确认结果",
+    "emit D5OkrScoreSuggested"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "草稿动作仅生成待确认预览，不直接提交业务状态",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "okr:score:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50302.okr.score.suggest.input.json",
+  "output_schema": "spec/schema/action/d50302.okr.score.suggest.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5OkrScoreSuggested"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

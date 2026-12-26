@@ -1,6 +1,8 @@
 {
   "task": "D3-05-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
   "invariant": "页面/脚本内容拦截 XSS 与内联事件，版本快照可回滚",
   "events": [
     "D3StudioSaved",

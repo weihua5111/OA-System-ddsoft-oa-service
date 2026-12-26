@@ -5,5 +5,8 @@
   "evidenceSummary": {
     "e_parity_browser": "passed"
   },
-  "note": "D8 运行态验收证据目录，summary 汇总已落盘的 e_*.json"
+  "note": "D8 运行态验收证据目录，summary 汇总已落盘的 e_*.json",
+  "evidenceGrade": "E-A",
+  "method": "真机浏览器 Parity 实测 5 个页面路由并落盘截图，证据 e_parity_browser.json 与 5 张 PNG",
+  "evidenceConfidence": "high"
 }

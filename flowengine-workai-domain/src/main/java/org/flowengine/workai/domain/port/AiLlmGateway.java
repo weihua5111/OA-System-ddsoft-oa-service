@@ -1,6 +1,7 @@
 package org.flowengine.workai.domain.port;
 
 import java.util.List;
+import java.util.Set;
 
 import org.flowengine.workai.domain.model.ai.AiModels.ModelConnection;
 
@@ -59,4 +60,24 @@ public interface AiLlmGateway {
 
     /** 连通性测试：发一条极短对话，返回模型回复的前 100 字 */
     String testConnection(ModelConnection connection);
+
+    /** 多端点负载均衡候选（端点级调度参数，不含密钥披露） */
+    record EndpointCandidate(String endpointCode, String baseUrl, String apiKey, String modelKey,
+                             String protocolType, long readTimeoutMs, int weight, int priority) {
+    }
+
+    /** 当前网关支持的协议类型集合（如 OPENAI_COMPATIBLE / ANTHROPIC）；默认仅兼容协议以兼容测试桩 */
+    default Set<String> supportedProtocols() {
+        return Set.of("OPENAI_COMPATIBLE");
+    }
+
+    /** 多端点排序（优先级 + 权重轮询 + 熔断端点后置）；默认按原顺序返回以兼容测试桩 */
+    default List<String> rankEndpoints(List<EndpointCandidate> candidates) {
+        return candidates == null ? List.of()
+                : candidates.stream().map(EndpointCandidate::endpointCode).toList();
+    }
+
+    /** 端点调用结果健康上报，用于熔断与半开恢复；默认 no-op */
+    default void reportEndpointHealth(String endpointCode, boolean success) {
+    }
 }

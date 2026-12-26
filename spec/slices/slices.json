@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "手工维护（v5.2 B.11 W0-07 交付物）",
+  "decidedAt": "2026-12-24",
+  "scope": {
+    "includedDomains": ["D0", "D1", "D2", "D3", "D8", "D10", "W0", "GS"],
+    "excludedDomains": ["D4", "D5", "D6", "D7", "D9"],
+    "excludedReason": "本轮用户明确排除 D4/D5/D6/D7/D9，因此 v5.2 W0-07 原文举例的「请假/考勤」（D6 人力资源）与「问数」（D5 项目、目标与经营数据）两个切片本轮不定义、不交付，只在 excludedSlices 里留痕，避免后续误以为已覆盖。"
+  },
+  "conventions": {
+    "riskLevels": "L0 查询 / L1 低风险写 / L2 普通写 / L3 重要写 / L4 高风险（定义见 v5.2 2.7）",
+    "gates": "G0 只读 / G1 草稿 / G2 确认型写入 / G3 受控自治（定义见 v5.2 9.5）",
+    "evalSetSize": "每个切片确定性 Golden Set 不少于 200 条（与 GS-02 现有口径一致）；需要真实模型凭据的意图完成率与人工接管率另行评测，本轮无凭据，未执行。",
+    "owner": "owner 字段是角色位，不是具体人名；责任人由各域负责人在评审时填入，未填前不得视为已指派。",
+    "fallback": "每个切片必须能在关闭 AI 入口后 100% 走传统路径办理（F-15 兜底）。"
+  },
+  "slices": [
+    {
+      "id": "S1",
+      "name": "待办与审批",
+      "intents": [
+        "查看我的待办 / 已办 / 我发起的",
+        "查看流程实例详情与流转记录",
+        "审批通过 / 驳回 / 转办",
+        "发起流程实例、撤回已发起流程",
+        "查看未读通知"
+      ],
+      "capabilities": [
+        "workflow.todo.list",
+        "workflow.done.list",
+        "workflow.initiated.list",
+        "workflow.inst.detail",
+        "workflow.task.approve",
+        "workflow.task.reject",
+        "workflow.task.transfer",
+        "workflow.instance.start",
+        "workflow.instance.withdraw",
+        "notice.unread.list"
+      ],
+      "riskMapping": {
+        "workflow.todo.list": "L0",
+        "workflow.done.list": "L0",
+        "workflow.initiated.list": "L0",
+        "workflow.inst.detail": "L0",
+        "notice.unread.list": "L0",
+        "workflow.instance.start": "L2",
+        "workflow.task.transfer": "L3",
+        "workflow.task.approve": "L3",
+        "workflow.task.reject": "L3",
+        "workflow.instance.withdraw": "L3"
+      },
+      "targetGate": "G2",
+      "gateNote": "L0 部分可先开 G0；approve / reject / transfer / withdraw 属 L3（影响审批结果与状态流转），永久不进 G3 自动执行。",
+      "evalSetSize": 200,
+      "fallback": "传统审批中心与待办列表页面；模型超时或低置信度时转人工，携带会话上下文、已填槽位与 traceId。",
+      "dependsOn": ["W0-01", "W0-05", "D1-03-01", "D1-03-02", "D1-05-01", "D1-05-02", "D2-01-01"],
+      "owner": "协同域负责人（待指派）"
+    },
+    {
+      "id": "S2",
+      "name": "任务协作",
+      "intents": [
+        "查看 / 检索任务与任务详情",
+        "创建任务、补充清单项与评论",
+        "分派负责人、增删成员",
+        "更新任务状态、标记完成",
+        "删除任务"
+      ],
+      "capabilities": [
+        "task.list",
+        "task.detail",
+        "task.create",
+        "task.update",
+        "task.assign",
+        "task.status.update",
+        "task.complete",
+        "task.delete",
+        "task.member.add",
+        "task.member.list",
+        "task.checklist.add",
+        "task.checklist.list",
+        "task.checklist.toggle",
+        "task.comment.add",
+        "task.comment.list",
+        "org.user.search"
+      ],
+      "riskMapping": {
+        "task.list": "L0",
+        "task.detail": "L0",
+        "task.member.list": "L0",
+        "task.checklist.list": "L0",
+        "task.comment.list": "L0",
+        "org.user.search": "L0",
+        "task.create": "L1",
+        "task.checklist.add": "L1",
+        "task.checklist.toggle": "L1",
+        "task.comment.add": "L1",
+        "task.update": "L2",
+        "task.assign": "L2",
+        "task.member.add": "L2",
+        "task.status.update": "L2",
+        "task.complete": "L2",
+        "task.delete": "L4"
+      },
+      "targetGate": "G2",
+      "gateNote": "task.delete 属 L4（删除类），必须人工审批与双人复核，禁止 Agent 自动执行，因此本切片永远到不了 G3 全自动。",
+      "evalSetSize": 200,
+      "fallback": "传统任务协作页面；创建/修改走原有表单，AI 只负责草稿与确认卡片。",
+      "dependsOn": ["W0-01", "W0-05", "D1-03-01", "D1-03-02", "D1-05-01", "D2-02-01"],
+      "owner": "协同域负责人（待指派）"
+    },
+    {
+      "id": "S3",
+      "name": "会议与日程",
+      "intents": [
+        "查看会议列表 / 详情 / 参会人",
+        "创建会议、取消会议",
+        "参会人回复邀请",
+        "查看与创建日程事件"
+      ],
+      "capabilities": [
+        "meeting.list",
+        "meeting.detail",
+        "meeting.participant.list",
+        "meeting.create",
+        "meeting.cancel",
+        "meeting.participant.reply",
+        "calendar.event.list",
+        "calendar.event.create"
+      ],
+      "riskMapping": {
+        "meeting.list": "L0",
+        "meeting.detail": "L0",
+        "meeting.participant.list": "L0",
+        "calendar.event.list": "L0",
+        "meeting.participant.reply": "L1",
+        "calendar.event.create": "L1",
+        "meeting.create": "L2",
+        "meeting.cancel": "L3"
+      },
+      "targetGate": "G2",
+      "gateNote": "meeting.cancel 影响他人日程与状态流转，按 L3 处理，需明确确认且不进 G3。",
+      "evalSetSize": 200,
+      "fallback": "传统会议与日程页面；取消会议必须回到原页面二次确认。",
+      "dependsOn": ["W0-01", "W0-05", "D1-03-01", "D1-03-02", "D2-03-01"],
+      "owner": "协同域负责人（待指派）"
+    },
+    {
+      "id": "S4",
+      "name": "表单与流程发起",
+      "intents": [
+        "查看表单模板 / 设计 / 实例 / 字段版本",
+        "创建与修改表单设计、保存表单数据",
+        "发布表单设计、创建表格",
+        "基于表单发起流程实例"
+      ],
+      "capabilities": [
+        "form.design.list",
+        "form.design.detail",
+        "form.design.create",
+        "form.design.update",
+        "form.design.delete",
+        "form.design.publish",
+        "form.design.version.list",
+        "form.field.version.create",
+        "form.field.version.list",
+        "form.instance.list",
+        "form.table.create",
+        "form.table.list",
+        "form.data.save",
+        "workflow.instance.start"
+      ],
+      "riskMapping": {
+        "form.design.list": "L0",
+        "form.design.detail": "L0",
+        "form.design.version.list": "L0",
+        "form.field.version.list": "L0",
+        "form.instance.list": "L0",
+        "form.table.list": "L0",
+        "form.design.create": "L1",
+        "form.field.version.create": "L2",
+        "form.table.create": "L2",
+        "form.design.update": "L2",
+        "form.data.save": "L2",
+        "workflow.instance.start": "L2",
+        "form.design.publish": "L3",
+        "form.design.delete": "L4"
+      },
+      "targetGate": "G2",
+      "gateNote": "form.design.publish 影响线上表单可用性，按 L3；form.design.delete 属 L4，禁止 Agent 自动执行。",
+      "evalSetSize": 200,
+      "fallback": "传统表单设计器与流程发起页面；发布与删除必须人工在原页面完成。",
+      "dependsOn": ["W0-01", "W0-05", "D1-03-01", "D1-03-02", "D1-05-01", "D3-02-01", "D3-02-02"],
+      "owner": "流程与低代码域负责人（待指派）"
+    },
+    {
+      "id": "S5",
+      "name": "内容与知识运营",
+      "intents": [
+        "查看 / 检索文章与内容详情",
+        "起草与修改文章",
+        "在权限范围内检索知识并给出带引用的回答"
+      ],
+      "capabilities": [
+        "info.article.list",
+        "info.article.detail",
+        "info.article.create",
+        "info.article.update"
+      ],
+      "riskMapping": {
+        "info.article.list": "L0",
+        "info.article.detail": "L0",
+        "info.article.create": "L1",
+        "info.article.update": "L2"
+      },
+      "targetGate": "G1",
+      "gateNote": "知识检索属 G0 只读，但当前检索底座仍是每库扫 3000 块的内存扫描，未切 pgvector ANN（W0-04 未完成），因此本切片先只开 G1 草稿，检索质量达标前不开 G0 对外。",
+      "evalSetSize": 200,
+      "fallback": "传统内容管理与知识库页面；AI 只产出草稿，发布仍在原页面人工完成。",
+      "dependsOn": ["W0-01", "W0-04", "W0-05", "D1-11-01", "D1-11-02", "D8-01-01"],
+      "owner": "内容与知识域负责人（待指派）"
+    }
+  ],
+  "excludedSlices": [
+    {
+      "name": "请假/考勤",
+      "reason": "属 D6 人力资源，本轮排除。",
+      "capabilities": ["hr.leave.submit", "hr.leave.list", "hr.leave.balance.list", "hr.attendance.list"]
+    },
+    {
+      "name": "问数（项目 / 目标 / 经营数据）",
+      "reason": "属 D5 项目、目标与经营数据，本轮排除。",
+      "capabilities": ["okr.objective.list", "okr.kr.list", "project.list", "project.detail"]
+    },
+    {
+      "name": "客户与合同",
+      "reason": "属 D4，本轮排除。",
+      "capabilities": ["crm.customer.list", "crm.order.list"]
+    },
+    {
+      "name": "资产与 ITSM",
+      "reason": "属 D7，本轮排除。",
+      "capabilities": ["asset.list", "asset.detail"]
+    }
+  ],
+  "dependencyGraph": {
+    "note": "切片 → 任务卡依赖。W0-01（契约-运行时合轨）与 W0-05（真机冒烟）是所有切片的前置；W0-04（检索底座与网关加固）是 S5 的额外前置。",
+    "commonPrerequisites": ["W0-01", "W0-05"],
+    "edges": [
+      { "from": "W0-01", "to": "S1" },
+      { "from": "W0-01", "to": "S2" },
+      { "from": "W0-01", "to": "S3" },
+      { "from": "W0-01", "to": "S4" },
+      { "from": "W0-01", "to": "S5" },
+      { "from": "W0-05", "to": "S1" },
+      { "from": "W0-05", "to": "S2" },
+      { "from": "W0-05", "to": "S3" },
+      { "from": "W0-05", "to": "S4" },
+      { "from": "W0-05", "to": "S5" },
+      { "from": "W0-04", "to": "S5" },
+      { "from": "D1-03-01", "to": "S1" },
+      { "from": "D1-03-02", "to": "S1" },
+      { "from": "D1-03-02", "to": "S2" },
+      { "from": "D1-03-02", "to": "S3" },
+      { "from": "D1-03-02", "to": "S4" },
+      { "from": "D1-05-01", "to": "S1" },
+      { "from": "D1-05-01", "to": "S2" },
+      { "from": "D1-05-01", "to": "S4" },
+      { "from": "D1-11-01", "to": "S5" },
+      { "from": "D3-02-01", "to": "S4" },
+      { "from": "D3-02-02", "to": "S4" },
+      { "from": "D8-01-01", "to": "S5" }
+    ]
+  },
+  "openGaps": [
+    "Top-N 高频意图清单未由业务方口述，本文件按 v5.2 W0-07 的默认切片方向、剔除本轮排除域后定义；真实高频排序需业务方确认后再调整。",
+    "owner 均为角色位，责任人未指派。",
+    "所有切片的真实模型评测（意图完成率、人工接管率、引用精度、幻觉率）本轮无模型凭据，未执行。"
+  ]
+}

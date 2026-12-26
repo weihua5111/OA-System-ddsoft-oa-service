@@ -1,14 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "sessionId"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "sessionId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "考试会话ID（数字字符串），必填"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

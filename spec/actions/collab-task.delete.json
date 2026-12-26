@@ -1,0 +1,46 @@
+{
+  "action": "collab.task.delete",
+  "version": "1.0.0",
+  "object_type": "CollabTask",
+  "display_name": "删除任务",
+  "business_definition": "由创建人删除任务（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:task:remove"
+  ],
+  "effects": [
+    "CollabTask state mutated by collab.task.delete",
+    "irreversible delete requires human approval and dual review"
+  ],
+  "dry_run": true,
+  "audience": [
+    "task_admin"
+  ],
+  "permissions": [
+    "task:task:remove"
+  ],
+  "data_scope": "tenant_and_task_collaborator",
+  "input_schema": "spec/schema/action/collab.task.delete.input.json",
+  "output_schema": "spec/schema/action/collab.task.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

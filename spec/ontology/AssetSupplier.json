@@ -1,0 +1,77 @@
+{
+  "object_type": "AssetSupplier",
+  "version": "1.0.0",
+  "display_name": "资产供应商",
+  "module": "flowengine-asset",
+  "table": "fe_asset_supplier",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "supplierCode",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "supplierName",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "supplierType",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "contactName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "contactPhone",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "asset.supplier.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "asset-team"
+}

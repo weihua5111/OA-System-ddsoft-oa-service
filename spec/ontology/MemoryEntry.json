@@ -1,0 +1,42 @@
+{
+  "object_type": "MemoryEntry",
+  "version": "1.0.0",
+  "display_name": "记忆条目",
+  "module": "flowengine-system",
+  "primary_key": "entry_id",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "entryId",
+      "type": "Long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "subjectId",
+      "type": "String",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "content",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "personal.memory.context"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_memory_entry"
+}

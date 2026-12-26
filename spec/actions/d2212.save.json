@@ -2,26 +2,27 @@
   "action": "d2212.save",
   "version": "1.0.0",
   "object_type": "D2ExamRecord",
-  "display_name": "学院/培训/考试受控写入",
-  "business_definition": "学院/培训/考试受控写入",
+  "display_name": "提交考试并记录 AI 投影",
+  "business_definition": "提交考试并记录 AI 双轨投影（经 D2BusinessDelegate 委派 exam.submit，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: exam:take:answer"
   ],
   "effects": [
-    "D2ExamRecord mutated by d2212.save",
-    "emit D2ExamSubmitted"
+    "经 D2BusinessDelegate 调用 exam.submit 提交真实考试数据并记录 D2 AI 投影",
+    "emit D2ExamSubmitted 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:exam:save"
+    "exam:take:answer"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2212.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

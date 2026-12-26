@@ -1,0 +1,14 @@
+{
+  "task": "D5-04-01",
+  "status": "passed",
+  "commit": "dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c",
+  "verifiedAt": "2026-12-26T01:20:35+08:00",
+  "checks": [
+    {
+      "name": "d50401-indicator-governance",
+      "ok": true,
+      "output": "D5-04-01 E-A: 3 Action 真跑 latency=[136.905, 8.844, 63.745] ms; DB 回读 [36, 260, 36]; Outbox 1; Golden 0/0; JUnit 17/17; 8083 /api/indicators 21.651ms; 8083 /action/invoke 3/3 ok"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

@@ -1,0 +1,60 @@
+{
+  "task": "STUDIO-S5",
+  "title": "协作、评论、偏好与发布导出治理 Action 补齐",
+  "completed_at": "2026-12-25",
+  "status": "passed",
+  "actions": {
+    "total": 17,
+    "read": [
+      "studio.comment.list",
+      "studio.collab.member.list",
+      "studio.view.get",
+      "studio.preference.user.list",
+      "studio.preference.project.list",
+      "studio.release.list",
+      "studio.release.detail"
+    ],
+    "write": [
+      "studio.comment.add",
+      "studio.comment.update",
+      "studio.comment.delete",
+      "studio.collab.member.role",
+      "studio.collab.share",
+      "studio.view.save",
+      "studio.preference.user.save",
+      "studio.preference.project.save",
+      "studio.release.create",
+      "studio.release.rollback"
+    ]
+  },
+  "implementation": {
+    "comments": "评论列表/新增/回复/修改/解决标记/批量删除全部经 StudioCommentApplicationService 显式身份入口；新增前校验页面归属项目，批量删除先逐条校验归属全部通过再执行，顶层评论连带回复逻辑沿用既有仓储",
+    "collaboration": "成员列表与角色修改、分享链接重置统一显式身份；角色/分享仅项目所有者或管理员可执行；角色白名单 editor/commenter/viewer，不允许改 owner/自身；分享令牌只返回明文 token，不暴露 tokenHash",
+    "view_sessions": "视口读取/保存显式身份校验项目与页面归属；缩放 0.01~100、坐标绝对值不超过 1e9；缺失时返回默认视口 0,0,1",
+    "preferences": "用户/项目偏好显式身份增量保存，值为 null 删除键；缓存 key 加 tenantId 前缀实现租户隔离，事务提交后失效缓存；批量最多 100 项、键≤100、值≤4000",
+    "release_publish_export": "新增 studio_release 持久化（entity/repo/PO/converter/mapper/repo impl + 迁移 V20270202_02 与回滚）；发布快照所有页面并记录页面数/内容摘要，ACTIVE 新发布使旧发布 SUPERSEDED；导出记录 EXPORTED 且不改变发布状态；支持按 pageId 单页导出",
+    "release_rollback": "回退只允许 PUBLISH 记录；逐页校验归属与项目一致性，先为每个目标页面创建版本快照，再以显式申请人身份经 StudioPageApplicationService.updateOwned 写回快照内容，最后追加一条回退审计发布记录并置为 ACTIVE",
+    "cascade": "删除项目时级联清理 studio_release",
+    "concurrency_and_tenant": "所有写入口均要求租户上下文与员工身份；项目级数据先经 StudioAccessGuard.assertAccessibleOwned；发布回退复用页面 revision 乐观锁，避免覆盖并发修改",
+    "sensitive_data": "协作成员与分享响应不暴露 tokenHash；评论/偏好/发布审计输出仅返回业务必要字段"
+  },
+  "schema": "迁移 V20270202_02__studio_release.sql（studio_release 13 列，2 索引）与回滚脚本；真实 PostgreSQL 只读校验 13 列结构一致、当前 0 行",
+  "verification": {
+    "flowengine-studio-application": "155 tests, 0 failures",
+    "flowengine-studio-api": "26 tests, 0 failures",
+    "StudioActionCapabilitiesTest": "23 tests, 0 failures",
+    "flowengine-server related": "57 tests, 0 failures",
+    "spec_lint": "PASS (185 mappings)",
+    "postgresql_read_only": "studio_release 13 cols, rows=0; log studio_s5_pg_read_check.log"
+  },
+  "evidence_files": [
+    "evidence/HARDENING/e_studio_s5_collab_preference_release.json",
+    "evidence/HARDENING/studio_s5_services.log",
+    "evidence/HARDENING/studio_s5_capability.log",
+    "evidence/HARDENING/studio_s5_server.log",
+    "evidence/HARDENING/studio_s5_app.log",
+    "evidence/HARDENING/studio_s5_api.log",
+    "evidence/HARDENING/studio_s5_spec_lint.log",
+    "evidence/HARDENING/studio_s5_pg_read_check.log"
+  ]
+}

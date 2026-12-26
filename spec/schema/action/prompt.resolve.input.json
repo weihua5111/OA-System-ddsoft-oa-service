@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "prompt.resolve input",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "提示词编码，必填"
+    },
+    "bucketKey": {
+      "type": "string",
+      "description": "灰度分桶键"
+    },
+    "feature": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧功能标识"
+    },
+    "legacyRoute": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧路由"
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的关联 ID（同时作为幂等键）"
+    }
+  },
+  "required": [
+    "code"
+  ]
+}

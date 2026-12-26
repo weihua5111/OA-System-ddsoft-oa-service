@@ -1,12 +1,25 @@
 {
   "task": "D1-04-01",
+  "check": "E-E2E",
   "status": "passed",
-  "replayFlow": [
-    "publish -> NEW",
-    "dispatch -> PUBLISHED",
-    "simulate failure -> FAILED/DEAD",
-    "replay -> NEW retry=0",
-    "consume duplicate -> duplicate=true executed=false"
-  ],
-  "idempotentConsume": "unique(tenant_id,consumer,event_id)"
+  "endpoint": "/events/backbone/dead-letters",
+  "method": "GET",
+  "timestamp": "2026-12-24T23:21:11+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 11.543,
+    "response_bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

@@ -12,5 +12,5 @@ public interface D2QaCommunityActionPort {
 
     Map<String, Object> save(String bizKey, String payloadJson, String requestKey);
 
-    Map<String, Object> aiAnswer(String title, String content, String requestKey);
+    Map<String, Object> aiAnswer(String title, String content, Long categoryId, String requestKey);
 }

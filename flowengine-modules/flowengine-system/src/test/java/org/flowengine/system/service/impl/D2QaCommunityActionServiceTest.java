@@ -77,7 +77,7 @@ class D2QaCommunityActionServiceTest {
             login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
             ServiceException ex = assertThrows(ServiceException.class,
-                    () -> service(delegate).aiAnswer("问题", "回答", "rk1"));
+                    () -> service(delegate).aiAnswer("问题", "回答", 1L, "rk1"));
             assertTrue(ex.getMessage().contains("D2_FORBIDDEN"));
             verifyNoInteractions(delegate);
             verify(projectionMapper, never()).insert(any(SysD2AiProjection.class));
@@ -97,7 +97,7 @@ class D2QaCommunityActionServiceTest {
             existing.setAction("qa.ai.answer");
             existing.setPayloadJson("{\"bizId\":\"B-EXIST\"}");
             when(projectionMapper.selectOne(any())).thenReturn(existing);
-            Map<String, Object> result = service(delegate).aiAnswer("问题", "回答", "rk1");
+            Map<String, Object> result = service(delegate).aiAnswer("问题", "回答", 1L, "rk1");
             assertEquals(true, result.get("idempotent"));
             assertEquals("B-EXIST", result.get("bizId"));
             assertEquals(99L, result.get("projectionId"));
@@ -114,7 +114,7 @@ class D2QaCommunityActionServiceTest {
             login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
             ServiceException ex = assertThrows(ServiceException.class,
-                    () -> service(delegate).aiAnswer("问题", "<script>x</script>", "rk1"));
+                    () -> service(delegate).aiAnswer("问题", "<script>x</script>", 1L, "rk1"));
             assertTrue(ex.getMessage().contains("D2_QA_CONTENT_UNSAFE"));
             verifyNoInteractions(delegate);
             verify(projectionMapper, never()).insert(any(SysD2AiProjection.class));
@@ -130,7 +130,7 @@ class D2QaCommunityActionServiceTest {
             login.when(LoginHelper::getUserId).thenReturn(1L);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
             ServiceException ex = assertThrows(ServiceException.class,
-                    () -> service(null).aiAnswer("问题", "回答", "rk1"));
+                    () -> service(null).aiAnswer("问题", "回答", 1L, "rk1"));
             assertTrue(ex.getMessage().contains("D2_DELEGATE_NOT_WIRED"));
             verify(projectionMapper, never()).insert(any(SysD2AiProjection.class));
         }
@@ -146,7 +146,7 @@ class D2QaCommunityActionServiceTest {
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
             when(delegate.execute(eq("qa.ai.answer"), eq("000000"), eq(1L), anyMap()))
                     .thenReturn(Map.of("bizId", "B-NEW"));
-            Map<String, Object> result = service(delegate).aiAnswer("问题", "回答", "rk1");
+            Map<String, Object> result = service(delegate).aiAnswer("问题", "回答", 1L, "rk1");
             assertEquals(true, result.get("success"));
             assertEquals(false, result.get("idempotent"));
             assertEquals("B-NEW", result.get("bizId"));

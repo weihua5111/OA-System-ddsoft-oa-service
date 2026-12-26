@@ -1,0 +1,365 @@
+{
+  "task": "D1-08-01",
+  "check": "E-E2E 生命周期/权限上限/回滚真实链路",
+  "generatedAt": "2026-12-25T08:26:33+08:00",
+  "base": "http://127.0.0.1:8083",
+  "employeeCode": "live-check-emp-1798158393",
+  "steps": [
+    {
+      "step": "register_wildcard_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_PERMISSION_CEILING_INVALID] 禁止通配符且权限不能为空",
+        "ms": 16.27,
+        "data": null
+      }
+    },
+    {
+      "step": "register",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 28.61,
+        "data": {
+          "employeeId": "16",
+          "code": "live-check-emp-1798158393",
+          "name": "live 校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "DRAFT",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.9",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-check-v1",
+          "budget": {
+            "tokenBudget": "1000",
+            "costBudget": "0.5",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 08:26:33",
+          "updatedAt": "2026-12-25 08:26:33"
+        }
+      }
+    },
+    {
+      "step": "onboard",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 32.18,
+        "data": {
+          "employeeId": "16",
+          "code": "live-check-emp-1798158393",
+          "name": "live 校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "GRAY",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.9",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-check-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "1000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 08:26:33",
+          "updatedAt": "2026-12-25 08:26:33",
+          "manifest": {
+            "code": "live-check-emp-1798158393",
+            "kpis": [
+              "accuracy>=0.9",
+              "human_override_available=true"
+            ],
+            "name": "live 校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "1000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-check-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {}
+        }
+      }
+    },
+    {
+      "step": "activate_should_be_blocked_by_eval_gate",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_EVAL_GATE_FAILED] 未通过评测门禁不得激活: no_eval_run",
+        "ms": 45.48,
+        "data": null
+      }
+    },
+    {
+      "step": "upgrade_permission_escalation_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_PERMISSION_ESCALATION_FORBIDDEN]",
+        "ms": 22.03,
+        "data": null
+      }
+    },
+    {
+      "step": "upgrade_narrowed_permissions",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 24.42,
+        "data": {
+          "employeeId": "16",
+          "code": "live-check-emp-1798158393",
+          "name": "live 校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.1.0",
+          "status": "GRAY",
+          "permissions": [
+            "workflow.todo.list"
+          ],
+          "kpis": [
+            "accuracy>=0.9"
+          ],
+          "evalSuite": "golden-live-check-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "1000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": "1.0.0",
+          "createdAt": "2026-12-25 08:26:33",
+          "updatedAt": "2026-12-25 08:26:33",
+          "manifest": {
+            "code": "live-check-emp-1798158393",
+            "kpis": [
+              "accuracy>=0.9"
+            ],
+            "name": "live 校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "1000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.1.0",
+            "evalSuite": "golden-live-check-v1",
+            "permissions": [
+              "workflow.todo.list"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {
+            "code": "live-check-emp-1798158393",
+            "kpis": [
+              "accuracy>=0.9",
+              "human_override_available=true"
+            ],
+            "name": "live 校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "1000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-check-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "step": "rollback",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 24.62,
+        "data": {
+          "employeeId": "16",
+          "code": "live-check-emp-1798158393",
+          "name": "live 校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "GRAY",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.9",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-check-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "1000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.1.0",
+          "previousVersion": "1.0.0",
+          "createdAt": "2026-12-25 08:26:33",
+          "updatedAt": "2026-12-25 08:26:33",
+          "manifest": {
+            "code": "live-check-emp-1798158393",
+            "kpis": [
+              "accuracy>=0.9",
+              "human_override_available=true"
+            ],
+            "name": "live 校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "1000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-check-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {
+            "code": "live-check-emp-1798158393",
+            "kpis": [
+              "accuracy>=0.9",
+              "human_override_available=true"
+            ],
+            "name": "live 校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "1000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-check-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "rollbackStatusReason": "回滚后回到 GRAY；重新激活须再次通过评测门禁，不得因回滚直接上线"
+        }
+      }
+    },
+    {
+      "step": "permission_check_allowed",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 21.07,
+        "data": {
+          "permission": "workflow.todo.list",
+          "ceiling": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "allowed": true,
+          "status": "GRAY",
+          "code": "live-check-emp-1798158393"
+        }
+      }
+    },
+    {
+      "step": "permission_check_denied",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 18.34,
+        "data": {
+          "permission": "system:config:edit",
+          "ceiling": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "allowed": false,
+          "status": "GRAY",
+          "code": "live-check-emp-1798158393"
+        }
+      }
+    },
+    {
+      "step": "kpi",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 43.5,
+        "data": {
+          "code": "live-check-emp-1798158393",
+          "name": "live 校验员",
+          "status": "GRAY",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "kpis": [
+            "accuracy>=0.9",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-check-v1",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "scenario": "",
+          "level": "L2",
+          "humanTakeover": {
+            "enabled": false
+          },
+          "traditionalParity": false
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "wildcard_rejected": true,
+    "register_ok": true,
+    "onboard_ok": true,
+    "activate_blocked_without_eval": true,
+    "permission_escalation_rejected": true,
+    "upgrade_ok": true,
+    "rollback_ok": true,
+    "rollback_does_not_bypass_eval_gate": true,
+    "permission_check_200": true
+  },
+  "notCovered": [
+    "activate 成功路径：需真实评测运行产出 ciGate 通过，无模型凭据无法产生",
+    "E-DOC Agent 目录文档：本轮未重判文档"
+  ]
+}

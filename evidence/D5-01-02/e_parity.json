@@ -1,0 +1,79 @@
+{
+  "task": "D5-01-02",
+  "check": "E-PARITY",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:43:59+08:00",
+  "endpoint": "/pm/risk/top-red",
+  "classicHttpValue": 5,
+  "postgresValue": 5,
+  "sql": "select count(*) from pm_risk where tenant_id='000000' and level='red' and id in ('820000000000006012','820000000000012128','820000000000009244','820000000000003005','820000000000007666') ; 全表口径: select count(*) from pm_risk where tenant_id='000000' and level='red'",
+  "detail": {
+    "returnedIds": [
+      "820000000000006012",
+      "820000000000012128",
+      "820000000000009244",
+      "820000000000003005",
+      "820000000000007666"
+    ],
+    "matchedInPostgres": 5,
+    "scopeTotalInPostgres": 30
+  },
+  "checks": {
+    "classic_endpoint_http_200": true,
+    "invalid_token_rejected": true,
+    "classic_vs_postgres_caliber_equal": true,
+    "live_http_gateway_actions_ok": true,
+    "d5_extension_contract_wired": true,
+    "d5_capability_registered": true
+  },
+  "liveHttp": {
+    "gateway": [
+      {
+        "action": "d50102.risk.query",
+        "mode": "invoke",
+        "http": 200,
+        "gatewayStatus": "SUCCESS",
+        "gatewayCode": null,
+        "risk": "L0",
+        "resultCount": 1,
+        "invocationId": "1402",
+        "latencyMs": 80.387,
+        "ok": true
+      },
+      {
+        "action": "d50102.budget.analyze",
+        "mode": "invoke",
+        "http": 200,
+        "gatewayStatus": "SUCCESS",
+        "gatewayCode": null,
+        "risk": "L0",
+        "resultCount": 5,
+        "invocationId": "1403",
+        "latencyMs": 50.975,
+        "ok": true
+      },
+      {
+        "action": "d50102.risk.mitigate",
+        "mode": "dryRun",
+        "http": 200,
+        "gatewayStatus": "DRY_RUN",
+        "gatewayCode": null,
+        "risk": "L2",
+        "resultCount": null,
+        "invocationId": null,
+        "latencyMs": 23.829,
+        "ok": true
+      }
+    ],
+    "analysis": null
+  },
+  "newEndpointsOn8083": true,
+  "note": "D5ActionExtension 与 AnalysisController 已部署进 8083 进程：本节在经典端点口径对账之外，额外经真实 HTTP 调用 /action/invoke（读动作真实执行、写动作 dryRun 预演不落库）与 POST /api/analysis/anomaly 复核新能力；24 条能力码已在 OaD5Capabilities 注册为运行时能力（源码级校验），服务重启后对 /workai 能力测试通道生效",
+  "method": "真实 HTTP GET 8083 经典端点 + POST /action/invoke 网关调用 + psycopg2 真实 PostgreSQL 同口径查询",
+  "passed": true,
+  "d5ExtensionSupports": {
+    "d50102.risk.query": true,
+    "d50102.budget.analyze": true,
+    "d50102.risk.mitigate": true
+  }
+}

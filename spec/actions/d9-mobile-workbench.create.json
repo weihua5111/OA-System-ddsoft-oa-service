@@ -2,8 +2,8 @@
   "action": "d9-mobile-workbench.create",
   "version": "1.0.0",
   "object_type": "D9MobileWorkbench",
-  "display_name": "创建移动与企微工作台后端治理",
-  "business_definition": "以当前用户身份创建移动与企微工作台后端治理（写操作）",
+  "display_name": "确认移动端/企微工作台同步游标",
+  "business_definition": "确认移动端/企微工作台同步游标并记录同步投影（D9MobileWorkbench）：按 deviceId 与 syncCursor 幂等写入 ACKED 记录并发布 D9MobileSynced 事件",
   "capability_type": "COMMAND",
   "risk": "L2",
   "requires_confirmation": true,
@@ -11,15 +11,14 @@
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:mobile:query"
+    "permission: system:mobile:edit"
   ],
   "effects": [
-    "D9MobileWorkbench state mutated by d9-mobile-workbench.create",
-    "emit D9MobileWorkbenchCreated"
+    "D9MobileWorkbench 写入 SYNC_ACK/ACKED 投影记录（sys_d9_mobile_workbench）",
+    "emit D9MobileSynced"
   ],
   "dry_run": true,
   "permissions": [
-    "system:mobile:query",
     "system:mobile:edit"
   ],
   "data_scope": "tenant",
@@ -35,7 +34,7 @@
     "availability": "99.99%"
   },
   "events": [
-    "D9MobileWorkbenchCreated"
+    "D9MobileSynced"
   ],
   "audit": {
     "required": true,

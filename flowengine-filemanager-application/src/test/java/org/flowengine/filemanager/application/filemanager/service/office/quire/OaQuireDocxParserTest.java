@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service.office.quire;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>夹具在内存里现拼 zip，不往仓库塞二进制 docx：
  * 测试意图（tag 协议、容错、嵌套顺序、保护信息）全部可读，评审时不用解压附件。</p>
  */
+@Tag("local")
 class OaQuireDocxParserTest {
 
     private final OaQuireDocxParser parser = new OaQuireDocxParser();

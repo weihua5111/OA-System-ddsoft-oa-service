@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** 策略定义（DSL + 版本 + 双人审批）。 */
 @Data
-@TableName("sys_policy_definition")
+@TableName(value = "sys_policy_definition", autoResultMap = true)
 public class SysPolicyDefinition implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -22,12 +24,12 @@ public class SysPolicyDefinition implements Serializable {
     private String version;
     private Integer priority;
     private String effect;
-    private String dslJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String dslJson;
     private String status;
     private String checksum;
     private Long createdBy;
-    private Long approvedBy1;
-    private Long approvedBy2;
+    @TableField("approved_by_1") private Long approvedBy1;
+    @TableField("approved_by_2") private Long approvedBy2;
     private LocalDateTime createdAt;
     private LocalDateTime activatedAt;
 }

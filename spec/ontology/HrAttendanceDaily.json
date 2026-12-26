@@ -1,0 +1,83 @@
+{
+  "object_type": "HrAttendanceDaily",
+  "version": "1.0.0",
+  "display_name": "员工每日考勤汇总",
+  "module": "flowengine-hr",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "userId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "workDate",
+      "type": "date",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "workHours",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "lateMinutes",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "earlyMinutes",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "remark",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "hr.attendance.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "hr-team",
+  "table": "hr_attendance_daily"
+}

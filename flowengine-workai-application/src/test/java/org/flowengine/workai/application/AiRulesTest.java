@@ -12,7 +12,9 @@ import java.util.Set;
 import org.flowengine.workai.domain.model.ai.AiModels.AclRule;
 import org.flowengine.workai.domain.service.AiRules;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
+@Tag("local")
 class AiRulesTest {
 
     @Test

@@ -5,7 +5,9 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-@Data @TableName("sys_release_plan")
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
+@Data @TableName(value = "sys_release_plan", autoResultMap = true)
 public class SysReleasePlan implements Serializable {
     @Serial private static final long serialVersionUID = 1L;
     @TableId(value="plan_id",type=IdType.AUTO) private Long planId;
@@ -17,8 +19,8 @@ public class SysReleasePlan implements Serializable {
     private String status;
     private Integer shadowPercent;
     private Integer grayPercent;
-    private String baselineMetrics;
-    private String candidateMetrics;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String baselineMetrics;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String candidateMetrics;
     private BigDecimal autoRollbackThreshold;
     private LocalDateTime rollbackDueAt;
     private String rolledBackReason;

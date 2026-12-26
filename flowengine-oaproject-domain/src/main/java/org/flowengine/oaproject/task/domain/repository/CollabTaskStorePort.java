@@ -40,13 +40,17 @@ public interface CollabTaskStorePort {
 
     int restoreById(Long id);
 
-    List<Long> selectSubtreeIds(Long id);
+    /**
+     * 递归收集后代任务 ID。tenantId 显式传入：递归 CTE 的 mapper 跳过了租户拦截器自动改写，
+     * 租户过滤由 SQL 里的 {@code tenant_id = #{tenantId}} 承担，调用方必须传当前租户。
+     */
+    List<Long> selectSubtreeIds(Long id, String tenantId);
 
-    int softDeleteSubtree(Long id, Long userId);
+    int softDeleteSubtree(Long id, Long userId, String tenantId);
 
-    int restoreSubtree(Long id);
+    int restoreSubtree(Long id, String tenantId);
 
     int deleteForeverById(Long id);
 
-    int deleteForeverSubtree(Long id);
+    int deleteForeverSubtree(Long id, String tenantId);
 }

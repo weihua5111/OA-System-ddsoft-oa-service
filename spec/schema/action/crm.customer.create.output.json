@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string"
+    },
+    "customerNo": {
+      "type": "string"
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "customerId",
+    "created"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "meetingId",
+    "reply",
+    "updated"
+  ],
+  "properties": {
+    "meetingId": {
+      "type": "string"
+    },
+    "reply": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

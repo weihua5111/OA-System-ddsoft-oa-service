@@ -1,0 +1,15 @@
+{
+  "policy": "d50201.task.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5CollabTask"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:report:list'",
+  "require": [],
+  "deny_message": "当前用户无查询统一任务与验收权限",
+  "audit": true
+}

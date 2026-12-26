@@ -1,0 +1,29 @@
+{
+  "task": "D1-12-01",
+  "check": "真实大模型对话链路（环境变量配置的厂商目录 → /workai/chat/stream）",
+  "generatedAt": "2026-12-25T08:44:21+08:00",
+  "models": [
+    {
+      "key": "aliyun-dev:deepseek-v4.1-flash-1214",
+      "label": "deepseek-v4.1-flash-1214",
+      "providerKey": "aliyun-dev",
+      "providerName": "阿里云百炼(兼容模式)",
+      "description": "deepseek-v4.1-flash-1214",
+      "available": true
+    }
+  ],
+  "chat": {
+    "http": 200,
+    "elapsedMs": 1056.3,
+    "rawHead": "event:meta\ndata:{\"conversationId\":\"compat-probe\",\"providerKey\":\"\",\"modelKey\":\"\",\"requestId\":\"85020ccc-b1a2-4ccd-abe7-a6e878367f03\"}\nevent:delta\ndata:{\"text\":\"1+1 等于 \"}\nevent:delta\ndata:{\"text\":\"2。\"}\nevent:usage\ndata:{\"promptTokens\":\"62\",\"completionTokens\":\"10\",\"totalTokens\":\"72\",\"known\":true}\nevent:done\ndata:{\"finishReason\":\"stop\"}",
+    "reply": "1+1 等于 2。",
+    "events": 10
+  },
+  "assertions": {
+    "models_available": true,
+    "stream_http_200": true,
+    "real_reply_non_empty": true,
+    "no_error_event": true
+  },
+  "note": "reply 为流式响应中提取的真实文本；不含密钥与凭据。"
+}

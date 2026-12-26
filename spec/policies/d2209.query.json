@@ -10,6 +10,6 @@
   ],
   "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:file:list' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无文件列表权限",
   "audit": true
 }

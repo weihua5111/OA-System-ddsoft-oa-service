@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "key": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string"
+    },
+    "visibility": {
+      "type": "string"
+    },
+    "health": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "objectives": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "plannedStart": {
+      "type": "string"
+    },
+    "plannedEnd": {
+      "type": "string"
+    },
+    "progress": {
+      "type": "integer"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "budgetTotal": {
+      "type": "number"
+    },
+    "managerName": {
+      "type": "string"
+    },
+    "sponsorName": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

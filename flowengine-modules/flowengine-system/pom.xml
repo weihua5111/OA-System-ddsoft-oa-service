@@ -86,6 +86,17 @@
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
+        <!--
+          D1 内核接线：system 模块作为适配器实现 workai-domain 定义的端口
+          （WaContextEnvelopePort / WaEventBackbonePort），把 D1 真实服务暴露给 AI 运行时。
+          workai-domain 为纯领域接口模块（零框架依赖），不形成循环依赖。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-workai-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- 测试依赖（2026-12-03）：锁定 insertDept 父部门校验契约，防止全表扫描回归 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -1,0 +1,52 @@
+{
+  "task": "D8-MODEL",
+  "check": "E-MODEL-E2E",
+  "status": "passed",
+  "checkedAt": "2026-12-25T02:08:22.091Z",
+  "model": "deepseek-v4.1-flash-1214",
+  "modelUsage": {
+    "prompt_tokens": 121,
+    "completion_tokens": 97,
+    "total_tokens": 218,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "image_tokens": 0,
+      "text_tokens": 121
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 24,
+      "text_tokens": 72
+    }
+  },
+  "checks": {
+    "modelProducedJson": true,
+    "draftCreated": true,
+    "draftNotAutoPublished": true,
+    "aiPublishForbidden": true,
+    "humanReviewPublished": true,
+    "idempotentReplay": true
+  },
+  "outcomes": {
+    "draft": {
+      "status": 200,
+      "code": 200,
+      "id": "17",
+      "rowStatus": "DRAFT",
+      "origin": "AI_DRAFT"
+    },
+    "aiReview": {
+      "status": 200,
+      "code": 500,
+      "message": "[D8_CONTENT_AI_PUBLISH_FORBIDDEN] AI 只能生成草稿，发布需人工审核"
+    },
+    "humanReview": {
+      "status": 200,
+      "code": 200,
+      "rowStatus": "PUBLISHED"
+    },
+    "idempotentReplay": {
+      "status": 200,
+      "idempotent": true
+    }
+  }
+}

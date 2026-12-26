@@ -1,0 +1,32 @@
+{
+  "metric": "d5.okr.score_achievement",
+  "version": "1.0.0",
+  "display_name": "D5 OKR 评分达成率",
+  "business_definition": "周期目标最终评分与满分之比",
+  "formula": "avg(fe_okr_score.final_score) / 1.0",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "D5OkrScore",
+      "D5OkrObjective"
+    ],
+    "service": "d5.d5.okr.score_achievement"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "okr-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sample": 10,
+        "matched": 8
+      },
+      "expect": {
+        "ratio": 0.8
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "ai-native-permission-registry/v1",
   "generatedBy": "scripts/ai-native/permission_registry.py",
-  "total": 1710,
+  "total": 1760,
   "coreMapped": 43,
   "featureRecords": [
     {
@@ -304,6 +304,83 @@
       ],
       "modules": [
         "asset"
+      ]
+    },
+    {
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "status": "in_progress",
+      "permissions": [
+        "audit:authority:add",
+        "audit:authority:edit",
+        "audit:authority:query",
+        "audit:authority:remove",
+        "audit:category:add",
+        "audit:category:edit",
+        "audit:category:query",
+        "audit:category:remove",
+        "audit:control:add",
+        "audit:control:edit",
+        "audit:control:query",
+        "audit:control:remove",
+        "audit:csa:add",
+        "audit:csa:edit",
+        "audit:csa:query",
+        "audit:csa:remove",
+        "audit:csa:review",
+        "audit:csa:submit",
+        "audit:dashboard:query",
+        "audit:deficiency:add",
+        "audit:deficiency:certify",
+        "audit:deficiency:close",
+        "audit:deficiency:edit",
+        "audit:deficiency:query",
+        "audit:deficiency:remove",
+        "audit:evaluation:add",
+        "audit:evaluation:edit",
+        "audit:evaluation:query",
+        "audit:evaluation:review",
+        "audit:evaluation:sign",
+        "audit:external:add",
+        "audit:external:edit",
+        "audit:external:query",
+        "audit:policy:add",
+        "audit:policy:edit",
+        "audit:policy:query",
+        "audit:policy:remove",
+        "audit:process:add",
+        "audit:process:edit",
+        "audit:process:query",
+        "audit:process:remove",
+        "audit:rcm:add",
+        "audit:rcm:edit",
+        "audit:rcm:publish",
+        "audit:rcm:query",
+        "audit:rcm:remove",
+        "audit:risk:add",
+        "audit:risk:assess",
+        "audit:risk:edit",
+        "audit:risk:query",
+        "audit:risk:remove",
+        "audit:sod:add",
+        "audit:sod:edit",
+        "audit:sod:query",
+        "audit:sod:remove",
+        "audit:sod:scan",
+        "audit:std:add",
+        "audit:std:edit",
+        "audit:std:publish",
+        "audit:std:query",
+        "audit:std:remove",
+        "audit:test:add",
+        "audit:test:edit",
+        "audit:test:execute",
+        "audit:test:query",
+        "audit:test:remove",
+        "audit:test:review"
+      ],
+      "modules": [
+        "audit"
       ]
     },
     {
@@ -1728,6 +1805,8 @@
         "system:icon:list",
         "system:icon:query",
         "system:icon:remove",
+        "system:identity:edit",
+        "system:identity:query",
         "system:im:add",
         "system:im:edit",
         "system:im:list",
@@ -1796,6 +1875,8 @@
         "system:ossConfig:remove",
         "system:panelManagement:edit",
         "system:panelManagement:remove",
+        "system:payment:edit",
+        "system:payment:query",
         "system:personnel:add",
         "system:personnel:edit",
         "system:personnel:list",
@@ -1873,6 +1954,7 @@
         "task:report:edit",
         "task:report:export",
         "task:report:like",
+        "task:report:list",
         "task:report:remove",
         "task:report:review",
         "task:risk:resolve",
@@ -1927,30 +2009,8 @@
       "feature_class": "module_feature_record",
       "status": "in_progress",
       "permissions": [
-        "workbench:exam:list",
-        "workbench:exam:save",
         "workbench:file:list",
-        "workbench:file:save",
-        "workbench:im:list",
-        "workbench:im:save",
-        "workbench:info:list",
-        "workbench:info:save",
-        "workbench:layout:list",
-        "workbench:layout:save",
-        "workbench:meeting:list",
-        "workbench:meeting:save",
-        "workbench:notice:list",
-        "workbench:notice:save",
-        "workbench:personal:list",
-        "workbench:personal:save",
-        "workbench:qa:list",
-        "workbench:qa:save",
-        "workbench:roombooking:list",
-        "workbench:roombooking:save",
-        "workbench:schedule:list",
-        "workbench:schedule:save",
-        "workbench:task:list",
-        "workbench:task:save"
+        "workbench:file:save"
       ],
       "modules": [
         "workbench"
@@ -3394,8 +3454,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiSkillController.java",
-      "base_path": "/workai/admin/skill"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3StudioAiGenGovernanceController.java",
+      "base_path": "/d3/studio-ai"
     },
     {
       "permission": "ai:skill:remove",
@@ -3440,8 +3500,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiWorkflowController.java",
-      "base_path": "/workai/admin/workflow"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WfAiOrchestrationGovernanceController.java",
+      "base_path": "/d3/wf-ai-orch"
     },
     {
       "permission": "ai:workflow:edit",
@@ -3509,8 +3569,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiWorkflowController.java",
-      "base_path": "/workai/admin/workflow"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WfAiOrchestrationGovernanceController.java",
+      "base_path": "/d3/wf-ai-orch"
     },
     {
       "permission": "ai:workflow:publish",
@@ -3532,8 +3592,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiWorkflowController.java",
-      "base_path": "/workai/admin/workflow"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WfAiOrchestrationGovernanceController.java",
+      "base_path": "/d3/wf-ai-orch"
     },
     {
       "permission": "ai:workflow:remove",
@@ -7743,6 +7803,1547 @@
       },
       "controller": "flowengine-asset-api/src/main/java/org/flowengine/asset/api/controller/SupplierController.java",
       "base_path": "/asset/supplier"
+    },
+    {
+      "permission": "audit:authority:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.authority.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:authority:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java",
+      "base_path": "/audit/v1/authority"
+    },
+    {
+      "permission": "audit:authority:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.authority.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:authority:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java",
+      "base_path": "/audit/v1/authority"
+    },
+    {
+      "permission": "audit:authority:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.authority.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:authority:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java",
+      "base_path": "/audit/v1/authority"
+    },
+    {
+      "permission": "audit:authority:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.authority.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:authority:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuthorityController.java",
+      "base_path": "/audit/v1/authority"
+    },
+    {
+      "permission": "audit:category:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.category.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:category:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java",
+      "base_path": "/audit/v1/risk/category"
+    },
+    {
+      "permission": "audit:category:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.category.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:category:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java",
+      "base_path": "/audit/v1/risk/category"
+    },
+    {
+      "permission": "audit:category:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.category.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:category:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java",
+      "base_path": "/audit/v1/risk/category"
+    },
+    {
+      "permission": "audit:category:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.category.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:category:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskCategoryController.java",
+      "base_path": "/audit/v1/risk/category"
+    },
+    {
+      "permission": "audit:control:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.control.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:control:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java",
+      "base_path": "/audit/v1/control"
+    },
+    {
+      "permission": "audit:control:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.control.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:control:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java",
+      "base_path": "/audit/v1/control"
+    },
+    {
+      "permission": "audit:control:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.control.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:control:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java",
+      "base_path": "/audit/v1/control"
+    },
+    {
+      "permission": "audit:control:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.control.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:control:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlController.java",
+      "base_path": "/audit/v1/control"
+    },
+    {
+      "permission": "audit:csa:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.csa.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:csa:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "base_path": "/audit/v1/csa"
+    },
+    {
+      "permission": "audit:csa:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.csa.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:csa:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "base_path": "/audit/v1/csa"
+    },
+    {
+      "permission": "audit:csa:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.csa.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:csa:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "base_path": "/audit/v1/csa"
+    },
+    {
+      "permission": "audit:csa:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.csa.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:csa:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "base_path": "/audit/v1/csa"
+    },
+    {
+      "permission": "audit:csa:review",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.csa.review",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:csa:review"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "base_path": "/audit/v1/csa"
+    },
+    {
+      "permission": "audit:csa:submit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.csa.submit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:csa:submit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/CsaController.java",
+      "base_path": "/audit/v1/csa"
+    },
+    {
+      "permission": "audit:dashboard:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.dashboard.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:dashboard:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/AuditDashboardController.java",
+      "base_path": "/audit/v1/dashboard"
+    },
+    {
+      "permission": "audit:deficiency:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.deficiency.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:deficiency:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "base_path": "/audit/v1/deficiency"
+    },
+    {
+      "permission": "audit:deficiency:certify",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.deficiency.certify",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:deficiency:certify"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "base_path": "/audit/v1/deficiency"
+    },
+    {
+      "permission": "audit:deficiency:close",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.deficiency.close",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:deficiency:close"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "base_path": "/audit/v1/deficiency"
+    },
+    {
+      "permission": "audit:deficiency:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.deficiency.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:deficiency:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "base_path": "/audit/v1/deficiency"
+    },
+    {
+      "permission": "audit:deficiency:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.deficiency.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:deficiency:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "base_path": "/audit/v1/deficiency"
+    },
+    {
+      "permission": "audit:deficiency:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.deficiency.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:deficiency:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/DeficiencyController.java",
+      "base_path": "/audit/v1/deficiency"
+    },
+    {
+      "permission": "audit:evaluation:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.evaluation.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:evaluation:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "base_path": "/audit/v1/evaluation"
+    },
+    {
+      "permission": "audit:evaluation:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.evaluation.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:evaluation:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "base_path": "/audit/v1/evaluation"
+    },
+    {
+      "permission": "audit:evaluation:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.evaluation.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:evaluation:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "base_path": "/audit/v1/evaluation"
+    },
+    {
+      "permission": "audit:evaluation:review",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.evaluation.review",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:evaluation:review"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "base_path": "/audit/v1/evaluation"
+    },
+    {
+      "permission": "audit:evaluation:sign",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.evaluation.sign",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:evaluation:sign"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/EvaluationReportController.java",
+      "base_path": "/audit/v1/evaluation"
+    },
+    {
+      "permission": "audit:external:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.external.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:external:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ExternalAuditController.java",
+      "base_path": "/audit/v1/external"
+    },
+    {
+      "permission": "audit:external:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.external.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:external:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ExternalAuditController.java",
+      "base_path": "/audit/v1/external"
+    },
+    {
+      "permission": "audit:external:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.external.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:external:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ExternalAuditController.java",
+      "base_path": "/audit/v1/external"
+    },
+    {
+      "permission": "audit:policy:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.policy.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:policy:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java",
+      "base_path": "/audit/v1/policy"
+    },
+    {
+      "permission": "audit:policy:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.policy.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:policy:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java",
+      "base_path": "/audit/v1/policy"
+    },
+    {
+      "permission": "audit:policy:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.policy.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:policy:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java",
+      "base_path": "/audit/v1/policy"
+    },
+    {
+      "permission": "audit:policy:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.policy.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:policy:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/PolicyController.java",
+      "base_path": "/audit/v1/policy"
+    },
+    {
+      "permission": "audit:process:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.process.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:process:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java",
+      "base_path": "/audit/v1/process"
+    },
+    {
+      "permission": "audit:process:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.process.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:process:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java",
+      "base_path": "/audit/v1/process"
+    },
+    {
+      "permission": "audit:process:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.process.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:process:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java",
+      "base_path": "/audit/v1/process"
+    },
+    {
+      "permission": "audit:process:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.process.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:process:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ProcessController.java",
+      "base_path": "/audit/v1/process"
+    },
+    {
+      "permission": "audit:rcm:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.rcm.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:rcm:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "base_path": "/audit/v1/rcm"
+    },
+    {
+      "permission": "audit:rcm:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.rcm.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:rcm:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "base_path": "/audit/v1/rcm"
+    },
+    {
+      "permission": "audit:rcm:publish",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.rcm.publish",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:rcm:publish"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "base_path": "/audit/v1/rcm"
+    },
+    {
+      "permission": "audit:rcm:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.rcm.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:rcm:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "base_path": "/audit/v1/rcm"
+    },
+    {
+      "permission": "audit:rcm:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.rcm.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:rcm:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RcmController.java",
+      "base_path": "/audit/v1/rcm"
+    },
+    {
+      "permission": "audit:risk:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.risk.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:risk:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "base_path": "/audit/v1/risk"
+    },
+    {
+      "permission": "audit:risk:assess",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.risk.assess",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:risk:assess"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "base_path": "/audit/v1/risk"
+    },
+    {
+      "permission": "audit:risk:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.risk.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:risk:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "base_path": "/audit/v1/risk"
+    },
+    {
+      "permission": "audit:risk:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.risk.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:risk:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "base_path": "/audit/v1/risk"
+    },
+    {
+      "permission": "audit:risk:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.risk.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:risk:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/RiskController.java",
+      "base_path": "/audit/v1/risk"
+    },
+    {
+      "permission": "audit:sod:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.sod.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:sod:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "base_path": "/audit/v1/sod"
+    },
+    {
+      "permission": "audit:sod:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.sod.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:sod:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "base_path": "/audit/v1/sod"
+    },
+    {
+      "permission": "audit:sod:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.sod.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:sod:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "base_path": "/audit/v1/sod"
+    },
+    {
+      "permission": "audit:sod:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.sod.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:sod:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "base_path": "/audit/v1/sod"
+    },
+    {
+      "permission": "audit:sod:scan",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.sod.scan",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:sod:scan"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/SodController.java",
+      "base_path": "/audit/v1/sod"
+    },
+    {
+      "permission": "audit:std:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.std.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:std:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java",
+      "base_path": "/audit/v1/std/biz-domain"
+    },
+    {
+      "permission": "audit:std:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.std.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:std:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java",
+      "base_path": "/audit/v1/std/biz-domain"
+    },
+    {
+      "permission": "audit:std:publish",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.std.publish",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:std:publish"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdHandbookController.java",
+      "base_path": "/audit/v1/std/handbook"
+    },
+    {
+      "permission": "audit:std:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.std.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:std:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java",
+      "base_path": "/audit/v1/std/biz-domain"
+    },
+    {
+      "permission": "audit:std:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.std.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:std:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/StdBizDomainController.java",
+      "base_path": "/audit/v1/std/biz-domain"
+    },
+    {
+      "permission": "audit:test:add",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.test.add",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:test:add"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "base_path": "/audit/v1/test"
+    },
+    {
+      "permission": "audit:test:edit",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.test.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:test:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "base_path": "/audit/v1/test"
+    },
+    {
+      "permission": "audit:test:execute",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.test.execute",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:test:execute"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "base_path": "/audit/v1/test"
+    },
+    {
+      "permission": "audit:test:query",
+      "kind": "menu_or_query",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.test.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:test:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "base_path": "/audit/v1/test"
+    },
+    {
+      "permission": "audit:test:remove",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.test.remove",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:test:remove"
+        ],
+        "risk": "confirm"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "base_path": "/audit/v1/test"
+    },
+    {
+      "permission": "audit:test:review",
+      "kind": "button",
+      "module": "audit",
+      "feature_id": "MODULE:audit",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.audit.test.review",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:audit:test:review"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-audit-api/src/main/java/org/flowengine/audit/api/controller/ControlTestController.java",
+      "base_path": "/audit/v1/test"
     },
     {
       "permission": "avue:binding:edit",
@@ -14802,8 +16403,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-indicator-api/src/main/java/org/flowengine/indicator/api/controller/IndicatorController.java",
-      "base_path": "/api/indicators"
+      "controller": "flowengine-indicator-api/src/main/java/org/flowengine/indicator/api/controller/AnalysisController.java",
+      "base_path": "/api/analysis"
     },
     {
       "permission": "indicator:indicator:remove",
@@ -15998,8 +17599,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-notice-api/src/main/java/org/flowengine/notice/web/SysNoticeOptionsController.java",
-      "base_path": "/notice/options"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2NoticeGovernanceController.java",
+      "base_path": "/d2/notice"
     },
     {
       "permission": "notice:options:edit",
@@ -16044,8 +17645,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-notice-api/src/main/java/org/flowengine/notice/web/SysNoticeOptionsController.java",
-      "base_path": "/notice/options"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2NoticeGovernanceController.java",
+      "base_path": "/d2/notice"
     },
     {
       "permission": "notice:options:remove",
@@ -17671,14 +19272,14 @@
           "tenant_bound",
           "permission:okr:checkin:add"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/CheckinController.java",
-      "base_path": "/okr/checkin"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:checkin:edit",
@@ -17723,8 +19324,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/CheckinController.java",
-      "base_path": "/okr/checkin"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:checkin:remove",
@@ -17815,8 +19416,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/CycleController.java",
-      "base_path": "/okr/cycle"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:cycle:query",
@@ -17878,14 +19479,14 @@
           "tenant_bound",
           "permission:okr:goal:add"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ObjectiveController.java",
-      "base_path": "/okr/goal"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:goal:edit",
@@ -17901,14 +19502,14 @@
           "tenant_bound",
           "permission:okr:goal:edit"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ObjectiveController.java",
-      "base_path": "/okr/goal"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:goal:list",
@@ -17930,8 +19531,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ChainController.java",
-      "base_path": "/okr/chain"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:goal:query",
@@ -17953,8 +19554,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ObjectiveController.java",
-      "base_path": "/okr/goal"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:goal:remove",
@@ -17970,14 +19571,14 @@
           "tenant_bound",
           "permission:okr:goal:remove"
         ],
-        "risk": "confirm"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ObjectiveController.java",
-      "base_path": "/okr/goal"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:intervention:edit",
@@ -18039,14 +19640,14 @@
           "tenant_bound",
           "permission:okr:keyResult:add"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/KeyResultController.java",
-      "base_path": "/okr/keyResult"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:keyResult:edit",
@@ -18062,14 +19663,14 @@
           "tenant_bound",
           "permission:okr:keyResult:edit"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/KeyResultController.java",
-      "base_path": "/okr/keyResult"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:keyResult:list",
@@ -18091,8 +19692,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/KeyResultController.java",
-      "base_path": "/okr/keyResult"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:keyResult:query",
@@ -18206,8 +19807,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/PlanController.java",
-      "base_path": "/okr/plan"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:plan:remove",
@@ -18246,14 +19847,14 @@
           "tenant_bound",
           "permission:okr:plan:save"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/PlanController.java",
-      "base_path": "/okr/plan"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrCrudActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:relation:add",
@@ -18269,14 +19870,14 @@
           "tenant_bound",
           "permission:okr:relation:add"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/RelationController.java",
-      "base_path": "/okr/relation"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:relation:list",
@@ -18459,8 +20060,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ReviewController.java",
-      "base_path": "/okr/review"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:score:list",
@@ -18482,8 +20083,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ScoreController.java",
-      "base_path": "/okr/score"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:score:score",
@@ -18499,14 +20100,14 @@
           "tenant_bound",
           "permission:okr:score:score"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-okr-api/src/main/java/org/flowengine/okr/api/controller/ScoreController.java",
-      "base_path": "/okr/score"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5OkrActionService.java",
+      "base_path": ""
     },
     {
       "permission": "okr:stat:export",
@@ -27590,8 +29191,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmBudgetController.java",
-      "base_path": "/pm/budget"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5PmRiskActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:budget:remove",
@@ -28435,14 +30036,14 @@
           "tenant_bound",
           "permission:pm:project:add"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmProjectController.java",
-      "base_path": "/pm/project"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5PmActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:project:archive",
@@ -28481,14 +30082,14 @@
           "tenant_bound",
           "permission:pm:project:edit"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmProjectController.java",
-      "base_path": "/pm/project"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5PmActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:project:query",
@@ -28510,8 +30111,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmProjectController.java",
-      "base_path": "/pm/project"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5PmActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:project:remove",
@@ -28740,8 +30341,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmReportController.java",
-      "base_path": "/pm/report"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5ReportActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:resource:capacity",
@@ -28849,14 +30450,14 @@
           "tenant_bound",
           "permission:pm:risk:edit"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmRiskController.java",
-      "base_path": "/pm/risk"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5PmRiskActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:risk:query",
@@ -28878,8 +30479,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-pm-api/src/main/java/org/flowengine/pm/api/PmRiskController.java",
-      "base_path": "/pm/risk"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5PmRiskActionService.java",
+      "base_path": ""
     },
     {
       "permission": "pm:risk:remove",
@@ -31914,8 +33515,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-reservation-api/src/main/java/org/flowengine/reservation/api/controller/OrderController.java",
-      "base_path": "/reservation/order"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2RoomBookingGovernanceController.java",
+      "base_path": "/d2/roombooking"
     },
     {
       "permission": "reservation:pay:confirm",
@@ -32213,8 +33814,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-reservation-api/src/main/java/org/flowengine/reservation/api/controller/WorkbenchController.java",
-      "base_path": "/reservation"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2RoomBookingGovernanceController.java",
+      "base_path": "/d2/roombooking"
     },
     {
       "permission": "studio:template:delete",
@@ -32259,8 +33860,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioTemplateController.java",
-      "base_path": "/studio/template"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3StudioAiGenGovernanceController.java",
+      "base_path": "/d3/studio-ai"
     },
     {
       "permission": "studio:template:save",
@@ -32282,8 +33883,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-studio-api/src/main/java/org/flowengine/studio/api/StudioTemplateController.java",
-      "base_path": "/studio/template"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3StudioAiGenGovernanceController.java",
+      "base_path": "/d3/studio-ai"
     },
     {
       "permission": "sys:app:add",
@@ -33409,8 +35010,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/SysClientController.java",
-      "base_path": "/system/client"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9OpenPlatformController.java",
+      "base_path": "/d9/open"
     },
     {
       "permission": "system:client:remove",
@@ -34699,6 +36300,52 @@
       },
       "controller": "flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/business/SysIconController.java",
       "base_path": "/fe/business/icon"
+    },
+    {
+      "permission": "system:identity:edit",
+      "kind": "button",
+      "module": "system",
+      "feature_id": "MODULE:system",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.system.identity.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:system:identity:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9IdentityController.java",
+      "base_path": "/d9/identity"
+    },
+    {
+      "permission": "system:identity:query",
+      "kind": "menu_or_query",
+      "module": "system",
+      "feature_id": "MODULE:system",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.system.identity.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:system:identity:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9IdentityController.java",
+      "base_path": "/d9/identity"
     },
     {
       "permission": "system:im:add",
@@ -36265,6 +37912,52 @@
       "base_path": "/fe/admin/panelManagement"
     },
     {
+      "permission": "system:payment:edit",
+      "kind": "button",
+      "module": "system",
+      "feature_id": "MODULE:system",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.system.payment.edit",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:system:payment:edit"
+        ],
+        "risk": "standard"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9PaymentController.java",
+      "base_path": "/d9/payment"
+    },
+    {
+      "permission": "system:payment:query",
+      "kind": "menu_or_query",
+      "module": "system",
+      "feature_id": "MODULE:system",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.system.payment.query",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:system:payment:query"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D9PaymentController.java",
+      "base_path": "/d9/payment"
+    },
+    {
       "permission": "system:personnel:add",
       "kind": "button",
       "module": "system",
@@ -37612,14 +39305,14 @@
           "tenant_bound",
           "permission:task:acceptance:add"
         ],
-        "risk": "standard"
+        "risk": "none"
       },
       "data_scope": {
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAcceptanceController.java",
-      "base_path": "/oa/task/acceptance"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5TaskActionService.java",
+      "base_path": ""
     },
     {
       "permission": "task:acceptance:edit",
@@ -38542,6 +40235,29 @@
       "base_path": "/oa/task/report"
     },
     {
+      "permission": "task:report:list",
+      "kind": "menu_or_query",
+      "module": "task",
+      "feature_id": "MODULE:task",
+      "feature_class": "module_feature_record",
+      "policy": {
+        "policy": "perm.task.report.list",
+        "effect": "allow",
+        "conditions": [
+          "authenticated",
+          "tenant_bound",
+          "permission:task:report:list"
+        ],
+        "risk": "none"
+      },
+      "data_scope": {
+        "scope": "TENANT",
+        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
+      },
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/service/impl/D5TaskActionService.java",
+      "base_path": ""
+    },
+    {
       "permission": "task:report:remove",
       "kind": "button",
       "module": "task",
@@ -38676,8 +40392,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskScheduleController.java",
-      "base_path": "/oa/task/schedule"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ScheduleGovernanceController.java",
+      "base_path": "/d2/schedule"
     },
     {
       "permission": "task:segment:add",
@@ -38860,8 +40576,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskController.java",
-      "base_path": "/oa/task"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2CollabTaskLifecycleGovernanceController.java",
+      "base_path": "/d2/collabtasklifecycle"
     },
     {
       "permission": "task:task:assign",
@@ -38906,8 +40622,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-oaproject-api/src/main/java/org/flowengine/oaproject/controller/task/OaTaskAutomationController.java",
-      "base_path": "/oa/task/automation"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2CollabTaskLifecycleGovernanceController.java",
+      "base_path": "/d2/collabtasklifecycle"
     },
     {
       "permission": "task:task:favorite",
@@ -39159,8 +40875,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-teable/src/main/java/org/flowengine/teable/web/TeableController.java",
-      "base_path": "/teable"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3TeableAppGovernanceController.java",
+      "base_path": "/d3/teable-app"
     },
     {
       "permission": "teable:base:remove",
@@ -39205,8 +40921,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-teable/src/main/java/org/flowengine/teable/web/TeableController.java",
-      "base_path": "/teable"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3TeableAppGovernanceController.java",
+      "base_path": "/d3/teable-app"
     },
     {
       "permission": "teable:record:edit",
@@ -39366,8 +41082,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-teable/src/main/java/org/flowengine/teable/web/TeableController.java",
-      "base_path": "/teable"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3TeableAppGovernanceController.java",
+      "base_path": "/d3/teable-app"
     },
     {
       "permission": "teable:table:edit",
@@ -39462,52 +41178,6 @@
       "base_path": "/teable"
     },
     {
-      "permission": "workbench:exam:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.exam.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:exam:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ExamLearningGovernanceController.java",
-      "base_path": "/d2/exam-learning"
-    },
-    {
-      "permission": "workbench:exam:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.exam.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:exam:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ExamLearningGovernanceController.java",
-      "base_path": "/d2/exam-learning"
-    },
-    {
       "permission": "workbench:file:list",
       "kind": "menu_or_query",
       "module": "workbench",
@@ -39528,7 +41198,7 @@
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
       "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2FileAssetGovernanceController.java",
-      "base_path": "/d2/file-asset"
+      "base_path": "/d2/fileasset"
     },
     {
       "permission": "workbench:file:save",
@@ -39551,467 +41221,7 @@
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
       "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2FileAssetGovernanceController.java",
-      "base_path": "/d2/file-asset"
-    },
-    {
-      "permission": "workbench:im:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.im.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:im:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ImGovernanceController.java",
-      "base_path": "/d2/im"
-    },
-    {
-      "permission": "workbench:im:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.im.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:im:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ImGovernanceController.java",
-      "base_path": "/d2/im"
-    },
-    {
-      "permission": "workbench:info:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.info.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:info:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2InfoContentGovernanceController.java",
-      "base_path": "/d2/info-content"
-    },
-    {
-      "permission": "workbench:info:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.info.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:info:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2InfoContentGovernanceController.java",
-      "base_path": "/d2/info-content"
-    },
-    {
-      "permission": "workbench:layout:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.layout.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:layout:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/WorkbenchGovernanceController.java",
-      "base_path": "/workbench"
-    },
-    {
-      "permission": "workbench:layout:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.layout.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:layout:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/WorkbenchGovernanceController.java",
-      "base_path": "/workbench"
-    },
-    {
-      "permission": "workbench:meeting:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.meeting.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:meeting:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2MeetingGovernanceController.java",
-      "base_path": "/d2/meeting"
-    },
-    {
-      "permission": "workbench:meeting:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.meeting.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:meeting:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2MeetingGovernanceController.java",
-      "base_path": "/d2/meeting"
-    },
-    {
-      "permission": "workbench:notice:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.notice.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:notice:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2NoticeGovernanceController.java",
-      "base_path": "/d2/notice"
-    },
-    {
-      "permission": "workbench:notice:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.notice.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:notice:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2NoticeGovernanceController.java",
-      "base_path": "/d2/notice"
-    },
-    {
-      "permission": "workbench:personal:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.personal.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:personal:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2PersonalSpaceGovernanceController.java",
-      "base_path": "/d2/personal-space"
-    },
-    {
-      "permission": "workbench:personal:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.personal.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:personal:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2PersonalSpaceGovernanceController.java",
-      "base_path": "/d2/personal-space"
-    },
-    {
-      "permission": "workbench:qa:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.qa.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:qa:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2QaCommunityGovernanceController.java",
-      "base_path": "/d2/qa-community"
-    },
-    {
-      "permission": "workbench:qa:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.qa.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:qa:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2QaCommunityGovernanceController.java",
-      "base_path": "/d2/qa-community"
-    },
-    {
-      "permission": "workbench:roombooking:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.roombooking.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:roombooking:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2RoomBookingGovernanceController.java",
-      "base_path": "/d2/room-booking"
-    },
-    {
-      "permission": "workbench:roombooking:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.roombooking.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:roombooking:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2RoomBookingGovernanceController.java",
-      "base_path": "/d2/room-booking"
-    },
-    {
-      "permission": "workbench:schedule:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.schedule.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:schedule:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ScheduleGovernanceController.java",
-      "base_path": "/d2/schedule"
-    },
-    {
-      "permission": "workbench:schedule:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.schedule.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:schedule:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2ScheduleGovernanceController.java",
-      "base_path": "/d2/schedule"
-    },
-    {
-      "permission": "workbench:task:list",
-      "kind": "menu_or_query",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.task.list",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:task:list"
-        ],
-        "risk": "none"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2CollabTaskLifecycleGovernanceController.java",
-      "base_path": "/d2/collab-task-lifecycle"
-    },
-    {
-      "permission": "workbench:task:save",
-      "kind": "button",
-      "module": "workbench",
-      "feature_id": "MODULE:workbench",
-      "feature_class": "module_feature_record",
-      "policy": {
-        "policy": "perm.workbench.task.save",
-        "effect": "allow",
-        "conditions": [
-          "authenticated",
-          "tenant_bound",
-          "permission:workbench:task:save"
-        ],
-        "risk": "standard"
-      },
-      "data_scope": {
-        "scope": "TENANT",
-        "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
-      },
-      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D2CollabTaskLifecycleGovernanceController.java",
-      "base_path": "/d2/collab-task-lifecycle"
+      "base_path": "/d2/fileasset"
     },
     {
       "permission": "workflow:attachment:delete",
@@ -41068,8 +42278,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/StepDefinitionController.java",
-      "base_path": "/workflow/step/definition"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowInstanceGovernanceController.java",
+      "base_path": "/d3/workflow-instance"
     },
     {
       "permission": "workflow:step:query",
@@ -41091,8 +42301,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/StepDefinitionController.java",
-      "base_path": "/workflow/step/definition"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowModelGovernanceController.java",
+      "base_path": "/d3/workflow-model"
     },
     {
       "permission": "workflow:step:remove",
@@ -41183,8 +42393,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/WorkflowTaskController.java",
-      "base_path": "/flow/task"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowInstanceGovernanceController.java",
+      "base_path": "/d3/workflow-instance"
     },
     {
       "permission": "workflow:task:query",
@@ -41206,8 +42416,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/WorkflowTaskController.java",
-      "base_path": "/flow/task"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowInstanceGovernanceController.java",
+      "base_path": "/d3/workflow-instance"
     },
     {
       "permission": "workflow:task:reject",
@@ -41229,8 +42439,8 @@
         "scope": "TENANT",
         "enforced_by": "TenantIsolationGuard + @DataScope/@SaCheckPermission"
       },
-      "controller": "flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/WorkflowTaskController.java",
-      "base_path": "/flow/task"
+      "controller": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/controller/system/D3WorkflowInstanceGovernanceController.java",
+      "base_path": "/d3/workflow-instance"
     },
     {
       "permission": "workflow:timing-submit:add",

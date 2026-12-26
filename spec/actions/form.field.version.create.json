@@ -1,0 +1,45 @@
+{
+  "action": "form.field.version.create",
+  "version": "1.0.0",
+  "object_type": "FormDesign",
+  "display_name": "新增表单字段版本",
+  "business_definition": "为表单字段属性追加新版本（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: formdata:field:edit"
+  ],
+  "effects": [
+    "FormDesign state mutated by form.field.version.create"
+  ],
+  "dry_run": true,
+  "audience": [
+    "form_admin"
+  ],
+  "permissions": [
+    "formdata:field:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/form.field.version.create.input.json",
+  "output_schema": "spec/schema/action/form.field.version.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

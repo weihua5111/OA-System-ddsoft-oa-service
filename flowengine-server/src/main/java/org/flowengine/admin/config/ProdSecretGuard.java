@@ -23,6 +23,9 @@ import java.util.List;
  *   <li>{@code flowengine.preview.token-secret} —— 文件下载通道的 HMAC 验签密钥，
  *       且该通道有 sign 即优先验签、不查登录态，拿到它可<b>匿名下载文件中心内任意文件</b>；</li>
  *   <li>{@code oss.access-secret} —— 临时访问 URL 的签名密钥，可伪造任意文件的下载签名。</li>
+ *   <li>{@code flowengine.workai.embed-token-secret} —— 页面嵌入令牌的 HMAC 签名密钥，
+ *       而 {@code AiOpenAppService.verifyEmbedToken} 直接信任载荷里的 userId / tenantId，
+ *       拿到它可<b>冒充任意用户与租户</b>调用 AI 能力，同属认证绕过。</li>
  * </ul>
  *
  * <p>【口令类为什么不再比对字面量】数据库与 Actuator 口令的旧默认值曾被硬编码在本类里，
@@ -77,6 +80,17 @@ public class ProdSecretGuard {
             "flowengine-onlyoffice-jwt-default-secret",
             "FlowEngine-OA-OnlyOffice-JWT-2026");
 
+    /**
+     * 页面嵌入令牌签名密钥在仓库中的默认值（application.yml 的
+     * {@code flowengine.workai.embed-token-secret}）。
+     *
+     * <p>后果等级与 jwt 同级：{@code AiOpenAppService.verifyEmbedToken} 直接信任令牌载荷里的
+     * userId / tenantId 并据此构造 {@code AiContext}，拿到该默认值即可冒充任意用户、任意租户
+     * 调用 AI 能力，等同认证绕过。注意它与 {@code flowengine.workai.ai-secret} 是两回事——
+     * 后者用于 API Key 落库加密，刻意不给默认值（未配置即拒绝加密），因此不在本自检范围内。
+     */
+    private static final String DEFAULT_WORKAI_EMBED_TOKEN_SECRET = "flowengine-workai-embed-default-secret";
+
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
@@ -91,6 +105,9 @@ public class ProdSecretGuard {
 
     @Value("${flowengine.onlyoffice.jwt-secret:}")
     private String onlyofficeJwtSecret;
+
+    @Value("${flowengine.workai.embed-token-secret:}")
+    private String workaiEmbedTokenSecret;
 
     @Value("${spring.boot.admin.client.password:}")
     private String actuatorPassword;
@@ -147,11 +164,16 @@ public class ProdSecretGuard {
         collectIfDefault(violations, onlyofficeJwtSecret, DEFAULT_ONLYOFFICE_JWT_SECRETS,
                 "flowengine.onlyoffice.jwt-secret", "ONLYOFFICE_JWT_SECRET",
                 "OnlyOffice 回调验签密钥为源码内默认值");
+        // 页面嵌入令牌签名密钥默认值随源码公开，而 AiOpenAppService.verifyEmbedToken 直接信任
+        // 载荷里的 userId / tenantId —— 拿到该默认值即可冒充任意用户与租户调用 AI 能力。
+        collectIfDefault(violations, workaiEmbedTokenSecret, List.of(DEFAULT_WORKAI_EMBED_TOKEN_SECRET),
+                "flowengine.workai.embed-token-secret", "WORKAI_AI_EMBED_SECRET",
+                "可伪造任意 userId/tenantId 的页面嵌入令牌，等同认证绕过");
 
         boolean prod = isProdProfile(activeProfiles);
 
         if (violations.isEmpty()) {
-            log.info("[安全自检] 密钥配置检查通过：jwt / preview-token / oss / datasource / actuator / onlyoffice 均已注入非默认值");
+            log.info("[安全自检] 密钥配置检查通过：jwt / preview-token / oss / datasource / actuator / onlyoffice / workai-embed-token 均已注入非默认值");
             return;
         }
 

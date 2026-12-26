@@ -1,0 +1,96 @@
+{
+  "object_type": "D5OkrRelation",
+  "display_name": "D5 OKR 对齐关系",
+  "module": "flowengine-okr",
+  "table": "fe_okr_relation",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "okr-team",
+  "context_providers": [
+    "d5.okr.relation.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "sourceType",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "sourceId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "targetType",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "targetId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ACTIVE",
+    "REMOVED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ACTIVE",
+      "action": "d50301.okr.align"
+    },
+    {
+      "from": "ACTIVE",
+      "to": "REMOVED",
+      "action": "d50301.okr.align"
+    }
+  ],
+  "actions": [
+    "d50301.okr.align"
+  ],
+  "events": [
+    "D5OkrAligned"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

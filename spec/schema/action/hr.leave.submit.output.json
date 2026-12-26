@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "requestId": {
+      "type": "string"
+    },
+    "hours": {
+      "type": "number"
+    },
+    "approvalStatus": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "success",
+    "requestId",
+    "approvalStatus"
+  ]
+}

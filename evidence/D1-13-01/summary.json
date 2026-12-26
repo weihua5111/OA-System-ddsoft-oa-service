@@ -2,7 +2,7 @@
   "task": "D1-13-01",
   "status": "passed",
   "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:59:25+08:00",
+  "verifiedAt": "2026-12-25T09:25:58+08:00",
   "checks": [
     {
       "name": "d11301-ui-schema",
@@ -16,10 +16,97 @@
     "e_parity": "passed",
     "e_sec": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明 generate→validate→save→fallback 端到端流程，实际无任何运行/HTTP/单测产物（verify_d11301 只做 Token 子串与 bypass_scan 后硬编码写出）"
+  "evidenceGrade": "E-A",
+  "method": "真实运行产物：scripts/ai-native/live_d11301_ui_schema.py 于 2026-12-25T09:25:58+08:00 对 8083 在线服务执行 /ui-schema 真实 HTTP E2E（POST /ui-schema/validate 合法 schema 通过 + 非白名单组件/非白名单 action + 9 组危险/非法模式拒绝；POST /ui-schema/generate 生成工作台 schema + 恶意/空 intent 拒绝；POST /ui-schema/views 保存 DRAFT/PUBLISHED/无 fallbackRoute 默认回退 + 非法 schema 拒绝；GET /ui-schema/views 列表；无角色/无效 token 拒绝路径），psql 回读 sys_ui_schema_view（3 行状态/版本/owner/回退路由/schema_json）；e_contract/e_sec/e_parity 同步刷新为同一批真实响应结果；runId=20261225092551-e679d3 suffix=w5ui-5e435fa6",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实运行证据升级（2026-12-25，scripts/ai-native/live_d11301_ui_schema.py）：E2E 真实执行，解除 E-B",
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:25:58+08:00",
+    "runId": "20261225092551-e679d3",
+    "endpoint": "/ui-schema",
+    "script": "scripts/ai-native/live_d11301_ui_schema.py",
+    "suffix": "w5ui-5e435fa6",
+    "artifacts": [
+      "e_e2e.json",
+      "e_contract.json",
+      "e_sec.json",
+      "e_parity.json"
+    ],
+    "dims": {
+      "E2E": "passed",
+      "CONTRACT": "passed",
+      "SEC": "passed",
+      "PARITY": "passed"
+    },
+    "assertions": {
+      "e2e": "102/102"
+    },
+    "observed": {
+      "draftViewId": "1",
+      "publishedViewId": "2",
+      "minimalViewId": "3",
+      "componentWhitelist": [
+        "button",
+        "card",
+        "chart",
+        "form",
+        "input",
+        "page",
+        "section",
+        "select",
+        "stat",
+        "table",
+        "tabs",
+        "text"
+      ],
+      "actionWhitelist": [
+        "agent.task.create",
+        "digitalEmployee.list",
+        "knowledge.ask",
+        "knowledge.search",
+        "memory.search",
+        "model.invoke",
+        "none",
+        "task.query",
+        "workflow.run"
+      ],
+      "actionPolicySource": "policy-kernel",
+      "dangerCasesRejected": "9/9",
+      "generateRenderMode": "template",
+      "generateStreaming": false,
+      "fallbackRoute": "/workai/legacy"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /ui-schema/views",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明 generate→validate→save→fallback 端到端流程，实际无任何运行/HTTP/单测产物（verify_d11301 只做 Token 子串与 bypass_scan 后硬编码写出）"
+  },
+  "regradeResolution": "2026-12-25 解除 E-B：scripts/ai-native/live_d11301_ui_schema.py 对 8083 真实执行 validate/generate/save/views 并 psql 回读 sys_ui_schema_view；e_e2e.json 为真实 HTTP+DB 产物（httpE2e=true, dbE2e=true），断言 102/102 通过；e_contract/e_sec/e_parity 以同一批真实响应刷新。原 overclaim「e_e2e 无任何运行/HTTP/单测产物（仅硬编码写出）」已由真实运行产物替换。",
+  "eAUpgrade": {
+    "at": "2026-12-25T09:25:58+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "basis": "真实 HTTP + psql 回读，声明维度 E2E 落盘，overclaim 已解决"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:25:58+08:00",
+    "runId": "20261225092551-e679d3",
+    "script": "scripts/ai-native/live_d11301_ui_schema.py",
+    "files": [
+      "evidence/D1-13-01/e_e2e.json",
+      "evidence/D1-13-01/e_contract.json",
+      "evidence/D1-13-01/e_sec.json",
+      "evidence/D1-13-01/e_parity.json"
+    ],
+    "notCovered": [
+      "generate 为固定模板一次性返回（renderMode=template, streaming=false），非真实 SSE/token 流式",
+      "含 HTML 标签的载荷（<script>/<iframe>）被上游过滤器先行净化，未到达服务层 DANGEROUS 校验；服务层拦截以 javascript:/外链/onerror=/data:text/html/vbscript: 真实验证",
+      "未运行前端渲染器/浏览器页面（browserE2e=false）；E-PARITY 仅验证后端合法 schema 与回退字段一致"
+    ]
+  }
 }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "canvasId",
+    "revision",
+    "updated"
+  ],
+  "properties": {
+    "canvasId": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "updated": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

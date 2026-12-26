@@ -1,0 +1,152 @@
+{
+  "object_type": "D5IndicatorSubscription",
+  "display_name": "D5 经营报表订阅",
+  "module": "flowengine-indicator",
+  "table": "ind_subscription",
+  "primary_key": "id",
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "pm-report-team",
+  "context_providers": [
+    "d5.report.subscription.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "userId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "targetType",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "targetId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "targetName",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "condition",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "frequency",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "channelsJson",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "receiversJson",
+      "type": "text",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "enabled",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "lastSentAt",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "nextAt",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "DRAFT",
+    "ENABLED",
+    "DISABLED"
+  ],
+  "transitions": [
+    {
+      "from": "DRAFT",
+      "to": "ENABLED",
+      "action": "d50501.report.subscribe"
+    },
+    {
+      "from": "ENABLED",
+      "to": "DISABLED",
+      "action": "d50501.report.subscribe"
+    }
+  ],
+  "actions": [
+    "d50501.report.subscribe"
+  ],
+  "events": [
+    "D5ReportSubscribed"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

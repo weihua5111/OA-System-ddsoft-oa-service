@@ -1,6 +1,7 @@
 package org.flowengine.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class DigitalEmployeeActionService implements DigitalEmployeeActionPort {
 
     private final SysDigitalEmployeeMapper mapper;
     private final ObjectMapper objectMapper;
+    private final EvalOpsActionService evalOps;
 
     @Override
     public Map<String, Object> register(Map<String, Object> body) {
@@ -95,7 +97,13 @@ public class DigitalEmployeeActionService implements DigitalEmployeeActionPort {
                 if (parseList(d.getPermissionsJson()).contains("*")) throw new ServiceException("[DE_WILDCARD_FORBIDDEN]");
                 yield "GRAY";
             }
-            case "activate" -> { if (!"GRAY".equals(from)) throw bad(from, action); yield "ACTIVE"; }
+            case "activate" -> {
+                if (!"GRAY".equals(from)) throw bad(from, action);
+                Map<String, Object> gate = evalOps.ciGate("AGENT", d.getVersion(), d.getEvalSuite());
+                if (!Boolean.TRUE.equals(gate.get("allowed")))
+                    throw new ServiceException("[DE_EVAL_GATE_FAILED] 未通过评测门禁不得激活: " + gate.get("reason"));
+                yield "ACTIVE";
+            }
             case "disable" -> { if (!"ACTIVE".equals(from) && !"GRAY".equals(from)) throw bad(from, action); yield "DISABLED"; }
             case "archive" -> { if ("DRAFT".equals(from) || "GRAY".equals(from)) throw new ServiceException("[DE_ARCHIVE_REQUIRES_DISABLE]"); yield "ARCHIVED"; }
             default -> throw new ServiceException("[DE_ACTION_UNSUPPORTED]");
@@ -162,10 +170,22 @@ public class DigitalEmployeeActionService implements DigitalEmployeeActionPort {
         d.setRollbackVersion(currentVersion);
         d.setPreviousManifestJson(null);
         d.setPreviousVersion(null);
-        d.setStatus("ACTIVE");
+        // 回滚只恢复 Manifest/版本，不得绕过评测门禁直接上线：统一回到 GRAY，
+        // 再次激活仍须经 transition(activate) 的 ciGate 校验。
+        d.setStatus("GRAY");
         d.setUpdatedAt(LocalDateTime.now());
         mapper.updateById(d);
-        return get(code);
+        // MyBatis-Plus updateById 默认跳过 null 字段：previous_version / previous_manifest_json 置 null
+        // 不会进入 SET，回滚后旧值仍留在库里（D1-08-01 实测 previous_version 仍为 1.0.0）。
+        // 这里用显式 UpdateWrapper 把这两列写 NULL（带主键 + tenant_id 条件，租户隔离不丢）。
+        mapper.update(null, new LambdaUpdateWrapper<SysDigitalEmployee>()
+            .eq(SysDigitalEmployee::getEmployeeId, d.getEmployeeId())
+            .eq(SysDigitalEmployee::getTenantId, d.getTenantId())
+            .set(SysDigitalEmployee::getPreviousVersion, null)
+            .set(SysDigitalEmployee::getPreviousManifestJson, null));
+        Map<String, Object> out = get(code);
+        out.put("rollbackStatusReason", "回滚后回到 GRAY；重新激活须再次通过评测门禁，不得因回滚直接上线");
+        return out;
     }
 
     @Override
@@ -183,36 +203,61 @@ public class DigitalEmployeeActionService implements DigitalEmployeeActionPort {
     public Map<String, Object> bootstrapRoster() {
         LoginUser user = requireWrite();
         String tenantId = TenantIsolationGuard.requireTenantId();
+        // 权限必须是 spec/mapping/action-capability.json 中已映射的真实能力码；
+        // 本轮范围内无已映射能力码的岗位（合同/工单/HR/资产/问数/知识运营/流程设计）不得编造能力码，
+        // 一律以 DRAFT 落库并写明原因，激活必须先补齐真实能力码与评测。
         String[][] roster = {
-            {"approval-assistant", "审批助手", "approval", "approval.classify,approval.route,approval.resolve"},
-            {"contract-reviewer", "合同审查官", "contract", "contract.parse,contract.review,contract.risk"},
-            {"ticket-dispatcher", "工单派单员", "ticket", "ticket.classify,ticket.dispatch,ticket.resolve"},
-            {"meeting-minutes", "会议纪要专员", "office", "meeting.transcribe,meeting.summary,meeting.actions"},
-            {"task-coordinator", "任务协管员", "task", "task.create,task.assign,task.track"},
-            {"hr-assistant", "HR 助手", "hr", "hr.policy.query,hr.leave.precheck,hr.onboarding"},
-            {"asset-inventory", "资产盘点员", "asset", "asset.query,asset.reconcile,asset.report"},
-            {"bi-qa", "经营问数分析师", "bi", "bi.query,bi.explain,bi.export"},
-            {"knowledge-ops", "知识运营官", "knowledge", "kb.review,kb.publish,kb.freshness"},
-            {"process-designer", "流程设计师", "workflow", "process.design,process.validate,process.publish"}
+            {"approval-assistant", "审批助手", "approval",
+                "workflow.todo.list,workflow.inst.detail,workflow.task.approve,workflow.task.reject"},
+            {"contract-reviewer", "合同审查官", "contract", ""},
+            {"ticket-dispatcher", "工单派单员", "ticket", ""},
+            {"meeting-minutes", "会议纪要专员", "office",
+                "meeting.list,meeting.detail,meeting.participant.list,meeting.cancel"},
+            {"task-coordinator", "任务协管员", "task",
+                "collab.task.list,collab.task.detail,collab.task.create,collab.task.assign,collab.task.status.update"},
+            {"hr-assistant", "HR 助手", "hr", ""},
+            {"asset-inventory", "资产盘点员", "asset", ""},
+            {"bi-qa", "经营问数分析师", "bi", ""},
+            {"knowledge-ops", "知识运营官", "knowledge", ""},
+            {"process-designer", "流程设计师", "workflow", ""}
         };
         List<String> codes = new ArrayList<>();
+        int withoutCapability = 0;
         for (String[] r : roster) {
             if (find(tenantId, r[0]) != null) { codes.add(r[0]); continue; }
-            List<Object> perms = new ArrayList<>(List.of(r[3].split(",")));
+            List<Object> perms = new ArrayList<>(r[3].isBlank() ? List.of() : List.of(r[3].split(",")));
+            boolean hasCapability = !perms.isEmpty();
+            if (!hasCapability) withoutCapability++;
             Map<String, Object> manifest = new LinkedHashMap<>();
             manifest.put("code", r[0]); manifest.put("name", r[1]); manifest.put("owner", "oa-ai-platform");
             manifest.put("version", "1.0.0"); manifest.put("rollbackVersion", "1.0.0");
             manifest.put("scenario", r[2]); manifest.put("level", "L3");
             manifest.put("permissions", perms);
+            manifest.put("capabilityStatus", hasCapability ? "mapped" : "no_mapped_capability_in_scope");
+            if (!hasCapability) {
+                manifest.put("capabilityStatusReason",
+                    "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活");
+            }
             manifest.put("kpis", List.of("accuracy>=0.90", "human_override_available=true", "audit_traceable=true"));
             manifest.put("evalSuite", "golden-" + r[0] + "-v1");
-            manifest.put("evaluation", Map.of("status", "PASSED", "score", 0.95, "cases", 20));
-            manifest.put("traditionalParity", true);
+            // 没有真实评测套件运行结果时如实标 NOT_EVALUATED，不得伪造 PASSED/分数/用例数。
+            Map<String, Object> evaluation = new LinkedHashMap<>();
+            evaluation.put("status", "NOT_EVALUATED");
+            evaluation.put("score", null);
+            evaluation.put("cases", 0);
+            evaluation.put("reason", "bootstrapRoster 未执行真实评测套件 " + manifest.get("evalSuite")
+                + "，需运行评测后回写结果，禁止伪造 PASSED");
+            manifest.put("evaluation", evaluation);
+            // 未做真机/经典页对照回归前不得声明 traditionalParity=true。
+            manifest.put("traditionalParity", false);
+            manifest.put("traditionalParityReason", "未执行真机/经典页对照回归，parity 未验证");
             manifest.put("humanTakeover", Map.of("enabled", true, "endpoint", "/agent-os/tasks/{taskId}/resume"));
             manifest.put("budget", Map.of("tokenBudget", 8000, "costBudget", 1.0, "timeBudgetMs", 60000));
             SysDigitalEmployee d = new SysDigitalEmployee();
             d.setTenantId(tenantId); d.setCode(r[0]); d.setName(r[1]); d.setOwner("oa-ai-platform");
-            d.setVersion("1.0.0"); d.setStatus("ACTIVE"); d.setManifestJson(write(manifest));
+            // 评测为 NOT_EVALUATED，不得悄悄插入为 ACTIVE：有真实能力码的先置 GRAY（激活须经 transition 的 ciGate）；
+            // 无真实能力码的只能 DRAFT，避免出现“权限为空却可上线”的数字员工。
+            d.setVersion("1.0.0"); d.setStatus(hasCapability ? "GRAY" : "DRAFT"); d.setManifestJson(write(manifest));
             d.setPermissionsJson(write(perms)); d.setKpisJson(write(manifest.get("kpis")));
             d.setEvalSuite("golden-" + r[0] + "-v1");
             d.setBudgetJson(write(manifest.get("budget"))); d.setRollbackVersion("1.0.0");
@@ -225,6 +270,8 @@ public class DigitalEmployeeActionService implements DigitalEmployeeActionPort {
         out.put("active", catalog().stream().filter(x -> "ACTIVE".equals(x.get("status"))).count());
         out.put("positions", codes);
         out.put("level", "L3");
+        out.put("withoutMappedCapability", withoutCapability);
+        out.put("note", "无已映射能力码的岗位以 DRAFT 落库，补齐真实能力码与评测前不可激活；不得编造能力码");
         return out;
     }
 

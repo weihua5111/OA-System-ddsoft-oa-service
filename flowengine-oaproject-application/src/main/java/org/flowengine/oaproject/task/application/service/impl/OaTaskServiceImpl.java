@@ -566,9 +566,12 @@ public class OaTaskServiceImpl implements OaTaskService {
         CollabTask po = requireTask(id, "任务不存在: id=" + id);
         assertTaskCollaborator(po, userId);
         LocalDateTime now = LocalDateTime.now();
+        // 递归 CTE 的 mapper 跳过了租户拦截器自动改写（否则会注入不存在的 s.tenant_id），
+        // 这里显式取当前租户透传给递归 SQL，保证租户隔离不丢。
+        String tenantId = TenantIsolationGuard.requireTenantId();
         // 整棵子树递归软删（P0-09）：原只删直接子任务，
         // 5 层嵌套下孙任务成孤儿；成员/依赖按子树全量清理，避免悬空引用
-        List<Long> subtreeIds = taskPort.selectSubtreeIds(id);
+        List<Long> subtreeIds = taskPort.selectSubtreeIds(id, tenantId);
         // MP 逻辑删除仅置 del_flag=1，不填充删除人/删除时间；此处显式一并写入，
         // 保证回收站视图 delete_time 排序与 deleteBy/deleteTime 展示正常（B-P1-03）
         updateSoftDelete(id, userId, now);
@@ -577,7 +580,7 @@ public class OaTaskServiceImpl implements OaTaskService {
         for (Long childId : subtreeIds) {
             publishBackSync(taskPort.selectById(childId), "DELETE", userId, userName);
         }
-        taskPort.softDeleteSubtree(id, userId);
+        taskPort.softDeleteSubtree(id, userId, tenantId);
         List<Long> allIds = new ArrayList<>(subtreeIds);
         allIds.add(id);
         memberPort.delete(new QueryWrapper<CollabTaskMember>().in("task_id", allIds));

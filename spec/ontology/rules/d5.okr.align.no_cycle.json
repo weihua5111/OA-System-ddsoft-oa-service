@@ -1,0 +1,51 @@
+{
+  "rule": "d5.okr.align.no_cycle",
+  "version": "1.0.0",
+  "display_name": "D5 OKR 对齐禁止成环",
+  "scope": {
+    "domain": "D5",
+    "org": "*",
+    "effective_from": "2026-12-25"
+  },
+  "kind": "VALIDATION",
+  "facts": [
+    "relation.sourceId",
+    "relation.targetId"
+  ],
+  "condition": "d50301.okr.align invoked",
+  "consequences": [
+    {
+      "require_acyclic": [
+        "relation.sourceId",
+        "relation.targetId"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "okr-team",
+  "tests": [
+    {
+      "given": {
+        "relation.sourceId": 1,
+        "relation.targetId": 2
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "relation.sourceId": 1,
+        "relation.targetId": 1
+      },
+      "expect": {
+        "allowed": false,
+        "code": "D5_OKR_ALIGN_CYCLE"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "pageId",
+    "revision",
+    "patched"
+  ],
+  "properties": {
+    "pageId": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "patched": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

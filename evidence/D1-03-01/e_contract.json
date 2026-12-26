@@ -1,7 +1,7 @@
 {
   "task": "D1-03-01",
   "status": "passed",
-  "actionCount": 83,
+  "actionCount": 191,
   "v5SemanticFields": [
     "business_definition",
     "capability_type",
@@ -23,16 +23,16 @@
     "L4"
   ],
   "specLint": {
-    "ontology": 28,
-    "actions": 83,
-    "events": 60,
-    "policies": 81,
+    "ontology": 52,
+    "actions": 191,
+    "events": 93,
+    "policies": 176,
     "agents": 1,
-    "ui": 19,
+    "ui": 32,
     "metrics": 6,
     "glossary": 6,
     "rules": 6,
-    "features": 20
+    "features": 33
   },
   "sourceOfTruth": "spec/actions + sys_action_definition(ACTIVE)"
 }

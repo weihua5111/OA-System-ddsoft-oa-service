@@ -1,9 +1,130 @@
 {
   "task": "D1-10-01",
+  "check": "E-PERF Memory Fabric 检索与 Context Graph 组装真实并发压测",
   "status": "passed",
-  "budgetClamp": [
-    200,
-    8000
-  ],
-  "index": "tenant_id,memory_type,subject_id,memory_key"
+  "scope": "真实并发 HTTP 压测（8083 在线服务，Bearer 鉴权）：记忆关键词检索与 Context Graph 组装；稳定节流 0.12s 避免突发 429，记录样本量/延迟分位/错误数",
+  "timestamp": "2026-12-25T09:18:41+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11001_memory.py",
+  "subjectId": "mem-eval-1798161493",
+  "concurrency": 3,
+  "iterationsPerEndpoint": 60,
+  "combined": {
+    "samples": 120,
+    "successSamples": 120,
+    "errors": 0,
+    "defects": 0,
+    "durationMs": 16822.2,
+    "throughputRps": 7.13,
+    "latencyMs": {
+      "samples": 120,
+      "min": 17.413,
+      "p50": 32.975,
+      "p95": 134.229,
+      "p99": 233.297,
+      "max": 326.735,
+      "mean": 48.003
+    },
+    "successRate": 1.0
+  },
+  "latencyMs": {
+    "samples": 120,
+    "min": 17.413,
+    "p50": 32.975,
+    "p95": 134.229,
+    "p99": 233.297,
+    "max": 326.735,
+    "mean": 48.003
+  },
+  "perEndpoint": {
+    "memorySearch": {
+      "endpoint": "/memory/entries?subjectId=mem-eval-1798161493&query=%E8%AE%B0%E5%BF%86%E6%B5%8B%E8%AF%95%E6%9D%A1%E7%9B%AE&limit=20",
+      "concurrency": 3,
+      "samples": 60,
+      "successSamples": 60,
+      "errors": 0,
+      "defects": 0,
+      "capacityGuardRetried": 7,
+      "durationMs": 8810.52,
+      "throughputRps": 6.81,
+      "latencyMs": {
+        "samples": 60,
+        "min": 17.413,
+        "p50": 28.229,
+        "p95": 134.229,
+        "p99": 233.297,
+        "max": 233.297,
+        "mean": 40.847
+      },
+      "errorMessages": []
+    },
+    "contextGraph": {
+      "endpoint": "/memory/context-graph?subjectId=mem-eval-1798161493&query=%E8%AE%B0%E5%BF%86%E6%B5%8B%E8%AF%95%E6%9D%A1%E7%9B%AE&budgetTokens=2000",
+      "concurrency": 3,
+      "samples": 60,
+      "successSamples": 60,
+      "errors": 0,
+      "defects": 0,
+      "capacityGuardRetried": 2,
+      "durationMs": 8011.68,
+      "throughputRps": 7.49,
+      "latencyMs": {
+        "samples": 60,
+        "min": 24.933,
+        "p50": 40.478,
+        "p95": 148.756,
+        "p99": 326.735,
+        "max": 326.735,
+        "mean": 55.159
+      },
+      "errorMessages": []
+    }
+  },
+  "samples": 120,
+  "errors": 0,
+  "defect_5xx_or_timeout": 0,
+  "capacity_guard_429_or_retried": 9,
+  "success_rate": 1.0,
+  "throughput_rps": 7.13,
+  "budget_p95_ms": 800.0,
+  "budget_p99_ms": 2000.0,
+  "budgetSource": "spec/actions/personal.memory.context.json slo{p95_ms=800, p99_ms=2000}；检索端点无单独 SLO 声明，沿用同一记忆查询 SLO",
+  "perEndpointBudgetMs": {
+    "memorySearch": {
+      "p95": 800.0,
+      "p99": 2000.0
+    },
+    "contextGraph": {
+      "p95": 800.0,
+      "p99": 2000.0
+    },
+    "combined": {
+      "p95": 800.0,
+      "p99": 2000.0
+    }
+  },
+  "measurement": "真实多线程并发 HTTP 压测（Python ThreadPoolExecutor 3 线程 × 每端点 60 请求，共 120 请求；预热 1 次/端点不计入统计）；延迟为客户端端到端耗时（含网络与 JSON 解析）",
+  "summary": {
+    "memorySearch": {
+      "samples": 60,
+      "min": 17.413,
+      "p50": 28.229,
+      "p95": 134.229,
+      "p99": 233.297,
+      "max": 233.297,
+      "mean": 40.847
+    },
+    "contextGraph": {
+      "samples": 60,
+      "min": 24.933,
+      "p50": 40.478,
+      "p95": 148.756,
+      "p99": 326.735,
+      "max": 326.735,
+      "mean": 55.159
+    },
+    "combinedP95UpperBound": 134.229,
+    "errors": 0,
+    "defects": 0
+  }
 }

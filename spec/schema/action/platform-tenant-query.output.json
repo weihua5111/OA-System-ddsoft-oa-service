@@ -1,15 +1,68 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询租户出参（items 为租户列表；手机号脱敏，只读能力不返回 success）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回条数"
+    },
+    "items": {
+      "type": "array",
+      "description": "租户列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "租户主键ID"
+          },
+          "tenantId": {
+            "type": "string",
+            "description": "租户编号"
+          },
+          "companyName": {
+            "type": "string",
+            "description": "企业名称"
+          },
+          "contactUserName": {
+            "type": "string",
+            "description": "联系人"
+          },
+          "contactPhone": {
+            "type": "string",
+            "description": "联系电话（已脱敏）"
+          },
+          "packageId": {
+            "type": "string",
+            "description": "套餐ID"
+          },
+          "accountCount": {
+            "type": "integer",
+            "description": "用户名额（-1 不限制）"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          },
+          "expireTime": {
+            "type": "string",
+            "description": "过期时间 yyyy-MM-dd HH:mm"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

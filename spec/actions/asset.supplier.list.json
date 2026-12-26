@@ -1,0 +1,46 @@
+{
+  "action": "asset.supplier.list",
+  "version": "1.0.0",
+  "object_type": "AssetSupplier",
+  "display_name": "资产供应商",
+  "business_definition": "查询租户内资产供应商目录",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: asset:supplier:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "asset_admin"
+  ],
+  "permissions": [
+    "asset:supplier:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/asset.supplier.list.input.json",
+  "output_schema": "spec/schema/action/asset.supplier.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

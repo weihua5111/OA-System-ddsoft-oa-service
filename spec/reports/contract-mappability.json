@@ -1,0 +1,2016 @@
+{
+  "generatedBy": "one-off capability contract mappability analysis (temp generator cleaned)",
+  "summary": {
+    "runtimeCapabilities": 122,
+    "excludedDomains": {
+      "total": 48,
+      "byDomain": {
+        "资产": [
+          "asset.category.list",
+          "asset.detail",
+          "asset.info.update",
+          "asset.inventory_task.detail",
+          "asset.inventory_task.list",
+          "asset.list",
+          "asset.purchase_order.create",
+          "asset.purchase_order.detail",
+          "asset.purchase_order.list",
+          "asset.supplier.list"
+        ],
+        "客户": [
+          "crm.contact.list",
+          "crm.customer.create",
+          "crm.customer.detail",
+          "crm.customer.list",
+          "crm.followup.create",
+          "crm.followup.list",
+          "crm.opportunity.create",
+          "crm.opportunity.list",
+          "crm.order.list",
+          "crm.product.list"
+        ],
+        "考勤": [
+          "hr.attendance.list",
+          "hr.leave.balance.list",
+          "hr.leave.list",
+          "hr.leave.submit"
+        ],
+        "OKR": [
+          "okr.checkin.create",
+          "okr.checkin.list",
+          "okr.cycle.list",
+          "okr.delete",
+          "okr.detail",
+          "okr.kr.create",
+          "okr.kr.list",
+          "okr.kr.update",
+          "okr.objective.create",
+          "okr.objective.list",
+          "okr.plan.create",
+          "okr.plan.list",
+          "okr.review.list",
+          "okr.update"
+        ],
+        "项目": [
+          "project.create",
+          "project.detail",
+          "project.issue.create",
+          "project.issue.list",
+          "project.list",
+          "project.member.add",
+          "project.member.list",
+          "project.milestone.list",
+          "project.risk.list",
+          "project.stage.list"
+        ]
+      }
+    },
+    "inScope": 74,
+    "alreadyMapped": 4,
+    "newContracts": 64,
+    "unmappable": 6,
+    "newFiles": {
+      "actionManifestsPending": 64,
+      "inputSchemas": 64,
+      "outputSchemas": 64,
+      "policies": 65,
+      "reports": 2
+    }
+  },
+  "capabilities": [
+    {
+      "capability": "calendar.event.create",
+      "domain": "日程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCalendarMeetingCapabilities.java",
+      "line": 68,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "calendar.event.create",
+      "contract": "spec/actions/pending/calendar.event.create.json",
+      "policy": "spec/policies/calendar.event.create.json",
+      "reason": null,
+      "note": "D2 日程治理权限 crm:schedule:add（写权限码沿用 crm:schedule:add，读码为 task:schedule:edit），语义偏差；事件：D2ScheduleCreated",
+      "risk": "L2",
+      "permissions": [
+        "crm:schedule:add"
+      ],
+      "events": [
+        "D2ScheduleCreated"
+      ]
+    },
+    {
+      "capability": "calendar.event.list",
+      "domain": "日程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCalendarMeetingCapabilities.java",
+      "line": 27,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "calendar.event.list",
+      "contract": "spec/actions/pending/calendar.event.list.json",
+      "policy": "spec/policies/calendar.event.list.json",
+      "reason": null,
+      "note": "D2 日程治理权限 task:schedule:edit（写权限码沿用 crm:schedule:add，读码为 task:schedule:edit），语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "task:schedule:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "file.delete",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 171,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "file.delete",
+      "contract": "spec/actions/pending/file.delete.json",
+      "policy": "spec/policies/file.delete.json",
+      "reason": null,
+      "note": "经典文件端点无权限码；绑定 D2 文件资产治理 workbench:file:save，语义偏差；L4 人工审批且禁止 Agent；事件：无匹配既有事件，events=[]",
+      "risk": "L4",
+      "permissions": [
+        "workbench:file:save"
+      ],
+      "events": []
+    },
+    {
+      "capability": "file.detail",
+      "domain": "文件",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 66,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "file.detail",
+      "contract": "spec/actions/pending/file.detail.json",
+      "policy": "spec/policies/file.detail.json",
+      "reason": null,
+      "note": "经典文件端点无权限码；绑定 D2 文件资产治理 workbench:file:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "workbench:file:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "file.folder.create",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 102,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "file.folder.create",
+      "contract": "spec/actions/pending/file.folder.create.json",
+      "policy": "spec/policies/file.folder.create.json",
+      "reason": null,
+      "note": "经典文件端点无权限码；绑定 D2 文件资产治理 workbench:file:save，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L1",
+      "permissions": [
+        "workbench:file:save"
+      ],
+      "events": []
+    },
+    {
+      "capability": "file.list",
+      "domain": "文件",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 39,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "file.list",
+      "contract": "spec/actions/pending/file.list.json",
+      "policy": "spec/policies/file.list.json",
+      "reason": null,
+      "note": "经典文件端点无权限码；绑定 D2 文件资产治理 workbench:file:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "workbench:file:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "file.move",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 126,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "file.move",
+      "contract": "spec/actions/pending/file.move.json",
+      "policy": "spec/policies/file.move.json",
+      "reason": null,
+      "note": "经典文件端点无权限码；绑定 D2 文件资产治理 workbench:file:save，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "workbench:file:save"
+      ],
+      "events": []
+    },
+    {
+      "capability": "file.rename",
+      "domain": "文件",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 156,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "file.rename",
+      "contract": "spec/actions/pending/file.rename.json",
+      "policy": "spec/policies/file.rename.json",
+      "reason": null,
+      "note": "经典文件端点无权限码；绑定 D2 文件资产治理 workbench:file:save，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "workbench:file:save"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.data.save",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaRemainingWriteCapabilities.java",
+      "line": 46,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.data.save",
+      "contract": "spec/actions/pending/form.data.save.json",
+      "policy": "spec/policies/form.data.save.json",
+      "reason": null,
+      "note": "经典 /save 端点无权限码；绑定 formdata:field:edit（D3 表单数据治理写码），语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "formdata:field:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.design.create",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 100,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.design.create",
+      "contract": "spec/actions/pending/form.design.create.json",
+      "policy": "spec/policies/form.design.create.json",
+      "reason": null,
+      "note": "form:design:edit 与 FormDesignController formSave 端点一致；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "form:design:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.design.delete",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 141,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.design.delete",
+      "contract": "spec/actions/pending/form.design.delete.json",
+      "policy": "spec/policies/form.design.delete.json",
+      "reason": null,
+      "note": "form:design:remove 与 FormDesignController formDelete 端点一致；L4 人工审批且禁止 Agent；事件：无匹配既有事件，events=[]",
+      "risk": "L4",
+      "permissions": [
+        "form:design:remove"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.design.detail",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 62,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.design.detail",
+      "contract": "spec/actions/pending/form.design.detail.json",
+      "policy": "spec/policies/form.design.detail.json",
+      "reason": null,
+      "note": "FormDesignController GET 仅登录级；绑定 D3 表单设计治理 oa:formTemplate:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "oa:formTemplate:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.design.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 37,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.design.list",
+      "contract": "spec/actions/pending/form.design.list.json",
+      "policy": "spec/policies/form.design.list.json",
+      "reason": null,
+      "note": "FormDesignController GET 仅登录级；绑定 D3 表单设计治理 oa:formTemplate:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "oa:formTemplate:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.design.publish",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 131,
+      "decision": "已映射-已有契约",
+      "action": "form.design.publish",
+      "contract": "spec/actions/form.design.publish.json",
+      "policy": "spec/policies/form.design.publish.json",
+      "reason": null,
+      "note": "既有映射未改动（本轮禁止改 mapping）；若需修正本契约语义偏差见结构性问题"
+    },
+    {
+      "capability": "form.design.update",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 118,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.design.update",
+      "contract": "spec/actions/pending/form.design.update.json",
+      "policy": "spec/policies/form.design.update.json",
+      "reason": null,
+      "note": "form:design:edit 与 FormDesignController formSave 端点一致；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "form:design:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.design.version.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 151,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.design.version.list",
+      "contract": "spec/actions/pending/form.design.version.list.json",
+      "policy": "spec/policies/form.design.version.list.json",
+      "reason": null,
+      "note": "FormDesignController GET 仅登录级；绑定 D3 表单设计治理 oa:formTemplate:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "oa:formTemplate:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.field.version.create",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 198,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.field.version.create",
+      "contract": "spec/actions/pending/form.field.version.create.json",
+      "policy": "spec/policies/form.field.version.create.json",
+      "reason": null,
+      "note": "formdata:field:edit 与 FormDataController 字段端点一致；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "formdata:field:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.field.version.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 170,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.field.version.list",
+      "contract": "spec/actions/pending/form.field.version.list.json",
+      "policy": "spec/policies/form.field.version.list.json",
+      "reason": null,
+      "note": "formdata:field:list 与 FormFieldLifecycleController 一致",
+      "risk": "L0",
+      "permissions": [
+        "formdata:field:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.instance.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormOrgCapabilities.java",
+      "line": 45,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "form.instance.list",
+      "contract": "spec/actions/pending/form.instance.list.json",
+      "policy": "spec/policies/form.instance.list.json",
+      "reason": null,
+      "note": "formdata:data:query 与 FormDataController 查询/D3 超级表单实例治理一致",
+      "risk": "L0",
+      "permissions": [
+        "formdata:data:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "form.table.create",
+      "domain": "表单",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 264,
+      "decision": "不可映射",
+      "action": null,
+      "contract": null,
+      "policy": null,
+      "reason": "无等价本体对象: fe_form_table_doc 表单数据表文档无对应 ObjectType",
+      "note": null
+    },
+    {
+      "capability": "form.table.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 240,
+      "decision": "不可映射",
+      "action": null,
+      "contract": null,
+      "policy": null,
+      "reason": "无等价本体对象: fe_form_table_doc 表单数据表文档无对应 ObjectType",
+      "note": null
+    },
+    {
+      "capability": "im.message.send",
+      "domain": "消息",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaRemainingWriteCapabilities.java",
+      "line": 71,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "im.message.send",
+      "contract": "spec/actions/pending/im.message.send.json",
+      "policy": "spec/policies/im.message.send.json",
+      "reason": null,
+      "note": "IM 经典无控制器权限；D2 IM 治理控制器对写也使用 portal:layout:query，语义偏差明显；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "portal:layout:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "info.article.create",
+      "domain": "信息系统",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 542,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "info.article.create",
+      "contract": "spec/actions/pending/info.article.create.json",
+      "policy": "spec/policies/info.article.create.json",
+      "reason": null,
+      "note": "经典 Info 控制器仅登录级（注释明示避免新增未注册权限点）；绑定 D2 信息内容治理 community:group:add，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "community:group:add"
+      ],
+      "events": []
+    },
+    {
+      "capability": "info.article.detail",
+      "domain": "信息系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 515,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "info.article.detail",
+      "contract": "spec/actions/pending/info.article.detail.json",
+      "policy": "spec/policies/info.article.detail.json",
+      "reason": null,
+      "note": "经典 Info 控制器仅登录级（注释明示避免新增未注册权限点）；绑定 D2 信息内容治理 community:group:query，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "community:group:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "info.article.list",
+      "domain": "信息系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 490,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "info.article.list",
+      "contract": "spec/actions/pending/info.article.list.json",
+      "policy": "spec/policies/info.article.list.json",
+      "reason": null,
+      "note": "经典 Info 控制器仅登录级（注释明示避免新增未注册权限点）；绑定 D2 信息内容治理 community:group:query，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "community:group:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "info.article.update",
+      "domain": "信息系统",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 341,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "info.article.update",
+      "contract": "spec/actions/pending/info.article.update.json",
+      "policy": "spec/policies/info.article.update.json",
+      "reason": null,
+      "note": "经典 Info 控制器仅登录级（注释明示避免新增未注册权限点）；绑定 D2 信息内容治理 community:group:add，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "community:group:add"
+      ],
+      "events": []
+    },
+    {
+      "capability": "meeting.cancel",
+      "domain": "会议",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+      "line": 355,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "meeting.cancel",
+      "contract": "spec/actions/pending/meeting.cancel.json",
+      "policy": "spec/policies/meeting.cancel.json",
+      "reason": null,
+      "note": "经典 MeetingController 仅登录级；绑定 D2 会议治理 portal:panel:edit，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "portal:panel:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "meeting.create",
+      "domain": "会议",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCalendarMeetingCapabilities.java",
+      "line": 129,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "meeting.create",
+      "contract": "spec/actions/pending/meeting.create.json",
+      "policy": "spec/policies/meeting.create.json",
+      "reason": null,
+      "note": "经典 MeetingController 仅登录级；绑定 D2 会议治理 portal:panel:edit，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "portal:panel:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "meeting.detail",
+      "domain": "会议",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+      "line": 281,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "meeting.detail",
+      "contract": "spec/actions/pending/meeting.detail.json",
+      "policy": "spec/policies/meeting.detail.json",
+      "reason": null,
+      "note": "经典 MeetingController 仅登录级；绑定 D2 会议治理 portal:layout:query，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "portal:layout:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "meeting.list",
+      "domain": "会议",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCalendarMeetingCapabilities.java",
+      "line": 92,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "meeting.list",
+      "contract": "spec/actions/pending/meeting.list.json",
+      "policy": "spec/policies/meeting.list.json",
+      "reason": null,
+      "note": "经典 MeetingController 仅登录级；绑定 D2 会议治理 portal:layout:query，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "portal:layout:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "meeting.participant.list",
+      "domain": "会议",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+      "line": 308,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "meeting.participant.list",
+      "contract": "spec/actions/pending/meeting.participant.list.json",
+      "policy": "spec/policies/meeting.participant.list.json",
+      "reason": null,
+      "note": "经典 MeetingController 仅登录级；绑定 D2 会议治理 portal:layout:query，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "portal:layout:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "meeting.participant.reply",
+      "domain": "会议",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
+      "line": 337,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "meeting.participant.reply",
+      "contract": "spec/actions/pending/meeting.participant.reply.json",
+      "policy": "spec/policies/meeting.participant.reply.json",
+      "reason": null,
+      "note": "经典 MeetingController 仅登录级；绑定 D2 会议治理 portal:panel:edit，语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L1",
+      "permissions": [
+        "portal:panel:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "notice.send",
+      "domain": "消息",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/NoticeSendCapability.java",
+      "line": 16,
+      "decision": "不可映射",
+      "action": null,
+      "contract": null,
+      "policy": null,
+      "reason": "无等价本体对象 + 无真实权限点: 站内通知(fe_oa_notice)无对应 ObjectType（OaNotice 为 OA 公告，语义不同；ADR-003 已判定 notice.send 与 notice.publish 不可映射）；SysNoticeController 为登录级无权限码，D2NoticeGovernanceController 绑定的是公告策略 notice:options:*",
+      "note": null
+    },
+    {
+      "capability": "notice.unread.list",
+      "domain": "消息",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/NoticeListCapability.java",
+      "line": 16,
+      "decision": "不可映射",
+      "action": null,
+      "contract": null,
+      "policy": null,
+      "reason": "无等价本体对象 + 无真实权限点: 站内通知未读列表(fe_oa_notice)无对应 ObjectType；无真实权限点（D2NoticeGovernanceController 的 notice:options:query 语义为公告策略而非站内通知）",
+      "note": null
+    },
+    {
+      "capability": "org.dept.list",
+      "domain": "组织",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormOrgCapabilities.java",
+      "line": 73,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "org.dept.list",
+      "contract": "spec/actions/pending/org.dept.list.json",
+      "policy": "spec/policies/org.dept.list.json",
+      "reason": null,
+      "note": "经典组织控制器真实权限 system:dept:list，语义一致",
+      "risk": "L0",
+      "permissions": [
+        "system:dept:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "org.form.template.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormOrgCapabilities.java",
+      "line": 18,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "org.form.template.list",
+      "contract": "spec/actions/pending/org.form.template.list.json",
+      "policy": "spec/policies/org.form.template.list.json",
+      "reason": null,
+      "note": "读 form_design；绑定 oa:formTemplate:list（D3 表单设计治理列表权限），偏差可控",
+      "risk": "L0",
+      "permissions": [
+        "oa:formTemplate:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "org.post.list",
+      "domain": "组织",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormOrgCapabilities.java",
+      "line": 102,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "org.post.list",
+      "contract": "spec/actions/pending/org.post.list.json",
+      "policy": "spec/policies/org.post.list.json",
+      "reason": null,
+      "note": "经典组织控制器真实权限 system:post:list，语义一致",
+      "risk": "L0",
+      "permissions": [
+        "system:post:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "org.user.detail",
+      "domain": "",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaAnnotatedCapabilities.java",
+      "line": 24,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "org.user.detail",
+      "contract": "spec/actions/pending/org.user.detail.json",
+      "policy": "spec/policies/org.user.detail.json",
+      "reason": null,
+      "note": "经典组织控制器真实权限 system:user:query，语义一致",
+      "risk": "L0",
+      "permissions": [
+        "system:user:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "org.user.search",
+      "domain": "组织",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OrgUserSearchCapability.java",
+      "line": 16,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "org.user.search",
+      "contract": "spec/actions/pending/org.user.search.json",
+      "policy": "spec/policies/org.user.search.json",
+      "reason": null,
+      "note": "经典组织控制器真实权限 system:user:list，语义一致",
+      "risk": "L0",
+      "permissions": [
+        "system:user:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "project.form.template.list",
+      "domain": "表单",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+      "line": 220,
+      "decision": "不可映射",
+      "action": null,
+      "contract": null,
+      "policy": null,
+      "reason": "无等价本体对象: fe_form_template 项目表单模板目录无对应 ObjectType（FormDesign 为 form_design 表单设计，语义不同）",
+      "note": null
+    },
+    {
+      "capability": "studio.asset.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 449,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.asset.list",
+      "contract": "spec/actions/pending/studio.asset.list.json",
+      "policy": "spec/policies/studio.asset.list.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "studio.component.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 430,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.component.list",
+      "contract": "spec/actions/pending/studio.component.list.json",
+      "policy": "spec/policies/studio.component.list.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "studio.page.create",
+      "domain": "设计系统",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 323,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.page.create",
+      "contract": "spec/actions/pending/studio.page.create.json",
+      "policy": "spec/policies/studio.page.create.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:save，语义偏差；事件：D3StudioSaved",
+      "risk": "L2",
+      "permissions": [
+        "studio:template:save"
+      ],
+      "events": [
+        "D3StudioSaved"
+      ]
+    },
+    {
+      "capability": "studio.page.detail",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 289,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.page.detail",
+      "contract": "spec/actions/pending/studio.page.detail.json",
+      "policy": "spec/policies/studio.page.detail.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "studio.page.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 266,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.page.list",
+      "contract": "spec/actions/pending/studio.page.list.json",
+      "policy": "spec/policies/studio.page.list.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "studio.project.create",
+      "domain": "设计系统",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 251,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.project.create",
+      "contract": "spec/actions/pending/studio.project.create.json",
+      "policy": "spec/policies/studio.project.create.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:save，语义偏差；事件：D3StudioSaved",
+      "risk": "L2",
+      "permissions": [
+        "studio:template:save"
+      ],
+      "events": [
+        "D3StudioSaved"
+      ]
+    },
+    {
+      "capability": "studio.project.detail",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 217,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.project.detail",
+      "contract": "spec/actions/pending/studio.project.detail.json",
+      "policy": "spec/policies/studio.project.detail.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "studio.project.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 192,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.project.list",
+      "contract": "spec/actions/pending/studio.project.list.json",
+      "policy": "spec/policies/studio.project.list.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "studio.version.list",
+      "domain": "设计系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+      "line": 468,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "studio.version.list",
+      "contract": "spec/actions/pending/studio.version.list.json",
+      "policy": "spec/policies/studio.version.list.json",
+      "reason": null,
+      "note": "经典 Studio 端点无权限码；绑定 D3 Studio 治理 studio:template:list，语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "studio:template:list"
+      ],
+      "events": []
+    },
+    {
+      "capability": "system.time.now",
+      "domain": "系统",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/CurrentTimeCapability.java",
+      "line": 15,
+      "decision": "不可映射",
+      "action": null,
+      "contract": null,
+      "policy": null,
+      "reason": "无等价本体对象 + 无真实权限点: 服务器当前时间纯计算能力，无持久化对象与业务状态；无对应权限点；不属于「动作契约」范畴",
+      "note": null
+    },
+    {
+      "capability": "task.assign",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 73,
+      "decision": "已映射-已有契约",
+      "action": "collab.task.assign",
+      "contract": "spec/actions/collab-task.assign.json",
+      "policy": "spec/policies/collab-task.assign.json",
+      "reason": null,
+      "note": "既有映射未改动（本轮禁止改 mapping）；若需修正本契约语义偏差见结构性问题"
+    },
+    {
+      "capability": "task.checklist.add",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 272,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.checklist.add",
+      "contract": "spec/actions/pending/collab-task.checklist.add.json",
+      "policy": "spec/policies/collab-task.checklist.add.json",
+      "reason": null,
+      "note": "OaTaskCheckItemController 真实权限 task:check-item:add；事件：无匹配既有事件，events=[]",
+      "risk": "L1",
+      "permissions": [
+        "task:check-item:add"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.checklist.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 248,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.checklist.list",
+      "contract": "spec/actions/pending/collab-task.checklist.list.json",
+      "policy": "spec/policies/collab-task.checklist.list.json",
+      "reason": null,
+      "note": "OaTaskCheckItemController GET 仅登录级；绑定 task:task:edit（D2 任务治理列表权限），语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.checklist.toggle",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 292,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.checklist.toggle",
+      "contract": "spec/actions/pending/collab-task.checklist.toggle.json",
+      "policy": "spec/policies/collab-task.checklist.toggle.json",
+      "reason": null,
+      "note": "OaTaskCheckItemController 真实权限 task:check-item:edit；事件：无匹配既有事件，events=[]",
+      "risk": "L1",
+      "permissions": [
+        "task:check-item:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.comment.add",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 235,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.comment.add",
+      "contract": "spec/actions/pending/collab-task.comment.add.json",
+      "policy": "spec/policies/collab-task.comment.add.json",
+      "reason": null,
+      "note": "OaTaskCommentController 真实权限 task:comment:add；事件：无匹配既有事件，events=[]",
+      "risk": "L1",
+      "permissions": [
+        "task:comment:add"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.comment.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 213,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.comment.list",
+      "contract": "spec/actions/pending/collab-task.comment.list.json",
+      "policy": "spec/policies/collab-task.comment.list.json",
+      "reason": null,
+      "note": "OaTaskCommentController GET 仅登录级；绑定 task:task:edit（D2 任务治理列表权限），语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.complete",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 90,
+      "decision": "已映射-已有契约",
+      "action": "collab.task.complete",
+      "contract": "spec/actions/collab-task.complete.json",
+      "policy": "spec/policies/collab-task.complete.json",
+      "reason": null,
+      "note": "既有映射未改动（本轮禁止改 mapping）；若需修正本契约语义偏差见结构性问题"
+    },
+    {
+      "capability": "task.create",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 51,
+      "decision": "已映射-已有契约",
+      "action": "collab.task.create",
+      "contract": "spec/actions/collab-task.create.json",
+      "policy": "spec/policies/collab-task.create.json",
+      "reason": null,
+      "note": "既有映射未改动（本轮禁止改 mapping）；若需修正本契约语义偏差见结构性问题"
+    },
+    {
+      "capability": "task.delete",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 202,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.delete",
+      "contract": "spec/actions/pending/collab-task.delete.json",
+      "policy": "spec/policies/collab-task.delete.json",
+      "reason": null,
+      "note": "OaTaskController 删除端点真实权限 task:task:remove；L4 人工审批且禁止 Agent；事件：无匹配既有事件，events=[]",
+      "risk": "L4",
+      "permissions": [
+        "task:task:remove"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.detail",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 114,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.detail",
+      "contract": "spec/actions/pending/collab-task.detail.json",
+      "policy": "spec/policies/collab-task.detail.json",
+      "reason": null,
+      "note": "OaTaskController GET 仅登录级；绑定 task:task:edit（D2 任务治理列表权限），语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaBizCapabilities.java",
+      "line": 31,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.list",
+      "contract": "spec/actions/pending/collab-task.list.json",
+      "policy": "spec/policies/collab-task.list.json",
+      "reason": null,
+      "note": "OaTaskController GET 仅登录级；绑定 task:task:edit（D2 任务治理列表权限），语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.member.add",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 323,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.member.add",
+      "contract": "spec/actions/pending/collab-task.member.add.json",
+      "policy": "spec/policies/collab-task.member.add.json",
+      "reason": null,
+      "note": "无 task:member:* 权限点；绑定 task:task:edit（负责人/创建人编辑语义），语义偏差；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.member.list",
+      "domain": "任务",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 303,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.member.list",
+      "contract": "spec/actions/pending/collab-task.member.list.json",
+      "policy": "spec/policies/collab-task.member.list.json",
+      "reason": null,
+      "note": "任务成员无专门权限点；绑定 task:task:edit（D2 任务治理列表权限），语义偏差",
+      "risk": "L0",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.status.update",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 182,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.status.update",
+      "contract": "spec/actions/pending/collab-task.status.update.json",
+      "policy": "spec/policies/collab-task.status.update.json",
+      "reason": null,
+      "note": "OaTaskController 更新/状态端点真实权限 task:task:edit；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "task.update",
+      "domain": "任务",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
+      "line": 156,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "collab.task.update",
+      "contract": "spec/actions/pending/collab-task.update.json",
+      "policy": "spec/policies/collab-task.update.json",
+      "reason": null,
+      "note": "OaTaskController 更新/状态端点真实权限 task:task:edit；事件：无匹配既有事件，events=[]",
+      "risk": "L2",
+      "permissions": [
+        "task:task:edit"
+      ],
+      "events": []
+    },
+    {
+      "capability": "workflow.done.list",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowDoneCapability.java",
+      "line": 15,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.done.list",
+      "contract": "spec/actions/pending/workflow.done.list.json",
+      "policy": "spec/policies/workflow.done.list.json",
+      "reason": null,
+      "note": "workflow:task:query 与 D3WorkflowInstanceGovernanceController 列表/待办端点一致",
+      "risk": "L0",
+      "permissions": [
+        "workflow:task:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "workflow.initiated.list",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowCapabilities.java",
+      "line": 22,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.initiated.list",
+      "contract": "spec/actions/pending/workflow.initiated.list.json",
+      "policy": "spec/policies/workflow.initiated.list.json",
+      "reason": null,
+      "note": "workflow:task:query 与 D3WorkflowInstanceGovernanceController 列表/待办端点一致",
+      "risk": "L0",
+      "permissions": [
+        "workflow:task:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "workflow.inst.detail",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowCapabilities.java",
+      "line": 51,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.inst.detail",
+      "contract": "spec/actions/pending/workflow.inst.detail.json",
+      "policy": "spec/policies/workflow.inst.detail.json",
+      "reason": null,
+      "note": "workflow:task:query 与 D3WorkflowInstanceGovernanceController 列表/待办端点一致",
+      "risk": "L0",
+      "permissions": [
+        "workflow:task:query"
+      ],
+      "events": []
+    },
+    {
+      "capability": "workflow.instance.start",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "line": 48,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.instance.start",
+      "contract": "spec/actions/pending/workflow.instance.start.json",
+      "policy": "spec/policies/workflow.instance.start.json",
+      "reason": null,
+      "note": "workflow:step:edit 与 D3 流程实例治理发起端点一致；语义与规划态 d30102.start 重叠；事件：D3WorkflowInstanceStarted",
+      "risk": "L2",
+      "permissions": [
+        "workflow:step:edit"
+      ],
+      "events": [
+        "D3WorkflowInstanceStarted"
+      ]
+    },
+    {
+      "capability": "workflow.instance.withdraw",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "line": 89,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.instance.withdraw",
+      "contract": "spec/actions/pending/workflow.instance.withdraw.json",
+      "policy": "spec/policies/workflow.instance.withdraw.json",
+      "reason": null,
+      "note": "workflow:step:edit 与 D3 流程实例治理撤回语义一致；L3 人工确认+人工审批且禁止 Agent；事件：D3WorkflowInstanceWithdrawn",
+      "risk": "L3",
+      "permissions": [
+        "workflow:step:edit"
+      ],
+      "events": [
+        "D3WorkflowInstanceWithdrawn"
+      ]
+    },
+    {
+      "capability": "workflow.task.approve",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "line": 65,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.task.approve",
+      "contract": "spec/actions/pending/workflow.task.approve.json",
+      "policy": "spec/policies/workflow.task.approve.json",
+      "reason": null,
+      "note": "workflow:step:edit 与 D3WorkflowInstanceGovernanceController 审批端点一致；L3 人工确认+人工审批且禁止 Agent；事件：D3WorkflowInstanceApproved",
+      "risk": "L3",
+      "permissions": [
+        "workflow:step:edit"
+      ],
+      "events": [
+        "D3WorkflowInstanceApproved"
+      ]
+    },
+    {
+      "capability": "workflow.task.reject",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "line": 77,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.task.reject",
+      "contract": "spec/actions/pending/workflow.task.reject.json",
+      "policy": "spec/policies/workflow.task.reject.json",
+      "reason": null,
+      "note": "workflow:task:reject 与 D3 流程实例治理驳回端点一致；L3 人工确认+人工审批且禁止 Agent；事件：D3WorkflowInstanceRejected",
+      "risk": "L3",
+      "permissions": [
+        "workflow:task:reject"
+      ],
+      "events": [
+        "D3WorkflowInstanceRejected"
+      ]
+    },
+    {
+      "capability": "workflow.task.transfer",
+      "domain": "流程",
+      "sideEffect": "WRITE",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
+      "line": 101,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.task.transfer",
+      "contract": "spec/actions/pending/workflow.task.transfer.json",
+      "policy": "spec/policies/workflow.task.transfer.json",
+      "reason": null,
+      "note": "workflow:task:forward 与 D3 流程实例治理转办端点一致；L3 人工确认+人工审批且禁止 Agent；事件：D3WorkflowInstanceTransferred",
+      "risk": "L3",
+      "permissions": [
+        "workflow:task:forward"
+      ],
+      "events": [
+        "D3WorkflowInstanceTransferred"
+      ]
+    },
+    {
+      "capability": "workflow.todo.list",
+      "domain": "流程",
+      "sideEffect": "READ",
+      "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/WorkflowTodoCapability.java",
+      "line": 16,
+      "decision": "可映射-新增契约(暂存)",
+      "action": "workflow.todo.list",
+      "contract": "spec/actions/pending/workflow.todo.list.json",
+      "policy": "spec/policies/workflow.todo.list.json",
+      "reason": null,
+      "note": "workflow:task:query 与 D3WorkflowInstanceGovernanceController 列表/待办端点一致",
+      "risk": "L0",
+      "permissions": [
+        "workflow:task:query"
+      ],
+      "events": []
+    }
+  ],
+  "unmappableTopReasons": [
+    {
+      "reason": "无等价本体对象",
+      "count": 6,
+      "codes": [
+        "form.table.create",
+        "form.table.list",
+        "notice.send",
+        "notice.unread.list",
+        "project.form.template.list",
+        "system.time.now"
+      ]
+    },
+    {
+      "reason": "无真实权限点(伴随)",
+      "count": 3,
+      "codes": [
+        "notice.send",
+        "notice.unread.list",
+        "system.time.now"
+      ]
+    },
+    {
+      "reason": "ADR-003 已判定不可映射(notice.send)",
+      "count": 1,
+      "codes": [
+        "notice.send"
+      ]
+    }
+  ],
+  "newFiles": {
+    "actionsPending": [
+      "spec/actions/pending/calendar.event.create.json",
+      "spec/actions/pending/calendar.event.list.json",
+      "spec/actions/pending/file.delete.json",
+      "spec/actions/pending/file.detail.json",
+      "spec/actions/pending/file.folder.create.json",
+      "spec/actions/pending/file.list.json",
+      "spec/actions/pending/file.move.json",
+      "spec/actions/pending/file.rename.json",
+      "spec/actions/pending/form.data.save.json",
+      "spec/actions/pending/form.design.create.json",
+      "spec/actions/pending/form.design.delete.json",
+      "spec/actions/pending/form.design.detail.json",
+      "spec/actions/pending/form.design.list.json",
+      "spec/actions/pending/form.design.update.json",
+      "spec/actions/pending/form.design.version.list.json",
+      "spec/actions/pending/form.field.version.create.json",
+      "spec/actions/pending/form.field.version.list.json",
+      "spec/actions/pending/form.instance.list.json",
+      "spec/actions/pending/im.message.send.json",
+      "spec/actions/pending/info.article.create.json",
+      "spec/actions/pending/info.article.detail.json",
+      "spec/actions/pending/info.article.list.json",
+      "spec/actions/pending/info.article.update.json",
+      "spec/actions/pending/meeting.cancel.json",
+      "spec/actions/pending/meeting.create.json",
+      "spec/actions/pending/meeting.detail.json",
+      "spec/actions/pending/meeting.list.json",
+      "spec/actions/pending/meeting.participant.list.json",
+      "spec/actions/pending/meeting.participant.reply.json",
+      "spec/actions/pending/org.dept.list.json",
+      "spec/actions/pending/org.form.template.list.json",
+      "spec/actions/pending/org.post.list.json",
+      "spec/actions/pending/org.user.detail.json",
+      "spec/actions/pending/org.user.search.json",
+      "spec/actions/pending/studio.asset.list.json",
+      "spec/actions/pending/studio.component.list.json",
+      "spec/actions/pending/studio.page.create.json",
+      "spec/actions/pending/studio.page.detail.json",
+      "spec/actions/pending/studio.page.list.json",
+      "spec/actions/pending/studio.project.create.json",
+      "spec/actions/pending/studio.project.detail.json",
+      "spec/actions/pending/studio.project.list.json",
+      "spec/actions/pending/studio.version.list.json",
+      "spec/actions/pending/collab-task.checklist.add.json",
+      "spec/actions/pending/collab-task.checklist.list.json",
+      "spec/actions/pending/collab-task.checklist.toggle.json",
+      "spec/actions/pending/collab-task.comment.add.json",
+      "spec/actions/pending/collab-task.comment.list.json",
+      "spec/actions/pending/collab-task.delete.json",
+      "spec/actions/pending/collab-task.detail.json",
+      "spec/actions/pending/collab-task.list.json",
+      "spec/actions/pending/collab-task.member.add.json",
+      "spec/actions/pending/collab-task.member.list.json",
+      "spec/actions/pending/collab-task.status.update.json",
+      "spec/actions/pending/collab-task.update.json",
+      "spec/actions/pending/workflow.done.list.json",
+      "spec/actions/pending/workflow.initiated.list.json",
+      "spec/actions/pending/workflow.inst.detail.json",
+      "spec/actions/pending/workflow.instance.start.json",
+      "spec/actions/pending/workflow.instance.withdraw.json",
+      "spec/actions/pending/workflow.task.approve.json",
+      "spec/actions/pending/workflow.task.reject.json",
+      "spec/actions/pending/workflow.task.transfer.json",
+      "spec/actions/pending/workflow.todo.list.json"
+    ],
+    "inputSchemas": [
+      "spec/schema/action/calendar.event.create.input.json",
+      "spec/schema/action/calendar.event.list.input.json",
+      "spec/schema/action/file.delete.input.json",
+      "spec/schema/action/file.detail.input.json",
+      "spec/schema/action/file.folder.create.input.json",
+      "spec/schema/action/file.list.input.json",
+      "spec/schema/action/file.move.input.json",
+      "spec/schema/action/file.rename.input.json",
+      "spec/schema/action/form.data.save.input.json",
+      "spec/schema/action/form.design.create.input.json",
+      "spec/schema/action/form.design.delete.input.json",
+      "spec/schema/action/form.design.detail.input.json",
+      "spec/schema/action/form.design.list.input.json",
+      "spec/schema/action/form.design.update.input.json",
+      "spec/schema/action/form.design.version.list.input.json",
+      "spec/schema/action/form.field.version.create.input.json",
+      "spec/schema/action/form.field.version.list.input.json",
+      "spec/schema/action/form.instance.list.input.json",
+      "spec/schema/action/im.message.send.input.json",
+      "spec/schema/action/info.article.create.input.json",
+      "spec/schema/action/info.article.detail.input.json",
+      "spec/schema/action/info.article.list.input.json",
+      "spec/schema/action/info.article.update.input.json",
+      "spec/schema/action/meeting.cancel.input.json",
+      "spec/schema/action/meeting.create.input.json",
+      "spec/schema/action/meeting.detail.input.json",
+      "spec/schema/action/meeting.list.input.json",
+      "spec/schema/action/meeting.participant.list.input.json",
+      "spec/schema/action/meeting.participant.reply.input.json",
+      "spec/schema/action/org.dept.list.input.json",
+      "spec/schema/action/org.form.template.list.input.json",
+      "spec/schema/action/org.post.list.input.json",
+      "spec/schema/action/org.user.detail.input.json",
+      "spec/schema/action/org.user.search.input.json",
+      "spec/schema/action/studio.asset.list.input.json",
+      "spec/schema/action/studio.component.list.input.json",
+      "spec/schema/action/studio.page.create.input.json",
+      "spec/schema/action/studio.page.detail.input.json",
+      "spec/schema/action/studio.page.list.input.json",
+      "spec/schema/action/studio.project.create.input.json",
+      "spec/schema/action/studio.project.detail.input.json",
+      "spec/schema/action/studio.project.list.input.json",
+      "spec/schema/action/studio.version.list.input.json",
+      "spec/schema/action/collab.task.checklist.add.input.json",
+      "spec/schema/action/collab.task.checklist.list.input.json",
+      "spec/schema/action/collab.task.checklist.toggle.input.json",
+      "spec/schema/action/collab.task.comment.add.input.json",
+      "spec/schema/action/collab.task.comment.list.input.json",
+      "spec/schema/action/collab.task.delete.input.json",
+      "spec/schema/action/collab.task.detail.input.json",
+      "spec/schema/action/collab.task.list.input.json",
+      "spec/schema/action/collab.task.member.add.input.json",
+      "spec/schema/action/collab.task.member.list.input.json",
+      "spec/schema/action/collab.task.status.update.input.json",
+      "spec/schema/action/collab.task.update.input.json",
+      "spec/schema/action/workflow.done.list.input.json",
+      "spec/schema/action/workflow.initiated.list.input.json",
+      "spec/schema/action/workflow.inst.detail.input.json",
+      "spec/schema/action/workflow.instance.start.input.json",
+      "spec/schema/action/workflow.instance.withdraw.input.json",
+      "spec/schema/action/workflow.task.approve.input.json",
+      "spec/schema/action/workflow.task.reject.input.json",
+      "spec/schema/action/workflow.task.transfer.input.json",
+      "spec/schema/action/workflow.todo.list.input.json"
+    ],
+    "outputSchemas": [
+      "spec/schema/action/calendar.event.create.output.json",
+      "spec/schema/action/calendar.event.list.output.json",
+      "spec/schema/action/file.delete.output.json",
+      "spec/schema/action/file.detail.output.json",
+      "spec/schema/action/file.folder.create.output.json",
+      "spec/schema/action/file.list.output.json",
+      "spec/schema/action/file.move.output.json",
+      "spec/schema/action/file.rename.output.json",
+      "spec/schema/action/form.data.save.output.json",
+      "spec/schema/action/form.design.create.output.json",
+      "spec/schema/action/form.design.delete.output.json",
+      "spec/schema/action/form.design.detail.output.json",
+      "spec/schema/action/form.design.list.output.json",
+      "spec/schema/action/form.design.update.output.json",
+      "spec/schema/action/form.design.version.list.output.json",
+      "spec/schema/action/form.field.version.create.output.json",
+      "spec/schema/action/form.field.version.list.output.json",
+      "spec/schema/action/form.instance.list.output.json",
+      "spec/schema/action/im.message.send.output.json",
+      "spec/schema/action/info.article.create.output.json",
+      "spec/schema/action/info.article.detail.output.json",
+      "spec/schema/action/info.article.list.output.json",
+      "spec/schema/action/info.article.update.output.json",
+      "spec/schema/action/meeting.cancel.output.json",
+      "spec/schema/action/meeting.create.output.json",
+      "spec/schema/action/meeting.detail.output.json",
+      "spec/schema/action/meeting.list.output.json",
+      "spec/schema/action/meeting.participant.list.output.json",
+      "spec/schema/action/meeting.participant.reply.output.json",
+      "spec/schema/action/org.dept.list.output.json",
+      "spec/schema/action/org.form.template.list.output.json",
+      "spec/schema/action/org.post.list.output.json",
+      "spec/schema/action/org.user.detail.output.json",
+      "spec/schema/action/org.user.search.output.json",
+      "spec/schema/action/studio.asset.list.output.json",
+      "spec/schema/action/studio.component.list.output.json",
+      "spec/schema/action/studio.page.create.output.json",
+      "spec/schema/action/studio.page.detail.output.json",
+      "spec/schema/action/studio.page.list.output.json",
+      "spec/schema/action/studio.project.create.output.json",
+      "spec/schema/action/studio.project.detail.output.json",
+      "spec/schema/action/studio.project.list.output.json",
+      "spec/schema/action/studio.version.list.output.json",
+      "spec/schema/action/collab.task.checklist.add.output.json",
+      "spec/schema/action/collab.task.checklist.list.output.json",
+      "spec/schema/action/collab.task.checklist.toggle.output.json",
+      "spec/schema/action/collab.task.comment.add.output.json",
+      "spec/schema/action/collab.task.comment.list.output.json",
+      "spec/schema/action/collab.task.delete.output.json",
+      "spec/schema/action/collab.task.detail.output.json",
+      "spec/schema/action/collab.task.list.output.json",
+      "spec/schema/action/collab.task.member.add.output.json",
+      "spec/schema/action/collab.task.member.list.output.json",
+      "spec/schema/action/collab.task.status.update.output.json",
+      "spec/schema/action/collab.task.update.output.json",
+      "spec/schema/action/workflow.done.list.output.json",
+      "spec/schema/action/workflow.initiated.list.output.json",
+      "spec/schema/action/workflow.inst.detail.output.json",
+      "spec/schema/action/workflow.instance.start.output.json",
+      "spec/schema/action/workflow.instance.withdraw.output.json",
+      "spec/schema/action/workflow.task.approve.output.json",
+      "spec/schema/action/workflow.task.reject.output.json",
+      "spec/schema/action/workflow.task.transfer.output.json",
+      "spec/schema/action/workflow.todo.list.output.json"
+    ],
+    "policies": [
+      "spec/policies/calendar.event.create.json",
+      "spec/policies/calendar.event.list.json",
+      "spec/policies/collab-task.checklist.add.json",
+      "spec/policies/collab-task.checklist.list.json",
+      "spec/policies/collab-task.checklist.toggle.json",
+      "spec/policies/collab-task.comment.add.json",
+      "spec/policies/collab-task.comment.list.json",
+      "spec/policies/collab-task.delete.json",
+      "spec/policies/collab-task.detail.json",
+      "spec/policies/collab-task.list.json",
+      "spec/policies/collab-task.member.add.json",
+      "spec/policies/collab-task.member.list.json",
+      "spec/policies/collab-task.status.update.json",
+      "spec/policies/collab-task.update.json",
+      "spec/policies/file.delete.json",
+      "spec/policies/file.detail.json",
+      "spec/policies/file.folder.create.json",
+      "spec/policies/file.list.json",
+      "spec/policies/file.move.json",
+      "spec/policies/file.rename.json",
+      "spec/policies/form.data.save.json",
+      "spec/policies/form.design.create.json",
+      "spec/policies/form.design.delete.json",
+      "spec/policies/form.design.detail.json",
+      "spec/policies/form.design.list.json",
+      "spec/policies/form.design.publish.json",
+      "spec/policies/form.design.update.json",
+      "spec/policies/form.design.version.list.json",
+      "spec/policies/form.field.version.create.json",
+      "spec/policies/form.field.version.list.json",
+      "spec/policies/form.instance.list.json",
+      "spec/policies/im.message.send.json",
+      "spec/policies/info.article.create.json",
+      "spec/policies/info.article.detail.json",
+      "spec/policies/info.article.list.json",
+      "spec/policies/info.article.update.json",
+      "spec/policies/meeting.cancel.json",
+      "spec/policies/meeting.create.json",
+      "spec/policies/meeting.detail.json",
+      "spec/policies/meeting.list.json",
+      "spec/policies/meeting.participant.list.json",
+      "spec/policies/meeting.participant.reply.json",
+      "spec/policies/org.dept.list.json",
+      "spec/policies/org.form.template.list.json",
+      "spec/policies/org.post.list.json",
+      "spec/policies/org.user.detail.json",
+      "spec/policies/org.user.search.json",
+      "spec/policies/studio.asset.list.json",
+      "spec/policies/studio.component.list.json",
+      "spec/policies/studio.page.create.json",
+      "spec/policies/studio.page.detail.json",
+      "spec/policies/studio.page.list.json",
+      "spec/policies/studio.project.create.json",
+      "spec/policies/studio.project.detail.json",
+      "spec/policies/studio.project.list.json",
+      "spec/policies/studio.version.list.json",
+      "spec/policies/workflow.done.list.json",
+      "spec/policies/workflow.initiated.list.json",
+      "spec/policies/workflow.inst.detail.json",
+      "spec/policies/workflow.instance.start.json",
+      "spec/policies/workflow.instance.withdraw.json",
+      "spec/policies/workflow.task.approve.json",
+      "spec/policies/workflow.task.reject.json",
+      "spec/policies/workflow.task.transfer.json",
+      "spec/policies/workflow.todo.list.json"
+    ],
+    "reports": [
+      "spec/reports/contract-mappability.md",
+      "spec/reports/contract-mappability.json"
+    ]
+  },
+  "mappingMerge": {
+    "note": "本轮禁止修改 spec/mapping/**；以下为合并片段，需主会话在移动 pending 文件前/后写入 spec/mapping/action-capability.json",
+    "addMappings": [
+      {
+        "action": "calendar.event.create",
+        "capability_code": "calendar.event.create"
+      },
+      {
+        "action": "calendar.event.list",
+        "capability_code": "calendar.event.list"
+      },
+      {
+        "action": "file.delete",
+        "capability_code": "file.delete"
+      },
+      {
+        "action": "file.detail",
+        "capability_code": "file.detail"
+      },
+      {
+        "action": "file.folder.create",
+        "capability_code": "file.folder.create"
+      },
+      {
+        "action": "file.list",
+        "capability_code": "file.list"
+      },
+      {
+        "action": "file.move",
+        "capability_code": "file.move"
+      },
+      {
+        "action": "file.rename",
+        "capability_code": "file.rename"
+      },
+      {
+        "action": "form.data.save",
+        "capability_code": "form.data.save"
+      },
+      {
+        "action": "form.design.create",
+        "capability_code": "form.design.create"
+      },
+      {
+        "action": "form.design.delete",
+        "capability_code": "form.design.delete"
+      },
+      {
+        "action": "form.design.detail",
+        "capability_code": "form.design.detail"
+      },
+      {
+        "action": "form.design.list",
+        "capability_code": "form.design.list"
+      },
+      {
+        "action": "form.design.update",
+        "capability_code": "form.design.update"
+      },
+      {
+        "action": "form.design.version.list",
+        "capability_code": "form.design.version.list"
+      },
+      {
+        "action": "form.field.version.create",
+        "capability_code": "form.field.version.create"
+      },
+      {
+        "action": "form.field.version.list",
+        "capability_code": "form.field.version.list"
+      },
+      {
+        "action": "form.instance.list",
+        "capability_code": "form.instance.list"
+      },
+      {
+        "action": "im.message.send",
+        "capability_code": "im.message.send"
+      },
+      {
+        "action": "info.article.create",
+        "capability_code": "info.article.create"
+      },
+      {
+        "action": "info.article.detail",
+        "capability_code": "info.article.detail"
+      },
+      {
+        "action": "info.article.list",
+        "capability_code": "info.article.list"
+      },
+      {
+        "action": "info.article.update",
+        "capability_code": "info.article.update"
+      },
+      {
+        "action": "meeting.cancel",
+        "capability_code": "meeting.cancel"
+      },
+      {
+        "action": "meeting.create",
+        "capability_code": "meeting.create"
+      },
+      {
+        "action": "meeting.detail",
+        "capability_code": "meeting.detail"
+      },
+      {
+        "action": "meeting.list",
+        "capability_code": "meeting.list"
+      },
+      {
+        "action": "meeting.participant.list",
+        "capability_code": "meeting.participant.list"
+      },
+      {
+        "action": "meeting.participant.reply",
+        "capability_code": "meeting.participant.reply"
+      },
+      {
+        "action": "org.dept.list",
+        "capability_code": "org.dept.list"
+      },
+      {
+        "action": "org.form.template.list",
+        "capability_code": "org.form.template.list"
+      },
+      {
+        "action": "org.post.list",
+        "capability_code": "org.post.list"
+      },
+      {
+        "action": "org.user.detail",
+        "capability_code": "org.user.detail"
+      },
+      {
+        "action": "org.user.search",
+        "capability_code": "org.user.search"
+      },
+      {
+        "action": "studio.asset.list",
+        "capability_code": "studio.asset.list"
+      },
+      {
+        "action": "studio.component.list",
+        "capability_code": "studio.component.list"
+      },
+      {
+        "action": "studio.page.create",
+        "capability_code": "studio.page.create"
+      },
+      {
+        "action": "studio.page.detail",
+        "capability_code": "studio.page.detail"
+      },
+      {
+        "action": "studio.page.list",
+        "capability_code": "studio.page.list"
+      },
+      {
+        "action": "studio.project.create",
+        "capability_code": "studio.project.create"
+      },
+      {
+        "action": "studio.project.detail",
+        "capability_code": "studio.project.detail"
+      },
+      {
+        "action": "studio.project.list",
+        "capability_code": "studio.project.list"
+      },
+      {
+        "action": "studio.version.list",
+        "capability_code": "studio.version.list"
+      },
+      {
+        "action": "collab.task.checklist.add",
+        "capability_code": "task.checklist.add"
+      },
+      {
+        "action": "collab.task.checklist.list",
+        "capability_code": "task.checklist.list"
+      },
+      {
+        "action": "collab.task.checklist.toggle",
+        "capability_code": "task.checklist.toggle"
+      },
+      {
+        "action": "collab.task.comment.add",
+        "capability_code": "task.comment.add"
+      },
+      {
+        "action": "collab.task.comment.list",
+        "capability_code": "task.comment.list"
+      },
+      {
+        "action": "collab.task.delete",
+        "capability_code": "task.delete"
+      },
+      {
+        "action": "collab.task.detail",
+        "capability_code": "task.detail"
+      },
+      {
+        "action": "collab.task.list",
+        "capability_code": "task.list"
+      },
+      {
+        "action": "collab.task.member.add",
+        "capability_code": "task.member.add"
+      },
+      {
+        "action": "collab.task.member.list",
+        "capability_code": "task.member.list"
+      },
+      {
+        "action": "collab.task.status.update",
+        "capability_code": "task.status.update"
+      },
+      {
+        "action": "collab.task.update",
+        "capability_code": "task.update"
+      },
+      {
+        "action": "workflow.done.list",
+        "capability_code": "workflow.done.list"
+      },
+      {
+        "action": "workflow.initiated.list",
+        "capability_code": "workflow.initiated.list"
+      },
+      {
+        "action": "workflow.inst.detail",
+        "capability_code": "workflow.inst.detail"
+      },
+      {
+        "action": "workflow.instance.start",
+        "capability_code": "workflow.instance.start"
+      },
+      {
+        "action": "workflow.instance.withdraw",
+        "capability_code": "workflow.instance.withdraw"
+      },
+      {
+        "action": "workflow.task.approve",
+        "capability_code": "workflow.task.approve"
+      },
+      {
+        "action": "workflow.task.reject",
+        "capability_code": "workflow.task.reject"
+      },
+      {
+        "action": "workflow.task.transfer",
+        "capability_code": "workflow.task.transfer"
+      },
+      {
+        "action": "workflow.todo.list",
+        "capability_code": "workflow.todo.list"
+      }
+    ],
+    "removeFromUnmappedCapabilities": [
+      "calendar.event.create",
+      "calendar.event.list",
+      "file.delete",
+      "file.detail",
+      "file.folder.create",
+      "file.list",
+      "file.move",
+      "file.rename",
+      "form.data.save",
+      "form.design.create",
+      "form.design.delete",
+      "form.design.detail",
+      "form.design.list",
+      "form.design.update",
+      "form.design.version.list",
+      "form.field.version.create",
+      "form.field.version.list",
+      "form.instance.list",
+      "im.message.send",
+      "info.article.create",
+      "info.article.detail",
+      "info.article.list",
+      "info.article.update",
+      "meeting.cancel",
+      "meeting.create",
+      "meeting.detail",
+      "meeting.list",
+      "meeting.participant.list",
+      "meeting.participant.reply",
+      "org.dept.list",
+      "org.form.template.list",
+      "org.post.list",
+      "org.user.detail",
+      "org.user.search",
+      "studio.asset.list",
+      "studio.component.list",
+      "studio.page.create",
+      "studio.page.detail",
+      "studio.page.list",
+      "studio.project.create",
+      "studio.project.detail",
+      "studio.project.list",
+      "studio.version.list",
+      "task.checklist.add",
+      "task.checklist.list",
+      "task.checklist.toggle",
+      "task.comment.add",
+      "task.comment.list",
+      "task.delete",
+      "task.detail",
+      "task.list",
+      "task.member.add",
+      "task.member.list",
+      "task.status.update",
+      "task.update",
+      "workflow.done.list",
+      "workflow.initiated.list",
+      "workflow.inst.detail",
+      "workflow.instance.start",
+      "workflow.instance.withdraw",
+      "workflow.task.approve",
+      "workflow.task.reject",
+      "workflow.task.transfer",
+      "workflow.todo.list"
+    ],
+    "keepUnmappedCapabilities": [
+      "form.table.create",
+      "form.table.list",
+      "notice.send",
+      "notice.unread.list",
+      "project.form.template.list",
+      "system.time.now"
+    ]
+  }
+}

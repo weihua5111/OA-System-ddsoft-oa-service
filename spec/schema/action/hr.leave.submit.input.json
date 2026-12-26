@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "leaveTypeId": {
+      "type": "string"
+    },
+    "leaveTypeName": {
+      "type": "string"
+    },
+    "startTime": {
+      "type": "string"
+    },
+    "endTime": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "agentId": {
+      "type": "string"
+    },
+    "remark": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "startTime",
+    "endTime",
+    "reason"
+  ],
+  "additionalProperties": false
+}

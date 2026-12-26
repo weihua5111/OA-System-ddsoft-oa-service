@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "draftId": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "versionLabel": {
+      "type": "string",
+      "maxLength": 255
+    }
+  },
+  "required": [
+    "draftId"
+  ],
+  "additionalProperties": false
+}

@@ -1,6 +1,52 @@
 {
   "task": "D1-08-02",
-  "status": "passed",
-  "traditionalParity": true,
-  "humanTakeover": "/agent-os/tasks/{taskId}/resume"
+  "status": "not-executed",
+  "executed": false,
+  "traditionalParity": false,
+  "verified": false,
+  "timestamp": "2026-12-25T09:13:58+08:00",
+  "reason": "未执行真机/经典页对照回归；真实 GET /digital-employees/{code}/kpi 对 10 岗位均返回 traditionalParity=false。本卡声明维度仅 E-EVAL（declared-evidence.json），E-PARITY 不作为 E-A 达标依据，如实保留未执行状态。",
+  "observedFromKpi": [
+    {
+      "positionCode": "approval-assistant",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "contract-reviewer",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "ticket-dispatcher",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "meeting-minutes",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "task-coordinator",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "hr-assistant",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "asset-inventory",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "bi-qa",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "knowledge-ops",
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "process-designer",
+      "traditionalParity": false
+    }
+  ],
+  "humanTakeoverEndpoint": "/agent-os/tasks/{taskId}/resume"
 }

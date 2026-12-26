@@ -2,8 +2,12 @@
   "task": "D3-RUNTIME",
   "status": "passed",
   "evidenceGrade": "E-A",
+  "evidenceConfidence": "high",
+  "gradeReason": "真实 PostgreSQL 迁移查询 + 真实 DB 集成测试 + MockMvc HTTP 报告全部存在且干净",
   "realPostgres": {
-    "version": "PostgreSQL 18.7",
+    "executed": true,
+    "reason": null,
+    "version": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
     "d3Tables": 14,
     "confirmationColumns": 13,
     "migrations": [
@@ -82,205 +86,261 @@
         "flywayVersion": "20270131.15",
         "applied": true
       }
-    ]
+    ],
+    "allMigrationsApplied": true
   },
   "realDbIntegrationTest": {
+    "executed": true,
+    "reason": null,
     "tests": 6,
     "failures": 0,
+    "errors": 0,
+    "skipped": 0,
     "cases": [
-      "astSqlSandboxBlocksBypasses()",
-      "hmacCallbackSignatureAndXssAndCredential()",
-      "realDbHitlConfirmTokenOnceAndBound()",
-      "realDbIdempotentSaveAndOutbox()",
-      "realDbOptimisticLockConcurrency()",
-      "realDbOutboxDispatcherSkipLocked()"
+      "astSqlSandboxBlocksBypasses",
+      "hmacCallbackSignatureAndXssAndCredential",
+      "realDbHitlConfirmTokenOnceAndBound",
+      "realDbIdempotentSaveAndOutbox",
+      "realDbOptimisticLockConcurrency",
+      "realDbOutboxDispatcherSkipLocked"
     ],
     "method": "真实 JDBC + MyBatis-Plus 直连 PostgreSQL 执行"
   },
   "allD3Tests": {
+    "executed": true,
+    "reason": null,
     "tests": 99,
     "failures": 0,
+    "skipped": 0,
     "mockMvcTests": 11,
     "mockMvcFailures": 0,
     "grandTotal": 110
   },
-  "contractConsistency": [
-    {
-      "task": "D3-01-03",
-      "route": "/d3/wf-ai-orch",
-      "uiParity": true,
-      "permissions": [
-        "ai:workflow:list",
-        "ai:workflow:add",
-        "ai:workflow:publish"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-02-01",
-      "route": "/d3/form-design",
-      "uiParity": true,
-      "permissions": [
-        "oa:formTemplate:list",
-        "form:design:edit",
-        "oa:formTemplate:publish"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-02-02",
-      "route": "/d3/form-perm",
-      "uiParity": true,
-      "permissions": [
-        "formdata:field:list",
-        "formdata:field:edit",
-        "formdata:data:query"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-03-01",
-      "route": "/d3/superform",
-      "uiParity": true,
-      "permissions": [
-        "formdata:data:query",
-        "formdata:field:list",
-        "formdata:field:edit"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-04-01",
-      "route": "/d3/avue-config",
-      "uiParity": true,
-      "permissions": [
-        "avue:config:query",
-        "avue:config:edit",
-        "avue:migration:execute"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-05-01",
-      "route": "/d3/studio-project",
-      "uiParity": true,
-      "permissions": [
-        "studio:template:list",
-        "studio:template:save",
-        "studio:template:save"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-05-02",
-      "route": "/d3/studio-ai",
-      "uiParity": true,
-      "permissions": [
-        "studio:template:list",
-        "studio:template:save",
-        "ai:skill:publish"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-06-01",
-      "route": "/d3/teable-app",
-      "uiParity": true,
-      "permissions": [
-        "teable:base:query",
-        "teable:table:add",
-        "teable:record:add"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-07-01",
-      "route": "/d3/query-def",
-      "uiParity": true,
-      "permissions": [
-        "dataquery:manage:list",
-        "dataquery:manage:add",
-        "database:sql:execute"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-08-01",
-      "route": "/d3/office-doc",
-      "uiParity": true,
-      "permissions": [
-        "workbench:file:list",
-        "workbench:file:save",
-        "oa:formTemplate:publish"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    },
-    {
-      "task": "D3-09-01",
-      "route": "/d3/desktop-sync",
-      "uiParity": true,
-      "permissions": [
-        "system:desktop:query",
-        "system:desktop:edit",
-        "system:desktop:list"
-      ],
-      "endpoints": [
-        "/list",
-        "/save",
-        "/act",
-        "/confirm"
-      ]
-    }
-  ],
-  "errors": []
+  "httpMockMvc": {
+    "executed": true,
+    "reason": null,
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "method": "D3ControllerMockMvcTest 真实 MockMvc 路由/JSON 契约/参数校验/权限注解"
+  },
+  "contractConsistency": {
+    "executed": false,
+    "reason": "静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
+    "consistent": true,
+    "tasks": [
+      {
+        "task": "D3-01-03",
+        "route": "/d3/wf-ai-orch",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "ai:workflow:list",
+          "ai:workflow:add",
+          "ai:workflow:publish"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-02-01",
+        "route": "/d3/form-design",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "oa:formTemplate:list",
+          "form:design:edit",
+          "oa:formTemplate:publish"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-02-02",
+        "route": "/d3/form-perm",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "formdata:field:list",
+          "formdata:field:edit",
+          "formdata:data:query"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-03-01",
+        "route": "/d3/superform",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "formdata:data:query",
+          "formdata:field:list",
+          "formdata:field:edit"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-04-01",
+        "route": "/d3/avue-config",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "avue:config:query",
+          "avue:config:edit",
+          "avue:migration:execute"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-05-01",
+        "route": "/d3/studio-project",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "studio:template:list",
+          "studio:template:save",
+          "studio:template:save"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-05-02",
+        "route": "/d3/studio-ai",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "studio:template:list",
+          "studio:template:save",
+          "ai:skill:publish"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-06-01",
+        "route": "/d3/teable-app",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "teable:base:query",
+          "teable:table:add",
+          "teable:record:add"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-07-01",
+        "route": "/d3/query-def",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "dataquery:manage:list",
+          "dataquery:manage:add",
+          "database:sql:execute"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-08-01",
+        "route": "/d3/office-doc",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "workbench:file:list",
+          "workbench:file:save",
+          "oa:formTemplate:publish"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      },
+      {
+        "task": "D3-09-01",
+        "route": "/d3/desktop-sync",
+        "routeMatch": true,
+        "permissionsPresent": true,
+        "endpointsPresent": true,
+        "uiParity": true,
+        "permissions": [
+          "system:desktop:query",
+          "system:desktop:edit",
+          "system:desktop:list"
+        ],
+        "endpoints": [
+          "/list",
+          "/save",
+          "/act",
+          "/confirm"
+        ]
+      }
+    ]
+  },
+  "errors": [],
+  "method": "javac 定点编译 + JUnit surefire 真实单测 + 真实 PostgreSQL 迁移/集成测试 + MockMvc HTTP 冒烟 + 静态契约/源码核对"
 }

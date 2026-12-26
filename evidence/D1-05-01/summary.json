@@ -2,7 +2,7 @@
   "task": "D1-05-01",
   "status": "passed",
   "commit": "65ae5db251bfde1986e3386dc9ce5ede9f288f82",
-  "verifiedAt": "2026-12-24T20:26:12+08:00",
+  "verifiedAt": "2026-12-25T09:14:18+08:00",
   "checks": [
     {
       "name": "d1501-policy-kernel",
@@ -14,12 +14,90 @@
     "e_contract": "passed",
     "e_e2e": "passed",
     "e_perf": "passed",
-    "e_trace": "passed"
+    "e_trace": "passed",
+    "e_sec": "passed",
+    "e_unit": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明完整生命周期与 5 条 unitTests，但全仓不存在对应单测类、无 surefire 报告、无任何运行产物"
+  "evidenceGrade": "E-A",
+  "method": "真实运行：对 8083 在线服务执行 Policy Kernel 真实 HTTP 生命周期/DSL/双人审批/冲突/回滚/令牌/决策日志 + psql SELECT 回读 + 30 次合法 decide 与 10 次非法输入拒绝的真实延迟测量（runId=20261225091343-3f35fd，2026-12-25T09:14:18+08:00）；单测证据读取真实 surefire XML（30 例全绿）。脚本 scripts/ai-native/live_d10501_policy_kernel.py",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实运行证据升级（2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:14:18+08:00",
+    "runId": "20261225091343-3f35fd",
+    "endpoint": "/policy/kernel/decide",
+    "dims": {
+      "E2E": "passed",
+      "PERF": "passed",
+      "CONTRACT": "passed",
+      "TRACE": "passed",
+      "SEC": "passed",
+      "UNIT": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /policy/kernel/decisions",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明完整生命周期与 5 条 unitTests，但全仓不存在对应单测类、无 surefire 报告、无任何运行产物"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:14:18+08:00",
+    "runId": "20261225091343-3f35fd",
+    "base": "http://127.0.0.1:8083",
+    "script": "scripts/ai-native/live_d10501_policy_kernel.py",
+    "evidenceFiles": [
+      "evidence/D1-05-01/e_contract.json",
+      "evidence/D1-05-01/e_e2e.json",
+      "evidence/D1-05-01/e_perf.json",
+      "evidence/D1-05-01/e_trace.json",
+      "evidence/D1-05-01/e_sec.json",
+      "evidence/D1-05-01/e_unit.json"
+    ],
+    "observed": {
+      "action": "live.policy.07d65678",
+      "allowCode": "live.allow.07d65678",
+      "denyCode": "live.deny.07d65678",
+      "perfValid": {
+        "count": 30,
+        "p50": 43.949,
+        "p95": 142.052,
+        "p99": 200.774,
+        "min": 13.713,
+        "max": 200.774
+      },
+      "perfInvalid": {
+        "count": 10,
+        "p50": 14.778,
+        "p95": 204.112,
+        "p99": 204.112,
+        "min": 9.966,
+        "max": 204.112
+      },
+      "serverLatencyUs": {
+        "count": 30,
+        "p50": 125.0,
+        "p95": 410.0,
+        "p99": 10682.0,
+        "min": 90.0,
+        "max": 10682.0
+      },
+      "invalidRejected": 10,
+      "decisionLogRowsRun": 39,
+      "surefireCases": 30
+    },
+    "assertions": {
+      "allPassed": true
+    },
+    "notCovered": []
+  },
+  "eAUpgrade": {
+    "at": "2026-12-25T09:14:18+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "basis": "真实 HTTP + psql 回读 + surefire 读取，所有声明维度均落盘；overclaim 已解决"
+  }
 }

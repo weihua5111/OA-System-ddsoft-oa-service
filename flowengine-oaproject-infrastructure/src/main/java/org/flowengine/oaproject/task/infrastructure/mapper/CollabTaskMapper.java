@@ -1,5 +1,6 @@
 package org.flowengine.oaproject.task.infrastructure.mapper;
 
+import com.baomidou.mybatisplus.annotation.InterceptorIgnore;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
@@ -77,45 +78,55 @@ public interface CollabTaskMapper extends BaseMapper<CollabTaskPO> {
      * 递归收集某任务的全部后代 ID（不含自身，含已软删行——
      * 子树结构以 parent_id 为准，与 del_flag 无关）。原只查一层的做法在 5 层嵌套下
      * 会留下孤儿孙任务，统一改走递归 CTE。
+     *
+     * <p>租户隔离：递归 CTE 的 {@code subtree s} 只产出 id 列，MyBatis-Plus 租户行拦截器若自动改写
+     * 会给它追加 {@code s.tenant_id = ?}，PostgreSQL 直接报 column s.tenant_id does not exist。
+     * 故本方法（及下方同形态递归 CTE）用 {@code @InterceptorIgnore(tenantLine = "true")} 跳过自动改写，
+     * 并在两段递归与最终语句里显式绑定 {@code tenant_id = #{tenantId}}，租户隔离由 SQL 自己保证。
      */
+    @InterceptorIgnore(tenantLine = "true")
     @Select("""
             WITH RECURSIVE subtree AS (
-                SELECT id FROM collab_task WHERE parent_id = #{id}
+                SELECT id FROM collab_task WHERE parent_id = #{id} AND tenant_id = #{tenantId}
                 UNION ALL
-                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id AND t.tenant_id = #{tenantId}
             )
             SELECT id FROM subtree
             """)
-    List<Long> selectSubtreeIds(@Param("id") Long id);
+    List<Long> selectSubtreeIds(@Param("id") Long id, @Param("tenantId") String tenantId);
 
     /**
      * 级联软删整棵子树（不含根，根由调用方单独软删），补删除人/删除时间。
+     * 租户条件显式绑定（见 {@link #selectSubtreeIds} 注释）。
      */
+    @InterceptorIgnore(tenantLine = "true")
     @Update("""
             WITH RECURSIVE subtree AS (
-                SELECT id FROM collab_task WHERE parent_id = #{id}
+                SELECT id FROM collab_task WHERE parent_id = #{id} AND tenant_id = #{tenantId}
                 UNION ALL
-                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id AND t.tenant_id = #{tenantId}
             )
             UPDATE collab_task SET del_flag = 1, delete_by = #{userId}, delete_time = CURRENT_TIMESTAMP
-            WHERE id IN (SELECT id FROM subtree) AND del_flag = 0
+            WHERE id IN (SELECT id FROM subtree) AND del_flag = 0 AND tenant_id = #{tenantId}
             """)
-    int softDeleteSubtree(@Param("id") Long id, @Param("userId") Long userId);
+    int softDeleteSubtree(@Param("id") Long id, @Param("userId") Long userId, @Param("tenantId") String tenantId);
 
     /**
      * 从回收站整棵恢复子树（父任务恢复时连带，del_flag=1 的后代全部置 0）。
+     * 租户条件显式绑定（见 {@link #selectSubtreeIds} 注释）。
      */
+    @InterceptorIgnore(tenantLine = "true")
     @Update("""
             WITH RECURSIVE subtree AS (
-                SELECT id FROM collab_task WHERE parent_id = #{id}
+                SELECT id FROM collab_task WHERE parent_id = #{id} AND tenant_id = #{tenantId}
                 UNION ALL
-                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id AND t.tenant_id = #{tenantId}
             )
             UPDATE collab_task SET
                 del_flag = 0, delete_by = NULL, delete_time = NULL, update_time = CURRENT_TIMESTAMP
-            WHERE id IN (SELECT id FROM subtree) AND del_flag = 1
+            WHERE id IN (SELECT id FROM subtree) AND del_flag = 1 AND tenant_id = #{tenantId}
             """)
-    int restoreSubtree(@Param("id") Long id);
+    int restoreSubtree(@Param("id") Long id, @Param("tenantId") String tenantId);
 
     /**
      * 彻底删除回收站中的任务（仅删除已软删行，避免误删有效数据）。
@@ -129,14 +140,16 @@ public interface CollabTaskMapper extends BaseMapper<CollabTaskPO> {
 
     /**
      * 彻底删除整棵软删子树（父任务彻底删除时连带清理）。
+     * 租户条件显式绑定（见 {@link #selectSubtreeIds} 注释）。
      */
+    @InterceptorIgnore(tenantLine = "true")
     @Delete("""
             WITH RECURSIVE subtree AS (
-                SELECT id FROM collab_task WHERE parent_id = #{id}
+                SELECT id FROM collab_task WHERE parent_id = #{id} AND tenant_id = #{tenantId}
                 UNION ALL
-                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id
+                SELECT t.id FROM collab_task t JOIN subtree s ON t.parent_id = s.id AND t.tenant_id = #{tenantId}
             )
-            DELETE FROM collab_task WHERE id IN (SELECT id FROM subtree) AND del_flag = 1
+            DELETE FROM collab_task WHERE id IN (SELECT id FROM subtree) AND del_flag = 1 AND tenant_id = #{tenantId}
             """)
-    int deleteForeverSubtree(@Param("id") Long id);
+    int deleteForeverSubtree(@Param("id") Long id, @Param("tenantId") String tenantId);
 }

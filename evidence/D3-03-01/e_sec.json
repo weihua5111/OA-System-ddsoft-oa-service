@@ -1,6 +1,8 @@
 {
   "task": "D3-03-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅源码与 Mockito 单测断言核对，未执行真实 HTTP 越权/租户隔离探测",
   "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
   "invariant": "协作编辑带乐观锁版本校验，冲突拒绝覆盖，版本单调递增",
   "method": "源码与单测断言核对"

@@ -1,16 +1,52 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [
-    "success",
-    "id"
-  ],
   "properties": {
-    "success": {
-      "type": "boolean"
-    },
     "id": {
-      "type": "string"
+      "type": "integer",
+      "description": "订单记录ID"
+    },
+    "orderNo": {
+      "type": "string",
+      "description": "商户订单号"
+    },
+    "amountCents": {
+      "type": "integer",
+      "description": "订单金额（分）"
+    },
+    "channel": {
+      "type": "string",
+      "description": "支付渠道"
+    },
+    "status": {
+      "type": "string",
+      "description": "订单状态：CREATED/PAID/REFUND_REQUESTED"
+    },
+    "hitlRequired": {
+      "type": "boolean",
+      "description": "是否强制人工接手"
+    },
+    "approvalStatus": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "人工审批状态"
+    },
+    "approvedBy": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "审批人ID"
+    },
+    "requestKey": {
+      "type": "string",
+      "description": "幂等键"
+    },
+    "idempotent": {
+      "type": "boolean",
+      "description": "是否幂等重放"
     }
   },
   "additionalProperties": true

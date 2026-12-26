@@ -6,7 +6,10 @@ import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantIsolationGuard;
+import org.flowengine.system.domain.SysEvalRun;
+import org.flowengine.system.domain.SysOpsActionEvent;
 import org.flowengine.system.domain.SysPromptSkill;
+import org.flowengine.system.mapper.SysOpsActionEventMapper;
 import org.flowengine.system.mapper.SysPromptSkillMapper;
 import org.flowengine.system.service.PromptSkillActionPort;
 import org.springframework.stereotype.Service;
@@ -25,6 +28,9 @@ import java.util.*;
 @RequiredArgsConstructor
 public class PromptSkillActionService implements PromptSkillActionPort {
     private final SysPromptSkillMapper mapper;
+    private final EvalOpsActionService evalOps;
+    /** 解析追踪落库（sys_ops_action_event）：记录解析到的版本与校验和，使 resolve 的 traceable=true 成立。 */
+    private final SysOpsActionEventMapper traceMapper;
 
     @Override
     public Map<String, Object> register(Map<String, Object> body) {
@@ -46,15 +52,35 @@ public class PromptSkillActionService implements PromptSkillActionPort {
         return view(p);
     }
 
+    /** 旧入口：不再接受调用方传入分数，防止调用方自报高分自证通过。 */
     @Override
     public Map<String, Object> submitEval(String code, String version, Double score) {
+        throw new ServiceException("[PS_EVAL_REQUIRED] 不再接受调用方传入评测分数，必须提交真实评测运行 evalRunId");
+    }
+
+    /**
+     * 只接收真实评测运行 ID：分数与通过状态回填自 EvalOpsActionService 落库的 sys_eval_run 结果；
+     * 查不到 run、run 不属于该评测集/版本或 run 未通过时均不得置 PASSED。
+     */
+    public Map<String, Object> submitEval(String code, String version, Long evalRunId) {
         requireWrite();
         SysPromptSkill p = require(code, version);
         if (!List.of("DRAFT", "REVIEWED").contains(p.getStatus())) throw new ServiceException("[PS_EVAL_STATE_INVALID]");
-        BigDecimal s = BigDecimal.valueOf(score == null ? 0.0 : score).setScale(4, RoundingMode.HALF_UP);
-        p.setEvalScore(s); p.setEvalStatus(s.doubleValue() >= 0.8 ? "PASSED" : "FAILED");
+        if (evalRunId == null) throw new ServiceException("[PS_EVAL_REQUIRED] 必须提供真实评测运行 evalRunId");
+        SysEvalRun run = evalOps.findRunForGate(evalRunId);
+        if (run == null) throw new ServiceException("[PS_EVAL_RUN_NOT_FOUND] 评测运行不存在: " + evalRunId);
+        if (!Objects.equals(run.getSuiteCode(), p.getEvalSuite()))
+            throw new ServiceException("[PS_EVAL_RUN_MISMATCH] 评测运行不属于评测集: " + p.getEvalSuite());
+        if (run.getTargetType() != null && !run.getTargetType().equalsIgnoreCase(p.getKind()))
+            throw new ServiceException("[PS_EVAL_RUN_MISMATCH] 评测目标类型不匹配: " + run.getTargetType());
+        if (run.getTargetVersion() != null && !run.getTargetVersion().equals(p.getVersion()))
+            throw new ServiceException("[PS_EVAL_RUN_MISMATCH] 评测目标版本不匹配: " + run.getTargetVersion());
+        boolean passed = Boolean.TRUE.equals(run.getGatePassed()) && "PASSED".equals(run.getStatus());
+        BigDecimal s = (run.getScore() == null ? BigDecimal.ZERO : run.getScore()).setScale(4, RoundingMode.HALF_UP);
+        p.setEvalScore(s); p.setEvalStatus(passed ? "PASSED" : "FAILED");
         p.setStatus("REVIEWED"); p.setUpdatedAt(LocalDateTime.now()); mapper.updateById(p);
-        Map<String, Object> out = view(p); out.put("threshold", 0.8); out.put("passed", s.doubleValue() >= 0.8);
+        Map<String, Object> out = view(p);
+        out.put("evalRunId", evalRunId); out.put("runStatus", run.getStatus()); out.put("passed", passed);
         return out;
     }
 
@@ -63,6 +89,9 @@ public class PromptSkillActionService implements PromptSkillActionPort {
         LoginUser u = requireWrite();
         SysPromptSkill p = require(code, version);
         if (!"PASSED".equals(p.getEvalStatus())) throw new ServiceException("[PS_EVAL_NOT_PASSED] 未评测通过不得上线");
+        Map<String, Object> gate = evalOps.ciGate(p.getKind(), p.getVersion(), p.getEvalSuite());
+        if (!Boolean.TRUE.equals(gate.get("allowed")))
+            throw new ServiceException("[PS_EVAL_GATE_FAILED] 评测门禁未通过，不得上线: " + gate.get("reason"));
         p.setApprovedBy(u.getUserId()); p.setStatus("GRAY"); p.setTrafficPercent(10);
         p.setUpdatedAt(LocalDateTime.now()); mapper.updateById(p);
         return view(p);
@@ -110,23 +139,124 @@ public class PromptSkillActionService implements PromptSkillActionPort {
 
     @Override
     public Map<String, Object> resolve(String code, String bucketKey) {
-        requireRead();
+        LoginUser u = requireRead();
         String tenantId = TenantIsolationGuard.requireTenantId();
+        Map<String, Object> out = resolveInternal(tenantId, code, bucketKey, u.getUserId());
+        if (out == null) throw new ServiceException("[PS_NOT_FOUND]");
+        return out;
+    }
+
+    /**
+     * 运行时解析入口：不要求调用者具备配置管理权限（AI 对话普通员工也需可用），
+     * 但必须显式限定租户；无已发布版本时落一条 FALLBACK 追踪并返回 null，
+     * 由调用方回落到原有默认提示词。
+     */
+    @Override
+    public Map<String, Object> resolveForRuntime(String tenantId, String code, String bucketKey) {
+        if (tenantId == null || tenantId.isBlank() || code == null || code.isBlank()) {
+            recordTrace(tenantId == null || tenantId.isBlank() ? "000000" : tenantId.trim(), null, code,
+                "FALLBACK", traceDetail(code, null, null, "missing_tenant_or_code"));
+            return null;
+        }
+        try {
+            return resolveInternal(tenantId.trim(), code.trim(), bucketKey, safeUserId());
+        } catch (RuntimeException ex) {
+            recordTrace(tenantId.trim(), safeUserId(), code, "FALLBACK",
+                traceDetail(code, null, null, "resolve_error:" + errorCodeOf(ex)));
+            return null;
+        }
+    }
+
+    private Map<String, Object> resolveInternal(String tenantId, String code, String bucketKey, Long actorId) {
+        if (code == null || code.isBlank()) {
+            recordTrace(tenantId, actorId, code, "FALLBACK", traceDetail(code, null, null, "code_missing"));
+            return null;
+        }
         List<SysPromptSkill> rows = mapper.selectList(new LambdaQueryWrapper<SysPromptSkill>()
             .eq(SysPromptSkill::getTenantId, tenantId).eq(SysPromptSkill::getCode, code)
             .in(SysPromptSkill::getStatus, List.of("ACTIVE", "GRAY")).orderByDesc(SysPromptSkill::getUpdatedAt));
-        if (rows.isEmpty()) throw new ServiceException("[PS_NOT_FOUND]");
+        if (rows.isEmpty()) {
+            recordTrace(tenantId, actorId, code, "FALLBACK", traceDetail(code, null, null, "no_published_prompt"));
+            return null;
+        }
         int bucket = Math.floorMod((bucketKey == null ? code : bucketKey).hashCode(), 100);
         SysPromptSkill gray = rows.stream().filter(r -> "GRAY".equals(r.getStatus()) && r.getTrafficPercent() != null && r.getTrafficPercent() > 0).findFirst().orElse(null);
         SysPromptSkill active = rows.stream().filter(r -> "ACTIVE".equals(r.getStatus())).findFirst().orElse(null);
         SysPromptSkill pick = gray != null && bucket < gray.getTrafficPercent() ? gray : (active != null ? active : gray);
-        if (pick == null) throw new ServiceException("[PS_NOT_FOUND]");
+        if (pick == null) {
+            recordTrace(tenantId, actorId, code, "FALLBACK", traceDetail(code, null, null, "no_selectable_version"));
+            return null;
+        }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("code", pick.getCode()); out.put("kind", pick.getKind()); out.put("version", pick.getVersion());
         out.put("content", pick.getContent()); out.put("checksum", pick.getChecksum());
         out.put("trafficPercent", pick.getTrafficPercent()); out.put("bucket", bucket); out.put("evalStatus", pick.getEvalStatus());
-        out.put("source", pick.getStatus()); out.put("traceable", true);
+        out.put("source", pick.getStatus());
+        Map<String, Object> detail = traceDetail(pick.getCode(), pick, bucketKey, null);
+        detail.put("kind", pick.getKind());
+        detail.put("version", pick.getVersion());
+        detail.put("checksum", pick.getChecksum());
+        detail.put("source", pick.getStatus());
+        detail.put("trafficPercent", pick.getTrafficPercent());
+        detail.put("bucket", bucket);
+        boolean traced = recordTrace(tenantId, actorId, pick.getCode(), "SUCCESS", detail);
+        out.put("traceable", traced);
+        if (traced) {
+            out.put("traceTable", "sys_ops_action_event");
+        } else {
+            out.put("traceReason", "trace_persist_failed_or_mapper_unavailable");
+        }
         return out;
+    }
+
+    private Map<String, Object> traceDetail(String code, SysPromptSkill pick, String bucketKey, String fallbackReason) {
+        Map<String, Object> detail = new LinkedHashMap<>();
+        detail.put("code", code);
+        if (fallbackReason != null) {
+            detail.put("fallback", true);
+            detail.put("fallbackReason", fallbackReason);
+        } else {
+            detail.put("fallback", false);
+        }
+        if (bucketKey != null) detail.put("bucketKeyHash", sha256(bucketKey).substring(0, 16));
+        return detail;
+    }
+
+    private boolean recordTrace(String tenantId, Long actorId, String code, String result, Map<String, Object> detail) {
+        if (traceMapper == null) return false;
+        try {
+            SysOpsActionEvent ev = new SysOpsActionEvent();
+            ev.setTenantId(tenantId == null || tenantId.isBlank() ? "000000" : tenantId);
+            ev.setAction("prompt.resolve");
+            ev.setTarget(code == null ? "unspecified" : code);
+            ev.setActorId(actorId);
+            ev.setResult(result);
+            ev.setDetail(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(detail));
+            ev.setOccurredAt(LocalDateTime.now());
+            traceMapper.insert(ev);
+            return true;
+        } catch (Exception ex) {
+            // 追踪写入失败不阻断主流程，但返回 traceable=false + traceReason，不伪造成功。
+            return false;
+        }
+    }
+
+    private Long safeUserId() {
+        try {
+            LoginUser u = LoginHelper.getLoginUser();
+            return u == null ? null : u.getUserId();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private String errorCodeOf(RuntimeException ex) {
+        String msg = ex.getMessage();
+        if (msg != null && msg.startsWith("[")) {
+            int end = msg.indexOf(']');
+            if (end > 1) return msg.substring(1, end);
+        }
+        return ex.getClass().getSimpleName();
     }
 
     @Override

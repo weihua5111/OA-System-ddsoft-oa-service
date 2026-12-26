@@ -1,0 +1,146 @@
+{
+  "task": "D8-02-01",
+  "generatedAt": "2026-12-25T07:15:21+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "moderate_reject",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "13",
+          "subjectType": "POST",
+          "status": "REJECTED",
+          "riskScore": "0",
+          "pointsDelta": "0",
+          "idempotent": false
+        },
+        "ms": 42.38
+      }
+    },
+    {
+      "step": "moderate_same_request_key_idempotent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "13",
+          "subjectType": "POST",
+          "status": "REJECTED",
+          "riskScore": "0",
+          "pointsDelta": "0",
+          "idempotent": true
+        },
+        "ms": 13.24
+      }
+    },
+    {
+      "step": "appeal",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "14",
+          "subjectType": "POST",
+          "status": "APPEALED",
+          "riskScore": "0",
+          "pointsDelta": "0",
+          "idempotent": false
+        },
+        "ms": 22.02
+      }
+    },
+    {
+      "step": "points_adjust",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "15",
+          "subjectType": "ACTIVITY",
+          "status": "CLOSED",
+          "riskScore": "0",
+          "pointsDelta": "5",
+          "idempotent": false
+        },
+        "ms": 17.68
+      }
+    },
+    {
+      "step": "invalid_decision_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_COMMUNITY_DECISION_INVALID] 审核动作非法",
+        "data": null,
+        "ms": 31.11
+      }
+    },
+    {
+      "step": "db_readback",
+      "governanceRows": [
+        [
+          "13",
+          "POST",
+          "154117",
+          "MODERATE",
+          "REJECTED",
+          "0"
+        ],
+        [
+          "14",
+          "POST",
+          "154117",
+          "APPEAL",
+          "APPEALED",
+          "0"
+        ]
+      ],
+      "pointsRows": [
+        [
+          "1001",
+          "5",
+          "live 积分调整"
+        ],
+        [
+          "1001",
+          "5",
+          "live 积分调整"
+        ],
+        [
+          "1001",
+          "5",
+          "live 积分调整"
+        ],
+        [
+          "1001",
+          "5",
+          "live 积分调整"
+        ],
+        [
+          "1001",
+          "5",
+          "live 积分调整"
+        ]
+      ]
+    }
+  ],
+  "assertions": {
+    "moderate_ok": true,
+    "idempotent_replay_ok": true,
+    "appeal_ok": true,
+    "points_ok": true,
+    "invalid_decision_rejected": true,
+    "db_rows_persisted": true
+  },
+  "notCovered": [
+    "E-EVAL 内容审核质量：需真实模型",
+    "投票/活动能力：当前治理切片未实现，卡面要求未覆盖",
+    "E-PARITY 积分与经典社区积分体系对照：需真机与经典数据"
+  ]
+}

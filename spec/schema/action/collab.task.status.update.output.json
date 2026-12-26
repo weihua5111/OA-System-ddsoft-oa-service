@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "taskId",
+    "status",
+    "statusName",
+    "updated"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "taskId": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "integer"
+    },
+    "statusName": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

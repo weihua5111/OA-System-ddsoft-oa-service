@@ -7,7 +7,7 @@
   "requires_confirmation": true,
   "requires_human_approval": false,
   "permissions": [
-    "system:notice:edit"
+    "system:notice:add"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/notice.publish.input.json",
@@ -38,7 +38,7 @@
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:notice:edit"
+    "permission: system:notice:add"
   ],
   "effects": [
     "OaNotice state mutated by notice.publish",

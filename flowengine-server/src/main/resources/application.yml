@@ -1018,8 +1018,15 @@ flowengine:
     global-max-concurrency: ${WORKAI_AI_GLOBAL_MAX_CONCURRENCY:8}
     queue-capacity: ${WORKAI_AI_QUEUE_CAPACITY:64}
     request-timeout-ms: ${WORKAI_AI_REQUEST_TIMEOUT_MS:320000}
-    # AI 平台：API Key 落库加密、嵌入令牌签名共用密钥；生产务必通过环境变量注入强随机值
+    # AI 平台：API Key 落库加密密钥。刻意不给默认值——未配置时 AiSecretCipher 明确抛
+    # AiSecretUnavailableException（不回退内置串、不静默明文落库），见 AiSecretCipherTest。
     ai-secret: ${WORKAI_AI_SECRET:}
+    # 页面嵌入令牌（HMAC-SHA256）签名密钥。与 ai-secret 分开的原因：ai-secret 刻意无默认值
+    # （宁可拒绝加密也不能用公开密钥落库），而嵌入令牌需要开箱即用，故此处保留随源码分发的默认值，
+    # 由 ProdSecretGuard 统一自检。风险如实说明：该默认值随源码公开，拿到代码的人可伪造任意
+    # userId/tenantId 的嵌入令牌（AiOpenAppService.verifyEmbedToken 直接信任载荷），等同认证绕过；
+    # 想要更强的密钥时自行设置 WORKAI_AI_EMBED_SECRET 覆盖即可。留空不算「用默认」，会直接拒绝签发。
+    embed-token-secret: ${WORKAI_AI_EMBED_SECRET:flowengine-workai-embed-default-secret}
     provider:
       key: ${WORKAI_AI_PROVIDER_KEY:aliyun-dev}
       display-name: ${WORKAI_AI_PROVIDER_NAME:阿里云百炼(兼容模式)}

@@ -1,19 +1,23 @@
 {
   "task": "D3-01-03",
   "status": "passed",
+  "executed": true,
+  "executionKind": "JUnit5 Mockito 单元测试（非真实 HTTP/DB E2E）",
   "tests": 9,
   "failures": 0,
   "errors": 0,
   "cases": [
-    "shouldForbidAiPublish()",
-    "shouldPublishAfterConfirm()",
-    "shouldRejectCrossTenant()",
-    "shouldRejectDraftWithoutNodes()",
-    "shouldRejectHighRiskActionWithoutConfirmToken()",
-    "shouldRejectVersionConflictOnConcurrentUpdate()",
-    "shouldRejectWithoutPermission()",
-    "shouldSaveAndBeIdempotent()",
-    "shouldSimulateDraft()"
+    "shouldForbidAiPublish",
+    "shouldPublishAfterConfirm",
+    "shouldRejectCrossTenant",
+    "shouldRejectDraftWithoutNodes",
+    "shouldRejectHighRiskActionWithoutConfirmToken",
+    "shouldRejectVersionConflictOnConcurrentUpdate",
+    "shouldRejectWithoutPermission",
+    "shouldSaveAndBeIdempotent",
+    "shouldSimulateDraft"
   ],
+  "surefireReport": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3WfAiOrchestrationActionServiceTest.xml",
+  "notExecutedReason": null,
   "method": "JUnit Platform Console Standalone 真实执行 Mockito 单测"
 }

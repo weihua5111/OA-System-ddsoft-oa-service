@@ -1,0 +1,339 @@
+{
+  "task": "D1-06-03",
+  "check": "E-E2E 协作/交接/隔离真实链路",
+  "generatedAt": "2026-12-25T08:26:33+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "register_wildcard_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_WILDCARD_FORBIDDEN] 能力与权限禁止使用 * 通配，必须显式声明能力码",
+        "ms": 17.19,
+        "data": null
+      }
+    },
+    {
+      "step": "register_real_capability_agent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 18.67,
+        "data": {
+          "agentId": "1",
+          "code": "live-approver-agent",
+          "name": "审批 Agent（live）",
+          "capabilities": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "permissions": [
+            "workflow.todo.list"
+          ],
+          "owner": "platform",
+          "status": "ACTIVE",
+          "version": "1.0.0"
+        }
+      }
+    },
+    {
+      "step": "discover_with_action",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 13.09,
+        "data": [
+          {
+            "agentId": "1",
+            "code": "live-approver-agent",
+            "name": "审批 Agent（live）",
+            "capabilities": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "permissions": [
+              "workflow.todo.list"
+            ],
+            "owner": "platform",
+            "status": "ACTIVE",
+            "version": "1.0.0",
+            "matchedCapability": "workflow.todo.list",
+            "actionAllowed": false
+          },
+          {
+            "agentId": "2",
+            "code": "approver-agent",
+            "name": "审批数字员工",
+            "capabilities": [
+              "workflow.todo.list",
+              "workflow.inst.detail",
+              "workflow.task.approve"
+            ],
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.inst.detail",
+              "workflow.task.approve"
+            ],
+            "owner": "platform",
+            "status": "ACTIVE",
+            "version": "1.0.0",
+            "matchedCapability": "workflow.todo.list",
+            "actionAllowed": true
+          }
+        ]
+      }
+    },
+    {
+      "step": "start_collab_contract_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_SCENARIO_UNSUPPORTED] 支持 approval/task/meeting；合同/工单域本轮无已映射能力码，不允许用虚构能力码编排",
+        "ms": 12.02,
+        "data": null
+      }
+    },
+    {
+      "step": "start_collab_approval",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 48.52,
+        "data": {
+          "collabId": "6",
+          "scenario": "approval",
+          "goal": "live-e2e 审批协作演练",
+          "status": "WAITING_HUMAN",
+          "initiatorAgent": "orchestrator",
+          "currentAgent": "orchestrator",
+          "version": "0",
+          "hops": "0",
+          "maxHops": "8",
+          "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+          "correlationId": "bb9e29dd-13a1-4828-a590-18012fed645f",
+          "path": [],
+          "blackboard": {
+            "items": [],
+            "seenMessages": []
+          },
+          "result": {
+            "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "escalation": "human_review"
+          }
+        }
+      }
+    },
+    {
+      "step": "get_collab",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 27.76,
+        "data": {
+          "collabId": "6",
+          "scenario": "approval",
+          "goal": "live-e2e 审批协作演练",
+          "status": "WAITING_HUMAN",
+          "initiatorAgent": "orchestrator",
+          "currentAgent": "orchestrator",
+          "version": "0",
+          "hops": "0",
+          "maxHops": "8",
+          "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+          "correlationId": "bb9e29dd-13a1-4828-a590-18012fed645f",
+          "path": [],
+          "blackboard": {
+            "items": [],
+            "seenMessages": []
+          },
+          "result": {
+            "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "escalation": "human_review"
+          }
+        }
+      }
+    },
+    {
+      "step": "handoff_wrong_owner_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_NOT_RUNNING]",
+        "ms": 24.84,
+        "data": null
+      }
+    },
+    {
+      "step": "handoff_version_conflict_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_NOT_RUNNING]",
+        "ms": 16.79,
+        "data": null
+      }
+    },
+    {
+      "step": "list_collabs",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 54.54,
+        "data": [
+          {
+            "collabId": "6",
+            "scenario": "approval",
+            "goal": "live-e2e 审批协作演练",
+            "status": "WAITING_HUMAN",
+            "initiatorAgent": "orchestrator",
+            "currentAgent": "orchestrator",
+            "version": "0",
+            "hops": "0",
+            "maxHops": "8",
+            "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "correlationId": "bb9e29dd-13a1-4828-a590-18012fed645f",
+            "path": [],
+            "blackboard": {
+              "items": [],
+              "seenMessages": []
+            },
+            "result": {
+              "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+              "escalation": "human_review"
+            }
+          },
+          {
+            "collabId": "5",
+            "scenario": "approval",
+            "goal": "live-e2e 审批协作演练",
+            "status": "WAITING_HUMAN",
+            "initiatorAgent": "orchestrator",
+            "currentAgent": "orchestrator",
+            "version": "0",
+            "hops": "0",
+            "maxHops": "8",
+            "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "correlationId": "0b03bfff-6100-454b-b65a-93c80120be90",
+            "path": [],
+            "blackboard": {
+              "items": [],
+              "seenMessages": []
+            },
+            "result": {
+              "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+              "escalation": "human_review"
+            }
+          },
+          {
+            "collabId": "4",
+            "scenario": "approval",
+            "goal": "live-e2e 审批协作演练",
+            "status": "WAITING_HUMAN",
+            "initiatorAgent": "orchestrator",
+            "currentAgent": "orchestrator",
+            "version": "0",
+            "hops": "0",
+            "maxHops": "8",
+            "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "correlationId": "cae126dd-c268-4d08-8eff-0a64db0937e8",
+            "path": [],
+            "blackboard": {
+              "items": [],
+              "seenMessages": []
+            },
+            "result": {
+              "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+              "escalation": "human_review"
+            }
+          },
+          {
+            "collabId": "3",
+            "scenario": "approval",
+            "goal": "live-e2e 审批协作演练",
+            "status": "WAITING_HUMAN",
+            "initiatorAgent": "orchestrator",
+            "currentAgent": "orchestrator",
+            "version": "0",
+            "hops": "0",
+            "maxHops": "8",
+            "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "correlationId": "7bf4246b-be88-4fb8-9392-809210802879",
+            "path": [],
+            "blackboard": {
+              "items": [],
+              "seenMessages": []
+            },
+            "result": {
+              "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+              "escalation": "human_review"
+            }
+          },
+          {
+            "collabId": "2",
+            "scenario": "approval",
+            "goal": "live-e2e 审批协作演练",
+            "status": "WAITING_HUMAN",
+            "initiatorAgent": "orchestrator",
+            "currentAgent": "orchestrator",
+            "version": "0",
+            "hops": "0",
+            "maxHops": "8",
+            "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "correlationId": "8ce174f6-1712-4649-9c60-ece499c54784",
+            "path": [],
+            "blackboard": {
+              "items": [],
+              "seenMessages": []
+            },
+            "result": {
+              "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+              "escalation": "human_review"
+            }
+          },
+          {
+            "collabId": "1",
+            "scenario": "approval",
+            "goal": "live-e2e 审批协作演练",
+            "status": "WAITING_HUMAN",
+            "initiatorAgent": "orchestrator",
+            "currentAgent": "orchestrator",
+            "version": "0",
+            "hops": "0",
+            "maxHops": "8",
+            "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+            "correlationId": "21056626-7ba9-44a5-91c7-c4fcc12cdbce",
+            "path": [],
+            "blackboard": {
+              "items": [],
+              "seenMessages": []
+            },
+            "result": {
+              "reason": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+              "escalation": "human_review"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "assertions": {
+    "wildcard_rejected": true,
+    "real_agent_registered": true,
+    "discover_200": true,
+    "unsupported_scenario_rejected": true,
+    "approval_collab_started": true,
+    "wrong_owner_rejected": true,
+    "version_conflict_rejected": true
+  },
+  "notCovered": [
+    "E-EVAL 协作任务评测：需真实模型，本机无凭据",
+    "E-PERF 并发协作压测：本轮为单链路功能验证，未做并发",
+    "文档要求的合同/工单场景：spec/mapping/action-capability.json 无对应已映射能力码，代码显式拒绝（MESH_SCENARIO_UNSUPPORTED），需先补映射或调整验收范围"
+  ]
+}

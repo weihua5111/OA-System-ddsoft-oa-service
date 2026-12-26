@@ -1,0 +1,31 @@
+{
+  "metric": "d5.pm.project.completion_rate",
+  "version": "1.0.0",
+  "display_name": "D5 项目按期完成率",
+  "business_definition": "统计周期内按计划结束日期前完成的 PM 项目数占应完成项目总数比例",
+  "formula": "count(pm_project where status='completed' and actual_end <= planned_end) / count(pm_project where planned_end <= stat_date and status != 'cancelled')",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "D5PmProject"
+    ],
+    "service": "d5.d5.pm.project.completion_rate"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "pm-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sample": 10,
+        "matched": 8
+      },
+      "expect": {
+        "ratio": 0.8
+      }
+    }
+  ]
+}

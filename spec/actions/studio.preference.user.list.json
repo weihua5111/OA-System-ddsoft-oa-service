@@ -1,0 +1,47 @@
+{
+  "action": "studio.preference.user.list",
+  "version": "1.0.0",
+  "object_type": "D3StudioAiGen",
+  "display_name": "读取个人设计偏好",
+  "business_definition": "读取当前员工的个人设计偏好（按租户与用户隔离）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:list",
+    "project member or admin"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.preference.user.list.input.json",
+  "output_schema": "spec/schema/action/studio.preference.user.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

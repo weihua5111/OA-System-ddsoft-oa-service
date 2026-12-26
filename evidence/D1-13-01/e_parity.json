@@ -1,6 +1,40 @@
 {
   "task": "D1-13-01",
+  "check": "E-PARITY 后端回退/动作绑定一致性（真实运行；前端渲染未执行）",
   "status": "passed",
+  "runId": "20261225092551-e679d3",
+  "generatedAt": "2026-12-25T09:25:51+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5ui-5e435fa6",
+  "executionKind": "live HTTP + psql readback (backend schema/fallback/action binding only)",
   "fallbackRoute": "/workai/legacy",
-  "businessAction": "agent.task.create same as Agent OS entry"
+  "observed": {
+    "generateFallbackRoute": "/workai/legacy",
+    "schemaDeclaredFallback": "/workai/legacy",
+    "savedViewFallbackRoutes": {
+      "draft": "/workai/legacy",
+      "published": "/workai/legacy",
+      "minimalDefaulted": "/workai/legacy"
+    },
+    "dbFallbackRoutes": [
+      "/workai/legacy"
+    ],
+    "businessAction": "agent.task.create",
+    "businessActionWhitelisted": true,
+    "generatedActions": [
+      "agent.task.create",
+      "none"
+    ],
+    "actionPolicySource": "policy-kernel",
+    "frontendRendered": false
+  },
+  "assertions": {
+    "generate_and_saved_fallback_legacy": true,
+    "agent_task_create_whitelisted": true,
+    "all_generated_actions_whitelisted": true,
+    "db_fallback_routes_legacy": true
+  },
+  "notCovered": [
+    "前端渲染器/动作权限与经典页面业务结果一致性未在浏览器中验证（browserE2e=false）"
+  ]
 }

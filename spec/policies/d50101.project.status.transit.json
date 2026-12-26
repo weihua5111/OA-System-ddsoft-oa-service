@@ -1,0 +1,17 @@
+{
+  "policy": "d50101.project.status.transit",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:business_admin"
+  ],
+  "resources": [
+    "D5PmProject"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'pm:project:edit'",
+  "require": [
+    "hitl.approval"
+  ],
+  "deny_message": "当前用户无迁移项目状态权限",
+  "audit": true
+}

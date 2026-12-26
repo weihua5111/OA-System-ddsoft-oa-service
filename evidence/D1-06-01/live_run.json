@@ -1,0 +1,1650 @@
+{
+  "task": "D1-06-01",
+  "check": "E-E2E/TRACE 真实链路",
+  "generatedAt": "2026-12-25T08:26:32+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "create_task",
+      "request": {
+        "taskType": "approval",
+        "maxSteps": 4
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 43.46,
+        "data": {
+          "taskId": "47",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "高额采购审批：核对预算与合规",
+          "status": "CREATED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "dd7c45ea-a5e8-4d74-a7e4-17bbae0bfcba",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:29",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "0",
+            "costBudget": "1.0000",
+            "costUsed": "0.0000"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "195",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "196",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "197",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "198",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "execute_unbound_plan",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 112.97,
+        "data": {
+          "taskId": "47",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "高额采购审批：核对预算与合规",
+          "status": "SUCCEEDED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {
+            "steps": "4",
+            "actions": [
+              "classify",
+              "policy_check",
+              "supervisor_review",
+              "summarize"
+            ],
+            "summary": "task 47 succeeded",
+            "planVersion": "1"
+          },
+          "escalation": null,
+          "correlationId": "dd7c45ea-a5e8-4d74-a7e4-17bbae0bfcba",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:29",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "2026-12-25T08:27:29.520936",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "2600",
+            "costBudget": "1.0000",
+            "costUsed": "0.0260"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "195",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s1_classify",
+                "queue": "approval-center",
+                "action": "classify",
+                "taskId": "47",
+                "confidence": "0.92"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.92"
+              },
+              "error": null,
+              "spanId": "sp_6daf42f4a9104eca89d5",
+              "durationMs": "10",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "400",
+              "costUsed": "0.0040"
+            },
+            {
+              "stepId": "196",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "risk": "HIGH",
+                "step": "s2_policy_check",
+                "action": "policy_check",
+                "taskId": "47",
+                "confidence": "0.86",
+                "recommendation": "manual_confirm"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.86"
+              },
+              "error": null,
+              "spanId": "sp_632efcb3d8d24f668212",
+              "durationMs": "8",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "800",
+              "costUsed": "0.0080"
+            },
+            {
+              "stepId": "197",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "taskId": "47",
+                "verdict": "PASS",
+                "confidence": "0.93"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.93"
+              },
+              "error": null,
+              "spanId": "sp_1298a86a0f9b4d639155",
+              "durationMs": "9",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "800",
+              "costUsed": "0.0080"
+            },
+            {
+              "stepId": "198",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s4_summarize",
+                "steps": [
+                  "classify",
+                  "policy_check",
+                  "supervisor_review"
+                ],
+                "action": "summarize",
+                "taskId": "47",
+                "summary": "task 47 completed 3 steps",
+                "confidence": "0.95"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.95"
+              },
+              "error": null,
+              "spanId": "sp_561964afeeee4eaaa30a",
+              "durationMs": "10",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "600",
+              "costUsed": "0.0060"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "get_task",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 29.12,
+        "data": {
+          "taskId": "47",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "高额采购审批：核对预算与合规",
+          "status": "SUCCEEDED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {
+            "steps": "4",
+            "actions": [
+              "classify",
+              "policy_check",
+              "supervisor_review",
+              "summarize"
+            ],
+            "summary": "task 47 succeeded",
+            "planVersion": "1"
+          },
+          "escalation": null,
+          "correlationId": "dd7c45ea-a5e8-4d74-a7e4-17bbae0bfcba",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:29",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "2026-12-25T08:27:29.520936",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "2600",
+            "costBudget": "1.0000",
+            "costUsed": "0.0260"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "195",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s1_classify",
+                "queue": "approval-center",
+                "action": "classify",
+                "taskId": "47",
+                "confidence": "0.92"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.92"
+              },
+              "error": null,
+              "spanId": "sp_6daf42f4a9104eca89d5",
+              "durationMs": "10",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "400",
+              "costUsed": "0.0040"
+            },
+            {
+              "stepId": "196",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "risk": "HIGH",
+                "step": "s2_policy_check",
+                "action": "policy_check",
+                "taskId": "47",
+                "confidence": "0.86",
+                "recommendation": "manual_confirm"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.86"
+              },
+              "error": null,
+              "spanId": "sp_632efcb3d8d24f668212",
+              "durationMs": "8",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "800",
+              "costUsed": "0.0080"
+            },
+            {
+              "stepId": "197",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "taskId": "47",
+                "verdict": "PASS",
+                "confidence": "0.93"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.93"
+              },
+              "error": null,
+              "spanId": "sp_1298a86a0f9b4d639155",
+              "durationMs": "9",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "800",
+              "costUsed": "0.0080"
+            },
+            {
+              "stepId": "198",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s4_summarize",
+                "steps": [
+                  "classify",
+                  "policy_check",
+                  "supervisor_review"
+                ],
+                "action": "summarize",
+                "taskId": "47",
+                "summary": "task 47 completed 3 steps",
+                "confidence": "0.95"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.95"
+              },
+              "error": null,
+              "spanId": "sp_561964afeeee4eaaa30a",
+              "durationMs": "10",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "600",
+              "costUsed": "0.0060"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "trace_by_correlation",
+      "correlationId": "dd7c45ea-a5e8-4d74-a7e4-17bbae0bfcba",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 21.12,
+        "data": [
+          {
+            "taskId": "47",
+            "taskType": "approval",
+            "intent": "approval.review",
+            "goal": "高额采购审批：核对预算与合规",
+            "status": "SUCCEEDED",
+            "planVersion": "1",
+            "graph": {
+              "nodes": [
+                {
+                  "key": "s1_classify",
+                  "action": "classify",
+                  "dependsOn": {}
+                },
+                {
+                  "key": "s2_policy_check",
+                  "action": "policy_check",
+                  "dependsOn": {}
+                },
+                {
+                  "key": "s3_supervisor_review",
+                  "action": "supervisor_review",
+                  "dependsOn": {}
+                },
+                {
+                  "key": "s4_summarize",
+                  "action": "summarize",
+                  "dependsOn": {}
+                }
+              ],
+              "inputs": {},
+              "version": "1",
+              "taskType": "approval"
+            },
+            "result": {
+              "steps": "4",
+              "actions": [
+                "classify",
+                "policy_check",
+                "supervisor_review",
+                "summarize"
+              ],
+              "summary": "task 47 succeeded",
+              "planVersion": "1"
+            },
+            "escalation": null,
+            "correlationId": "dd7c45ea-a5e8-4d74-a7e4-17bbae0bfcba",
+            "createdAt": "2026-12-25 08:26:29",
+            "updatedAt": "2026-12-25 08:26:29",
+            "budgetStatus": "OK",
+            "degraded": false,
+            "budgets": {
+              "deadlineAt": "2026-12-25T08:27:29.520936",
+              "timeBudgetMs": "60000",
+              "tokenBudget": "8000",
+              "tokensUsed": "2600",
+              "costBudget": "1.0000",
+              "costUsed": "0.0260"
+            },
+            "spans": [
+              {
+                "spanId": "sp_6daf42f4a9104eca89d5",
+                "stepKey": "s1_classify",
+                "action": "classify",
+                "status": "SUCCEEDED",
+                "attempt": "1",
+                "durationMs": "10",
+                "startedAt": "2026-12-25 08:26:29",
+                "finishedAt": "2026-12-25 08:26:29",
+                "critique": {
+                  "reason": "ok",
+                  "accepted": true,
+                  "confidence": "0.92"
+                },
+                "error": null
+              },
+              {
+                "spanId": "sp_632efcb3d8d24f668212",
+                "stepKey": "s2_policy_check",
+                "action": "policy_check",
+                "status": "SUCCEEDED",
+                "attempt": "1",
+                "durationMs": "8",
+                "startedAt": "2026-12-25 08:26:29",
+                "finishedAt": "2026-12-25 08:26:29",
+                "critique": {
+                  "reason": "ok",
+                  "accepted": true,
+                  "confidence": "0.86"
+                },
+                "error": null
+              },
+              {
+                "spanId": "sp_1298a86a0f9b4d639155",
+                "stepKey": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "status": "SUCCEEDED",
+                "attempt": "1",
+                "durationMs": "9",
+                "startedAt": "2026-12-25 08:26:29",
+                "finishedAt": "2026-12-25 08:26:29",
+                "critique": {
+                  "reason": "ok",
+                  "accepted": true,
+                  "confidence": "0.93"
+                },
+                "error": null
+              },
+              {
+                "spanId": "sp_561964afeeee4eaaa30a",
+                "stepKey": "s4_summarize",
+                "action": "summarize",
+                "status": "SUCCEEDED",
+                "attempt": "1",
+                "durationMs": "10",
+                "startedAt": "2026-12-25 08:26:29",
+                "finishedAt": "2026-12-25 08:26:29",
+                "critique": {
+                  "reason": "ok",
+                  "accepted": true,
+                  "confidence": "0.95"
+                },
+                "error": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": "create_task_with_denied_binding",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 54.94,
+        "data": {
+          "taskId": "48",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "失败恢复演练：绑定不存在的能力码",
+          "status": "CREATED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {
+              "actionBindings": {
+                "classify": {
+                  "args": {},
+                  "execute": true,
+                  "actionCode": "no.such.capability.code"
+                }
+              }
+            },
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "fbacebe1-e005-46ac-b61d-7a1f52b39428",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:29",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "0",
+            "costBudget": "1.0000",
+            "costUsed": "0.0000"
+          },
+          "inputs": {
+            "actionBindings": {
+              "classify": {
+                "args": {},
+                "execute": true,
+                "actionCode": "no.such.capability.code"
+              }
+            }
+          },
+          "steps": [
+            {
+              "stepId": "199",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "200",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "201",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "202",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "execute_denied_binding",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 73.35,
+        "data": {
+          "taskId": "48",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "失败恢复演练：绑定不存在的能力码",
+          "status": "RUNNING",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {
+              "actionBindings": {
+                "classify": {
+                  "args": {},
+                  "execute": true,
+                  "actionCode": "no.such.capability.code"
+                }
+              }
+            },
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "fbacebe1-e005-46ac-b61d-7a1f52b39428",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:29",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "2026-12-25T08:27:29.749413",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "400",
+            "costBudget": "1.0000",
+            "costUsed": "0.0040"
+          },
+          "inputs": {
+            "actionBindings": {
+              "classify": {
+                "args": {},
+                "execute": true,
+                "actionCode": "no.such.capability.code"
+              }
+            }
+          },
+          "steps": [
+            {
+              "stepId": "199",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code",
+              "spanId": "sp_9896795d0cb346e9b9b5",
+              "durationMs": "12",
+              "startedAt": "2026-12-25 08:26:29",
+              "finishedAt": "2026-12-25 08:26:29",
+              "backoffMs": "100",
+              "nextAttemptAt": "2026-12-25 08:26:29",
+              "timeoutMs": "15000",
+              "tokensUsed": "400",
+              "costUsed": "0.0040"
+            },
+            {
+              "stepId": "200",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "201",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "202",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ],
+          "retryScheduled": true,
+          "nextAttemptAt": "2026-12-25 08:26:29"
+        }
+      }
+    },
+    {
+      "step": "drive_until_terminal",
+      "rounds": [
+        {
+          "round": 1,
+          "http": 200,
+          "code": 200,
+          "taskStatus": "RUNNING",
+          "retryScheduled": true,
+          "nextAttemptAt": "2026-12-25 08:26:29",
+          "escalation": null
+        },
+        {
+          "round": 2,
+          "http": 200,
+          "code": 200,
+          "taskStatus": "RUNNING",
+          "retryScheduled": true,
+          "nextAttemptAt": "2026-12-25 08:26:31",
+          "escalation": null
+        },
+        {
+          "round": 3,
+          "http": 200,
+          "code": 200,
+          "taskStatus": "FAILED",
+          "retryScheduled": null,
+          "nextAttemptAt": null,
+          "escalation": "human_review"
+        }
+      ]
+    },
+    {
+      "step": "get_failed_task",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 24.19,
+        "data": {
+          "taskId": "48",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "失败恢复演练：绑定不存在的能力码",
+          "status": "FAILED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {
+              "actionBindings": {
+                "classify": {
+                  "args": {},
+                  "execute": true,
+                  "actionCode": "no.such.capability.code"
+                }
+              }
+            },
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {
+            "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code",
+            "escalation": "human_review"
+          },
+          "escalation": "human_review",
+          "correlationId": "fbacebe1-e005-46ac-b61d-7a1f52b39428",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "2026-12-25T08:27:29.749413",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "1200",
+            "costBudget": "1.0000",
+            "costUsed": "0.0120"
+          },
+          "inputs": {
+            "actionBindings": {
+              "classify": {
+                "args": {},
+                "execute": true,
+                "actionCode": "no.such.capability.code"
+              }
+            }
+          },
+          "steps": [
+            {
+              "stepId": "199",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "FAILED",
+              "attempt": "3",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code",
+              "spanId": "sp_037b8536813842fa830d",
+              "durationMs": "12",
+              "startedAt": "2026-12-25 08:26:32",
+              "finishedAt": "2026-12-25 08:26:32",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "1200",
+              "costUsed": "0.0120"
+            },
+            {
+              "stepId": "200",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "201",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "202",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "dead_letters_after_denial",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 18.48,
+        "data": [
+          {
+            "deadId": "12",
+            "taskId": "48",
+            "stepId": "199",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 08:26:32",
+            "replayedAt": null
+          },
+          {
+            "deadId": "11",
+            "taskId": "40",
+            "stepId": "167",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 07:15:04",
+            "replayedAt": "2026-12-25 07:15:04"
+          },
+          {
+            "deadId": "10",
+            "taskId": "38",
+            "stepId": "157",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 07:15:03",
+            "replayedAt": null
+          },
+          {
+            "deadId": "9",
+            "taskId": "22",
+            "stepId": "93",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:50:05",
+            "replayedAt": "2026-12-25 03:50:05"
+          },
+          {
+            "deadId": "8",
+            "taskId": "20",
+            "stepId": "83",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:50:05",
+            "replayedAt": null
+          },
+          {
+            "deadId": "7",
+            "taskId": "16",
+            "stepId": "67",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:49:21",
+            "replayedAt": "2026-12-25 03:49:21"
+          },
+          {
+            "deadId": "6",
+            "taskId": "14",
+            "stepId": "57",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:49:21",
+            "replayedAt": null
+          },
+          {
+            "deadId": "5",
+            "taskId": "10",
+            "stepId": "43",
+            "reason": "TIME_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TIME_BUDGET_EXCEEDED"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:11:35",
+            "replayedAt": null
+          },
+          {
+            "deadId": "4",
+            "taskId": "10",
+            "stepId": "41",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:11:34",
+            "replayedAt": "2026-12-25 03:11:35"
+          },
+          {
+            "deadId": "3",
+            "taskId": "8",
+            "stepId": "31",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:11:34",
+            "replayedAt": null
+          },
+          {
+            "deadId": "2",
+            "taskId": "4",
+            "stepId": "18",
+            "reason": "TIME_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TIME_BUDGET_EXCEEDED"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:00:15",
+            "replayedAt": null
+          },
+          {
+            "deadId": "1",
+            "taskId": "4",
+            "stepId": "15",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:00:14",
+            "replayedAt": "2026-12-25 03:00:15"
+          }
+        ]
+      }
+    },
+    {
+      "step": "replan",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 91.89,
+        "data": {
+          "taskId": "48",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "失败恢复演练：绑定不存在的能力码",
+          "status": "RUNNING",
+          "planVersion": "2",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {
+              "actionBindings": {
+                "classify": {
+                  "args": {},
+                  "execute": true,
+                  "actionCode": "no.such.capability.code"
+                }
+              }
+            },
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {
+            "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code",
+            "escalation": "human_review"
+          },
+          "escalation": "human_review",
+          "correlationId": "fbacebe1-e005-46ac-b61d-7a1f52b39428",
+          "createdAt": "2026-12-25 08:26:29",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "2026-12-25T08:27:29.749413",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "1600",
+            "costBudget": "1.0000",
+            "costUsed": "0.0160"
+          },
+          "inputs": {
+            "actionBindings": {
+              "classify": {
+                "args": {},
+                "execute": true,
+                "actionCode": "no.such.capability.code"
+              }
+            }
+          },
+          "steps": [
+            {
+              "stepId": "199",
+              "stepKey": "s1_classify",
+              "title": "识别与分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {
+                "reason": "live-e2e: 绑定能力码不存在，触发重规划",
+                "replanned": true
+              },
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code",
+              "spanId": "sp_78fefb264ed74c8887f4",
+              "durationMs": "15",
+              "startedAt": "2026-12-25 08:26:32",
+              "finishedAt": "2026-12-25 08:26:32",
+              "backoffMs": "100",
+              "nextAttemptAt": "2026-12-25 08:26:32",
+              "timeoutMs": "15000",
+              "tokensUsed": "1600",
+              "costUsed": "0.0160"
+            },
+            {
+              "stepId": "200",
+              "stepKey": "s2_policy_check",
+              "title": "策略校验",
+              "action": "policy_check",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "201",
+              "stepKey": "s3_supervisor_review",
+              "title": "主管复核",
+              "action": "supervisor_review",
+              "dependsOn": [
+                "s2_policy_check"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "202",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_supervisor_review"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ],
+          "retryScheduled": true,
+          "nextAttemptAt": "2026-12-25 08:26:32"
+        }
+      }
+    },
+    {
+      "step": "resume_human",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[AGENT_NOT_WAITING_HUMAN] 当前状态不可恢复",
+        "ms": 29.3,
+        "data": null
+      }
+    }
+  ],
+  "assertions": {
+    "create_execute_get_trace_all_200": true,
+    "denied_binding_recorded_and_never_succeeded": true,
+    "failure_reaches_retry_or_terminal_state": true,
+    "trace_returned": true
+  },
+  "notCovered": [
+    "E-EVAL 任务成功率：本机 5 个 WORKAI_AI_* 凭据全空，Planner 为确定性模板，无法用真实模型评测成功率",
+    "E-ADR 状态机文档核对：本轮只做运行层，未重判文档"
+  ]
+}

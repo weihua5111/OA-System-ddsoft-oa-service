@@ -138,11 +138,13 @@ def main() -> int:
         "noticeTitle": notice_title, "noticeType": "1", "noticeContent": "跨模块主链路联调公告", "status": "0",
     }), "notice add")
     q = urllib.parse.urlencode({"pageNum": 1, "pageSize": 20, "noticeTitle": notice_title})
-    page = ok_data(http("GET", "/system/notice/list?" + q, token), "notice list")
-    rows = page.get("rows") if isinstance(page, dict) else None
+    page_resp = http("GET", "/system/notice/list?" + q, token)
+    if page_resp["body"].get("code") != 200:
+        raise RuntimeError(f"notice list 业务响应失败: {json.dumps(page_resp['body'], ensure_ascii=False)[:800]}")
+    rows = page_resp["body"].get("rows")
     if not rows:
-        raise RuntimeError(f"公告列表未查到新公告: {page}")
-    notice_id = rows[0].get("noticeId")
+        raise RuntimeError(f"公告列表未查到新公告: {page_resp['body']}")
+    notice_id = rows[0].get("noticeId") or rows[0].get("notice_id")
     events = ok_data(http("GET", f"/system/notice/events/{notice_id}", token), "notice events")
     if not events:
         raise RuntimeError(f"公告事件流为空: noticeId={notice_id}")

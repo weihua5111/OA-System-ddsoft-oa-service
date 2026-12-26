@@ -16,10 +16,91 @@
     "e_e2e": "passed",
     "e_sec": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明完整生命周期与回滚，实际是 verify_d1801 写入的静态字面量，无任何运行产物"
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 在线服务（Bearer 鉴权）+ psql 回读：对抗通配权限注册、创建(DRAFT)→onboard(GRAY)→未评测 activate 被 [DE_EVAL_GATE_FAILED] 拒绝→EvalOps AGENT 门禁套件经 ActionGateway 真实执行 PASSED→activate(ACTIVE)→扩权升级拒绝→收窄升级(1.1.0/GRAY)→回滚恢复 1.0.0 且保持 GRAY→disable→archive 全链路；e_e2e.json 为本次真实请求/响应、DB 回读与逐条断言。",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "scripts/ai-native/live_d10801_lifecycle.py 真实运行复核（真实 HTTP + psql 回读，2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:21+08:00",
+    "endpoint": "/digital-employees",
+    "dims": {
+      "E2E": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /digital-employees",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明完整生命周期与回滚，实际是 verify_d1801 写入的静态字面量，无任何运行产物"
+  },
+  "liveEvidence": {
+    "generatedAt": "2026-12-25T16:34:53+08:00",
+    "artifact": "e_e2e.json",
+    "script": "scripts/ai-native/live_d10801_lifecycle.py",
+    "employeeCode": "live-de-life-1798187677",
+    "evalRunId": "73",
+    "assertions": {
+      "wildcard_rejected": true,
+      "register_ok_draft": true,
+      "db_after_register_matches": true,
+      "get_ok_draft": true,
+      "onboard_ok_gray": true,
+      "activate_blocked_without_eval_gate": true,
+      "agent_suite_real_action_execution_passed": true,
+      "ci_gate_allowed_after_eval": true,
+      "activate_ok_active": true,
+      "permission_ceiling_allows_and_denies": true,
+      "upgrade_escalation_rejected_and_db_unchanged": true,
+      "upgrade_narrowed_gray": true,
+      "rollback_restores_version_and_stays_gray": true,
+      "rollback_clears_previous_version_and_manifest": true,
+      "disable_ok_disabled": true,
+      "archive_ok_archived": true,
+      "activate_from_archived_rejected": true,
+      "auth_gate_rejects_invalid_token": true
+    },
+    "notCovered": [
+      "浏览器 UI E2E 未执行（本卡仅需 E-E2E 生命周期，采用真实 HTTP + DB 回读）",
+      "EvalOps AGENT 门禁套件经 ActionGateway 以 dry-run 模式真实执行（校验权限/策略/参数 Schema，不产生业务写副作用）",
+      "10 岗位的真实模型 Golden 评测见 D1-08-02（e_eval.json）；已评测结果回写 bootstrap manifest 的 evaluation 字段尚无 API，仍显示 NOT_EVALUATED",
+      "rollback 后 previous_version / previous_manifest_json 的置空由断言 rollback_clears_previous_version_and_manifest 经 psql 回读验证（W9 修复：updateById 跳过 null，改为显式 LambdaUpdateWrapper 置空）"
+    ],
+    "note": "真实 HTTP + psql 回读运行产物（本次重写 e_e2e.json）"
+  },
+  "overclaimResolved": {
+    "at": "2026-12-25T09:10:24+08:00",
+    "original": "e_e2e.json 声明完整生命周期与回滚，实际是 verify_d1801 写入的静态字面量，无任何运行产物",
+    "resolution": "已由真实 HTTP 生命周期 + DB 回读证据替代静态字面量：e_e2e.json 记录真实请求/响应与 psql 回读（含 ACTIVE 成功路径，门禁由真实 EvalOps AGENT 套件执行放行）。",
+    "artifact": "evidence/D1-08-01/e_e2e.json",
+    "assertions": {
+      "wildcard_rejected": true,
+      "register_ok_draft": true,
+      "db_after_register_matches": true,
+      "get_ok_draft": true,
+      "onboard_ok_gray": true,
+      "activate_blocked_without_eval_gate": true,
+      "agent_suite_real_action_execution_passed": true,
+      "ci_gate_allowed_after_eval": true,
+      "activate_ok_active": true,
+      "permission_ceiling_allows_and_denies": true,
+      "upgrade_escalation_rejected_and_db_unchanged": true,
+      "upgrade_narrowed_gray": true,
+      "rollback_restores_version_and_stays_gray": true,
+      "disable_ok_disabled": true,
+      "archive_ok_archived": true,
+      "activate_from_archived_rejected": true,
+      "auth_gate_rejects_invalid_token": true
+    }
+  },
+  "regradeResolution": {
+    "at": "2026-12-25T16:34:53+08:00",
+    "from": "E-B",
+    "to": "E-A",
+    "basis": "E-E2E 声明维度已真实执行并落盘：真实 HTTP 生命周期链路 + DB 回读断言全部通过",
+    "script": "scripts/ai-native/live_d10801_lifecycle.py",
+    "artifact": "evidence/D1-08-01/e_e2e.json"
+  }
 }

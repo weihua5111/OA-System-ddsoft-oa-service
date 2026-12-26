@@ -1,0 +1,50 @@
+{
+  "action": "studio.version.restore",
+  "version": "1.0.0",
+  "object_type": "D3StudioProject",
+  "display_name": "恢复设计版本",
+  "business_definition": "将页面内容恢复到指定版本（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "version belongs to an accessible page"
+  ],
+  "effects": [
+    "studio_page content restored by studio.version.restore",
+    "emit D3StudioRolledBack"
+  ],
+  "dry_run": true,
+  "compensation": "studio.version.create of the pre-restore snapshot; restore is rejected on revision conflict",
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.version.restore.input.json",
+  "output_schema": "spec/schema/action/studio.version.restore.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 3000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioRolledBack"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

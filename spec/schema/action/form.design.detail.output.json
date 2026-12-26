@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "formId",
+    "formName",
+    "groupName",
+    "version",
+    "status",
+    "description",
+    "remark",
+    "createBy",
+    "createTime",
+    "publishTime",
+    "content"
+  ],
+  "properties": {
+    "formId": {
+      "type": "string"
+    },
+    "formName": {
+      "type": "string"
+    },
+    "groupName": {
+      "type": "string"
+    },
+    "version": {},
+    "status": {},
+    "description": {
+      "type": "string"
+    },
+    "remark": {
+      "type": "string"
+    },
+    "createBy": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    },
+    "publishTime": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

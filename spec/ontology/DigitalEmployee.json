@@ -1,0 +1,42 @@
+{
+  "object_type": "DigitalEmployee",
+  "version": "1.0.0",
+  "display_name": "数字员工",
+  "module": "flowengine-system",
+  "primary_key": "employee_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "code",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "position",
+      "type": "String",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "capability.roster"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_digital_employee"
+}

@@ -1,0 +1,122 @@
+{
+  "task": "D8-03-01",
+  "generatedAt": "2026-12-25T07:15:25+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "draft_answer",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "9",
+          "questionId": "154121",
+          "answerId": null,
+          "status": "DRAFT",
+          "bountyPoints": "0",
+          "aiGenerated": true,
+          "aiLabel": "AI 草稿待人工确认",
+          "idempotent": false
+        },
+        "ms": 41.99
+      }
+    },
+    {
+      "step": "draft_same_request_key_idempotent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "9",
+          "questionId": "154121",
+          "answerId": null,
+          "status": "DRAFT",
+          "bountyPoints": "0",
+          "aiGenerated": true,
+          "aiLabel": "AI 草稿待人工确认",
+          "idempotent": true
+        },
+        "ms": 36.07
+      }
+    },
+    {
+      "step": "duplicate_check",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "questionId": "154121",
+          "existingCount": "1",
+          "duplicateScore": "1.000"
+        },
+        "ms": 13.15
+      }
+    },
+    {
+      "step": "adopt_with_bounty",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "10",
+          "questionId": "154121",
+          "answerId": "9",
+          "status": "SETTLED",
+          "bountyPoints": "10",
+          "aiGenerated": false,
+          "aiLabel": null,
+          "idempotent": false
+        },
+        "ms": 52.24
+      }
+    },
+    {
+      "step": "db_readback",
+      "governanceRows": [
+        [
+          "9",
+          "154121",
+          "DRAFT"
+        ],
+        [
+          "10",
+          "154121",
+          "SETTLED"
+        ]
+      ],
+      "outboxEvents": []
+    }
+  ],
+  "assertions": {
+    "draft_ok": true,
+    "idempotent_replay_ok": true,
+    "duplicate_check_ok": true,
+    "adopt_settled_ok": true,
+    "db_rows_persisted": true
+  },
+  "adoptAttempt": {
+    "http": 200,
+    "code": 200,
+    "msg": "操作成功",
+    "data": {
+      "id": "10",
+      "questionId": "154121",
+      "answerId": "9",
+      "status": "SETTLED",
+      "bountyPoints": "10",
+      "aiGenerated": false,
+      "aiLabel": null,
+      "idempotent": false
+    },
+    "ms": 52.24
+  },
+  "notCovered": [
+    "E-EVAL 答案质量：需真实模型",
+    "悬赏积分结算与经典问答表的一致性：当前为独立治理切片",
+    "评论/邀请能力：卡面要求未实现"
+  ]
+}

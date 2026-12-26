@@ -1,0 +1,15 @@
+suite: d5-pm-risk-budget-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50102-risk-query
+    classic: "/pm/projects/detail/:id"
+    agentAction: d50102.risk.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50102-budget-analyze
+    classic: "/pm/projects/detail/:id"
+    agentAction: d50102.budget.analyze
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50102-risk-mitigate
+    classic: "/pm/projects/detail/:id"
+    agentAction: d50102.risk.mitigate
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

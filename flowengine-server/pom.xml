@@ -222,6 +222,8 @@
             <artifactId>flowengine-exam-api</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261225-chenweihua：内控审计子系统（Controller 进 classpath） -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-api</artifactId><type>jar</type></dependency>
         <!-- 20261113-chenweihua：Teable 多维表格服务端代理（Controller 进 classpath） -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -239,6 +241,9 @@
                 <artifactId>flowengine-exam-application</artifactId>
                 <type>jar</type>
             </dependency>
+            <!-- 20261225-chenweihua：内控审计子系统（显式声明 application / infrastructure，保证反应堆顺序与运行期实现） -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-application</artifactId><type>jar</type></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-audit-infrastructure</artifactId><type>jar</type></dependency>
             <!-- 20261107-chenweihua：超级表单配置（api 传递依赖 application，显式声明保证反应堆顺序） -->
             <dependency>
                 <groupId>org.flowengine</groupId>

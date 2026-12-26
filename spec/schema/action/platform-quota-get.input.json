@@ -1,48 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "查询租户配额与用量动作入参（平台级动作需超级管理员）",
+  "description": "查询租户配额与用量动作入参（平台级只读；tenantId 缺省当前租户，查询其他租户需 system:tenant:query 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户编号，缺省为当前租户"
     },
     "id": {
-      "type": "long"
-    },
-    "packageId": {
-      "type": "long"
-    },
-    "companyName": {
-      "type": "string"
-    },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
-    },
-    "maxUsers": {
-      "type": "long",
-      "minimum": -1
-    },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
-    },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
-    },
-    "rateLimitPerMinute": {
-      "type": "integer",
-      "minimum": 1
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
     }
   },
   "additionalProperties": true

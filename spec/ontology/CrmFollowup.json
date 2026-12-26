@@ -1,0 +1,102 @@
+{
+  "object_type": "CrmFollowup",
+  "version": "1.0.0",
+  "display_name": "CRM 跟进记录",
+  "module": "flowengine-crm",
+  "table": "fe_crm_followup",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizType",
+      "type": "enum",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "bizName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "followType",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "content",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "followTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "nextFollowupTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "nextContent",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "creatorId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "creatorName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "crm.followup.list",
+    "crm.followup.create"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "crm-team"
+}

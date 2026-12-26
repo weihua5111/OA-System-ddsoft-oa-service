@@ -1,0 +1,52 @@
+{
+  "object_type": "SystemClock",
+  "version": "1.0.0",
+  "display_name": "系统时钟快照",
+  "module": "flowengine-workai",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "datetime",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "date",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "weekday",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "zone",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "system.time.now"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "ai-platform-team"
+}

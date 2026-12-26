@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-task-acceptance",
+  "version": "1.0.0",
+  "featureId": "D5-TASK-ACCEPTANCE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/collab-task/workbench",
+    "component": "src/views/collab-task/workbench/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50201.task.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50201.task.query",
+        "d50201.task.ai.breakdown",
+        "d50201.task.accept"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50201.task.ai.breakdown",
+        "d50201.task.accept"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50201.task.query",
+    "draft": "d50201.task.ai.breakdown",
+    "execute": "d50201.task.accept"
+  }
+}

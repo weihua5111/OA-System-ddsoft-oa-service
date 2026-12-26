@@ -1,0 +1,15 @@
+suite: d5-pm-core-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50101-project-query
+    classic: "/pm/projects"
+    agentAction: d50101.project.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50101-project-plan-draft
+    classic: "/pm/projects"
+    agentAction: d50101.project.plan.draft
+    assert: [draft_preview_equal, audit_present, event_present]
+  - id: parity-d50101-project-status-transit
+    classic: "/pm/projects/detail/:id"
+    agentAction: d50101.project.status.transit
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

@@ -1,0 +1,46 @@
+{
+  "action": "d50501.report.summary",
+  "version": "1.0.0",
+  "object_type": "D5PmProject",
+  "display_name": "确定性汇总项目经营口径",
+  "business_definition": "按项目确定性汇总预算、成本、进度与 EVM 指标，不做生成式推断",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:report:query"
+  ],
+  "effects": [
+    "只读查询 D5PmProject，不修改业务状态"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "pm:report:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50501.report.summary.input.json",
+  "output_schema": "spec/schema/action/d50501.report.summary.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 900,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

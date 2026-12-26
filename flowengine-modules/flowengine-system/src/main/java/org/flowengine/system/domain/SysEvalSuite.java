@@ -5,7 +5,9 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-@Data @TableName("sys_eval_suite")
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
+@Data @TableName(value = "sys_eval_suite", autoResultMap = true)
 public class SysEvalSuite implements Serializable {
     @Serial private static final long serialVersionUID = 1L;
     @TableId(value="suite_id",type=IdType.AUTO) private Long suiteId;
@@ -14,7 +16,7 @@ public class SysEvalSuite implements Serializable {
     private String name;
     private String targetType;
     private String targetVersion;
-    private String casesJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String casesJson;
     private BigDecimal gateThreshold;
     private LocalDateTime createdAt;
 }

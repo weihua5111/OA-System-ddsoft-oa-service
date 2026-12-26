@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-25T01:20:15+08:00",
+  "base": "http://127.0.0.1:8083",
+  "total": 13,
+  "passed": 13,
+  "results": [
+    {
+      "task": "D3-01-01",
+      "endpoint": "/d3/workflow-model/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-01-02",
+      "endpoint": "/d3/workflow-instance/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-01-03",
+      "endpoint": "/d3/wf-ai-orch/list",
+      "dims": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-02-01",
+      "endpoint": "/d3/form-design/list",
+      "dims": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-02-02",
+      "endpoint": "/d3/form-perm/list",
+      "dims": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-03-01",
+      "endpoint": "/d3/superform/list",
+      "dims": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-04-01",
+      "endpoint": "/d3/avue-config/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-05-01",
+      "endpoint": "/d3/studio-project/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-05-02",
+      "endpoint": "/d3/studio-ai/list",
+      "dims": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-06-01",
+      "endpoint": "/d3/teable-app/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-07-01",
+      "endpoint": "/d3/query-def/list",
+      "dims": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-08-01",
+      "endpoint": "/d3/office-doc/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    },
+    {
+      "task": "D3-09-01",
+      "endpoint": "/d3/desktop-sync/list",
+      "dims": [
+        "E2E",
+        "PERF"
+      ],
+      "status": "passed"
+    }
+  ]
+}

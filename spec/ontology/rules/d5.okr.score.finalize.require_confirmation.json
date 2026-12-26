@@ -1,0 +1,50 @@
+{
+  "rule": "d5.okr.score.finalize.require_confirmation",
+  "version": "1.0.0",
+  "display_name": "D5 OKR 评分定稿须人工确认",
+  "scope": {
+    "domain": "D5",
+    "org": "*",
+    "effective_from": "2026-12-25"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "hitl.approval",
+    "score.value"
+  ],
+  "condition": "d50302.okr.score.finalize invoked",
+  "consequences": [
+    {
+      "require": [
+        "hitl.approval"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "okr-team",
+  "tests": [
+    {
+      "given": {
+        "hitl.approval": true,
+        "score.value": 0.8
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "hitl.approval": false,
+        "score.value": 0.8
+      },
+      "expect": {
+        "allowed": false,
+        "code": "D5_HITL_REQUIRED"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

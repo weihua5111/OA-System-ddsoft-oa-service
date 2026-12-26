@@ -11,18 +11,25 @@
   - spec/tasks/completed.json                已登记完成任务清单
   - evidence/<task>/summary.json             task / status / checks / evidenceGrade / method / baseline
   - evidence/<task>/e_*.json                 产物维度（e_e2e / e_eval / e_perf 等）
-  - doc/**/*v5.2*.md                         任务卡验收声明（E-E2E / E-EVAL / E-PERF / 真机 / 评测 / 压测）
+  - spec/tasks/declared-evidence.json        任务卡验收声明快照（优先，已被 git 跟踪）
+  - doc/**/*v5.2*.md                         任务卡验收声明（仅当快照不存在时回退解析）
+
+声明来源：
+  - 优先 spec/tasks/declared-evidence.json；仅当该文件不存在时回退解析 v5.2 文档。
+  - 两种来源都拿不到声明时默认判为失败（退出码 1），避免「没有声明就当没有违规」的静默空转；
+    仅本地临时排查可用 --allow-missing-declarations 放行。
 
 输出：
-  - 终端表格
+  - 终端表格（含 declarationSource）
   - evidence/W0-GATE/claim-check.json（只新增这一个文件，不改 summary.json / mapping-draft.json）
 
 退出码：
-  0 = 全部通过（无违规）；1 = 存在违规；--report-only 时恒 0。
+  0 = 全部通过（无违规）；1 = 存在违规；--report-only 时恒 0（除非缺少声明硬失败）。
 
 用法：
   py scripts/ai-native/evidence_claim_check.py
   py scripts/ai-native/evidence_claim_check.py --report-only
+  py scripts/ai-native/evidence_claim_check.py --report-only --allow-missing-declarations
 """
 from __future__ import annotations
 
@@ -40,6 +47,7 @@ EVIDENCE = ROOT / "evidence"
 OUT_DIR = EVIDENCE / "W0-GATE"
 OUT_FILE = OUT_DIR / "claim-check.json"
 COMPLETED = ROOT / "spec" / "tasks" / "completed.json"
+DECLARED_SNAPSHOT = ROOT / "spec" / "tasks" / "declared-evidence.json"
 
 SKIP_DIRS = {"templates", "W0-GATE"}
 VALID_GRADES = ("E-A", "E-B", "E-C")
@@ -85,6 +93,7 @@ def find_v52_doc() -> Path | None:
 
 def parse_task_cards(doc: Path | None) -> dict:
     """解析 v5.2 任务卡验收声明：task -> {"declared": set, "checked": bool}。"""
+
     if doc is None or not doc.exists():
         return {}
     text = io.open(str(doc), "r", encoding="utf-8", errors="replace").read()
@@ -130,6 +139,49 @@ def parse_task_cards(doc: Path | None) -> dict:
                 buf = []
     flush()
     return cards
+
+
+def load_declarations() -> tuple[dict, str | None, str | None]:
+    """加载任务卡验收声明。
+
+    优先读 git 跟踪的机器可读快照 spec/tasks/declared-evidence.json；
+    仅当该文件不存在时才回退解析 doc/**/*v5.2*.md。
+    返回 (cards, source, error)：source 为本次实际使用来源，error 非空表示拿不到声明。
+    """
+    if DECLARED_SNAPSHOT.exists():
+        try:
+            data = load_json(DECLARED_SNAPSHOT)
+        except (ValueError, OSError) as exc:
+            return {}, "spec/tasks/declared-evidence.json", (
+                "快照 spec/tasks/declared-evidence.json 解析失败：%s" % exc)
+        raw_tasks = data.get("tasks") if isinstance(data, dict) else None
+        if not isinstance(raw_tasks, dict) or not raw_tasks:
+            return {}, "spec/tasks/declared-evidence.json", (
+                "快照 spec/tasks/declared-evidence.json 缺少非空 tasks 映射")
+        cards = {}
+        for task, entry in raw_tasks.items():
+            if not isinstance(entry, dict):
+                continue
+            cards[str(task)] = {
+                "declared": set(entry.get("declared") or []),
+                "checked": bool(entry.get("checked")),
+            }
+        if not cards:
+            return {}, "spec/tasks/declared-evidence.json", (
+                "快照 spec/tasks/declared-evidence.json 未解析出任何任务声明")
+        return cards, "spec/tasks/declared-evidence.json", None
+
+    doc = find_v52_doc()
+    if doc is None or not doc.exists():
+        return {}, None, (
+            "快照 spec/tasks/declared-evidence.json 不存在，且未找到 doc/**/*v5.2*.md 任务卡文档")
+    cards = parse_task_cards(doc)
+    if not cards:
+        return {}, None, (
+            "快照 spec/tasks/declared-evidence.json 不存在，且从 %s 未解析出任何任务卡声明"
+            % os.path.relpath(str(doc), str(ROOT)).replace("\\", "/"))
+    source = os.path.relpath(str(doc), str(ROOT)).replace("\\", "/")
+    return cards, source, None
 
 
 def artifact_dims(task_dir: Path) -> dict:
@@ -317,7 +369,10 @@ def check_one(task: str, entry_dir: Path, completed_set: set, cards: dict) -> di
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="校验任务声明的证据类型与实际证据等级是否匹配（W0-02）")
-    ap.add_argument("--report-only", action="store_true", help="只出报告，恒退出 0")
+    ap.add_argument("--report-only", action="store_true",
+                    help="只出报告，恒退出 0（拿不到任务声明时仍硬失败退出 1）")
+    ap.add_argument("--allow-missing-declarations", action="store_true",
+                    help="仅供本地临时排查：拿不到任务声明时允许继续（默认硬失败退出 1）")
     args = ap.parse_args()
 
     completed = []
@@ -330,14 +385,40 @@ def main() -> int:
             completed = []
     completed_set = set(completed)
 
-    doc = find_v52_doc()
-    cards = parse_task_cards(doc)
-
     evidence_dirs = {}
     if EVIDENCE.exists():
         for d in sorted(EVIDENCE.iterdir()):
             if d.is_dir() and d.name not in SKIP_DIRS:
                 evidence_dirs[d.name] = d
+
+    cards, declaration_source, declaration_error = load_declarations()
+    if declaration_error and not args.allow_missing_declarations:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        report = {
+            "generatedBy": "scripts/ai-native/evidence_claim_check.py",
+            "generatedAt": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "mode": "report-only" if args.report_only else "strict",
+            "declarationSource": declaration_source,
+            "declarationError": declaration_error,
+            "counts": {
+                "evidenceDirs": len(evidence_dirs),
+                "completed": len(completed_set),
+                "total": len(set(evidence_dirs) | completed_set),
+                "pass": 0, "warn": 0, "fail": 0, "violations": 0,
+            },
+            "violations": [],
+            "tasks": [],
+        }
+        with io.open(str(OUT_FILE), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print("[claim-check] FAIL: 无法获取任务声明：%s" % declaration_error)
+        print("[claim-check] declarationSource=%s" % (declaration_source or "NONE"))
+        print("[claim-check] 缺少任务声明默认硬失败（退出码 1）；仅本地临时排查可用 --allow-missing-declarations")
+        print("[claim-check] written %s" % os.path.relpath(str(OUT_FILE), str(ROOT)).replace("\\", "/"))
+        return 1
+    if declaration_error:
+        print("[claim-check] WARN: --allow-missing-declarations 生效，%s" % declaration_error)
 
     tasks = sorted(set(evidence_dirs) | completed_set)
     entries = []
@@ -370,12 +451,13 @@ def main() -> int:
         "generatedBy": "scripts/ai-native/evidence_claim_check.py",
         "generatedAt": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "mode": "report-only" if args.report_only else "strict",
+        "declarationSource": declaration_source,
         "rule": "声明为 E2E / 评测 / 压测 / 真机验收的任务，不接受 E-C 证据（v5.2 B.5 / 9.2 / B.11 W0-02）",
         "sources": {
             "completed": "spec/tasks/completed.json",
             "summaries": "evidence/*/summary.json",
             "evidenceArtifacts": "evidence/<task>/e_*.json",
-            "taskCards": os.path.relpath(str(doc), str(ROOT)).replace("\\", "/") if doc else None,
+            "taskCards": declaration_source,
         },
         "counts": {
             "evidenceDirs": len(evidence_dirs),
@@ -406,6 +488,7 @@ def main() -> int:
     print("[claim-check] evidence=%d completed=%d pass=%d warn=%d fail=%d violations=%d mode=%s"
           % (len(evidence_dirs), len(completed_set), len(pass_rows), len(warn_rows),
              len(fail_rows), report["counts"]["violations"], report["mode"]))
+    print("[claim-check] declarationSource=%s" % (declaration_source or "NONE"))
     print("  %-10s %-5s %-16s %-7s %-5s %s"
           % ("TASK", "GRADE", "DECLARED", "DONE", "STATE", "DETAIL"))
     for e in entries:

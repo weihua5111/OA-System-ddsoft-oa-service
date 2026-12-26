@@ -1,0 +1,15 @@
+{
+  "policy": "d50302.okr.review.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5OkrReview"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'okr:review:list'",
+  "require": [],
+  "deny_message": "当前用户无查询OKR复盘与评分记录权限",
+  "audit": true
+}

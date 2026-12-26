@@ -1,6 +1,8 @@
 {
   "task": "D3-01-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "源码与契约静态核对；未执行真机浏览器 Parity",
   "sharedPort": "D3WorkflowModelGovernanceController -> D3WorkflowModelActionPort -> D3WorkflowModelActionService",
   "legacyFields": [
     "modelEditorJson",

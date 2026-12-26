@@ -1,0 +1,17 @@
+{
+  "policy": "d50402.indicator.ops.retry",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5IndicatorOpsIngest"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'indicator:realtime:ingest'",
+  "require": [
+    "hitl.confirmation"
+  ],
+  "deny_message": "当前用户无重试指标采集任务权限",
+  "audit": true
+}

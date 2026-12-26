@@ -2,25 +2,26 @@
   "action": "d2208.query",
   "version": "1.0.0",
   "object_type": "D2NoticePolicy",
-  "display_name": "公告/制度发布与版本权限内查询",
-  "business_definition": "公告/制度发布与版本权限内查询",
+  "display_name": "公告/制度策略投影记录查询",
+  "business_definition": "按状态查询公告/制度策略（notice.publish）的 AI 双轨投影记录（租户隔离，只读）",
   "capability_type": "QUERY",
   "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: notice:options:query"
   ],
   "effects": [
-    "read-only"
+    "返回 D2NoticePolicy 的 AI 双轨投影记录（items/count），不产生业务写入"
   ],
   "dry_run": false,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:notice:list"
+    "notice:options:query"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2208.query.input.json",
@@ -40,5 +41,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

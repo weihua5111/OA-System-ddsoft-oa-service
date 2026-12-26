@@ -1,0 +1,22 @@
+{
+  "task": "D5-01-01",
+  "check": "E-SEC",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:47:21+08:00",
+  "permissionProbes": 3,
+  "permissionDenied": 3,
+  "requestKeyRequiredProbes": 2,
+  "requestKeyRejected": 2,
+  "unauthorizedActionSuccesses": 0,
+  "httpInvalidToken": {
+    "endpoint": "/pm/project/page",
+    "http": 401,
+    "rejected": true
+  },
+  "assertions": {
+    "fail_closed_all_actions": true,
+    "request_key_mandatory": true,
+    "http_auth_gate": true
+  },
+  "measurement": "真实领域服务注入空权限集合的 fail-closed 拒绝 + 空幂等键拒绝 + 8083 Bearer 无效 token 对照"
+}

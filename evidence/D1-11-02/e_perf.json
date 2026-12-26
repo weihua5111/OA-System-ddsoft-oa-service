@@ -1,6 +1,740 @@
 {
   "task": "D1-11-02",
+  "check": "E-PERF",
+  "runId": "20261225092407-84cf6f",
+  "generatedAt": "2026-12-25T09:24:07+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5gov-87bd1cc9",
+  "script": "scripts/ai-native/live_d11102_governance.py",
+  "endpoint": [
+    "POST /knowledge/docs",
+    "GET /knowledge/search",
+    "GET /knowledge/ask"
+  ],
   "status": "passed",
-  "cacheTtlSeconds": 30,
-  "statsEndpoint": "GET /knowledge/cache/stats"
+  "scope": "live HTTP latency measurement of POST /knowledge/docs, GET /knowledge/search and GET /knowledge/ask against the running 8083 Spring Boot service",
+  "executedAt": "2026-12-25T09:24:41+08:00",
+  "environment": {
+    "base": "http://127.0.0.1:8083",
+    "concurrency": 1,
+    "paceSeconds": 0.11,
+    "rateLimitPolicy": "遵守单用户令牌桶限流，429 由客户端退避重试并计数"
+  },
+  "sampleCount": {
+    "upload": 10,
+    "search": 30,
+    "ask": 20
+  },
+  "errors": 0,
+  "successRate": 1.0,
+  "stats": {
+    "upload": {
+      "count": 10,
+      "successCount": 10,
+      "errorCount": 0,
+      "p50": 84.065,
+      "p95": 121.985,
+      "p99": 121.985,
+      "min": 46.011,
+      "max": 121.985,
+      "cacheHits": 0,
+      "rateLimit429Retries": 0
+    },
+    "search": {
+      "count": 30,
+      "successCount": 30,
+      "errorCount": 0,
+      "p50": 82.091,
+      "p95": 271.008,
+      "p99": 412.963,
+      "min": 20.435,
+      "max": 412.963,
+      "cacheHits": 9,
+      "rateLimit429Retries": 0
+    },
+    "ask": {
+      "count": 20,
+      "successCount": 20,
+      "errorCount": 0,
+      "p50": 101.704,
+      "p95": 471.659,
+      "p99": 471.659,
+      "min": 41.482,
+      "max": 471.659,
+      "cacheHits": 10,
+      "rateLimit429Retries": 0
+    }
+  },
+  "samples": {
+    "upload": [
+      {
+        "i": 1,
+        "latencyMs": 101.643,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "28",
+        "rateLimit429": 0
+      },
+      {
+        "i": 2,
+        "latencyMs": 70.759,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "29",
+        "rateLimit429": 0
+      },
+      {
+        "i": 3,
+        "latencyMs": 84.065,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "30",
+        "rateLimit429": 0
+      },
+      {
+        "i": 4,
+        "latencyMs": 102.567,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "31",
+        "rateLimit429": 0
+      },
+      {
+        "i": 5,
+        "latencyMs": 66.176,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "32",
+        "rateLimit429": 0
+      },
+      {
+        "i": 6,
+        "latencyMs": 121.985,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "33",
+        "rateLimit429": 0
+      },
+      {
+        "i": 7,
+        "latencyMs": 118.239,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "34",
+        "rateLimit429": 0
+      },
+      {
+        "i": 8,
+        "latencyMs": 69.814,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "35",
+        "rateLimit429": 0
+      },
+      {
+        "i": 9,
+        "latencyMs": 69.548,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "36",
+        "rateLimit429": 0
+      },
+      {
+        "i": 10,
+        "latencyMs": 46.011,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "docId": "37",
+        "rateLimit429": 0
+      }
+    ],
+    "search": [
+      {
+        "i": 1,
+        "latencyMs": 62.79,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 2,
+        "latencyMs": 58.925,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本1",
+        "rateLimit429": 0
+      },
+      {
+        "i": 3,
+        "latencyMs": 82.344,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本2",
+        "rateLimit429": 0
+      },
+      {
+        "i": 4,
+        "latencyMs": 47.397,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 5,
+        "latencyMs": 82.091,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本4",
+        "rateLimit429": 0
+      },
+      {
+        "i": 6,
+        "latencyMs": 126.269,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本5",
+        "rateLimit429": 0
+      },
+      {
+        "i": 7,
+        "latencyMs": 43.39,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 8,
+        "latencyMs": 110.942,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本7",
+        "rateLimit429": 0
+      },
+      {
+        "i": 9,
+        "latencyMs": 115.793,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本8",
+        "rateLimit429": 0
+      },
+      {
+        "i": 10,
+        "latencyMs": 35.18,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 11,
+        "latencyMs": 174.548,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本10",
+        "rateLimit429": 0
+      },
+      {
+        "i": 12,
+        "latencyMs": 62.324,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本11",
+        "rateLimit429": 0
+      },
+      {
+        "i": 13,
+        "latencyMs": 21.051,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 14,
+        "latencyMs": 88.756,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本13",
+        "rateLimit429": 0
+      },
+      {
+        "i": 15,
+        "latencyMs": 58.401,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本14",
+        "rateLimit429": 0
+      },
+      {
+        "i": 16,
+        "latencyMs": 20.435,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 17,
+        "latencyMs": 78.704,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本16",
+        "rateLimit429": 0
+      },
+      {
+        "i": 18,
+        "latencyMs": 271.008,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本17",
+        "rateLimit429": 0
+      },
+      {
+        "i": 19,
+        "latencyMs": 54.927,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 20,
+        "latencyMs": 145.705,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本19",
+        "rateLimit429": 0
+      },
+      {
+        "i": 21,
+        "latencyMs": 69.689,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本20",
+        "rateLimit429": 0
+      },
+      {
+        "i": 22,
+        "latencyMs": 30.272,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 23,
+        "latencyMs": 206.211,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本22",
+        "rateLimit429": 0
+      },
+      {
+        "i": 24,
+        "latencyMs": 141.211,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本23",
+        "rateLimit429": 0
+      },
+      {
+        "i": 25,
+        "latencyMs": 28.823,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 26,
+        "latencyMs": 109.871,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本25",
+        "rateLimit429": 0
+      },
+      {
+        "i": 27,
+        "latencyMs": 184.156,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本26",
+        "rateLimit429": 0
+      },
+      {
+        "i": 28,
+        "latencyMs": 68.548,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 29,
+        "latencyMs": 412.963,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本28",
+        "rateLimit429": 0
+      },
+      {
+        "i": 30,
+        "latencyMs": 225.944,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理检索样本29",
+        "rateLimit429": 0
+      }
+    ],
+    "ask": [
+      {
+        "i": 1,
+        "latencyMs": 223.221,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 2,
+        "latencyMs": 103.032,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本1",
+        "rateLimit429": 0
+      },
+      {
+        "i": 3,
+        "latencyMs": 86.441,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 4,
+        "latencyMs": 170.061,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本3",
+        "rateLimit429": 0
+      },
+      {
+        "i": 5,
+        "latencyMs": 41.482,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 6,
+        "latencyMs": 65.367,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本5",
+        "rateLimit429": 0
+      },
+      {
+        "i": 7,
+        "latencyMs": 50.303,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 8,
+        "latencyMs": 85.897,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本7",
+        "rateLimit429": 0
+      },
+      {
+        "i": 9,
+        "latencyMs": 141.067,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 10,
+        "latencyMs": 92.723,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 11,
+        "latencyMs": 71.0,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 12,
+        "latencyMs": 254.444,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本11",
+        "rateLimit429": 0
+      },
+      {
+        "i": 13,
+        "latencyMs": 84.623,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 14,
+        "latencyMs": 243.587,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本13",
+        "rateLimit429": 0
+      },
+      {
+        "i": 15,
+        "latencyMs": 471.659,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 16,
+        "latencyMs": 157.234,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本15",
+        "rateLimit429": 0
+      },
+      {
+        "i": 17,
+        "latencyMs": 208.787,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 18,
+        "latencyMs": 85.08,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本17",
+        "rateLimit429": 0
+      },
+      {
+        "i": 19,
+        "latencyMs": 68.179,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": true,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9",
+        "rateLimit429": 0
+      },
+      {
+        "i": 20,
+        "latencyMs": 101.704,
+        "http": 200,
+        "code": 200,
+        "ok": true,
+        "cacheHit": false,
+        "resultCount": "5",
+        "query": "GOVV1w5gov-87bd1cc9 治理问答样本19",
+        "rateLimit429": 0
+      }
+    ]
+  },
+  "dbReadback": {
+    "sql": "select coalesce(json_agg(t),'[]'::json) from (select count(*) as n from sys_knowledge_doc where source like 'w5govperf-w5gov-87bd1cc9-%') t;",
+    "ok": true,
+    "perfDocsPersisted": 10,
+    "expected": 10,
+    "rows": [
+      {
+        "n": 10
+      }
+    ]
+  },
+  "budgetsObserved": {
+    "search_p95_ms_target": 300.0,
+    "ask_p95_ms_target": 500.0,
+    "upload_p95_ms_target": 800.0,
+    "search_within_budget": true,
+    "ask_within_budget": true,
+    "upload_within_budget": true
+  },
+  "measurement": "真实逐次 HTTP 请求测量延迟（无并发压力）；每次 latencyMs 为客户端 URL 往返毫秒，p50/p95/p99/max 由本次样本排序计算",
+  "notCovered": [
+    "未做并发压测/吞吐测量，仅测量单请求延迟分布",
+    "缓存命中样本为精确查询缓存命中，不代表语义缓存"
+  ]
 }

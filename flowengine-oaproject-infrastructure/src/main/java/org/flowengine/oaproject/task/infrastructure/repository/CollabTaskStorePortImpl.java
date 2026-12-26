@@ -88,18 +88,18 @@ public class CollabTaskStorePortImpl implements CollabTaskStorePort {
     }
 
     @Override
-    public List<Long> selectSubtreeIds(Long id) {
-        return mapper.selectSubtreeIds(id);
+    public List<Long> selectSubtreeIds(Long id, String tenantId) {
+        return mapper.selectSubtreeIds(id, tenantId);
     }
 
     @Override
-    public int softDeleteSubtree(Long id, Long userId) {
-        return mapper.softDeleteSubtree(id, userId);
+    public int softDeleteSubtree(Long id, Long userId, String tenantId) {
+        return mapper.softDeleteSubtree(id, userId, tenantId);
     }
 
     @Override
-    public int restoreSubtree(Long id) {
-        return mapper.restoreSubtree(id);
+    public int restoreSubtree(Long id, String tenantId) {
+        return mapper.restoreSubtree(id, tenantId);
     }
 
     @Override
@@ -108,7 +108,7 @@ public class CollabTaskStorePortImpl implements CollabTaskStorePort {
     }
 
     @Override
-    public int deleteForeverSubtree(Long id) {
-        return mapper.deleteForeverSubtree(id);
+    public int deleteForeverSubtree(Long id, String tenantId) {
+        return mapper.deleteForeverSubtree(id, tenantId);
     }
 }

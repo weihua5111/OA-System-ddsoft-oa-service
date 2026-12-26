@@ -1,5 +1,6 @@
 package org.flowengine.admin.capacity;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
 import java.nio.charset.StandardCharsets;
 
@@ -22,7 +23,7 @@ import java.nio.charset.StandardCharsets;
  */
 @Component
 @RequiredArgsConstructor
-public class UserQuotaInterceptor implements HandlerInterceptor {
+public class UserQuotaInterceptor implements AsyncHandlerInterceptor {
 
     private static final String ATTR_USER_ID = UserQuotaInterceptor.class.getName() + ".USER_ID";
     private static final String AGGRESSIVE_BODY = "{\"code\":429,\"msg\":\"操作过于频繁，请稍后重试\"}";
@@ -35,7 +36,10 @@ public class UserQuotaInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
-        if (!props.isEnabled() || !(handler instanceof HandlerMethod)) {
+        // SSE/StreamingResponseBody 在异步派发时会再次进入 preHandle：
+        // 只对初始 REQUEST 计数，异步派发直接放行，许可在最终 afterCompletion 释放。
+        if (!props.isEnabled() || !(handler instanceof HandlerMethod)
+                || request.getDispatcherType() != DispatcherType.REQUEST) {
             return true;
         }
         Long userId = LoginHelper.getUserId();
@@ -55,6 +59,10 @@ public class UserQuotaInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
                                 Exception ex) {
+        release(request);
+    }
+
+    private void release(HttpServletRequest request) {
         Object attr = request.getAttribute(ATTR_USER_ID);
         if (attr instanceof Long userId) {
             request.removeAttribute(ATTR_USER_ID);
@@ -63,6 +71,9 @@ public class UserQuotaInterceptor implements HandlerInterceptor {
     }
 
     private static void reject(HttpServletResponse response) throws Exception {
+        if (response.isCommitted()) {
+            return;
+        }
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader(HttpHeaders.RETRY_AFTER, "1");
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");

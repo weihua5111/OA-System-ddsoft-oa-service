@@ -2,7 +2,7 @@
   "task": "D1-05-02",
   "status": "passed",
   "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:58:08+08:00",
+  "verifiedAt": "2026-12-25T09:16:05+08:00",
   "checks": [
     {
       "name": "d1502-rbac-compat",
@@ -15,10 +15,64 @@
     "e_parity": "passed",
     "e_sec": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明 4 条行为核对（超管放行/脱敏等），无单测类、无 surefire、无 HTTP 实测"
+  "evidenceGrade": "E-A",
+  "method": "真实运行：对 8083 在线服务执行 superadmin/普通用户/无角色用户的 /policy/kernel/rbac/check、/policy/kernel/rbac/mask、/policy/kernel/decide legacy 回落与 /system/user/getInfo，并用 psql SELECT 回读 sys_policy_decision_log 验证 legacy.rbac@1.0.0 与 dataScope obligations（runId=20261225091559-f5d2e9，2026-12-25T09:16:05+08:00）；前端权限配置页已盘点（AI 能力与权限页调用权限 Tab、角色菜单/数据范围配置页存在），前端 9527 未运行故浏览器 E2E 未执行。脚本 scripts/ai-native/live_d10502_rbac_compat.py",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实运行证据升级（2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:16:05+08:00",
+    "runId": "20261225091559-f5d2e9",
+    "endpoint": "/policy/kernel/rbac/check",
+    "dims": {
+      "E2E": "passed",
+      "PARITY": "passed",
+      "SEC": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /policy/kernel/decisions",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明 4 条行为核对（超管放行/脱敏等），无单测类、无 surefire、无 HTTP 实测"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:16:05+08:00",
+    "runId": "20261225091559-f5d2e9",
+    "base": "http://127.0.0.1:8083",
+    "script": "scripts/ai-native/live_d10502_rbac_compat.py",
+    "evidenceFiles": [
+      "evidence/D1-05-02/e_e2e.json",
+      "evidence/D1-05-02/e_parity.json",
+      "evidence/D1-05-02/e_sec.json"
+    ],
+    "observed": {
+      "superadminDataScope": "ALL",
+      "normalMaskedFields": [
+        "phone",
+        "idCard",
+        "bankCard",
+        "salary",
+        "email",
+        "address"
+      ],
+      "legacyRowsReadback": 4,
+      "frontendPagesFound": true,
+      "devServer9527Open": false
+    },
+    "notCovered": [
+      "浏览器级权限配置页 E2E：9527 未运行未执行；已用真实 HTTP+DB 覆盖并记录页面现状"
+    ],
+    "assertions": {
+      "allPassed": true
+    }
+  },
+  "eAUpgrade": {
+    "at": "2026-12-25T09:16:05+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "basis": "真实 HTTP + psql 回读 + 前端页面盘点；overclaim 所称无 HTTP 实测与无 DB 断言已解决"
+  }
 }

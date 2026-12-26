@@ -1,0 +1,15 @@
+{
+  "policy": "file.detail",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D2FileAsset"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'workbench:file:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：workbench:file:list，无法执行 file.detail",
+  "audit": true
+}

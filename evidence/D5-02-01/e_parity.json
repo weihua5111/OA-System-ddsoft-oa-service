@@ -1,0 +1,69 @@
+{
+  "task": "D5-02-01",
+  "check": "E-PARITY",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:44:12+08:00",
+  "endpoint": "/oa/task/report/list",
+  "classicHttpValue": 12,
+  "postgresValue": 12,
+  "sql": "select count(*) from collab_task_report where tenant_id='000000' and del_flag='0'",
+  "detail": {},
+  "checks": {
+    "classic_endpoint_http_200": true,
+    "invalid_token_rejected": true,
+    "classic_vs_postgres_caliber_equal": true,
+    "live_http_gateway_actions_ok": true,
+    "d5_extension_contract_wired": true,
+    "d5_capability_registered": true
+  },
+  "liveHttp": {
+    "gateway": [
+      {
+        "action": "d50201.task.query",
+        "mode": "invoke",
+        "http": 200,
+        "gatewayStatus": "SUCCESS",
+        "gatewayCode": null,
+        "risk": "L0",
+        "resultCount": 2,
+        "invocationId": "1438",
+        "latencyMs": 49.472,
+        "ok": true
+      },
+      {
+        "action": "d50201.task.ai.breakdown",
+        "mode": "dryRun",
+        "http": 200,
+        "gatewayStatus": "DRY_RUN",
+        "gatewayCode": null,
+        "risk": "L1",
+        "resultCount": null,
+        "invocationId": null,
+        "latencyMs": 32.197,
+        "ok": true
+      },
+      {
+        "action": "d50201.task.accept",
+        "mode": "dryRun",
+        "http": 200,
+        "gatewayStatus": "DRY_RUN",
+        "gatewayCode": null,
+        "risk": "L3",
+        "resultCount": null,
+        "invocationId": null,
+        "latencyMs": 34.132,
+        "ok": true
+      }
+    ],
+    "analysis": null
+  },
+  "newEndpointsOn8083": true,
+  "note": "D5ActionExtension 与 AnalysisController 已部署进 8083 进程：本节在经典端点口径对账之外，额外经真实 HTTP 调用 /action/invoke（读动作真实执行、写动作 dryRun 预演不落库）与 POST /api/analysis/anomaly 复核新能力；24 条能力码已在 OaD5Capabilities 注册为运行时能力（源码级校验），服务重启后对 /workai 能力测试通道生效",
+  "method": "真实 HTTP GET 8083 经典端点 + POST /action/invoke 网关调用 + psycopg2 真实 PostgreSQL 同口径查询",
+  "passed": true,
+  "d5ExtensionSupports": {
+    "d50201.task.query": true,
+    "d50201.task.ai.breakdown": true,
+    "d50201.task.accept": true
+  }
+}

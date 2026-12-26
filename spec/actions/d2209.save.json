@@ -2,19 +2,20 @@
   "action": "d2209.save",
   "version": "1.0.0",
   "object_type": "D2FileAsset",
-  "display_name": "文件库与共享权限受控写入",
-  "business_definition": "文件库与共享权限受控写入",
+  "display_name": "受控重命名共享文件并记录 AI 投影",
+  "business_definition": "受控重命名共享文件并记录 AI 双轨投影（经 D2BusinessDelegate 委派 file.share，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: workbench:file:save"
   ],
   "effects": [
-    "D2FileAsset mutated by d2209.save",
-    "emit D2FileShared"
+    "经 D2BusinessDelegate 调用 file.share 重命名真实文件数据并记录 D2 AI 投影",
+    "emit D2FileShared 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

@@ -1,13 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "删除用户入参",
+  "description": "删除用户入参（写操作；userIds 数组或逗号字符串，或单 userId/id；需 system:user:remove 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "单个待删除用户ID兼容字段"
+    },
+    "userIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "待删除用户ID列表（也可传逗号分隔字符串）"
+    },
+    "userId": {
+      "type": ["string", "integer"],
+      "description": "单个待删除用户ID"
     }
   },
   "additionalProperties": true

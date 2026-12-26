@@ -1,0 +1,1123 @@
+{
+  "date": "2026-12-26T01:35:05.491Z",
+  "base": "http://localhost:9527",
+  "viewport": "1440x900",
+  "chromeExecutable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "loginMode": "dev-auto-login via VITE_AUTO_LOGIN (.env.dev.local, vite --mode dev)，脚本不代填登录页凭据；临时非超管账号口令取同一 dev 环境变量来源且不写入产物",
+  "mode": "clean (no PATCH_SHARED_MODULES)",
+  "uniquePrefix": "uiverify-20261226093121-x5hl",
+  "needHuman": null,
+  "runError": null,
+  "flowErrors": [],
+  "summary": {
+    "total": 48,
+    "pass": 48,
+    "fail": 0,
+    "skip": 0
+  },
+  "steps": [
+    {
+      "id": "UI-FIX-01",
+      "page": "/ai/ui-schema-admin",
+      "action": "分享 token 解析：填入合成无效 token（uiv_000…）点击「解析预览」",
+      "expected": "请求被业务拒绝（HTTP 200 / code 500 / msg=[UI_SHARE_NOT_FOUND]）；界面仅 1 条中文 toast「分享链接不存在或已失效」；无英文 the backend request error；无 consoleErrors/pageErrors",
+      "actual": "HTTP 200 / code 500 / msg [UI_SHARE_NOT_FOUND]；toast 数量=1，内容=\"分享链接不存在或已失效\"；结果框=无",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/ui-schema/shared/***",
+          "status": 200,
+          "code": 500,
+          "msg": "[UI_SHARE_NOT_FOUND]"
+        }
+      ],
+      "verdict": "pass",
+      "note": "修复前：2 条 toast（\"[UI_SHARE_NOT_FOUND]\" + \"the backend request error\"）；修复后：1 条中文 toast。有效分享 token 成功路径见 UI-07。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-01",
+      "page": "/ai/ui-schema-admin",
+      "action": "生成与校验：填写视图名称 uiverify-20261226093121-x5hl-ui1，无动作 Schema，发布开关开，点击「保存为视图」",
+      "expected": "POST /ui-schema/views 成功；返回 viewId、status=PUBLISHED、version=1、invalidated=false；toast 提示已保存",
+      "actual": "viewId=22；status=PUBLISHED；version=1；invalidated=false；toast=分享链接不存在或已失效 / 视图「uiverify-20261226093121-x5hl-ui1」已保存为 #22（已发布，v1）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/ui-schema/views",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "Schema 仅含 text/section，无动作绑定，不触发策略决策日志。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-02",
+      "page": "/ai/ui-schema-admin",
+      "action": "视图列表：视图1行点击「编辑」，修改 Schema 为 v2，点击「保存更新」",
+      "expected": "PUT /ui-schema/views/{id} 成功；version 递增为 2；invalidated=true；旧分享/固定失效提示",
+      "actual": "viewId=22；version=2；status=PUBLISHED；invalidated=true；toast=已更新为 v2（旧分享与固定引用已失效，需重新固定/分享）",
+      "api": [
+        {
+          "method": "PUT",
+          "path": "/dev-api/ui-schema/views/22",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "更新接口将 invalidated 置 true 并清空 shareToken（旧分享与固定引用失效）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-03",
+      "page": "/ai/ui-schema-admin",
+      "action": "视图列表：检查编辑后的视图1行操作按钮",
+      "expected": "记录实际状态：invalidated=true 后「固定」「分享」按钮不再出现（设计为旧固定/分享失效后需重新创建视图）",
+      "actual": "视图1行显示「已失效」；固定按钮数=0，分享按钮数=0；行文本=\"uiverify-20261226093121-x5hl-ui1 #22 · owner 1 v2 已发布 未固定 已失效 - /workai/legacy 预览 编辑\"",
+      "api": [],
+      "verdict": "pass",
+      "note": "观察项：后端 update() 无条件设置 invalidated=true 且无清除入口，编辑后的视图无法再固定/分享；因此固定与分享在新建视图2上验证（UI-04~UI-09）。是否属于产品缺陷建议后续评审。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-04",
+      "page": "/ai/ui-schema-admin",
+      "action": "生成与校验：填写视图名称 uiverify-20261226093121-x5hl-ui2，Schema v2，发布开关开，点击「保存为视图」",
+      "expected": "POST /ui-schema/views 成功；返回 viewId、status=PUBLISHED、version=1、invalidated=false",
+      "actual": "viewId=23；status=PUBLISHED；version=1；invalidated=false；toast=视图「uiverify-20261226093121-x5hl-ui2」已保存为 #23（已发布，v1）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/ui-schema/views",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-05",
+      "page": "/ai/ui-schema-admin",
+      "action": "视图列表：视图2行点击「固定」→ Popconfirm 确认",
+      "expected": "POST /ui-schema/views/{id}/pin 成功；返回 pinned=true；toast「已固定」",
+      "actual": "pinned=true；toast=已固定「uiverify-20261226093121-x5hl-ui2」",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/ui-schema/views/23/pin",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-06",
+      "page": "/ai/ui-schema-admin",
+      "action": "视图列表：视图2行点击「分享」→ 公开可见开关开 → 点击「创建分享」→ 关闭弹窗",
+      "expected": "POST /ui-schema/views/{id}/share 成功；返回 shareToken（uiv_ 前缀，产物脱敏）与 shareUrl；toast「分享已创建」",
+      "actual": "shareToken=uiv_***（已脱敏，长度 52）；shareUrl=/ui/shared/uiv_***；aclInherited=true；aclNarrowed=false；toast=分享已创建",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/ui-schema/views/23/share",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "shareToken 仅在内存中用于后续解析输入，产物不记录真实值。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-07",
+      "page": "/ai/ui-schema-admin",
+      "action": "分享 token 解析：填入有效未过期 shareToken，点击「解析预览」",
+      "expected": "GET /ui-schema/shared/{token} 成功（code 200）；返回视图2名称/版本/schema；页面渲染标签与 UiSchemaRenderer 预览；无错误 toast",
+      "actual": "HTTP 200 / code 200；name=uiverify-20261226093121-x5hl-ui2；version=1；status=PUBLISHED；aclInherited=true；预览文本=\"uiverify schema v2 验证区块 uiverify 校验内容 uiverify-20261226093121-x5hl-ui2\"；截图=ui-schema-admin-ext.png",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/ui-schema/shared/***",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "输入框已在截图前清空；产物不包含真实 shareToken。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-08",
+      "page": "/ai/ui-schema-admin",
+      "action": "视图列表：视图2行点击「撤销分享」→ Popconfirm 确认",
+      "expected": "POST /ui-schema/views/{id}/revoke 成功；revoked=true；列表刷新后该行不再展示 shareToken；toast「已撤销」",
+      "actual": "revoked=true；列表行不再含 uiv_ 分享 token；toast=已撤销「uiverify-20261226093121-x5hl-ui2」的分享",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/ui-schema/views/23/revoke",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "撤销后 share_token 列被后端显式置空。",
+      "cleanup": "-"
+    },
+    {
+      "id": "UI-09",
+      "page": "/ai/ui-schema-admin",
+      "action": "分享 token 解析：对同一已撤销 token 再次点击「解析预览」",
+      "expected": "GET /ui-schema/shared/{token} 业务拒绝（code 500 / UI_SHARE_NOT_FOUND）；仅 1 条中文 toast「分享链接不存在或已失效」；不渲染预览",
+      "actual": "HTTP 200 / code 500 / msg [UI_SHARE_NOT_FOUND]；toast 数量=1，内容=\"分享链接不存在或已失效\"；旧预览已清空",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/ui-schema/shared/***",
+          "status": 200,
+          "code": 500,
+          "msg": "[UI_SHARE_NOT_FOUND]"
+        }
+      ],
+      "verdict": "pass",
+      "note": "真实撤销 token 走拒绝路径，验证 A 修复（单条中文提示、无英文占位、无 [CODE] 透出）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-01",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：点击「新建文档」，填写唯一前缀标题与正文，点击「保存」",
+      "expected": "POST /knowledge/docs 成功；返回 docId、status=DRAFT、version=1；toast 提示已创建；列表出现新文档行",
+      "actual": "docId=49；status=DRAFT；version=1；toast=文档已创建并完成切片索引",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/knowledge/docs",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "标题与来源（manual）唯一前缀，不触发同标题/同来源冲突。",
+      "cleanup": "待清理：sys_knowledge_doc/chunk/version 中 doc_id=49"
+    },
+    {
+      "id": "KB-02",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「编辑」，修改标题/正文后点击「保存」",
+      "expected": "PUT /knowledge/docs/{id} 成功；version 递增为 2；status 回到 DRAFT",
+      "actual": "docId=49；version=2；status=DRAFT；title=uiverify-20261226093121-x5hl-kb-v2；toast=文档已更新，版本 +1 并回到草稿状态",
+      "api": [
+        {
+          "method": "PUT",
+          "path": "/dev-api/knowledge/docs/49",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-03",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「审核通过」→ Popconfirm 确认",
+      "expected": "POST /knowledge/docs/{id}/review?approve=true 成功；status=REVIEWED；toast 提示已审核通过",
+      "actual": "path=/dev-api/knowledge/docs/49/review?approve=true；status=REVIEWED；toast=已审核通过，当前状态：已审核",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/knowledge/docs/49/review?approve=true",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-04",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「发布」→ Popconfirm 确认",
+      "expected": "POST /knowledge/docs/{id}/publish 成功；status=PUBLISHED；version=2；toast 提示已发布",
+      "actual": "status=PUBLISHED；version=2；toast=已发布，当前版本 v2",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/knowledge/docs/49/publish",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "发布生成 v2 版本快照（sys_knowledge_version）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-05",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「编辑」，修改正文为 v3 后点击「保存」",
+      "expected": "PUT /knowledge/docs/{id} 成功；version=3；status=DRAFT",
+      "actual": "version=3；status=DRAFT；title=uiverify-20261226093121-x5hl-kb-v3",
+      "api": [
+        {
+          "method": "PUT",
+          "path": "/dev-api/knowledge/docs/49",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-06",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「审核通过」→ 确认",
+      "expected": "POST review 成功；status=REVIEWED；version=3",
+      "actual": "status=REVIEWED；version=3",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/knowledge/docs/49/review?approve=true",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-07",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「发布」→ 确认",
+      "expected": "POST publish 成功；status=PUBLISHED；version=3",
+      "actual": "status=PUBLISHED；version=3",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/knowledge/docs/49/publish",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "v2、v3 快照均已生成。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-08",
+      "page": "/ai/knowledge-ops",
+      "action": "文档管理：文档 #49 行点击「回滚」→ 目标版本填 2 → 点击「确认回滚」",
+      "expected": "POST /knowledge/docs/{id}/rollback?toVersion=2 成功；version=4；rolledBackFrom=2；status=PUBLISHED；标题/内容恢复为 v2 快照；toast 提示已回滚",
+      "actual": "version=4；rolledBackFrom=2；status=PUBLISHED；title=uiverify-20261226093121-x5hl-kb-v2；DB=4|PUBLISHED|2|uiverify-20261226093121-x5hl-kb-v2；toast=已回滚到 v2，当前版本变为 v4（已重新索引）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/knowledge/docs/49/rollback?toVersion=2",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "回滚目标 v2 为真实历史快照；回滚后当前版本 v4、内容恢复为 v2。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-09",
+      "page": "/ai/knowledge-ops",
+      "action": "检索与问答：TopK=5，输入「报销」点击「检索」",
+      "expected": "GET /knowledge/search?query=报销&limit=5 成功；返回条数 count=5（或界面「命中 N 条」与响应一致）",
+      "actual": "limit=5；count=5；cacheHit=false；界面显示「命中 5 条」",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/search?query=报销&limit=5",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "TopK 基线（limit=5）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-10",
+      "page": "/ai/knowledge-ops",
+      "action": "检索与问答：保持「报销」，TopK 改为 2，再次点击「检索」",
+      "expected": "GET /knowledge/search?query=报销&limit=2 成功；返回条数变为 2（小于 limit=5 的条数）；界面「命中 2 条」",
+      "actual": "limit=2；count=2（limit=5 时为 5）；cacheHit=false；界面显示「命中 2 条」",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/search?query=报销&limit=2",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "缓存 key 含 limit，更换 TopK 不命中旧缓存，返回条数随 TopK 变化。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-11",
+      "page": "/ai/knowledge-ops",
+      "action": "缓存与注入检测：点击「刷新缓存统计」，记录基线 hits/misses",
+      "expected": "GET /knowledge/cache/stats 成功；读取 hits/misses 基线",
+      "actual": "hits=5；misses=20；size=2；ttlSeconds=30；cacheType=exact_query_cache",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/cache/stats",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "缓存 TTL=30s，后续两次重复检索需在 TTL 内完成。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-12",
+      "page": "/ai/knowledge-ops",
+      "action": "检索与问答：输入唯一 query「uiverify-20261226093121-x5hl-cache-x5hl」，TopK=5，点击「检索」",
+      "expected": "GET /knowledge/search 成功；cacheHit=false（未命中）；界面显示「缓存 未命中」",
+      "actual": "cacheHit=false；count=5；界面显示「缓存 未命中」",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/search?query=uiverify-20261226093121-x5hl-cache-x5hl&limit=5",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-13",
+      "page": "/ai/knowledge-ops",
+      "action": "检索与问答：不修改输入，再次点击「检索」（TTL 30s 内）",
+      "expected": "GET /knowledge/search 成功；cacheHit=true（命中缓存）；界面显示「缓存 命中」；返回条数一致",
+      "actual": "cacheHit=true；count=5；界面显示「缓存 命中」",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/search?query=uiverify-20261226093121-x5hl-cache-x5hl&limit=5",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-14",
+      "page": "/ai/knowledge-ops",
+      "action": "缓存与注入检测：再次点击「刷新缓存统计」，校验 hits/misses 增量",
+      "expected": "GET /knowledge/cache/stats 成功；hits=5+1、misses=20+1（miss 不再增加，命中仅 +1）",
+      "actual": "hits 5→6（+1）；misses 20→21（+1）",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/cache/stats",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "唯一 query 首次未命中（miss+1）→ 重复请求命中缓存（hit+1，miss 不再增加）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-15",
+      "page": "/ai/knowledge-ops",
+      "action": "检索与问答：清空检索关键词，点击「检索」",
+      "expected": "客户端提示「请输入检索关键词」；不发起 GET /knowledge/search；无 5xx",
+      "actual": "toast=\"请输入检索关键词\"；新增 /knowledge/search 请求数=0",
+      "api": [],
+      "verdict": "pass",
+      "note": "前端 runSearch 空值直接 return，未发请求、无 5xx。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-16",
+      "page": "/ai/knowledge-ops",
+      "action": "检索与问答：清空提问内容，点击「提问」",
+      "expected": "客户端提示「请输入提问内容」；不发起 GET /knowledge/ask；无 5xx",
+      "actual": "toast=\"请输入提问内容\"；新增 /knowledge/ask 请求数=0",
+      "api": [],
+      "verdict": "pass",
+      "note": "前端 runAsk 空值直接 return，未发请求、无 5xx。",
+      "cleanup": "-"
+    },
+    {
+      "id": "KB-CLEANUP",
+      "page": "/ai/knowledge-ops",
+      "action": "清理：删除本次创建的文档 doc_id=49 及其 chunk/version 行",
+      "expected": "清理执行后 sys_knowledge_doc/chunk/version 中该 doc_id 计数均为 0",
+      "actual": "清理前 chunk=1/version=2/doc=1 → 清理后 0/0/0（DELETE 1; DELETE 2; DELETE 1）",
+      "api": [],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "sys_knowledge_chunk/version/doc 按 doc_id 删除完成，count=0"
+    },
+    {
+      "id": "POL-00",
+      "page": "/ai/policy-admin",
+      "action": "创建 2 个临时非超管账号（uiverify_u1_26093121x5hl / uiverify_u2_26093121x5hl，映射既有角色 3「本部门及以下」，具 system:config:list/edit）并用 dev 环境账号口令通过 /auth/login 登录",
+      "expected": "SQL 插入成功（2 行 sys_user + 2 行 sys_user_role）；两次 POST /auth/login 均 code=200 且返回 access_token（仅内存保存，不记录）",
+      "actual": "创建账号 user_id=991798248681613/991798248681614（username 唯一前缀 uiverify_）；SQL=INSERT 0 1 ; INSERT 0 1 ; INSERT 0 1 ; INSERT 0 1；登录结果=uiverify_u1_26093121x5hl:HTTP 200/code 200/token=已获取(已脱敏)；uiverify_u2_26093121x5hl:HTTP 200/code 200/token=已获取(已脱敏)",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/login",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/login",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "口令来源：.env.dev.local 的 dev 自动登录口令（sys_user 中 admin 与临时账号密码哈希同源）；口令与令牌不写入任何产物。",
+      "cleanup": "待清理：sys_user(2) / sys_user_role(2) / sys_logininfor(uiverify_%)"
+    },
+    {
+      "id": "POL-01",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：创建草稿 code=uiverify.20261226093121.x5hl.allow version=1.0.0 effect=ALLOW priority=100，DSL actions=[uiverify.action.20261226093121.x5hl] conditions=[tenantId EXISTS]",
+      "expected": "POST /policy/kernel/policies 成功；status=DRAFT；effect=ALLOW；返回 policyId；会话快照出现该策略",
+      "actual": "policyId=35；status=DRAFT；effect=ALLOW；priority=100；toast=已创建草稿 uiverify.20261226093121.x5hl.allow@1.0.0（优先级 100，ALLOW）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "策略 code 唯一前缀，仅操作本策略。",
+      "cleanup": "待清理：sys_policy_definition code=uiverify.20261226093121.x5hl.allow"
+    },
+    {
+      "id": "POL-02",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：策略 uiverify.20261226093121.x5hl.allow 行点击「测试」打开条件试算，facts={\"tenantId\":1}，点击「执行试算」",
+      "expected": "POST /policies/{code}/1.0.0/test 成功；matched=true；decision=ALLOW；弹窗显示 matched：是 / effect：ALLOW / decision：ALLOW",
+      "actual": "matched=true；effect=ALLOW；decision=ALLOW；弹窗结果=\"matched：是 effect：ALLOW decision：ALLOW\"",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/test",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "facts 含 tenantId 满足 EXISTS 条件 → matched=true 分支。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-03",
+      "page": "/ai/policy-admin",
+      "action": "条件试算弹窗：facts 改为 {}，再次点击「执行试算」，随后关闭弹窗",
+      "expected": "matched=false；decision=NO_MATCH；弹窗显示 matched：否 / decision：NO_MATCH",
+      "actual": "matched=false；effect=ALLOW；decision=NO_MATCH；弹窗结果=\"matched：否 effect：ALLOW decision：NO_MATCH\"",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/test",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "默认空 facts 不满足 EXISTS 条件 → 不匹配分支仍正常。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-04",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：策略 uiverify.20261226093121.x5hl.allow 行点击「提交审批」",
+      "expected": "POST /policies/{code}/1.0.0/submit 成功；status=PENDING_APPROVAL；toast 提示已提交审批（待审批）",
+      "actual": "status=PENDING_APPROVAL；toast=已提交审批：uiverify.20261226093121.x5hl.allow@1.0.0（待审批）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/submit",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-05",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：策略 uiverify.20261226093121.x5hl.allow 行点击「审批」→ Popconfirm 确认（当前登录账号 admin 为创建人，尝试自审）",
+      "expected": "POST approve 被业务拒绝（HTTP 200 / code 500 / [POLICY_DUAL_APPROVAL_REQUIRED]）；界面弹出可读中文提示（含「需两名不同审批人」）；状态保持 PENDING_APPROVAL",
+      "actual": "HTTP 200 / code 500 / msg=[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审；toast 数量=2，内容=\"[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审 | 需两名不同审批人审批且不能自审\"；行状态保持待审批",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/approve",
+          "status": 200,
+          "code": 500,
+          "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审"
+        }
+      ],
+      "verdict": "pass",
+      "note": "自审拦截生效；因请求层全局提示与页面 catch 提示同时存在，此处出现 2 条提示（均含中文，属已记录的同类双 toast 观察项，未在本次最小修复范围内扩大改动）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-06",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：按 code/version 操作区保持 uiverify.20261226093121.x5hl.allow / 1.0.0，点击「回滚激活」→ Popconfirm 确认",
+      "expected": "POST rollback 被业务拒绝（code 500 / [POLICY_ROLLBACK_FORBIDDEN]）；提示「未审批通过的版本不可回滚」；状态保持 PENDING_APPROVAL",
+      "actual": "HTTP 200 / code 500 / msg=[POLICY_ROLLBACK_FORBIDDEN] 未审批版本不可回滚；toast=\"[POLICY_ROLLBACK_FORBIDDEN] 未审批版本不可回滚 | 未审批通过的版本不可回滚\"",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/rollback",
+          "status": 200,
+          "code": 500,
+          "msg": "[POLICY_ROLLBACK_FORBIDDEN] 未审批版本不可回滚"
+        }
+      ],
+      "verdict": "pass",
+      "note": "未审批(PENDING_APPROVAL)版本不可回滚。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-07",
+      "page": "/ai/policy-admin",
+      "action": "API（账号 uiverify_u1_26093121x5hl，非超管）: POST /policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/approve",
+      "expected": "code 200；pendingApprovals=1；status=PENDING_APPROVAL；approvedBy1=临时账号#1 user_id",
+      "actual": "pendingApprovals=1；status=PENDING_APPROVAL；approvedBy1=991798248681613（非超管临时账号#1）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/approve",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-08",
+      "page": "/ai/policy-admin",
+      "action": "API（账号 uiverify_u2_26093121x5hl，非超管）: POST /policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/approve",
+      "expected": "code 200；pendingApprovals=0；status=ACTIVE；approvedBy2=临时账号#2 user_id；DB 校验一致",
+      "actual": "pendingApprovals=0；status=ACTIVE；approvedBy1=991798248681613；approvedBy2=991798248681614；DB=ACTIVE|991798248681613|991798248681614",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/approve",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "双人审批（两名不同非创建人审批人）完成 → ACTIVE。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-09",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：按 code/version 操作区保持 uiverify.20261226093121.x5hl.allow / 1.0.0，点击「回滚激活」→ Popconfirm 确认",
+      "expected": "POST rollback 成功（code 200）；status=ACTIVE；toast「已回滚激活：…（生效中）」；DB status=ACTIVE",
+      "actual": "status=ACTIVE；activatedAt=2026-12-26 09:33:49；DB=ACTIVE；toast=已回滚激活：uiverify.20261226093121.x5hl.allow@1.0.0（生效中）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.allow/1.0.0/rollback",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "已审批 ACTIVE 版本回滚激活成功（同 code 其他 ACTIVE 版本会被弃用；本 code 仅此一版）。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-10",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：创建 DENY 策略草稿 code=uiverify.20261226093121.x5hl.deny version=1.0.0 effect=DENY priority=110，DSL conditions=[risk EQ high]",
+      "expected": "POST /policy/kernel/policies 成功；status=DRAFT；effect=DENY；priority=110",
+      "actual": "policyId=36；status=DRAFT；effect=DENY；priority=110；toast=已创建草稿 uiverify.20261226093121.x5hl.deny@1.0.0（优先级 110，DENY）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "DENY 策略条件为 risk EQ high，用于决策模拟 DENY 分支。",
+      "cleanup": "待清理：sys_policy_definition code=uiverify.20261226093121.x5hl.deny"
+    },
+    {
+      "id": "POL-11",
+      "page": "/ai/policy-admin",
+      "action": "策略管理：策略 uiverify.20261226093121.x5hl.deny 行点击「提交审批」",
+      "expected": "POST submit 成功；status=PENDING_APPROVAL",
+      "actual": "status=PENDING_APPROVAL",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.deny/1.0.0/submit",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-12",
+      "page": "/ai/policy-admin",
+      "action": "API（临时非超管账号#1）: POST /policies/uiverify.20261226093121.x5hl.deny/1.0.0/approve",
+      "expected": "code 200；pendingApprovals=1；status=PENDING_APPROVAL",
+      "actual": "pendingApprovals=1；status=PENDING_APPROVAL",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.deny/1.0.0/approve",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-13",
+      "page": "/ai/policy-admin",
+      "action": "API（临时非超管账号#2）: POST /policies/uiverify.20261226093121.x5hl.deny/1.0.0/approve",
+      "expected": "code 200；pendingApprovals=0；status=ACTIVE",
+      "actual": "pendingApprovals=0；status=ACTIVE；approvedBy1=991798248681613；approvedBy2=991798248681614",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/policies/uiverify.20261226093121.x5hl.deny/1.0.0/approve",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-14",
+      "page": "/ai/policy-admin",
+      "action": "决策模拟：action=uiverify.action.20261226093121.x5hl，resourceId=uiverify-res-20261226093121-x5hl，correlationId=uiverify-corr-20261226093121-x5hl-allow，facts={}，点击「执行决策」",
+      "expected": "POST /policy/kernel/decide 成功；decision=ALLOW；reason=policy matched；命中策略 uiverify.20261226093121.x5hl.allow@1.0.0；签发 capabilityToken（仅内存，不记录）",
+      "actual": "decision=ALLOW；reason=policy matched；policy=uiverify.20261226093121.x5hl.allow@1.0.0；decisionId=6711；capabilityToken=cap_***（已脱敏）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/decide",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "ALLOW 分支：自建 ALLOW 策略命中（无 DENY 条件命中）；令牌值仅内存保存用于后续验证，不记录。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-15",
+      "page": "/ai/policy-admin",
+      "action": "决策模拟：facts={\"risk\":\"high\"}，correlationId=uiverify-corr-20261226093121-x5hl-deny，其余不变，点击「执行决策」",
+      "expected": "decision=DENY；reason=policy denied；命中策略 uiverify.20261226093121.x5hl.deny@1.0.0；不签发能力令牌；界面显示 DENY 与未签发提示",
+      "actual": "decision=DENY；reason=policy denied；policy=uiverify.20261226093121.x5hl.deny@1.0.0；decisionId=6712；capabilityToken=无；截图=policy-admin-ext.png",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/decide",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "DENY 分支：自建 DENY 策略（priority 110）条件 risk=high 命中优先拒绝；结果框无令牌，截图安全。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-16",
+      "page": "/ai/policy-admin",
+      "action": "能力令牌验证：填入 ALLOW 决策返回的 capabilityToken、action 与 resourceId，点击「验证令牌」",
+      "expected": "POST /policy/kernel/tokens/verify 成功；valid=true；reason=ok；界面显示「令牌有效」",
+      "actual": "valid=true；reason=ok；action=uiverify.action.20261226093121.x5hl；resourceId=uiverify-res-20261226093121-x5hl；界面「令牌有效」",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/tokens/verify",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-17",
+      "page": "/ai/policy-admin",
+      "action": "能力令牌验证：保持令牌与 action，resourceId 改为不一致值，点击「验证令牌」",
+      "expected": "valid=false；reason=expired_or_scope_mismatch；界面显示「令牌无效」",
+      "actual": "valid=false；reason=expired_or_scope_mismatch；resourceId 不一致被拒绝",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/tokens/verify",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-18",
+      "page": "/ai/policy-admin",
+      "action": "能力令牌验证：令牌改为乱造值（cap_000…），清空 resourceId，点击「验证令牌」",
+      "expected": "valid=false；reason=not_found；界面显示「令牌无效」",
+      "actual": "valid=false；reason=not_found；乱造令牌被拒绝",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/tokens/verify",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-19",
+      "page": "/ai/policy-admin",
+      "action": "构造过期令牌：SQL 将本次 ALLOW 决策行（唯一 correlationId）的 token_expires_at 设为 1 小时前；再用原令牌+正确 action/resourceId 点击「验证令牌」",
+      "expected": "UPDATE 恰好 1 行；POST tokens/verify 返回 valid=false；reason=expired_or_scope_mismatch；界面显示「令牌无效」",
+      "actual": "SQL=UPDATE 1；valid=false；reason=expired_or_scope_mismatch；过期令牌被拒绝",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/tokens/verify",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "仅修改本脚本创建的决策日志行（correlation_id 唯一前缀），该行后续随清理删除。",
+      "cleanup": "-"
+    },
+    {
+      "id": "POL-20",
+      "page": "/ai/policy-admin",
+      "action": "API（临时非超管账号#1 令牌）: POST /policy/kernel/rbac/mask，fields=[\"phone\",\"email\",\"salary\"]",
+      "expected": "code 200；masked=true；maskedFields=[phone,email,salary]；fields 三个值均为 ***（实际脱敏值）",
+      "actual": "masked=true；maskedFields=phone,email,salary；fields={\"phone\":\"***\",\"email\":\"***\",\"salary\":\"***\"}（非超管临时账号#1，API 登录验证）",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/dev-api/policy/kernel/rbac/mask",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功"
+        }
+      ],
+      "verdict": "pass",
+      "note": "页面在 admin 超管下「未触发脱敏」（主交互报告已覆盖）；此处用非超管 token 调同一后端端点验证实际脱敏值，不伪造。",
+      "cleanup": "-"
+    }
+  ],
+  "screenshots": [
+    "ui-schema-admin-ext.png",
+    "knowledge-ops-ext.png",
+    "policy-admin-ext.png"
+  ],
+  "consoleErrors": [],
+  "consoleErrorsRelevant": [],
+  "pageErrors": [],
+  "failedRequests": [
+    {
+      "method": "POST",
+      "url": "/dev-api/auth/refresh/establish",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "/dev-api/fe/im/transport/sse/connect?ticket=***&instanceId=cfc943c7-601e-4e84-9bf6-e055ccd8699c",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "url": "/dev-api/auth/refresh/establish",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "/dev-api/fe/im/transport/sse/connect?ticket=***&instanceId=cfc943c7-601e-4e84-9bf6-e055ccd8699c",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "cleanup": {
+    "created": {
+      "kbDocId": "49",
+      "kbTitle": "uiverify-20261226093121-x5hl-kb-v1",
+      "uiSchemaViews": [
+        {
+          "label": "view1",
+          "id": "22",
+          "name": "uiverify-20261226093121-x5hl-ui1"
+        },
+        {
+          "label": "view2",
+          "id": "23",
+          "name": "uiverify-20261226093121-x5hl-ui2"
+        }
+      ],
+      "policyCodes": [
+        "uiverify.20261226093121.x5hl.allow",
+        "uiverify.20261226093121.x5hl.deny"
+      ],
+      "decisionCorrelationPrefix": "uiverify-corr-20261226093121-x5hl",
+      "tempUsers": [
+        {
+          "userId": 991798248681613,
+          "userName": "uiverify_u1_26093121x5hl"
+        },
+        {
+          "userId": 991798248681614,
+          "userName": "uiverify_u2_26093121x5hl"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "label": "knowledge 清理前计数",
+        "sql": "select (select count(*) from sys_knowledge_doc where doc_id=49)||'|'||(select count(*) from sys_knowledge_chunk where doc_id=49)||'|'||(select count(*) from sys_knowledge_version where doc_id=49)",
+        "output": "0|0|0"
+      },
+      {
+        "label": "删除 knowledge chunks",
+        "sql": "delete from sys_knowledge_chunk where doc_id=49",
+        "output": "DELETE 0"
+      },
+      {
+        "label": "删除 knowledge versions",
+        "sql": "delete from sys_knowledge_version where doc_id=49",
+        "output": "DELETE 0"
+      },
+      {
+        "label": "删除 knowledge doc",
+        "sql": "delete from sys_knowledge_doc where doc_id=49",
+        "output": "DELETE 0"
+      },
+      {
+        "label": "knowledge 清理后计数(doc|chunk|version)",
+        "sql": "select (select count(*) from sys_knowledge_doc where doc_id=49)||'|'||(select count(*) from sys_knowledge_chunk where doc_id=49)||'|'||(select count(*) from sys_knowledge_version where doc_id=49)",
+        "output": "0|0|0"
+      },
+      {
+        "label": "ui-schema 清理前计数",
+        "sql": "select count(*) from sys_ui_schema_view where view_id in (22,23)",
+        "output": "2"
+      },
+      {
+        "label": "删除 ui-schema views",
+        "sql": "delete from sys_ui_schema_view where view_id in (22,23)",
+        "output": "DELETE 2"
+      },
+      {
+        "label": "ui-schema 清理后计数",
+        "sql": "select count(*) from sys_ui_schema_view where view_id in (22,23)",
+        "output": "0"
+      },
+      {
+        "label": "policy decision log 清理前计数",
+        "sql": "select count(*) from sys_policy_decision_log where correlation_id like 'uiverify-corr-20261226093121-x5hl%'",
+        "output": "2"
+      },
+      {
+        "label": "删除 policy decision log（唯一前缀 correlation_id）",
+        "sql": "delete from sys_policy_decision_log where correlation_id like 'uiverify-corr-20261226093121-x5hl%'",
+        "output": "DELETE 2"
+      },
+      {
+        "label": "policy decision log 清理后计数",
+        "sql": "select count(*) from sys_policy_decision_log where correlation_id like 'uiverify-corr-20261226093121-x5hl%'",
+        "output": "0"
+      },
+      {
+        "label": "policy definition 清理前计数",
+        "sql": "select count(*) from sys_policy_definition where code like 'uiverify.20261226093121.x5hl%'",
+        "output": "2"
+      },
+      {
+        "label": "删除 policy definition（唯一前缀 code）",
+        "sql": "delete from sys_policy_definition where code like 'uiverify.20261226093121.x5hl%'",
+        "output": "DELETE 2"
+      },
+      {
+        "label": "policy definition 清理后计数",
+        "sql": "select count(*) from sys_policy_definition where code like 'uiverify.20261226093121.x5hl%'",
+        "output": "0"
+      },
+      {
+        "label": "登出临时账号 uiverify_u1_26093121x5hl",
+        "sql": "-",
+        "output": "HTTP 200 code 200"
+      },
+      {
+        "label": "登出临时账号 uiverify_u2_26093121x5hl",
+        "sql": "-",
+        "output": "HTTP 200 code 200"
+      },
+      {
+        "label": "临时账号登录审计清理前计数",
+        "sql": "select count(*) from sys_logininfor where user_name in ('uiverify_u1_26093121x5hl','uiverify_u2_26093121x5hl')",
+        "output": "2"
+      },
+      {
+        "label": "删除临时账号登录审计",
+        "sql": "delete from sys_logininfor where user_name in ('uiverify_u1_26093121x5hl','uiverify_u2_26093121x5hl')",
+        "output": "DELETE 2"
+      },
+      {
+        "label": "删除临时账号角色映射",
+        "sql": "delete from sys_user_role where user_id in (991798248681613,991798248681614)",
+        "output": "DELETE 2"
+      },
+      {
+        "label": "删除临时账号",
+        "sql": "delete from sys_user where user_id in (991798248681613,991798248681614)",
+        "output": "DELETE 2"
+      },
+      {
+        "label": "临时账号清理后计数(user_role|user|login)",
+        "sql": "select (select count(*) from sys_user_role where user_id in (991798248681613,991798248681614))||'|'||(select count(*) from sys_user where user_id in (991798248681613,991798248681614))||'|'||(select count(*) from sys_logininfor where user_name in ('uiverify_u1_26093121x5hl','uiverify_u2_26093121x5hl'))",
+        "output": "0|0|0"
+      },
+      {
+        "label": "清理早期试登失败审计行（精确 info_id，按字符串）",
+        "sql": "delete from sys_logininfor where info_id::text in ('2136544859451797505','2136544898265886722','2136544899582898178')",
+        "output": "DELETE 0"
+      },
+      {
+        "label": "早期试登失败审计行剩余计数",
+        "sql": "select count(*) from sys_logininfor where info_id::text in ('2136544859451797505','2136544898265886722','2136544899582898178')",
+        "output": "0"
+      }
+    ],
+    "residue": [
+      {
+        "label": "knowledge doc/chunk/version 残留",
+        "sql": "select (select count(*) from sys_knowledge_doc where doc_id=49)||'|'||(select count(*) from sys_knowledge_chunk where doc_id=49)||'|'||(select count(*) from sys_knowledge_version where doc_id=49)",
+        "output": "0|0|0"
+      },
+      {
+        "label": "ui-schema view 残留",
+        "sql": "select count(*) from sys_ui_schema_view where view_id in (22,23)",
+        "output": "0"
+      },
+      {
+        "label": "policy definition 残留(唯一前缀)",
+        "sql": "select count(*) from sys_policy_definition where code like 'uiverify.20261226093121.x5hl%'",
+        "output": "0"
+      },
+      {
+        "label": "policy decision log 残留(唯一前缀)",
+        "sql": "select count(*) from sys_policy_decision_log where correlation_id like 'uiverify-corr-20261226093121-x5hl%'",
+        "output": "0"
+      },
+      {
+        "label": "临时账号残留(user|user_role|login)",
+        "sql": "select (select count(*) from sys_user where user_id in (991798248681613,991798248681614))||'|'||(select count(*) from sys_user_role where user_id in (991798248681613,991798248681614))||'|'||(select count(*) from sys_logininfor where user_name in ('uiverify_u1_26093121x5hl','uiverify_u2_26093121x5hl'))",
+        "output": "0|0|0"
+      }
+    ],
+    "pass": true
+  },
+  "sensitiveScan": {
+    "capabilityToken": 0,
+    "shareToken": 0,
+    "jwtLike": 0,
+    "longHex": 0,
+    "bearer": 0,
+    "totalHits": 0
+  }
+}

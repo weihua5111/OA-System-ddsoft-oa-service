@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "procId": {
+      "type": "string",
+      "description": "流程定义ID或模型ID（与procKey二选一）"
+    },
+    "procKey": {
+      "type": "string",
+      "description": "流程定义Key（与procId二选一）"
+    },
+    "title": {
+      "type": "string",
+      "description": "申请标题，不超过200字"
+    },
+    "businessType": {
+      "type": "string",
+      "description": "业务类型，可空"
+    },
+    "variables": {
+      "type": "object",
+      "description": "流程变量键值对，可空"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "additionalProperties": false
+}

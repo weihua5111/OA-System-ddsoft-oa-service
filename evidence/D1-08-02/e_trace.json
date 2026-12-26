@@ -1,13 +1,268 @@
 {
   "task": "D1-08-02",
   "status": "passed",
-  "kpiEndpoint": "GET /digital-employees/{code}/kpi",
-  "fields": [
+  "timestamp": "2026-12-25T09:13:58+08:00",
+  "endpointTemplate": "GET /digital-employees/{code}/kpi",
+  "kpiEndpoints": [
+    {
+      "positionCode": "approval-assistant",
+      "http": 200,
+      "code": 200,
+      "status": "GRAY",
+      "evalSuite": "golden-approval-assistant-v1",
+      "level": "L3",
+      "scenario": "approval",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-approval-assistant-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "contract-reviewer",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-contract-reviewer-v1",
+      "level": "L3",
+      "scenario": "contract",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-contract-reviewer-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "ticket-dispatcher",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-ticket-dispatcher-v1",
+      "level": "L3",
+      "scenario": "ticket",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-ticket-dispatcher-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "meeting-minutes",
+      "http": 200,
+      "code": 200,
+      "status": "GRAY",
+      "evalSuite": "golden-meeting-minutes-v1",
+      "level": "L3",
+      "scenario": "office",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-meeting-minutes-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "task-coordinator",
+      "http": 200,
+      "code": 200,
+      "status": "GRAY",
+      "evalSuite": "golden-task-coordinator-v1",
+      "level": "L3",
+      "scenario": "task",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-task-coordinator-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "hr-assistant",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-hr-assistant-v1",
+      "level": "L3",
+      "scenario": "hr",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-hr-assistant-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "asset-inventory",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-asset-inventory-v1",
+      "level": "L3",
+      "scenario": "asset",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-asset-inventory-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "bi-qa",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-bi-qa-v1",
+      "level": "L3",
+      "scenario": "bi",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-bi-qa-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "knowledge-ops",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-knowledge-ops-v1",
+      "level": "L3",
+      "scenario": "knowledge",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-knowledge-ops-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    },
+    {
+      "positionCode": "process-designer",
+      "http": 200,
+      "code": 200,
+      "status": "DRAFT",
+      "evalSuite": "golden-process-designer-v1",
+      "level": "L3",
+      "scenario": "workflow",
+      "evaluation": {
+        "cases": "0",
+        "score": null,
+        "reason": "bootstrapRoster 未执行真实评测套件 golden-process-designer-v1，需运行评测后回写结果，禁止伪造 PASSED",
+        "status": "NOT_EVALUATED"
+      },
+      "kpis": [
+        "accuracy>=0.90",
+        "human_override_available=true",
+        "audit_traceable=true"
+      ],
+      "humanTakeover": {
+        "enabled": true,
+        "endpoint": "/agent-os/tasks/{taskId}/resume"
+      },
+      "traditionalParity": false
+    }
+  ],
+  "fieldsObserved": [
     "kpis",
     "evalSuite",
     "evaluation",
     "level",
+    "scenario",
     "humanTakeover",
     "traditionalParity"
-  ]
+  ],
+  "note": "真实 HTTP 读取 10 岗位 KPI 端点；evaluation 字段为 bootstrap 落库原值 NOT_EVALUATED，真实评测结果见 sys_eval_run。"
 }

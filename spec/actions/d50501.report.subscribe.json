@@ -1,0 +1,49 @@
+{
+  "action": "d50501.report.subscribe",
+  "version": "1.0.0",
+  "object_type": "D5IndicatorSubscription",
+  "display_name": "生成经营报表订阅草稿",
+  "business_definition": "依据指标、渠道与定时表达式生成经营报表/指标订阅草稿，待人工确认后生效",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: indicator:subscription:save"
+  ],
+  "effects": [
+    "生成 D5IndicatorSubscription 草稿并返回待确认结果",
+    "emit D5ReportSubscribed"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "草稿动作仅生成待确认预览，不直接提交业务状态",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "indicator:subscription:save"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50501.report.subscribe.input.json",
+  "output_schema": "spec/schema/action/d50501.report.subscribe.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5ReportSubscribed"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

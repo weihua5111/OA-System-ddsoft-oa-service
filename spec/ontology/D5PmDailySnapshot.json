@@ -1,0 +1,130 @@
+{
+  "object_type": "D5PmDailySnapshot",
+  "display_name": "D5 经营日报快照",
+  "module": "flowengine-pm",
+  "table": "pm_daily_snapshot",
+  "primary_key": "id",
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "pm-report-team",
+  "context_providers": [
+    "d5.report.snapshot.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "projectId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "snapshotDate",
+      "type": "date",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "iterationId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "remainingHours",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "totalHours",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "remainingPoints",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "totalPoints",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "pv",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "ev",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "ac",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "progress",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "health",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "SNAPSHOT"
+  ],
+  "transitions": [],
+  "actions": [
+    "d50501.report.query"
+  ],
+  "events": [],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

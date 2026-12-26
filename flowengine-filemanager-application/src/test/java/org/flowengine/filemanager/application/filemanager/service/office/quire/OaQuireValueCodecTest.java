@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service.office.quire;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,6 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>重点覆盖「转换失败写 NULL 不炸整批」：契约允许单字段脏值，但物理列写不进去时必须降级。</p>
  */
+@Tag("local")
 class OaQuireValueCodecTest {
 
     @Test

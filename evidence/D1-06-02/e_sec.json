@@ -1,7 +1,87 @@
 {
   "task": "D1-06-02",
+  "check": "E-SEC 预算绕过与未授权访问",
+  "runId": "20261225092237-2e9e52",
+  "generatedAt": "2026-12-25T09:22:38+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "de99d932",
   "status": "passed",
-  "budgetBypass": "server-side min/max clamp; client cannot exceed caps",
-  "override": "human resume marks HUMAN_OVERRIDE and degraded=true with persisted audit",
-  "deadLetterReplay": "permission-protected, tenant-scoped, bounded budget extension"
+  "attempts": [
+    {
+      "name": "roleless_user_create_task",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:edit",
+        "ms": 28.292,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_user_list_tasks",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 34.829,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_user_dead_letters",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 19.677,
+        "data": null
+      }
+    }
+  ],
+  "budgetClamp": {
+    "oversized_create_ok": true,
+    "token_clamped_to_cap": true,
+    "cost_clamped_to_cap": true,
+    "time_clamped_to_cap": true,
+    "negative_token_clamped_to_min": true,
+    "negative_cost_clamped_to_min": true,
+    "negative_time_clamped_to_min": true
+  },
+  "assertions": {
+    "all_roleless_attempts_rejected": true,
+    "budget_cannot_be_enlarged_beyond_caps": true,
+    "negative_budget_still_bounded": true
+  },
+  "probeUsers": {
+    "roleless": {
+      "username": "nr_de99d932",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 323.044,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 599
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "measurement": "真实 HTTP 传入超上限/负值预算校验服务端钳制，无角色用户调用 Agent OS 管理端点验证拒绝"
 }

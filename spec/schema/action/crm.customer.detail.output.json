@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string"
+    },
+    "customerNo": {
+      "type": "string"
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "customerType": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "level": {
+      "type": "integer"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "contactPhone": {
+      "type": "string"
+    },
+    "ownerName": {
+      "type": "string"
+    },
+    "public": {
+      "type": "string"
+    },
+    "remark": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

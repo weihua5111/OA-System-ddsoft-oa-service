@@ -2,26 +2,27 @@
   "action": "d2202.save",
   "version": "1.0.0",
   "object_type": "D2CollabTaskLifecycle",
-  "display_name": "collab-task 任务生命周期受控写入",
-  "business_definition": "collab-task 任务生命周期受控写入",
+  "display_name": "创建协同任务并记录 AI 投影",
+  "business_definition": "创建协同任务并记录 AI 双轨投影（经 D2BusinessDelegate 委派 collab.task.create，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: task:task:add"
   ],
   "effects": [
-    "D2CollabTaskLifecycle mutated by d2202.save",
-    "emit D2CollabTaskTransitioned"
+    "经 D2BusinessDelegate 调用 collab.task.create 写入真实协同任务数据并记录 D2 AI 投影",
+    "emit D2CollabTaskTransitioned 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:task:save"
+    "task:task:add"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2202.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

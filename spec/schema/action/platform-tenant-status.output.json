@@ -1,15 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "启停租户出参",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "被修改的租户编号"
+    },
+    "status": {
+      "type": "string",
+      "description": "目标状态：0正常 1停用"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

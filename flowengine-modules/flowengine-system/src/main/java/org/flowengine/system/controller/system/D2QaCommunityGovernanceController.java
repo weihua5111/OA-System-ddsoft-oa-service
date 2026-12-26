@@ -33,7 +33,8 @@ public class D2QaCommunityGovernanceController {
     @SaCheckPermission("answer:question:publish")
     @PostMapping("/ai-answer")
     public R<Map<String, Object>> aiAnswer(@RequestBody Map<String, Object> body) {
-        return R.ok(port.aiAnswer(str(body.get("title")), str(body.get("content")), str(body.get("requestKey"))));
+        return R.ok(port.aiAnswer(str(body.get("title")), str(body.get("content")),
+                longNum(body.get("categoryId")), str(body.get("requestKey"))));
     }
 
     private String str(Object value) { return value == null ? null : String.valueOf(value); }

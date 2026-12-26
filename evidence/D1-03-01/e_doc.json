@@ -1,16 +1,58 @@
 {
   "task": "D1-03-01",
+  "check": "E-DOC SDK 示例",
+  "generatedAt": "2026-12-25T09:17:29+08:00",
+  "executionKind": "real_javac_compile",
   "status": "passed",
-  "sdk": [
-    "docs/ai-native/sdk/java/ActionGatewayClient.java",
-    "docs/ai-native/sdk/typescript/actionGateway.ts"
-  ],
   "javaSdkCompiles": true,
-  "guide": "docs/ai-native/d1-03-action-manifest-gateway.md",
-  "apis": [
-    "GET /action/manifest",
-    "POST /action/invoke",
-    "GET /action/audit",
-    "GET /action/stats"
-  ]
+  "sdk": {
+    "javaSource": "docs/ai-native/sdk/java/ActionGatewayClient.java",
+    "javaSourceExists": true,
+    "javaSourceBytes": 6396,
+    "typescriptSource": "docs/ai-native/sdk/typescript/actionGateway.ts",
+    "typescriptSourceExists": true,
+    "typescriptSourceBytes": 3727,
+    "tscAvailable": false,
+    "guide": {
+      "path": "docs/ai-native/d1-03-action-manifest-gateway.md",
+      "exists": true
+    }
+  },
+  "javac": {
+    "executable": "C:\\Program Files\\Common Files\\Oracle\\Java\\javapath\\javac.EXE",
+    "javacVersion": "javac 25.0.4.1",
+    "exitCode": 0,
+    "command": [
+      "javac.EXE",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "evidence\\D1-03-01\\sdk_classes_d10301",
+      "docs\\ai-native\\sdk\\java\\ActionGatewayClient.java"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "compiledClassFiles": [
+      {
+        "path": "org/flowengine/sdk/ainative/ActionGatewayClient$ObjectMapperLite.class",
+        "bytes": 1904
+      },
+      {
+        "path": "org/flowengine/sdk/ainative/ActionGatewayClient.class",
+        "bytes": 6633
+      }
+    ],
+    "outputDir": "evidence/D1-03-01/sdk_classes_d10301"
+  },
+  "assertions": {
+    "java_sdk_source_exists": true,
+    "typescript_sdk_source_exists": true,
+    "guide_exists": true,
+    "javac_executed": true,
+    "javac_exit_code_zero": true,
+    "class_files_produced": true
+  },
+  "measurement": "真实调用 javac 编译 docs/ai-native/sdk/java/ActionGatewayClient.java，按退出码与 .class 产物判定；TypeScript SDK 记录存在性与大小（本机无 tsc 时如实标注 tscAvailable=false，不伪造编译结论）",
+  "runId": "20261225091723",
+  "base": "http://127.0.0.1:8083"
 }

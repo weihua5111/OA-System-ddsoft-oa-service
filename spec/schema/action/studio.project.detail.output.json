@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "projectId",
+    "projectName",
+    "projectType",
+    "description",
+    "width",
+    "height",
+    "coverUrl",
+    "status",
+    "revision",
+    "createBy",
+    "createTime"
+  ],
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "projectName": {
+      "type": "string"
+    },
+    "projectType": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "width": {},
+    "height": {},
+    "coverUrl": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "revision": {},
+    "createBy": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

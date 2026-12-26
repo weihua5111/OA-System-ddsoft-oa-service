@@ -1,13 +1,86 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "新增部门入参",
+  "description": "新增部门入参（写操作；deptName、orderNum 必填，需 system:dept:add 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
+    },
+    "deptName": {
+      "type": "string",
+      "description": "部门名称，必填"
+    },
+    "orderNum": {
+      "type": "integer",
+      "description": "显示顺序，必填"
+    },
+    "parentId": {
+      "type": ["string", "integer"],
+      "description": "上级部门ID，0或空为顶级部门"
+    },
+    "deptCode": {
+      "type": "string",
+      "description": "机构编码（6-8位数字），空则自动生成"
+    },
+    "deptLevel": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "部门级别（1-10）"
+    },
+    "deptCategory": {
+      "type": "string",
+      "description": "部门类别编码"
+    },
+    "leader": {
+      "type": ["string", "integer"],
+      "description": "部门负责人用户ID"
+    },
+    "deputyLeader": {
+      "type": "string",
+      "description": "部门副负责人用户ID JSON 数组，如 [1,2,3]"
+    },
+    "clerk": {
+      "type": "string",
+      "description": "部门文员用户ID JSON 数组，如 [1,2,3]"
+    },
+    "phone": {
+      "type": "string",
+      "description": "联系电话"
+    },
+    "email": {
+      "type": "string",
+      "description": "邮箱"
+    },
+    "address": {
+      "type": "string",
+      "description": "地址"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态：0正常 1停用"
+    },
+    "isEnable": {
+      "type": "string",
+      "description": "是否启用：0启用 1停用，缺省 0"
+    },
+    "isApprove": {
+      "type": "string",
+      "description": "是否审批：Y是 N否，缺省 N"
+    },
+    "approvers": {
+      "type": "string",
+      "description": "审批人员枚举，逗号分隔：LEADER/DEPUTY_LEADER/CLERK"
+    },
+    "belongDeptId": {
+      "type": ["string", "integer"],
+      "description": "归属部门ID"
     }
   },
   "additionalProperties": true

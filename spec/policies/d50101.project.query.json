@@ -1,0 +1,15 @@
+{
+  "policy": "d50101.project.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5PmProject"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'pm:project:query'",
+  "require": [],
+  "deny_message": "当前用户无按条件查询 PM 项目列表与统计权限",
+  "audit": true
+}

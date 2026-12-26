@@ -1,0 +1,46 @@
+{
+  "action": "project.update",
+  "version": "1.0.0",
+  "object_type": "PmProject",
+  "display_name": "更新项目",
+  "business_definition": "由项目经理/发起人/创建人更新项目基本信息（写操作，需审批）；不支持修改项目状态与进度：状态须走立项评审/启动/取消/归档等专用流程，进度由领域维护，通用更新不接受这两个字段",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:project:edit"
+  ],
+  "effects": [
+    "PmProject updated (name/description with optimistic lock version)",
+    "status/progress modifications explicitly rejected"
+  ],
+  "dry_run": true,
+  "audience": [
+    "project_admin"
+  ],
+  "permissions": [
+    "pm:project:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/project.update.input.json",
+  "output_schema": "spec/schema/action/project.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

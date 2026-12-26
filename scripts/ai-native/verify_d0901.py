@@ -33,19 +33,22 @@ def verify_d0901(root: Path) -> tuple[bool, str]:
     if not scan["ok"]:
         errors.append("bypass scan failed")
     ok = "passed" if not errors else "failed"
-    dump_json(out / "e_sec.json", {"task": "D0-09-01", "status": ok,
+    # 全部为源码静态核对产物，未执行真实 HTTP / 密钥签发 / 签名校验；如实标注，避免被当成运行证据。
+    static_note = {"verificationMode": "static-source-check", "executed": False,
+                   "note": "本脚本只做源码静态核对；运行层证据需另行通过真实 HTTP 产出"}
+    dump_json(out / "e_sec.json", {"task": "D0-09-01", "status": ok, **static_note,
         "keyStorage": "SHA-256 hash only + masked prefix", "plaintextReturnedOnce": True,
         "lifecycle": ["issue", "rotate", "revoke"], "replayWindowSeconds": 300,
         "constantTimeCompare": True, "tenantChecked": True})
-    dump_json(out / "e_contract.json", {"task": "D0-09-01", "status": ok,
+    dump_json(out / "e_contract.json", {"task": "D0-09-01", "status": ok, **static_note,
         "newEndpoints": ["POST /open/api/keys", "POST /open/api/keys/{id}/rotate", "DELETE /open/api/keys/{id}"],
         "legacyApiCompatible": True, "additiveMigration": "V20270106_01__open_api_governance.sql"})
-    dump_json(out / "e_trace.json", {"task": "D0-09-01", "status": ok,
+    dump_json(out / "e_trace.json", {"task": "D0-09-01", "status": ok, **static_note,
         "auditFields": ["keyId", "prefix", "rotatedFrom", "status"],
         "deadLetterTable": "sys_webhook_dead_letter", "redaction": "api key plaintext never logged"})
-    dump_json(out / "e_doc.json", {"task": "D0-09-01", "status": ok,
+    dump_json(out / "e_doc.json", {"task": "D0-09-01", "status": ok, **static_note,
         "doc": "docs/ai-native/d0-09-01-open-api-governance.md",
         "covers": ["curl examples", "key rotation", "webhook signature header", "error codes"]})
     if errors:
         return False, "; ".join(errors)
-    return True, "open API key lifecycle and webhook governance verified; hashed secrets, constant-time verify, dead letter"
+    return True, "open API key lifecycle and webhook governance 静态核对通过；未执行真实签发/签名校验"

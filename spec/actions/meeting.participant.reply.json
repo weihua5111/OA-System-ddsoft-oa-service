@@ -1,0 +1,45 @@
+{
+  "action": "meeting.participant.reply",
+  "version": "1.0.0",
+  "object_type": "D2Meeting",
+  "display_name": "会议回执",
+  "business_definition": "当前用户对参与的会议提交参会回执（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:panel:edit"
+  ],
+  "effects": [
+    "D2Meeting state mutated by meeting.participant.reply"
+  ],
+  "dry_run": true,
+  "audience": [
+    "meeting_member"
+  ],
+  "permissions": [
+    "portal:panel:edit"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/meeting.participant.reply.input.json",
+  "output_schema": "spec/schema/action/meeting.participant.reply.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

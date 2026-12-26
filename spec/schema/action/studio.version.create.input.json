@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "description": "设计项目ID"
+    },
+    "pageId": {
+      "type": "string",
+      "description": "页面ID"
+    },
+    "versionLabel": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "版本标签，可空"
+    }
+  },
+  "required": [
+    "projectId",
+    "pageId"
+  ],
+  "additionalProperties": false
+}

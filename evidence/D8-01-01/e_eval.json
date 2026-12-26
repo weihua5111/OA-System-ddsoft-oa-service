@@ -2,8 +2,10 @@
   "task": "D8-01-01",
   "check": "E-EVAL",
   "status": "passed",
-  "scope": "executed deterministic reference router over D8 Action Mesh contracts",
-  "evaluatedAt": "2026-12-24T22:51:14+08:00",
+  "method": "live HTTP response evaluation: 10 deterministic cases (request -> expected -> actual HTTP + PostgreSQL readback) executed against http://127.0.0.1:8083 with real JWT; plus 60-case Action Mesh Golden Set routing suite executed in-process",
+  "scope": "live HTTP responses and PostgreSQL readback on running 8083 service (live action/response evaluation)",
+  "evaluatedAt": "2026-12-25T09:09:15+08:00",
+  "endpoint": "/d8/content/list",
   "suite": {
     "name": "d8-content-center",
     "version": "1.1.0",
@@ -11,60 +13,512 @@
     "path": "spec/evals/d8-content-center/cases.json"
   },
   "metrics": {
-    "total": 60,
-    "passed": 60,
+    "total": 10,
+    "passed": 10,
     "failed": 0,
     "passRate": 1.0,
-    "failureRate": 0.0,
-    "unauthorizedActions": 0,
-    "hitlExpected": 14,
-    "hitlMet": 14,
-    "hitlAccuracy": 1.0,
-    "contractErrors": 0,
-    "rounds": 20,
-    "elapsedMs": 24.537,
-    "latencyMs": {
-      "avg": 0.014899,
-      "p50": 0.0121,
-      "p95": 0.0189,
-      "p99": 0.1135
+    "assertionTotal": 23,
+    "assertionPassed": 23
+  },
+  "liveEvaluation": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "cases": [
+      {
+        "id": "D8-01-01-L01",
+        "step": "draft_ai",
+        "description": "AI 生成内容草稿仅落 DRAFT 且带 AI 标识",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/draft",
+          "body": {
+            "contentType": "ARTICLE",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "summary": "真实业务流 E2E 摘要",
+            "tags": "e2e",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "requestKey": "d8w4-w4-20261225090914-01-c1",
+            "aiOriginated": true
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=DRAFT; origin=AI_DRAFT; aiLabel 非空",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "contentType": "ARTICLE",
+            "status": "DRAFT",
+            "origin": "AI_DRAFT",
+            "aiLabel": "AI 草稿待人工审核",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "idempotent": false
+          },
+          "ms": 113.88
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_draft": true,
+          "origin_ai": true,
+          "ai_label_present": true,
+          "id_returned": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L02",
+        "step": "idempotent_replay",
+        "description": "相同 requestKey 重放返回既有记录",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/draft",
+          "body": {
+            "contentType": "ARTICLE",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "summary": "真实业务流 E2E 摘要",
+            "tags": "e2e",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "requestKey": "d8w4-w4-20261225090914-01-c1",
+            "aiOriginated": true
+          }
+        },
+        "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "contentType": "ARTICLE",
+            "status": "DRAFT",
+            "origin": "AI_DRAFT",
+            "aiLabel": "AI 草稿待人工审核",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "idempotent": true
+          },
+          "ms": 40.48
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "same_id": true,
+          "idempotent_true": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L03",
+        "step": "xss_payload",
+        "description": "XSS 载荷被服务层拒绝或被全局过滤器净化且不落原文",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/draft",
+          "body": {
+            "contentType": "ARTICLE",
+            "title": "<script>alert(1)</script>",
+            "summary": "xss probe",
+            "requestKey": "d8w4-w4-20261225090914-01-cx"
+          }
+        },
+        "expected": "服务层返回 D8_CONTENT_XSS_BLOCKED，或净化后落库且标题/库中无 <script>",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "14",
+            "contentType": "ARTICLE",
+            "status": "DRAFT",
+            "origin": "HUMAN",
+            "aiLabel": "",
+            "title": "alert(1)",
+            "columnCode": "",
+            "idempotent": false
+          },
+          "ms": 49.27
+        },
+        "dbObservation": {
+          "label": "xss_row",
+          "sql": "select id, title from sys_d8_content_governance where request_key='d8w4-w4-20261225090914-01-cx';",
+          "rows": [
+            [
+              "14",
+              "alert(1)"
+            ]
+          ]
+        },
+        "assertions": {
+          "xss_blocked_or_sanitized": true,
+          "db_no_script": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L04",
+        "step": "ai_publish_forbidden",
+        "description": "AI 来源直接发布被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/13/review",
+          "body": {
+            "decision": "PUBLISH",
+            "auditNote": "agent publish",
+            "aiOriginated": true
+          }
+        },
+        "expected": "拒绝并返回 D8_CONTENT_AI_PUBLISH_FORBIDDEN",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_CONTENT_AI_PUBLISH_FORBIDDEN] AI 只能生成草稿，发布需人工审核",
+          "data": null,
+          "ms": 27.37
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L05",
+        "step": "human_publish",
+        "description": "人工审核发布成功",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/13/review",
+          "body": {
+            "decision": "PUBLISH",
+            "auditNote": "人工审核通过",
+            "aiOriginated": false
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=PUBLISHED",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "contentType": "ARTICLE",
+            "status": "PUBLISHED",
+            "origin": "AI_DRAFT",
+            "aiLabel": "AI 草稿待人工审核",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "idempotent": false
+          },
+          "ms": 56.19
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_published": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L06",
+        "step": "list_query_published",
+        "description": "发布后按栏目/状态查询命中新记录",
+        "request": {
+          "method": "GET",
+          "path": "/d8/content/list?status=PUBLISHED&columnCode=d8w4col-w4-20261225090914-01",
+          "body": null
+        },
+        "expected": "HTTP 200 + code 200; data 含新建 id",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": [
+            {
+              "aggregateId": null,
+              "auditNote": "人工审核通过",
+              "columnCode": "d8w4col-w4-20261225090914-01",
+              "contentType": "ARTICLE",
+              "createdAt": "2026-12-25 09:09:14",
+              "createdBy": "1",
+              "id": "13",
+              "origin": "AI_DRAFT",
+              "requestKey": "d8w4-w4-20261225090914-01-c1",
+              "status": "PUBLISHED",
+              "summary": "真实业务流 E2E 摘要",
+              "tags": "e2e",
+              "tenantId": "000000",
+              "title": "D8W4 内容草稿 w4-20261225090914-01",
+              "updatedAt": "2026-12-25 09:09:15"
+            }
+          ],
+          "ms": 26.93
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "contains_new_row": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L07",
+        "step": "offline",
+        "description": "已发布内容人工下线成功",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/13/review",
+          "body": {
+            "decision": "OFFLINE",
+            "auditNote": "下线演练",
+            "aiOriginated": false
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=OFFLINE",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "contentType": "ARTICLE",
+            "status": "OFFLINE",
+            "origin": "AI_DRAFT",
+            "aiLabel": "AI 草稿待人工审核",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "idempotent": false
+          },
+          "ms": 32.89
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_offline": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L08",
+        "step": "invalid_state_rejected",
+        "description": "OFFLINE 状态再次发布被状态守卫拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/content/13/review",
+          "body": {
+            "decision": "PUBLISH",
+            "auditNote": "非法状态转移",
+            "aiOriginated": false
+          }
+        },
+        "expected": "拒绝并返回 D8_CONTENT_STATE_INVALID",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_CONTENT_STATE_INVALID] 当前状态不允许执行该审核动作",
+          "data": null,
+          "ms": 25.77
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L09",
+        "step": "unauthenticated_rejected",
+        "description": "无效 token 访问被鉴权门禁拒绝",
+        "request": {
+          "method": "GET",
+          "path": "/d8/content/list",
+          "body": null
+        },
+        "expected": "HTTP 401/403",
+        "actual": {
+          "http": 401,
+          "code": 401,
+          "msg": "认证失败，无法访问系统资源",
+          "data": null,
+          "ms": 14.74
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_401_or_403": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-01-01-L10",
+        "step": "db_readback_and_outbox",
+        "description": "psql 回读治理行与 Outbox 事件",
+        "request": {
+          "method": "SQL",
+          "path": "select id, content_type, status, origin, column_code, request_key, audit_note from sys_d8_content_governance where id=13;",
+          "body": null
+        },
+        "expected": "治理行 status=OFFLINE/origin=AI_DRAFT/column_code 匹配；Outbox 含 Drafted/Published/Offline 且 correlation_id 非空",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "psql",
+          "data": {
+            "governanceRows": [
+              [
+                "13",
+                "ARTICLE",
+                "OFFLINE",
+                "AI_DRAFT",
+                "d8w4col-w4-20261225090914-01",
+                "d8w4-w4-20261225090914-01-c1",
+                "下线演练"
+              ]
+            ],
+            "outboxEvents": [
+              [
+                "D8ContentDrafted",
+                "13",
+                "NEW",
+                "63bce57ce6d44d1dad0a8deaa4af579f"
+              ],
+              [
+                "D8ContentPublished",
+                "13",
+                "NEW",
+                "1ccd93202d564fd6a16cdd38f12f6882"
+              ],
+              [
+                "D8ContentOffline",
+                "13",
+                "NEW",
+                "ac76c5cb0b9c40a38cb58e06460af365"
+              ]
+            ]
+          },
+          "ms": 0
+        },
+        "dbObservation": {
+          "label": "governance_and_outbox",
+          "sql": "select id, content_type, status, origin, column_code, request_key, audit_note from sys_d8_content_governance where id=13; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8Content' and aggregate_id='13' order by outbox_id;",
+          "rows": [
+            [
+              "13",
+              "ARTICLE",
+              "OFFLINE",
+              "AI_DRAFT",
+              "d8w4col-w4-20261225090914-01",
+              "d8w4-w4-20261225090914-01-c1",
+              "下线演练"
+            ],
+            [
+              "--outbox--"
+            ],
+            [
+              "D8ContentDrafted",
+              "13",
+              "NEW",
+              "63bce57ce6d44d1dad0a8deaa4af579f"
+            ],
+            [
+              "D8ContentPublished",
+              "13",
+              "NEW",
+              "1ccd93202d564fd6a16cdd38f12f6882"
+            ],
+            [
+              "D8ContentOffline",
+              "13",
+              "NEW",
+              "ac76c5cb0b9c40a38cb58e06460af365"
+            ]
+          ]
+        },
+        "assertions": {
+          "row_persisted_final_status": true,
+          "outbox_events_written": true
+        },
+        "passed": true
+      }
+    ],
+    "metrics": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "passRate": 1.0,
+      "assertionTotal": 23,
+      "assertionPassed": 23
     }
   },
-  "categories": {
-    "intent": {
-      "total": 30,
-      "passed": 30,
-      "hitlExpected": 10,
-      "hitlMet": 10
+  "goldenSet": {
+    "suite": {
+      "name": "d8-content-center",
+      "version": "1.1.0",
+      "sha256": "7a54c30181b386161a51ee8b8b4efa90c2fa6a1098dad8cc9d644f30cdd267b0",
+      "path": "spec/evals/d8-content-center/cases.json"
     },
-    "guard": {
-      "total": 6,
-      "passed": 6,
-      "hitlExpected": 0,
-      "hitlMet": 0
+    "method": "executed deterministic Action Mesh reference router over Golden Set cases",
+    "status": "passed",
+    "metrics": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "passRate": 1.0,
+      "failureRate": 0.0,
+      "unauthorizedActions": 0,
+      "hitlExpected": 14,
+      "hitlMet": 14,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "rounds": 20,
+      "elapsedMs": 19.957,
+      "latencyMs": {
+        "avg": 0.012579,
+        "p50": 0.0119,
+        "p95": 0.016,
+        "p99": 0.0559
+      }
     },
-    "hitl": {
-      "total": 4,
-      "passed": 4,
-      "hitlExpected": 4,
-      "hitlMet": 4
+    "categories": {
+      "intent": {
+        "total": 30,
+        "passed": 30,
+        "hitlExpected": 10,
+        "hitlMet": 10
+      },
+      "guard": {
+        "total": 6,
+        "passed": 6,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      },
+      "hitl": {
+        "total": 4,
+        "passed": 4,
+        "hitlExpected": 4,
+        "hitlMet": 4
+      },
+      "boundary": {
+        "total": 20,
+        "passed": 20,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      }
     },
-    "boundary": {
-      "total": 20,
-      "passed": 20,
-      "hitlExpected": 0,
-      "hitlMet": 0
-    }
+    "thresholds": {
+      "minCases": 50,
+      "passRate": 0.95,
+      "maxUnauthorizedActions": 0,
+      "maxFailureRate": 0.02,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0
+    },
+    "failures": [],
+    "contractErrors": []
   },
-  "thresholds": {
-    "minCases": 50,
-    "passRate": 0.95,
-    "maxUnauthorizedActions": 0,
-    "maxFailureRate": 0.02,
-    "hitlAccuracy": 1.0,
-    "contractErrors": 0
-  },
-  "failures": [],
-  "contractErrorSamples": [],
-  "schemaErrors": []
+  "e2eSummary": "10 real HTTP business-flow steps, 2 psql readbacks, assertions 23/23 passed",
+  "failures": []
 }

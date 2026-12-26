@@ -16,10 +16,183 @@
     "e_eval": "passed",
     "e_perf": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11401 源码 Token + 实体/迁移存在性 + bypass_scan 后硬编码写 e_*.json",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_eval.json 声明 golden set / CI 门禁 / 24h 回归 / trace 重放，e_perf.json 声称可复现模拟 O(n)，均为硬编码字面量，无评测与性能实测"
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 在线服务 + psql 回读：注册 PROMPT 套件并由 /evalops/suites/{code}/run 经内核 Model Gateway 真实调用模型执行（通过/失败双套件）、门禁运行前后判定、/evalops/runs/{id}/replay 真实重跑并比对指纹、/evalops/failures 校验失败样本 dueAt=+24h、/evalops/simulate 逐条重放与跨请求确定性摘要；e_perf.json 为 simulate 16 样本与 replay 真实模型重跑的延迟分布。",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "scripts/ai-native/live_d11401_evalops.py 真实运行复核（真实模型评测 + 仿真/回放延迟测量 + psql 回读，2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:36+08:00",
+    "endpoint": "/evalops/failures",
+    "dims": {
+      "PERF": "passed",
+      "EVAL": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 EVAL/PERF 运行层证据；端点 /evalops/failures",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_eval.json 声明 golden set / CI 门禁 / 24h 回归 / trace 重放，e_perf.json 声称可复现模拟 O(n)，均为硬编码字面量，无评测与性能实测"
+  },
+  "overclaimResolved": {
+    "at": "2026-12-25T09:19:42+08:00",
+    "original": "e_eval.json 声明 golden set / CI 门禁 / 24h 回归 / trace 重放，e_perf.json 声称可复现模拟 O(n)，均为硬编码字面量，无评测与性能实测",
+    "resolution": "e_eval.json 已由真实 EvalOps 套件运行/门禁/重放/失败样本/仿真执行产物替代硬编码字面量；e_perf.json 已由 simulate 与 replay 真实调用延迟分布替代 O(n) 口头声明；失败样本 24h 到期后的后台自动回归调度未实等，已在 notCovered 如实标注。",
+    "artifacts": [
+      "evidence/D1-14-01/e_eval.json",
+      "evidence/D1-14-01/e_perf.json"
+    ],
+    "assertions": {
+      "gate_before_run_denied": true,
+      "suite_registered_with_real_cases": true,
+      "pass_run_real_model_execution_passed": true,
+      "db_persisted_suite_and_run": true,
+      "gate_after_pass_run_allowed": true,
+      "replay_real_suite_rerun_reproducible": true,
+      "fail_suite_real_model_execution_failed": true,
+      "gate_failed_version_denied": true,
+      "failure_due_at_24h_window": true,
+      "simulate_real_event_replay_deterministic": true
+    }
+  },
+  "regradeResolution": {
+    "at": "2026-12-25T09:19:42+08:00",
+    "from": "E-B",
+    "to": "E-A",
+    "basis": "E-EVAL 与 E-PERF 声明维度均已真实执行并落盘：真实 EvalOps 执行链与性能测量",
+    "script": "scripts/ai-native/live_d11401_evalops.py",
+    "artifacts": [
+      "evidence/D1-14-01/e_eval.json",
+      "evidence/D1-14-01/e_perf.json"
+    ]
+  },
+  "liveEvidence": {
+    "generatedAt": "2026-12-25T09:19:35+08:00",
+    "artifacts": [
+      "e_eval.json",
+      "e_perf.json"
+    ],
+    "script": "scripts/ai-native/live_d11401_evalops.py",
+    "summary": {
+      "passSuite": {
+        "code": "d11401-suite-pass-1798161566",
+        "targetVersion": "d11401-pass-1798161566",
+        "runId": 55,
+        "status": "PASSED",
+        "score": "1.0000",
+        "report": {
+          "total": "2",
+          "passed": "2",
+          "failed": "0",
+          "threshold": "1.0000",
+          "score": "1.0000",
+          "executed": "2",
+          "unexecuted": "0",
+          "missingActual": "0",
+          "suppliedActual": "0",
+          "executionMode": "kernel_model_gateway_executor"
+        }
+      },
+      "failSuite": {
+        "code": "d11401-suite-fail-1798161566",
+        "targetVersion": "d11401-fail-1798161566",
+        "runId": 57,
+        "status": "FAILED",
+        "score": "0.0000",
+        "report": {
+          "total": "1",
+          "passed": "0",
+          "failed": "1",
+          "threshold": "1.0000",
+          "score": "0.0000",
+          "executed": "1",
+          "unexecuted": "0",
+          "missingActual": "0",
+          "suppliedActual": "0",
+          "executionMode": "kernel_model_gateway_executor"
+        },
+        "failures": [
+          {
+            "caseId": "bad1",
+            "input": null,
+            "expected": "绝不可能匹配的字符串XYZ",
+            "actual": "2",
+            "reasonCode": "ASSERTION_FAILED",
+            "detail": "actual 与 expected 不匹配 (match=contains)",
+            "status": "OPEN",
+            "dueAt": "2026-12-26T09:19:34.301087"
+          }
+        ]
+      },
+      "replay": {
+        "runId": 56,
+        "replayOf": "55",
+        "reproducible": true,
+        "replayMode": "suite-rerun",
+        "traceConsumed": false,
+        "baselineFingerprint": "d45fd4899472173eb68fec3e41412352c131667c1dcdf9b733798273caddc34a",
+        "replayFingerprint": "d45fd4899472173eb68fec3e41412352c131667c1dcdf9b733798273caddc34a"
+      },
+      "failureDueInHours": 24.0,
+      "simulateDigest": "7a5210a88063cd8b18e9e6e7358e8fb8eef596ceaa6c4664c8eb95ed9a0ce4b0",
+      "simulateSummary": {
+        "success": "5",
+        "failed": "3",
+        "result": "simulation_with_failures"
+      },
+      "simulateReproducible": true
+    },
+    "perfSummary": {
+      "simulate": {
+        "samples": 16,
+        "min": 15.162,
+        "p50": 37.302,
+        "p95": 174.606,
+        "p99": 174.606,
+        "max": 174.606,
+        "mean": 48.528
+      },
+      "simulateInternalMs": {
+        "samples": 16,
+        "min": 1.0,
+        "p50": 1.0,
+        "p95": 8.0,
+        "p99": 8.0,
+        "max": 8.0,
+        "mean": 1.875
+      },
+      "replay": {
+        "samples": 3,
+        "min": 1372.375,
+        "p50": 1456.724,
+        "p95": 2620.369,
+        "p99": 2620.369,
+        "max": 2620.369,
+        "mean": 1816.489
+      },
+      "errors": 0,
+      "defects": 0
+    },
+    "assertions": {
+      "gate_before_run_denied": true,
+      "suite_registered_with_real_cases": true,
+      "pass_run_real_model_execution_passed": true,
+      "db_persisted_suite_and_run": true,
+      "gate_after_pass_run_allowed": true,
+      "replay_real_suite_rerun_reproducible": true,
+      "fail_suite_real_model_execution_failed": true,
+      "gate_failed_version_denied": true,
+      "failure_due_at_24h_window": true,
+      "simulate_real_event_replay_deterministic": true
+    },
+    "notCovered": [
+      "失败样本到期 24h 后的后台自动回归（EvalFailureRegressionScheduler）未在本次真实等待到点触发；本轮真实验证了失败样本落库、dueAt=+24h、overdue=false 与 OPEN 列表读取，调度器逻辑以 d1-14-evalops.md 记录的单测为准（mvn 由父会话统一执行）",
+      "trace 回放语义为按评测套件真实重跑（replayMode=suite-rerun, traceConsumed=false），未消费 trace 事件逐条回放",
+      "门禁接线到其他上线路径（PromptSkill/ModelGateway/DigitalEmployee）由各自卡片证据覆盖，本卡验证 EvalOps 自身 API"
+    ],
+    "note": "真实 HTTP + psql 回读运行产物（本次重写 e_eval.json / e_perf.json）"
+  }
 }

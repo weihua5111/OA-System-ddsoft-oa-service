@@ -25,7 +25,9 @@
         "max_steps": { "type": "integer", "minimum": 1 },
         "max_tokens_per_task": { "type": "integer", "minimum": 100 },
         "max_cost_cny_per_day": { "type": "number", "minimum": 0 },
-        "max_duration_seconds": { "type": "integer", "minimum": 1 }
+        "max_duration_seconds": { "type": "integer", "minimum": 1 },
+        "perTask": { "type": "number", "minimum": 0 },
+        "perTenantDay": { "type": "number", "minimum": 0 }
       },
       "additionalProperties": false
     },

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "formKey",
+    "formVersion",
+    "bizKey",
+    "tableName",
+    "draft"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "formKey": {
+      "type": "string"
+    },
+    "formVersion": {
+      "type": "integer"
+    },
+    "bizKey": {
+      "type": "string"
+    },
+    "tableName": {
+      "type": "string"
+    },
+    "draft": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "customerName": {
+      "type": "string"
+    },
+    "customerType": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "contactPhone": {
+      "type": "string"
+    },
+    "remark": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "customerName"
+  ],
+  "additionalProperties": false
+}

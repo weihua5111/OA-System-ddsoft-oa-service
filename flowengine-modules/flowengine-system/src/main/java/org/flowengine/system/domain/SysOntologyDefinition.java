@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** 本体元模型定义（ObjectType/Action/Event/Policy/Metric/Rule）。 */
 @Data
-@TableName("sys_ontology_definition")
+@TableName(value = "sys_ontology_definition", autoResultMap = true)
 public class SysOntologyDefinition implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -23,7 +25,7 @@ public class SysOntologyDefinition implements Serializable {
     private String version;
     private String displayName;
     private String status;
-    private String schemaJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String schemaJson;
     private String checksum;
     private Long createdBy;
     private LocalDateTime createdAt;

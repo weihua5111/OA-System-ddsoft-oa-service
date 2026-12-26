@@ -1,0 +1,17 @@
+{
+  "policy": "d50401.indicator.govern",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5Indicator"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'indicator:indicator:edit'",
+  "require": [
+    "hitl.confirmation"
+  ],
+  "deny_message": "当前用户无治理指标状态与口径权限",
+  "audit": true
+}

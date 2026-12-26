@@ -1,13 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "启停角色入参",
+  "description": "启停角色入参（写操作；roleId 与 status 必填，roleId 未传时回退 id）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "角色ID兼容字段"
+    },
+    "roleId": {
+      "type": ["string", "integer"],
+      "description": "角色ID，必填（未传时回退 id）"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "目标状态：0正常 1停用，必填"
     }
   },
   "additionalProperties": true

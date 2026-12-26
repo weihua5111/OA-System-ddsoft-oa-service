@@ -361,7 +361,7 @@ public class OaTaskOkrCapabilities {
                                     + "COALESCE(NULLIF(u.nick_name, ''), u.user_name) AS owner_name, o.create_time "
                                     + "FROM fe_okr_objective o LEFT JOIN fe_okr_cycle c ON c.id = o.cycle_id "
                                     + "AND c.tenant_id = o.tenant_id LEFT JOIN sys_user u ON u.user_id = o.owner_id "
-                                    + "WHERE o.id = :id AND o.tenant_id = :t AND COALESCE(o.del_flag, 0) = 0" + OKR_SCOPE,
+                                    + "WHERE o.id = :id AND o.tenant_id = :t AND COALESCE(o.del_flag, '0') = '0'" + OKR_SCOPE,
                             OaCapabilitySupport.params(ctx).addValue("id", id), (rs, i) ->
                                     OaCapabilitySupport.mapOf("objectiveId", String.valueOf(rs.getLong("id")),
                                             "cycleId", OaCapabilitySupport.objStr(rs.getObject("cycle_id")),
@@ -378,7 +378,7 @@ public class OaTaskOkrCapabilities {
                     }
                     List<Map<String, Object>> krs = jdbc.query("SELECT id, kr_no, title, unit, start_value, "
                                     + "target_value, current_value, progress, confidence, status FROM fe_okr_key_result "
-                                    + "WHERE objective_id = :id AND tenant_id = :t AND COALESCE(del_flag, 0) = 0 "
+                                    + "WHERE objective_id = :id AND tenant_id = :t AND COALESCE(del_flag, '0') = '0' "
                                     + "ORDER BY sort_order NULLS LAST, id",
                             OaCapabilitySupport.params(ctx).addValue("id", id), (rs, i) ->
                                     OaCapabilitySupport.mapOf("krId", String.valueOf(rs.getLong("id")),
@@ -412,7 +412,7 @@ public class OaTaskOkrCapabilities {
                     Integer progress = args.containsKey("progress")
                             ? OaCapabilitySupport.intArg(args, "progress", 0, 0, 100) : null;
                     Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_objective o WHERE o.id = :id "
-                                    + "AND o.tenant_id = :t AND COALESCE(o.del_flag, 0) = 0" + OKR_OWNER,
+                                    + "AND o.tenant_id = :t AND COALESCE(o.del_flag, '0') = '0'" + OKR_OWNER,
                             OaCapabilitySupport.params(ctx).addValue("id", id), Long.class);
                     if (cnt == null || cnt == 0) {
                         throw new IllegalArgumentException("目标不存在或仅负责人可更新：" + id);
@@ -428,7 +428,7 @@ public class OaTaskOkrCapabilities {
                     OaActionGateway gateway = requireGateway(gateways);
                     Long id = requireId(args);
                     Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_objective o WHERE o.id = :id "
-                                    + "AND o.tenant_id = :t AND COALESCE(o.del_flag, 0) = 0" + OKR_OWNER,
+                                    + "AND o.tenant_id = :t AND COALESCE(o.del_flag, '0') = '0'" + OKR_OWNER,
                             OaCapabilitySupport.params(ctx).addValue("id", id), Long.class);
                     if (cnt == null || cnt == 0) {
                         throw new IllegalArgumentException("目标不存在或仅负责人可删除：" + id);
@@ -447,7 +447,7 @@ public class OaTaskOkrCapabilities {
                     requireObjective(jdbc, ctx, objectiveId);
                     var rows = jdbc.query("SELECT id, kr_no, title, description, metric_type, unit, start_value, "
                                     + "target_value, current_value, progress, confidence, status FROM fe_okr_key_result "
-                                    + "WHERE objective_id = :oid AND tenant_id = :t AND COALESCE(del_flag, 0) = 0 "
+                                    + "WHERE objective_id = :oid AND tenant_id = :t AND COALESCE(del_flag, '0') = '0' "
                                     + "ORDER BY sort_order NULLS LAST, id",
                             OaCapabilitySupport.params(ctx).addValue("oid", objectiveId), (rs, i) ->
                                     OaCapabilitySupport.mapOf("krId", String.valueOf(rs.getLong("id")),
@@ -484,7 +484,7 @@ public class OaTaskOkrCapabilities {
                     double target = OaCapabilitySupport.numArg(args, "targetValue", 100);
                     double current = OaCapabilitySupport.numArg(args, "currentValue", 0);
                     Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_objective o "
-                                    + "WHERE o.id = :id AND o.tenant_id = :t AND COALESCE(o.del_flag, 0) = 0" + OKR_OWNER,
+                                    + "WHERE o.id = :id AND o.tenant_id = :t AND COALESCE(o.del_flag, '0') = '0'" + OKR_OWNER,
                             OaCapabilitySupport.params(ctx).addValue("id", objectiveId), Long.class);
                     if (cnt == null || cnt == 0) {
                         throw new IllegalArgumentException("目标不存在或仅负责人可添加 KR：" + objectiveId);
@@ -515,7 +515,7 @@ public class OaTaskOkrCapabilities {
                     Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_key_result k "
                                     + "JOIN fe_okr_objective o ON o.id = k.objective_id AND o.tenant_id = k.tenant_id "
                                     + "WHERE k.id = :kid AND k.tenant_id = :t AND COALESCE(k.del_flag, '0') = '0' "
-                                    + "AND COALESCE(o.del_flag, 0) = 0" + OKR_OWNER,
+                                    + "AND COALESCE(o.del_flag, '0') = '0'" + OKR_OWNER,
                             OaCapabilitySupport.params(ctx).addValue("kid", krId), Long.class);
                     if (cnt == null || cnt == 0) {
                         throw new IllegalArgumentException("KR 不存在或仅目标负责人可更新：" + krId);
@@ -562,8 +562,11 @@ public class OaTaskOkrCapabilities {
                                     + "FROM fe_okr_checkin c LEFT JOIN sys_user u ON u.user_id = c.owner_id "
                                     + "WHERE c.tenant_id = :t AND COALESCE(c.del_flag, '0') = '0' "
                                     + "AND EXISTS (SELECT 1 FROM fe_okr_objective o WHERE o.id = c.objective_id "
-                                    + "AND o.tenant_id = :t AND COALESCE(o.del_flag, 0) = 0" + OKR_SCOPE + ") "
-                                    + "AND (:oid IS NULL OR c.objective_id = :oid) AND (:kid IS NULL OR c.key_result_id = :kid) "
+                                    + "AND o.tenant_id = :t AND COALESCE(o.del_flag, '0') = '0'" + OKR_SCOPE + ") "
+                                    // 显式 CAST：oid/kid 可空时 JDBC 绑定 NULL 无类型，PostgreSQL 会报
+                                    // 「could not determine data type of parameter」，必须给出目标类型。
+                                    + "AND (CAST(:oid AS BIGINT) IS NULL OR c.objective_id = :oid) "
+                                    + "AND (CAST(:kid AS BIGINT) IS NULL OR c.key_result_id = :kid) "
                                     + "ORDER BY c.checkin_date DESC NULLS LAST, c.id DESC LIMIT :lim",
                             OaCapabilitySupport.params(ctx).addValue("oid", oid).addValue("kid", kid).addValue("lim", lim),
                             (rs, i) -> OaCapabilitySupport.mapOf("checkinId", String.valueOf(rs.getLong("id")),
@@ -601,7 +604,7 @@ public class OaTaskOkrCapabilities {
                     Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_key_result k JOIN fe_okr_objective o "
                                     + "ON o.id = k.objective_id AND o.tenant_id = k.tenant_id WHERE k.id = :kid "
                                     + "AND k.tenant_id = :t AND COALESCE(k.del_flag, '0') = '0' "
-                                    + "AND COALESCE(o.del_flag, 0) = 0" + OKR_OWNER,
+                                    + "AND COALESCE(o.del_flag, '0') = '0'" + OKR_OWNER,
                             OaCapabilitySupport.params(ctx).addValue("kid", krId), Long.class);
                     if (cnt == null || cnt == 0) {
                         throw new IllegalArgumentException("KR 不存在或仅目标负责人可打卡：" + krId);
@@ -644,8 +647,11 @@ public class OaTaskOkrCapabilities {
                 (ctx, args) -> {
                     Long oid = OaCapabilitySupport.longArg(args, "objectiveId", true);
                     requireObjective(jdbc, ctx, oid);
+                    // fe_okr_plan 实表没有 status / progress 列（计划表的列见 DDL：id, kr_id, objective_id,
+                    // cycle_id, title, description, start_date, end_date, owner_id, dept_id, sort_order ...），
+                    // 旧 SQL 选了不存在的列导致 PostgreSQL 直接报 column does not exist。
                     var rows = jdbc.query("SELECT p.id, p.kr_id, p.title, p.description, p.start_date, p.end_date, "
-                                    + "p.status, p.progress FROM fe_okr_plan p WHERE p.objective_id = :oid "
+                                    + "p.owner_id FROM fe_okr_plan p WHERE p.objective_id = :oid "
                                     + "AND p.tenant_id = :t AND COALESCE(p.del_flag, '0') = '0' ORDER BY p.sort_order NULLS LAST, p.id",
                             OaCapabilitySupport.params(ctx).addValue("oid", oid), (rs, i) ->
                                     OaCapabilitySupport.mapOf("planId", String.valueOf(rs.getLong("id")),
@@ -653,7 +659,7 @@ public class OaTaskOkrCapabilities {
                                             "title", rs.getString("title"), "description", rs.getString("description"),
                                             "startDate", OaCapabilitySupport.fmtTimestamp(rs.getObject("start_date")),
                                             "endDate", OaCapabilitySupport.fmtTimestamp(rs.getObject("end_date")),
-                                            "status", rs.getString("status"), "progress", rs.getObject("progress")));
+                                            "ownerId", OaCapabilitySupport.objStr(rs.getObject("owner_id"))));
                     return OaCapabilitySupport.result("items", rows);
                 });
     }
@@ -704,7 +710,7 @@ public class OaTaskOkrCapabilities {
                         tasks.add(task);
                     }
                     Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_objective o "
-                                    + "WHERE o.id = :id AND o.tenant_id = :t AND COALESCE(o.del_flag, 0) = 0" + OKR_OWNER,
+                                    + "WHERE o.id = :id AND o.tenant_id = :t AND COALESCE(o.del_flag, '0') = '0'" + OKR_OWNER,
                             OaCapabilitySupport.params(ctx).addValue("id", oid), Long.class);
                     if (cnt == null || cnt == 0) {
                         throw new IllegalArgumentException("目标不存在或仅负责人可添加行动计划：" + oid);
@@ -725,7 +731,7 @@ public class OaTaskOkrCapabilities {
 
     private static void requireObjective(NamedParameterJdbcTemplate jdbc, CapabilityContext ctx, Long objectiveId) {
         Long cnt = jdbc.queryForObject("SELECT count(*) FROM fe_okr_objective o WHERE o.id = :id AND o.tenant_id = :t "
-                        + "AND COALESCE(o.del_flag, 0) = 0" + OKR_SCOPE,
+                        + "AND COALESCE(o.del_flag, '0') = '0'" + OKR_SCOPE,
                 OaCapabilitySupport.params(ctx).addValue("id", objectiveId), Long.class);
         if (cnt == null || cnt == 0) {
             throw new IllegalArgumentException("目标不存在或无权访问：" + objectiveId);

@@ -1,14 +1,25 @@
 {
   "task": "D0-07-01",
+  "check": "E-E2E",
   "status": "passed",
-  "publishGrayRollbackResolve": [
-    "POST /system/client/release",
-    "POST /system/client/release/{id}/rollback",
-    "GET /system/client/release/resolve"
-  ],
-  "classicEndpoints": [
-    "POST /fe/sso/admin/api/login",
-    "GET /system/client/list",
-    "download/update endpoints unchanged"
-  ]
+  "endpoint": "/system/client/release/resolve?clientId=428a8310cd442757ae699df5d894f051",
+  "method": "GET",
+  "timestamp": "2026-12-24T23:21:03+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 97.273,
+    "response_bytes": 135
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "taskId",
+    "taskNo",
+    "title",
+    "description",
+    "type",
+    "status",
+    "statusName",
+    "priority",
+    "progress",
+    "riskLevel",
+    "planStart",
+    "planEnd",
+    "dueDate",
+    "projectId",
+    "ownerName",
+    "createTime",
+    "updateTime"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "taskNo": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "status": {
+      "type": "integer"
+    },
+    "statusName": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "integer"
+    },
+    "progress": {
+      "type": "integer"
+    },
+    "riskLevel": {
+      "type": "string"
+    },
+    "planStart": {
+      "type": "string"
+    },
+    "planEnd": {
+      "type": "string"
+    },
+    "dueDate": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "ownerName": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    },
+    "updateTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

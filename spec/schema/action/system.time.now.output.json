@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "datetime": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string"
+    },
+    "weekday": {
+      "type": "string"
+    },
+    "zone": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "datetime",
+    "date",
+    "time",
+    "weekday",
+    "zone"
+  ]
+}

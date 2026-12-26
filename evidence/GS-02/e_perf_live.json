@@ -1,0 +1,7638 @@
+{
+  "task": "GS-02",
+  "check": "E-PERF-live (真实 in-flight 持续压测；非 verify.py true-perf 产物)",
+  "status": "measured",
+  "measuredBudgetsPassed": false,
+  "checkedAt": "2026-12-25T10:43:33+08:00",
+  "producedBy": "scripts/ai-native/live_gs02_perf.py",
+  "producer": {
+    "script": "scripts/ai-native/live_gs02_perf.py",
+    "command": "py scripts/ai-native/live_gs02_perf.py --duration-sec 1800 --workers 8 --think-ms 50",
+    "runId": "20261225101209"
+  },
+  "scenario": "collab-task-workbench",
+  "target": "http://127.0.0.1:8083",
+  "method": {
+    "concurrencyMetric": "in_flight",
+    "inFlightDefinition": "已发出 HTTP 请求但尚未读取到完整响应的请求数，客户端在请求前 +1、响应读取/异常后 -1；采样线程每 samplingIntervalMs 读取一次瞬时值",
+    "samplingIntervalMs": 1000,
+    "latencySource": "client perf_counter 包裹单次 HTTP 请求（含服务端处理与网络）",
+    "workloadModel": "closed-loop workers with think time + global token bucket + low-frequency write probe",
+    "configuredWorkers": 8,
+    "thinkMs": 50,
+    "maxRps": 15.0,
+    "rateLimitNote": "服务端 flowengine.capacity 最低档单用户配额 perUserConcurrency=16 / perUserRatePerSecond=20；admin 单令牌压测用令牌桶限速在 15.0 req/s 以内，避免 429",
+    "writeIntervalSec": 12
+  },
+  "window": {
+    "startedAt": "2026-12-25T10:13:29+08:00",
+    "endedAt": "2026-12-25T10:43:33+08:00",
+    "sustainedSec": 1803.78,
+    "plannedSustainedSec": 1800,
+    "warmupSec": 20,
+    "warmupStats": {
+      "count": 270,
+      "avgMs": 96.934,
+      "p50Ms": 80.595,
+      "p95Ms": 230.371,
+      "p99Ms": 328.91,
+      "maxMs": 341.261
+    },
+    "aborted": false,
+    "abortReason": null
+  },
+  "load": {
+    "targetInFlight": 8,
+    "targetInFlightNote": "本次按本机能力设置目标 in-flight=8；真达标要求 >=5000，未尝试（禁止压垮单机开发服务）",
+    "inFlightSamples": 1778,
+    "inFlightP50": 1,
+    "inFlightP95": 4,
+    "inFlightMax": 9,
+    "inFlightAvg": 1.126,
+    "observedPeakInFlight": 9,
+    "totalRequests": 26196,
+    "requestsByStep": {
+      "page": 25686,
+      "create": 258,
+      "assign": 126,
+      "complete": 126
+    },
+    "errors": 104,
+    "errorsByStep": {
+      "page": 98,
+      "create": 6,
+      "assign": 0,
+      "complete": 0
+    },
+    "errorRate": 0.00397007,
+    "errorRateBudget": "<0.001",
+    "errorRateOp": "<",
+    "errorRateThreshold": 0.001,
+    "errorSamples": [
+      {
+        "step": "page",
+        "ms": 8.4,
+        "http": 429,
+        "code": 429
+      },
+      {
+        "step": "page",
+        "ms": 6.6,
+        "http": 429,
+        "code": 429
+      },
+      {
+        "step": "page",
+        "ms": 2104.8,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2084.5,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2078.1,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2060.1,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2057.6,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2084.8,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2065.2,
+        "http": 0,
+        "code": null
+      },
+      {
+        "step": "page",
+        "ms": 2076.2,
+        "http": 0,
+        "code": null
+      }
+    ],
+    "writeCycles": 129,
+    "inFlightSeries": [
+      {
+        "t": 1.02,
+        "inFlight": 2
+      },
+      {
+        "t": 2.04,
+        "inFlight": 3
+      },
+      {
+        "t": 3.05,
+        "inFlight": 0
+      },
+      {
+        "t": 4.06,
+        "inFlight": 0
+      },
+      {
+        "t": 5.07,
+        "inFlight": 1
+      },
+      {
+        "t": 6.08,
+        "inFlight": 1
+      },
+      {
+        "t": 7.08,
+        "inFlight": 2
+      },
+      {
+        "t": 8.1,
+        "inFlight": 1
+      },
+      {
+        "t": 9.12,
+        "inFlight": 0
+      },
+      {
+        "t": 10.12,
+        "inFlight": 1
+      },
+      {
+        "t": 11.13,
+        "inFlight": 1
+      },
+      {
+        "t": 12.14,
+        "inFlight": 2
+      },
+      {
+        "t": 13.14,
+        "inFlight": 1
+      },
+      {
+        "t": 14.15,
+        "inFlight": 1
+      },
+      {
+        "t": 15.15,
+        "inFlight": 1
+      },
+      {
+        "t": 16.17,
+        "inFlight": 0
+      },
+      {
+        "t": 17.18,
+        "inFlight": 1
+      },
+      {
+        "t": 18.2,
+        "inFlight": 2
+      },
+      {
+        "t": 19.22,
+        "inFlight": 1
+      },
+      {
+        "t": 20.24,
+        "inFlight": 0
+      },
+      {
+        "t": 21.24,
+        "inFlight": 0
+      },
+      {
+        "t": 22.27,
+        "inFlight": 2
+      },
+      {
+        "t": 23.28,
+        "inFlight": 1
+      },
+      {
+        "t": 24.29,
+        "inFlight": 1
+      },
+      {
+        "t": 25.31,
+        "inFlight": 1
+      },
+      {
+        "t": 26.32,
+        "inFlight": 1
+      },
+      {
+        "t": 27.33,
+        "inFlight": 1
+      },
+      {
+        "t": 28.34,
+        "inFlight": 1
+      },
+      {
+        "t": 29.35,
+        "inFlight": 1
+      },
+      {
+        "t": 30.35,
+        "inFlight": 1
+      },
+      {
+        "t": 31.36,
+        "inFlight": 0
+      },
+      {
+        "t": 32.4,
+        "inFlight": 4
+      },
+      {
+        "t": 33.41,
+        "inFlight": 3
+      },
+      {
+        "t": 34.42,
+        "inFlight": 1
+      },
+      {
+        "t": 35.45,
+        "inFlight": 2
+      },
+      {
+        "t": 36.46,
+        "inFlight": 2
+      },
+      {
+        "t": 37.46,
+        "inFlight": 0
+      },
+      {
+        "t": 38.48,
+        "inFlight": 1
+      },
+      {
+        "t": 39.49,
+        "inFlight": 1
+      },
+      {
+        "t": 40.5,
+        "inFlight": 1
+      },
+      {
+        "t": 41.55,
+        "inFlight": 1
+      },
+      {
+        "t": 42.56,
+        "inFlight": 1
+      },
+      {
+        "t": 43.58,
+        "inFlight": 2
+      },
+      {
+        "t": 44.61,
+        "inFlight": 1
+      },
+      {
+        "t": 45.62,
+        "inFlight": 2
+      },
+      {
+        "t": 46.63,
+        "inFlight": 3
+      },
+      {
+        "t": 47.65,
+        "inFlight": 2
+      },
+      {
+        "t": 48.66,
+        "inFlight": 0
+      },
+      {
+        "t": 49.69,
+        "inFlight": 3
+      },
+      {
+        "t": 50.7,
+        "inFlight": 1
+      },
+      {
+        "t": 51.71,
+        "inFlight": 1
+      },
+      {
+        "t": 52.72,
+        "inFlight": 0
+      },
+      {
+        "t": 53.75,
+        "inFlight": 3
+      },
+      {
+        "t": 54.77,
+        "inFlight": 2
+      },
+      {
+        "t": 55.78,
+        "inFlight": 0
+      },
+      {
+        "t": 56.78,
+        "inFlight": 1
+      },
+      {
+        "t": 57.79,
+        "inFlight": 1
+      },
+      {
+        "t": 58.8,
+        "inFlight": 0
+      },
+      {
+        "t": 59.81,
+        "inFlight": 2
+      },
+      {
+        "t": 60.82,
+        "inFlight": 2
+      },
+      {
+        "t": 61.89,
+        "inFlight": 5
+      },
+      {
+        "t": 62.91,
+        "inFlight": 6
+      },
+      {
+        "t": 63.93,
+        "inFlight": 1
+      },
+      {
+        "t": 64.94,
+        "inFlight": 1
+      },
+      {
+        "t": 65.96,
+        "inFlight": 0
+      },
+      {
+        "t": 66.97,
+        "inFlight": 3
+      },
+      {
+        "t": 67.99,
+        "inFlight": 1
+      },
+      {
+        "t": 69.0,
+        "inFlight": 3
+      },
+      {
+        "t": 70.02,
+        "inFlight": 2
+      },
+      {
+        "t": 71.06,
+        "inFlight": 6
+      },
+      {
+        "t": 72.09,
+        "inFlight": 2
+      },
+      {
+        "t": 73.11,
+        "inFlight": 2
+      },
+      {
+        "t": 74.14,
+        "inFlight": 3
+      },
+      {
+        "t": 75.18,
+        "inFlight": 4
+      },
+      {
+        "t": 76.2,
+        "inFlight": 1
+      },
+      {
+        "t": 77.21,
+        "inFlight": 2
+      },
+      {
+        "t": 78.24,
+        "inFlight": 2
+      },
+      {
+        "t": 79.26,
+        "inFlight": 1
+      },
+      {
+        "t": 80.28,
+        "inFlight": 1
+      },
+      {
+        "t": 81.29,
+        "inFlight": 1
+      },
+      {
+        "t": 82.33,
+        "inFlight": 2
+      },
+      {
+        "t": 83.34,
+        "inFlight": 1
+      },
+      {
+        "t": 84.38,
+        "inFlight": 2
+      },
+      {
+        "t": 85.39,
+        "inFlight": 2
+      },
+      {
+        "t": 86.41,
+        "inFlight": 1
+      },
+      {
+        "t": 87.43,
+        "inFlight": 4
+      },
+      {
+        "t": 88.44,
+        "inFlight": 3
+      },
+      {
+        "t": 89.45,
+        "inFlight": 1
+      },
+      {
+        "t": 90.48,
+        "inFlight": 2
+      },
+      {
+        "t": 91.5,
+        "inFlight": 2
+      },
+      {
+        "t": 92.52,
+        "inFlight": 4
+      },
+      {
+        "t": 93.53,
+        "inFlight": 1
+      },
+      {
+        "t": 94.55,
+        "inFlight": 0
+      },
+      {
+        "t": 95.56,
+        "inFlight": 1
+      },
+      {
+        "t": 96.57,
+        "inFlight": 2
+      },
+      {
+        "t": 97.59,
+        "inFlight": 2
+      },
+      {
+        "t": 98.62,
+        "inFlight": 2
+      },
+      {
+        "t": 99.63,
+        "inFlight": 2
+      },
+      {
+        "t": 100.64,
+        "inFlight": 4
+      },
+      {
+        "t": 101.68,
+        "inFlight": 2
+      },
+      {
+        "t": 102.69,
+        "inFlight": 2
+      },
+      {
+        "t": 103.72,
+        "inFlight": 4
+      },
+      {
+        "t": 104.74,
+        "inFlight": 2
+      },
+      {
+        "t": 105.76,
+        "inFlight": 1
+      },
+      {
+        "t": 106.78,
+        "inFlight": 3
+      },
+      {
+        "t": 107.79,
+        "inFlight": 3
+      },
+      {
+        "t": 108.8,
+        "inFlight": 1
+      },
+      {
+        "t": 109.8,
+        "inFlight": 1
+      },
+      {
+        "t": 110.81,
+        "inFlight": 1
+      },
+      {
+        "t": 111.82,
+        "inFlight": 0
+      },
+      {
+        "t": 112.84,
+        "inFlight": 1
+      },
+      {
+        "t": 113.86,
+        "inFlight": 2
+      },
+      {
+        "t": 114.87,
+        "inFlight": 1
+      },
+      {
+        "t": 115.89,
+        "inFlight": 1
+      },
+      {
+        "t": 116.91,
+        "inFlight": 1
+      },
+      {
+        "t": 117.93,
+        "inFlight": 2
+      },
+      {
+        "t": 118.95,
+        "inFlight": 1
+      },
+      {
+        "t": 119.95,
+        "inFlight": 1
+      },
+      {
+        "t": 120.96,
+        "inFlight": 0
+      },
+      {
+        "t": 121.96,
+        "inFlight": 0
+      },
+      {
+        "t": 122.97,
+        "inFlight": 0
+      },
+      {
+        "t": 123.97,
+        "inFlight": 1
+      },
+      {
+        "t": 124.98,
+        "inFlight": 1
+      },
+      {
+        "t": 125.99,
+        "inFlight": 1
+      },
+      {
+        "t": 127.0,
+        "inFlight": 1
+      },
+      {
+        "t": 128.02,
+        "inFlight": 2
+      },
+      {
+        "t": 129.03,
+        "inFlight": 2
+      },
+      {
+        "t": 130.04,
+        "inFlight": 0
+      },
+      {
+        "t": 131.05,
+        "inFlight": 1
+      },
+      {
+        "t": 132.08,
+        "inFlight": 2
+      },
+      {
+        "t": 133.1,
+        "inFlight": 2
+      },
+      {
+        "t": 134.12,
+        "inFlight": 3
+      },
+      {
+        "t": 135.13,
+        "inFlight": 2
+      },
+      {
+        "t": 136.14,
+        "inFlight": 1
+      },
+      {
+        "t": 137.15,
+        "inFlight": 1
+      },
+      {
+        "t": 138.17,
+        "inFlight": 1
+      },
+      {
+        "t": 139.18,
+        "inFlight": 1
+      },
+      {
+        "t": 140.19,
+        "inFlight": 2
+      },
+      {
+        "t": 141.2,
+        "inFlight": 1
+      },
+      {
+        "t": 142.22,
+        "inFlight": 1
+      },
+      {
+        "t": 143.26,
+        "inFlight": 3
+      },
+      {
+        "t": 144.27,
+        "inFlight": 4
+      },
+      {
+        "t": 145.3,
+        "inFlight": 1
+      },
+      {
+        "t": 146.31,
+        "inFlight": 1
+      },
+      {
+        "t": 147.33,
+        "inFlight": 1
+      },
+      {
+        "t": 148.34,
+        "inFlight": 1
+      },
+      {
+        "t": 149.34,
+        "inFlight": 1
+      },
+      {
+        "t": 150.35,
+        "inFlight": 1
+      },
+      {
+        "t": 151.37,
+        "inFlight": 2
+      },
+      {
+        "t": 152.38,
+        "inFlight": 2
+      },
+      {
+        "t": 153.38,
+        "inFlight": 2
+      },
+      {
+        "t": 154.4,
+        "inFlight": 1
+      },
+      {
+        "t": 155.4,
+        "inFlight": 3
+      },
+      {
+        "t": 156.41,
+        "inFlight": 1
+      },
+      {
+        "t": 157.44,
+        "inFlight": 2
+      },
+      {
+        "t": 158.46,
+        "inFlight": 2
+      },
+      {
+        "t": 159.48,
+        "inFlight": 1
+      },
+      {
+        "t": 160.53,
+        "inFlight": 6
+      },
+      {
+        "t": 161.54,
+        "inFlight": 3
+      },
+      {
+        "t": 162.56,
+        "inFlight": 1
+      },
+      {
+        "t": 163.59,
+        "inFlight": 3
+      },
+      {
+        "t": 164.63,
+        "inFlight": 5
+      },
+      {
+        "t": 165.66,
+        "inFlight": 2
+      },
+      {
+        "t": 166.66,
+        "inFlight": 2
+      },
+      {
+        "t": 167.67,
+        "inFlight": 2
+      },
+      {
+        "t": 168.68,
+        "inFlight": 2
+      },
+      {
+        "t": 169.69,
+        "inFlight": 1
+      },
+      {
+        "t": 170.71,
+        "inFlight": 2
+      },
+      {
+        "t": 171.73,
+        "inFlight": 2
+      },
+      {
+        "t": 172.74,
+        "inFlight": 1
+      },
+      {
+        "t": 173.76,
+        "inFlight": 1
+      },
+      {
+        "t": 174.77,
+        "inFlight": 1
+      },
+      {
+        "t": 175.78,
+        "inFlight": 2
+      },
+      {
+        "t": 176.8,
+        "inFlight": 3
+      },
+      {
+        "t": 177.82,
+        "inFlight": 4
+      },
+      {
+        "t": 178.84,
+        "inFlight": 2
+      },
+      {
+        "t": 179.88,
+        "inFlight": 8
+      },
+      {
+        "t": 180.89,
+        "inFlight": 2
+      },
+      {
+        "t": 181.91,
+        "inFlight": 2
+      },
+      {
+        "t": 182.92,
+        "inFlight": 2
+      },
+      {
+        "t": 183.93,
+        "inFlight": 1
+      },
+      {
+        "t": 184.94,
+        "inFlight": 1
+      },
+      {
+        "t": 185.96,
+        "inFlight": 1
+      },
+      {
+        "t": 186.99,
+        "inFlight": 3
+      },
+      {
+        "t": 188.01,
+        "inFlight": 2
+      },
+      {
+        "t": 189.02,
+        "inFlight": 2
+      },
+      {
+        "t": 190.03,
+        "inFlight": 2
+      },
+      {
+        "t": 191.05,
+        "inFlight": 5
+      },
+      {
+        "t": 192.07,
+        "inFlight": 2
+      },
+      {
+        "t": 193.09,
+        "inFlight": 2
+      },
+      {
+        "t": 194.1,
+        "inFlight": 2
+      },
+      {
+        "t": 195.12,
+        "inFlight": 2
+      },
+      {
+        "t": 196.13,
+        "inFlight": 1
+      },
+      {
+        "t": 197.15,
+        "inFlight": 1
+      },
+      {
+        "t": 198.18,
+        "inFlight": 3
+      },
+      {
+        "t": 199.2,
+        "inFlight": 4
+      },
+      {
+        "t": 200.22,
+        "inFlight": 3
+      },
+      {
+        "t": 201.27,
+        "inFlight": 3
+      },
+      {
+        "t": 202.27,
+        "inFlight": 3
+      },
+      {
+        "t": 203.33,
+        "inFlight": 5
+      },
+      {
+        "t": 204.35,
+        "inFlight": 4
+      },
+      {
+        "t": 205.35,
+        "inFlight": 1
+      },
+      {
+        "t": 206.38,
+        "inFlight": 1
+      },
+      {
+        "t": 207.39,
+        "inFlight": 3
+      },
+      {
+        "t": 208.42,
+        "inFlight": 1
+      },
+      {
+        "t": 209.45,
+        "inFlight": 2
+      },
+      {
+        "t": 210.45,
+        "inFlight": 1
+      },
+      {
+        "t": 211.48,
+        "inFlight": 2
+      },
+      {
+        "t": 212.49,
+        "inFlight": 2
+      },
+      {
+        "t": 213.5,
+        "inFlight": 1
+      },
+      {
+        "t": 214.5,
+        "inFlight": 1
+      },
+      {
+        "t": 215.52,
+        "inFlight": 2
+      },
+      {
+        "t": 216.56,
+        "inFlight": 4
+      },
+      {
+        "t": 217.57,
+        "inFlight": 0
+      },
+      {
+        "t": 218.59,
+        "inFlight": 3
+      },
+      {
+        "t": 219.62,
+        "inFlight": 2
+      },
+      {
+        "t": 220.69,
+        "inFlight": 2
+      },
+      {
+        "t": 221.71,
+        "inFlight": 1
+      },
+      {
+        "t": 222.75,
+        "inFlight": 2
+      },
+      {
+        "t": 223.77,
+        "inFlight": 2
+      },
+      {
+        "t": 224.79,
+        "inFlight": 2
+      },
+      {
+        "t": 225.81,
+        "inFlight": 2
+      },
+      {
+        "t": 226.83,
+        "inFlight": 1
+      },
+      {
+        "t": 227.86,
+        "inFlight": 4
+      },
+      {
+        "t": 228.88,
+        "inFlight": 2
+      },
+      {
+        "t": 229.9,
+        "inFlight": 2
+      },
+      {
+        "t": 231.05,
+        "inFlight": 5
+      },
+      {
+        "t": 232.07,
+        "inFlight": 6
+      },
+      {
+        "t": 233.1,
+        "inFlight": 8
+      },
+      {
+        "t": 234.17,
+        "inFlight": 6
+      },
+      {
+        "t": 235.32,
+        "inFlight": 9
+      },
+      {
+        "t": 236.33,
+        "inFlight": 4
+      },
+      {
+        "t": 237.36,
+        "inFlight": 4
+      },
+      {
+        "t": 238.39,
+        "inFlight": 6
+      },
+      {
+        "t": 239.39,
+        "inFlight": 4
+      },
+      {
+        "t": 240.42,
+        "inFlight": 6
+      },
+      {
+        "t": 241.48,
+        "inFlight": 8
+      },
+      {
+        "t": 242.49,
+        "inFlight": 3
+      },
+      {
+        "t": 243.53,
+        "inFlight": 5
+      },
+      {
+        "t": 244.55,
+        "inFlight": 5
+      },
+      {
+        "t": 245.61,
+        "inFlight": 7
+      },
+      {
+        "t": 246.65,
+        "inFlight": 5
+      },
+      {
+        "t": 247.67,
+        "inFlight": 3
+      },
+      {
+        "t": 248.68,
+        "inFlight": 3
+      },
+      {
+        "t": 249.7,
+        "inFlight": 6
+      },
+      {
+        "t": 250.73,
+        "inFlight": 3
+      },
+      {
+        "t": 251.77,
+        "inFlight": 3
+      },
+      {
+        "t": 252.78,
+        "inFlight": 1
+      },
+      {
+        "t": 253.79,
+        "inFlight": 1
+      },
+      {
+        "t": 254.8,
+        "inFlight": 2
+      },
+      {
+        "t": 255.8,
+        "inFlight": 1
+      },
+      {
+        "t": 256.81,
+        "inFlight": 2
+      },
+      {
+        "t": 257.82,
+        "inFlight": 3
+      },
+      {
+        "t": 258.83,
+        "inFlight": 1
+      },
+      {
+        "t": 259.85,
+        "inFlight": 2
+      },
+      {
+        "t": 260.88,
+        "inFlight": 3
+      },
+      {
+        "t": 261.9,
+        "inFlight": 2
+      },
+      {
+        "t": 262.91,
+        "inFlight": 1
+      },
+      {
+        "t": 263.92,
+        "inFlight": 2
+      },
+      {
+        "t": 264.95,
+        "inFlight": 2
+      },
+      {
+        "t": 265.96,
+        "inFlight": 0
+      },
+      {
+        "t": 266.98,
+        "inFlight": 0
+      },
+      {
+        "t": 267.99,
+        "inFlight": 2
+      },
+      {
+        "t": 269.01,
+        "inFlight": 1
+      },
+      {
+        "t": 270.03,
+        "inFlight": 1
+      },
+      {
+        "t": 271.05,
+        "inFlight": 3
+      },
+      {
+        "t": 272.05,
+        "inFlight": 0
+      },
+      {
+        "t": 273.07,
+        "inFlight": 2
+      },
+      {
+        "t": 274.08,
+        "inFlight": 1
+      },
+      {
+        "t": 275.08,
+        "inFlight": 1
+      },
+      {
+        "t": 276.09,
+        "inFlight": 0
+      },
+      {
+        "t": 277.1,
+        "inFlight": 3
+      },
+      {
+        "t": 278.12,
+        "inFlight": 1
+      },
+      {
+        "t": 279.13,
+        "inFlight": 1
+      },
+      {
+        "t": 280.14,
+        "inFlight": 1
+      },
+      {
+        "t": 281.14,
+        "inFlight": 1
+      },
+      {
+        "t": 282.15,
+        "inFlight": 2
+      },
+      {
+        "t": 283.16,
+        "inFlight": 1
+      },
+      {
+        "t": 284.16,
+        "inFlight": 1
+      },
+      {
+        "t": 285.17,
+        "inFlight": 0
+      },
+      {
+        "t": 286.19,
+        "inFlight": 1
+      },
+      {
+        "t": 287.21,
+        "inFlight": 2
+      },
+      {
+        "t": 288.23,
+        "inFlight": 1
+      },
+      {
+        "t": 289.24,
+        "inFlight": 0
+      },
+      {
+        "t": 290.27,
+        "inFlight": 2
+      },
+      {
+        "t": 291.35,
+        "inFlight": 3
+      },
+      {
+        "t": 292.35,
+        "inFlight": 0
+      },
+      {
+        "t": 293.38,
+        "inFlight": 4
+      },
+      {
+        "t": 294.39,
+        "inFlight": 1
+      },
+      {
+        "t": 295.39,
+        "inFlight": 2
+      },
+      {
+        "t": 296.41,
+        "inFlight": 2
+      },
+      {
+        "t": 297.42,
+        "inFlight": 1
+      },
+      {
+        "t": 298.45,
+        "inFlight": 2
+      },
+      {
+        "t": 299.5,
+        "inFlight": 2
+      },
+      {
+        "t": 300.51,
+        "inFlight": 1
+      },
+      {
+        "t": 301.51,
+        "inFlight": 0
+      },
+      {
+        "t": 302.52,
+        "inFlight": 1
+      },
+      {
+        "t": 303.52,
+        "inFlight": 1
+      },
+      {
+        "t": 304.53,
+        "inFlight": 1
+      },
+      {
+        "t": 305.54,
+        "inFlight": 1
+      },
+      {
+        "t": 306.55,
+        "inFlight": 1
+      },
+      {
+        "t": 307.56,
+        "inFlight": 1
+      },
+      {
+        "t": 308.57,
+        "inFlight": 1
+      },
+      {
+        "t": 309.57,
+        "inFlight": 1
+      },
+      {
+        "t": 310.58,
+        "inFlight": 0
+      },
+      {
+        "t": 311.58,
+        "inFlight": 0
+      },
+      {
+        "t": 312.59,
+        "inFlight": 1
+      },
+      {
+        "t": 313.62,
+        "inFlight": 1
+      },
+      {
+        "t": 314.63,
+        "inFlight": 1
+      },
+      {
+        "t": 315.63,
+        "inFlight": 1
+      },
+      {
+        "t": 316.65,
+        "inFlight": 0
+      },
+      {
+        "t": 317.66,
+        "inFlight": 1
+      },
+      {
+        "t": 318.67,
+        "inFlight": 2
+      },
+      {
+        "t": 319.68,
+        "inFlight": 2
+      },
+      {
+        "t": 320.7,
+        "inFlight": 0
+      },
+      {
+        "t": 321.71,
+        "inFlight": 1
+      },
+      {
+        "t": 322.72,
+        "inFlight": 1
+      },
+      {
+        "t": 323.75,
+        "inFlight": 3
+      },
+      {
+        "t": 324.76,
+        "inFlight": 3
+      },
+      {
+        "t": 325.77,
+        "inFlight": 0
+      },
+      {
+        "t": 326.78,
+        "inFlight": 2
+      },
+      {
+        "t": 327.78,
+        "inFlight": 0
+      },
+      {
+        "t": 328.8,
+        "inFlight": 1
+      },
+      {
+        "t": 329.81,
+        "inFlight": 1
+      },
+      {
+        "t": 330.83,
+        "inFlight": 0
+      },
+      {
+        "t": 331.84,
+        "inFlight": 0
+      },
+      {
+        "t": 332.86,
+        "inFlight": 1
+      },
+      {
+        "t": 333.89,
+        "inFlight": 2
+      },
+      {
+        "t": 334.94,
+        "inFlight": 6
+      },
+      {
+        "t": 336.02,
+        "inFlight": 4
+      },
+      {
+        "t": 337.1,
+        "inFlight": 2
+      },
+      {
+        "t": 338.11,
+        "inFlight": 1
+      },
+      {
+        "t": 339.13,
+        "inFlight": 2
+      },
+      {
+        "t": 340.17,
+        "inFlight": 3
+      },
+      {
+        "t": 341.2,
+        "inFlight": 3
+      },
+      {
+        "t": 342.22,
+        "inFlight": 0
+      },
+      {
+        "t": 343.24,
+        "inFlight": 1
+      },
+      {
+        "t": 344.25,
+        "inFlight": 1
+      },
+      {
+        "t": 345.29,
+        "inFlight": 0
+      },
+      {
+        "t": 346.31,
+        "inFlight": 3
+      },
+      {
+        "t": 347.32,
+        "inFlight": 0
+      },
+      {
+        "t": 348.33,
+        "inFlight": 1
+      },
+      {
+        "t": 349.35,
+        "inFlight": 0
+      },
+      {
+        "t": 350.36,
+        "inFlight": 1
+      },
+      {
+        "t": 351.36,
+        "inFlight": 1
+      },
+      {
+        "t": 352.36,
+        "inFlight": 1
+      },
+      {
+        "t": 353.37,
+        "inFlight": 1
+      },
+      {
+        "t": 354.38,
+        "inFlight": 0
+      },
+      {
+        "t": 355.39,
+        "inFlight": 1
+      },
+      {
+        "t": 356.39,
+        "inFlight": 0
+      },
+      {
+        "t": 357.4,
+        "inFlight": 1
+      },
+      {
+        "t": 358.4,
+        "inFlight": 1
+      },
+      {
+        "t": 359.41,
+        "inFlight": 0
+      },
+      {
+        "t": 360.41,
+        "inFlight": 0
+      },
+      {
+        "t": 361.42,
+        "inFlight": 0
+      },
+      {
+        "t": 362.43,
+        "inFlight": 1
+      },
+      {
+        "t": 363.44,
+        "inFlight": 1
+      },
+      {
+        "t": 364.45,
+        "inFlight": 2
+      },
+      {
+        "t": 365.46,
+        "inFlight": 1
+      },
+      {
+        "t": 366.46,
+        "inFlight": 0
+      },
+      {
+        "t": 367.47,
+        "inFlight": 0
+      },
+      {
+        "t": 368.48,
+        "inFlight": 1
+      },
+      {
+        "t": 369.48,
+        "inFlight": 1
+      },
+      {
+        "t": 370.49,
+        "inFlight": 2
+      },
+      {
+        "t": 371.51,
+        "inFlight": 2
+      },
+      {
+        "t": 372.53,
+        "inFlight": 1
+      },
+      {
+        "t": 373.55,
+        "inFlight": 2
+      },
+      {
+        "t": 374.57,
+        "inFlight": 2
+      },
+      {
+        "t": 375.57,
+        "inFlight": 2
+      },
+      {
+        "t": 376.58,
+        "inFlight": 0
+      },
+      {
+        "t": 377.6,
+        "inFlight": 0
+      },
+      {
+        "t": 378.61,
+        "inFlight": 0
+      },
+      {
+        "t": 379.62,
+        "inFlight": 1
+      },
+      {
+        "t": 380.64,
+        "inFlight": 2
+      },
+      {
+        "t": 381.66,
+        "inFlight": 2
+      },
+      {
+        "t": 382.67,
+        "inFlight": 1
+      },
+      {
+        "t": 383.68,
+        "inFlight": 0
+      },
+      {
+        "t": 384.69,
+        "inFlight": 0
+      },
+      {
+        "t": 385.7,
+        "inFlight": 7
+      },
+      {
+        "t": 386.71,
+        "inFlight": 3
+      },
+      {
+        "t": 387.74,
+        "inFlight": 5
+      },
+      {
+        "t": 388.76,
+        "inFlight": 1
+      },
+      {
+        "t": 389.79,
+        "inFlight": 1
+      },
+      {
+        "t": 390.82,
+        "inFlight": 1
+      },
+      {
+        "t": 391.83,
+        "inFlight": 2
+      },
+      {
+        "t": 392.86,
+        "inFlight": 2
+      },
+      {
+        "t": 393.88,
+        "inFlight": 2
+      },
+      {
+        "t": 394.88,
+        "inFlight": 3
+      },
+      {
+        "t": 395.89,
+        "inFlight": 2
+      },
+      {
+        "t": 396.9,
+        "inFlight": 1
+      },
+      {
+        "t": 397.91,
+        "inFlight": 3
+      },
+      {
+        "t": 398.92,
+        "inFlight": 1
+      },
+      {
+        "t": 399.92,
+        "inFlight": 1
+      },
+      {
+        "t": 400.92,
+        "inFlight": 1
+      },
+      {
+        "t": 401.94,
+        "inFlight": 2
+      },
+      {
+        "t": 402.95,
+        "inFlight": 2
+      },
+      {
+        "t": 403.98,
+        "inFlight": 2
+      },
+      {
+        "t": 404.99,
+        "inFlight": 1
+      },
+      {
+        "t": 405.99,
+        "inFlight": 0
+      },
+      {
+        "t": 407.0,
+        "inFlight": 1
+      },
+      {
+        "t": 408.01,
+        "inFlight": 0
+      },
+      {
+        "t": 409.02,
+        "inFlight": 0
+      },
+      {
+        "t": 410.03,
+        "inFlight": 1
+      },
+      {
+        "t": 411.12,
+        "inFlight": 6
+      },
+      {
+        "t": 412.12,
+        "inFlight": 1
+      },
+      {
+        "t": 413.13,
+        "inFlight": 1
+      },
+      {
+        "t": 414.15,
+        "inFlight": 1
+      },
+      {
+        "t": 415.16,
+        "inFlight": 3
+      },
+      {
+        "t": 416.18,
+        "inFlight": 3
+      },
+      {
+        "t": 417.2,
+        "inFlight": 1
+      },
+      {
+        "t": 418.21,
+        "inFlight": 1
+      },
+      {
+        "t": 419.22,
+        "inFlight": 2
+      },
+      {
+        "t": 420.25,
+        "inFlight": 4
+      },
+      {
+        "t": 421.26,
+        "inFlight": 1
+      },
+      {
+        "t": 422.26,
+        "inFlight": 1
+      },
+      {
+        "t": 423.27,
+        "inFlight": 0
+      },
+      {
+        "t": 424.28,
+        "inFlight": 0
+      },
+      {
+        "t": 425.29,
+        "inFlight": 0
+      },
+      {
+        "t": 426.31,
+        "inFlight": 2
+      },
+      {
+        "t": 427.31,
+        "inFlight": 1
+      },
+      {
+        "t": 428.32,
+        "inFlight": 2
+      },
+      {
+        "t": 429.36,
+        "inFlight": 1
+      },
+      {
+        "t": 430.36,
+        "inFlight": 0
+      },
+      {
+        "t": 431.38,
+        "inFlight": 2
+      },
+      {
+        "t": 432.39,
+        "inFlight": 1
+      },
+      {
+        "t": 433.4,
+        "inFlight": 1
+      },
+      {
+        "t": 434.42,
+        "inFlight": 7
+      },
+      {
+        "t": 435.43,
+        "inFlight": 3
+      },
+      {
+        "t": 436.43,
+        "inFlight": 0
+      },
+      {
+        "t": 437.44,
+        "inFlight": 0
+      },
+      {
+        "t": 438.45,
+        "inFlight": 0
+      },
+      {
+        "t": 439.46,
+        "inFlight": 1
+      },
+      {
+        "t": 440.47,
+        "inFlight": 1
+      },
+      {
+        "t": 441.48,
+        "inFlight": 0
+      },
+      {
+        "t": 442.48,
+        "inFlight": 0
+      },
+      {
+        "t": 443.52,
+        "inFlight": 2
+      },
+      {
+        "t": 444.53,
+        "inFlight": 0
+      },
+      {
+        "t": 445.54,
+        "inFlight": 1
+      },
+      {
+        "t": 446.55,
+        "inFlight": 0
+      },
+      {
+        "t": 447.56,
+        "inFlight": 0
+      },
+      {
+        "t": 448.57,
+        "inFlight": 0
+      },
+      {
+        "t": 449.57,
+        "inFlight": 0
+      },
+      {
+        "t": 450.58,
+        "inFlight": 1
+      },
+      {
+        "t": 451.59,
+        "inFlight": 0
+      },
+      {
+        "t": 452.6,
+        "inFlight": 1
+      },
+      {
+        "t": 453.6,
+        "inFlight": 1
+      },
+      {
+        "t": 454.61,
+        "inFlight": 0
+      },
+      {
+        "t": 455.62,
+        "inFlight": 0
+      },
+      {
+        "t": 456.63,
+        "inFlight": 1
+      },
+      {
+        "t": 457.64,
+        "inFlight": 0
+      },
+      {
+        "t": 458.66,
+        "inFlight": 1
+      },
+      {
+        "t": 459.67,
+        "inFlight": 1
+      },
+      {
+        "t": 460.68,
+        "inFlight": 0
+      },
+      {
+        "t": 461.68,
+        "inFlight": 0
+      },
+      {
+        "t": 462.69,
+        "inFlight": 0
+      },
+      {
+        "t": 463.69,
+        "inFlight": 0
+      },
+      {
+        "t": 464.7,
+        "inFlight": 0
+      },
+      {
+        "t": 465.71,
+        "inFlight": 0
+      },
+      {
+        "t": 466.72,
+        "inFlight": 0
+      },
+      {
+        "t": 467.73,
+        "inFlight": 1
+      },
+      {
+        "t": 468.74,
+        "inFlight": 1
+      },
+      {
+        "t": 469.74,
+        "inFlight": 1
+      },
+      {
+        "t": 470.75,
+        "inFlight": 0
+      },
+      {
+        "t": 471.76,
+        "inFlight": 0
+      },
+      {
+        "t": 472.77,
+        "inFlight": 0
+      },
+      {
+        "t": 473.78,
+        "inFlight": 0
+      },
+      {
+        "t": 474.79,
+        "inFlight": 0
+      },
+      {
+        "t": 475.8,
+        "inFlight": 1
+      },
+      {
+        "t": 476.8,
+        "inFlight": 0
+      },
+      {
+        "t": 477.81,
+        "inFlight": 0
+      },
+      {
+        "t": 478.82,
+        "inFlight": 0
+      },
+      {
+        "t": 479.83,
+        "inFlight": 0
+      },
+      {
+        "t": 480.84,
+        "inFlight": 0
+      },
+      {
+        "t": 481.85,
+        "inFlight": 1
+      },
+      {
+        "t": 482.87,
+        "inFlight": 1
+      },
+      {
+        "t": 483.87,
+        "inFlight": 1
+      },
+      {
+        "t": 484.88,
+        "inFlight": 1
+      },
+      {
+        "t": 485.89,
+        "inFlight": 1
+      },
+      {
+        "t": 486.9,
+        "inFlight": 0
+      },
+      {
+        "t": 487.9,
+        "inFlight": 0
+      },
+      {
+        "t": 488.93,
+        "inFlight": 2
+      },
+      {
+        "t": 489.94,
+        "inFlight": 0
+      },
+      {
+        "t": 490.95,
+        "inFlight": 0
+      },
+      {
+        "t": 491.96,
+        "inFlight": 1
+      },
+      {
+        "t": 492.97,
+        "inFlight": 0
+      },
+      {
+        "t": 493.97,
+        "inFlight": 1
+      },
+      {
+        "t": 494.99,
+        "inFlight": 0
+      },
+      {
+        "t": 495.99,
+        "inFlight": 0
+      },
+      {
+        "t": 496.99,
+        "inFlight": 0
+      },
+      {
+        "t": 497.99,
+        "inFlight": 0
+      },
+      {
+        "t": 499.0,
+        "inFlight": 1
+      },
+      {
+        "t": 500.01,
+        "inFlight": 1
+      },
+      {
+        "t": 501.02,
+        "inFlight": 1
+      },
+      {
+        "t": 502.03,
+        "inFlight": 1
+      },
+      {
+        "t": 503.04,
+        "inFlight": 0
+      },
+      {
+        "t": 504.05,
+        "inFlight": 0
+      },
+      {
+        "t": 505.05,
+        "inFlight": 1
+      },
+      {
+        "t": 506.07,
+        "inFlight": 2
+      },
+      {
+        "t": 507.1,
+        "inFlight": 1
+      },
+      {
+        "t": 508.12,
+        "inFlight": 1
+      },
+      {
+        "t": 509.13,
+        "inFlight": 0
+      },
+      {
+        "t": 510.14,
+        "inFlight": 1
+      },
+      {
+        "t": 511.16,
+        "inFlight": 2
+      },
+      {
+        "t": 512.17,
+        "inFlight": 1
+      },
+      {
+        "t": 513.19,
+        "inFlight": 0
+      },
+      {
+        "t": 514.2,
+        "inFlight": 1
+      },
+      {
+        "t": 515.2,
+        "inFlight": 1
+      },
+      {
+        "t": 516.21,
+        "inFlight": 1
+      },
+      {
+        "t": 517.22,
+        "inFlight": 1
+      },
+      {
+        "t": 518.22,
+        "inFlight": 0
+      },
+      {
+        "t": 519.23,
+        "inFlight": 0
+      },
+      {
+        "t": 520.25,
+        "inFlight": 1
+      },
+      {
+        "t": 521.26,
+        "inFlight": 0
+      },
+      {
+        "t": 522.28,
+        "inFlight": 2
+      },
+      {
+        "t": 523.29,
+        "inFlight": 1
+      },
+      {
+        "t": 524.3,
+        "inFlight": 0
+      },
+      {
+        "t": 525.31,
+        "inFlight": 0
+      },
+      {
+        "t": 526.31,
+        "inFlight": 0
+      },
+      {
+        "t": 527.32,
+        "inFlight": 1
+      },
+      {
+        "t": 528.33,
+        "inFlight": 0
+      },
+      {
+        "t": 529.34,
+        "inFlight": 1
+      },
+      {
+        "t": 530.34,
+        "inFlight": 0
+      },
+      {
+        "t": 531.35,
+        "inFlight": 0
+      },
+      {
+        "t": 532.36,
+        "inFlight": 0
+      },
+      {
+        "t": 533.37,
+        "inFlight": 0
+      },
+      {
+        "t": 534.38,
+        "inFlight": 0
+      },
+      {
+        "t": 535.39,
+        "inFlight": 0
+      },
+      {
+        "t": 536.4,
+        "inFlight": 1
+      },
+      {
+        "t": 537.41,
+        "inFlight": 1
+      },
+      {
+        "t": 538.42,
+        "inFlight": 2
+      },
+      {
+        "t": 539.45,
+        "inFlight": 1
+      },
+      {
+        "t": 540.46,
+        "inFlight": 0
+      },
+      {
+        "t": 541.47,
+        "inFlight": 1
+      },
+      {
+        "t": 542.47,
+        "inFlight": 1
+      },
+      {
+        "t": 543.47,
+        "inFlight": 0
+      },
+      {
+        "t": 544.48,
+        "inFlight": 0
+      },
+      {
+        "t": 545.5,
+        "inFlight": 0
+      },
+      {
+        "t": 546.5,
+        "inFlight": 0
+      },
+      {
+        "t": 547.51,
+        "inFlight": 1
+      },
+      {
+        "t": 548.52,
+        "inFlight": 0
+      },
+      {
+        "t": 549.54,
+        "inFlight": 1
+      },
+      {
+        "t": 550.55,
+        "inFlight": 1
+      },
+      {
+        "t": 551.58,
+        "inFlight": 0
+      },
+      {
+        "t": 552.59,
+        "inFlight": 0
+      },
+      {
+        "t": 553.61,
+        "inFlight": 1
+      },
+      {
+        "t": 554.62,
+        "inFlight": 1
+      },
+      {
+        "t": 555.63,
+        "inFlight": 1
+      },
+      {
+        "t": 556.64,
+        "inFlight": 0
+      },
+      {
+        "t": 557.65,
+        "inFlight": 0
+      },
+      {
+        "t": 558.65,
+        "inFlight": 0
+      },
+      {
+        "t": 559.66,
+        "inFlight": 1
+      },
+      {
+        "t": 560.68,
+        "inFlight": 1
+      },
+      {
+        "t": 561.7,
+        "inFlight": 0
+      },
+      {
+        "t": 562.71,
+        "inFlight": 0
+      },
+      {
+        "t": 563.72,
+        "inFlight": 0
+      },
+      {
+        "t": 564.73,
+        "inFlight": 1
+      },
+      {
+        "t": 565.74,
+        "inFlight": 2
+      },
+      {
+        "t": 566.75,
+        "inFlight": 1
+      },
+      {
+        "t": 567.78,
+        "inFlight": 1
+      },
+      {
+        "t": 568.79,
+        "inFlight": 0
+      },
+      {
+        "t": 569.8,
+        "inFlight": 1
+      },
+      {
+        "t": 570.81,
+        "inFlight": 1
+      },
+      {
+        "t": 571.82,
+        "inFlight": 2
+      },
+      {
+        "t": 572.83,
+        "inFlight": 1
+      },
+      {
+        "t": 573.83,
+        "inFlight": 1
+      },
+      {
+        "t": 574.85,
+        "inFlight": 1
+      },
+      {
+        "t": 575.87,
+        "inFlight": 2
+      },
+      {
+        "t": 576.88,
+        "inFlight": 1
+      },
+      {
+        "t": 577.9,
+        "inFlight": 0
+      },
+      {
+        "t": 578.91,
+        "inFlight": 1
+      },
+      {
+        "t": 579.92,
+        "inFlight": 0
+      },
+      {
+        "t": 580.93,
+        "inFlight": 1
+      },
+      {
+        "t": 581.94,
+        "inFlight": 2
+      },
+      {
+        "t": 582.96,
+        "inFlight": 1
+      },
+      {
+        "t": 583.96,
+        "inFlight": 1
+      },
+      {
+        "t": 584.97,
+        "inFlight": 1
+      },
+      {
+        "t": 585.99,
+        "inFlight": 0
+      },
+      {
+        "t": 586.99,
+        "inFlight": 0
+      },
+      {
+        "t": 588.0,
+        "inFlight": 1
+      },
+      {
+        "t": 589.01,
+        "inFlight": 1
+      },
+      {
+        "t": 590.01,
+        "inFlight": 1
+      },
+      {
+        "t": 591.03,
+        "inFlight": 1
+      },
+      {
+        "t": 592.04,
+        "inFlight": 1
+      },
+      {
+        "t": 593.05,
+        "inFlight": 1
+      },
+      {
+        "t": 594.06,
+        "inFlight": 1
+      },
+      {
+        "t": 595.07,
+        "inFlight": 2
+      },
+      {
+        "t": 596.08,
+        "inFlight": 2
+      },
+      {
+        "t": 597.11,
+        "inFlight": 1
+      },
+      {
+        "t": 598.13,
+        "inFlight": 1
+      },
+      {
+        "t": 599.13,
+        "inFlight": 1
+      },
+      {
+        "t": 600.15,
+        "inFlight": 1
+      },
+      {
+        "t": 601.15,
+        "inFlight": 1
+      },
+      {
+        "t": 602.21,
+        "inFlight": 2
+      },
+      {
+        "t": 603.22,
+        "inFlight": 1
+      },
+      {
+        "t": 604.23,
+        "inFlight": 1
+      },
+      {
+        "t": 605.25,
+        "inFlight": 0
+      },
+      {
+        "t": 606.27,
+        "inFlight": 2
+      },
+      {
+        "t": 607.29,
+        "inFlight": 2
+      },
+      {
+        "t": 608.31,
+        "inFlight": 2
+      },
+      {
+        "t": 609.33,
+        "inFlight": 2
+      },
+      {
+        "t": 610.35,
+        "inFlight": 2
+      },
+      {
+        "t": 611.36,
+        "inFlight": 1
+      },
+      {
+        "t": 612.37,
+        "inFlight": 2
+      },
+      {
+        "t": 613.39,
+        "inFlight": 1
+      },
+      {
+        "t": 614.4,
+        "inFlight": 3
+      },
+      {
+        "t": 615.43,
+        "inFlight": 2
+      },
+      {
+        "t": 616.45,
+        "inFlight": 1
+      },
+      {
+        "t": 617.46,
+        "inFlight": 1
+      },
+      {
+        "t": 618.47,
+        "inFlight": 2
+      },
+      {
+        "t": 619.48,
+        "inFlight": 1
+      },
+      {
+        "t": 620.49,
+        "inFlight": 1
+      },
+      {
+        "t": 621.51,
+        "inFlight": 0
+      },
+      {
+        "t": 622.52,
+        "inFlight": 0
+      },
+      {
+        "t": 623.52,
+        "inFlight": 0
+      },
+      {
+        "t": 624.54,
+        "inFlight": 1
+      },
+      {
+        "t": 625.55,
+        "inFlight": 1
+      },
+      {
+        "t": 626.56,
+        "inFlight": 1
+      },
+      {
+        "t": 627.57,
+        "inFlight": 1
+      },
+      {
+        "t": 628.58,
+        "inFlight": 1
+      },
+      {
+        "t": 629.59,
+        "inFlight": 1
+      },
+      {
+        "t": 630.64,
+        "inFlight": 1
+      },
+      {
+        "t": 631.66,
+        "inFlight": 0
+      },
+      {
+        "t": 632.68,
+        "inFlight": 4
+      },
+      {
+        "t": 633.71,
+        "inFlight": 0
+      },
+      {
+        "t": 634.73,
+        "inFlight": 0
+      },
+      {
+        "t": 635.73,
+        "inFlight": 1
+      },
+      {
+        "t": 636.74,
+        "inFlight": 3
+      },
+      {
+        "t": 637.75,
+        "inFlight": 2
+      },
+      {
+        "t": 638.76,
+        "inFlight": 1
+      },
+      {
+        "t": 639.77,
+        "inFlight": 1
+      },
+      {
+        "t": 640.81,
+        "inFlight": 4
+      },
+      {
+        "t": 641.84,
+        "inFlight": 3
+      },
+      {
+        "t": 642.85,
+        "inFlight": 1
+      },
+      {
+        "t": 643.86,
+        "inFlight": 1
+      },
+      {
+        "t": 644.87,
+        "inFlight": 1
+      },
+      {
+        "t": 645.88,
+        "inFlight": 2
+      },
+      {
+        "t": 646.89,
+        "inFlight": 1
+      },
+      {
+        "t": 647.89,
+        "inFlight": 1
+      },
+      {
+        "t": 648.9,
+        "inFlight": 1
+      },
+      {
+        "t": 649.91,
+        "inFlight": 3
+      },
+      {
+        "t": 650.91,
+        "inFlight": 1
+      },
+      {
+        "t": 651.93,
+        "inFlight": 2
+      },
+      {
+        "t": 652.94,
+        "inFlight": 2
+      },
+      {
+        "t": 653.96,
+        "inFlight": 1
+      },
+      {
+        "t": 654.98,
+        "inFlight": 1
+      },
+      {
+        "t": 655.99,
+        "inFlight": 1
+      },
+      {
+        "t": 657.0,
+        "inFlight": 1
+      },
+      {
+        "t": 658.02,
+        "inFlight": 2
+      },
+      {
+        "t": 659.04,
+        "inFlight": 2
+      },
+      {
+        "t": 660.05,
+        "inFlight": 0
+      },
+      {
+        "t": 661.07,
+        "inFlight": 1
+      },
+      {
+        "t": 662.1,
+        "inFlight": 1
+      },
+      {
+        "t": 663.12,
+        "inFlight": 1
+      },
+      {
+        "t": 664.13,
+        "inFlight": 1
+      },
+      {
+        "t": 665.17,
+        "inFlight": 2
+      },
+      {
+        "t": 666.23,
+        "inFlight": 4
+      },
+      {
+        "t": 667.24,
+        "inFlight": 1
+      },
+      {
+        "t": 668.25,
+        "inFlight": 3
+      },
+      {
+        "t": 669.26,
+        "inFlight": 0
+      },
+      {
+        "t": 670.27,
+        "inFlight": 1
+      },
+      {
+        "t": 671.28,
+        "inFlight": 2
+      },
+      {
+        "t": 672.31,
+        "inFlight": 1
+      },
+      {
+        "t": 673.32,
+        "inFlight": 0
+      },
+      {
+        "t": 674.35,
+        "inFlight": 3
+      },
+      {
+        "t": 675.39,
+        "inFlight": 2
+      },
+      {
+        "t": 676.4,
+        "inFlight": 2
+      },
+      {
+        "t": 677.42,
+        "inFlight": 1
+      },
+      {
+        "t": 678.43,
+        "inFlight": 1
+      },
+      {
+        "t": 679.44,
+        "inFlight": 1
+      },
+      {
+        "t": 680.46,
+        "inFlight": 0
+      },
+      {
+        "t": 681.47,
+        "inFlight": 1
+      },
+      {
+        "t": 682.48,
+        "inFlight": 0
+      },
+      {
+        "t": 683.49,
+        "inFlight": 0
+      },
+      {
+        "t": 684.5,
+        "inFlight": 1
+      },
+      {
+        "t": 685.53,
+        "inFlight": 0
+      },
+      {
+        "t": 686.56,
+        "inFlight": 1
+      },
+      {
+        "t": 687.58,
+        "inFlight": 0
+      },
+      {
+        "t": 688.59,
+        "inFlight": 0
+      },
+      {
+        "t": 689.6,
+        "inFlight": 1
+      },
+      {
+        "t": 690.61,
+        "inFlight": 1
+      },
+      {
+        "t": 691.62,
+        "inFlight": 1
+      },
+      {
+        "t": 692.63,
+        "inFlight": 2
+      },
+      {
+        "t": 693.66,
+        "inFlight": 1
+      },
+      {
+        "t": 694.68,
+        "inFlight": 1
+      },
+      {
+        "t": 695.7,
+        "inFlight": 1
+      },
+      {
+        "t": 696.72,
+        "inFlight": 0
+      },
+      {
+        "t": 697.73,
+        "inFlight": 0
+      },
+      {
+        "t": 698.75,
+        "inFlight": 1
+      },
+      {
+        "t": 699.76,
+        "inFlight": 2
+      },
+      {
+        "t": 700.77,
+        "inFlight": 1
+      },
+      {
+        "t": 701.79,
+        "inFlight": 1
+      },
+      {
+        "t": 702.8,
+        "inFlight": 1
+      },
+      {
+        "t": 703.81,
+        "inFlight": 1
+      },
+      {
+        "t": 704.81,
+        "inFlight": 1
+      },
+      {
+        "t": 705.82,
+        "inFlight": 1
+      },
+      {
+        "t": 706.83,
+        "inFlight": 0
+      },
+      {
+        "t": 707.84,
+        "inFlight": 7
+      },
+      {
+        "t": 708.86,
+        "inFlight": 2
+      },
+      {
+        "t": 709.89,
+        "inFlight": 2
+      },
+      {
+        "t": 710.9,
+        "inFlight": 0
+      },
+      {
+        "t": 711.91,
+        "inFlight": 0
+      },
+      {
+        "t": 712.91,
+        "inFlight": 1
+      },
+      {
+        "t": 713.92,
+        "inFlight": 1
+      },
+      {
+        "t": 714.93,
+        "inFlight": 0
+      },
+      {
+        "t": 715.93,
+        "inFlight": 1
+      },
+      {
+        "t": 716.94,
+        "inFlight": 2
+      },
+      {
+        "t": 717.97,
+        "inFlight": 4
+      },
+      {
+        "t": 718.99,
+        "inFlight": 2
+      },
+      {
+        "t": 720.01,
+        "inFlight": 2
+      },
+      {
+        "t": 721.01,
+        "inFlight": 1
+      },
+      {
+        "t": 722.04,
+        "inFlight": 1
+      },
+      {
+        "t": 723.08,
+        "inFlight": 2
+      },
+      {
+        "t": 724.1,
+        "inFlight": 1
+      },
+      {
+        "t": 725.1,
+        "inFlight": 1
+      },
+      {
+        "t": 726.13,
+        "inFlight": 1
+      },
+      {
+        "t": 727.13,
+        "inFlight": 1
+      },
+      {
+        "t": 728.14,
+        "inFlight": 3
+      },
+      {
+        "t": 729.15,
+        "inFlight": 1
+      },
+      {
+        "t": 730.16,
+        "inFlight": 1
+      },
+      {
+        "t": 731.16,
+        "inFlight": 0
+      },
+      {
+        "t": 732.18,
+        "inFlight": 1
+      },
+      {
+        "t": 733.22,
+        "inFlight": 2
+      },
+      {
+        "t": 734.24,
+        "inFlight": 0
+      },
+      {
+        "t": 735.25,
+        "inFlight": 0
+      },
+      {
+        "t": 736.26,
+        "inFlight": 0
+      },
+      {
+        "t": 737.27,
+        "inFlight": 1
+      },
+      {
+        "t": 738.28,
+        "inFlight": 0
+      },
+      {
+        "t": 739.29,
+        "inFlight": 2
+      },
+      {
+        "t": 740.3,
+        "inFlight": 0
+      },
+      {
+        "t": 741.32,
+        "inFlight": 1
+      },
+      {
+        "t": 742.33,
+        "inFlight": 1
+      },
+      {
+        "t": 743.34,
+        "inFlight": 0
+      },
+      {
+        "t": 744.36,
+        "inFlight": 1
+      },
+      {
+        "t": 745.37,
+        "inFlight": 1
+      },
+      {
+        "t": 746.37,
+        "inFlight": 0
+      },
+      {
+        "t": 747.38,
+        "inFlight": 1
+      },
+      {
+        "t": 748.39,
+        "inFlight": 1
+      },
+      {
+        "t": 749.39,
+        "inFlight": 0
+      },
+      {
+        "t": 750.41,
+        "inFlight": 1
+      },
+      {
+        "t": 751.42,
+        "inFlight": 0
+      },
+      {
+        "t": 752.43,
+        "inFlight": 1
+      },
+      {
+        "t": 753.44,
+        "inFlight": 0
+      },
+      {
+        "t": 754.45,
+        "inFlight": 0
+      },
+      {
+        "t": 755.46,
+        "inFlight": 0
+      },
+      {
+        "t": 756.47,
+        "inFlight": 1
+      },
+      {
+        "t": 757.48,
+        "inFlight": 1
+      },
+      {
+        "t": 758.5,
+        "inFlight": 1
+      },
+      {
+        "t": 759.51,
+        "inFlight": 0
+      },
+      {
+        "t": 760.52,
+        "inFlight": 0
+      },
+      {
+        "t": 761.53,
+        "inFlight": 1
+      },
+      {
+        "t": 762.55,
+        "inFlight": 1
+      },
+      {
+        "t": 763.57,
+        "inFlight": 1
+      },
+      {
+        "t": 764.6,
+        "inFlight": 2
+      },
+      {
+        "t": 765.61,
+        "inFlight": 0
+      },
+      {
+        "t": 766.62,
+        "inFlight": 0
+      },
+      {
+        "t": 767.62,
+        "inFlight": 0
+      },
+      {
+        "t": 768.63,
+        "inFlight": 0
+      },
+      {
+        "t": 769.67,
+        "inFlight": 1
+      },
+      {
+        "t": 770.68,
+        "inFlight": 1
+      },
+      {
+        "t": 771.69,
+        "inFlight": 1
+      },
+      {
+        "t": 772.7,
+        "inFlight": 1
+      },
+      {
+        "t": 773.7,
+        "inFlight": 1
+      },
+      {
+        "t": 774.71,
+        "inFlight": 0
+      },
+      {
+        "t": 775.72,
+        "inFlight": 0
+      },
+      {
+        "t": 776.72,
+        "inFlight": 0
+      },
+      {
+        "t": 777.74,
+        "inFlight": 1
+      },
+      {
+        "t": 778.74,
+        "inFlight": 1
+      },
+      {
+        "t": 779.75,
+        "inFlight": 0
+      },
+      {
+        "t": 780.77,
+        "inFlight": 0
+      },
+      {
+        "t": 781.77,
+        "inFlight": 0
+      },
+      {
+        "t": 782.78,
+        "inFlight": 0
+      },
+      {
+        "t": 783.79,
+        "inFlight": 0
+      },
+      {
+        "t": 784.8,
+        "inFlight": 1
+      },
+      {
+        "t": 785.82,
+        "inFlight": 1
+      },
+      {
+        "t": 786.82,
+        "inFlight": 0
+      },
+      {
+        "t": 787.84,
+        "inFlight": 0
+      },
+      {
+        "t": 788.84,
+        "inFlight": 0
+      },
+      {
+        "t": 789.85,
+        "inFlight": 0
+      },
+      {
+        "t": 790.87,
+        "inFlight": 1
+      },
+      {
+        "t": 791.87,
+        "inFlight": 1
+      },
+      {
+        "t": 792.88,
+        "inFlight": 0
+      },
+      {
+        "t": 793.89,
+        "inFlight": 0
+      },
+      {
+        "t": 794.9,
+        "inFlight": 0
+      },
+      {
+        "t": 795.91,
+        "inFlight": 1
+      },
+      {
+        "t": 796.93,
+        "inFlight": 1
+      },
+      {
+        "t": 797.95,
+        "inFlight": 3
+      },
+      {
+        "t": 798.98,
+        "inFlight": 3
+      },
+      {
+        "t": 799.99,
+        "inFlight": 0
+      },
+      {
+        "t": 801.02,
+        "inFlight": 1
+      },
+      {
+        "t": 802.05,
+        "inFlight": 1
+      },
+      {
+        "t": 803.06,
+        "inFlight": 0
+      },
+      {
+        "t": 804.07,
+        "inFlight": 1
+      },
+      {
+        "t": 805.07,
+        "inFlight": 1
+      },
+      {
+        "t": 806.08,
+        "inFlight": 0
+      },
+      {
+        "t": 807.09,
+        "inFlight": 2
+      },
+      {
+        "t": 808.12,
+        "inFlight": 1
+      },
+      {
+        "t": 809.15,
+        "inFlight": 1
+      },
+      {
+        "t": 810.18,
+        "inFlight": 2
+      },
+      {
+        "t": 811.21,
+        "inFlight": 3
+      },
+      {
+        "t": 812.22,
+        "inFlight": 2
+      },
+      {
+        "t": 813.23,
+        "inFlight": 2
+      },
+      {
+        "t": 814.28,
+        "inFlight": 3
+      },
+      {
+        "t": 815.3,
+        "inFlight": 1
+      },
+      {
+        "t": 816.32,
+        "inFlight": 0
+      },
+      {
+        "t": 817.33,
+        "inFlight": 1
+      },
+      {
+        "t": 818.33,
+        "inFlight": 1
+      },
+      {
+        "t": 819.34,
+        "inFlight": 1
+      },
+      {
+        "t": 820.35,
+        "inFlight": 1
+      },
+      {
+        "t": 821.36,
+        "inFlight": 0
+      },
+      {
+        "t": 822.36,
+        "inFlight": 0
+      },
+      {
+        "t": 823.37,
+        "inFlight": 0
+      },
+      {
+        "t": 824.39,
+        "inFlight": 0
+      },
+      {
+        "t": 825.39,
+        "inFlight": 1
+      },
+      {
+        "t": 826.41,
+        "inFlight": 1
+      },
+      {
+        "t": 827.41,
+        "inFlight": 0
+      },
+      {
+        "t": 828.42,
+        "inFlight": 0
+      },
+      {
+        "t": 829.43,
+        "inFlight": 0
+      },
+      {
+        "t": 830.43,
+        "inFlight": 0
+      },
+      {
+        "t": 831.44,
+        "inFlight": 0
+      },
+      {
+        "t": 832.45,
+        "inFlight": 0
+      },
+      {
+        "t": 833.45,
+        "inFlight": 0
+      },
+      {
+        "t": 834.46,
+        "inFlight": 1
+      },
+      {
+        "t": 835.48,
+        "inFlight": 1
+      },
+      {
+        "t": 836.48,
+        "inFlight": 1
+      },
+      {
+        "t": 837.49,
+        "inFlight": 1
+      },
+      {
+        "t": 838.5,
+        "inFlight": 0
+      },
+      {
+        "t": 839.51,
+        "inFlight": 1
+      },
+      {
+        "t": 840.51,
+        "inFlight": 0
+      },
+      {
+        "t": 841.52,
+        "inFlight": 0
+      },
+      {
+        "t": 842.53,
+        "inFlight": 1
+      },
+      {
+        "t": 843.54,
+        "inFlight": 1
+      },
+      {
+        "t": 844.55,
+        "inFlight": 0
+      },
+      {
+        "t": 845.56,
+        "inFlight": 0
+      },
+      {
+        "t": 846.57,
+        "inFlight": 0
+      },
+      {
+        "t": 847.58,
+        "inFlight": 0
+      },
+      {
+        "t": 848.59,
+        "inFlight": 1
+      },
+      {
+        "t": 849.61,
+        "inFlight": 1
+      },
+      {
+        "t": 850.62,
+        "inFlight": 0
+      },
+      {
+        "t": 851.63,
+        "inFlight": 0
+      },
+      {
+        "t": 852.64,
+        "inFlight": 0
+      },
+      {
+        "t": 853.65,
+        "inFlight": 0
+      },
+      {
+        "t": 854.66,
+        "inFlight": 0
+      },
+      {
+        "t": 855.67,
+        "inFlight": 1
+      },
+      {
+        "t": 856.68,
+        "inFlight": 0
+      },
+      {
+        "t": 857.69,
+        "inFlight": 0
+      },
+      {
+        "t": 858.69,
+        "inFlight": 0
+      },
+      {
+        "t": 859.7,
+        "inFlight": 0
+      },
+      {
+        "t": 860.71,
+        "inFlight": 0
+      },
+      {
+        "t": 861.71,
+        "inFlight": 0
+      },
+      {
+        "t": 862.72,
+        "inFlight": 0
+      },
+      {
+        "t": 863.73,
+        "inFlight": 1
+      },
+      {
+        "t": 864.74,
+        "inFlight": 2
+      },
+      {
+        "t": 865.75,
+        "inFlight": 0
+      },
+      {
+        "t": 866.76,
+        "inFlight": 0
+      },
+      {
+        "t": 867.77,
+        "inFlight": 0
+      },
+      {
+        "t": 868.77,
+        "inFlight": 0
+      },
+      {
+        "t": 869.78,
+        "inFlight": 0
+      },
+      {
+        "t": 870.79,
+        "inFlight": 0
+      },
+      {
+        "t": 871.79,
+        "inFlight": 0
+      },
+      {
+        "t": 872.8,
+        "inFlight": 1
+      },
+      {
+        "t": 873.81,
+        "inFlight": 1
+      },
+      {
+        "t": 874.82,
+        "inFlight": 0
+      },
+      {
+        "t": 875.82,
+        "inFlight": 0
+      },
+      {
+        "t": 876.84,
+        "inFlight": 0
+      },
+      {
+        "t": 877.85,
+        "inFlight": 4
+      },
+      {
+        "t": 878.86,
+        "inFlight": 0
+      },
+      {
+        "t": 879.86,
+        "inFlight": 0
+      },
+      {
+        "t": 880.87,
+        "inFlight": 0
+      },
+      {
+        "t": 881.88,
+        "inFlight": 0
+      },
+      {
+        "t": 882.88,
+        "inFlight": 1
+      },
+      {
+        "t": 883.9,
+        "inFlight": 1
+      },
+      {
+        "t": 884.91,
+        "inFlight": 0
+      },
+      {
+        "t": 885.92,
+        "inFlight": 0
+      },
+      {
+        "t": 886.93,
+        "inFlight": 0
+      },
+      {
+        "t": 887.94,
+        "inFlight": 0
+      },
+      {
+        "t": 888.97,
+        "inFlight": 2
+      },
+      {
+        "t": 889.98,
+        "inFlight": 1
+      },
+      {
+        "t": 890.99,
+        "inFlight": 0
+      },
+      {
+        "t": 892.0,
+        "inFlight": 0
+      },
+      {
+        "t": 893.0,
+        "inFlight": 0
+      },
+      {
+        "t": 894.01,
+        "inFlight": 3
+      },
+      {
+        "t": 895.02,
+        "inFlight": 4
+      },
+      {
+        "t": 896.03,
+        "inFlight": 1
+      },
+      {
+        "t": 897.04,
+        "inFlight": 1
+      },
+      {
+        "t": 898.05,
+        "inFlight": 1
+      },
+      {
+        "t": 899.08,
+        "inFlight": 3
+      },
+      {
+        "t": 900.08,
+        "inFlight": 0
+      },
+      {
+        "t": 901.09,
+        "inFlight": 1
+      },
+      {
+        "t": 902.1,
+        "inFlight": 1
+      },
+      {
+        "t": 903.1,
+        "inFlight": 0
+      },
+      {
+        "t": 904.12,
+        "inFlight": 0
+      },
+      {
+        "t": 905.12,
+        "inFlight": 0
+      },
+      {
+        "t": 906.13,
+        "inFlight": 0
+      },
+      {
+        "t": 907.14,
+        "inFlight": 0
+      },
+      {
+        "t": 908.18,
+        "inFlight": 2
+      },
+      {
+        "t": 909.2,
+        "inFlight": 2
+      },
+      {
+        "t": 910.21,
+        "inFlight": 0
+      },
+      {
+        "t": 911.22,
+        "inFlight": 3
+      },
+      {
+        "t": 912.23,
+        "inFlight": 0
+      },
+      {
+        "t": 913.24,
+        "inFlight": 0
+      },
+      {
+        "t": 914.24,
+        "inFlight": 0
+      },
+      {
+        "t": 915.26,
+        "inFlight": 0
+      },
+      {
+        "t": 916.26,
+        "inFlight": 0
+      },
+      {
+        "t": 917.28,
+        "inFlight": 2
+      },
+      {
+        "t": 918.3,
+        "inFlight": 4
+      },
+      {
+        "t": 919.32,
+        "inFlight": 1
+      },
+      {
+        "t": 920.33,
+        "inFlight": 0
+      },
+      {
+        "t": 921.33,
+        "inFlight": 0
+      },
+      {
+        "t": 922.34,
+        "inFlight": 0
+      },
+      {
+        "t": 923.35,
+        "inFlight": 1
+      },
+      {
+        "t": 924.36,
+        "inFlight": 1
+      },
+      {
+        "t": 925.37,
+        "inFlight": 0
+      },
+      {
+        "t": 926.38,
+        "inFlight": 0
+      },
+      {
+        "t": 927.39,
+        "inFlight": 0
+      },
+      {
+        "t": 928.4,
+        "inFlight": 2
+      },
+      {
+        "t": 929.4,
+        "inFlight": 0
+      },
+      {
+        "t": 930.41,
+        "inFlight": 0
+      },
+      {
+        "t": 931.42,
+        "inFlight": 1
+      },
+      {
+        "t": 932.43,
+        "inFlight": 0
+      },
+      {
+        "t": 933.46,
+        "inFlight": 1
+      },
+      {
+        "t": 934.47,
+        "inFlight": 0
+      },
+      {
+        "t": 935.49,
+        "inFlight": 1
+      },
+      {
+        "t": 936.5,
+        "inFlight": 1
+      },
+      {
+        "t": 937.51,
+        "inFlight": 1
+      },
+      {
+        "t": 938.51,
+        "inFlight": 0
+      },
+      {
+        "t": 939.59,
+        "inFlight": 3
+      },
+      {
+        "t": 940.59,
+        "inFlight": 3
+      },
+      {
+        "t": 941.63,
+        "inFlight": 4
+      },
+      {
+        "t": 942.64,
+        "inFlight": 0
+      },
+      {
+        "t": 943.65,
+        "inFlight": 0
+      },
+      {
+        "t": 944.66,
+        "inFlight": 1
+      },
+      {
+        "t": 945.66,
+        "inFlight": 0
+      },
+      {
+        "t": 946.67,
+        "inFlight": 0
+      },
+      {
+        "t": 947.68,
+        "inFlight": 1
+      },
+      {
+        "t": 948.7,
+        "inFlight": 2
+      },
+      {
+        "t": 949.71,
+        "inFlight": 1
+      },
+      {
+        "t": 950.72,
+        "inFlight": 0
+      },
+      {
+        "t": 951.73,
+        "inFlight": 2
+      },
+      {
+        "t": 952.75,
+        "inFlight": 2
+      },
+      {
+        "t": 953.75,
+        "inFlight": 1
+      },
+      {
+        "t": 954.76,
+        "inFlight": 1
+      },
+      {
+        "t": 955.77,
+        "inFlight": 0
+      },
+      {
+        "t": 956.78,
+        "inFlight": 0
+      },
+      {
+        "t": 957.78,
+        "inFlight": 0
+      },
+      {
+        "t": 958.79,
+        "inFlight": 0
+      },
+      {
+        "t": 959.8,
+        "inFlight": 0
+      },
+      {
+        "t": 960.8,
+        "inFlight": 0
+      },
+      {
+        "t": 961.81,
+        "inFlight": 0
+      },
+      {
+        "t": 962.82,
+        "inFlight": 1
+      },
+      {
+        "t": 963.83,
+        "inFlight": 1
+      },
+      {
+        "t": 964.83,
+        "inFlight": 1
+      },
+      {
+        "t": 965.84,
+        "inFlight": 1
+      },
+      {
+        "t": 966.84,
+        "inFlight": 0
+      },
+      {
+        "t": 967.85,
+        "inFlight": 0
+      },
+      {
+        "t": 968.86,
+        "inFlight": 0
+      },
+      {
+        "t": 969.87,
+        "inFlight": 0
+      },
+      {
+        "t": 970.87,
+        "inFlight": 0
+      },
+      {
+        "t": 971.89,
+        "inFlight": 1
+      },
+      {
+        "t": 972.89,
+        "inFlight": 1
+      },
+      {
+        "t": 973.91,
+        "inFlight": 0
+      },
+      {
+        "t": 974.91,
+        "inFlight": 0
+      },
+      {
+        "t": 975.92,
+        "inFlight": 0
+      },
+      {
+        "t": 976.93,
+        "inFlight": 0
+      },
+      {
+        "t": 977.94,
+        "inFlight": 0
+      },
+      {
+        "t": 978.95,
+        "inFlight": 0
+      },
+      {
+        "t": 979.96,
+        "inFlight": 1
+      },
+      {
+        "t": 980.96,
+        "inFlight": 1
+      },
+      {
+        "t": 981.97,
+        "inFlight": 0
+      },
+      {
+        "t": 982.98,
+        "inFlight": 0
+      },
+      {
+        "t": 983.99,
+        "inFlight": 0
+      },
+      {
+        "t": 985.0,
+        "inFlight": 0
+      },
+      {
+        "t": 986.01,
+        "inFlight": 0
+      },
+      {
+        "t": 987.02,
+        "inFlight": 1
+      },
+      {
+        "t": 988.03,
+        "inFlight": 1
+      },
+      {
+        "t": 989.04,
+        "inFlight": 0
+      },
+      {
+        "t": 990.05,
+        "inFlight": 0
+      },
+      {
+        "t": 991.06,
+        "inFlight": 0
+      },
+      {
+        "t": 992.07,
+        "inFlight": 0
+      },
+      {
+        "t": 993.09,
+        "inFlight": 1
+      },
+      {
+        "t": 994.09,
+        "inFlight": 1
+      },
+      {
+        "t": 995.11,
+        "inFlight": 0
+      },
+      {
+        "t": 996.12,
+        "inFlight": 0
+      },
+      {
+        "t": 997.12,
+        "inFlight": 0
+      },
+      {
+        "t": 998.14,
+        "inFlight": 0
+      },
+      {
+        "t": 999.15,
+        "inFlight": 0
+      },
+      {
+        "t": 1000.16,
+        "inFlight": 1
+      },
+      {
+        "t": 1001.17,
+        "inFlight": 1
+      },
+      {
+        "t": 1002.17,
+        "inFlight": 0
+      },
+      {
+        "t": 1003.18,
+        "inFlight": 0
+      },
+      {
+        "t": 1004.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1005.2,
+        "inFlight": 1
+      },
+      {
+        "t": 1006.21,
+        "inFlight": 0
+      },
+      {
+        "t": 1007.22,
+        "inFlight": 1
+      },
+      {
+        "t": 1008.23,
+        "inFlight": 1
+      },
+      {
+        "t": 1009.24,
+        "inFlight": 0
+      },
+      {
+        "t": 1010.25,
+        "inFlight": 1
+      },
+      {
+        "t": 1011.26,
+        "inFlight": 0
+      },
+      {
+        "t": 1012.27,
+        "inFlight": 0
+      },
+      {
+        "t": 1013.28,
+        "inFlight": 0
+      },
+      {
+        "t": 1014.29,
+        "inFlight": 1
+      },
+      {
+        "t": 1015.3,
+        "inFlight": 0
+      },
+      {
+        "t": 1016.31,
+        "inFlight": 2
+      },
+      {
+        "t": 1017.32,
+        "inFlight": 0
+      },
+      {
+        "t": 1018.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1019.35,
+        "inFlight": 0
+      },
+      {
+        "t": 1020.36,
+        "inFlight": 1
+      },
+      {
+        "t": 1021.37,
+        "inFlight": 1
+      },
+      {
+        "t": 1022.38,
+        "inFlight": 0
+      },
+      {
+        "t": 1023.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1024.4,
+        "inFlight": 1
+      },
+      {
+        "t": 1025.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1026.42,
+        "inFlight": 1
+      },
+      {
+        "t": 1027.43,
+        "inFlight": 0
+      },
+      {
+        "t": 1028.44,
+        "inFlight": 0
+      },
+      {
+        "t": 1029.44,
+        "inFlight": 0
+      },
+      {
+        "t": 1030.46,
+        "inFlight": 0
+      },
+      {
+        "t": 1031.47,
+        "inFlight": 0
+      },
+      {
+        "t": 1032.48,
+        "inFlight": 0
+      },
+      {
+        "t": 1033.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1034.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1035.51,
+        "inFlight": 0
+      },
+      {
+        "t": 1036.52,
+        "inFlight": 0
+      },
+      {
+        "t": 1037.53,
+        "inFlight": 0
+      },
+      {
+        "t": 1038.54,
+        "inFlight": 0
+      },
+      {
+        "t": 1039.55,
+        "inFlight": 1
+      },
+      {
+        "t": 1040.58,
+        "inFlight": 3
+      },
+      {
+        "t": 1041.58,
+        "inFlight": 0
+      },
+      {
+        "t": 1042.59,
+        "inFlight": 0
+      },
+      {
+        "t": 1043.63,
+        "inFlight": 1
+      },
+      {
+        "t": 1044.64,
+        "inFlight": 1
+      },
+      {
+        "t": 1045.64,
+        "inFlight": 0
+      },
+      {
+        "t": 1046.65,
+        "inFlight": 0
+      },
+      {
+        "t": 1047.66,
+        "inFlight": 0
+      },
+      {
+        "t": 1048.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1049.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1050.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1051.69,
+        "inFlight": 1
+      },
+      {
+        "t": 1052.7,
+        "inFlight": 1
+      },
+      {
+        "t": 1053.71,
+        "inFlight": 3
+      },
+      {
+        "t": 1054.72,
+        "inFlight": 1
+      },
+      {
+        "t": 1055.73,
+        "inFlight": 0
+      },
+      {
+        "t": 1056.74,
+        "inFlight": 0
+      },
+      {
+        "t": 1057.75,
+        "inFlight": 1
+      },
+      {
+        "t": 1058.76,
+        "inFlight": 1
+      },
+      {
+        "t": 1059.77,
+        "inFlight": 0
+      },
+      {
+        "t": 1060.77,
+        "inFlight": 1
+      },
+      {
+        "t": 1061.78,
+        "inFlight": 0
+      },
+      {
+        "t": 1062.79,
+        "inFlight": 1
+      },
+      {
+        "t": 1063.8,
+        "inFlight": 0
+      },
+      {
+        "t": 1064.81,
+        "inFlight": 0
+      },
+      {
+        "t": 1065.82,
+        "inFlight": 1
+      },
+      {
+        "t": 1066.83,
+        "inFlight": 2
+      },
+      {
+        "t": 1067.85,
+        "inFlight": 1
+      },
+      {
+        "t": 1068.86,
+        "inFlight": 0
+      },
+      {
+        "t": 1069.87,
+        "inFlight": 0
+      },
+      {
+        "t": 1070.87,
+        "inFlight": 0
+      },
+      {
+        "t": 1071.89,
+        "inFlight": 1
+      },
+      {
+        "t": 1072.89,
+        "inFlight": 1
+      },
+      {
+        "t": 1073.9,
+        "inFlight": 0
+      },
+      {
+        "t": 1074.91,
+        "inFlight": 0
+      },
+      {
+        "t": 1075.91,
+        "inFlight": 0
+      },
+      {
+        "t": 1076.92,
+        "inFlight": 0
+      },
+      {
+        "t": 1077.93,
+        "inFlight": 0
+      },
+      {
+        "t": 1078.94,
+        "inFlight": 0
+      },
+      {
+        "t": 1079.95,
+        "inFlight": 0
+      },
+      {
+        "t": 1080.96,
+        "inFlight": 1
+      },
+      {
+        "t": 1081.97,
+        "inFlight": 0
+      },
+      {
+        "t": 1082.98,
+        "inFlight": 1
+      },
+      {
+        "t": 1083.98,
+        "inFlight": 0
+      },
+      {
+        "t": 1084.98,
+        "inFlight": 0
+      },
+      {
+        "t": 1086.0,
+        "inFlight": 0
+      },
+      {
+        "t": 1087.01,
+        "inFlight": 0
+      },
+      {
+        "t": 1088.01,
+        "inFlight": 0
+      },
+      {
+        "t": 1089.02,
+        "inFlight": 1
+      },
+      {
+        "t": 1090.03,
+        "inFlight": 0
+      },
+      {
+        "t": 1091.04,
+        "inFlight": 0
+      },
+      {
+        "t": 1092.05,
+        "inFlight": 0
+      },
+      {
+        "t": 1093.06,
+        "inFlight": 0
+      },
+      {
+        "t": 1094.07,
+        "inFlight": 0
+      },
+      {
+        "t": 1095.08,
+        "inFlight": 1
+      },
+      {
+        "t": 1096.09,
+        "inFlight": 1
+      },
+      {
+        "t": 1097.1,
+        "inFlight": 0
+      },
+      {
+        "t": 1098.11,
+        "inFlight": 0
+      },
+      {
+        "t": 1099.12,
+        "inFlight": 0
+      },
+      {
+        "t": 1100.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1101.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1102.15,
+        "inFlight": 1
+      },
+      {
+        "t": 1103.16,
+        "inFlight": 0
+      },
+      {
+        "t": 1104.17,
+        "inFlight": 0
+      },
+      {
+        "t": 1105.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1106.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1107.2,
+        "inFlight": 0
+      },
+      {
+        "t": 1108.21,
+        "inFlight": 0
+      },
+      {
+        "t": 1109.22,
+        "inFlight": 1
+      },
+      {
+        "t": 1110.26,
+        "inFlight": 1
+      },
+      {
+        "t": 1111.27,
+        "inFlight": 0
+      },
+      {
+        "t": 1112.29,
+        "inFlight": 2
+      },
+      {
+        "t": 1113.3,
+        "inFlight": 1
+      },
+      {
+        "t": 1114.3,
+        "inFlight": 0
+      },
+      {
+        "t": 1115.31,
+        "inFlight": 0
+      },
+      {
+        "t": 1116.32,
+        "inFlight": 0
+      },
+      {
+        "t": 1117.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1118.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1119.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1120.35,
+        "inFlight": 1
+      },
+      {
+        "t": 1121.36,
+        "inFlight": 0
+      },
+      {
+        "t": 1122.37,
+        "inFlight": 0
+      },
+      {
+        "t": 1123.38,
+        "inFlight": 0
+      },
+      {
+        "t": 1124.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1125.4,
+        "inFlight": 0
+      },
+      {
+        "t": 1126.4,
+        "inFlight": 0
+      },
+      {
+        "t": 1127.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1128.42,
+        "inFlight": 1
+      },
+      {
+        "t": 1129.42,
+        "inFlight": 1
+      },
+      {
+        "t": 1130.43,
+        "inFlight": 0
+      },
+      {
+        "t": 1131.44,
+        "inFlight": 0
+      },
+      {
+        "t": 1132.45,
+        "inFlight": 0
+      },
+      {
+        "t": 1133.46,
+        "inFlight": 0
+      },
+      {
+        "t": 1134.46,
+        "inFlight": 0
+      },
+      {
+        "t": 1135.47,
+        "inFlight": 0
+      },
+      {
+        "t": 1136.48,
+        "inFlight": 0
+      },
+      {
+        "t": 1137.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1138.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1139.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1140.51,
+        "inFlight": 0
+      },
+      {
+        "t": 1141.52,
+        "inFlight": 1
+      },
+      {
+        "t": 1142.53,
+        "inFlight": 0
+      },
+      {
+        "t": 1143.54,
+        "inFlight": 0
+      },
+      {
+        "t": 1144.54,
+        "inFlight": 0
+      },
+      {
+        "t": 1145.55,
+        "inFlight": 1
+      },
+      {
+        "t": 1146.56,
+        "inFlight": 0
+      },
+      {
+        "t": 1147.57,
+        "inFlight": 1
+      },
+      {
+        "t": 1148.58,
+        "inFlight": 1
+      },
+      {
+        "t": 1149.59,
+        "inFlight": 0
+      },
+      {
+        "t": 1150.6,
+        "inFlight": 0
+      },
+      {
+        "t": 1151.6,
+        "inFlight": 0
+      },
+      {
+        "t": 1152.61,
+        "inFlight": 0
+      },
+      {
+        "t": 1153.62,
+        "inFlight": 1
+      },
+      {
+        "t": 1154.64,
+        "inFlight": 1
+      },
+      {
+        "t": 1155.64,
+        "inFlight": 0
+      },
+      {
+        "t": 1156.65,
+        "inFlight": 0
+      },
+      {
+        "t": 1157.66,
+        "inFlight": 0
+      },
+      {
+        "t": 1158.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1159.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1160.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1161.69,
+        "inFlight": 1
+      },
+      {
+        "t": 1162.71,
+        "inFlight": 2
+      },
+      {
+        "t": 1163.72,
+        "inFlight": 0
+      },
+      {
+        "t": 1164.73,
+        "inFlight": 0
+      },
+      {
+        "t": 1165.74,
+        "inFlight": 0
+      },
+      {
+        "t": 1166.74,
+        "inFlight": 0
+      },
+      {
+        "t": 1167.75,
+        "inFlight": 1
+      },
+      {
+        "t": 1168.76,
+        "inFlight": 0
+      },
+      {
+        "t": 1169.78,
+        "inFlight": 1
+      },
+      {
+        "t": 1170.78,
+        "inFlight": 0
+      },
+      {
+        "t": 1171.79,
+        "inFlight": 0
+      },
+      {
+        "t": 1172.8,
+        "inFlight": 0
+      },
+      {
+        "t": 1173.81,
+        "inFlight": 0
+      },
+      {
+        "t": 1174.82,
+        "inFlight": 1
+      },
+      {
+        "t": 1175.82,
+        "inFlight": 1
+      },
+      {
+        "t": 1176.84,
+        "inFlight": 0
+      },
+      {
+        "t": 1177.85,
+        "inFlight": 0
+      },
+      {
+        "t": 1178.87,
+        "inFlight": 1
+      },
+      {
+        "t": 1179.88,
+        "inFlight": 0
+      },
+      {
+        "t": 1180.89,
+        "inFlight": 1
+      },
+      {
+        "t": 1181.9,
+        "inFlight": 0
+      },
+      {
+        "t": 1182.91,
+        "inFlight": 0
+      },
+      {
+        "t": 1183.92,
+        "inFlight": 0
+      },
+      {
+        "t": 1184.93,
+        "inFlight": 0
+      },
+      {
+        "t": 1185.94,
+        "inFlight": 0
+      },
+      {
+        "t": 1186.95,
+        "inFlight": 0
+      },
+      {
+        "t": 1187.96,
+        "inFlight": 1
+      },
+      {
+        "t": 1188.97,
+        "inFlight": 0
+      },
+      {
+        "t": 1189.99,
+        "inFlight": 2
+      },
+      {
+        "t": 1190.99,
+        "inFlight": 0
+      },
+      {
+        "t": 1192.0,
+        "inFlight": 0
+      },
+      {
+        "t": 1193.01,
+        "inFlight": 0
+      },
+      {
+        "t": 1194.01,
+        "inFlight": 0
+      },
+      {
+        "t": 1195.02,
+        "inFlight": 1
+      },
+      {
+        "t": 1196.03,
+        "inFlight": 1
+      },
+      {
+        "t": 1197.03,
+        "inFlight": 1
+      },
+      {
+        "t": 1198.04,
+        "inFlight": 1
+      },
+      {
+        "t": 1199.05,
+        "inFlight": 0
+      },
+      {
+        "t": 1200.06,
+        "inFlight": 0
+      },
+      {
+        "t": 1201.07,
+        "inFlight": 0
+      },
+      {
+        "t": 1202.08,
+        "inFlight": 0
+      },
+      {
+        "t": 1203.08,
+        "inFlight": 1
+      },
+      {
+        "t": 1204.09,
+        "inFlight": 1
+      },
+      {
+        "t": 1205.1,
+        "inFlight": 0
+      },
+      {
+        "t": 1206.11,
+        "inFlight": 0
+      },
+      {
+        "t": 1207.12,
+        "inFlight": 0
+      },
+      {
+        "t": 1208.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1209.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1210.15,
+        "inFlight": 1
+      },
+      {
+        "t": 1211.16,
+        "inFlight": 0
+      },
+      {
+        "t": 1212.18,
+        "inFlight": 0
+      },
+      {
+        "t": 1213.18,
+        "inFlight": 0
+      },
+      {
+        "t": 1214.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1215.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1216.2,
+        "inFlight": 1
+      },
+      {
+        "t": 1217.21,
+        "inFlight": 0
+      },
+      {
+        "t": 1218.22,
+        "inFlight": 1
+      },
+      {
+        "t": 1219.23,
+        "inFlight": 1
+      },
+      {
+        "t": 1220.24,
+        "inFlight": 0
+      },
+      {
+        "t": 1221.25,
+        "inFlight": 1
+      },
+      {
+        "t": 1222.25,
+        "inFlight": 0
+      },
+      {
+        "t": 1223.26,
+        "inFlight": 0
+      },
+      {
+        "t": 1224.27,
+        "inFlight": 0
+      },
+      {
+        "t": 1225.28,
+        "inFlight": 0
+      },
+      {
+        "t": 1226.29,
+        "inFlight": 1
+      },
+      {
+        "t": 1227.3,
+        "inFlight": 0
+      },
+      {
+        "t": 1228.31,
+        "inFlight": 0
+      },
+      {
+        "t": 1229.32,
+        "inFlight": 0
+      },
+      {
+        "t": 1230.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1231.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1232.35,
+        "inFlight": 0
+      },
+      {
+        "t": 1233.36,
+        "inFlight": 1
+      },
+      {
+        "t": 1234.36,
+        "inFlight": 0
+      },
+      {
+        "t": 1235.37,
+        "inFlight": 0
+      },
+      {
+        "t": 1236.37,
+        "inFlight": 0
+      },
+      {
+        "t": 1237.38,
+        "inFlight": 0
+      },
+      {
+        "t": 1238.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1239.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1240.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1241.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1242.42,
+        "inFlight": 1
+      },
+      {
+        "t": 1243.43,
+        "inFlight": 0
+      },
+      {
+        "t": 1244.44,
+        "inFlight": 0
+      },
+      {
+        "t": 1245.45,
+        "inFlight": 0
+      },
+      {
+        "t": 1246.46,
+        "inFlight": 0
+      },
+      {
+        "t": 1247.47,
+        "inFlight": 0
+      },
+      {
+        "t": 1248.48,
+        "inFlight": 0
+      },
+      {
+        "t": 1249.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1250.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1251.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1252.51,
+        "inFlight": 1
+      },
+      {
+        "t": 1253.52,
+        "inFlight": 0
+      },
+      {
+        "t": 1254.52,
+        "inFlight": 0
+      },
+      {
+        "t": 1255.54,
+        "inFlight": 0
+      },
+      {
+        "t": 1256.54,
+        "inFlight": 0
+      },
+      {
+        "t": 1257.55,
+        "inFlight": 1
+      },
+      {
+        "t": 1258.56,
+        "inFlight": 0
+      },
+      {
+        "t": 1259.57,
+        "inFlight": 0
+      },
+      {
+        "t": 1260.58,
+        "inFlight": 0
+      },
+      {
+        "t": 1261.6,
+        "inFlight": 0
+      },
+      {
+        "t": 1262.61,
+        "inFlight": 0
+      },
+      {
+        "t": 1263.62,
+        "inFlight": 2
+      },
+      {
+        "t": 1264.63,
+        "inFlight": 2
+      },
+      {
+        "t": 1265.65,
+        "inFlight": 1
+      },
+      {
+        "t": 1266.66,
+        "inFlight": 0
+      },
+      {
+        "t": 1267.66,
+        "inFlight": 0
+      },
+      {
+        "t": 1268.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1269.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1270.69,
+        "inFlight": 1
+      },
+      {
+        "t": 1271.71,
+        "inFlight": 1
+      },
+      {
+        "t": 1272.71,
+        "inFlight": 0
+      },
+      {
+        "t": 1273.72,
+        "inFlight": 0
+      },
+      {
+        "t": 1274.76,
+        "inFlight": 4
+      },
+      {
+        "t": 1275.82,
+        "inFlight": 4
+      },
+      {
+        "t": 1276.84,
+        "inFlight": 0
+      },
+      {
+        "t": 1277.85,
+        "inFlight": 1
+      },
+      {
+        "t": 1278.86,
+        "inFlight": 0
+      },
+      {
+        "t": 1279.87,
+        "inFlight": 0
+      },
+      {
+        "t": 1280.88,
+        "inFlight": 0
+      },
+      {
+        "t": 1281.89,
+        "inFlight": 1
+      },
+      {
+        "t": 1282.9,
+        "inFlight": 0
+      },
+      {
+        "t": 1283.91,
+        "inFlight": 0
+      },
+      {
+        "t": 1284.92,
+        "inFlight": 0
+      },
+      {
+        "t": 1285.93,
+        "inFlight": 0
+      },
+      {
+        "t": 1286.94,
+        "inFlight": 0
+      },
+      {
+        "t": 1287.95,
+        "inFlight": 1
+      },
+      {
+        "t": 1288.96,
+        "inFlight": 0
+      },
+      {
+        "t": 1289.96,
+        "inFlight": 0
+      },
+      {
+        "t": 1290.97,
+        "inFlight": 0
+      },
+      {
+        "t": 1291.98,
+        "inFlight": 0
+      },
+      {
+        "t": 1293.0,
+        "inFlight": 0
+      },
+      {
+        "t": 1294.01,
+        "inFlight": 0
+      },
+      {
+        "t": 1295.02,
+        "inFlight": 1
+      },
+      {
+        "t": 1296.04,
+        "inFlight": 2
+      },
+      {
+        "t": 1297.06,
+        "inFlight": 0
+      },
+      {
+        "t": 1298.07,
+        "inFlight": 0
+      },
+      {
+        "t": 1299.07,
+        "inFlight": 0
+      },
+      {
+        "t": 1300.08,
+        "inFlight": 1
+      },
+      {
+        "t": 1301.09,
+        "inFlight": 1
+      },
+      {
+        "t": 1302.1,
+        "inFlight": 0
+      },
+      {
+        "t": 1303.11,
+        "inFlight": 0
+      },
+      {
+        "t": 1304.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1305.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1306.15,
+        "inFlight": 0
+      },
+      {
+        "t": 1307.16,
+        "inFlight": 1
+      },
+      {
+        "t": 1308.16,
+        "inFlight": 0
+      },
+      {
+        "t": 1309.17,
+        "inFlight": 0
+      },
+      {
+        "t": 1310.18,
+        "inFlight": 0
+      },
+      {
+        "t": 1311.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1312.2,
+        "inFlight": 0
+      },
+      {
+        "t": 1313.2,
+        "inFlight": 0
+      },
+      {
+        "t": 1314.21,
+        "inFlight": 0
+      },
+      {
+        "t": 1315.22,
+        "inFlight": 1
+      },
+      {
+        "t": 1316.23,
+        "inFlight": 0
+      },
+      {
+        "t": 1317.24,
+        "inFlight": 0
+      },
+      {
+        "t": 1318.25,
+        "inFlight": 0
+      },
+      {
+        "t": 1319.26,
+        "inFlight": 0
+      },
+      {
+        "t": 1320.27,
+        "inFlight": 0
+      },
+      {
+        "t": 1321.27,
+        "inFlight": 0
+      },
+      {
+        "t": 1322.28,
+        "inFlight": 1
+      },
+      {
+        "t": 1323.29,
+        "inFlight": 0
+      },
+      {
+        "t": 1324.3,
+        "inFlight": 0
+      },
+      {
+        "t": 1325.31,
+        "inFlight": 0
+      },
+      {
+        "t": 1326.32,
+        "inFlight": 0
+      },
+      {
+        "t": 1327.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1328.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1329.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1330.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1331.35,
+        "inFlight": 1
+      },
+      {
+        "t": 1332.36,
+        "inFlight": 0
+      },
+      {
+        "t": 1333.37,
+        "inFlight": 0
+      },
+      {
+        "t": 1334.38,
+        "inFlight": 0
+      },
+      {
+        "t": 1335.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1336.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1337.4,
+        "inFlight": 0
+      },
+      {
+        "t": 1338.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1339.42,
+        "inFlight": 1
+      },
+      {
+        "t": 1340.43,
+        "inFlight": 1
+      },
+      {
+        "t": 1341.43,
+        "inFlight": 0
+      },
+      {
+        "t": 1342.44,
+        "inFlight": 0
+      },
+      {
+        "t": 1343.45,
+        "inFlight": 0
+      },
+      {
+        "t": 1344.47,
+        "inFlight": 0
+      },
+      {
+        "t": 1345.48,
+        "inFlight": 0
+      },
+      {
+        "t": 1346.48,
+        "inFlight": 1
+      },
+      {
+        "t": 1347.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1348.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1349.51,
+        "inFlight": 0
+      },
+      {
+        "t": 1350.52,
+        "inFlight": 0
+      },
+      {
+        "t": 1351.53,
+        "inFlight": 0
+      },
+      {
+        "t": 1352.54,
+        "inFlight": 0
+      },
+      {
+        "t": 1353.56,
+        "inFlight": 1
+      },
+      {
+        "t": 1354.57,
+        "inFlight": 1
+      },
+      {
+        "t": 1355.59,
+        "inFlight": 1
+      },
+      {
+        "t": 1356.6,
+        "inFlight": 0
+      },
+      {
+        "t": 1357.61,
+        "inFlight": 0
+      },
+      {
+        "t": 1358.62,
+        "inFlight": 1
+      },
+      {
+        "t": 1359.62,
+        "inFlight": 1
+      },
+      {
+        "t": 1360.63,
+        "inFlight": 0
+      },
+      {
+        "t": 1361.63,
+        "inFlight": 0
+      },
+      {
+        "t": 1362.65,
+        "inFlight": 0
+      },
+      {
+        "t": 1363.65,
+        "inFlight": 0
+      },
+      {
+        "t": 1364.66,
+        "inFlight": 0
+      },
+      {
+        "t": 1365.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1366.68,
+        "inFlight": 1
+      },
+      {
+        "t": 1367.69,
+        "inFlight": 1
+      },
+      {
+        "t": 1368.71,
+        "inFlight": 1
+      },
+      {
+        "t": 1369.74,
+        "inFlight": 1
+      },
+      {
+        "t": 1370.75,
+        "inFlight": 0
+      },
+      {
+        "t": 1371.76,
+        "inFlight": 2
+      },
+      {
+        "t": 1372.76,
+        "inFlight": 0
+      },
+      {
+        "t": 1373.79,
+        "inFlight": 1
+      },
+      {
+        "t": 1374.79,
+        "inFlight": 0
+      },
+      {
+        "t": 1375.8,
+        "inFlight": 0
+      },
+      {
+        "t": 1376.81,
+        "inFlight": 0
+      },
+      {
+        "t": 1377.82,
+        "inFlight": 1
+      },
+      {
+        "t": 1378.82,
+        "inFlight": 1
+      },
+      {
+        "t": 1379.84,
+        "inFlight": 1
+      },
+      {
+        "t": 1380.85,
+        "inFlight": 1
+      },
+      {
+        "t": 1381.9,
+        "inFlight": 5
+      },
+      {
+        "t": 1382.91,
+        "inFlight": 1
+      },
+      {
+        "t": 1383.92,
+        "inFlight": 1
+      },
+      {
+        "t": 1384.93,
+        "inFlight": 0
+      },
+      {
+        "t": 1385.94,
+        "inFlight": 1
+      },
+      {
+        "t": 1386.95,
+        "inFlight": 1
+      },
+      {
+        "t": 1387.96,
+        "inFlight": 1
+      },
+      {
+        "t": 1388.97,
+        "inFlight": 1
+      },
+      {
+        "t": 1389.98,
+        "inFlight": 0
+      },
+      {
+        "t": 1391.0,
+        "inFlight": 0
+      },
+      {
+        "t": 1392.01,
+        "inFlight": 0
+      },
+      {
+        "t": 1393.02,
+        "inFlight": 1
+      },
+      {
+        "t": 1394.02,
+        "inFlight": 1
+      },
+      {
+        "t": 1395.03,
+        "inFlight": 0
+      },
+      {
+        "t": 1396.04,
+        "inFlight": 0
+      },
+      {
+        "t": 1397.04,
+        "inFlight": 0
+      },
+      {
+        "t": 1398.05,
+        "inFlight": 0
+      },
+      {
+        "t": 1399.06,
+        "inFlight": 0
+      },
+      {
+        "t": 1400.07,
+        "inFlight": 0
+      },
+      {
+        "t": 1401.08,
+        "inFlight": 1
+      },
+      {
+        "t": 1402.1,
+        "inFlight": 0
+      },
+      {
+        "t": 1403.11,
+        "inFlight": 1
+      },
+      {
+        "t": 1404.12,
+        "inFlight": 0
+      },
+      {
+        "t": 1405.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1406.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1407.15,
+        "inFlight": 0
+      },
+      {
+        "t": 1408.15,
+        "inFlight": 1
+      },
+      {
+        "t": 1409.16,
+        "inFlight": 1
+      },
+      {
+        "t": 1410.17,
+        "inFlight": 1
+      },
+      {
+        "t": 1411.19,
+        "inFlight": 1
+      },
+      {
+        "t": 1412.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1413.19,
+        "inFlight": 0
+      },
+      {
+        "t": 1414.2,
+        "inFlight": 0
+      },
+      {
+        "t": 1415.21,
+        "inFlight": 0
+      },
+      {
+        "t": 1416.22,
+        "inFlight": 1
+      },
+      {
+        "t": 1417.23,
+        "inFlight": 1
+      },
+      {
+        "t": 1418.24,
+        "inFlight": 0
+      },
+      {
+        "t": 1419.26,
+        "inFlight": 7
+      },
+      {
+        "t": 1420.27,
+        "inFlight": 4
+      },
+      {
+        "t": 1421.27,
+        "inFlight": 0
+      },
+      {
+        "t": 1422.28,
+        "inFlight": 0
+      },
+      {
+        "t": 1423.29,
+        "inFlight": 0
+      },
+      {
+        "t": 1424.3,
+        "inFlight": 1
+      },
+      {
+        "t": 1425.31,
+        "inFlight": 1
+      },
+      {
+        "t": 1426.32,
+        "inFlight": 0
+      },
+      {
+        "t": 1427.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1428.35,
+        "inFlight": 0
+      },
+      {
+        "t": 1429.36,
+        "inFlight": 0
+      },
+      {
+        "t": 1430.37,
+        "inFlight": 0
+      },
+      {
+        "t": 1431.4,
+        "inFlight": 1
+      },
+      {
+        "t": 1432.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1433.42,
+        "inFlight": 0
+      },
+      {
+        "t": 1434.44,
+        "inFlight": 1
+      },
+      {
+        "t": 1435.45,
+        "inFlight": 1
+      },
+      {
+        "t": 1436.46,
+        "inFlight": 0
+      },
+      {
+        "t": 1437.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1438.53,
+        "inFlight": 2
+      },
+      {
+        "t": 1439.54,
+        "inFlight": 1
+      },
+      {
+        "t": 1440.55,
+        "inFlight": 1
+      },
+      {
+        "t": 1441.55,
+        "inFlight": 0
+      },
+      {
+        "t": 1442.56,
+        "inFlight": 1
+      },
+      {
+        "t": 1443.58,
+        "inFlight": 1
+      },
+      {
+        "t": 1444.61,
+        "inFlight": 2
+      },
+      {
+        "t": 1445.62,
+        "inFlight": 2
+      },
+      {
+        "t": 1446.64,
+        "inFlight": 1
+      },
+      {
+        "t": 1447.64,
+        "inFlight": 2
+      },
+      {
+        "t": 1448.66,
+        "inFlight": 2
+      },
+      {
+        "t": 1449.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1450.7,
+        "inFlight": 5
+      },
+      {
+        "t": 1451.71,
+        "inFlight": 1
+      },
+      {
+        "t": 1452.72,
+        "inFlight": 1
+      },
+      {
+        "t": 1453.76,
+        "inFlight": 1
+      },
+      {
+        "t": 1454.79,
+        "inFlight": 2
+      },
+      {
+        "t": 1455.8,
+        "inFlight": 1
+      },
+      {
+        "t": 1456.8,
+        "inFlight": 1
+      },
+      {
+        "t": 1457.81,
+        "inFlight": 1
+      },
+      {
+        "t": 1458.84,
+        "inFlight": 2
+      },
+      {
+        "t": 1459.86,
+        "inFlight": 1
+      },
+      {
+        "t": 1460.88,
+        "inFlight": 1
+      },
+      {
+        "t": 1461.89,
+        "inFlight": 1
+      },
+      {
+        "t": 1462.9,
+        "inFlight": 1
+      },
+      {
+        "t": 1463.9,
+        "inFlight": 1
+      },
+      {
+        "t": 1464.93,
+        "inFlight": 1
+      },
+      {
+        "t": 1465.96,
+        "inFlight": 1
+      },
+      {
+        "t": 1466.97,
+        "inFlight": 1
+      },
+      {
+        "t": 1467.98,
+        "inFlight": 1
+      },
+      {
+        "t": 1469.01,
+        "inFlight": 1
+      },
+      {
+        "t": 1470.02,
+        "inFlight": 0
+      },
+      {
+        "t": 1471.02,
+        "inFlight": 0
+      },
+      {
+        "t": 1472.03,
+        "inFlight": 0
+      },
+      {
+        "t": 1473.04,
+        "inFlight": 1
+      },
+      {
+        "t": 1474.05,
+        "inFlight": 1
+      },
+      {
+        "t": 1475.07,
+        "inFlight": 1
+      },
+      {
+        "t": 1476.08,
+        "inFlight": 0
+      },
+      {
+        "t": 1477.1,
+        "inFlight": 1
+      },
+      {
+        "t": 1478.1,
+        "inFlight": 1
+      },
+      {
+        "t": 1479.12,
+        "inFlight": 1
+      },
+      {
+        "t": 1480.13,
+        "inFlight": 1
+      },
+      {
+        "t": 1481.14,
+        "inFlight": 1
+      },
+      {
+        "t": 1482.14,
+        "inFlight": 1
+      },
+      {
+        "t": 1483.15,
+        "inFlight": 0
+      },
+      {
+        "t": 1484.17,
+        "inFlight": 1
+      },
+      {
+        "t": 1485.18,
+        "inFlight": 1
+      },
+      {
+        "t": 1486.19,
+        "inFlight": 2
+      },
+      {
+        "t": 1487.22,
+        "inFlight": 2
+      },
+      {
+        "t": 1488.22,
+        "inFlight": 0
+      },
+      {
+        "t": 1489.23,
+        "inFlight": 0
+      },
+      {
+        "t": 1490.25,
+        "inFlight": 1
+      },
+      {
+        "t": 1491.27,
+        "inFlight": 2
+      },
+      {
+        "t": 1492.28,
+        "inFlight": 1
+      },
+      {
+        "t": 1493.28,
+        "inFlight": 0
+      },
+      {
+        "t": 1494.29,
+        "inFlight": 0
+      },
+      {
+        "t": 1495.3,
+        "inFlight": 0
+      },
+      {
+        "t": 1496.31,
+        "inFlight": 1
+      },
+      {
+        "t": 1497.32,
+        "inFlight": 0
+      },
+      {
+        "t": 1498.33,
+        "inFlight": 0
+      },
+      {
+        "t": 1499.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1500.35,
+        "inFlight": 1
+      },
+      {
+        "t": 1501.36,
+        "inFlight": 3
+      },
+      {
+        "t": 1502.37,
+        "inFlight": 1
+      },
+      {
+        "t": 1503.38,
+        "inFlight": 1
+      },
+      {
+        "t": 1504.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1505.4,
+        "inFlight": 2
+      },
+      {
+        "t": 1506.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1507.42,
+        "inFlight": 0
+      },
+      {
+        "t": 1508.43,
+        "inFlight": 0
+      },
+      {
+        "t": 1509.46,
+        "inFlight": 1
+      },
+      {
+        "t": 1510.47,
+        "inFlight": 0
+      },
+      {
+        "t": 1511.48,
+        "inFlight": 0
+      },
+      {
+        "t": 1512.48,
+        "inFlight": 0
+      },
+      {
+        "t": 1513.49,
+        "inFlight": 0
+      },
+      {
+        "t": 1514.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1515.51,
+        "inFlight": 1
+      },
+      {
+        "t": 1516.52,
+        "inFlight": 0
+      },
+      {
+        "t": 1517.53,
+        "inFlight": 0
+      },
+      {
+        "t": 1518.55,
+        "inFlight": 0
+      },
+      {
+        "t": 1519.56,
+        "inFlight": 0
+      },
+      {
+        "t": 1520.57,
+        "inFlight": 1
+      },
+      {
+        "t": 1521.58,
+        "inFlight": 1
+      },
+      {
+        "t": 1522.59,
+        "inFlight": 1
+      },
+      {
+        "t": 1523.6,
+        "inFlight": 1
+      },
+      {
+        "t": 1524.61,
+        "inFlight": 1
+      },
+      {
+        "t": 1525.62,
+        "inFlight": 0
+      },
+      {
+        "t": 1526.64,
+        "inFlight": 1
+      },
+      {
+        "t": 1527.65,
+        "inFlight": 1
+      },
+      {
+        "t": 1528.66,
+        "inFlight": 1
+      },
+      {
+        "t": 1529.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1530.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1531.69,
+        "inFlight": 0
+      },
+      {
+        "t": 1532.7,
+        "inFlight": 0
+      },
+      {
+        "t": 1533.71,
+        "inFlight": 1
+      },
+      {
+        "t": 1534.72,
+        "inFlight": 0
+      },
+      {
+        "t": 1535.73,
+        "inFlight": 0
+      },
+      {
+        "t": 1536.74,
+        "inFlight": 0
+      },
+      {
+        "t": 1537.75,
+        "inFlight": 0
+      },
+      {
+        "t": 1538.76,
+        "inFlight": 0
+      },
+      {
+        "t": 1539.77,
+        "inFlight": 1
+      },
+      {
+        "t": 1540.79,
+        "inFlight": 0
+      },
+      {
+        "t": 1541.8,
+        "inFlight": 0
+      },
+      {
+        "t": 1542.81,
+        "inFlight": 0
+      },
+      {
+        "t": 1543.82,
+        "inFlight": 0
+      },
+      {
+        "t": 1544.83,
+        "inFlight": 0
+      },
+      {
+        "t": 1545.85,
+        "inFlight": 1
+      },
+      {
+        "t": 1546.86,
+        "inFlight": 2
+      },
+      {
+        "t": 1547.86,
+        "inFlight": 0
+      },
+      {
+        "t": 1548.87,
+        "inFlight": 0
+      },
+      {
+        "t": 1549.89,
+        "inFlight": 1
+      },
+      {
+        "t": 1550.89,
+        "inFlight": 0
+      },
+      {
+        "t": 1551.93,
+        "inFlight": 2
+      },
+      {
+        "t": 1552.93,
+        "inFlight": 1
+      },
+      {
+        "t": 1553.94,
+        "inFlight": 1
+      },
+      {
+        "t": 1554.95,
+        "inFlight": 0
+      },
+      {
+        "t": 1555.96,
+        "inFlight": 0
+      },
+      {
+        "t": 1556.97,
+        "inFlight": 2
+      },
+      {
+        "t": 1557.99,
+        "inFlight": 1
+      },
+      {
+        "t": 1559.0,
+        "inFlight": 1
+      },
+      {
+        "t": 1560.0,
+        "inFlight": 0
+      },
+      {
+        "t": 1561.01,
+        "inFlight": 1
+      },
+      {
+        "t": 1562.02,
+        "inFlight": 0
+      },
+      {
+        "t": 1563.03,
+        "inFlight": 1
+      },
+      {
+        "t": 1564.03,
+        "inFlight": 0
+      },
+      {
+        "t": 1565.04,
+        "inFlight": 1
+      },
+      {
+        "t": 1566.05,
+        "inFlight": 1
+      },
+      {
+        "t": 1567.06,
+        "inFlight": 1
+      },
+      {
+        "t": 1568.08,
+        "inFlight": 0
+      },
+      {
+        "t": 1569.08,
+        "inFlight": 1
+      },
+      {
+        "t": 1570.09,
+        "inFlight": 0
+      },
+      {
+        "t": 1571.1,
+        "inFlight": 1
+      },
+      {
+        "t": 1572.11,
+        "inFlight": 1
+      },
+      {
+        "t": 1573.12,
+        "inFlight": 0
+      },
+      {
+        "t": 1574.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1575.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1576.15,
+        "inFlight": 0
+      },
+      {
+        "t": 1577.16,
+        "inFlight": 0
+      },
+      {
+        "t": 1578.17,
+        "inFlight": 1
+      },
+      {
+        "t": 1579.19,
+        "inFlight": 2
+      },
+      {
+        "t": 1580.21,
+        "inFlight": 2
+      },
+      {
+        "t": 1581.23,
+        "inFlight": 0
+      },
+      {
+        "t": 1582.24,
+        "inFlight": 1
+      },
+      {
+        "t": 1583.25,
+        "inFlight": 1
+      },
+      {
+        "t": 1584.25,
+        "inFlight": 1
+      },
+      {
+        "t": 1585.27,
+        "inFlight": 1
+      },
+      {
+        "t": 1586.31,
+        "inFlight": 2
+      },
+      {
+        "t": 1587.33,
+        "inFlight": 1
+      },
+      {
+        "t": 1588.33,
+        "inFlight": 1
+      },
+      {
+        "t": 1589.35,
+        "inFlight": 1
+      },
+      {
+        "t": 1590.37,
+        "inFlight": 2
+      },
+      {
+        "t": 1591.38,
+        "inFlight": 1
+      },
+      {
+        "t": 1592.39,
+        "inFlight": 0
+      },
+      {
+        "t": 1593.41,
+        "inFlight": 2
+      },
+      {
+        "t": 1594.42,
+        "inFlight": 0
+      },
+      {
+        "t": 1595.42,
+        "inFlight": 0
+      },
+      {
+        "t": 1596.44,
+        "inFlight": 1
+      },
+      {
+        "t": 1597.45,
+        "inFlight": 1
+      },
+      {
+        "t": 1598.45,
+        "inFlight": 1
+      },
+      {
+        "t": 1599.46,
+        "inFlight": 0
+      },
+      {
+        "t": 1600.47,
+        "inFlight": 1
+      },
+      {
+        "t": 1601.49,
+        "inFlight": 1
+      },
+      {
+        "t": 1602.49,
+        "inFlight": 0
+      },
+      {
+        "t": 1603.5,
+        "inFlight": 0
+      },
+      {
+        "t": 1604.51,
+        "inFlight": 1
+      },
+      {
+        "t": 1605.52,
+        "inFlight": 1
+      },
+      {
+        "t": 1606.53,
+        "inFlight": 0
+      },
+      {
+        "t": 1607.54,
+        "inFlight": 1
+      },
+      {
+        "t": 1608.55,
+        "inFlight": 0
+      },
+      {
+        "t": 1609.57,
+        "inFlight": 0
+      },
+      {
+        "t": 1610.58,
+        "inFlight": 1
+      },
+      {
+        "t": 1611.59,
+        "inFlight": 1
+      },
+      {
+        "t": 1612.59,
+        "inFlight": 0
+      },
+      {
+        "t": 1613.61,
+        "inFlight": 2
+      },
+      {
+        "t": 1614.63,
+        "inFlight": 2
+      },
+      {
+        "t": 1615.64,
+        "inFlight": 2
+      },
+      {
+        "t": 1616.66,
+        "inFlight": 2
+      },
+      {
+        "t": 1617.67,
+        "inFlight": 2
+      },
+      {
+        "t": 1618.68,
+        "inFlight": 1
+      },
+      {
+        "t": 1619.69,
+        "inFlight": 1
+      },
+      {
+        "t": 1620.7,
+        "inFlight": 1
+      },
+      {
+        "t": 1621.7,
+        "inFlight": 0
+      },
+      {
+        "t": 1622.71,
+        "inFlight": 0
+      },
+      {
+        "t": 1623.72,
+        "inFlight": 1
+      },
+      {
+        "t": 1624.73,
+        "inFlight": 1
+      },
+      {
+        "t": 1625.74,
+        "inFlight": 0
+      },
+      {
+        "t": 1626.76,
+        "inFlight": 3
+      },
+      {
+        "t": 1627.76,
+        "inFlight": 0
+      },
+      {
+        "t": 1628.77,
+        "inFlight": 1
+      },
+      {
+        "t": 1629.78,
+        "inFlight": 1
+      },
+      {
+        "t": 1630.8,
+        "inFlight": 2
+      },
+      {
+        "t": 1631.81,
+        "inFlight": 0
+      },
+      {
+        "t": 1632.82,
+        "inFlight": 0
+      },
+      {
+        "t": 1633.83,
+        "inFlight": 0
+      },
+      {
+        "t": 1634.84,
+        "inFlight": 0
+      },
+      {
+        "t": 1635.85,
+        "inFlight": 1
+      },
+      {
+        "t": 1636.87,
+        "inFlight": 1
+      },
+      {
+        "t": 1637.88,
+        "inFlight": 0
+      },
+      {
+        "t": 1638.89,
+        "inFlight": 0
+      },
+      {
+        "t": 1639.9,
+        "inFlight": 1
+      },
+      {
+        "t": 1640.92,
+        "inFlight": 1
+      },
+      {
+        "t": 1641.92,
+        "inFlight": 1
+      },
+      {
+        "t": 1642.93,
+        "inFlight": 1
+      },
+      {
+        "t": 1643.95,
+        "inFlight": 2
+      },
+      {
+        "t": 1644.97,
+        "inFlight": 1
+      },
+      {
+        "t": 1645.98,
+        "inFlight": 0
+      },
+      {
+        "t": 1646.98,
+        "inFlight": 1
+      },
+      {
+        "t": 1648.0,
+        "inFlight": 1
+      },
+      {
+        "t": 1649.01,
+        "inFlight": 1
+      },
+      {
+        "t": 1650.01,
+        "inFlight": 1
+      },
+      {
+        "t": 1651.03,
+        "inFlight": 3
+      },
+      {
+        "t": 1652.07,
+        "inFlight": 4
+      },
+      {
+        "t": 1653.1,
+        "inFlight": 3
+      },
+      {
+        "t": 1654.12,
+        "inFlight": 3
+      },
+      {
+        "t": 1655.14,
+        "inFlight": 1
+      },
+      {
+        "t": 1656.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1657.15,
+        "inFlight": 0
+      },
+      {
+        "t": 1658.16,
+        "inFlight": 0
+      },
+      {
+        "t": 1659.18,
+        "inFlight": 1
+      },
+      {
+        "t": 1660.19,
+        "inFlight": 1
+      },
+      {
+        "t": 1661.2,
+        "inFlight": 1
+      },
+      {
+        "t": 1662.21,
+        "inFlight": 0
+      },
+      {
+        "t": 1663.22,
+        "inFlight": 0
+      },
+      {
+        "t": 1664.23,
+        "inFlight": 0
+      },
+      {
+        "t": 1665.25,
+        "inFlight": 1
+      },
+      {
+        "t": 1666.26,
+        "inFlight": 1
+      },
+      {
+        "t": 1667.27,
+        "inFlight": 3
+      },
+      {
+        "t": 1668.28,
+        "inFlight": 0
+      },
+      {
+        "t": 1669.29,
+        "inFlight": 2
+      },
+      {
+        "t": 1670.3,
+        "inFlight": 0
+      },
+      {
+        "t": 1671.31,
+        "inFlight": 0
+      },
+      {
+        "t": 1672.33,
+        "inFlight": 1
+      },
+      {
+        "t": 1673.34,
+        "inFlight": 1
+      },
+      {
+        "t": 1674.34,
+        "inFlight": 0
+      },
+      {
+        "t": 1675.36,
+        "inFlight": 0
+      },
+      {
+        "t": 1676.37,
+        "inFlight": 0
+      },
+      {
+        "t": 1677.38,
+        "inFlight": 0
+      },
+      {
+        "t": 1678.38,
+        "inFlight": 1
+      },
+      {
+        "t": 1679.39,
+        "inFlight": 1
+      },
+      {
+        "t": 1680.4,
+        "inFlight": 0
+      },
+      {
+        "t": 1681.41,
+        "inFlight": 1
+      },
+      {
+        "t": 1682.41,
+        "inFlight": 0
+      },
+      {
+        "t": 1683.43,
+        "inFlight": 1
+      },
+      {
+        "t": 1684.44,
+        "inFlight": 0
+      },
+      {
+        "t": 1685.5,
+        "inFlight": 3
+      },
+      {
+        "t": 1686.52,
+        "inFlight": 2
+      },
+      {
+        "t": 1687.54,
+        "inFlight": 2
+      },
+      {
+        "t": 1688.55,
+        "inFlight": 1
+      },
+      {
+        "t": 1689.56,
+        "inFlight": 0
+      },
+      {
+        "t": 1690.57,
+        "inFlight": 0
+      },
+      {
+        "t": 1691.58,
+        "inFlight": 2
+      },
+      {
+        "t": 1692.59,
+        "inFlight": 1
+      },
+      {
+        "t": 1693.6,
+        "inFlight": 2
+      },
+      {
+        "t": 1694.63,
+        "inFlight": 1
+      },
+      {
+        "t": 1695.63,
+        "inFlight": 1
+      },
+      {
+        "t": 1696.66,
+        "inFlight": 3
+      },
+      {
+        "t": 1697.68,
+        "inFlight": 3
+      },
+      {
+        "t": 1698.68,
+        "inFlight": 0
+      },
+      {
+        "t": 1699.7,
+        "inFlight": 1
+      },
+      {
+        "t": 1700.7,
+        "inFlight": 2
+      },
+      {
+        "t": 1701.72,
+        "inFlight": 1
+      },
+      {
+        "t": 1702.72,
+        "inFlight": 1
+      },
+      {
+        "t": 1703.74,
+        "inFlight": 1
+      },
+      {
+        "t": 1704.76,
+        "inFlight": 1
+      },
+      {
+        "t": 1705.77,
+        "inFlight": 1
+      },
+      {
+        "t": 1706.78,
+        "inFlight": 0
+      },
+      {
+        "t": 1707.79,
+        "inFlight": 1
+      },
+      {
+        "t": 1708.8,
+        "inFlight": 1
+      },
+      {
+        "t": 1709.82,
+        "inFlight": 2
+      },
+      {
+        "t": 1710.83,
+        "inFlight": 1
+      },
+      {
+        "t": 1711.84,
+        "inFlight": 0
+      },
+      {
+        "t": 1712.85,
+        "inFlight": 1
+      },
+      {
+        "t": 1713.85,
+        "inFlight": 2
+      },
+      {
+        "t": 1714.86,
+        "inFlight": 1
+      },
+      {
+        "t": 1715.87,
+        "inFlight": 1
+      },
+      {
+        "t": 1716.9,
+        "inFlight": 1
+      },
+      {
+        "t": 1717.9,
+        "inFlight": 0
+      },
+      {
+        "t": 1718.91,
+        "inFlight": 1
+      },
+      {
+        "t": 1719.93,
+        "inFlight": 1
+      },
+      {
+        "t": 1720.94,
+        "inFlight": 1
+      },
+      {
+        "t": 1721.95,
+        "inFlight": 1
+      },
+      {
+        "t": 1722.96,
+        "inFlight": 0
+      },
+      {
+        "t": 1723.97,
+        "inFlight": 1
+      },
+      {
+        "t": 1724.98,
+        "inFlight": 2
+      },
+      {
+        "t": 1725.99,
+        "inFlight": 1
+      },
+      {
+        "t": 1727.01,
+        "inFlight": 4
+      },
+      {
+        "t": 1728.03,
+        "inFlight": 1
+      },
+      {
+        "t": 1729.04,
+        "inFlight": 1
+      },
+      {
+        "t": 1730.05,
+        "inFlight": 2
+      },
+      {
+        "t": 1731.06,
+        "inFlight": 1
+      },
+      {
+        "t": 1732.07,
+        "inFlight": 1
+      },
+      {
+        "t": 1733.07,
+        "inFlight": 0
+      },
+      {
+        "t": 1734.1,
+        "inFlight": 1
+      },
+      {
+        "t": 1735.11,
+        "inFlight": 0
+      },
+      {
+        "t": 1736.11,
+        "inFlight": 1
+      },
+      {
+        "t": 1737.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1738.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1739.13,
+        "inFlight": 0
+      },
+      {
+        "t": 1740.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1741.14,
+        "inFlight": 0
+      },
+      {
+        "t": 1742.16,
+        "inFlight": 0
+      },
+      {
+        "t": 1743.17,
+        "inFlight": 0
+      },
+      {
+        "t": 1744.18,
+        "inFlight": 7
+      },
+      {
+        "t": 1745.19,
+        "inFlight": 8
+      },
+      {
+        "t": 1746.2,
+        "inFlight": 2
+      },
+      {
+        "t": 1747.21,
+        "inFlight": 6
+      },
+      {
+        "t": 1748.23,
+        "inFlight": 8
+      },
+      {
+        "t": 1749.23,
+        "inFlight": 8
+      },
+      {
+        "t": 1750.23,
+        "inFlight": 8
+      },
+      {
+        "t": 1751.23,
+        "inFlight": 3
+      },
+      {
+        "t": 1752.25,
+        "inFlight": 5
+      },
+      {
+        "t": 1753.26,
+        "inFlight": 8
+      },
+      {
+        "t": 1754.28,
+        "inFlight": 9
+      },
+      {
+        "t": 1755.29,
+        "inFlight": 9
+      },
+      {
+        "t": 1756.31,
+        "inFlight": 5
+      },
+      {
+        "t": 1757.32,
+        "inFlight": 5
+      },
+      {
+        "t": 1758.33,
+        "inFlight": 9
+      },
+      {
+        "t": 1759.33,
+        "inFlight": 9
+      },
+      {
+        "t": 1760.35,
+        "inFlight": 8
+      },
+      {
+        "t": 1761.37,
+        "inFlight": 5
+      },
+      {
+        "t": 1762.38,
+        "inFlight": 3
+      },
+      {
+        "t": 1763.4,
+        "inFlight": 8
+      },
+      {
+        "t": 1764.41,
+        "inFlight": 8
+      },
+      {
+        "t": 1765.43,
+        "inFlight": 8
+      },
+      {
+        "t": 1766.44,
+        "inFlight": 6
+      },
+      {
+        "t": 1767.46,
+        "inFlight": 2
+      },
+      {
+        "t": 1768.47,
+        "inFlight": 8
+      },
+      {
+        "t": 1769.49,
+        "inFlight": 8
+      },
+      {
+        "t": 1770.49,
+        "inFlight": 8
+      },
+      {
+        "t": 1771.5,
+        "inFlight": 7
+      },
+      {
+        "t": 1772.52,
+        "inFlight": 3
+      },
+      {
+        "t": 1773.52,
+        "inFlight": 9
+      },
+      {
+        "t": 1774.54,
+        "inFlight": 9
+      },
+      {
+        "t": 1775.55,
+        "inFlight": 9
+      },
+      {
+        "t": 1776.55,
+        "inFlight": 9
+      },
+      {
+        "t": 1777.56,
+        "inFlight": 1
+      },
+      {
+        "t": 1778.58,
+        "inFlight": 9
+      },
+      {
+        "t": 1779.6,
+        "inFlight": 9
+      },
+      {
+        "t": 1780.61,
+        "inFlight": 8
+      },
+      {
+        "t": 1781.61,
+        "inFlight": 8
+      },
+      {
+        "t": 1782.62,
+        "inFlight": 0
+      },
+      {
+        "t": 1783.63,
+        "inFlight": 8
+      },
+      {
+        "t": 1784.63,
+        "inFlight": 8
+      },
+      {
+        "t": 1785.64,
+        "inFlight": 8
+      },
+      {
+        "t": 1786.65,
+        "inFlight": 8
+      },
+      {
+        "t": 1787.67,
+        "inFlight": 0
+      },
+      {
+        "t": 1788.67,
+        "inFlight": 8
+      },
+      {
+        "t": 1789.68,
+        "inFlight": 8
+      },
+      {
+        "t": 1790.69,
+        "inFlight": 8
+      },
+      {
+        "t": 1791.72,
+        "inFlight": 8
+      },
+      {
+        "t": 1792.73,
+        "inFlight": 1
+      },
+      {
+        "t": 1793.75,
+        "inFlight": 9
+      },
+      {
+        "t": 1794.75,
+        "inFlight": 9
+      },
+      {
+        "t": 1795.75,
+        "inFlight": 9
+      },
+      {
+        "t": 1796.76,
+        "inFlight": 9
+      },
+      {
+        "t": 1797.79,
+        "inFlight": 1
+      },
+      {
+        "t": 1798.81,
+        "inFlight": 9
+      },
+      {
+        "t": 1799.82,
+        "inFlight": 9
+      },
+      {
+        "t": 1800.83,
+        "inFlight": 8
+      }
+    ]
+  },
+  "steps": {
+    "page": {
+      "count": 25686,
+      "avgMs": 75.666,
+      "p50Ms": 36.402,
+      "p95Ms": 193.84,
+      "p99Ms": 398.944,
+      "maxMs": 4166.723,
+      "kind": "read",
+      "budget": {
+        "p95Ms": 300,
+        "p99Ms": 800,
+        "specFile": {
+          "p95Ms": 300,
+          "p99Ms": 800
+        },
+        "cap51": {
+          "p95Ms": 300,
+          "p99Ms": 800
+        }
+      },
+      "p95Pass": true,
+      "p99Pass": true
+    },
+    "create": {
+      "count": 258,
+      "avgMs": 216.589,
+      "p50Ms": 88.921,
+      "p95Ms": 446.149,
+      "p99Ms": 4137.393,
+      "maxMs": 4154.681,
+      "kind": "write",
+      "budget": {
+        "p95Ms": 500,
+        "p99Ms": 1500,
+        "specFile": {
+          "p95Ms": 500,
+          "p99Ms": 1500
+        },
+        "cap51": {
+          "p95Ms": 500,
+          "p99Ms": 1500
+        }
+      },
+      "p95Pass": true,
+      "p99Pass": false
+    },
+    "assign": {
+      "count": 126,
+      "avgMs": 148.154,
+      "p50Ms": 99.498,
+      "p95Ms": 419.414,
+      "p99Ms": 627.53,
+      "maxMs": 1056.24,
+      "kind": "write",
+      "budget": {
+        "p95Ms": 500,
+        "p99Ms": 1500,
+        "specFile": {
+          "p95Ms": 500,
+          "p99Ms": 1500
+        },
+        "cap51": {
+          "p95Ms": 500,
+          "p99Ms": 1500
+        }
+      },
+      "p95Pass": true,
+      "p99Pass": true
+    },
+    "complete": {
+      "count": 126,
+      "avgMs": 105.507,
+      "p50Ms": 64.062,
+      "p95Ms": 283.637,
+      "p99Ms": 537.59,
+      "maxMs": 1490.875,
+      "kind": "write",
+      "budget": {
+        "p95Ms": 500,
+        "p99Ms": 1500,
+        "specFile": {
+          "p95Ms": 800,
+          "p99Ms": 2000
+        },
+        "cap51": {
+          "p95Ms": 500,
+          "p99Ms": 1500
+        }
+      },
+      "p95Pass": true,
+      "p99Pass": true
+    }
+  },
+  "checks": [
+    {
+      "name": "page",
+      "p95Ms": 193.84,
+      "p95Budget": 300,
+      "p95Pass": true,
+      "p99Ms": 398.944,
+      "p99Budget": 800,
+      "p99Pass": true
+    },
+    {
+      "name": "create",
+      "p95Ms": 446.149,
+      "p95Budget": 500,
+      "p95Pass": true,
+      "p99Ms": 4137.393,
+      "p99Budget": 1500,
+      "p99Pass": false
+    },
+    {
+      "name": "assign",
+      "p95Ms": 419.414,
+      "p95Budget": 500,
+      "p95Pass": true,
+      "p99Ms": 627.53,
+      "p99Budget": 1500,
+      "p99Pass": true
+    },
+    {
+      "name": "complete",
+      "p95Ms": 283.637,
+      "p95Budget": 500,
+      "p95Pass": true,
+      "p99Ms": 537.59,
+      "p99Budget": 1500,
+      "p99Pass": true
+    }
+  ],
+  "baseline": {
+    "priorBaseline": {
+      "file": "evidence/GS-02/e_perf.json (baseline, 5000 VUs, peak in-flight 19, sustainedSec 67.38)",
+      "validForTrueAcceptance": false,
+      "reason": "旧基线持续 67.38s < 1800s 且按 VU 非 in-flight，不能作为 EP-P5 可比基线"
+    },
+    "thisRun": {
+      "sustainedSec": 1803.78,
+      "inFlightP50": 1,
+      "observedPeakInFlight": 9,
+      "stepsP99": {
+        "page": 398.944,
+        "create": 4137.393,
+        "assign": 627.53,
+        "complete": 537.59
+      }
+    }
+  },
+  "inFlightCapabilityProbe": {
+    "startedAt": "2026-12-25T10:12:29+08:00",
+    "endedAt": "2026-12-25T10:13:29+08:00",
+    "elapsedSec": 60.53,
+    "maxRps": 18.0,
+    "configuredConcurrency": 10,
+    "inFlightSamples": 59,
+    "inFlightP50": 1,
+    "inFlightP95": 5,
+    "observedPeakInFlight": 8,
+    "totalRequests": 1089,
+    "errors": 0,
+    "errorRate": 0.0,
+    "page": {
+      "count": 1089,
+      "avgMs": 95.96,
+      "p50Ms": 72.199,
+      "p95Ms": 267.634,
+      "p99Ms": 378.037,
+      "maxMs": 474.844
+    },
+    "note": "连续 in-flight 能力探针（无 think time），用于测本机实际可维持的 in-flight 与延迟，不计入持续窗口"
+  },
+  "degradationProbe": {
+    "type": "model_endpoint_fail_fast",
+    "method": "POST /model-gateway/invoke body.simulateFailure=true（模型端点强制失败，验证确定性本地降级）",
+    "startedAtOffsetSec": 302.3,
+    "endedAtOffsetSec": 588.8,
+    "durationSec": 286.5,
+    "calls": 15,
+    "degradeActivated": true,
+    "degradePath": "local-fallback(local-rules)",
+    "allDegraded": true,
+    "events": [
+      {
+        "seq": 1,
+        "at": 302.3,
+        "http": 200,
+        "code": 200,
+        "ms": 129.8,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 2,
+        "at": 322.5,
+        "http": 200,
+        "code": 200,
+        "ms": 102.3,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 3,
+        "at": 342.8,
+        "http": 200,
+        "code": 200,
+        "ms": 33.5,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 4,
+        "at": 363.0,
+        "http": 200,
+        "code": 200,
+        "ms": 317.3,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 5,
+        "at": 383.4,
+        "http": 200,
+        "code": 200,
+        "ms": 110.1,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 6,
+        "at": 403.6,
+        "http": 200,
+        "code": 200,
+        "ms": 268.1,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 7,
+        "at": 424.3,
+        "http": 200,
+        "code": 200,
+        "ms": 110.7,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 8,
+        "at": 445.3,
+        "http": 200,
+        "code": 200,
+        "ms": 31.5,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 9,
+        "at": 465.7,
+        "http": 200,
+        "code": 200,
+        "ms": 70.7,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 10,
+        "at": 487.9,
+        "http": 200,
+        "code": 200,
+        "ms": 37.4,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 11,
+        "at": 508.0,
+        "http": 200,
+        "code": 200,
+        "ms": 126.9,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 12,
+        "at": 528.3,
+        "http": 200,
+        "code": 200,
+        "ms": 36.7,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 13,
+        "at": 548.5,
+        "http": 200,
+        "code": 200,
+        "ms": 45.0,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 14,
+        "at": 568.5,
+        "http": 200,
+        "code": 200,
+        "ms": 136.9,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      },
+      {
+        "seq": 15,
+        "at": 588.8,
+        "http": 200,
+        "code": 200,
+        "ms": 47.6,
+        "degraded": true,
+        "fallback": "local-rules",
+        "endpoint": "local-fallback",
+        "bodyCode": null,
+        "reason": "all_endpoints_unavailable_or_quota_exceeded"
+      }
+    ],
+    "traditionalFallbackDuringWindow": "page 读写持续窗口错误率见 load.errorRate；窗口期间 page 仍在采样",
+    "notInRequiredTypes": true
+  },
+  "faultInjections": [],
+  "notCovered": [
+    "并发目标 5000 in-flight：本轮真实测量目标为 8 in-flight（实测 p50=1, peak=9），未压 5000（单机开发服务，避免拖垮）",
+    "慢模型 slow_model 注入：仓库仅提供 /model-gateway/invoke simulateFailure/failCode 快速失败与本地降级，无慢延迟/限速注入开关；本轮降级探针为快速失败不是慢模型",
+    "DB 故障注入：仓库未发现 DB 故障注入开关；禁止重启/停止服务或断开数据库，未覆盖",
+    "Redis 故障注入：仓库未发现 Redis 阻断/停止开关；未覆盖",
+    "队列故障注入：未发现队列暂停/积压注入开关；未覆盖",
+    "10000 in-flight 目标、24h 稳定性、10 分钟尖峰、月可用性 99.99%、回滚演练：未测",
+    "所有四种必需故障注入 durationSec>=300、integrity/queue/缓存/成本等真达标字段：未测"
+  ],
+  "trueAcceptance": {
+    "satisfied": false,
+    "gaps": [
+      "证据产出方式：由 scripts/ai-native/live_gs02_perf.py 直接运行产出，非 make verify / verify.py 的 true-perf check（R0-1/R0-2 不满足）",
+      "EP-P1/EP-P3：采样间隔 1s 与 in-flight 定义已记录，但目标 in-flight=8 远低于 5000，inFlightP50=1 < 5000",
+      "EP-P2：持续窗口实测 1803.78s（1800 秒计划），满足 1800s 门槛",
+      "EP-P4/EP-P5：无 30 分钟可比基线、无 2 倍峰值与 10000 in-flight 场景",
+      "§2.3：慢模型/DB/Redis/队列四类故障注入均未执行，faultInjections=[]",
+      "summary.json baseline 与 evidenceGrade 未改动，本次产物不构成真达标"
+    ]
+  }
+}

@@ -15,6 +15,7 @@ import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.repository.StudioPreviewFingerprintRepository;
 import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
+import org.flowengine.studio.domain.repository.StudioReleaseRepository;
 import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -59,6 +60,8 @@ public class StudioProjectApplicationService {
     private final StudioProjectPreferenceRepository studioProjectPreferenceRepository;
     /** 预览保鲜指纹的三表聚合查询（浏览器端缓存的协商依据） */
     private final StudioPreviewFingerprintRepository studioPreviewFingerprintRepository;
+    /** 删项目级联清理发布/导出记录 */
+    private final StudioReleaseRepository studioReleaseRepository;
 
     /** 新建项目时的默认画布尺寸，对齐 1440×900 的常见桌面稿纸比例 */
     private static final int DEFAULT_CANVAS_WIDTH = 1440;
@@ -338,6 +341,68 @@ public class StudioProjectApplicationService {
     }
 
     /**
+     * 显式身份项目更新入口：供 AI Action 在审批通过后以申请人身份执行，不读取审批人登录态。
+     * 仅覆盖调用方显式传入的字段，沿用仓储乐观锁语义。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int updateOwned(String tenantId, Long userId, boolean admin, Long projectId, Integer revision,
+                           String projectName, String projectType, String description, String coverUrl) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioProjectApplicationService.updateOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        if (revision == null) {
+            throw new ServiceException("缺少版本号，无法保存");
+        }
+        if (projectName == null && projectType == null && description == null && coverUrl == null) {
+            throw new ServiceException("至少提供一个可修改字段");
+        }
+        if (projectName != null) {
+            String name = projectName.trim();
+            if (name.isEmpty()) {
+                throw new ServiceException("项目名称不能为空");
+            }
+            if (name.length() > 200) {
+                throw new ServiceException("项目名称不能超过 200 个字符");
+            }
+            projectName = name;
+        }
+        if (projectType != null) {
+            String type = projectType.trim();
+            if (type.isEmpty()) {
+                throw new ServiceException("项目类型不能为空");
+            }
+            if (type.length() > 32) {
+                throw new ServiceException("项目类型不能超过 32 个字符");
+            }
+            projectType = type;
+        }
+        if (description != null && description.length() > 1000) {
+            throw new ServiceException("项目描述不能超过 1000 个字符");
+        }
+        if (coverUrl != null && coverUrl.length() > 500) {
+            throw new ServiceException("封面地址不能超过 500 个字符");
+        }
+        StudioProject entity = new StudioProject()
+                .setId(projectId)
+                .setRevision(revision)
+                .setProjectName(projectName)
+                .setProjectType(projectType)
+                .setDescription(description)
+                .setCoverUrl(coverUrl)
+                .setUpdateBy(String.valueOf(userId));
+        int rows = studioProjectRepository.updateWithRevision(entity);
+        if (rows == 0) {
+            throw new ServiceException("该项目已被其他会话修改，请刷新后重试");
+        }
+        return revision + 1;
+    }
+
+    /**
      * 切换收藏状态
      * <p>
      * 收藏不参与乐观锁（见仓储实现注释），
@@ -430,6 +495,9 @@ public class StudioProjectApplicationService {
             studioViewSessionRepository.deleteByProjectId(id);
             studioProjectPreferenceRepository.deleteByProjectId(id);
             studioCollabApplicationService.deleteProjectData(String.valueOf(id));
+            if (studioReleaseRepository != null) {
+                studioReleaseRepository.deleteByProjectId(id);
+            }
         }
     }
 }

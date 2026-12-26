@@ -12,8 +12,12 @@ from common import repo_root
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("TODO/FIXME", re.compile(r"(?://|#|/\*|^\s*\*)\s*(TODO|FIXME|XXX)\b", re.IGNORECASE)),
-    ("mock/placeholder", re.compile(r"\b(mockData|mock_data|fakeData|placeholderData|placeholder)\b", re.IGNORECASE)),
+    # placeholder 后面紧跟 = / : 多为模板输入框属性（placeholder="..."），不算半成品信号
+    ("mock/placeholder", re.compile(
+        r"\b(mockData|mock_data|fakeData|placeholderData)\b|(?<![-\w])placeholder(?!\s*[:=])",
+        re.IGNORECASE)),
     ("临时实现", re.compile(r"临时实现|临时方案|先这样|后续补|暂不支持|暂不实现")),
+    ("占位/临时硬编码", re.compile(r"占位(?:实现|数据|接口|逻辑|返回)|临时硬编码|硬编码(?:返回|结果|结论|数据)|hardcoded\s*(?:result|response|value|data)", re.IGNORECASE)),
     ("空实现", re.compile(r"UnsupportedOperationException|not implemented", re.IGNORECASE)),
 ]
 CODE_SUFFIXES = {".java", ".vue", ".ts", ".tsx", ".js", ".jsx", ".py", ".sql"}
@@ -66,6 +70,28 @@ def scan_paths(root: Path, paths: list[Path], include_tests: bool = False) -> li
     return violations
 
 
+def default_scan_paths(root: Path) -> list[Path]:
+    """默认扫描范围：spec/脚本 + 全部 Java 模块源码/测试 + 同级前端源码（若存在）。"""
+    paths = [root / "spec", root / "scripts" / "ai-native"]
+    patterns = (
+        "flowengine-*/src/main/java",
+        "flowengine-*/src/test/java",
+        "flowengine-*/*/src/main/java",
+        "flowengine-*/*/src/test/java",
+    )
+    seen: set[Path] = set()
+    for pattern in patterns:
+        for candidate in sorted(root.glob(pattern)):
+            resolved = candidate.resolve()
+            if candidate.is_dir() and resolved not in seen:
+                seen.add(resolved)
+                paths.append(candidate)
+    web_src = root.parent / "ddsoft-oa-web" / "src"
+    if web_src.is_dir():
+        paths.append(web_src)
+    return paths
+
+
 def self_test() -> int:
     import tempfile
 
@@ -95,6 +121,7 @@ def main() -> int:
     if args.self_test:
         return self_test()
     root = Path(args.root).resolve() if args.root else repo_root()
+    default_mode = False
     if args.paths:
         paths = [Path(p) if Path(p).is_absolute() else root / p for p in args.paths]
     elif args.changed:
@@ -108,8 +135,10 @@ def main() -> int:
             if name:
                 paths.append(root / name)
     else:
-        paths = [root / "spec", root / "scripts" / "ai-native"]
-    violations = scan_paths(root, paths, args.include_tests)
+        default_mode = True
+        paths = default_scan_paths(root)
+    # 默认全景扫描同时覆盖 Java 测试目录；显式 --paths 仍保持原有 --include-tests 语义
+    violations = scan_paths(root, paths, args.include_tests or default_mode)
     for v in violations:
         print(f"[half-done] {v['file']}:{v['line']} {v['type']}: {v['text']}")
     print(f"[half-done] violations={len(violations)}")

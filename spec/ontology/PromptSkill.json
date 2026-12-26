@@ -1,0 +1,43 @@
+{
+  "object_type": "PromptSkill",
+  "version": "1.0.0",
+  "display_name": "提示词/技能版本",
+  "module": "flowengine-system",
+  "primary_key": "skill_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "code",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "version",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "prompt.resolve",
+    "skill.resolve"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_prompt_skill"
+}

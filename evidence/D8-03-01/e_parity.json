@@ -1,12 +1,94 @@
 {
+  "task": "D8-03-01",
   "check": "E-PARITY",
   "classicRoute": "/answer",
-  "sharedPort": "D8QaActionPort.java",
+  "sharedPort": null,
   "parityCases": 3,
   "uiSchema": "spec/ui/d8-qa-bounty.json",
   "paritySuite": "ui-parity/d8/d8-qa-bounty/d8-qa-bounty.yaml",
+  "liveVerification": {
+    "checkedAt": "2026-12-25T09:09:16+08:00",
+    "listEndpoint": "/d8/qa/list",
+    "http": 200,
+    "code": 200,
+    "recordCount": 13,
+    "observedResponseKeys": [
+      "action",
+      "aiGenerated",
+      "aiLabel",
+      "answerId",
+      "bountyPoints",
+      "content",
+      "createdAt",
+      "createdBy",
+      "duplicateScore",
+      "id",
+      "questionId",
+      "requestKey",
+      "status",
+      "tenantId",
+      "updatedAt"
+    ],
+    "uiSchemaColumns": [
+      "questionId",
+      "status",
+      "bountyPoints",
+      "aiGenerated"
+    ],
+    "missingColumns": [],
+    "classicRoute": "/answer",
+    "frontendRouteFiles": [
+      "D:\\dev\\ddsoft-oa-web\\src\\router\\elegant\\routes.ts",
+      "D:\\dev\\ddsoft-oa-web\\src\\router\\routes\\index.ts"
+    ],
+    "uiSchemaActions": [
+      "d8.qa.adopt",
+      "d8.qa.draft",
+      "d8.qa.duplicate.check"
+    ],
+    "missingActions": [],
+    "acronym": {
+      "checked": true,
+      "meaning": "UI Schema 列名（camelCase 字段名/缩写）与真实 list 响应 JSON 键一致",
+      "columns": [
+        "questionId",
+        "status",
+        "bountyPoints",
+        "aiGenerated"
+      ],
+      "observedKeys": [
+        "action",
+        "aiGenerated",
+        "aiLabel",
+        "answerId",
+        "bountyPoints",
+        "content",
+        "createdAt",
+        "createdBy",
+        "duplicateScore",
+        "id",
+        "questionId",
+        "requestKey",
+        "status",
+        "tenantId",
+        "updatedAt"
+      ],
+      "missing": [],
+      "camelCase": true
+    }
+  },
+  "checks": {
+    "classic_route_in_frontend_routes": true,
+    "ui_schema_id_matches": true,
+    "ui_schema_fallback_binding_matches": true,
+    "ui_schema_actions_registered": true,
+    "parity_suite_cases_ge_3": true,
+    "live_list_http_ok": true,
+    "live_list_has_records": true,
+    "ui_schema_columns_present_in_live_response": true,
+    "ui_schema_columns_camel_case": true
+  },
   "errors": [],
   "status": "passed",
-  "task": "D8-03-01",
-  "verifiedAt": "2026-12-24T21:51:04+08:00"
+  "verifiedAt": "2026-12-25T09:09:16+08:00"
 }

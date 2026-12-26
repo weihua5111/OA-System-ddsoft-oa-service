@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "canvasId",
+    "projectId",
+    "canvasName",
+    "created"
+  ],
+  "properties": {
+    "canvasId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "canvasName": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

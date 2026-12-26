@@ -1,0 +1,131 @@
+{
+  "object_type": "D5CollabTaskAcceptance",
+  "display_name": "D5 协同任务验收",
+  "module": "flowengine-oaproject",
+  "table": "collab_task_acceptance",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "collab-task-team",
+  "context_providers": [
+    "d5.task.acceptance.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "taskId",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "acceptanceItems",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "result",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "score",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "approverId",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "approverName",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "passCount",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "requiredCount",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "PENDING",
+    "APPROVED",
+    "REJECTED"
+  ],
+  "transitions": [
+    {
+      "from": "PENDING",
+      "to": "APPROVED",
+      "action": "d50201.task.accept"
+    },
+    {
+      "from": "PENDING",
+      "to": "REJECTED",
+      "action": "d50201.task.accept"
+    }
+  ],
+  "actions": [
+    "d50201.task.accept"
+  ],
+  "events": [
+    "D5TaskAccepted"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

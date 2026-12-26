@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "formId",
+    "formName",
+    "version",
+    "created"
+  ],
+  "properties": {
+    "formId": {
+      "type": "string"
+    },
+    "formName": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

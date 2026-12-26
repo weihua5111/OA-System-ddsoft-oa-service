@@ -1,11 +1,2190 @@
 {
   "task": "D1-13-01",
+  "check": "E-E2E",
   "status": "passed",
-  "flow": [
-    "generate schema",
-    "validate whitelist",
-    "save DRAFT/PUBLISHED",
-    "fallbackRoute /workai/legacy"
+  "executionKind": "live HTTP E2E against running 8083 Spring Boot service with PostgreSQL psql readback",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "endpoint": "/ui-schema",
+  "executedAt": "2026-12-25T09:25:58+08:00",
+  "environment": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "auth": "POST /auth/login (admin superadmin; roleless probe user; tokens not persisted)"
+  },
+  "runId": "20261225092551-e679d3",
+  "suffix": "w5ui-5e435fa6",
+  "steps": [
+    {
+      "step": "validate_valid_schema",
+      "description": "合法声明式 UI Schema（含 knowledge.search / agent.task.create 绑定）校验通过，白名单完整",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+          "children": [
+            {
+              "component": "section",
+              "title": "概览",
+              "children": [
+                {
+                  "component": "stat",
+                  "label": "任务数",
+                  "value": "3"
+                },
+                {
+                  "component": "table",
+                  "label": "待办列表"
+                },
+                {
+                  "component": "input",
+                  "label": "关键字",
+                  "name": "kw"
+                },
+                {
+                  "component": "select",
+                  "label": "状态",
+                  "options": [
+                    "全部",
+                    "待办"
+                  ]
+                },
+                {
+                  "component": "button",
+                  "label": "搜索知识",
+                  "action": "knowledge.search",
+                  "payload": {
+                    "query": "制度"
+                  }
+                },
+                {
+                  "component": "button",
+                  "label": "交给智能体",
+                  "action": "agent.task.create",
+                  "payload": {
+                    "taskType": "procurement",
+                    "goal": "生成采购工作台"
+                  }
+                }
+              ]
+            },
+            {
+              "component": "card",
+              "title": "引用来源",
+              "citationSource": "knowledge",
+              "citationBinding": "knowledge.search",
+              "references": []
+            }
+          ],
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "expected": "HTTP 200 + code 200; valid=true; errors=[]; componentWhitelist 12 项; actionWhitelist 9 项; actionPolicySource 为实时决策来源",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 150.612,
+        "data": {
+          "valid": true,
+          "errors": [],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_true": true,
+        "errors_empty": true,
+        "component_whitelist_12": true,
+        "action_whitelist_9": true,
+        "policy_source_live": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_non_whitelist_component",
+      "description": "非白名单组件 video 被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "bad-comp",
+          "children": [
+            {
+              "component": "video",
+              "label": "x"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'component not in whitelist: video'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 61.574,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].component not in whitelist: video"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_mentions_component": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_non_whitelist_action",
+      "description": "非白名单 action script.eval 被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "bad-act",
+          "children": [
+            {
+              "component": "button",
+              "label": "x",
+              "action": "script.eval"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'action not bound: script.eval'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 41.279,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].action not bound: script.eval"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_mentions_action": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_javascript_protocol",
+      "description": "危险/非法 schema（javascript_protocol）被 reject，errors 含 dangerous content",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-js",
+          "children": [
+            {
+              "component": "button",
+              "label": "javascript:alert(1)",
+              "action": "none"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'dangerous content'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 18.971,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].label dangerous content"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_external_url",
+      "description": "危险/非法 schema（external_url）被 reject，errors 含 dangerous content",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-url",
+          "children": [
+            {
+              "component": "text",
+              "content": "参见 https://evil.example/x"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'dangerous content'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 67.326,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].content dangerous content"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_onerror_value",
+      "description": "危险/非法 schema（onerror_value）被 reject，errors 含 dangerous content",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-onerr",
+          "children": [
+            {
+              "component": "text",
+              "content": "onerror=alert(1)"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'dangerous content'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 57.163,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].content dangerous content"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_data_text_html",
+      "description": "危险/非法 schema（data_text_html）被 reject，errors 含 dangerous content",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-data",
+          "children": [
+            {
+              "component": "text",
+              "content": "data:text/html,<b>x</b>"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'dangerous content'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 19.28,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].content dangerous content"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_vbscript_protocol",
+      "description": "危险/非法 schema（vbscript_protocol）被 reject，errors 含 dangerous content",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-vb",
+          "children": [
+            {
+              "component": "text",
+              "content": "vbscript:msgbox(1)"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'dangerous content'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 49.96,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].content dangerous content"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_forbidden_html_key",
+      "description": "危险/非法 schema（forbidden_html_key）被 reject，errors 含 html forbidden",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-html",
+          "children": [
+            {
+              "component": "text",
+              "html": "<b>x</b>"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'html forbidden'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 18.933,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].html forbidden"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_event_handler_key_onclick",
+      "description": "危险/非法 schema（event_handler_key_onclick）被 reject，errors 含 onclick forbidden",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-on",
+          "children": [
+            {
+              "component": "button",
+              "label": "x",
+              "onclick": "alert(1)",
+              "action": "none"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'onclick forbidden'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 15.543,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].onclick forbidden"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_forbidden_srcdoc_key",
+      "description": "危险/非法 schema（forbidden_srcdoc_key）被 reject，errors 含 srcDoc forbidden",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-srcdoc",
+          "children": [
+            {
+              "component": "card",
+              "title": "x",
+              "srcDoc": "abc"
+            }
+          ]
+        }
+      },
+      "expected": "valid=false; errors 含 'srcDoc forbidden'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 16.084,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root[0].srcDoc forbidden"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "validate_danger_page_missing_children",
+      "description": "危险/非法 schema（page_missing_children）被 reject，errors 含 children required",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "d-nochildren"
+        }
+      },
+      "expected": "valid=false; errors 含 'children required'",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 19.982,
+        "data": {
+          "valid": false,
+          "errors": [
+            "root.children required"
+          ],
+          "componentWhitelist": [
+            "button",
+            "card",
+            "tabs",
+            "form",
+            "input",
+            "page",
+            "table",
+            "text",
+            "chart",
+            "select",
+            "section",
+            "stat"
+          ],
+          "actionWhitelist": [
+            "knowledge.search",
+            "none",
+            "agent.task.create",
+            "memory.search",
+            "model.invoke",
+            "digitalEmployee.list",
+            "knowledge.ask",
+            "workflow.run",
+            "task.query"
+          ],
+          "actionPolicySource": "policy-kernel"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "valid_false": true,
+        "error_expected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "generate_workbench",
+      "description": "POST /ui-schema/generate 生成采购工作台 schema：组件/action 全部命中白名单，含引用节点与 /workai/legacy 回退",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/generate",
+        "body": {
+          "intent": "为采购审批生成工作台 w5ui-5e435fa6",
+          "taskType": "procurement"
+        }
+      },
+      "expected": "HTTP 200 + code 200; schema.component=page; renderMode=template; streaming=false; chunks=[page,sections,actions,done]; citationSlot.populated=false; whitelistBound/actionBound=true; fallbackRoute=/workai/legacy; 全部组件/action 在白名单",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 24.397,
+        "data": {
+          "schema": {
+            "component": "page",
+            "title": "AI 原生工作台",
+            "children": [
+              {
+                "component": "section",
+                "title": "AI 工作台",
+                "children": [
+                  {
+                    "label": "任务类型",
+                    "component": "stat",
+                    "value": "procurement"
+                  },
+                  {
+                    "label": "意图",
+                    "component": "stat",
+                    "value": "为采购审批生成工作台 w5ui-5e435fa6"
+                  },
+                  {
+                    "payload": {
+                      "goal": "为采购审批生成工作台 w5ui-5e435fa6",
+                      "taskType": "procurement"
+                    },
+                    "action": "agent.task.create",
+                    "component": "button",
+                    "label": "交给智能体执行"
+                  }
+                ]
+              },
+              {
+                "references": [],
+                "citationBinding": "knowledge.search",
+                "citationSource": "knowledge",
+                "title": "引用来源",
+                "component": "card"
+              },
+              {
+                "component": "section",
+                "title": "传统页面回退",
+                "children": [
+                  {
+                    "fallbackRoute": "/workai/legacy",
+                    "action": "none",
+                    "component": "button",
+                    "label": "打开经典页面"
+                  }
+                ]
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "renderMode": "template",
+          "streaming": false,
+          "streamingNote": "非真实流式：一次性返回固定模板 Schema，chunks 仅为阶段标签占位，未接入 SSE/token 流",
+          "chunks": [
+            "page",
+            "sections",
+            "actions",
+            "done"
+          ],
+          "citationSlot": {
+            "populated": false,
+            "binding": "knowledge.search",
+            "source": "knowledge"
+          },
+          "whitelistBound": true,
+          "actionBound": true,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "schema_component_page": true,
+        "render_mode_template": true,
+        "streaming_false": true,
+        "streaming_note_present": true,
+        "chunks_stages": true,
+        "citation_slot": true,
+        "whitelist_bound_true": true,
+        "action_bound_true": true,
+        "fallback_route": true,
+        "schema_fallback_route": true,
+        "all_generated_components_whitelisted": true,
+        "all_generated_actions_whitelisted": true,
+        "has_agent_task_create": true
+      },
+      "passed": true
+    },
+    {
+      "step": "generate_malicious_js_intent_rejected",
+      "description": "generate 恶意 javascript: intent 被 UI_MALICIOUS_INPUT 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/generate",
+        "body": {
+          "intent": "javascript:alert(1)",
+          "taskType": "x"
+        }
+      },
+      "expected": "拒绝并返回 UI_MALICIOUS_INPUT",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_MALICIOUS_INPUT]",
+        "ms": 17.531,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "generate_malicious_url_intent_rejected",
+      "description": "generate 外链 https:// intent 被 UI_MALICIOUS_INPUT 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/generate",
+        "body": {
+          "intent": "https://evil.example/x",
+          "taskType": "x"
+        }
+      },
+      "expected": "拒绝并返回 UI_MALICIOUS_INPUT",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_MALICIOUS_INPUT]",
+        "ms": 52.063,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "generate_empty_intent_rejected",
+      "description": "generate 空 intent 被 UI_INTENT_REQUIRED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/generate",
+        "body": {
+          "intent": "",
+          "taskType": "x"
+        }
+      },
+      "expected": "拒绝并返回 UI_INTENT_REQUIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_INTENT_REQUIRED]",
+        "ms": 34.586,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_draft_view",
+      "description": "POST /ui-schema/views(publish=false) 保存生成的工作台为 DRAFT/v1，回退字段保留",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-ui-draft-w5ui-5e435fa6",
+          "schema": {
+            "component": "page",
+            "title": "AI 原生工作台",
+            "children": [
+              {
+                "component": "section",
+                "title": "AI 工作台",
+                "children": [
+                  {
+                    "label": "任务类型",
+                    "component": "stat",
+                    "value": "procurement"
+                  },
+                  {
+                    "label": "意图",
+                    "component": "stat",
+                    "value": "为采购审批生成工作台 w5ui-5e435fa6"
+                  },
+                  {
+                    "payload": {
+                      "goal": "为采购审批生成工作台 w5ui-5e435fa6",
+                      "taskType": "procurement"
+                    },
+                    "action": "agent.task.create",
+                    "component": "button",
+                    "label": "交给智能体执行"
+                  }
+                ]
+              },
+              {
+                "references": [],
+                "citationBinding": "knowledge.search",
+                "citationSource": "knowledge",
+                "title": "引用来源",
+                "component": "card"
+              },
+              {
+                "component": "section",
+                "title": "传统页面回退",
+                "children": [
+                  {
+                    "fallbackRoute": "/workai/legacy",
+                    "action": "none",
+                    "component": "button",
+                    "label": "打开经典页面"
+                  }
+                ]
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": false
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=DRAFT; version=1; fallbackRoute=/workai/legacy; schema 回读与生成 schema 一致",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 83.913,
+        "data": {
+          "viewId": "1",
+          "name": "w5-ui-draft-w5ui-5e435fa6",
+          "version": "1",
+          "status": "DRAFT",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "component": "page",
+            "title": "AI 原生工作台",
+            "children": [
+              {
+                "component": "section",
+                "title": "AI 工作台",
+                "children": [
+                  {
+                    "label": "任务类型",
+                    "component": "stat",
+                    "value": "procurement"
+                  },
+                  {
+                    "label": "意图",
+                    "component": "stat",
+                    "value": "为采购审批生成工作台 w5ui-5e435fa6"
+                  },
+                  {
+                    "payload": {
+                      "goal": "为采购审批生成工作台 w5ui-5e435fa6",
+                      "taskType": "procurement"
+                    },
+                    "action": "agent.task.create",
+                    "component": "button",
+                    "label": "交给智能体执行"
+                  }
+                ]
+              },
+              {
+                "references": [],
+                "citationBinding": "knowledge.search",
+                "citationSource": "knowledge",
+                "title": "引用来源",
+                "component": "card"
+              },
+              {
+                "component": "section",
+                "title": "传统页面回退",
+                "children": [
+                  {
+                    "fallbackRoute": "/workai/legacy",
+                    "action": "none",
+                    "component": "button",
+                    "label": "打开经典页面"
+                  }
+                ]
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_returned": true,
+        "status_draft": true,
+        "version_1": true,
+        "fallback_route": true,
+        "schema_roundtrip_equal": true,
+        "pinned_false": true,
+        "invalidated_false": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_invalid_schema_rejected",
+      "description": "POST /ui-schema/views 保存非白名单组件 schema 被 UI_SCHEMA_INVALID 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-ui-bad-w5ui-5e435fa6",
+          "schema": {
+            "component": "page",
+            "title": "bad-save",
+            "children": [
+              {
+                "component": "video",
+                "label": "x"
+              }
+            ]
+          },
+          "publish": false
+        }
+      },
+      "expected": "拒绝并返回 UI_SCHEMA_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SCHEMA_INVALID] [root[0].component not in whitelist: video]",
+        "ms": 63.147,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_published_view",
+      "description": "POST /ui-schema/views(publish=true) 保存并发布合法 schema",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-ui-pub-w5ui-5e435fa6",
+          "schema": {
+            "component": "page",
+            "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+            "children": [
+              {
+                "component": "section",
+                "title": "概览",
+                "children": [
+                  {
+                    "component": "stat",
+                    "label": "任务数",
+                    "value": "3"
+                  },
+                  {
+                    "component": "table",
+                    "label": "待办列表"
+                  },
+                  {
+                    "component": "input",
+                    "label": "关键字",
+                    "name": "kw"
+                  },
+                  {
+                    "component": "select",
+                    "label": "状态",
+                    "options": [
+                      "全部",
+                      "待办"
+                    ]
+                  },
+                  {
+                    "component": "button",
+                    "label": "搜索知识",
+                    "action": "knowledge.search",
+                    "payload": {
+                      "query": "制度"
+                    }
+                  },
+                  {
+                    "component": "button",
+                    "label": "交给智能体",
+                    "action": "agent.task.create",
+                    "payload": {
+                      "taskType": "procurement",
+                      "goal": "生成采购工作台"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "card",
+                "title": "引用来源",
+                "citationSource": "knowledge",
+                "citationBinding": "knowledge.search",
+                "references": []
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=PUBLISHED; version=1; fallbackRoute=/workai/legacy",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 221.725,
+        "data": {
+          "viewId": "2",
+          "name": "w5-ui-pub-w5ui-5e435fa6",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "component": "page",
+            "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+            "children": [
+              {
+                "component": "section",
+                "title": "概览",
+                "children": [
+                  {
+                    "component": "stat",
+                    "label": "任务数",
+                    "value": "3"
+                  },
+                  {
+                    "component": "table",
+                    "label": "待办列表"
+                  },
+                  {
+                    "component": "input",
+                    "label": "关键字",
+                    "name": "kw"
+                  },
+                  {
+                    "component": "select",
+                    "label": "状态",
+                    "options": [
+                      "全部",
+                      "待办"
+                    ]
+                  },
+                  {
+                    "component": "button",
+                    "label": "搜索知识",
+                    "action": "knowledge.search",
+                    "payload": {
+                      "query": "制度"
+                    }
+                  },
+                  {
+                    "component": "button",
+                    "label": "交给智能体",
+                    "action": "agent.task.create",
+                    "payload": {
+                      "taskType": "procurement",
+                      "goal": "生成采购工作台"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "card",
+                "title": "引用来源",
+                "citationSource": "knowledge",
+                "citationBinding": "knowledge.search",
+                "references": []
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_returned": true,
+        "status_published": true,
+        "version_1": true,
+        "fallback_route": true,
+        "schema_roundtrip_equal": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_without_fallback_defaults_legacy",
+      "description": "schema 未声明 fallbackRoute 时保存默认回退 /workai/legacy",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-ui-nofb-w5ui-5e435fa6",
+          "schema": {
+            "component": "page",
+            "title": "最小页面-w5ui-5e435fa6",
+            "children": [
+              {
+                "component": "text",
+                "content": "可回退到经典页面"
+              }
+            ]
+          },
+          "publish": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=PUBLISHED; fallbackRoute=/workai/legacy（默认补齐）",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 157.042,
+        "data": {
+          "viewId": "3",
+          "name": "w5-ui-nofb-w5ui-5e435fa6",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "component": "page",
+            "title": "最小页面-w5ui-5e435fa6",
+            "children": [
+              {
+                "component": "text",
+                "content": "可回退到经典页面"
+              }
+            ]
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_returned": true,
+        "status_published": true,
+        "fallback_default_legacy": true,
+        "schema_fallback_absent": true
+      },
+      "passed": true
+    },
+    {
+      "step": "list_views",
+      "description": "GET /ui-schema/views 列表命中本次保存的 3 个视图且回退字段一致",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/views",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; data 含 viewId=1/2/3 且同步状态与 /workai/legacy 回退字段",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 111.419,
+        "data": {
+          "_truncated": true,
+          "bytes": 2328,
+          "_preview": "[{\"viewId\": \"3\", \"name\": \"w5-ui-nofb-w5ui-5e435fa6\", \"version\": \"1\", \"status\": \"PUBLISHED\", \"owner\": \"1\", \"pinned\": false, \"invalidated\": false, \"schema\": {\"title\": \"最小页面-w5ui-5e435fa6\", \"children\": [{\"content\": \"可回退到经典页面\", \"component\": \"text\"}], \"component\": \"page\"}, \"shareToken\": null, \"shareAcl\": {}, \"shareExpiresAt\": null, \"fallbackRoute\": \"/workai/legacy\"}, {\"viewId\": \"2\", \"name\": \"w5-ui-pub-w5ui-5e435fa6\", \"version\": \"1\", \"status\": \"PUBLISHED\", \"owner\": \"1\", \"pinned\": false, \"invalidated\": false, \"schema\": {\"title\": \"W5 生成式 UI 工作台 w5ui-5e435fa6\", \"children\": [{\"title\": \"概览\", \"children\": [{\"label\": \"任务数\", \"value\": \"3\", \"component\": \"stat\"}, {\"label\": \"待办列表\", \"component\": \"table\"}, {\"name\": \"kw\", \"label\": \"关键字\", \"component\": \"input\"}, {\"label\": \"状态\", \"options\": [\"全部\", \"待办\"], \"component\": \"select\"}, {\"label\": \"搜索知识\", \"action\": \"knowledge.search\", \"payload\": {\"query\": \"制度\"}, \"component\": \"button\"}, {\"label\": \"交给智能体\", \"action\": \"agent.task.create\", \"payload\": {\"goal\": \"生成采购工作台\", \"taskType\": \"procurement\"}, \"component\": \"button\"}], \"component\": \"section\"}, {\"title\": \"引用来源\", \"component\": \"card\", \"references\": [], \"citationSource\": \"knowledge\", \"citationBinding\": \"knowledge.search\"}], \"component\": \"page\", \"fallbackRoute\": \"/workai/legacy\"}, \"shareToken\": null, \"shareAcl\": {}, \"shareExpiresAt\": null, \"fallbackRoute\": \"/workai/legacy\"}, {\"viewId\": \"1\", \"name\": \"w5-ui-draft-w5ui-5e435fa6\", \"version\": \"1\", \"status\": \"DRAFT\", \"owner\": \"1\", \"pinned\": false, \"invalidated\": false, \"schema\": {\"title\": \"AI 原生工作台\", \"children\": [{\"title\": \"AI 工作台\", \"children\": [{\"label\": \"任务类型\", \"value\": \"procurement\", \"component\": \"stat\"}, {\"label\": \"意图\", \"value\": \"为采购审批生成工作台 w5ui-5e435fa6\", \"component\": \"stat\"}, {\"label\": \"交给智能体执行\", \"action\": \"agent.task.create\", \"payload\": {\"goal\": \"为采购审批生成工作台 w5u"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "contains_draft_view": true,
+        "contains_pub_view": true,
+        "contains_min_view": true,
+        "draft_status": true,
+        "pub_status": true,
+        "all_fallback_legacy": true
+      },
+      "passed": true
+    },
+    {
+      "step": "roleless_list_rejected",
+      "description": "无角色用户 GET /ui-schema/views 被拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/views",
+        "body": null
+      },
+      "expected": "拒绝（HTTP 401/403 或 FORBIDDEN/权限不足）",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 39.349,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "forbidden_or_401_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "roleless_validate_rejected",
+      "description": "无角色用户 POST /ui-schema/validate 被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/validate",
+        "body": {
+          "component": "page",
+          "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+          "children": [
+            {
+              "component": "section",
+              "title": "概览",
+              "children": [
+                {
+                  "component": "stat",
+                  "label": "任务数",
+                  "value": "3"
+                },
+                {
+                  "component": "table",
+                  "label": "待办列表"
+                },
+                {
+                  "component": "input",
+                  "label": "关键字",
+                  "name": "kw"
+                },
+                {
+                  "component": "select",
+                  "label": "状态",
+                  "options": [
+                    "全部",
+                    "待办"
+                  ]
+                },
+                {
+                  "component": "button",
+                  "label": "搜索知识",
+                  "action": "knowledge.search",
+                  "payload": {
+                    "query": "制度"
+                  }
+                },
+                {
+                  "component": "button",
+                  "label": "交给智能体",
+                  "action": "agent.task.create",
+                  "payload": {
+                    "taskType": "procurement",
+                    "goal": "生成采购工作台"
+                  }
+                }
+              ]
+            },
+            {
+              "component": "card",
+              "title": "引用来源",
+              "citationSource": "knowledge",
+              "citationBinding": "knowledge.search",
+              "references": []
+            }
+          ],
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "expected": "拒绝（非 200 成功）",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 47.821,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "invalid_token_rejected",
+      "description": "无效 token 访问 GET /ui-schema/views 被鉴权门禁拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/views",
+        "body": null
+      },
+      "expected": "HTTP 401/403",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 38.348,
+        "data": null
+      },
+      "assertions": {
+        "http_401_or_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "db_ui_schema_views",
+      "description": "psql 回读 sys_ui_schema_view：3 行视图状态/版本/owner/回退路由/schema 落库",
+      "request": {
+        "method": "SQL(SELECT)",
+        "path": "select coalesce(json_agg(t),'[]'::json) from (select view_id::text as view_id, name, version, status, owner::text as owner, pinned, invalidated, fallback_route, schema_json from sys_ui_schema_view where view_id in (1,2,3) order by view_id) t;",
+        "body": null
+      },
+      "expected": "3 行：draft DRAFT/v1, pub PUBLISHED/v1, min PUBLISHED/v1；owner=1；pinned=false/invalidated=false；fallback_route 全部 /workai/legacy；schema_json 与提交一致",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "psql",
+        "data": [
+          {
+            "view_id": "1",
+            "name": "w5-ui-draft-w5ui-5e435fa6",
+            "version": 1,
+            "status": "DRAFT",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "AI 原生工作台",
+              "children": [
+                {
+                  "title": "AI 工作台",
+                  "children": [
+                    {
+                      "label": "任务类型",
+                      "value": "procurement",
+                      "component": "stat"
+                    },
+                    {
+                      "label": "意图",
+                      "value": "为采购审批生成工作台 w5ui-5e435fa6",
+                      "component": "stat"
+                    },
+                    {
+                      "label": "交给智能体执行",
+                      "action": "agent.task.create",
+                      "payload": {
+                        "goal": "为采购审批生成工作台 w5ui-5e435fa6",
+                        "taskType": "procurement"
+                      },
+                      "component": "button"
+                    }
+                  ],
+                  "component": "section"
+                },
+                {
+                  "title": "引用来源",
+                  "component": "card",
+                  "references": [],
+                  "citationSource": "knowledge",
+                  "citationBinding": "knowledge.search"
+                },
+                {
+                  "title": "传统页面回退",
+                  "children": [
+                    {
+                      "label": "打开经典页面",
+                      "action": "none",
+                      "component": "button",
+                      "fallbackRoute": "/workai/legacy"
+                    }
+                  ],
+                  "component": "section"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "2",
+            "name": "w5-ui-pub-w5ui-5e435fa6",
+            "version": 1,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+              "children": [
+                {
+                  "title": "概览",
+                  "children": [
+                    {
+                      "label": "任务数",
+                      "value": "3",
+                      "component": "stat"
+                    },
+                    {
+                      "label": "待办列表",
+                      "component": "table"
+                    },
+                    {
+                      "name": "kw",
+                      "label": "关键字",
+                      "component": "input"
+                    },
+                    {
+                      "label": "状态",
+                      "options": [
+                        "全部",
+                        "待办"
+                      ],
+                      "component": "select"
+                    },
+                    {
+                      "label": "搜索知识",
+                      "action": "knowledge.search",
+                      "payload": {
+                        "query": "制度"
+                      },
+                      "component": "button"
+                    },
+                    {
+                      "label": "交给智能体",
+                      "action": "agent.task.create",
+                      "payload": {
+                        "goal": "生成采购工作台",
+                        "taskType": "procurement"
+                      },
+                      "component": "button"
+                    }
+                  ],
+                  "component": "section"
+                },
+                {
+                  "title": "引用来源",
+                  "component": "card",
+                  "references": [],
+                  "citationSource": "knowledge",
+                  "citationBinding": "knowledge.search"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "3",
+            "name": "w5-ui-nofb-w5ui-5e435fa6",
+            "version": 1,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "最小页面-w5ui-5e435fa6",
+              "children": [
+                {
+                  "content": "可回退到经典页面",
+                  "component": "text"
+                }
+              ],
+              "component": "page"
+            }
+          }
+        ],
+        "ms": 0
+      },
+      "dbObservation": {
+        "label": "db_ui_schema_views",
+        "sql": "select coalesce(json_agg(t),'[]'::json) from (select view_id::text as view_id, name, version, status, owner::text as owner, pinned, invalidated, fallback_route, schema_json from sys_ui_schema_view where view_id in (1,2,3) order by view_id) t;",
+        "ok": true,
+        "rows": [
+          {
+            "view_id": "1",
+            "name": "w5-ui-draft-w5ui-5e435fa6",
+            "version": 1,
+            "status": "DRAFT",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "AI 原生工作台",
+              "children": [
+                {
+                  "title": "AI 工作台",
+                  "children": [
+                    {
+                      "label": "任务类型",
+                      "value": "procurement",
+                      "component": "stat"
+                    },
+                    {
+                      "label": "意图",
+                      "value": "为采购审批生成工作台 w5ui-5e435fa6",
+                      "component": "stat"
+                    },
+                    {
+                      "label": "交给智能体执行",
+                      "action": "agent.task.create",
+                      "payload": {
+                        "goal": "为采购审批生成工作台 w5ui-5e435fa6",
+                        "taskType": "procurement"
+                      },
+                      "component": "button"
+                    }
+                  ],
+                  "component": "section"
+                },
+                {
+                  "title": "引用来源",
+                  "component": "card",
+                  "references": [],
+                  "citationSource": "knowledge",
+                  "citationBinding": "knowledge.search"
+                },
+                {
+                  "title": "传统页面回退",
+                  "children": [
+                    {
+                      "label": "打开经典页面",
+                      "action": "none",
+                      "component": "button",
+                      "fallbackRoute": "/workai/legacy"
+                    }
+                  ],
+                  "component": "section"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "2",
+            "name": "w5-ui-pub-w5ui-5e435fa6",
+            "version": 1,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+              "children": [
+                {
+                  "title": "概览",
+                  "children": [
+                    {
+                      "label": "任务数",
+                      "value": "3",
+                      "component": "stat"
+                    },
+                    {
+                      "label": "待办列表",
+                      "component": "table"
+                    },
+                    {
+                      "name": "kw",
+                      "label": "关键字",
+                      "component": "input"
+                    },
+                    {
+                      "label": "状态",
+                      "options": [
+                        "全部",
+                        "待办"
+                      ],
+                      "component": "select"
+                    },
+                    {
+                      "label": "搜索知识",
+                      "action": "knowledge.search",
+                      "payload": {
+                        "query": "制度"
+                      },
+                      "component": "button"
+                    },
+                    {
+                      "label": "交给智能体",
+                      "action": "agent.task.create",
+                      "payload": {
+                        "goal": "生成采购工作台",
+                        "taskType": "procurement"
+                      },
+                      "component": "button"
+                    }
+                  ],
+                  "component": "section"
+                },
+                {
+                  "title": "引用来源",
+                  "component": "card",
+                  "references": [],
+                  "citationSource": "knowledge",
+                  "citationBinding": "knowledge.search"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "3",
+            "name": "w5-ui-nofb-w5ui-5e435fa6",
+            "version": 1,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "最小页面-w5ui-5e435fa6",
+              "children": [
+                {
+                  "content": "可回退到经典页面",
+                  "component": "text"
+                }
+              ],
+              "component": "page"
+            }
+          }
+        ]
+      },
+      "assertions": {
+        "db_ok": true,
+        "rows_three": true,
+        "draft_row_ok": true,
+        "pub_row_ok": true,
+        "min_row_ok": true,
+        "owners_admin": true,
+        "not_pinned_not_invalidated": true,
+        "fallback_all_legacy": true,
+        "draft_schema_json_matches": true,
+        "pub_schema_json_matches": true,
+        "min_schema_json_matches": true
+      },
+      "passed": true
+    }
   ],
-  "streaming": "chunk phases page/sections/actions/done"
+  "dbReadbacks": [
+    {
+      "label": "db_ui_schema_views",
+      "sql": "select coalesce(json_agg(t),'[]'::json) from (select view_id::text as view_id, name, version, status, owner::text as owner, pinned, invalidated, fallback_route, schema_json from sys_ui_schema_view where view_id in (1,2,3) order by view_id) t;",
+      "ok": true,
+      "rows": [
+        {
+          "view_id": "1",
+          "name": "w5-ui-draft-w5ui-5e435fa6",
+          "version": 1,
+          "status": "DRAFT",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "fallback_route": "/workai/legacy",
+          "schema_json": {
+            "title": "AI 原生工作台",
+            "children": [
+              {
+                "title": "AI 工作台",
+                "children": [
+                  {
+                    "label": "任务类型",
+                    "value": "procurement",
+                    "component": "stat"
+                  },
+                  {
+                    "label": "意图",
+                    "value": "为采购审批生成工作台 w5ui-5e435fa6",
+                    "component": "stat"
+                  },
+                  {
+                    "label": "交给智能体执行",
+                    "action": "agent.task.create",
+                    "payload": {
+                      "goal": "为采购审批生成工作台 w5ui-5e435fa6",
+                      "taskType": "procurement"
+                    },
+                    "component": "button"
+                  }
+                ],
+                "component": "section"
+              },
+              {
+                "title": "引用来源",
+                "component": "card",
+                "references": [],
+                "citationSource": "knowledge",
+                "citationBinding": "knowledge.search"
+              },
+              {
+                "title": "传统页面回退",
+                "children": [
+                  {
+                    "label": "打开经典页面",
+                    "action": "none",
+                    "component": "button",
+                    "fallbackRoute": "/workai/legacy"
+                  }
+                ],
+                "component": "section"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          }
+        },
+        {
+          "view_id": "2",
+          "name": "w5-ui-pub-w5ui-5e435fa6",
+          "version": 1,
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "fallback_route": "/workai/legacy",
+          "schema_json": {
+            "title": "W5 生成式 UI 工作台 w5ui-5e435fa6",
+            "children": [
+              {
+                "title": "概览",
+                "children": [
+                  {
+                    "label": "任务数",
+                    "value": "3",
+                    "component": "stat"
+                  },
+                  {
+                    "label": "待办列表",
+                    "component": "table"
+                  },
+                  {
+                    "name": "kw",
+                    "label": "关键字",
+                    "component": "input"
+                  },
+                  {
+                    "label": "状态",
+                    "options": [
+                      "全部",
+                      "待办"
+                    ],
+                    "component": "select"
+                  },
+                  {
+                    "label": "搜索知识",
+                    "action": "knowledge.search",
+                    "payload": {
+                      "query": "制度"
+                    },
+                    "component": "button"
+                  },
+                  {
+                    "label": "交给智能体",
+                    "action": "agent.task.create",
+                    "payload": {
+                      "goal": "生成采购工作台",
+                      "taskType": "procurement"
+                    },
+                    "component": "button"
+                  }
+                ],
+                "component": "section"
+              },
+              {
+                "title": "引用来源",
+                "component": "card",
+                "references": [],
+                "citationSource": "knowledge",
+                "citationBinding": "knowledge.search"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          }
+        },
+        {
+          "view_id": "3",
+          "name": "w5-ui-nofb-w5ui-5e435fa6",
+          "version": 1,
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "fallback_route": "/workai/legacy",
+          "schema_json": {
+            "title": "最小页面-w5ui-5e435fa6",
+            "children": [
+              {
+                "content": "可回退到经典页面",
+                "component": "text"
+              }
+            ],
+            "component": "page"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "validate_valid_schema:http_ok": true,
+    "validate_valid_schema:valid_true": true,
+    "validate_valid_schema:errors_empty": true,
+    "validate_valid_schema:component_whitelist_12": true,
+    "validate_valid_schema:action_whitelist_9": true,
+    "validate_valid_schema:policy_source_live": true,
+    "validate_non_whitelist_component:http_ok": true,
+    "validate_non_whitelist_component:valid_false": true,
+    "validate_non_whitelist_component:error_mentions_component": true,
+    "validate_non_whitelist_action:http_ok": true,
+    "validate_non_whitelist_action:valid_false": true,
+    "validate_non_whitelist_action:error_mentions_action": true,
+    "validate_danger_javascript_protocol:http_ok": true,
+    "validate_danger_javascript_protocol:valid_false": true,
+    "validate_danger_javascript_protocol:error_expected": true,
+    "validate_danger_external_url:http_ok": true,
+    "validate_danger_external_url:valid_false": true,
+    "validate_danger_external_url:error_expected": true,
+    "validate_danger_onerror_value:http_ok": true,
+    "validate_danger_onerror_value:valid_false": true,
+    "validate_danger_onerror_value:error_expected": true,
+    "validate_danger_data_text_html:http_ok": true,
+    "validate_danger_data_text_html:valid_false": true,
+    "validate_danger_data_text_html:error_expected": true,
+    "validate_danger_vbscript_protocol:http_ok": true,
+    "validate_danger_vbscript_protocol:valid_false": true,
+    "validate_danger_vbscript_protocol:error_expected": true,
+    "validate_danger_forbidden_html_key:http_ok": true,
+    "validate_danger_forbidden_html_key:valid_false": true,
+    "validate_danger_forbidden_html_key:error_expected": true,
+    "validate_danger_event_handler_key_onclick:http_ok": true,
+    "validate_danger_event_handler_key_onclick:valid_false": true,
+    "validate_danger_event_handler_key_onclick:error_expected": true,
+    "validate_danger_forbidden_srcdoc_key:http_ok": true,
+    "validate_danger_forbidden_srcdoc_key:valid_false": true,
+    "validate_danger_forbidden_srcdoc_key:error_expected": true,
+    "validate_danger_page_missing_children:http_ok": true,
+    "validate_danger_page_missing_children:valid_false": true,
+    "validate_danger_page_missing_children:error_expected": true,
+    "generate_workbench:http_ok": true,
+    "generate_workbench:schema_component_page": true,
+    "generate_workbench:render_mode_template": true,
+    "generate_workbench:streaming_false": true,
+    "generate_workbench:streaming_note_present": true,
+    "generate_workbench:chunks_stages": true,
+    "generate_workbench:citation_slot": true,
+    "generate_workbench:whitelist_bound_true": true,
+    "generate_workbench:action_bound_true": true,
+    "generate_workbench:fallback_route": true,
+    "generate_workbench:schema_fallback_route": true,
+    "generate_workbench:all_generated_components_whitelisted": true,
+    "generate_workbench:all_generated_actions_whitelisted": true,
+    "generate_workbench:has_agent_task_create": true,
+    "generate_malicious_js_intent_rejected:rejected": true,
+    "generate_malicious_js_intent_rejected:error_code": true,
+    "generate_malicious_url_intent_rejected:rejected": true,
+    "generate_malicious_url_intent_rejected:error_code": true,
+    "generate_empty_intent_rejected:rejected": true,
+    "generate_empty_intent_rejected:error_code": true,
+    "save_draft_view:http_ok": true,
+    "save_draft_view:view_id_returned": true,
+    "save_draft_view:status_draft": true,
+    "save_draft_view:version_1": true,
+    "save_draft_view:fallback_route": true,
+    "save_draft_view:schema_roundtrip_equal": true,
+    "save_draft_view:pinned_false": true,
+    "save_draft_view:invalidated_false": true,
+    "save_invalid_schema_rejected:rejected": true,
+    "save_invalid_schema_rejected:error_code": true,
+    "save_published_view:http_ok": true,
+    "save_published_view:view_id_returned": true,
+    "save_published_view:status_published": true,
+    "save_published_view:version_1": true,
+    "save_published_view:fallback_route": true,
+    "save_published_view:schema_roundtrip_equal": true,
+    "save_without_fallback_defaults_legacy:http_ok": true,
+    "save_without_fallback_defaults_legacy:view_id_returned": true,
+    "save_without_fallback_defaults_legacy:status_published": true,
+    "save_without_fallback_defaults_legacy:fallback_default_legacy": true,
+    "save_without_fallback_defaults_legacy:schema_fallback_absent": true,
+    "list_views:http_ok": true,
+    "list_views:contains_draft_view": true,
+    "list_views:contains_pub_view": true,
+    "list_views:contains_min_view": true,
+    "list_views:draft_status": true,
+    "list_views:pub_status": true,
+    "list_views:all_fallback_legacy": true,
+    "roleless_list_rejected:rejected": true,
+    "roleless_list_rejected:forbidden_or_401_403": true,
+    "roleless_validate_rejected:rejected": true,
+    "invalid_token_rejected:http_401_or_403": true,
+    "db_ui_schema_views:db_ok": true,
+    "db_ui_schema_views:rows_three": true,
+    "db_ui_schema_views:draft_row_ok": true,
+    "db_ui_schema_views:pub_row_ok": true,
+    "db_ui_schema_views:min_row_ok": true,
+    "db_ui_schema_views:owners_admin": true,
+    "db_ui_schema_views:not_pinned_not_invalidated": true,
+    "db_ui_schema_views:fallback_all_legacy": true,
+    "db_ui_schema_views:draft_schema_json_matches": true,
+    "db_ui_schema_views:pub_schema_json_matches": true,
+    "db_ui_schema_views:min_schema_json_matches": true
+  },
+  "totalAssertions": 102,
+  "passedAssertions": 102,
+  "failedAssertions": [],
+  "summary": "25 real HTTP/SQL steps, 1 psql readbacks, assertions 102/102 passed",
+  "notCovered": [
+    "generate 为固定模板一次性返回（renderMode=template, streaming=false），非真实 SSE/token 流式",
+    "含 HTML 标签的载荷（<script>/<iframe>）被上游过滤器先行净化，未到达服务层 DANGEROUS 校验；服务层拦截以 javascript:/外链/onerror=/data:text/html/vbscript: 真实验证",
+    "未运行前端渲染器/浏览器页面（browserE2e=false）；E-PARITY 仅验证后端合法 schema 与回退字段一致"
+  ],
+  "observations": {
+    "htmlTagPayload": {
+      "note": "含 <script> 标签的载荷到达控制器前被上游过滤器净化，服务层收到的是净化后的文本，因此 valid=true；服务层 DANGEROUS 拦截由 javascript:/https://onerror=/data:text/html/vbscript: 等模式真实触发",
+      "request": {
+        "component": "page",
+        "title": "d-script",
+        "children": [
+          {
+            "component": "text",
+            "content": "<script>alert(1)</script>"
+          }
+        ]
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "valid": true,
+        "errors": []
+      }
+    }
+  }
 }

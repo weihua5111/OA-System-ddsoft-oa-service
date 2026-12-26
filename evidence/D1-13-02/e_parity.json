@@ -1,6 +1,12 @@
 {
   "task": "D1-13-02",
+  "check": "E-PARITY 分享权限继承/收窄/失效（真实运行）",
   "status": "passed",
+  "runId": "20261225163308-cc5ccb",
+  "generatedAt": "2026-12-25T16:33:10+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5uis-ecbc4cdb",
+  "executionKind": "live HTTP share ACL inheritance/narrowing + psql readback",
   "aclInherited": [
     "public",
     "users",
@@ -8,5 +14,65 @@
     "roles"
   ],
   "ownerAccess": true,
-  "tenantScoped": true
+  "observed": {
+    "firstShare": {
+      "inheritedFrom": "view:8:owner-scope",
+      "narrowed": false,
+      "resolvedByAuthorized": true,
+      "resolvedByUnauthorized": false
+    },
+    "secondShare": {
+      "requestedAcl": {
+        "public": true,
+        "users": [
+          "2136379724561117186",
+          "2136379747101306882"
+        ],
+        "depts": [
+          "103"
+        ],
+        "roles": [
+          "test1"
+        ]
+      },
+      "inheritedFrom": "view:8:previous-share-acl",
+      "narrowed": true,
+      "storedAcl": {
+        "public": false,
+        "users": [
+          "2136379724561117186"
+        ],
+        "depts": [],
+        "roles": [],
+        "_meta": {
+          "inheritedFrom": "view:8:previous-share-acl",
+          "narrowed": true
+        }
+      }
+    },
+    "updateInvalidatedShare": {
+      "version": "2",
+      "invalidated": true,
+      "versionHistoryPersisted": false,
+      "versionRollbackSupported": false
+    },
+    "revoke": {
+      "shared": false,
+      "revoked": true
+    },
+    "ownerEnforced": true,
+    "tenantScoped": "not_probed_cross_tenant"
+  },
+  "assertions": {
+    "first_share_inherits_owner_scope": true,
+    "second_share_narrowed_to_intersection": true,
+    "acl_enforced_on_resolve": true,
+    "update_invalidates_old_share": true,
+    "revoke_invalidates_old_share": true,
+    "owner_enforced": true
+  },
+  "notCovered": [
+    "未做跨租户解析用例（tenantScoped=not_probed_cross_tenant）",
+    "未运行前端渲染器（browserE2e=false）"
+  ]
 }

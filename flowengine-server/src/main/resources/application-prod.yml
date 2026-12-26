@@ -530,3 +530,10 @@ flowengine:
         max-in-flight: ${FLOWENGINE_CAPACITY_TIER5_MAX_IN_FLIGHT:800}
         per-user-concurrency: ${FLOWENGINE_CAPACITY_TIER5_USER_CONCURRENCY:3}
         per-user-rate-per-second: ${FLOWENGINE_CAPACITY_TIER5_USER_RATE:4}
+
+--- # D3 治理端点 HMAC 签名密钥
+# D3SecuritySupport 构造时要求 d3.signing-secret 长度 >= 16；缺失或过短会让全部 /d3/**
+# 治理端点在首次请求时抛 [D3_SECRET_WEAK] 并返回 500（bean 构造失败，不是权限问题）。
+# 生产不给默认值：必须注入 D3_SIGNING_SECRET（长度 >= 16），否则按设计 fail-fast。
+d3:
+  signing-secret: ${D3_SIGNING_SECRET:}

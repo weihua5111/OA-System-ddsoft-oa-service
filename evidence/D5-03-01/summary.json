@@ -1,0 +1,49 @@
+{
+  "task": "D5-03-01",
+  "status": "passed",
+  "evidenceGrade": "E-A",
+  "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+  "evidenceConfidence": "high",
+  "verdict": "PASS",
+  "featureId": "D5-OKR-ALIGNMENT",
+  "checks": [
+    {
+      "name": "d5-ea-live-gate",
+      "ok": true,
+      "output": ""
+    }
+  ],
+  "measured": {
+    "actions": 3,
+    "actionLatenciesMs": {
+      "d50301.okr.query": 147.062,
+      "d50301.okr.draft": 18.941,
+      "d50301.okr.align": 38.889
+    },
+    "dbRowsInTx": {
+      "d50301.okr.query": 17,
+      "d50301.okr.draft": 17,
+      "d50301.okr.align": 4
+    },
+    "outboxEvents": 1,
+    "gatewayInvocationRowsInTx": 2,
+    "goldenCases": 50,
+    "goldenPassed": 50,
+    "junitTests": 17,
+    "junitPassed": 17,
+    "httpClassicLatencyMs": 133.356,
+    "liveHttpActions": 3,
+    "liveHttpActionsOk": 3,
+    "liveHttpActionLatenciesMs": {
+      "d50301.okr.query": 65.693,
+      "d50301.okr.draft": 27.947,
+      "d50301.okr.align": 23.617
+    },
+    "liveHttpAnalysisAnomalyOk": null,
+    "perfActionP95Ms": 47.843,
+    "zeroPollution": true
+  },
+  "transactionRolledBack": true,
+  "newEndpointsOn8083": true,
+  "verifiedAt": "2026-12-26T08:44:31+08:00"
+}

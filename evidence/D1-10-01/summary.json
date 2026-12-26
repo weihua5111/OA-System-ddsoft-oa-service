@@ -16,10 +16,106 @@
     "e_sec": "passed",
     "e_trace": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11001 源码 Token 核对 + bypass_scan，无单测与运行产物",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_eval.json 与 e_perf.json 标 passed，实际只有类型清单与预算配置，无评测或性能实测产物"
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 在线服务（Bearer 鉴权）+ psql 回读：五类记忆写入/同 key 冲突 SUPERSEDED/TTL 过期/软删除审计/关键词检索命中与负例/Context Graph 组装与预算截断真实评测（命中率取实际结果，不宣称语义召回）；并对记忆检索与 Context Graph 执行多线程并发 HTTP 压测，记录样本量、延迟分位与错误数。",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "scripts/ai-native/live_d11001_memory.py 真实运行复核（真实 HTTP 评测 + 并发压测 + psql 回读，2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:25+08:00",
+    "endpoint": "/memory/entries",
+    "dims": {
+      "PERF": "passed",
+      "EVAL": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 EVAL/PERF 运行层证据；端点 /memory/entries",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_eval.json 与 e_perf.json 标 passed，实际只有类型清单与预算配置，无评测或性能实测产物"
+  },
+  "liveEvidence": {
+    "generatedAt": "2026-12-25T09:18:24+08:00",
+    "artifacts": [
+      "e_eval.json",
+      "e_perf.json"
+    ],
+    "script": "scripts/ai-native/live_d11001_memory.py",
+    "subjectId": "mem-eval-1798161493",
+    "evalSummary": {
+      "retrievalCases": 9,
+      "retrievalPassed": 9,
+      "keywordHitRate": 1.0,
+      "writtenEntries": 12,
+      "auditRows": 23,
+      "graphRelevance": "1.0",
+      "graphTokensUsed": "26",
+      "graphBaselineTokens": "26",
+      "truncationTokensUsed": "278",
+      "truncationBaselineTokens": "1112"
+    },
+    "perfSummary": {
+      "memorySearch": {
+        "samples": 60,
+        "min": 17.413,
+        "p50": 28.229,
+        "p95": 134.229,
+        "p99": 233.297,
+        "max": 233.297,
+        "mean": 40.847
+      },
+      "contextGraph": {
+        "samples": 60,
+        "min": 24.933,
+        "p50": 40.478,
+        "p95": 148.756,
+        "p99": 326.735,
+        "max": 326.735,
+        "mean": 55.159
+      },
+      "combinedP95UpperBound": 134.229,
+      "errors": 0,
+      "defects": 0
+    },
+    "notCovered": [
+      "语义/向量检索（pgvector + embedding）未实现：当前实现为 SQL LIKE + 关键词分词命中率，本证据不宣称语义召回率（Recall@k），仅报告真实实现的检索命中与负例/过期/已删除排除结果",
+      "跨租户隔离矩阵未用第二租户令牌实测：代码以 TenantIsolationGuard.requireTenantId 约束读写，本轮实测了无效 token 401 与同租户作用域（subjectId）过滤"
+    ],
+    "note": "真实 HTTP + psql 回读运行产物（本次重写 e_eval.json / e_perf.json / e_trace.json）"
+  },
+  "overclaimResolved": {
+    "at": "2026-12-25T09:17:09+08:00",
+    "original": "e_eval.json 与 e_perf.json 标 passed，实际只有类型清单与预算配置，无评测或性能实测产物",
+    "resolution": "e_eval.json 已由真实记忆读写/检索/冲突/TTL/删除/上下文组装评测替代类型清单；e_perf.json 已由真实并发 HTTP 压测延迟分布/计数/错误数替代预算配置；如实标注检索为 LIKE+关键词路径，未宣称语义召回。",
+    "artifacts": [
+      "evidence/D1-10-01/e_eval.json",
+      "evidence/D1-10-01/e_perf.json"
+    ],
+    "assertions": {
+      "all_five_types_written": true,
+      "conflict_superseded_versioning": true,
+      "ttl_expired_not_retrievable_and_ttl_valid_retrievable": true,
+      "keyword_retrieval_hit_rate_computed": true,
+      "search_returns_trace_and_audit_hit": true,
+      "context_graph_real_fields": true,
+      "context_graph_budget_truncated": true,
+      "delete_soft_and_audited": true,
+      "superseded_old_audit_recorded": true,
+      "auth_gate_rejects_invalid_token": true
+    }
+  },
+  "regradeResolution": {
+    "at": "2026-12-25T09:18:41+08:00",
+    "from": "E-B",
+    "to": "E-A",
+    "basis": "E-EVAL 与 E-PERF 声明维度均已真实执行并落盘：真实 HTTP 评测与并发压测 + DB 回读",
+    "script": "scripts/ai-native/live_d11001_memory.py",
+    "artifacts": [
+      "evidence/D1-10-01/e_eval.json",
+      "evidence/D1-10-01/e_perf.json"
+    ]
+  }
 }

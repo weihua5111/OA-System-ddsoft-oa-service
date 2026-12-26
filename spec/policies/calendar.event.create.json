@@ -1,0 +1,15 @@
+{
+  "policy": "calendar.event.create",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D2Schedule"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'crm:schedule:add'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：crm:schedule:add，无法执行 calendar.event.create",
+  "audit": true
+}

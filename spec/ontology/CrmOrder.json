@@ -1,0 +1,107 @@
+{
+  "object_type": "CrmOrder",
+  "version": "1.0.0",
+  "display_name": "CRM 订单",
+  "module": "flowengine-crm",
+  "table": "fe_crm_order",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "orderNo",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "orderName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "customerId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "customerName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "orderStatus",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "payStatus",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "deliveryStatus",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "orderDate",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "crm.order.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "crm-team"
+}

@@ -1,27 +1,875 @@
 {
   "task": "D1-05-01",
+  "check": "E-E2E Policy Kernel 生命周期/DSL/冲突/回滚/令牌/决策日志",
+  "runId": "20261225091343-3f35fd",
+  "generatedAt": "2026-12-25T09:13:53+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "07d65678",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "executionKind": "real HTTP against live Spring Boot 8083 + psql SELECT readback",
+  "scope": "Policy DSL/version/dual approval/conflict/rollback/decision log/capability token on live service",
   "status": "passed",
-  "lifecycle": [
-    "createDraft -> DRAFT",
-    "submit -> PENDING_APPROVAL",
-    "approve#1 -> approved_by_1",
-    "approve#2 -> ACTIVE + old ACTIVE DEPRECATED",
-    "rollback -> target ACTIVE"
+  "endpoints": [
+    "POST /policy/kernel/policies",
+    "POST /policy/kernel/policies/{code}/{version}/submit",
+    "POST /policy/kernel/policies/{code}/{version}/approve",
+    "POST /policy/kernel/policies/{code}/{version}/rollback",
+    "POST /policy/kernel/decide",
+    "POST /policy/kernel/tokens/verify",
+    "GET /policy/kernel/conflicts",
+    "GET /policy/kernel/decisions"
   ],
-  "capabilityToken": {
-    "prefix": "cap_",
-    "ttlMinutes": 5,
-    "boundTo": [
-      "action",
-      "resourceId",
-      "tenantId"
-    ]
+  "lifecycle": [
+    {
+      "step": "createDraft_with_injected_status_and_approvers",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 25.863,
+        "data": {
+          "policyId": "22",
+          "code": "live.allow.07d65678",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "DRAFT",
+          "checksum": "ca1f7bbf30490d5c340195ad80fc145d234aed06387d7162336e1b9e97cbdc8d",
+          "approvedBy1": null,
+          "approvedBy2": null,
+          "activatedAt": null
+        }
+      }
+    },
+    {
+      "step": "submit",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 42.576,
+        "data": {
+          "policyId": "22",
+          "code": "live.allow.07d65678",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "PENDING_APPROVAL",
+          "checksum": "ca1f7bbf30490d5c340195ad80fc145d234aed06387d7162336e1b9e97cbdc8d",
+          "approvedBy1": null,
+          "approvedBy2": null,
+          "activatedAt": null
+        }
+      }
+    },
+    {
+      "step": "approve_by_creator_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审",
+        "ms": 18.437,
+        "data": null
+      }
+    },
+    {
+      "step": "approve_first_distinct_approver_A",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 106.251,
+        "data": {
+          "policyId": "22",
+          "code": "live.allow.07d65678",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "PENDING_APPROVAL",
+          "checksum": "ca1f7bbf30490d5c340195ad80fc145d234aed06387d7162336e1b9e97cbdc8d",
+          "approvedBy1": "2136269187823161346",
+          "approvedBy2": null,
+          "activatedAt": null,
+          "pendingApprovals": "1"
+        }
+      }
+    },
+    {
+      "step": "approve_same_approver_A_again_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审",
+        "ms": 68.026,
+        "data": null
+      }
+    },
+    {
+      "step": "approve_second_distinct_approver_B_activates",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 336.476,
+        "data": {
+          "policyId": "22",
+          "code": "live.allow.07d65678",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "ACTIVE",
+          "checksum": "ca1f7bbf30490d5c340195ad80fc145d234aed06387d7162336e1b9e97cbdc8d",
+          "approvedBy1": "2136269187823161346",
+          "approvedBy2": "2136269189110812674",
+          "activatedAt": "2026-12-25 09:14:01",
+          "pendingApprovals": "0"
+        }
+      }
+    }
+  ],
+  "dslCases": [
+    {
+      "case": "all_ops_match",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 47.638,
+        "data": {
+          "decisionId": "1210",
+          "decision": "ALLOW",
+          "reason": "policy matched",
+          "policy": "live.allow.07d65678@1.0.0",
+          "obligations": {
+            "requireHitl": true,
+            "dataScope": "ALL",
+            "maskFields": []
+          },
+          "capabilityToken": "cap_c436***",
+          "tokenExpiresAt": "2026-12-25 09:19:01",
+          "correlationId": "live-20261225091343-3f35fd-dsl-good",
+          "latencyUs": "5859"
+        }
+      }
+    },
+    {
+      "case": "violate_GTE",
+      "facts": {
+        "amount": 999,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 21.285,
+        "data": {
+          "decisionId": "1211",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-GTE",
+          "latencyUs": "111"
+        }
+      }
+    },
+    {
+      "case": "violate_IN",
+      "facts": {
+        "amount": 1500,
+        "deptId": 105,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 22.655,
+        "data": {
+          "decisionId": "1213",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-IN",
+          "latencyUs": "89"
+        }
+      }
+    },
+    {
+      "case": "violate_CONTAINS",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 47.933,
+        "data": {
+          "decisionId": "1214",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-CONTAINS",
+          "latencyUs": "81"
+        }
+      }
+    },
+    {
+      "case": "violate_EXISTS",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 38.99,
+        "data": {
+          "decisionId": "1215",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-EXISTS",
+          "latencyUs": "79"
+        }
+      }
+    },
+    {
+      "case": "violate_NE",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L4",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 39.953,
+        "data": {
+          "decisionId": "1216",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-NE",
+          "latencyUs": "83"
+        }
+      }
+    },
+    {
+      "case": "violate_NOT_IN",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "black",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 33.587,
+        "data": {
+          "decisionId": "1217",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-NOT_IN",
+          "latencyUs": "77"
+        }
+      }
+    },
+    {
+      "case": "violate_EQ",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "no",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 28.23,
+        "data": {
+          "decisionId": "1218",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-EQ",
+          "latencyUs": "83"
+        }
+      }
+    },
+    {
+      "case": "violate_LTE",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5001
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 19.568,
+        "data": {
+          "decisionId": "1219",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091343-3f35fd-dsl-LTE",
+          "latencyUs": "78"
+        }
+      }
+    }
+  ],
+  "dslAssertions": {
+    "all_ops_match_ALLOW": true,
+    "policy_version_recorded": true,
+    "obligations_merged": true,
+    "capability_token_issued": true,
+    "violate_GTE_DENY": true,
+    "violate_IN_DENY": true,
+    "violate_CONTAINS_DENY": true,
+    "violate_EXISTS_DENY": true,
+    "violate_NE_DENY": true,
+    "violate_NOT_IN_DENY": true,
+    "violate_EQ_DENY": true,
+    "violate_LTE_DENY": true
   },
-  "unitTests": [
-    "dual approval self-approval rejected",
-    "conflict detection",
-    "DSL test evaluation",
-    "capability token verify scope",
-    "policy deny overrides lower priority allow"
-  ]
+  "tokenVerify": {
+    "matching": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 24.013,
+      "data": {
+        "valid": true,
+        "reason": "ok",
+        "action": "live.policy.07d65678",
+        "resourceId": "r-good",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": true
+        },
+        "expiresAt": "2026-12-25 09:19:01"
+      }
+    },
+    "wrongAction": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 22.465,
+      "data": {
+        "valid": false,
+        "reason": "expired_or_scope_mismatch"
+      }
+    },
+    "wrongResource": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 50.7,
+      "data": {
+        "valid": false,
+        "reason": "expired_or_scope_mismatch"
+      }
+    }
+  },
+  "tokenAssertions": {
+    "token_issue_ok": true,
+    "token_valid_for_bound_action_resource": true,
+    "token_rejected_wrong_action": true,
+    "token_rejected_wrong_resource": true
+  },
+  "conflict": {
+    "steps": [
+      {
+        "step": "createDraft_deny_same_priority",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 20.298,
+          "data": {
+            "policyId": "23",
+            "code": "live.deny.07d65678",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "DRAFT",
+            "checksum": "e5b6fd318f6f796f476cda23f3d1d80c36da8f302f7280c36174c1898c5af1d1",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "submit_deny",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 38.517,
+          "data": {
+            "policyId": "23",
+            "code": "live.deny.07d65678",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "PENDING_APPROVAL",
+            "checksum": "e5b6fd318f6f796f476cda23f3d1d80c36da8f302f7280c36174c1898c5af1d1",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "approve_deny_A",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 28.772,
+          "data": {
+            "policyId": "23",
+            "code": "live.deny.07d65678",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "PENDING_APPROVAL",
+            "checksum": "e5b6fd318f6f796f476cda23f3d1d80c36da8f302f7280c36174c1898c5af1d1",
+            "approvedBy1": "2136269187823161346",
+            "approvedBy2": null,
+            "activatedAt": null,
+            "pendingApprovals": "1"
+          }
+        }
+      },
+      {
+        "step": "approve_deny_B_activates",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 175.659,
+          "data": {
+            "policyId": "23",
+            "code": "live.deny.07d65678",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "ACTIVE",
+            "checksum": "e5b6fd318f6f796f476cda23f3d1d80c36da8f302f7280c36174c1898c5af1d1",
+            "approvedBy1": "2136269187823161346",
+            "approvedBy2": "2136269189110812674",
+            "activatedAt": "2026-12-25 09:14:12",
+            "pendingApprovals": "0"
+          }
+        }
+      },
+      {
+        "step": "decide_after_conflict_should_deny",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 51.57,
+          "data": {
+            "decisionId": "1250",
+            "decision": "DENY",
+            "reason": "policy denied",
+            "policy": "live.deny.07d65678@1.0.0",
+            "obligations": {
+              "requireHitl": true
+            },
+            "capabilityToken": null,
+            "tokenExpiresAt": null,
+            "correlationId": "live-20261225091343-3f35fd-conflict",
+            "latencyUs": "3939"
+          }
+        }
+      }
+    ],
+    "matchedConflict": [
+      {
+        "action": [
+          "live.policy.07d65678"
+        ],
+        "left": "live.allow.07d65678@1.0.0:ALLOW",
+        "right": "live.deny.07d65678@1.0.0:DENY",
+        "priority": "100",
+        "type": "EFFECT_CONFLICT"
+      }
+    ],
+    "assertions": {
+      "deny_policy_activated": true,
+      "conflicts_endpoint_200": true,
+      "effect_conflict_detected": true,
+      "deny_overrides_conflict": true
+    }
+  },
+  "rollback": {
+    "steps": [
+      {
+        "step": "createDraft_v2",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 21.089,
+          "data": {
+            "policyId": "24",
+            "code": "live.allow.07d65678",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "DRAFT",
+            "checksum": "4d61e3d25bf95ee6fab39c3406c5820e5de71cf20147933d9a2f6efb5c8a2d5e",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "submit_v2",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 25.149,
+          "data": {
+            "policyId": "24",
+            "code": "live.allow.07d65678",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "PENDING_APPROVAL",
+            "checksum": "4d61e3d25bf95ee6fab39c3406c5820e5de71cf20147933d9a2f6efb5c8a2d5e",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "approve_v2_A",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 31.061,
+          "data": {
+            "policyId": "24",
+            "code": "live.allow.07d65678",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "PENDING_APPROVAL",
+            "checksum": "4d61e3d25bf95ee6fab39c3406c5820e5de71cf20147933d9a2f6efb5c8a2d5e",
+            "approvedBy1": "2136269187823161346",
+            "approvedBy2": null,
+            "activatedAt": null,
+            "pendingApprovals": "1"
+          }
+        }
+      },
+      {
+        "step": "approve_v2_B_activates",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 182.447,
+          "data": {
+            "policyId": "24",
+            "code": "live.allow.07d65678",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "ACTIVE",
+            "checksum": "4d61e3d25bf95ee6fab39c3406c5820e5de71cf20147933d9a2f6efb5c8a2d5e",
+            "approvedBy1": "2136269187823161346",
+            "approvedBy2": "2136269189110812674",
+            "activatedAt": "2026-12-25 09:14:14",
+            "pendingApprovals": "0"
+          }
+        }
+      },
+      {
+        "step": "rollback_to_v1",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 105.954,
+          "data": {
+            "policyId": "22",
+            "code": "live.allow.07d65678",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "ALLOW",
+            "status": "ACTIVE",
+            "checksum": "ca1f7bbf30490d5c340195ad80fc145d234aed06387d7162336e1b9e97cbdc8d",
+            "approvedBy1": "2136269187823161346",
+            "approvedBy2": "2136269189110812674",
+            "activatedAt": "2026-12-25 09:14:14"
+          }
+        }
+      }
+    ],
+    "psqlRows": [
+      {
+        "policy_id": 22,
+        "code": "live.allow.07d65678",
+        "version": "1.0.0",
+        "priority": 100,
+        "effect": "ALLOW",
+        "status": "ACTIVE",
+        "created_by": 1,
+        "approved_by_1": 2136269187823161346,
+        "approved_by_2": 2136269189110812674,
+        "activated_at": "2026-12-25 09:14:14"
+      },
+      {
+        "policy_id": 24,
+        "code": "live.allow.07d65678",
+        "version": "2.0.0",
+        "priority": 90,
+        "effect": "ALLOW",
+        "status": "DEPRECATED",
+        "created_by": 1,
+        "approved_by_1": 2136269187823161346,
+        "approved_by_2": 2136269189110812674,
+        "activated_at": "2026-12-25 09:14:14"
+      },
+      {
+        "policy_id": 23,
+        "code": "live.deny.07d65678",
+        "version": "1.0.0",
+        "priority": 100,
+        "effect": "DENY",
+        "status": "ACTIVE",
+        "created_by": 1,
+        "approved_by_1": 2136269187823161346,
+        "approved_by_2": 2136269189110812674,
+        "activated_at": "2026-12-25 09:14:12"
+      }
+    ],
+    "assertions": {
+      "v2_activated": true,
+      "rollback_returns_v1_active": true,
+      "psql_readback_ok": true,
+      "psql_v1_active_after_rollback": true,
+      "psql_v2_deprecated_after_rollback": true,
+      "psql_deny_active": true
+    }
+  },
+  "assertions": {
+    "create_draft_ignores_injected_status_approvers": true,
+    "submit_pending_approval": true,
+    "self_approval_rejected": true,
+    "first_distinct_approver_recorded": true,
+    "same_approver_rejected": true,
+    "second_distinct_approver_activates": true,
+    "db_readback_ok": true
+  },
+  "dbReadback": {
+    "policies": [
+      {
+        "policy_id": 22,
+        "code": "live.allow.07d65678",
+        "version": "1.0.0",
+        "priority": 100,
+        "effect": "ALLOW",
+        "status": "ACTIVE",
+        "created_by": 1,
+        "approved_by_1": 2136269187823161346,
+        "approved_by_2": 2136269189110812674,
+        "activated_at": "2026-12-25 09:14:14"
+      },
+      {
+        "policy_id": 24,
+        "code": "live.allow.07d65678",
+        "version": "2.0.0",
+        "priority": 90,
+        "effect": "ALLOW",
+        "status": "DEPRECATED",
+        "created_by": 1,
+        "approved_by_1": 2136269187823161346,
+        "approved_by_2": 2136269189110812674,
+        "activated_at": "2026-12-25 09:14:14"
+      },
+      {
+        "policy_id": 23,
+        "code": "live.deny.07d65678",
+        "version": "1.0.0",
+        "priority": 100,
+        "effect": "DENY",
+        "status": "ACTIVE",
+        "created_by": 1,
+        "approved_by_1": 2136269187823161346,
+        "approved_by_2": 2136269189110812674,
+        "activated_at": "2026-12-25 09:14:12"
+      }
+    ],
+    "decisionLogSample": [
+      {
+        "decision_id": 1210,
+        "action": "live.policy.07d65678",
+        "resource_type": "LiveProbe",
+        "resource_id": "r-good",
+        "subject_id": 1,
+        "decision": "ALLOW",
+        "reason": "policy matched",
+        "policy_code": "live.allow.07d65678",
+        "policy_version": "1.0.0",
+        "correlation_id": "live-20261225091343-3f35fd-dsl-good",
+        "latency_us": 5859,
+        "decided_at": "2026-12-25 09:14:01"
+      },
+      {
+        "decision_id": 1211,
+        "action": "live.policy.07d65678",
+        "resource_type": "LiveProbe",
+        "resource_id": "r-GTE",
+        "subject_id": 1,
+        "decision": "DENY",
+        "reason": "policy conditions not matched",
+        "policy_code": null,
+        "policy_version": null,
+        "correlation_id": "live-20261225091343-3f35fd-dsl-GTE",
+        "latency_us": 111,
+        "decided_at": "2026-12-25 09:14:01"
+      },
+      {
+        "decision_id": 1213,
+        "action": "live.policy.07d65678",
+        "resource_type": "LiveProbe",
+        "resource_id": "r-IN",
+        "subject_id": 1,
+        "decision": "DENY",
+        "reason": "policy conditions not matched",
+        "policy_code": null,
+        "policy_version": null,
+        "correlation_id": "live-20261225091343-3f35fd-dsl-IN",
+        "latency_us": 89,
+        "decided_at": "2026-12-25 09:14:01"
+      },
+      {
+        "decision_id": 1214,
+        "action": "live.policy.07d65678",
+        "resource_type": "LiveProbe",
+        "resource_id": "r-CONTAINS",
+        "subject_id": 1,
+        "decision": "DENY",
+        "reason": "policy conditions not matched",
+        "policy_code": null,
+        "policy_version": null,
+        "correlation_id": "live-20261225091343-3f35fd-dsl-CONTAINS",
+        "latency_us": 81,
+        "decided_at": "2026-12-25 09:14:01"
+      },
+      {
+        "decision_id": 1215,
+        "action": "live.policy.07d65678",
+        "resource_type": "LiveProbe",
+        "resource_id": "r-EXISTS",
+        "subject_id": 1,
+        "decision": "DENY",
+        "reason": "policy conditions not matched",
+        "policy_code": null,
+        "policy_version": null,
+        "correlation_id": "live-20261225091343-3f35fd-dsl-EXISTS",
+        "latency_us": 79,
+        "decided_at": "2026-12-25 09:14:01"
+      }
+    ],
+    "decisionLogRunRows": 39
+  }
 }

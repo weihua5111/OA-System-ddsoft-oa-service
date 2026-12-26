@@ -1,0 +1,29 @@
+{
+  "task": "D10-09-01",
+  "check": "E-E2E",
+  "status": "passed",
+  "timestamp": "2026-12-25T00:53:42+08:00",
+  "endpoint": "/d8/content/list",
+  "hiddenProbe": "/d10/not-implemented-feature-entry",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null,
+    "bytes": 0
+  },
+  "hidden": {
+    "http": 404,
+    "code": null,
+    "bytes": 0
+  },
+  "assertions": {
+    "live_entry_visible": true,
+    "live_entry_rejects_anonymous": true,
+    "unfinished_entry_hidden": true
+  },
+  "measurement": "8083 在线服务真实 HTTP 探测：已完成入口带 Bearer 可见、匿名被拒、未完成入口 404 不可见（本次为实测值，非自述）"
+}

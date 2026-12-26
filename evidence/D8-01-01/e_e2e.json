@@ -1,39 +1,497 @@
 {
+  "task": "D8-01-01",
   "check": "E-E2E",
-  "scope": "信息中心/新闻/公告/轮播/栏目",
-  "executed": true,
-  "testClass": "D8ContentActionServiceTest",
-  "tests": 5,
-  "failures": 0,
-  "errors": [],
+  "status": "passed",
+  "executionKind": "live HTTP E2E against running 8083 Spring Boot service with PostgreSQL psql readback",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "endpoint": "/d8/content/list",
+  "executedAt": "2026-12-25T09:09:15+08:00",
+  "environment": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "auth": "POST /auth/login (admin, Bearer token; token not persisted)"
+  },
+  "suffix": "w4-20261225090914-01",
   "steps": [
     {
-      "method": "aiDraftShouldStayDraftAndEmitEvent",
-      "scenario": "AI 草稿不自动发布并发 D8ContentDrafted",
-      "ok": true
+      "step": "draft_ai",
+      "description": "AI 生成内容草稿仅落 DRAFT 且带 AI 标识",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/draft",
+        "body": {
+          "contentType": "ARTICLE",
+          "title": "D8W4 内容草稿 w4-20261225090914-01",
+          "summary": "真实业务流 E2E 摘要",
+          "tags": "e2e",
+          "columnCode": "d8w4col-w4-20261225090914-01",
+          "requestKey": "d8w4-w4-20261225090914-01-c1",
+          "aiOriginated": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=DRAFT; origin=AI_DRAFT; aiLabel 非空",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "13",
+          "contentType": "ARTICLE",
+          "status": "DRAFT",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "D8W4 内容草稿 w4-20261225090914-01",
+          "columnCode": "d8w4col-w4-20261225090914-01",
+          "idempotent": false
+        },
+        "ms": 113.88
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_draft": true,
+        "origin_ai": true,
+        "ai_label_present": true,
+        "id_returned": true
+      },
+      "passed": true
     },
     {
-      "method": "xssScriptShouldBeBlocked",
-      "scenario": "XSS 脚本内容被拦截",
-      "ok": true
+      "step": "idempotent_replay",
+      "description": "相同 requestKey 重放返回既有记录",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/draft",
+        "body": {
+          "contentType": "ARTICLE",
+          "title": "D8W4 内容草稿 w4-20261225090914-01",
+          "summary": "真实业务流 E2E 摘要",
+          "tags": "e2e",
+          "columnCode": "d8w4col-w4-20261225090914-01",
+          "requestKey": "d8w4-w4-20261225090914-01-c1",
+          "aiOriginated": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "13",
+          "contentType": "ARTICLE",
+          "status": "DRAFT",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "D8W4 内容草稿 w4-20261225090914-01",
+          "columnCode": "d8w4col-w4-20261225090914-01",
+          "idempotent": true
+        },
+        "ms": 40.48
+      },
+      "assertions": {
+        "http_ok": true,
+        "same_id": true,
+        "idempotent_true": true
+      },
+      "passed": true
     },
     {
-      "method": "aiPublishShouldBeRejected",
-      "scenario": "AI 直接发布被拒绝",
-      "ok": true
+      "step": "xss_payload",
+      "description": "XSS 载荷被服务层拒绝或被全局过滤器净化且不落原文",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/draft",
+        "body": {
+          "contentType": "ARTICLE",
+          "title": "<script>alert(1)</script>",
+          "summary": "xss probe",
+          "requestKey": "d8w4-w4-20261225090914-01-cx"
+        }
+      },
+      "expected": "服务层返回 D8_CONTENT_XSS_BLOCKED，或净化后落库且标题/库中无 <script>",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "14",
+          "contentType": "ARTICLE",
+          "status": "DRAFT",
+          "origin": "HUMAN",
+          "aiLabel": "",
+          "title": "alert(1)",
+          "columnCode": "",
+          "idempotent": false
+        },
+        "ms": 49.27
+      },
+      "assertions": {
+        "xss_blocked_or_sanitized": true,
+        "db_no_script": true
+      },
+      "passed": true,
+      "dbObservation": {
+        "label": "xss_row",
+        "sql": "select id, title from sys_d8_content_governance where request_key='d8w4-w4-20261225090914-01-cx';",
+        "rows": [
+          [
+            "14",
+            "alert(1)"
+          ]
+        ]
+      }
     },
     {
-      "method": "humanReviewShouldPublishAndEmitEvent",
-      "scenario": "人工审核发布并写 Outbox",
-      "ok": true
+      "step": "ai_publish_forbidden",
+      "description": "AI 来源直接发布被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/13/review",
+        "body": {
+          "decision": "PUBLISH",
+          "auditNote": "agent publish",
+          "aiOriginated": true
+        }
+      },
+      "expected": "拒绝并返回 D8_CONTENT_AI_PUBLISH_FORBIDDEN",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_CONTENT_AI_PUBLISH_FORBIDDEN] AI 只能生成草稿，发布需人工审核",
+        "data": null,
+        "ms": 27.37
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
     },
     {
-      "method": "duplicateRequestKeyShouldReturnExisting",
-      "scenario": "request_key 幂等返回既有记录",
-      "ok": true
+      "step": "human_publish",
+      "description": "人工审核发布成功",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/13/review",
+        "body": {
+          "decision": "PUBLISH",
+          "auditNote": "人工审核通过",
+          "aiOriginated": false
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "13",
+          "contentType": "ARTICLE",
+          "status": "PUBLISHED",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "D8W4 内容草稿 w4-20261225090914-01",
+          "columnCode": "d8w4col-w4-20261225090914-01",
+          "idempotent": false
+        },
+        "ms": 56.19
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_published": true
+      },
+      "passed": true
+    },
+    {
+      "step": "list_query_published",
+      "description": "发布后按栏目/状态查询命中新记录",
+      "request": {
+        "method": "GET",
+        "path": "/d8/content/list?status=PUBLISHED&columnCode=d8w4col-w4-20261225090914-01",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; data 含新建 id",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": [
+          {
+            "aggregateId": null,
+            "auditNote": "人工审核通过",
+            "columnCode": "d8w4col-w4-20261225090914-01",
+            "contentType": "ARTICLE",
+            "createdAt": "2026-12-25 09:09:14",
+            "createdBy": "1",
+            "id": "13",
+            "origin": "AI_DRAFT",
+            "requestKey": "d8w4-w4-20261225090914-01-c1",
+            "status": "PUBLISHED",
+            "summary": "真实业务流 E2E 摘要",
+            "tags": "e2e",
+            "tenantId": "000000",
+            "title": "D8W4 内容草稿 w4-20261225090914-01",
+            "updatedAt": "2026-12-25 09:09:15"
+          }
+        ],
+        "ms": 26.93
+      },
+      "assertions": {
+        "http_ok": true,
+        "contains_new_row": true
+      },
+      "passed": true
+    },
+    {
+      "step": "offline",
+      "description": "已发布内容人工下线成功",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/13/review",
+        "body": {
+          "decision": "OFFLINE",
+          "auditNote": "下线演练",
+          "aiOriginated": false
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=OFFLINE",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "13",
+          "contentType": "ARTICLE",
+          "status": "OFFLINE",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "D8W4 内容草稿 w4-20261225090914-01",
+          "columnCode": "d8w4col-w4-20261225090914-01",
+          "idempotent": false
+        },
+        "ms": 32.89
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_offline": true
+      },
+      "passed": true
+    },
+    {
+      "step": "invalid_state_rejected",
+      "description": "OFFLINE 状态再次发布被状态守卫拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/content/13/review",
+        "body": {
+          "decision": "PUBLISH",
+          "auditNote": "非法状态转移",
+          "aiOriginated": false
+        }
+      },
+      "expected": "拒绝并返回 D8_CONTENT_STATE_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_CONTENT_STATE_INVALID] 当前状态不允许执行该审核动作",
+        "data": null,
+        "ms": 25.77
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "unauthenticated_rejected",
+      "description": "无效 token 访问被鉴权门禁拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/d8/content/list",
+        "body": null
+      },
+      "expected": "HTTP 401/403",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "data": null,
+        "ms": 14.74
+      },
+      "assertions": {
+        "http_401_or_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "db_readback_and_outbox",
+      "description": "psql 回读治理行与 Outbox 事件",
+      "request": {
+        "method": "SQL",
+        "path": "select id, content_type, status, origin, column_code, request_key, audit_note from sys_d8_content_governance where id=13;",
+        "body": null
+      },
+      "expected": "治理行 status=OFFLINE/origin=AI_DRAFT/column_code 匹配；Outbox 含 Drafted/Published/Offline 且 correlation_id 非空",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "psql",
+        "data": {
+          "governanceRows": [
+            [
+              "13",
+              "ARTICLE",
+              "OFFLINE",
+              "AI_DRAFT",
+              "d8w4col-w4-20261225090914-01",
+              "d8w4-w4-20261225090914-01-c1",
+              "下线演练"
+            ]
+          ],
+          "outboxEvents": [
+            [
+              "D8ContentDrafted",
+              "13",
+              "NEW",
+              "63bce57ce6d44d1dad0a8deaa4af579f"
+            ],
+            [
+              "D8ContentPublished",
+              "13",
+              "NEW",
+              "1ccd93202d564fd6a16cdd38f12f6882"
+            ],
+            [
+              "D8ContentOffline",
+              "13",
+              "NEW",
+              "ac76c5cb0b9c40a38cb58e06460af365"
+            ]
+          ]
+        },
+        "ms": 0
+      },
+      "assertions": {
+        "row_persisted_final_status": true,
+        "outbox_events_written": true
+      },
+      "passed": true,
+      "dbObservation": {
+        "label": "governance_and_outbox",
+        "sql": "select id, content_type, status, origin, column_code, request_key, audit_note from sys_d8_content_governance where id=13; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8Content' and aggregate_id='13' order by outbox_id;",
+        "rows": [
+          [
+            "13",
+            "ARTICLE",
+            "OFFLINE",
+            "AI_DRAFT",
+            "d8w4col-w4-20261225090914-01",
+            "d8w4-w4-20261225090914-01-c1",
+            "下线演练"
+          ],
+          [
+            "--outbox--"
+          ],
+          [
+            "D8ContentDrafted",
+            "13",
+            "NEW",
+            "63bce57ce6d44d1dad0a8deaa4af579f"
+          ],
+          [
+            "D8ContentPublished",
+            "13",
+            "NEW",
+            "1ccd93202d564fd6a16cdd38f12f6882"
+          ],
+          [
+            "D8ContentOffline",
+            "13",
+            "NEW",
+            "ac76c5cb0b9c40a38cb58e06460af365"
+          ]
+        ]
+      }
     }
   ],
-  "status": "passed",
-  "task": "D8-01-01",
-  "verifiedAt": "2026-12-24T21:50:53+08:00"
+  "dbReadbacks": [
+    {
+      "label": "xss_row",
+      "sql": "select id, title from sys_d8_content_governance where request_key='d8w4-w4-20261225090914-01-cx';",
+      "rows": [
+        [
+          "14",
+          "alert(1)"
+        ]
+      ]
+    },
+    {
+      "label": "governance_and_outbox",
+      "sql": "select id, content_type, status, origin, column_code, request_key, audit_note from sys_d8_content_governance where id=13; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8Content' and aggregate_id='13' order by outbox_id;",
+      "rows": [
+        [
+          "13",
+          "ARTICLE",
+          "OFFLINE",
+          "AI_DRAFT",
+          "d8w4col-w4-20261225090914-01",
+          "d8w4-w4-20261225090914-01-c1",
+          "下线演练"
+        ],
+        [
+          "--outbox--"
+        ],
+        [
+          "D8ContentDrafted",
+          "13",
+          "NEW",
+          "63bce57ce6d44d1dad0a8deaa4af579f"
+        ],
+        [
+          "D8ContentPublished",
+          "13",
+          "NEW",
+          "1ccd93202d564fd6a16cdd38f12f6882"
+        ],
+        [
+          "D8ContentOffline",
+          "13",
+          "NEW",
+          "ac76c5cb0b9c40a38cb58e06460af365"
+        ]
+      ]
+    }
+  ],
+  "assertions": {
+    "draft_ai:http_ok": true,
+    "draft_ai:status_draft": true,
+    "draft_ai:origin_ai": true,
+    "draft_ai:ai_label_present": true,
+    "draft_ai:id_returned": true,
+    "idempotent_replay:http_ok": true,
+    "idempotent_replay:same_id": true,
+    "idempotent_replay:idempotent_true": true,
+    "xss_payload:xss_blocked_or_sanitized": true,
+    "xss_payload:db_no_script": true,
+    "ai_publish_forbidden:rejected": true,
+    "ai_publish_forbidden:error_code": true,
+    "human_publish:http_ok": true,
+    "human_publish:status_published": true,
+    "list_query_published:http_ok": true,
+    "list_query_published:contains_new_row": true,
+    "offline:http_ok": true,
+    "offline:status_offline": true,
+    "invalid_state_rejected:rejected": true,
+    "invalid_state_rejected:error_code": true,
+    "unauthenticated_rejected:http_401_or_403": true,
+    "db_readback_and_outbox:row_persisted_final_status": true,
+    "db_readback_and_outbox:outbox_events_written": true
+  },
+  "totalAssertions": 23,
+  "passedAssertions": 23,
+  "failedAssertions": [],
+  "summary": "10 real HTTP business-flow steps, 2 psql readbacks, assertions 23/23 passed"
 }

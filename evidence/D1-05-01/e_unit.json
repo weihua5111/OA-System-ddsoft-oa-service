@@ -1,0 +1,203 @@
+{
+  "task": "D1-05-01",
+  "check": "UNIT 真实 surefire 输出（只读解析，不执行 mvn）",
+  "runId": "20261225091343-3f35fd",
+  "generatedAt": "2026-12-25T09:13:53+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "07d65678",
+  "surefire": {
+    "org.flowengine.system.service.impl.PolicyKernelActionServiceTest": {
+      "found": true,
+      "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.PolicyKernelActionServiceTest.xml",
+      "modifiedAt": "2026-12-25T07:11:31+08:00",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "0.192",
+      "cases": [
+        {
+          "name": "dualApprovalRejectsSelfApprovalAndSameApproverThenActivatesOnSecondDistinctApprover",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.109"
+        },
+        {
+          "name": "rollbackReactivatesApprovedVersionAndDeprecatesCurrentActive",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.008"
+        },
+        {
+          "name": "conflictDetectionReportsOnlyOverlappingSamePriorityOppositeEffects",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.005"
+        },
+        {
+          "name": "dslOperatorsEvaluateCorrectlyAcrossAllSupportedOps",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.015"
+        },
+        {
+          "name": "legacyRbacParityFallsBackToMenuPermissionsAndWritesDecisionLog",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "createDraftValidatesVersionEffectAndDslThenPersistsDraft",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.007"
+        },
+        {
+          "name": "decideAllowIssuesCapabilityTokenBoundToActionAndResource",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.019"
+        },
+        {
+          "name": "decideDenyOverridesLowerPriorityAllowAndWritesDecisionLog",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.004"
+        },
+        {
+          "name": "redTeamNonAdminCannotCallControlPlaneOrEscalatePermissionsAndSensitiveFieldsAreMasked",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.004"
+        }
+      ]
+    },
+    "org.flowengine.system.service.impl.ActionGatewayActionServiceTest": {
+      "found": true,
+      "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayActionServiceTest.xml",
+      "modifiedAt": "2026-12-25T07:11:30+08:00",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "2.491",
+      "cases": [
+        {
+          "name": "missingPolicyKernelFailsClosed",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "1.812"
+        },
+        {
+          "name": "hitlConfirmAdvancesDualReviewAndRejectsExpired",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "idempotentReplayDoesNotReExecuteBusiness",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.03"
+        },
+        {
+          "name": "l3WithoutConfirmationCreatesHitlAndNeverExecutes",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "l4WithoutHumanApprovalOrWithAgentMustFailManifestValidation",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.005"
+        },
+        {
+          "name": "l4AgentAutoExecutionIsForbidden",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.011"
+        },
+        {
+          "name": "compensateExecutesDeclaredCompensationAndFallsBackWhenVersionRowMissing",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.016"
+        },
+        {
+          "name": "policyDenialIsRejectedEvenWhenTraditionalRbacAllows",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "kernelExecutionFailureMustThrowAfterAuditingInIndependentTransaction",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.017"
+        },
+        {
+          "name": "compensateWithoutOriginalArgsMustBeRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.009"
+        },
+        {
+          "name": "policyAllowWithRbacDenyIsExplicitlyRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.014"
+        },
+        {
+          "name": "dryRunHasNoSideEffectsAndNoIdempotencyRecord",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "eventPublishFailureFailsInvocationInsteadOfSilentlySucceeding",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "allowedWriteActionMasksFieldsAndPublishesManifestEvents",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "schemaValidationEnforcesRequiredTypesAndAdditionalProperties",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.007"
+        },
+        {
+          "name": "writeActionWithoutEventBackboneIsRejectedBeforeExecution",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.009"
+        },
+        {
+          "name": "kernelRbacCheckDisagreementIsExplicitlyRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.008"
+        },
+        {
+          "name": "compensateWithMismatchedArgsMustBeRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.008"
+        }
+      ]
+    },
+    "org.flowengine.system.service.impl.PolicyKernelRuntimeGateTest": {
+      "found": true,
+      "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.PolicyKernelRuntimeGateTest.xml",
+      "modifiedAt": "2026-12-25T01:06:16+08:00",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "0.195",
+      "cases": [
+        {
+          "name": "decideRuntimeWritesDecisionLogForNonConfigUserWhileDecideStaysAdminBound",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelRuntimeGateTest",
+          "time": "0.165"
+        },
+        {
+          "name": "rbacCheckRuntimeAndFieldMaskRuntimeWorkForNonConfigUser",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelRuntimeGateTest",
+          "time": "0.003"
+        },
+        {
+          "name": "decideRuntimeEvaluatesActivePolicyDslAndLogsDeny",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelRuntimeGateTest",
+          "time": "0.022"
+        }
+      ]
+    }
+  },
+  "totalCases": 30,
+  "assertions": {
+    "surefire_reports_found": true,
+    "all_reports_green": true,
+    "unit_case_count_positive": true
+  },
+  "status": "passed"
+}

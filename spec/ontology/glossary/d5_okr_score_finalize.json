@@ -1,0 +1,13 @@
+{
+  "term": "d5_okr_score_finalize",
+  "version": "1.0.0",
+  "display_name": "D5 OKR 评分定稿",
+  "definition": "人工确认后锁定最终评分与评分版本的受控写操作",
+  "metric_refs": [
+    "d5.okr.score_achievement"
+  ],
+  "related_object_types": [
+    "D5OkrScore"
+  ],
+  "owner": "ai-native-team"
+}

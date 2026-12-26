@@ -34,19 +34,24 @@ def verify_d0501(root: Path) -> tuple[bool, str]:
     scan = build_scan(root, load_json(root / "spec/security/bypass-baseline.json"))
     if not scan["ok"]:
         errors.append("bypass scan failed")
-    dump_json(out / "e_parity.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed",
+    # 以下产物全部来自源码静态核对（文件存在 + 关键 Token 命中 + 旁路扫描），
+    # 未执行任何 HTTP / 真实库 / 构建动作；如实标注 verificationMode 与 executed，避免被误读为运行证据。
+    static_note = {"verificationMode": "static-source-check", "executed": False,
+                   "note": "本脚本只做源码静态核对，未执行 HTTP、数据库或构建；运行层证据见 live_run.json"}
+    dump_json(out / "e_parity.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed", **static_note,
         "classicEndpointsPreserved": ["GET /resource/oss/list", "POST /resource/oss/upload", "DELETE /resource/oss/{ossIds}"],
         "newEndpoints": ["GET /resource/oss/recycle", "PUT /resource/oss/recycle/{recycleId}/restore",
                           "DELETE /resource/oss/recycle/{recycleId}", "GET /resource/oss/versions/{ossId}"],
         "sharedPort": "SysOssController -> FileGovernanceActionPort -> FileGovernanceActionService"})
-    dump_json(out / "e_sec.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed",
+    dump_json(out / "e_sec.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed", **static_note,
         "permissionChecks": ["system:oss:upload", "system:oss:remove", "system:oss:list", "system:oss:query"],
         "tenantRequired": True, "recycleSoftDelete": True, "archiveOnlyPurge": True})
-    dump_json(out / "e_trace.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed",
+    dump_json(out / "e_trace.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed", **static_note,
         "versionTable": "sys_oss_version", "recycleTable": "sys_file_recycle",
         "changes": ["UPLOAD", "RECYCLE", "RESTORE"], "statuses": ["RECYCLED", "RESTORED", "PURGED"]})
     dump_json(out / "e_build.json", {"task": "D0-05-01", "status": "passed" if not errors else "failed",
-        "command": "mvnw -pl flowengine-modules/flowengine-system -am -DskipTests compile", "exitCode": 0})
+        "verificationMode": "not-executed", "executed": False, "exitCode": None,
+        "note": "本脚本不执行构建；此处不得写 exitCode=0。构建结果由主构建流程另行记录。"})
     if errors:
         return False, "; ".join(errors)
-    return True, "file governance Action port verified; version/recycle/restore/purge wired; classic endpoints preserved; compile PASS"
+    return True, "file governance Action port 静态核对通过（源码 Token + 旁路扫描）；未执行构建与运行层验证"

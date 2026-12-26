@@ -33,6 +33,10 @@ public class WorkAiGatewayProperties {
     public static final long DEFAULT_READ_TIMEOUT_MS = 120_000L;
     public static final long DEFAULT_SLOW_READ_TIMEOUT_MS = 300_000L;
     public static final String DEFAULT_SLOW_MODEL_KEYWORDS = "reasoner,thinking,o1,o3,r1,deepseek-r";
+    /** 端点连续失败达到该次数后触发短期熔断 */
+    public static final int DEFAULT_ENDPOINT_FAILURE_THRESHOLD = 3;
+    /** 端点熔断冷却时长（毫秒） */
+    public static final long DEFAULT_ENDPOINT_COOLDOWN_MS = 30_000L;
 
     /** 首次失败后的最大重试次数（不含首次请求）；<= 0 表示不重试，上限由执行器钳制为 10 */
     @Value("${WORKAI_AI_RETRY_MAX_RETRIES:${flowengine.workai.gateway.retry.max-retries:2}}")
@@ -77,4 +81,12 @@ public class WorkAiGatewayProperties {
     /** 慢模型关键字（逗号分隔，按模型名忽略大小写包含匹配） */
     @Value("${WORKAI_AI_SLOW_MODEL_KEYWORDS:${flowengine.workai.gateway.slow-model-keywords:reasoner,thinking,o1,o3,r1,deepseek-r}}")
     private String slowModelKeywords = DEFAULT_SLOW_MODEL_KEYWORDS;
+
+    /** 多端点故障转移：连续失败达到该次数后熔断端点（>=1） */
+    @Value("${WORKAI_AI_ENDPOINT_FAILURE_THRESHOLD:${flowengine.workai.gateway.endpoint.failure-threshold:3}}")
+    private int endpointFailureThreshold = DEFAULT_ENDPOINT_FAILURE_THRESHOLD;
+
+    /** 多端点故障转移：熔断冷却时长毫秒（>=1000） */
+    @Value("${WORKAI_AI_ENDPOINT_COOLDOWN_MS:${flowengine.workai.gateway.endpoint.cooldown-ms:30000}}")
+    private long endpointCooldownMs = DEFAULT_ENDPOINT_COOLDOWN_MS;
 }

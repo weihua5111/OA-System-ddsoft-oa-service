@@ -1,5 +1,6 @@
 package org.flowengine.admin.config;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.mock.env.MockEnvironment;
@@ -14,11 +15,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 密钥自检的启动策略契约：强制与否由 enforceSecrets 显式决定（dev 配置默认 false、
  * prod 默认 true），口令类靠环境变量判定。本类直接注入开关值验证判定逻辑，不依赖 profile 名。
+ *
+ * <p>{@code @Tag("local")} 不可省：根 pom 的 surefire 用 {@code <groups>${test.groups}</groups>}
+ * （默认 {@code local,dev}）做 JUnit5 标签过滤，无标签的测试类会被整类过滤掉，表现为
+ * “Tests run: 0 + BUILD SUCCESS” 的静默通过——本类此前正是这种状态，等于安全自检从未被验证过。
  */
+@Tag("local")
 class ProdSecretGuardTest {
 
     private static final String PUBLIC_JWT = "flowengine-dev-secret-key-2026-at-least-32-chars-long";
     private static final String STRONG_ACTUATOR = "strong-actuator-secret";
+    private static final String STRONG_EMBED_TOKEN = "strong-workai-embed-token-secret";
+    private static final String PUBLIC_EMBED_TOKEN = "flowengine-workai-embed-default-secret";
 
     private static ProdSecretGuard guard(MockEnvironment env, String profile, boolean enforce,
                                          String jwt, String preview, String oss, String onlyoffice) {
@@ -28,6 +36,13 @@ class ProdSecretGuardTest {
     private static ProdSecretGuard guard(MockEnvironment env, String profile, boolean enforce,
                                          String jwt, String preview, String oss, String onlyoffice,
                                          String actuatorPassword) {
+        return guard(env, profile, enforce, jwt, preview, oss, onlyoffice, actuatorPassword,
+                STRONG_EMBED_TOKEN);
+    }
+
+    private static ProdSecretGuard guard(MockEnvironment env, String profile, boolean enforce,
+                                         String jwt, String preview, String oss, String onlyoffice,
+                                         String actuatorPassword, String workaiEmbedTokenSecret) {
         ProdSecretGuard guard = new ProdSecretGuard(env);
         ReflectionTestUtils.setField(guard, "activeProfiles", profile);
         ReflectionTestUtils.setField(guard, "enforceSecrets", enforce);
@@ -36,6 +51,7 @@ class ProdSecretGuardTest {
         ReflectionTestUtils.setField(guard, "ossAccessSecret", oss);
         ReflectionTestUtils.setField(guard, "onlyofficeJwtSecret", onlyoffice);
         ReflectionTestUtils.setField(guard, "actuatorPassword", actuatorPassword);
+        ReflectionTestUtils.setField(guard, "workaiEmbedTokenSecret", workaiEmbedTokenSecret);
         return guard;
     }
 
@@ -101,6 +117,34 @@ class ProdSecretGuardTest {
 
         IllegalStateException ex = assertThrows(IllegalStateException.class, guard::checkProdSecrets);
         assertTrue(ex.getMessage().contains("flowengine.onlyoffice.jwt-secret"));
+    }
+
+    @Test
+    void workaiEmbedTokenDefaultLiteralFailsFast() {
+        MockEnvironment env = new MockEnvironment();
+        injectAllSecrets(env);
+        ProdSecretGuard guard = guard(env, "prod", true,
+                "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret", "strong-onlyoffice-secret",
+                STRONG_ACTUATOR, PUBLIC_EMBED_TOKEN);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, guard::checkProdSecrets);
+        assertTrue(ex.getMessage().contains("flowengine.workai.embed-token-secret"));
+        assertTrue(ex.getMessage().contains("WORKAI_AI_EMBED_SECRET"));
+    }
+
+    /**
+     * 留空同样算违规：空密钥会让 HMAC 退化为任何人可算的常量签名。
+     */
+    @Test
+    void workaiEmbedTokenBlankFailsFast() {
+        MockEnvironment env = new MockEnvironment();
+        injectAllSecrets(env);
+        ProdSecretGuard guard = guard(env, "prod", true,
+                "strong-jwt-secret", "strong-preview-secret", "strong-oss-secret", "strong-onlyoffice-secret",
+                STRONG_ACTUATOR, "   ");
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, guard::checkProdSecrets);
+        assertTrue(ex.getMessage().contains("flowengine.workai.embed-token-secret"));
     }
 
     @Test

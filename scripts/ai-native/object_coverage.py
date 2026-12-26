@@ -79,10 +79,81 @@ def build_report(write_exemptions: bool = False) -> dict:
         },
         "surfaces": {"endpoints": controllers, "frontendViews": views},
         "exemptionSummary": _summary(exempted, exemptions),
+        "intentChains": _intent_chains(ROOT, objects),
         "gaps": gaps,
         "ok": len(gaps) == 0 and len(core_registered) == len(core_objects) and len(core_objects) > 0,
     }
     return report
+
+
+def _intent_chains(root: Path, objects: dict) -> dict:
+    """区分「高频意图链路」与「长尾」对象（D1-01-02 的修订口径）。
+
+    链路来源：spec/slices/slices.json 的切片能力码
+      → spec/mapping/action-capability.json 的 action⇄capability 映射
+      → spec/actions/<action>.json 的 object_type。
+    能被切片能力码经映射触及的 ObjectType 记为意图链路对象，其余已注册对象记为长尾。
+    """
+    slices_path = root / "spec" / "slices" / "slices.json"
+    mapping_path = root / "spec" / "mapping" / "action-capability.json"
+    actions_dir = root / "spec" / "actions"
+    if not (slices_path.exists() and mapping_path.exists() and actions_dir.is_dir()):
+        return {"available": False,
+                "reason": "缺少 spec/slices/slices.json、spec/mapping/action-capability.json 或 spec/actions/"}
+
+    slices = load(slices_path).get("slices", [])
+    mapping = load(mapping_path)
+    cap_to_actions: dict[str, set[str]] = {}
+    for row in mapping.get("mappings", []):
+        cap = row.get("capability_code")
+        act = row.get("action")
+        if cap and act:
+            cap_to_actions.setdefault(cap, set()).add(act)
+
+    action_object: dict[str, str] = {}
+    for f in sorted(actions_dir.glob("*.json")):
+        try:
+            data = load(f)
+        except (ValueError, OSError):
+            continue
+        if data.get("action") and data.get("object_type"):
+            action_object[data["action"]] = data["object_type"]
+
+    slice_rows = []
+    intent_objects: set[str] = set()
+    caps_without_action: list[str] = []
+    for sl in slices:
+        caps = sl.get("capabilities", []) or []
+        objs: set[str] = set()
+        for cap in caps:
+            acts = cap_to_actions.get(cap, set())
+            if not acts:
+                caps_without_action.append(cap)
+                continue
+            for act in acts:
+                obj = action_object.get(act)
+                if obj:
+                    objs.add(obj)
+        intent_objects |= objs
+        slice_rows.append({
+            "id": sl.get("id"),
+            "name": sl.get("name"),
+            "capabilities": len(caps),
+            "objectTypes": sorted(objs),
+        })
+
+    registered = set(objects)
+    return {
+        "available": True,
+        "source": "spec/slices/slices.json → spec/mapping/action-capability.json → spec/actions/*.json",
+        "slices": slice_rows,
+        "intentChainObjectTypes": sorted(intent_objects & registered),
+        "longTailObjectTypes": sorted(registered - intent_objects),
+        "intentChainObjectTypesNotRegistered": sorted(intent_objects - registered),
+        "capabilitiesWithoutAction": sorted(set(caps_without_action)),
+        "note": "意图链路对象 = 被切片能力码经动作映射触及的 ObjectType；其余已注册对象为长尾。"
+                "本字段只做区分，不改变 coreCoverage 与豁免口径。",
+    }
 
 
 def _summary(exempted: list[str], exemptions: dict) -> dict:

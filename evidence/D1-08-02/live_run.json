@@ -1,0 +1,267 @@
+{
+  "task": "D1-08-02",
+  "check": "E-TRACE 岗位落库与 KPI 真实取数",
+  "generatedAt": "2026-12-25T08:26:35+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "bootstrap_roster",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 37.62,
+        "data": {
+          "total": "10",
+          "active": "0",
+          "positions": [
+            "approval-assistant",
+            "contract-reviewer",
+            "ticket-dispatcher",
+            "meeting-minutes",
+            "task-coordinator",
+            "hr-assistant",
+            "asset-inventory",
+            "bi-qa",
+            "knowledge-ops",
+            "process-designer"
+          ],
+          "level": "L3",
+          "withoutMappedCapability": "0",
+          "note": "无已映射能力码的岗位以 DRAFT 落库，补齐真实能力码与评测前不可激活；不得编造能力码"
+        }
+      }
+    },
+    {
+      "step": "catalog",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 12.21,
+        "data": {
+          "_truncated": true,
+          "bytes": 18918
+        }
+      }
+    },
+    {
+      "step": "kpi_per_position",
+      "responses": [
+        {
+          "code": "live-check-emp",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "approval-assistant",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-approval-assistant-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "contract-reviewer",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-contract-reviewer-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "ticket-dispatcher",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-ticket-dispatcher-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "meeting-minutes",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-meeting-minutes-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "task-coordinator",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-task-coordinator-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "hr-assistant",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-hr-assistant-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "asset-inventory",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-asset-inventory-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "bi-qa",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-bi-qa-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "knowledge-ops",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-knowledge-ops-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "process-designer",
+          "http": 200,
+          "code2": 200,
+          "status": "DRAFT",
+          "evaluation": {
+            "cases": "0",
+            "score": null,
+            "reason": "bootstrapRoster 未执行真实评测套件 golden-process-designer-v1，需运行评测后回写结果，禁止伪造 PASSED",
+            "status": "NOT_EVALUATED"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "live-check-emp-1798139527",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "live-check-emp-1798141762",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "live-check-emp-1798141806",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "live-check-emp-1798154105",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "traditionalParity": false
+        },
+        {
+          "code": "live-check-emp-1798158393",
+          "http": 200,
+          "code2": 200,
+          "status": "GRAY",
+          "evaluation": {
+            "status": "PENDING"
+          },
+          "traditionalParity": false
+        }
+      ]
+    }
+  ],
+  "observed": {
+    "positions": 16,
+    "byStatus": {
+      "GRAY": 9,
+      "DRAFT": 7
+    },
+    "activeCount": 0,
+    "withoutMappedCapability": "0",
+    "note": "无已映射能力码的岗位以 DRAFT 落库，补齐真实能力码与评测前不可激活；不得编造能力码"
+  },
+  "assertions": {
+    "bootstrap_ok": true,
+    "catalog_ok": true,
+    "ten_positions": true,
+    "no_position_active_without_eval": true,
+    "kpi_all_200": true
+  },
+  "notCovered": [
+    "E-EVAL 各岗位评测达标：spec/evals 无岗位套件，且无真实模型凭据",
+    "E-PARITY 传统流程对照：需真机/经典页回归",
+    "人工确认/接管率：需真实业务流量",
+    "7 个岗位无已映射能力码，保持 DRAFT，不得编造能力码激活"
+  ]
+}

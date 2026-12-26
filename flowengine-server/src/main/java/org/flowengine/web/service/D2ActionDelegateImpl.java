@@ -19,9 +19,9 @@ import org.flowengine.meeting.application.dto.ReservationSaveDTO;
 import org.flowengine.meeting.application.service.ArchiveAppService;
 import org.flowengine.meeting.application.service.MeetingAppService;
 import org.flowengine.meeting.application.service.ReservationAppService;
-import org.flowengine.notice.application.SysNoticeApplicationService;
 import org.flowengine.oaproject.task.application.service.CollabTaskActionService;
 import org.flowengine.system.service.D2BusinessDelegate;
+import org.flowengine.system.service.D2NoticeActionPort;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
@@ -44,7 +44,8 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
     private final ObjectProvider<ArchiveAppService> meetingArchive;
     private final ObjectProvider<ReservationAppService> reservation;
     private final ObjectProvider<ImMessageApplicationService> imMessage;
-    private final ObjectProvider<SysNoticeApplicationService> notice;
+    // notice.publish 现在委派到公告/制度策略链路（sys_d2_notice_policy），不再注入站内信/资讯服务。
+    private final ObjectProvider<D2NoticeActionPort> noticePolicy;
     private final ObjectProvider<InfoArticleService> infoArticle;
     private final ObjectProvider<FeFileOperationService> fileOperation;
     private final ObjectProvider<QuestionApplicationService> question;
@@ -73,7 +74,10 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
             case "room.booking.cancel" -> cancelRoom(a);
             case "im.draft" -> ok(Map.of("history", imMessage.getObject().getChatHistory(
                     str(a.get("sessionId")), "friend", null, 20)));
-            case "notice.publish" -> publishArticle(tenantId, actorId, userName, a);
+            // notice.publish 语义是公告/制度策略（D2NoticePolicy / sys_d2_notice_policy），
+            // 不再写资讯文章；资讯文章发布能力保留为独立动作码 info.article.publish。
+            case "notice.publish" -> saveNoticePolicy(a);
+            case "info.article.publish" -> publishArticle(tenantId, actorId, userName, a);
             case "file.share" -> renameFile(tenantId, actorId, a);
             case "info.ai.draft" -> draftArticle(tenantId, actorId, userName, a);
             case "qa.ai.answer" -> publishQuestion(tenantId, actorId, userName, a);
@@ -129,6 +133,23 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
         return ok(Map.of("bookingId", id, "status", "CANCELLED"));
     }
 
+    /**
+     * notice.publish 委派到公告/制度策略链路（D2-07-01）：
+     * 由 D2NoticeActionService 按 docCode/biz_key + tenant_id 写入 sys_d2_notice_policy，
+     * 规则与状态机在 Service，持久化在 Mapper。
+     */
+    private Map<String, Object> saveNoticePolicy(Map<String, Object> a) {
+        Map<String, Object> policy = noticePolicy.getObject().applyPolicy(
+                str(a.get("operation"), "PUBLISH"),
+                str(a.get("bizKey")),
+                str(a.get("title")),
+                str(a.get("content")),
+                str(a.get("payloadJson")),
+                str(a.get("requestKey")));
+        return ok(policy);
+    }
+
+    /** 独立动作码 info.article.publish：资讯文章发布，与公告策略 notice.publish 语义隔离。 */
     private Map<String, Object> publishArticle(String tenantId, Long actorId, String userName, Map<String, Object> a) {
         InfoArticleSaveDTO dto = new InfoArticleSaveDTO();
         dto.setArticleTitle(str(a.get("title")));
@@ -163,6 +184,7 @@ public class D2ActionDelegateImpl implements D2BusinessDelegate {
         QuestionPublishCmd cmd = new QuestionPublishCmd();
         cmd.setTitle(str(a.get("title")));
         cmd.setContent(str(a.get("content")));
+        cmd.setCategoryId(lng(a.get("categoryId")));
         Long id = question.getObject().publish(cmd, actorId, userName);
         return ok(Map.of("questionId", id, "status", "PUBLISHED"));
     }

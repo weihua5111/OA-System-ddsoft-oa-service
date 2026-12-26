@@ -1,16 +1,37 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [
-    "success",
-    "id"
-  ],
   "properties": {
-    "success": {
-      "type": "boolean"
-    },
     "id": {
-      "type": "string"
+      "type": "integer",
+      "description": "插件记录ID"
+    },
+    "pluginCode": {
+      "type": "string",
+      "description": "插件编码"
+    },
+    "version": {
+      "type": "string",
+      "description": "插件版本"
+    },
+    "status": {
+      "type": "string",
+      "description": "插件状态：INSTALLED/UPGRADED/UNINSTALLED"
+    },
+    "manifestSha256": {
+      "type": "string",
+      "description": "清单 SHA-256 摘要"
+    },
+    "grantedScopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "已授权 scope 列表"
+    },
+    "idempotent": {
+      "type": "boolean",
+      "description": "是否幂等重放"
     }
   },
   "additionalProperties": true

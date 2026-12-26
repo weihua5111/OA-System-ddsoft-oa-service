@@ -18,7 +18,7 @@ def verify_d220801(root: Path) -> tuple[bool, str]:
         test_class="D2NoticeActionServiceTest",
         service_tokens=['D2_NOTICE_VERSION_REQUIRED', 'publish', 'D2NoticePublished', 'requirePermission', 'appendEvent', 'byRequestKey'],
         controller_tokens=['/list', '/save', 'D2NoticeActionPort', '@SaCheckPermission', '/publish', 'publish'],
-        migration_tokens=['sys_notice', 'tenant_id', 'owner_id', 'biz_key', 'status', 'request_key', 'uk_notice_req'],
+        migration_tokens=['sys_d2_notice_policy', 'tenant_id', 'owner_id', 'biz_key', 'status', 'request_key', 'uk_notice_req'],
         evidence={
             "e_e2e": {"task": "D2-07-01", "governanceEndpoints": ["/d2/notice/list", "/d2/notice/save"]},
             "e_parity": {"sharedPort": "D2NoticeGovernanceController -> D2NoticeActionPort -> D2NoticeActionService"},

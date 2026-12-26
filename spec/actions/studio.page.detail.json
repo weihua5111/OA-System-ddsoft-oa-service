@@ -1,0 +1,46 @@
+{
+  "action": "studio.page.detail",
+  "version": "1.0.0",
+  "object_type": "D3StudioProject",
+  "display_name": "设计页面详情",
+  "business_definition": "查看指定设计项目下页面的配置与内容（校验项目成员权限）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.page.detail.input.json",
+  "output_schema": "spec/schema/action/studio.page.detail.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

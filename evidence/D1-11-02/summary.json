@@ -2,7 +2,7 @@
   "task": "D1-11-02",
   "status": "passed",
   "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:59:08+08:00",
+  "verifiedAt": "2026-12-25T09:24:41+08:00",
   "checks": [
     {
       "name": "d11102-knowledge-governance",
@@ -16,10 +16,108 @@
     "e_perf": "passed",
     "e_sec": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明上传-审核-发布-回滚完整流程、e_eval.json 声明审核门禁，实际仅静态字面量"
+  "evidenceGrade": "E-A",
+  "method": "真实运行产物：scripts/ai-native/live_d11102_governance.py 于 2026-12-25T09:24:41+08:00 对 8083 在线服务执行 /knowledge 治理真实 HTTP 全流程（上传→未审核发布被拒 KB_NOT_REVIEWED→审核驳回/通过→发布→检索可见→PUT 更新 v2 增量索引reused=1/written=1/deleted=0→DRAFT 不可检索→再审核发布→回滚 v1 版本 3 检索恢复→注入文档发布被拒 KB_INJECTION_BLOCKED matched=ignore_previous→injection/check 12 条规则→过期文档发布后检索被 expires_at 过滤→ACL 缓存隔离与 /knowledge/cache/stats→无角色/无效 token 拒绝），psql 回读 sys_knowledge_doc / sys_knowledge_chunk / sys_knowledge_version 并逐块核对 SHA-256；EVAL 真实响应/DB 回读确定性用例 19/19 通过；PERF 实测上传 10 次(p50=84.065/p95=121.985 ms, err=0)、检索 30 次(p50=82.091/p95=271.008/max=412.963 ms, err=0)、问答 20 次(p50=101.704/p95=471.659/max=471.659 ms, err=0)；runId=20261225092407-84cf6f suffix=w5gov-87bd1cc9",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实运行证据升级（2026-12-25，scripts/ai-native/live_d11102_governance.py）：E2E/EVAL/PERF 真实执行，解除 E-B",
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:24:41+08:00",
+    "runId": "20261225092407-84cf6f",
+    "endpoint": "/knowledge",
+    "script": "scripts/ai-native/live_d11102_governance.py",
+    "suffix": "w5gov-87bd1cc9",
+    "artifacts": [
+      "e_e2e.json",
+      "e_eval.json",
+      "e_perf.json",
+      "e_sec.json"
+    ],
+    "dims": {
+      "E2E": "passed",
+      "EVAL": "passed",
+      "PERF": "passed",
+      "SEC": "passed"
+    },
+    "assertions": {
+      "e2e": "137/137",
+      "eval": "19/19"
+    },
+    "observed": {
+      "upload": {
+        "count": 10,
+        "successCount": 10,
+        "errorCount": 0,
+        "p50": 84.065,
+        "p95": 121.985,
+        "p99": 121.985,
+        "min": 46.011,
+        "max": 121.985,
+        "cacheHits": 0,
+        "rateLimit429Retries": 0
+      },
+      "search": {
+        "count": 30,
+        "successCount": 30,
+        "errorCount": 0,
+        "p50": 82.091,
+        "p95": 271.008,
+        "p99": 412.963,
+        "min": 20.435,
+        "max": 412.963,
+        "cacheHits": 9,
+        "rateLimit429Retries": 0
+      },
+      "ask": {
+        "count": 20,
+        "successCount": 20,
+        "errorCount": 0,
+        "p50": 101.704,
+        "p95": 471.659,
+        "p99": 471.659,
+        "min": 41.482,
+        "max": 471.659,
+        "cacheHits": 10,
+        "rateLimit429Retries": 0
+      },
+      "governanceDocId": "24",
+      "injectionDocId": "25",
+      "expiredDocId": "26",
+      "cacheDocId": "27",
+      "cacheType": "exact_query_cache",
+      "semanticCache": false
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /knowledge/docs",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明上传-审核-发布-回滚完整流程、e_eval.json 声明审核门禁，实际仅静态字面量"
+  },
+  "regradeResolution": "2026-12-25 解除 E-B：scripts/ai-native/live_d11102_governance.py 对 8083 真实执行知识运营治理全流程并 psql 回读文档/分块/版本快照；e_e2e.json 为真实 HTTP+DB 产物（httpE2e=true, dbE2e=true）；e_eval.json 逐例记录真实响应断言（19/19）；e_perf.json 为真实逐次上传/检索/问答延迟测量（upload n=10, search n=30, ask n=20）。原 overclaim「e_e2e 仅静态字面量、e_eval 声明审核门禁无执行」已由真实运行产物替换。",
+  "eAUpgrade": {
+    "at": "2026-12-25T09:24:41+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "basis": "真实 HTTP + psql 回读 + 真实延迟测量，声明维度 E2E/EVAL/PERF 均落盘，overclaim 已解决"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:24:41+08:00",
+    "runId": "20261225092407-84cf6f",
+    "script": "scripts/ai-native/live_d11102_governance.py",
+    "files": [
+      "evidence/D1-11-02/e_e2e.json",
+      "evidence/D1-11-02/e_eval.json",
+      "evidence/D1-11-02/e_perf.json",
+      "evidence/D1-11-02/e_sec.json"
+    ],
+    "notCovered": [
+      "缓存为租户+ACL 指纹+limit+规范化 query 的精确查询缓存（30s TTL），不是语义/向量缓存",
+      "注入规则为 12 类已知模式（中英文），未以线上恶意内容分布宣称阻断率>=99%",
+      "未运行浏览器运营页面（browserE2e=false），E2E 为真实 HTTP + psql 回读",
+      "过期提醒调度器（KnowledgeExpiryScheduler）未在本次 HTTP 流程中等待触发；本 run 验证了 expires_at 过期文档不可检索的新鲜度过滤"
+    ]
+  }
 }

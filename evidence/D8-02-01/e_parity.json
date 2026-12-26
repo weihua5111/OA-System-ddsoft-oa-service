@@ -1,12 +1,90 @@
 {
+  "task": "D8-02-01",
   "check": "E-PARITY",
   "classicRoute": "/community",
-  "sharedPort": "D8CommunityActionPort.java",
+  "sharedPort": null,
   "parityCases": 3,
   "uiSchema": "spec/ui/d8-community-moderation.json",
   "paritySuite": "ui-parity/d8/d8-community-moderation/d8-community-moderation.yaml",
+  "liveVerification": {
+    "checkedAt": "2026-12-25T09:09:16+08:00",
+    "listEndpoint": "/d8/community/list",
+    "http": 200,
+    "code": 200,
+    "recordCount": 19,
+    "observedResponseKeys": [
+      "action",
+      "actorId",
+      "createdAt",
+      "id",
+      "pointsDelta",
+      "reason",
+      "requestKey",
+      "riskScore",
+      "status",
+      "subjectId",
+      "subjectType",
+      "tenantId",
+      "updatedAt"
+    ],
+    "uiSchemaColumns": [
+      "subjectType",
+      "status",
+      "riskScore",
+      "pointsDelta"
+    ],
+    "missingColumns": [],
+    "classicRoute": "/community",
+    "frontendRouteFiles": [
+      "D:\\dev\\ddsoft-oa-web\\src\\router\\elegant\\routes.ts",
+      "D:\\dev\\ddsoft-oa-web\\src\\router\\routes\\index.ts"
+    ],
+    "uiSchemaActions": [
+      "d8.community.appeal",
+      "d8.community.moderate",
+      "d8.community.query"
+    ],
+    "missingActions": [],
+    "acronym": {
+      "checked": true,
+      "meaning": "UI Schema 列名（camelCase 字段名/缩写）与真实 list 响应 JSON 键一致",
+      "columns": [
+        "subjectType",
+        "status",
+        "riskScore",
+        "pointsDelta"
+      ],
+      "observedKeys": [
+        "action",
+        "actorId",
+        "createdAt",
+        "id",
+        "pointsDelta",
+        "reason",
+        "requestKey",
+        "riskScore",
+        "status",
+        "subjectId",
+        "subjectType",
+        "tenantId",
+        "updatedAt"
+      ],
+      "missing": [],
+      "camelCase": true
+    }
+  },
+  "checks": {
+    "classic_route_in_frontend_routes": true,
+    "ui_schema_id_matches": true,
+    "ui_schema_fallback_binding_matches": true,
+    "ui_schema_actions_registered": true,
+    "parity_suite_cases_ge_3": true,
+    "live_list_http_ok": true,
+    "live_list_has_records": true,
+    "ui_schema_columns_present_in_live_response": true,
+    "ui_schema_columns_camel_case": true
+  },
   "errors": [],
   "status": "passed",
-  "task": "D8-02-01",
-  "verifiedAt": "2026-12-24T21:50:58+08:00"
+  "verifiedAt": "2026-12-25T09:09:16+08:00"
 }

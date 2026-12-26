@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "fileId",
+    "parentId",
+    "moved"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "fileId": {
+      "type": "string"
+    },
+    "parentId": {
+      "type": "string"
+    },
+    "moved": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

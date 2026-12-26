@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agent.task.create input",
+  "type": "object",
+  "properties": {
+    "goal": {
+      "type": "string",
+      "description": "任务目标，必填"
+    },
+    "taskType": {
+      "type": "string",
+      "description": "任务类型，缺省由内核决定"
+    },
+    "intent": {
+      "type": "string",
+      "description": "意图标识"
+    },
+    "maxSteps": {
+      "type": "integer",
+      "description": "最大步数"
+    },
+    "inputs": {
+      "type": "object",
+      "description": "任务输入"
+    },
+    "budgets": {
+      "type": "object",
+      "description": "预算约束"
+    },
+    "feature": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧功能标识"
+    },
+    "legacyRoute": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧路由"
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的关联 ID（同时作为幂等键）"
+    }
+  },
+  "required": [
+    "goal"
+  ]
+}

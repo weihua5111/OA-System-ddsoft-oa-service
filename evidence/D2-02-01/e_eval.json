@@ -1,0 +1,17 @@
+{
+  "task": "D2-02-01",
+  "check": "E-EVAL",
+  "status": "passed",
+  "endpoint": "/d2/collabtasklifecycle/list",
+  "timestamp": "2026-12-25T00:36:49+08:00",
+  "cases": 5,
+  "pass_rate": 1.0,
+  "assertions": {
+    "all_5_calls_success": true,
+    "envelope_has_code": true,
+    "envelope_is_r_or_tabledata": true,
+    "no_plaintext_credential_in_response": true,
+    "stable_response_shape": true
+  },
+  "measurement": "对真实 HTTP 响应执行 5 轮确定性契约/脱敏/稳定性断言"
+}

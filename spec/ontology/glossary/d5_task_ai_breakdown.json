@@ -1,0 +1,13 @@
+{
+  "term": "d5_task_ai_breakdown",
+  "version": "1.0.0",
+  "display_name": "D5 任务智能拆分",
+  "definition": "将父任务目标拆分为子任务草稿并待人工确认的业务动作",
+  "metric_refs": [
+    "d5.task.acceptance_pass_rate"
+  ],
+  "related_object_types": [
+    "D5CollabTask"
+  ],
+  "owner": "ai-native-team"
+}

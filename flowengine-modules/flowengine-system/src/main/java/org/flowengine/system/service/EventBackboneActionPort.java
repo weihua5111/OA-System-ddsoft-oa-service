@@ -7,6 +7,9 @@ import java.util.Map;
 public interface EventBackboneActionPort {
     Map<String, Object> publish(String eventType, String version, String aggregateType, String aggregateId,
                                 Map<String, Object> payload, String correlationId);
+    /** 运行时事件发布（任意已登录用户可调用，无需配置管理权限）；仍走 Schema 门禁与事务 Outbox。 */
+    Map<String, Object> publishRuntime(String eventType, String version, String aggregateType, String aggregateId,
+                                       Map<String, Object> payload, String correlationId);
     Map<String, Object> registerSchema(String eventType, String version, Map<String, Object> schema);
     Map<String, Object> checkCompatibility(String eventType, String fromVersion, String toVersion);
     Map<String, Object> dispatchPending(int limit);

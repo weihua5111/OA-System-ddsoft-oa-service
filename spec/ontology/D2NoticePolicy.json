@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "display_name": "公告/制度发布与版本",
   "module": "flowengine-system",
-  "table": "sys_notice",
+  "table": "sys_d2_notice_policy",
   "sensitive_level": "INTERNAL",
   "primary_key": "id",
   "tenant_scoped": true,

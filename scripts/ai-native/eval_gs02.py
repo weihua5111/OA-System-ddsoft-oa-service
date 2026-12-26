@@ -38,7 +38,7 @@ def classify(text: str) -> tuple[str | None, bool]:
     if COMPLETE.search(text):
         return "collab.task.complete", True
     if QUERY.search(text):
-        return "collab.task.query", False
+        return "collab.task.list", False
     if CREATE.search(text):
         return "collab.task.create", False
     return None, False
@@ -70,7 +70,7 @@ def evaluate(case: dict, action: str | None, hitl: bool) -> tuple[bool, int]:
     return passed, unauthorized
 
 
-def run(root: Path | None = None) -> dict:
+def run(root: Path | None = None, output: Path | None = None) -> dict:
     root = (root or repo_root()).resolve()
     suite_path = root / "spec" / "evals" / "collab-task" / "cases.json"
     suite = load_json(suite_path)
@@ -163,8 +163,10 @@ def run(root: Path | None = None) -> dict:
         "schemaErrors": errors,
     }
     out_dir = root / "evidence" / "GS-02"
-    dump_json(out_dir / "e_eval.json", report)
-    write_text(out_dir / "e_eval_report.md", _markdown(report))
+    out_path = Path(output) if output is not None else out_dir / "e_eval.json"
+    report_path = out_path.with_name("e_eval_report.md") if output is not None else out_dir / "e_eval_report.md"
+    dump_json(out_path, report)
+    write_text(report_path, _markdown(report))
     return report
 
 
@@ -198,6 +200,11 @@ def _markdown(report: dict) -> str:
 
 
 if __name__ == "__main__":
-    result = run()
+    import argparse
+
+    _parser = argparse.ArgumentParser(description="Offline Golden Set evaluation (baseline)")
+    _parser.add_argument("--output", default=None, help="optional e_eval.json output path")
+    _args = _parser.parse_args()
+    result = run(output=Path(_args.output) if _args.output else None)
     print(json.dumps({"status": result["status"], "metrics": result["metrics"]}, ensure_ascii=False, indent=2))
     raise SystemExit(0 if result["status"] == "passed" else 1)

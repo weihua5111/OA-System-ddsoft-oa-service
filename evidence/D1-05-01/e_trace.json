@@ -1,19 +1,202 @@
 {
   "task": "D1-05-01",
+  "check": "E-TRACE 决策日志",
+  "runId": "20261225091343-3f35fd",
+  "generatedAt": "2026-12-25T09:13:53+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "07d65678",
   "status": "passed",
-  "decisionLogFields": [
-    "decision_id",
-    "action",
-    "subject_id",
-    "decision",
-    "reason",
-    "policy_code",
-    "policy_version",
-    "obligations",
-    "correlation_id",
-    "latency_us",
-    "decided_at"
+  "endpoint": "GET /policy/kernel/decisions?action=live.policy.07d65678",
+  "httpE2e": true,
+  "dbE2e": true,
+  "executionKind": "real HTTP GET + psql SELECT readback",
+  "apiResponse": {
+    "http": 200,
+    "code": 200,
+    "msg": "操作成功",
+    "ms": 20.618,
+    "data": {
+      "_truncated": true,
+      "bytes": 13151,
+      "_preview": "[{\"decisionId\": \"1249\", \"action\": \"live.policy.07d65678\", \"subjectId\": \"1\", \"decision\": \"ALLOW\", \"reason\": \"policy matched\", \"policy\": \"live.allow.07d65678@1.0.0\", \"obligations\": {\"dataScope\": \"ALL\", \"maskFields\": [], \"requireHitl\": true}, \"correlationId\": \"live-20261225091343-3f35fd-perf-29\", \"latencyUs\": \"90\", \"decidedAt\": \"2026-12-25 09:14:08\"}, {\"decisionId\": \"1248\", \"action\": \"live.policy.07d65678\", \"subjectId\": \"1\", \"decision\": \"ALLOW\", \"reason\": \"policy matched\", \"policy\": \"live.allow.07d65678@1.0.0\", \"obligations\": {\"dataScope\": \"ALL\", \"maskFields\": [], \"requireHitl\": true}, \"correlationId\": \"live-20261225091343-3f35fd-perf-28\", \"latencyUs\": \"132\", \"decidedAt\": \"2026-12-25 09:14:08\"}, {\"decisionId\": \"1247\", \"action\": \"live.policy.07d65678\", \"subjectId\": \"1\", \"decision\": \"ALLOW\", \"reason\": \"policy matched\", \"policy\": \"live.allow.07d65678@1.0.0\", \"obligations\": {\"dataScope\": \"ALL\", \"maskFields\": [], \"requireHitl\": true}, \"correlationId\": \"live-20261225091343-3f35fd-perf-27\", \"latencyUs\": \"156\", \"decidedAt\": \"2026-12-25 09:14:08\"}, {\"decisionId\": \"1246\", \"action\": \"live.policy.07d65678\", \"subjectId\": \"1\", \"decision\": \"ALLOW\", \"reason\": \"policy matched\", \"policy\": \"live.allow.0"
+    }
+  },
+  "apiRunRows": [
+    {
+      "decisionId": "1249",
+      "action": "live.policy.07d65678",
+      "subjectId": "1",
+      "decision": "ALLOW",
+      "reason": "policy matched",
+      "policy": "live.allow.07d65678@1.0.0",
+      "obligations": {
+        "dataScope": "ALL",
+        "maskFields": [],
+        "requireHitl": true
+      },
+      "correlationId": "live-20261225091343-3f35fd-perf-29",
+      "latencyUs": "90",
+      "decidedAt": "2026-12-25 09:14:08"
+    },
+    {
+      "decisionId": "1248",
+      "action": "live.policy.07d65678",
+      "subjectId": "1",
+      "decision": "ALLOW",
+      "reason": "policy matched",
+      "policy": "live.allow.07d65678@1.0.0",
+      "obligations": {
+        "dataScope": "ALL",
+        "maskFields": [],
+        "requireHitl": true
+      },
+      "correlationId": "live-20261225091343-3f35fd-perf-28",
+      "latencyUs": "132",
+      "decidedAt": "2026-12-25 09:14:08"
+    },
+    {
+      "decisionId": "1247",
+      "action": "live.policy.07d65678",
+      "subjectId": "1",
+      "decision": "ALLOW",
+      "reason": "policy matched",
+      "policy": "live.allow.07d65678@1.0.0",
+      "obligations": {
+        "dataScope": "ALL",
+        "maskFields": [],
+        "requireHitl": true
+      },
+      "correlationId": "live-20261225091343-3f35fd-perf-27",
+      "latencyUs": "156",
+      "decidedAt": "2026-12-25 09:14:08"
+    },
+    {
+      "decisionId": "1246",
+      "action": "live.policy.07d65678",
+      "subjectId": "1",
+      "decision": "ALLOW",
+      "reason": "policy matched",
+      "policy": "live.allow.07d65678@1.0.0",
+      "obligations": {
+        "dataScope": "ALL",
+        "maskFields": [],
+        "requireHitl": true
+      },
+      "correlationId": "live-20261225091343-3f35fd-perf-26",
+      "latencyUs": "155",
+      "decidedAt": "2026-12-25 09:14:08"
+    },
+    {
+      "decisionId": "1245",
+      "action": "live.policy.07d65678",
+      "subjectId": "1",
+      "decision": "ALLOW",
+      "reason": "policy matched",
+      "policy": "live.allow.07d65678@1.0.0",
+      "obligations": {
+        "dataScope": "ALL",
+        "maskFields": [],
+        "requireHitl": true
+      },
+      "correlationId": "live-20261225091343-3f35fd-perf-25",
+      "latencyUs": "96",
+      "decidedAt": "2026-12-25 09:14:07"
+    }
   ],
-  "endpoint": "GET /policy/kernel/decisions",
-  "correlationId": "propagated or generated per decision"
+  "apiRunRowCount": 39,
+  "psqlRows": [
+    {
+      "decision_id": 1210,
+      "action": "live.policy.07d65678",
+      "resource_type": "LiveProbe",
+      "resource_id": "r-good",
+      "subject_id": 1,
+      "decision": "ALLOW",
+      "reason": "policy matched",
+      "policy_code": "live.allow.07d65678",
+      "policy_version": "1.0.0",
+      "correlation_id": "live-20261225091343-3f35fd-dsl-good",
+      "latency_us": 5859,
+      "decided_at": "2026-12-25 09:14:01"
+    },
+    {
+      "decision_id": 1211,
+      "action": "live.policy.07d65678",
+      "resource_type": "LiveProbe",
+      "resource_id": "r-GTE",
+      "subject_id": 1,
+      "decision": "DENY",
+      "reason": "policy conditions not matched",
+      "policy_code": null,
+      "policy_version": null,
+      "correlation_id": "live-20261225091343-3f35fd-dsl-GTE",
+      "latency_us": 111,
+      "decided_at": "2026-12-25 09:14:01"
+    },
+    {
+      "decision_id": 1213,
+      "action": "live.policy.07d65678",
+      "resource_type": "LiveProbe",
+      "resource_id": "r-IN",
+      "subject_id": 1,
+      "decision": "DENY",
+      "reason": "policy conditions not matched",
+      "policy_code": null,
+      "policy_version": null,
+      "correlation_id": "live-20261225091343-3f35fd-dsl-IN",
+      "latency_us": 89,
+      "decided_at": "2026-12-25 09:14:01"
+    },
+    {
+      "decision_id": 1214,
+      "action": "live.policy.07d65678",
+      "resource_type": "LiveProbe",
+      "resource_id": "r-CONTAINS",
+      "subject_id": 1,
+      "decision": "DENY",
+      "reason": "policy conditions not matched",
+      "policy_code": null,
+      "policy_version": null,
+      "correlation_id": "live-20261225091343-3f35fd-dsl-CONTAINS",
+      "latency_us": 81,
+      "decided_at": "2026-12-25 09:14:01"
+    },
+    {
+      "decision_id": 1215,
+      "action": "live.policy.07d65678",
+      "resource_type": "LiveProbe",
+      "resource_id": "r-EXISTS",
+      "subject_id": 1,
+      "decision": "DENY",
+      "reason": "policy conditions not matched",
+      "policy_code": null,
+      "policy_version": null,
+      "correlation_id": "live-20261225091343-3f35fd-dsl-EXISTS",
+      "latency_us": 79,
+      "decided_at": "2026-12-25 09:14:01"
+    }
+  ],
+  "psqlRunRowCount": 39,
+  "sampleGoodRow": {
+    "decision_id": 1210,
+    "action": "live.policy.07d65678",
+    "resource_type": "LiveProbe",
+    "resource_id": "r-good",
+    "subject_id": 1,
+    "decision": "ALLOW",
+    "reason": "policy matched",
+    "policy_code": "live.allow.07d65678",
+    "policy_version": "1.0.0",
+    "correlation_id": "live-20261225091343-3f35fd-dsl-good",
+    "latency_us": 5859,
+    "decided_at": "2026-12-25 09:14:01"
+  },
+  "assertions": {
+    "decisions_endpoint_200": true,
+    "api_rows_contain_run_allow_and_deny": true,
+    "api_rows_have_policy_and_correlation": true,
+    "psql_readback_ok": true,
+    "psql_rows_contain_run": true,
+    "psql_allow_row_has_policy_version_latency": true
+  }
 }

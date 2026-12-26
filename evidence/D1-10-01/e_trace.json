@@ -1,10 +1,91 @@
 {
   "task": "D1-10-01",
   "status": "passed",
-  "auditActions": [
-    "WRITE",
-    "CONFLICT_SUPERSEDED",
-    "DELETE"
+  "timestamp": "2026-12-25T09:18:41+08:00",
+  "script": "scripts/ai-native/live_d11001_memory.py",
+  "auditEndpoint": "GET /memory/entries/{id}/audit",
+  "auditActionsObserved": {
+    "oldWork": [
+      "WRITE",
+      "CONFLICT_SUPERSEDED"
+    ],
+    "newWork": [
+      "WRITE",
+      "RETRIEVAL_HIT",
+      "RETRIEVAL_HIT",
+      "RETRIEVAL_HIT"
+    ],
+    "deletedOrg": [
+      "WRITE",
+      "RETRIEVAL_HIT",
+      "DELETE"
+    ]
+  },
+  "retrievalHitDetailSample": [
+    "src=search;traceId=eab913eb-d6bf-4147-8382-dc4f537a184d;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+    "src=search;traceId=194603ea-a025-4ee9-a5bf-b2b780aca694;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0"
   ],
-  "auditEndpoint": "GET /memory/entries/{id}/audit"
+  "auditReadback": {
+    "oldWorkAudit": [
+      {
+        "action": "WRITE",
+        "actor": "1",
+        "detail": "WORK",
+        "createdAt": "2026-12-25 09:18:14"
+      },
+      {
+        "action": "CONFLICT_SUPERSEDED",
+        "actor": "1",
+        "detail": "by memory 60",
+        "createdAt": "2026-12-25 09:18:14"
+      }
+    ],
+    "newWorkAudit": [
+      {
+        "action": "WRITE",
+        "actor": "1",
+        "detail": "WORK",
+        "createdAt": "2026-12-25 09:18:14"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=search;traceId=eab913eb-d6bf-4147-8382-dc4f537a184d;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:15"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=search;traceId=194603ea-a025-4ee9-a5bf-b2b780aca694;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:21"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=contextGraph;traceId=2b57d95a-d096-464f-a1e0-9fb57ca8ed54;terms=[审批, 批流, 流程, 程超, 超时, 时升, 升级, 级规, 规则];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:23"
+      }
+    ],
+    "deletedOrgAudit": [
+      {
+        "action": "WRITE",
+        "actor": "1",
+        "detail": "ORG",
+        "createdAt": "2026-12-25 09:18:14"
+      },
+      {
+        "action": "RETRIEVAL_HIT",
+        "actor": "1",
+        "detail": "src=search;traceId=30658e5b-e4cc-47ee-ba76-8321acc02bf7;terms=[组织, 织架, 架构, 构调, 调整, 整公, 公告];hitRatio=1.0",
+        "createdAt": "2026-12-25 09:18:21"
+      },
+      {
+        "action": "DELETE",
+        "actor": "1",
+        "detail": "soft delete + audit",
+        "createdAt": "2026-12-25 09:18:23"
+      }
+    ]
+  },
+  "note": "真实 HTTP 读取审计表记录：WRITE/CONFLICT_SUPERSEDED/RETRIEVAL_HIT/DELETE；检索命中返回 traceId。"
 }

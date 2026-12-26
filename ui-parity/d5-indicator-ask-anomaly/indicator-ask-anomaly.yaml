@@ -1,0 +1,15 @@
+suite: d5-indicator-ask-anomaly-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50402-indicator-ask
+    classic: "/data-query/list"
+    agentAction: d50402.indicator.ask
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50402-indicator-anomaly
+    classic: "/indicator/detail/:id"
+    agentAction: d50402.indicator.anomaly
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50402-indicator-ops-retry
+    classic: "/indicator/ops"
+    agentAction: d50402.indicator.ops.retry
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

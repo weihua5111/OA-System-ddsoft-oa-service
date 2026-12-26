@@ -1,15 +1,35 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "调整租户配额出参（返回更新后的全量配额）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "被调整的租户编号"
+    },
+    "maxUsers": {
+      "type": "integer",
+      "description": "更新后的用户名额，-1 不限制"
+    },
+    "maxStorageMb": {
+      "type": "integer",
+      "description": "更新后的存储配额(MB)，-1 不限制"
+    },
+    "monthlyAiTokens": {
+      "type": "integer",
+      "description": "更新后的每月 AI token 配额，-1 不限制"
+    },
+    "rateLimitPerMinute": {
+      "type": "integer",
+      "description": "更新后的每分钟请求配额"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

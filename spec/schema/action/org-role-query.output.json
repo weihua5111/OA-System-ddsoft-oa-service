@@ -1,12 +1,56 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询角色出参（items 为角色列表；只读能力不返回 success）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回条数"
+    },
+    "items": {
+      "type": "array",
+      "description": "角色列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "roleId": {
+            "type": "string",
+            "description": "角色ID"
+          },
+          "roleName": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "roleKey": {
+            "type": "string",
+            "description": "角色权限字符"
+          },
+          "roleSort": {
+            "type": "integer",
+            "description": "显示顺序"
+          },
+          "dataScope": {
+            "type": "string",
+            "description": "数据范围：1全部 2自定 3本部门 4本部门及以下 5仅本人 6部门及以下或本人"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

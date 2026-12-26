@@ -1,16 +1,178 @@
 {
   "task": "D1-05-02",
+  "check": "E-PARITY 传统授权（legacy RBAC 回落）",
+  "runId": "20261225091559-f5d2e9",
+  "generatedAt": "2026-12-25T09:15:59+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "86f8dfc6",
   "status": "passed",
-  "legacySources": [
-    "menuPermission",
-    "rolePermission",
-    "superAdmin"
+  "legacyPolicy": "legacy.rbac@1.0.0",
+  "cases": [
+    {
+      "case": "superadmin_legacy_allow",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 104.022,
+        "data": {
+          "decisionId": "1268",
+          "decision": "ALLOW",
+          "reason": "legacy_rbac_allow",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "capabilityToken": "cap_2d4d***",
+          "tokenExpiresAt": "2026-12-25 09:21:01",
+          "correlationId": "live-20261225091559-f5d2e9-legacy-admin",
+          "latencyUs": "13695"
+        }
+      }
+    },
+    {
+      "case": "normal_user_legacy_allow",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 62.296,
+        "data": {
+          "decisionId": "1269",
+          "decision": "ALLOW",
+          "reason": "legacy_rbac_allow",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "DEPT",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "capabilityToken": "cap_e40a***",
+          "tokenExpiresAt": "2026-12-25 09:21:01",
+          "correlationId": "live-20261225091559-f5d2e9-legacy-user-allow",
+          "latencyUs": "71"
+        }
+      }
+    },
+    {
+      "case": "normal_user_legacy_deny_unowned_permission",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 55.56,
+        "data": {
+          "decisionId": "1270",
+          "decision": "DENY",
+          "reason": "legacy_rbac_deny",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091559-f5d2e9-legacy-user-deny",
+          "latencyUs": "30"
+        }
+      }
+    },
+    {
+      "case": "normal_user_legacy_deny_unknown_action",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 46.664,
+        "data": {
+          "decisionId": "1271",
+          "decision": "DENY",
+          "reason": "legacy_rbac_deny",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091559-f5d2e9-legacy-noperm",
+          "latencyUs": "227"
+        }
+      }
+    }
   ],
-  "fallbackPolicy": "legacy.rbac@1.0.0",
-  "parity": "same allow result as legacy RBAC when no policy matches",
-  "dataScope": {
-    "superAdmin": "ALL",
-    "otherAuthenticated": "DEPT",
-    "enforcedDeclaratively": true
-  }
+  "psqlRowsRun": [
+    {
+      "decision_id": 1268,
+      "action": "live.nopolicy.86f8dfc6",
+      "resource_id": "r-legacy-admin",
+      "subject_id": 1,
+      "decision": "ALLOW",
+      "reason": "legacy_rbac_allow",
+      "obligations": {
+        "dataScope": "ALL",
+        "maskFields": [],
+        "requireHitl": false
+      },
+      "policy_code": "legacy.rbac",
+      "policy_version": "1.0.0",
+      "correlation_id": "live-20261225091559-f5d2e9-legacy-admin",
+      "latency_us": 13695,
+      "decided_at": "2026-12-25 09:16:01"
+    },
+    {
+      "decision_id": 1269,
+      "action": "live.nopolicy.86f8dfc6",
+      "resource_id": "r-legacy-user",
+      "subject_id": 2136269694839017473,
+      "decision": "ALLOW",
+      "reason": "legacy_rbac_allow",
+      "obligations": {
+        "dataScope": "DEPT",
+        "maskFields": [],
+        "requireHitl": false
+      },
+      "policy_code": "legacy.rbac",
+      "policy_version": "1.0.0",
+      "correlation_id": "live-20261225091559-f5d2e9-legacy-user-allow",
+      "latency_us": 71,
+      "decided_at": "2026-12-25 09:16:01"
+    },
+    {
+      "decision_id": 1270,
+      "action": "live.nopolicy.86f8dfc6",
+      "resource_id": "r-legacy-user-deny",
+      "subject_id": 2136269694839017473,
+      "decision": "DENY",
+      "reason": "legacy_rbac_deny",
+      "obligations": {},
+      "policy_code": "legacy.rbac",
+      "policy_version": "1.0.0",
+      "correlation_id": "live-20261225091559-f5d2e9-legacy-user-deny",
+      "latency_us": 30,
+      "decided_at": "2026-12-25 09:16:02"
+    },
+    {
+      "decision_id": 1271,
+      "action": "live.nopolicy.86f8dfc6",
+      "resource_id": "r-legacy-noperm",
+      "subject_id": 2136269694839017473,
+      "decision": "DENY",
+      "reason": "legacy_rbac_deny",
+      "obligations": {},
+      "policy_code": "legacy.rbac",
+      "policy_version": "1.0.0",
+      "correlation_id": "live-20261225091559-f5d2e9-legacy-noperm",
+      "latency_us": 227,
+      "decided_at": "2026-12-25 09:16:02"
+    }
+  ],
+  "assertions": {
+    "superadmin_allow_ALL": true,
+    "normal_user_allow_DEPT": true,
+    "normal_user_unowned_deny": true,
+    "normal_user_unknown_action_deny": true,
+    "psql_readback_ok": true,
+    "psql_has_4_legacy_rows": true,
+    "psql_admin_allow_row_policy_and_dataspace_ALL": true,
+    "psql_user_allow_row_dataspace_DEPT": true,
+    "psql_user_deny_row_reason": true
+  },
+  "measurement": "无激活策略命中时 POST /policy/kernel/decide 回退 legacy RBAC 语义，psql 回读策略版本与 obligations"
 }

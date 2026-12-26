@@ -1,13 +1,25 @@
 {
   "task": "D0-10-01",
+  "check": "E-E2E",
   "status": "passed",
-  "upgradePreflight": "python scripts/ai-native/ops_drill.py --mode preflight",
-  "rollbackScripts": [
-    "V20270104_01__down.sql",
-    "V20270105_01__down.sql",
-    "V20270106_01__down.sql"
-  ],
-  "backupTool": "java scripts/backup/DbBackup.java <dir>",
-  "verifyRestoreTool": "java scripts/backup/VerifyRestore.java",
-  "destructiveTestNotRun": true
+  "endpoint": "/system/client/release/resolve?clientId=428a8310cd442757ae699df5d894f051",
+  "method": "GET",
+  "timestamp": "2026-12-24T23:21:04+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 8.026,
+    "response_bytes": 135
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

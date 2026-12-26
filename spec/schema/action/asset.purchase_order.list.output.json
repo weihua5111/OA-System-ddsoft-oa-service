@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "contractNo": {
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "orderDate": {
+            "type": "string"
+          },
+          "expectedDate": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createTime": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,955 @@
+{
+  "date": "2026-12-25T17:05:22.480Z",
+  "base": "http://localhost:9527",
+  "viewport": "1440x900",
+  "chromeExecutable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "loginMode": "dev-auto-login via VITE_AUTO_LOGIN (.env.dev.local, vite --mode dev), no credentials supplied by script",
+  "sharedModulePatchApplied": false,
+  "sharedModulePatchDetail": null,
+  "results": [
+    {
+      "key": "knowledge-ops",
+      "requestedPath": "/ai/knowledge-ops",
+      "expectTitle": "知识 RAG 运营",
+      "elapsedMs": 22545,
+      "navError": null,
+      "url": "http://localhost:9527/ai/knowledge-ops",
+      "pathname": "/ai/knowledge-ops",
+      "docTitle": "知识 RAG 运营",
+      "titleVisible": true,
+      "h2": "知识 RAG 运营",
+      "titleMatches": true,
+      "desc": "文档审核发布与回滚、混合检索与带引用问答、缓存统计与提示词注入检测（契约：/knowledge/*）",
+      "onLogin": false,
+      "onExpectedPath": true,
+      "hasRootAiPage": true,
+      "hasContent": true,
+      "tabs": [
+        "文档管理",
+        "检索与问答",
+        "缓存与注入检测"
+      ],
+      "cardCount": 1,
+      "tableCount": 1,
+      "tableRowCount": 42,
+      "emptyText": [],
+      "formItemCount": 0,
+      "buttonCount": 129,
+      "buttonsSample": [
+        "AI 工作台",
+        "智能体管理",
+        "智能助手",
+        "提示词库",
+        "技能库",
+        "工作流编排",
+        "自动化任务",
+        "知识库",
+        "知识 RAG 运营",
+        "模型服务",
+        "系统接入台账",
+        "场景与资产回流",
+        "能力与权限",
+        "UI Schema 管理",
+        "策略内核治理",
+        "写操作审批",
+        "运行与审计",
+        "评测与开放",
+        "团队空间与模板",
+        "我的空间",
+        "模型配置",
+        "返回主系统",
+        "刷新",
+        "新建文档",
+        "编辑",
+        "回滚",
+        "编辑",
+        "回滚",
+        "编辑",
+        "回滚"
+      ],
+      "alertTexts": [],
+      "bodyTextLength": 4126,
+      "bodyTextSample": "AI 智能体 WORKAI · 企业智能体平台 总览 AI 工作台 智能体与编排 智能体管理 智能助手 提示词库 技能库 工作流编排 自动化任务 知识 知识库 知识 RAG 运营 模型与治理 模型服务 系统接入台账 场景与资产回流 能力与权限 UI Schema 管理 策略内核治理 写操作审批 运行与审计 评测与开放 协作 团队空间与模板 个人 我的空间 模型配置 返回主系统 知识 RAG 运营 AI 智能体平台 知识 RAG 运营 文档审核发布与回滚、混合检索与带引用问答、缓存统计与提示词注入检测（契约：/knowledge/*） 文档管理 检索与问答 缓存与注入检测 共 41 篇文档；流转顺序：草稿/驳回 → 审核通过 → 发布（发布前注入检测并生成版本快照） 全部状态 刷新 新建文档 文档 来源 版本 状态 可见范围（ACL） 发布时间 过期时间 回滚自 操作 AI 助手使用与数据安全规范 #42 · owner 1 信息安全部 v1 已发布 公开 2026-12-25 10:46:12 - - 编辑 回滚 客户投诉处理规范 #41 · owner 1 客户成功部 v1 已发布 公开 2026-12-25 10:46:11 - - 编辑 回滚 差旅费用标准与报销说明 #40 · owner 1 财务部 v1 已发布 公开 2026-12-25 10:46:10 - - 编辑 回滚 员工手册（2026 版） #39 · owner 1 人力资源部 v1 已发布 公开 2026-12-25 10:46:09 - - 编辑 回滚 性能上传-w5gov-87bd1cc9-10 #37 · owner 1 w5govperf-w5gov-87bd1cc9-10 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-9 #36 · owner 1 w5govperf-w5gov-87bd1cc9-9 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-8 #35 · owner 1 w5govperf-w5gov-87bd1cc9-8 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-7 #34 · owner 1 w5govperf-w5gov-87bd1cc9-7 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-6 #33 · owner 1 w5govperf-w5gov-87bd1cc9-6 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-5 #32 · owner 1 w5govperf-w5gov-87bd1cc9-5 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-4 #31 · owner 1 w5govperf-w5gov-87bd1cc9-4 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-3 #30 · owner 1 w5govperf-w5gov-87bd1cc9-3 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-2 #29 · owner 1 w5govperf-w5gov-87bd1cc9-2 v1 草稿 公开 - - - 编辑 审核通过 驳回 性能上传-w5gov-87bd1cc9-1",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "consoleWarnings": [
+        "[theme-debug] darkMode 翻转 → false | scheme= auto | os= light | loginScene= false",
+        "[theme-debug] 后端同步主题 scheme= light userId= 1",
+        "[theme-debug] loadThemeSettings 收到 scheme= light 当前 scheme= auto"
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "apiCalls": [
+        {
+          "method": "GET",
+          "path": "/dev-api/system/loginSettings",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/login",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user/getInfo",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/sys/menu/type/default",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/sys/menu/getMenuByMenuType??type=2059538178981732354",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user-config/im",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user-config/site",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/session/list",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/docs",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/knowledge/cache/stats",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/blacklist/check??targetUserId=2123847571503804417",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/status/user/2123847571503804417",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/connection-ticket??scope=im",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/favorite/list??page=1&pageSize=100",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591616172032002&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=1&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=3&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591613613506562&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "PUT",
+          "path": "/dev-api/system/user/settings",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/transport/sse/connect??ticket=de57cd5e64954b8ea30300da1f143309&instanceId=44457c67-c0a8-4f4c-9476-46a6eed3736a",
+          "status": 429
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591616172032002&type=friend&msgId=3e0d676a-0480-4017-8c8b-1c64f6d91286&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&msgId=3bc1a14e-2bfd-4610-8f94-921890b6d3b9&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591613613506562&type=friend&msgId=f14b39c9-b9cb-4c09-aee5-f65db8b0ffa4&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=3&type=friend&msgId=f07f8e38-c144-4e1f-b7ce-8972f9460f8d&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=1&type=friend&msgId=1face935-2b46-4037-bd83-e350ccc87830&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/offline",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/fe/im/devices/register??deviceId=44457c67-c0a8-4f4c-9476-46a6eed3736a&deviceType=WEB",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        }
+      ],
+      "screenshot": "knowledge-ops.png",
+      "screenshotOk": true
+    },
+    {
+      "key": "ui-schema-admin",
+      "requestedPath": "/ai/ui-schema-admin",
+      "expectTitle": "UI Schema 管理与分享",
+      "elapsedMs": 18448,
+      "navError": null,
+      "url": "http://localhost:9527/ai/ui-schema-admin",
+      "pathname": "/ai/ui-schema-admin",
+      "docTitle": "UI Schema 管理",
+      "titleVisible": true,
+      "h2": "UI Schema 管理与分享",
+      "titleMatches": true,
+      "desc": "生成、校验、保存、固定与安全分享声明式 UI Schema；预览统一走白名单渲染器（契约：/ui-schema/*）",
+      "onLogin": false,
+      "onExpectedPath": true,
+      "hasRootAiPage": true,
+      "hasContent": true,
+      "tabs": [
+        "视图列表",
+        "生成与校验",
+        "分享 token 解析"
+      ],
+      "cardCount": 1,
+      "tableCount": 1,
+      "tableRowCount": 10,
+      "emptyText": [],
+      "formItemCount": 0,
+      "buttonCount": 54,
+      "buttonsSample": [
+        "AI 工作台",
+        "智能体管理",
+        "智能助手",
+        "提示词库",
+        "技能库",
+        "工作流编排",
+        "自动化任务",
+        "知识库",
+        "知识 RAG 运营",
+        "模型服务",
+        "系统接入台账",
+        "场景与资产回流",
+        "能力与权限",
+        "UI Schema 管理",
+        "策略内核治理",
+        "写操作审批",
+        "运行与审计",
+        "评测与开放",
+        "团队空间与模板",
+        "我的空间",
+        "模型配置",
+        "返回主系统",
+        "刷新",
+        "生成 / 校验",
+        "预览",
+        "编辑",
+        "固定",
+        "分享",
+        "预览",
+        "编辑"
+      ],
+      "alertTexts": [],
+      "bodyTextLength": 1238,
+      "bodyTextSample": "AI 智能体 WORKAI · 企业智能体平台 总览 AI 工作台 智能体与编排 智能体管理 智能助手 提示词库 技能库 工作流编排 自动化任务 知识 知识库 知识 RAG 运营 模型与治理 模型服务 系统接入台账 场景与资产回流 能力与权限 UI Schema 管理 策略内核治理 写操作审批 运行与审计 评测与开放 协作 团队空间与模板 个人 我的空间 模型配置 返回主系统 UI Schema 管理 AI 智能体平台 UI Schema 管理与分享 生成、校验、保存、固定与安全分享声明式 UI Schema；预览统一走白名单渲染器（契约：/ui-schema/*） 视图列表 生成与校验 分享 token 解析 共 9 条视图（最近 100 条）；编辑会递增版本并使旧分享/固定引用失效 刷新 生成 / 校验 视图 版本 状态 固定 失效 分享 token / 过期时间 降级路由 操作 w5-revoke-w5uis-ecbc4cdb #9 · owner 1 v1 已发布 未固定 有效 - /workai/legacy 预览 编辑 固定 分享 w5-share-w5uis-ecbc4cdb #8 · owner 1 v2 已发布 已固定 已失效 - /workai/legacy 预览 编辑 w5-share-draft-w5uis-ecbc4cdb #7 · owner 1 v1 草稿 未固定 有效 - /workai/legacy 预览 编辑 w5-revoke-w5uis-b73c8bc1 #6 · owner 1 v1 已发布 未固定 有效 uiv_e42b7fb480f68555e0628c401aed13ae0fa566d67d36e04d（至 2020-01-01 00:00:00） /workai/legacy 预览 编辑 固定 分享 撤销分享 w5-share-w5uis-b73c8bc1 #5 · owner 1 v2 已发布 已固定 已失效 uiv_33a938fea67b1e1766beeff3b4802c4c63bd31ba108b0ff3 /workai/legacy 预览 编辑 撤销分享 w5-share-draft-w5uis-b73c8bc1 #4 · owner 1 v1 草稿 未固定 有效 - /workai/legacy 预览 编辑 w5-ui-nofb-w5ui-5e435fa6 #3 · owner 1 v1 已发布 未固定 有效 - /workai/legacy 预览 编辑 固定 分享 w5-ui-pub-w5ui-5e435fa6 #2 · owner 1 v1 已发布 未固定 有效 - /workai/legacy 预览 编辑 固定 分享 w5-ui-draft-w5ui-5e435fa6 #1 · owner 1 v1 草稿 未固定 有效 - /workai/legacy 预览 编辑",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "consoleWarnings": [
+        "[theme-debug] darkMode 翻转 → false | scheme= light | os= light | loginScene= false"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "method": "POST",
+          "url": "/dev-api/auth/refresh/establish",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/dev-api/fe/im/transport/long-poll?lastMessageId=1798218276100",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "apiCalls": [
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/refresh/establish",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/login",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user/getInfo",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/sys/menu/type/default",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/sys/menu/getMenuByMenuType??type=2059538178981732354",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user-config/im",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/session/list",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user-config/site",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/ui-schema/views",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591616172032002&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591613613506562&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=1&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=3&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/blacklist/check??targetUserId=2123847571503804417",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/status/user/2123847571503804417",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/connection-ticket??scope=im",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/favorite/list??page=1&pageSize=100",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/transport/sse/connect??ticket=8fa8d7521aec4604906920d4a8ceea3d&instanceId=44457c67-c0a8-4f4c-9476-46a6eed3736a",
+          "status": 429
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591616172032002&type=friend&msgId=3e0d676a-0480-4017-8c8b-1c64f6d91286&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&msgId=3bc1a14e-2bfd-4610-8f94-921890b6d3b9&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591613613506562&type=friend&msgId=f14b39c9-b9cb-4c09-aee5-f65db8b0ffa4&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=3&type=friend&msgId=f07f8e38-c144-4e1f-b7ce-8972f9460f8d&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=1&type=friend&msgId=1face935-2b46-4037-bd83-e350ccc87830&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/offline",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/fe/im/devices/register??deviceId=44457c67-c0a8-4f4c-9476-46a6eed3736a&deviceType=WEB",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        }
+      ],
+      "screenshot": "ui-schema-admin.png",
+      "screenshotOk": true
+    },
+    {
+      "key": "policy-admin",
+      "requestedPath": "/ai/policy-admin",
+      "expectTitle": "策略内核与权限治理",
+      "elapsedMs": 18966,
+      "navError": null,
+      "url": "http://localhost:9527/ai/policy-admin",
+      "pathname": "/ai/policy-admin",
+      "docTitle": "策略内核治理",
+      "titleVisible": true,
+      "h2": "策略内核与权限治理",
+      "titleMatches": true,
+      "desc": "确定性策略 DSL 版本、双人审批、冲突检测、决策日志、能力令牌与 RBAC 兼容诊断（契约：/policy/kernel/*）",
+      "onLogin": false,
+      "onExpectedPath": true,
+      "hasRootAiPage": true,
+      "hasContent": true,
+      "tabs": [
+        "策略管理",
+        "冲突检测",
+        "决策日志",
+        "决策模拟",
+        "能力令牌验证",
+        "RBAC 与脱敏"
+      ],
+      "cardCount": 1,
+      "tableCount": 1,
+      "tableRowCount": 1,
+      "emptyText": [
+        "无数据"
+      ],
+      "formItemCount": 5,
+      "buttonCount": 29,
+      "buttonsSample": [
+        "AI 工作台",
+        "智能体管理",
+        "智能助手",
+        "提示词库",
+        "技能库",
+        "工作流编排",
+        "自动化任务",
+        "知识库",
+        "知识 RAG 运营",
+        "模型服务",
+        "系统接入台账",
+        "场景与资产回流",
+        "能力与权限",
+        "UI Schema 管理",
+        "策略内核治理",
+        "写操作审批",
+        "运行与审计",
+        "评测与开放",
+        "团队空间与模板",
+        "我的空间",
+        "模型配置",
+        "返回主系统",
+        "创建草稿",
+        "提交审批",
+        "审批",
+        "回滚激活",
+        "测试",
+        "发送",
+        "拉黑该用户"
+      ],
+      "alertTexts": [
+        "后端 PolicyKernelController 当前未提供策略列表查询端点（仅 create / submit / approve / rollback / conflicts / test），下方列表只登记本次会话创建或操作返回的策略快照，刷新页面后不保留； 已有策略请在「按 code / version 操作」中手动输入。"
+      ],
+      "bodyTextLength": 876,
+      "bodyTextSample": "AI 智能体 WORKAI · 企业智能体平台 总览 AI 工作台 智能体与编排 智能体管理 智能助手 提示词库 技能库 工作流编排 自动化任务 知识 知识库 知识 RAG 运营 模型与治理 模型服务 系统接入台账 场景与资产回流 能力与权限 UI Schema 管理 策略内核治理 写操作审批 运行与审计 评测与开放 协作 团队空间与模板 个人 我的空间 模型配置 返回主系统 策略内核治理 AI 智能体平台 策略内核与权限治理 确定性策略 DSL 版本、双人审批、冲突检测、决策日志、能力令牌与 RBAC 兼容诊断（契约：/policy/kernel/*） 策略管理 冲突检测 决策日志 决策模拟 能力令牌验证 RBAC 与脱敏 后端 PolicyKernelController 当前未提供策略列表查询端点（仅 create / submit / approve / rollback / conflicts / test），下方列表只登记本次会话创建或操作返回的策略快照，刷新页面后不保留； 已有策略请在「按 code / version 操作」中手动输入。 创建策略草稿（POST /policy/kernel/policies） 策略 code * 如 kb.ops.read 版本 version * 优先级 效果 effect 允许 ALLOW DSL JSON * DSL 结构：actions（必填数组）、conditions（可选数组，元素含 fact / op / value）、obligations（可选对象）； 流程：DRAFT → 提交 PENDING_APPROVAL → 两名不同审批人通过（不能自审）→ ACTIVE；回滚会激活历史已审批版本。 创建草稿 按 code / version 操作已有策略 策略 code，如 kb.ops.read 版本 x.y.z，如 1.0.0 提交审批 审批 回滚激活 测试 本次会话策略快照（0） 策略 优先级 效果 状态 审批人 1 / 2 激活时间 校验和 操作 无数据",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "consoleWarnings": [
+        "[theme-debug] darkMode 翻转 → false | scheme= light | os= light | loginScene= false"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "method": "POST",
+          "url": "/dev-api/auth/refresh/establish",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/dev-api/fe/im/transport/long-poll?lastMessageId=1798218293977",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "apiCalls": [
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/refresh/establish",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/login",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user/getInfo",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/sys/menu/type/default",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/sys/menu/getMenuByMenuType??type=2059538178981732354",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user-config/site",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/system/user-config/im",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/session/list",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/policy/kernel/conflicts",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/policy/kernel/decisions",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/blacklist/check??targetUserId=2123847571503804417",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/status/user/2123847571503804417",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=3&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591616172032002&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=1&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591613613506562&type=friend&limit=50&direction=before",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/favorite/list??page=1&pageSize=100",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/auth/connection-ticket??scope=im",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/transport/sse/connect??ticket=9ac12ddcc38744e1bb5eb4c34b21ac63&instanceId=44457c67-c0a8-4f4c-9476-46a6eed3736a",
+          "status": 429
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=3&type=friend&msgId=f07f8e38-c144-4e1f-b7ce-8972f9460f8d&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2123847571503804417&type=friend&msgId=3bc1a14e-2bfd-4610-8f94-921890b6d3b9&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591613613506562&type=friend&msgId=f14b39c9-b9cb-4c09-aee5-f65db8b0ffa4&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=2118591616172032002&type=friend&msgId=3e0d676a-0480-4017-8c8b-1c64f6d91286&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/history??toUserId=1&type=friend&msgId=1face935-2b46-4037-bd83-e350ccc87830&limit=100&direction=after",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "GET",
+          "path": "/dev-api/fe/im/message/offline",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        },
+        {
+          "method": "POST",
+          "path": "/dev-api/fe/im/devices/register??deviceId=44457c67-c0a8-4f4c-9476-46a6eed3736a&deviceType=WEB",
+          "status": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true
+        }
+      ],
+      "screenshot": "policy-admin.png",
+      "screenshotOk": true
+    }
+  ],
+  "verdict": {
+    "knowledge-ops": "pass",
+    "ui-schema-admin": "pass",
+    "policy-admin": "pass"
+  }
+}

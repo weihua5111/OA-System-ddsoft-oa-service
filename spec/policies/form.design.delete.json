@@ -1,0 +1,18 @@
+{
+  "policy": "form.design.delete",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "FormDesign"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'form:design:remove'",
+  "require": [
+    "human_confirmation",
+    "human_approval"
+  ],
+  "deny_message": "当前用户缺少权限：form:design:remove，无法执行 form.design.delete",
+  "audit": true
+}

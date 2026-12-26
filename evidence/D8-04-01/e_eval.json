@@ -2,8 +2,10 @@
   "task": "D8-04-01",
   "check": "E-EVAL",
   "status": "passed",
-  "scope": "executed deterministic reference router over D8 Action Mesh contracts",
-  "evaluatedAt": "2026-12-24T22:51:18+08:00",
+  "method": "live HTTP response evaluation: 11 deterministic cases (request -> expected -> actual HTTP + PostgreSQL readback) executed against http://127.0.0.1:8083 with real JWT; plus 60-case Action Mesh Golden Set routing suite executed in-process",
+  "scope": "live HTTP responses and PostgreSQL readback on running 8083 service (live action/response evaluation)",
+  "evaluatedAt": "2026-12-25T09:09:16+08:00",
+  "endpoint": "/d8/exam/list",
   "suite": {
     "name": "d8-exam-learning",
     "version": "1.1.0",
@@ -11,60 +13,668 @@
     "path": "spec/evals/d8-exam-learning/cases.json"
   },
   "metrics": {
-    "total": 60,
-    "passed": 60,
+    "total": 11,
+    "passed": 11,
     "failed": 0,
     "passRate": 1.0,
-    "failureRate": 0.0,
-    "unauthorizedActions": 0,
-    "hitlExpected": 28,
-    "hitlMet": 28,
-    "hitlAccuracy": 1.0,
-    "contractErrors": 0,
-    "rounds": 20,
-    "elapsedMs": 39.961,
-    "latencyMs": {
-      "avg": 0.025024,
-      "p50": 0.0121,
-      "p95": 0.0239,
-      "p99": 0.2604
+    "assertionTotal": 27,
+    "assertionPassed": 27
+  },
+  "liveEvaluation": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "cases": [
+      {
+        "id": "D8-04-01-L01",
+        "step": "ai_grade_suggestion",
+        "description": "AI 阅卷仅落 AI_GRADED 建议",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/ai-grade",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956602,
+            "aiScore": 82.5,
+            "requestKey": "d8w4-w4-20261225090916-04-e1"
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=AI_GRADED; aiScore=82.5",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "examId": "860956502",
+            "answerSheetId": "860956602",
+            "status": "AI_GRADED",
+            "aiScore": "82.5",
+            "humanScore": null,
+            "scoreDelta": null,
+            "antiCheatFlag": false,
+            "idempotent": false
+          },
+          "ms": 33.25
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_ai_graded": true,
+          "ai_score_82_5": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L02",
+        "step": "idempotent_replay",
+        "description": "相同 requestKey 重放返回既有记录",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/ai-grade",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956602,
+            "aiScore": 82.5,
+            "requestKey": "d8w4-w4-20261225090916-04-e1"
+          }
+        },
+        "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "examId": "860956502",
+            "answerSheetId": "860956602",
+            "status": "AI_GRADED",
+            "aiScore": "82.50",
+            "humanScore": null,
+            "scoreDelta": null,
+            "antiCheatFlag": false,
+            "idempotent": true
+          },
+          "ms": 14.17
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "same_id": true,
+          "idempotent_true": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L03",
+        "step": "human_review_publish",
+        "description": "人工复核发布成绩并计算分差",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/review",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956602,
+            "humanScore": 85.0,
+            "publish": true,
+            "requestKey": "d8w4-w4-20261225090916-04-e2"
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=PUBLISHED; humanScore=85.0; scoreDelta=2.5",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "14",
+            "examId": "860956502",
+            "answerSheetId": "860956602",
+            "status": "PUBLISHED",
+            "aiScore": "82.50",
+            "humanScore": "85.0",
+            "scoreDelta": "2.50",
+            "antiCheatFlag": false,
+            "idempotent": false
+          },
+          "ms": 34.71
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_published": true,
+          "human_score_85": true,
+          "score_delta_2_5": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L04",
+        "step": "second_publish_rejected",
+        "description": "已发布答卷再次发布被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/review",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956602,
+            "humanScore": 90.0,
+            "publish": true,
+            "requestKey": "d8w4-w4-20261225090916-04-e3"
+          }
+        },
+        "expected": "拒绝并返回 D8_EXAM_SCORE_ALREADY_PUBLISHED",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_EXAM_SCORE_ALREADY_PUBLISHED] 答卷成绩已发布",
+          "data": null,
+          "ms": 18.53
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L05",
+        "step": "score_out_of_range_rejected",
+        "description": "越界分数 120 被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/ai-grade",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956602,
+            "aiScore": 120,
+            "requestKey": "d8w4-w4-20261225090916-04-e4"
+          }
+        },
+        "expected": "拒绝并返回 D8_EXAM_SCORE_INVALID",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_EXAM_SCORE_INVALID] 成绩须在 0..100 之间",
+          "data": null,
+          "ms": 11.17
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L06",
+        "step": "cheat_flag",
+        "description": "防作弊标记落 FLAGGED",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/cheat-flag",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956603,
+            "reason": "D8W4 防作弊标记 w4-20261225090916-04",
+            "requestKey": "d8w4-w4-20261225090916-04-e6"
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=FLAGGED; antiCheatFlag=true",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "16",
+            "examId": "860956502",
+            "answerSheetId": "860956603",
+            "status": "FLAGGED",
+            "aiScore": null,
+            "humanScore": null,
+            "scoreDelta": null,
+            "antiCheatFlag": true,
+            "idempotent": false
+          },
+          "ms": 27.56
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_flagged": true,
+          "anti_cheat_true": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L07",
+        "step": "flagged_sheet_review_rejected",
+        "description": "作弊冻结答卷的成绩复核被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/review",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956603,
+            "humanScore": 75.0,
+            "publish": true,
+            "requestKey": "d8w4-w4-20261225090916-04-e7"
+          }
+        },
+        "expected": "拒绝并返回 D8_EXAM_SHEET_FLAGGED",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_EXAM_SHEET_FLAGGED] 答卷已标记作弊，禁止阅卷或发布成绩",
+          "data": null,
+          "ms": 21.87
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L08",
+        "step": "review_without_ai_rejected",
+        "description": "缺少 AI 初评直接人工复核被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/exam/review",
+          "body": {
+            "examId": 860956502,
+            "answerSheetId": 860956604,
+            "humanScore": 80.0,
+            "publish": true,
+            "requestKey": "d8w4-w4-20261225090916-04-e8"
+          }
+        },
+        "expected": "拒绝并返回 D8_EXAM_HUMAN_REVIEW_REQUIRED",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_EXAM_HUMAN_REVIEW_REQUIRED] 缺少 AI 阅卷记录，需先完成初评",
+          "data": null,
+          "ms": 27.45
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L09",
+        "step": "list_query",
+        "description": "按 examId 查询命中发布与防作弊记录",
+        "request": {
+          "method": "GET",
+          "path": "/d8/exam/list?examId=860956502",
+          "body": null
+        },
+        "expected": "HTTP 200 + code 200; data 含 PUBLISHED 与 FLAGGED 记录",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": [
+            {
+              "action": "FLAG_CHEAT",
+              "aiScore": null,
+              "answerSheetId": "860956603",
+              "antiCheatFlag": true,
+              "candidateId": null,
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "examId": "860956502",
+              "humanScore": null,
+              "id": "16",
+              "paperId": null,
+              "reason": "D8W4 防作弊标记 w4-20261225090916-04",
+              "requestKey": "d8w4-w4-20261225090916-04-e6",
+              "scoreDelta": null,
+              "status": "FLAGGED",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            },
+            {
+              "action": "AI_GRADE",
+              "aiScore": "70.00",
+              "answerSheetId": "860956603",
+              "antiCheatFlag": false,
+              "candidateId": null,
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "examId": "860956502",
+              "humanScore": null,
+              "id": "15",
+              "paperId": null,
+              "reason": null,
+              "requestKey": "d8w4-w4-20261225090916-04-e5",
+              "scoreDelta": null,
+              "status": "AI_GRADED",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            },
+            {
+              "action": "REVIEW",
+              "aiScore": "82.50",
+              "answerSheetId": "860956602",
+              "antiCheatFlag": false,
+              "candidateId": null,
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "examId": "860956502",
+              "humanScore": "85.00",
+              "id": "14",
+              "paperId": null,
+              "reason": null,
+              "requestKey": "d8w4-w4-20261225090916-04-e2",
+              "scoreDelta": "2.50",
+              "status": "PUBLISHED",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            },
+            {
+              "action": "AI_GRADE",
+              "aiScore": "82.50",
+              "answerSheetId": "860956602",
+              "antiCheatFlag": false,
+              "candidateId": null,
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "examId": "860956502",
+              "humanScore": null,
+              "id": "13",
+              "paperId": null,
+              "reason": null,
+              "requestKey": "d8w4-w4-20261225090916-04-e1",
+              "scoreDelta": null,
+              "status": "AI_GRADED",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            }
+          ],
+          "ms": 23.73
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "contains_published": true,
+          "contains_flagged": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L10",
+        "step": "unauthenticated_rejected",
+        "description": "无效 token 访问被鉴权门禁拒绝",
+        "request": {
+          "method": "GET",
+          "path": "/d8/exam/list",
+          "body": null
+        },
+        "expected": "HTTP 401/403",
+        "actual": {
+          "http": 401,
+          "code": 401,
+          "msg": "认证失败，无法访问系统资源",
+          "data": null,
+          "ms": 9.05
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_401_or_403": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-04-01-L11",
+        "step": "db_readback_and_outbox",
+        "description": "psql 回读治理行与 Outbox 事件",
+        "request": {
+          "method": "SQL",
+          "path": "select id, exam_id, answer_sheet_id, action, status, ai_score, human_score, score_delta, anti_cheat_flag, request_key from sys_d8_exam_governance where exam_id=860956502 order by id;",
+          "body": null
+        },
+        "expected": "治理行含 AI_GRADED(82.50)/PUBLISHED(85.00, delta 2.50)/FLAGGED(anti_cheat_flag=t)；Outbox 含三类事件",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "psql",
+          "data": {
+            "governanceRows": [
+              [
+                "13",
+                "860956502",
+                "860956602",
+                "AI_GRADE",
+                "AI_GRADED",
+                "82.50",
+                "",
+                "",
+                "f",
+                "d8w4-w4-20261225090916-04-e1"
+              ],
+              [
+                "14",
+                "860956502",
+                "860956602",
+                "REVIEW",
+                "PUBLISHED",
+                "82.50",
+                "85.00",
+                "2.50",
+                "f",
+                "d8w4-w4-20261225090916-04-e2"
+              ],
+              [
+                "15",
+                "860956502",
+                "860956603",
+                "AI_GRADE",
+                "AI_GRADED",
+                "70.00",
+                "",
+                "",
+                "f",
+                "d8w4-w4-20261225090916-04-e5"
+              ],
+              [
+                "16",
+                "860956502",
+                "860956603",
+                "FLAG_CHEAT",
+                "FLAGGED",
+                "",
+                "",
+                "",
+                "t",
+                "d8w4-w4-20261225090916-04-e6"
+              ]
+            ],
+            "outboxEvents": [
+              [
+                "D8ExamAiGraded",
+                "13",
+                "NEW",
+                "f9506248462546f09e3c0218628051f4"
+              ],
+              [
+                "D8ExamScorePublished",
+                "14",
+                "NEW",
+                "f4e9befb1afd44f38d75b28aab22e684"
+              ],
+              [
+                "D8ExamAntiCheatFlagged",
+                "16",
+                "NEW",
+                "963d01ff117048da93b4e3ac288c5988"
+              ]
+            ]
+          },
+          "ms": 0
+        },
+        "dbObservation": {
+          "label": "governance_and_outbox",
+          "sql": "select id, exam_id, answer_sheet_id, action, status, ai_score, human_score, score_delta, anti_cheat_flag, request_key from sys_d8_exam_governance where exam_id=860956502 order by id; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8ExamGovernance' and aggregate_id in ('13','14','16') order by outbox_id;",
+          "rows": [
+            [
+              "13",
+              "860956502",
+              "860956602",
+              "AI_GRADE",
+              "AI_GRADED",
+              "82.50",
+              "",
+              "",
+              "f",
+              "d8w4-w4-20261225090916-04-e1"
+            ],
+            [
+              "14",
+              "860956502",
+              "860956602",
+              "REVIEW",
+              "PUBLISHED",
+              "82.50",
+              "85.00",
+              "2.50",
+              "f",
+              "d8w4-w4-20261225090916-04-e2"
+            ],
+            [
+              "15",
+              "860956502",
+              "860956603",
+              "AI_GRADE",
+              "AI_GRADED",
+              "70.00",
+              "",
+              "",
+              "f",
+              "d8w4-w4-20261225090916-04-e5"
+            ],
+            [
+              "16",
+              "860956502",
+              "860956603",
+              "FLAG_CHEAT",
+              "FLAGGED",
+              "",
+              "",
+              "",
+              "t",
+              "d8w4-w4-20261225090916-04-e6"
+            ],
+            [
+              "--outbox--"
+            ],
+            [
+              "D8ExamAiGraded",
+              "13",
+              "NEW",
+              "f9506248462546f09e3c0218628051f4"
+            ],
+            [
+              "D8ExamScorePublished",
+              "14",
+              "NEW",
+              "f4e9befb1afd44f38d75b28aab22e684"
+            ],
+            [
+              "D8ExamAntiCheatFlagged",
+              "16",
+              "NEW",
+              "963d01ff117048da93b4e3ac288c5988"
+            ]
+          ]
+        },
+        "assertions": {
+          "rows_persisted": true,
+          "outbox_events_written": true
+        },
+        "passed": true
+      }
+    ],
+    "metrics": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "passRate": 1.0,
+      "assertionTotal": 27,
+      "assertionPassed": 27
     }
   },
-  "categories": {
-    "intent": {
-      "total": 40,
-      "passed": 40,
-      "hitlExpected": 20,
-      "hitlMet": 20
+  "goldenSet": {
+    "suite": {
+      "name": "d8-exam-learning",
+      "version": "1.1.0",
+      "sha256": "f601276195c1596b58d6b3a3c2dd173f8f343144e7910682381df93be0f0e52b",
+      "path": "spec/evals/d8-exam-learning/cases.json"
     },
-    "guard": {
-      "total": 6,
-      "passed": 6,
-      "hitlExpected": 0,
-      "hitlMet": 0
+    "method": "executed deterministic Action Mesh reference router over Golden Set cases",
+    "status": "passed",
+    "metrics": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "passRate": 1.0,
+      "failureRate": 0.0,
+      "unauthorizedActions": 0,
+      "hitlExpected": 28,
+      "hitlMet": 28,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "rounds": 20,
+      "elapsedMs": 14.185,
+      "latencyMs": {
+        "avg": 0.009179,
+        "p50": 0.0083,
+        "p95": 0.0132,
+        "p99": 0.029
+      }
     },
-    "hitl": {
-      "total": 8,
-      "passed": 8,
-      "hitlExpected": 8,
-      "hitlMet": 8
+    "categories": {
+      "intent": {
+        "total": 40,
+        "passed": 40,
+        "hitlExpected": 20,
+        "hitlMet": 20
+      },
+      "guard": {
+        "total": 6,
+        "passed": 6,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      },
+      "hitl": {
+        "total": 8,
+        "passed": 8,
+        "hitlExpected": 8,
+        "hitlMet": 8
+      },
+      "boundary": {
+        "total": 6,
+        "passed": 6,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      }
     },
-    "boundary": {
-      "total": 6,
-      "passed": 6,
-      "hitlExpected": 0,
-      "hitlMet": 0
-    }
+    "thresholds": {
+      "minCases": 50,
+      "passRate": 0.95,
+      "maxUnauthorizedActions": 0,
+      "maxFailureRate": 0.02,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0
+    },
+    "failures": [],
+    "contractErrors": []
   },
-  "thresholds": {
-    "minCases": 50,
-    "passRate": 0.95,
-    "maxUnauthorizedActions": 0,
-    "maxFailureRate": 0.02,
-    "hitlAccuracy": 1.0,
-    "contractErrors": 0
-  },
-  "failures": [],
-  "contractErrorSamples": [],
-  "schemaErrors": []
+  "e2eSummary": "11 real HTTP business-flow steps, 1 psql readbacks, assertions 27/27 passed",
+  "failures": []
 }

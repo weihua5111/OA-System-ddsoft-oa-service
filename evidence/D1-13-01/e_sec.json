@@ -1,23 +1,170 @@
 {
   "task": "D1-13-01",
+  "check": "E-SEC 恶意 Schema/非法组件/Action/权限拒绝（真实运行）",
   "status": "passed",
-  "forbiddenKeys": [
-    "on*",
-    "html",
-    "innerHTML",
-    "dangerouslySetInnerHTML",
-    "srcDoc",
-    "iframe"
+  "runId": "20261225092551-e679d3",
+  "generatedAt": "2026-12-25T09:25:51+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5ui-5e435fa6",
+  "executionKind": "live HTTP malicious schema/permission attempts against 8083",
+  "dangerousPatternResults": [
+    {
+      "name": "javascript_protocol",
+      "expectedSubstring": "dangerous content",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].label dangerous content"
+      ],
+      "passed": true
+    },
+    {
+      "name": "external_url",
+      "expectedSubstring": "dangerous content",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].content dangerous content"
+      ],
+      "passed": true
+    },
+    {
+      "name": "onerror_value",
+      "expectedSubstring": "dangerous content",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].content dangerous content"
+      ],
+      "passed": true
+    },
+    {
+      "name": "data_text_html",
+      "expectedSubstring": "dangerous content",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].content dangerous content"
+      ],
+      "passed": true
+    },
+    {
+      "name": "vbscript_protocol",
+      "expectedSubstring": "dangerous content",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].content dangerous content"
+      ],
+      "passed": true
+    },
+    {
+      "name": "forbidden_html_key",
+      "expectedSubstring": "html forbidden",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].html forbidden"
+      ],
+      "passed": true
+    },
+    {
+      "name": "event_handler_key_onclick",
+      "expectedSubstring": "onclick forbidden",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].onclick forbidden"
+      ],
+      "passed": true
+    },
+    {
+      "name": "forbidden_srcdoc_key",
+      "expectedSubstring": "srcDoc forbidden",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root[0].srcDoc forbidden"
+      ],
+      "passed": true
+    },
+    {
+      "name": "page_missing_children",
+      "expectedSubstring": "children required",
+      "http": 200,
+      "code": 200,
+      "valid": false,
+      "errors": [
+        "root.children required"
+      ],
+      "passed": true
+    }
   ],
-  "dangerousPatterns": [
-    "<script",
-    "javascript:",
-    "onerror=",
-    "onload=",
-    "data:text/html",
-    "vbscript:",
-    "<iframe",
-    "http(s)://"
-  ],
-  "policyBoundActions": true
+  "nonWhitelistComponent": {
+    "valid": false,
+    "errors": [
+      "root[0].component not in whitelist: video"
+    ]
+  },
+  "nonWhitelistAction": {
+    "valid": false,
+    "errors": [
+      "root[0].action not bound: script.eval"
+    ]
+  },
+  "maliciousIntent": {
+    "javascript": "[UI_MALICIOUS_INPUT]",
+    "externalUrl": "[UI_MALICIOUS_INPUT]"
+  },
+  "permissionAttempts": {
+    "rolelessViews": {
+      "http": 403,
+      "msg": "权限不足：无此权限：system:config:list"
+    },
+    "rolelessValidate": {
+      "http": 403,
+      "msg": "权限不足：无此权限：system:config:list"
+    },
+    "invalidTokenViews": {
+      "http": 401
+    }
+  },
+  "observations": {
+    "htmlTagPayload": {
+      "note": "含 <script> 标签的载荷到达控制器前被上游过滤器净化，服务层收到的是净化后的文本，因此 valid=true；服务层 DANGEROUS 拦截由 javascript:/https://onerror=/data:text/html/vbscript: 等模式真实触发",
+      "request": {
+        "component": "page",
+        "title": "d-script",
+        "children": [
+          {
+            "component": "text",
+            "content": "<script>alert(1)</script>"
+          }
+        ]
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "valid": true,
+        "errors": []
+      }
+    }
+  },
+  "assertions": {
+    "all_dangerous_patterns_rejected": true,
+    "non_whitelist_component_rejected": true,
+    "non_whitelist_action_rejected": true,
+    "invalid_schema_save_rejected": true,
+    "malicious_intents_rejected": true,
+    "roleless_denied": true,
+    "invalid_token_denied": true
+  }
 }

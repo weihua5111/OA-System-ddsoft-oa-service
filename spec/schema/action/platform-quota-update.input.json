@@ -1,48 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "调整租户配额动作入参（平台级动作需超级管理员）",
+  "description": "调整租户配额动作入参（平台级写操作，需平台超级管理员；tenantId 必填，配额 -1 表示不限制）",
   "properties": {
     "tenantId": {
-      "type": "string"
-    },
-    "id": {
-      "type": "long"
-    },
-    "packageId": {
-      "type": "long"
-    },
-    "companyName": {
-      "type": "string"
-    },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
-    },
-    "status": {
       "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
+      "description": "租户编号，必填"
     },
     "maxUsers": {
-      "type": "long",
-      "minimum": -1
+      "type": "integer",
+      "minimum": -1,
+      "description": "用户名额，-1 不限制"
     },
     "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
+      "type": "integer",
+      "minimum": -1,
+      "description": "存储配额(MB)，-1 不限制"
     },
     "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
+      "type": "integer",
+      "minimum": -1,
+      "description": "每月 AI token 配额，-1 不限制"
     },
     "rateLimitPerMinute": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "description": "每分钟请求配额，必须大于 0"
     }
   },
   "additionalProperties": true

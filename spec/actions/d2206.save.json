@@ -2,26 +2,27 @@
   "action": "d2206.save",
   "version": "1.0.0",
   "object_type": "D2RoomBooking",
-  "display_name": "会议室预约与冲突控制受控写入",
-  "business_definition": "会议室预约与冲突控制受控写入",
+  "display_name": "预定会议室并记录 AI 投影",
+  "business_definition": "预定会议室并记录 AI 双轨投影（冲突检测后经 D2BusinessDelegate 委派 room.booking.create，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: reservation:order:reschedule"
   ],
   "effects": [
-    "D2RoomBooking mutated by d2206.save",
-    "emit D2RoomBooked"
+    "经 D2BusinessDelegate 调用 room.booking.create 写入真实会议室预约数据并记录 D2 AI 投影",
+    "emit D2RoomBooked 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:roombooking:save"
+    "reservation:order:reschedule"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2206.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

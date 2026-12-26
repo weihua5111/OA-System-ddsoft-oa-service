@@ -1,6 +1,7 @@
 package org.flowengine.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.model.LoginUser;
@@ -14,9 +15,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -24,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /** 本体元模型注册中心：严格校验、版本化、激活与影响分析。 */
@@ -35,8 +41,11 @@ public class OntologyRegistryActionService implements OntologyRegistryActionPort
     private static final Set<String> KINDS = Set.of("OBJECT", "ACTION", "EVENT", "POLICY", "METRIC", "GLOSSARY", "RULE");
     private static final Pattern CODE = Pattern.compile("^[A-Za-z][A-Za-z0-9._-]{1,127}$");
     private static final Pattern SEMVER = Pattern.compile("^\\d+\\.\\d+\\.\\d+$");
+    private static final long SPEC_TTL_MS = 60_000L;
     private final SysOntologyDefinitionMapper mapper;
     private final ObjectMapper objectMapper;
+    private final Map<String, Map<String, Object>> specObjects = new ConcurrentHashMap<>();
+    private volatile long specLoadedAt;
 
     @Override
     public Map<String, Object> register(String kind, String code, String version, Map<String, Object> payload) {
@@ -118,17 +127,35 @@ public class OntologyRegistryActionService implements OntologyRegistryActionPort
         if (code != null && !code.isBlank()) q.eq(SysOntologyDefinition::getCode, code);
         if (status != null && !status.isBlank()) q.eq(SysOntologyDefinition::getStatus, status.toUpperCase());
         List<Map<String, Object>> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
         for (SysOntologyDefinition d : mapper.selectList(q)) {
-            Map<String, Object> m = toMap(d, null);
-            out.add(m);
+            out.add(toMap(d, null));
+            seen.add(d.getKind() + "|" + d.getCode() + "|" + d.getVersion());
         }
+        for (Map<String, Object> spec : specList(kind, code, status)) {
+            String key = "OBJECT|" + spec.get("code") + "|" + spec.get("version");
+            if (seen.add(key)) out.add(spec);
+        }
+        out.sort(Comparator.comparing((Map<String, Object> m) -> String.valueOf(m.get("kind")))
+            .thenComparing(m -> String.valueOf(m.get("code"))));
         return out;
     }
 
     @Override
     public Map<String, Object> get(String kind, String code, String version) {
         requirePermission("system:config:list");
-        return toMap(requireOne(upper(kind), code, version), null);
+        String k = upper(kind);
+        try {
+            return toMap(requireOne(k, code, version), null);
+        } catch (ServiceException e) {
+            if ("OBJECT".equals(k)) {
+                Map<String, Object> data = specObjects().get(code);
+                if (data != null && Objects.equals(text(data.get("version")), version)) {
+                    return specToMap(code, data);
+                }
+            }
+            throw e;
+        }
     }
 
     @Override
@@ -168,15 +195,21 @@ public class OntologyRegistryActionService implements OntologyRegistryActionPort
         String tenantId = TenantIsolationGuard.requireTenantId();
         List<SysOntologyDefinition> all = mapper.selectList(new LambdaQueryWrapper<SysOntologyDefinition>()
             .eq(SysOntologyDefinition::getTenantId, tenantId));
-        List<Map<String, Object>> refs = new ArrayList<>();
+        List<Map<String, Object>> candidates = new ArrayList<>();
         for (SysOntologyDefinition d : all) {
-            if (k.equals(d.getKind()) && code.equals(d.getCode())) continue;
-            if (d.getSchemaJson() != null && d.getSchemaJson().contains("\"" + code + "\"")) {
+            candidates.add(toMap(d, null));
+        }
+        candidates.addAll(specList(null, null, null));
+        List<Map<String, Object>> refs = new ArrayList<>();
+        for (Map<String, Object> d : candidates) {
+            if (k.equals(d.get("kind")) && code.equals(d.get("code"))) continue;
+            String json = writeJson(d.get("schema"));
+            if (json.contains("\"" + code + "\"")) {
                 Map<String, Object> r = new LinkedHashMap<>();
-                r.put("kind", d.getKind());
-                r.put("code", d.getCode());
-                r.put("version", d.getVersion());
-                r.put("status", d.getStatus());
+                r.put("kind", d.get("kind"));
+                r.put("code", d.get("code"));
+                r.put("version", d.get("version"));
+                r.put("status", d.get("status"));
                 refs.add(r);
             }
         }
@@ -310,6 +343,94 @@ public class OntologyRegistryActionService implements OntologyRegistryActionPort
         }
         if (!(p.get("priority") instanceof Number)) {
             throw new ServiceException("[ONTOLOGY_FIELD_INVALID] priority 必须为数字");
+        }
+    }
+
+    /**
+     * 语义资产注册表：DB 租户定义优先，未落库的对象类型从 spec/ontology 清单只读投影。
+     * 文件清单是运行时 ContextProvider / Action Mesh 共用的规格源，不写回业务库。
+     */
+    private Map<String, Map<String, Object>> specObjects() {
+        long now = System.currentTimeMillis();
+        if (now - specLoadedAt > SPEC_TTL_MS || specObjects.isEmpty()) {
+            synchronized (this) {
+                if (now - specLoadedAt > SPEC_TTL_MS || specObjects.isEmpty()) {
+                    Map<String, Map<String, Object>> loaded = new LinkedHashMap<>();
+                    for (Path dir : ontologyDirs()) {
+                        try (var paths = Files.list(dir)) {
+                            paths.filter(p -> p.toString().endsWith(".json")).sorted().forEach(p -> {
+                                try {
+                                    Map<String, Object> data = objectMapper.readValue(p.toFile(),
+                                        new TypeReference<LinkedHashMap<String, Object>>() {});
+                                    String code = text(data.get("object_type"));
+                                    if (code == null || !CODE.matcher(code).matches()) return;
+                                    if (text(data.get("version")) == null) data.put("version", "1.0.0");
+                                    loaded.put(code, data);
+                                } catch (Exception ignored) {
+                                    // 非法清单由 spec-lint 报告，读取端不阻断其他对象
+                                }
+                            });
+                        } catch (Exception ignored) {
+                            // 继续尝试下一个候选目录
+                        }
+                        if (!loaded.isEmpty()) break;
+                    }
+                    specObjects.clear();
+                    specObjects.putAll(loaded);
+                    specLoadedAt = now;
+                }
+            }
+        }
+        return specObjects;
+    }
+
+    private List<Path> ontologyDirs() {
+        Set<Path> dirs = new LinkedHashSet<>();
+        dirs.add(Path.of("spec/ontology"));
+        dirs.add(Path.of("../spec/ontology"));
+        for (Path p = Path.of("").toAbsolutePath(); p != null; p = p.getParent()) {
+            dirs.add(p.resolve("spec").resolve("ontology"));
+        }
+        return new ArrayList<>(dirs);
+    }
+
+    private List<Map<String, Object>> specList(String kind, String code, String status) {
+        if (kind != null && !kind.isBlank() && !"OBJECT".equals(upper(kind))) return List.of();
+        if (status != null && !status.isBlank() && !"ACTIVE".equals(upper(status))) return List.of();
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> data : specObjects().values()) {
+            String c = text(data.get("object_type"));
+            if (c == null || (code != null && !code.isBlank() && !c.equals(code))) continue;
+            out.add(specToMap(c, data));
+        }
+        out.sort(Comparator.comparing(m -> String.valueOf(m.get("code"))));
+        return out;
+    }
+
+    private Map<String, Object> specToMap(String code, Map<String, Object> data) {
+        String version = text(data.get("version"));
+        if (version == null) version = "1.0.0";
+        String displayName = text(data.get("display_name"));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("definitionId", "spec:" + code);
+        m.put("kind", "OBJECT");
+        m.put("code", code);
+        m.put("version", version);
+        m.put("displayName", displayName == null ? code : displayName);
+        m.put("status", "ACTIVE");
+        m.put("checksum", sha256(writeJson(data)));
+        m.put("createdAt", null);
+        m.put("activatedAt", null);
+        m.put("schema", data);
+        m.put("source", "spec");
+        return m;
+    }
+
+    private String writeJson(Object value) {
+        try {
+            return value == null ? "" : objectMapper.writeValueAsString(value);
+        } catch (Exception e) {
+            return "";
         }
     }
 

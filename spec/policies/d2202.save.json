@@ -8,8 +8,8 @@
   "resources": [
     "D2CollabTaskLifecycle"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:task:save' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'task:task:add' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无任务新增权限",
   "audit": true
 }

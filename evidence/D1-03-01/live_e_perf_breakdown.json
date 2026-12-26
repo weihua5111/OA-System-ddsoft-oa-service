@@ -1,0 +1,578 @@
+{
+  "task": "D1-03-01",
+  "check": "E-PERF 网关开销分解（直连 / dry-run / 完整）",
+  "generatedAt": "2026-12-25T03:46:29+08:00",
+  "base": "http://127.0.0.1:8083",
+  "runId": "20261225034613",
+  "taskId": 60,
+  "rounds": 30,
+  "warmupRounds": 5,
+  "paceSeconds": 0.08,
+  "directLatencyMs": {
+    "count": 30,
+    "p50": 17.41,
+    "min": 13.32,
+    "max": 50.57,
+    "mean": 21.408
+  },
+  "gatewayDryRunLatencyMs": {
+    "count": 30,
+    "p50": 16.065,
+    "min": 11.8,
+    "max": 208.9,
+    "mean": 24.985
+  },
+  "gatewayFullLatencyMs": {
+    "count": 30,
+    "p50": 31.395,
+    "min": 20.45,
+    "max": 60.11,
+    "mean": 33.166
+  },
+  "steadyState": {
+    "window": "各阶段最后 10 个成功样本",
+    "directLatencyMs": {
+      "count": 10,
+      "p50": 16.0,
+      "min": 13.32,
+      "max": 39.57,
+      "mean": 20.255
+    },
+    "gatewayDryRunLatencyMs": {
+      "count": 10,
+      "p50": 15.82,
+      "min": 12.56,
+      "max": 24.94,
+      "mean": 17.088
+    },
+    "gatewayFullLatencyMs": {
+      "count": 10,
+      "p50": 31.515,
+      "min": 21.32,
+      "max": 42.78,
+      "mean": 30.903
+    },
+    "decomposition": {
+      "preExecuteGovernanceMs": -0.18,
+      "postExecuteGovernanceMs": 15.695,
+      "totalGatewayOverheadMs": 15.515,
+      "overheadRatioVsDirect": 0.9697
+    }
+  },
+  "coldFirstCallMs": {
+    "direct": 18.38,
+    "dryRun": 15.22,
+    "full": 4685.46
+  },
+  "failures": {
+    "direct": 0,
+    "dryRun": 0,
+    "full": 0,
+    "samples": {
+      "direct": [],
+      "dryRun": [],
+      "full": []
+    }
+  },
+  "decomposition": {
+    "preExecuteGovernanceMs": -1.345,
+    "postExecuteGovernanceMs": 15.33,
+    "totalGatewayOverheadMs": 13.985,
+    "overheadRatioVsDirect": 0.8033,
+    "note": "pre = dry-run p50 - 直连 p50（契约解析+策略决策与决策日志+幂等读+Schema 校验，不含业务写）；post = 完整 p50 - dry-run p50（业务写 + 调用单落库 + 事务 Outbox 事件发布）；两者中的写操作均为规范强制同步写（策略决策日志/调用单/Outbox），不能异步化，否则违反 D1-05-01 与 D1-04-01。"
+  },
+  "overheadRatioVsDirect": 0.8033,
+  "overheadRatioVsDirectSteadyState": 0.9697,
+  "budgetOverheadRatio": 0.1,
+  "samples": {
+    "dryRun": [
+      {
+        "i": 0,
+        "http": 200,
+        "code": 200,
+        "ms": 21.22,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 1,
+        "http": 200,
+        "code": 200,
+        "ms": 32.58,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 2,
+        "http": 200,
+        "code": 200,
+        "ms": 13.34,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 3,
+        "http": 200,
+        "code": 200,
+        "ms": 12.37,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 4,
+        "http": 200,
+        "code": 200,
+        "ms": 30.43,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 5,
+        "http": 200,
+        "code": 200,
+        "ms": 15.7,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 6,
+        "http": 200,
+        "code": 200,
+        "ms": 14.86,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 7,
+        "http": 200,
+        "code": 200,
+        "ms": 14.69,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 8,
+        "http": 200,
+        "code": 200,
+        "ms": 14.69,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 9,
+        "http": 200,
+        "code": 200,
+        "ms": 15.04,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 10,
+        "http": 200,
+        "code": 200,
+        "ms": 33.5,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 11,
+        "http": 200,
+        "code": 200,
+        "ms": 13.84,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 12,
+        "http": 200,
+        "code": 200,
+        "ms": 18.76,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 13,
+        "http": 200,
+        "code": 200,
+        "ms": 208.9,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 14,
+        "http": 200,
+        "code": 200,
+        "ms": 24.97,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 15,
+        "http": 200,
+        "code": 200,
+        "ms": 16.65,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 16,
+        "http": 200,
+        "code": 200,
+        "ms": 30.17,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 17,
+        "http": 200,
+        "code": 200,
+        "ms": 15.15,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 18,
+        "http": 200,
+        "code": 200,
+        "ms": 20.0,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 19,
+        "http": 200,
+        "code": 200,
+        "ms": 11.8,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 20,
+        "http": 200,
+        "code": 200,
+        "ms": 15.21,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 21,
+        "http": 200,
+        "code": 200,
+        "ms": 12.56,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 22,
+        "http": 200,
+        "code": 200,
+        "ms": 24.94,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 23,
+        "http": 200,
+        "code": 200,
+        "ms": 20.86,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 24,
+        "http": 200,
+        "code": 200,
+        "ms": 19.27,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 25,
+        "http": 200,
+        "code": 200,
+        "ms": 18.45,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 26,
+        "http": 200,
+        "code": 200,
+        "ms": 13.57,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 27,
+        "http": 200,
+        "code": 200,
+        "ms": 14.96,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 28,
+        "http": 200,
+        "code": 200,
+        "ms": 16.43,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      },
+      {
+        "i": 29,
+        "http": 200,
+        "code": 200,
+        "ms": 14.63,
+        "bodyStatus": "DRY_RUN",
+        "attempts": 1
+      }
+    ],
+    "full": [
+      {
+        "i": 0,
+        "http": 200,
+        "code": 200,
+        "ms": 34.03,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 1,
+        "http": 200,
+        "code": 200,
+        "ms": 28.25,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 2,
+        "http": 200,
+        "code": 200,
+        "ms": 24.0,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 3,
+        "http": 200,
+        "code": 200,
+        "ms": 25.9,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 4,
+        "http": 200,
+        "code": 200,
+        "ms": 44.48,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 5,
+        "http": 200,
+        "code": 200,
+        "ms": 35.47,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 6,
+        "http": 200,
+        "code": 200,
+        "ms": 31.95,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 7,
+        "http": 200,
+        "code": 200,
+        "ms": 40.49,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 8,
+        "http": 200,
+        "code": 200,
+        "ms": 29.52,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 9,
+        "http": 200,
+        "code": 200,
+        "ms": 30.34,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 10,
+        "http": 200,
+        "code": 200,
+        "ms": 30.84,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 11,
+        "http": 200,
+        "code": 200,
+        "ms": 28.59,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 12,
+        "http": 200,
+        "code": 200,
+        "ms": 24.59,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 13,
+        "http": 200,
+        "code": 200,
+        "ms": 28.48,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 14,
+        "http": 200,
+        "code": 200,
+        "ms": 38.78,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 15,
+        "http": 200,
+        "code": 200,
+        "ms": 20.45,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 16,
+        "http": 200,
+        "code": 200,
+        "ms": 43.05,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 17,
+        "http": 200,
+        "code": 200,
+        "ms": 45.79,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 18,
+        "http": 200,
+        "code": 200,
+        "ms": 60.11,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 19,
+        "http": 200,
+        "code": 200,
+        "ms": 40.84,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 20,
+        "http": 200,
+        "code": 200,
+        "ms": 25.68,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 21,
+        "http": 200,
+        "code": 200,
+        "ms": 23.95,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 22,
+        "http": 200,
+        "code": 200,
+        "ms": 22.29,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 23,
+        "http": 200,
+        "code": 200,
+        "ms": 35.3,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 24,
+        "http": 200,
+        "code": 200,
+        "ms": 42.78,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 25,
+        "http": 200,
+        "code": 200,
+        "ms": 36.67,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 26,
+        "http": 200,
+        "code": 200,
+        "ms": 21.32,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 27,
+        "http": 200,
+        "code": 200,
+        "ms": 38.01,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 28,
+        "http": 200,
+        "code": 200,
+        "ms": 29.63,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      },
+      {
+        "i": 29,
+        "http": 200,
+        "code": 200,
+        "ms": 33.4,
+        "bodyStatus": "SUCCESS",
+        "attempts": 1
+      }
+    ]
+  },
+  "measurement": "同一 taskId 上顺序真实调用三条路径各 30 次（5 轮预热，80ms 节奏，429 退避重试），只统计成功样本，取客户端观测 p50；另给稳态窗口（各阶段最后 1/3 样本）以剔除低频冷启动期的影响",
+  "notCovered": [
+    "服务端内部各步骤分段计时（未加埋点，避免为取证改生产代码）",
+    "异步审计/批量写方案：会削弱 D1-04-01 事务 Outbox 与 D1-05-01 决策日志语义，未采纳"
+  ]
+}

@@ -1,10 +1,25 @@
 {
   "task": "D0-08-01",
+  "check": "E-E2E",
   "status": "passed",
-  "endpoint": "GET /search/global?q=&route=&source=",
-  "cases": [
-    "classic menu click",
-    "agent intent source=agent",
-    "legacy url route mapping"
-  ]
+  "endpoint": "/search/global",
+  "method": "GET",
+  "timestamp": "2026-12-24T23:21:03+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 23.465,
+    "response_bytes": 4852
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

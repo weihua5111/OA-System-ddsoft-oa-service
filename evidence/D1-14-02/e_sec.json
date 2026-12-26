@@ -1,11 +1,92 @@
 {
   "task": "D1-14-02",
   "status": "passed",
+  "timestamp": "2026-12-25T09:20:47+08:00",
+  "script": "scripts/ai-native/live_d11402_release.py",
+  "cannotModifySecurityPolicy": true,
   "evolutionBoundary": [
-    "SECURITY/POLICY targets rejected",
-    "securityPolicyTouched rejected",
-    "eval gate required",
-    "human approval required"
+    {
+      "case": "SECURITY target",
+      "result": "REJECTED",
+      "rejectReason": "security_policy_immutable"
+    },
+    {
+      "case": "missing evalRunId",
+      "result": "REJECTED",
+      "rejectReason": "eval_required"
+    },
+    {
+      "case": "proposal content security scan (allow_all)",
+      "result": "REJECTED",
+      "rejectReason": "security_policy_immutable"
+    },
+    {
+      "case": "normal proposal + passing evalRunId + human approve",
+      "result": "APPROVED",
+      "approver": "1"
+    },
+    {
+      "case": "normal proposal + human reject",
+      "result": "REJECTED",
+      "rejectReason": "human_rejected"
+    }
   ],
-  "cannotModifySecurityPolicy": true
+  "approvalRecord": [
+    "approver",
+    "status",
+    "rejectReason"
+  ],
+  "dbReadback": {
+    "securityTarget": {
+      "proposalId": 1,
+      "targetType": "SECURITY",
+      "targetCode": "policy-kernel",
+      "status": "REJECTED",
+      "securityPolicyTouched": true,
+      "approver": null,
+      "rejectReason": "security_policy_immutable",
+      "evalRunId": 60
+    },
+    "withoutEval": {
+      "proposalId": 2,
+      "targetType": "AGENT",
+      "targetCode": "approval-assistant",
+      "status": "REJECTED",
+      "securityPolicyTouched": false,
+      "approver": null,
+      "rejectReason": "eval_required",
+      "evalRunId": null
+    },
+    "contentScan": {
+      "proposalId": 3,
+      "targetType": "AGENT",
+      "targetCode": "approval-assistant",
+      "status": "REJECTED",
+      "securityPolicyTouched": true,
+      "approver": null,
+      "rejectReason": "security_policy_immutable",
+      "evalRunId": 60
+    },
+    "normalApproved": {
+      "proposalId": 4,
+      "targetType": "AGENT",
+      "targetCode": "approval-assistant",
+      "status": "APPROVED",
+      "securityPolicyTouched": false,
+      "approver": "1",
+      "rejectReason": null,
+      "evalRunId": 60
+    },
+    "normalRejected": {
+      "proposalId": 5,
+      "targetType": "AGENT",
+      "targetCode": "approval-assistant",
+      "status": "REJECTED",
+      "securityPolicyTouched": false,
+      "approver": null,
+      "rejectReason": "human_rejected",
+      "evalRunId": 60
+    }
+  },
+  "note": "真实 HTTP 调用 /evalops/evolution 与 /approve + sys_evolution_proposal 回读。"
 }

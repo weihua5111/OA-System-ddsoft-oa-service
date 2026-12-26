@@ -1,0 +1,15 @@
+suite: d5-indicator-governance-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50401-indicator-query
+    classic: "/indicator/dict"
+    agentAction: d50401.indicator.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50401-indicator-lineage
+    classic: "/indicator/lineage"
+    agentAction: d50401.indicator.lineage
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50401-indicator-govern
+    classic: "/indicator/dict"
+    agentAction: d50401.indicator.govern
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

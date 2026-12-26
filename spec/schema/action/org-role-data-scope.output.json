@@ -1,12 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "配置角色数据权限出参",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "roleId": {
+      "type": ["string", "integer"],
+      "description": "被配置的角色ID"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

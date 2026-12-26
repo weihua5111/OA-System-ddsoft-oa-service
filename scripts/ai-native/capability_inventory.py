@@ -105,9 +105,16 @@ def parse_simple(text, path):
         lits = STR.findall(seg)
         if len(lits) < 5:
             continue
-        code, name, desc, domain, rw = lits[0], lits[1], lits[2], lits[3], lits[4]
-        if rw not in ("READ", "WRITE"):
+        # description 可能由多段字符串拼接（如 "A" + "B"），固定下标 lits[4] 会落到 domain 上，
+        # 导致该注册被静默跳过（运行时能力清单漏项）。这里按 READ/WRITE 字面量定位 sideEffect，
+        # 再以前一项为 domain、中间若干段为 description。
+        rw_idx = next((i for i in range(2, len(lits)) if lits[i] in ("READ", "WRITE")), None)
+        if rw_idx is None or rw_idx < 3:
             continue
+        code, name = lits[0], lits[1]
+        desc = "".join(lits[2:rw_idx - 1])
+        domain = lits[rw_idx - 1]
+        rw = lits[rw_idx]
         out.append({
             "code": code,
             "name": name,

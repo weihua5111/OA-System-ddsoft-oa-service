@@ -13,5 +13,8 @@
   "evidenceSummary": {
     "e_postgres": "passed",
     "e_unit": "passed"
-  }
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 50 个 JUnit 单测（11 测试类，0 失败）+ 真实 PostgreSQL 加固复核，证据 e_unit.json/e_postgres.json/e_round2.json/e_round3.json",
+  "evidenceConfidence": "high"
 }

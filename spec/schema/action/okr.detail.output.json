@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "objectiveId": {
+      "type": "string"
+    },
+    "cycleId": {
+      "type": "string"
+    },
+    "cycleName": {
+      "type": "string"
+    },
+    "objectiveNo": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "level": {
+      "type": "string"
+    },
+    "progress": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string"
+    },
+    "isPublic": {
+      "type": "string"
+    },
+    "ownerName": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    },
+    "keyResults": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": true
+}

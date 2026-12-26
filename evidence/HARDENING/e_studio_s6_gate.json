@@ -1,0 +1,33 @@
+{
+  "batch": "STUDIO-S6",
+  "date": "2026-12-25",
+  "status": "automated_gates_passed_browser_e2e_pending",
+  "automated_gates": {
+    "dual_track": {
+      "test": "StudioS6DualTrackTest",
+      "result": "1/1 PASS",
+      "scope": "legacy updateByPatch vs AI patchOwned same page same patch; revision/operator/content semantic equality",
+      "log": "evidence/HARDENING/studio_s6_dual_track.log"
+    },
+    "performance_fault": {
+      "test": "StudioS6PerformanceFaultTest",
+      "result": "6/6 PASS",
+      "metrics": {
+        "aiDraftPreview_150nodes_30runs_p95_ms": 251,
+        "aiDraftPreview_p99_ms": 668,
+        "releaseSnapshot_100pages_30runs_p95_ms": 53,
+        "releaseSnapshot_p99_ms": 155
+      },
+      "slo": {"read_p95_ms": 300, "read_p99_ms": 1000, "write_p95_ms": 1500, "write_p99_ms": 5000},
+      "fault_injection": "second page query failure -> no supersede, no audit insert",
+      "transactional_entrypoints": "7 write entrypoints declare @Transactional(rollbackFor = Exception.class)",
+      "log": "evidence/HARDENING/studio_s6_perf_fault.log"
+    },
+    "studio_application_suite": {"result": "162/162 PASS", "log": "evidence/HARDENING/studio_s6_app.log"},
+    "spec_lint": {"result": "PASS (185 mappings)", "log": "evidence/HARDENING/studio_s5_spec_lint.log"}
+  },
+  "browser_e2e": {
+    "status": "not_executed",
+    "reason": "local backend 8080 / frontend 5173 / 80 not running; cannot drive real browser regression against live services"
+  }
+}

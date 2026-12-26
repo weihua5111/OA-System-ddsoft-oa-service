@@ -1,0 +1,13 @@
+{
+  "term": "d5_project_plan_draft",
+  "version": "1.0.0",
+  "display_name": "D5 项目计划草稿",
+  "definition": "由 AI 依据项目名称与描述生成的待人工确认计划草稿，不启动项目",
+  "metric_refs": [
+    "d5.pm.project.completion_rate"
+  ],
+  "related_object_types": [
+    "D5PmProject"
+  ],
+  "owner": "ai-native-team"
+}

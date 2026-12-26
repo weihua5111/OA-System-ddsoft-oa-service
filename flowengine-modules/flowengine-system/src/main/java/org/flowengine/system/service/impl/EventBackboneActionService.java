@@ -48,6 +48,21 @@ public class EventBackboneActionService implements EventBackboneActionPort {
     public Map<String, Object> publish(String eventType, String version, String aggregateType, String aggregateId,
                                        Map<String, Object> payload, String correlationId) {
         requirePermission("system:config:edit");
+        return doPublish(eventType, version, aggregateType, aggregateId, payload, correlationId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> publishRuntime(String eventType, String version, String aggregateType,
+                                              String aggregateId, Map<String, Object> payload,
+                                              String correlationId) {
+        requireLogin();
+        return doPublish(eventType, version, aggregateType, aggregateId, payload, correlationId);
+    }
+
+    /** Outbox 发布内核：Schema 兼容校验 + 事务内落库；调用方负责身份与权限边界。 */
+    private Map<String, Object> doPublish(String eventType, String version, String aggregateType, String aggregateId,
+                                          Map<String, Object> payload, String correlationId) {
         String tenantId = TenantIsolationGuard.requireTenantId();
         if (eventType == null || eventType.isBlank() || payload == null) {
             throw new ServiceException("[EVENT_PAYLOAD_REQUIRED] eventType/payload 不能为空");
@@ -241,6 +256,14 @@ public class EventBackboneActionService implements EventBackboneActionPort {
         if (consumer == null || consumer.isBlank() || eventId == null || eventId.isBlank()) {
             throw new ServiceException("[EVENT_CONSUME_INVALID] consumer/eventId 必填");
         }
+        // 事件必须真实存在于本租户 Outbox：否则消费一个不存在的 eventId 会写入消费记录并返回 executed=true，
+        // 属于「假成功」（2026-12-25 实测：伪造 eventId 亦返回 SUCCESS）。与 replay 保持同一存在性口径。
+        SysEventOutbox event = outboxMapper.selectOne(new LambdaQueryWrapper<SysEventOutbox>()
+            .eq(SysEventOutbox::getTenantId, tenantId)
+            .eq(SysEventOutbox::getEventId, eventId));
+        if (event == null) {
+            throw new ServiceException("[EVENT_NOT_FOUND] 事件不存在: " + eventId);
+        }
         Long exists = consumeMapper.selectCount(new LambdaQueryWrapper<SysEventConsumeLog>()
             .eq(SysEventConsumeLog::getTenantId, tenantId)
             .eq(SysEventConsumeLog::getConsumer, consumer)
@@ -343,15 +366,21 @@ public class EventBackboneActionService implements EventBackboneActionPort {
     }
 
     private void requirePermission(String permission) {
-        LoginUser user = LoginHelper.getLoginUser();
-        if (user == null || user.getUserId() == null) {
-            throw new ServiceException("[EVENT_FORBIDDEN] 未登录");
-        }
+        LoginUser user = requireLogin();
         if (!LoginHelper.isSuperAdmin(user.getUserId())
                 && (user.getMenuPermission() == null || !user.getMenuPermission().contains(permission))) {
             throw new ServiceException("[EVENT_FORBIDDEN] 缺少权限: " + permission);
         }
+    }
+
+    /** 运行时调用边界：只要求已登录且存在租户上下文（控制台端点另有 @SaCheckPermission 守卫）。 */
+    private LoginUser requireLogin() {
+        LoginUser user = LoginHelper.getLoginUser();
+        if (user == null || user.getUserId() == null) {
+            throw new ServiceException("[EVENT_FORBIDDEN] 未登录");
+        }
         TenantIsolationGuard.requireTenantId();
+        return user;
     }
 
     private Map<String, Object> toMap(SysEventOutbox r) {

@@ -1,0 +1,17 @@
+{
+  "policy": "d50102.risk.mitigate",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5PmRisk"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'pm:risk:edit'",
+  "require": [
+    "hitl.confirmation"
+  ],
+  "deny_message": "当前用户无记录风险应对决定权限",
+  "audit": true
+}

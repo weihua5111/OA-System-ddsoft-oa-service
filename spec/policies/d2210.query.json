@@ -8,8 +8,8 @@
   "resources": [
     "D2InfoContent"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:info:list' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'community:group:query' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无社区分组查询权限",
   "audit": true
 }

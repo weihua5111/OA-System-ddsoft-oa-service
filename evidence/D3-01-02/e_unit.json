@@ -1,21 +1,24 @@
 {
   "task": "D3-01-02",
   "status": "passed",
+  "executed": true,
+  "executionKind": "JUnit5 Mockito 单元测试（非真实 HTTP/DB E2E）",
+  "notExecutedReason": null,
   "tests": 11,
   "failures": 0,
   "errors": 0,
   "cases": [
-    "shouldApproveByCurrentAssignee()",
-    "shouldBlockApproveByNonAssignee()",
-    "shouldBlockTransferToSelf()",
-    "shouldBlockWithdrawByNonStarter()",
-    "shouldRejectByCurrentAssigneeWithRejectPermission()",
-    "shouldRejectCrossTenantInstance()",
-    "shouldRejectStartWithoutAssignee()",
-    "shouldStartRunningInstanceAndBeIdempotent()",
-    "shouldTransferToAnotherAssignee()",
-    "shouldUrgeAndPrintAndFlowChartReadOnly()",
-    "shouldWithdrawByStarterOnly()"
+    "shouldApproveByCurrentAssignee",
+    "shouldBlockApproveByNonAssignee",
+    "shouldBlockTransferToSelf",
+    "shouldBlockWithdrawByNonStarter",
+    "shouldRejectByCurrentAssigneeWithRejectPermission",
+    "shouldRejectCrossTenantInstance",
+    "shouldRejectStartWithoutAssignee",
+    "shouldStartRunningInstanceAndBeIdempotent",
+    "shouldTransferToAnotherAssignee",
+    "shouldUrgeAndPrintAndFlowChartReadOnly",
+    "shouldWithdrawByStarterOnly"
   ],
-  "method": "JUnit Platform Console Standalone 真实执行 11 个 Mockito 单测"
+  "method": "JUnit Platform Console Standalone 真实执行 Mockito 单测"
 }

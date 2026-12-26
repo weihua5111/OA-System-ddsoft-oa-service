@@ -1,0 +1,46 @@
+{
+  "action": "d50201.task.query",
+  "version": "1.0.0",
+  "object_type": "D5CollabTask",
+  "display_name": "查询统一任务与验收",
+  "business_definition": "按关键词、状态、项目与分页只读查询 OAPProject/Collab 统一任务及验收记录",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:report:list"
+  ],
+  "effects": [
+    "只读查询 D5CollabTask，不修改业务状态"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "task:report:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50201.task.query.input.json",
+  "output_schema": "spec/schema/action/d50201.task.query.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 900,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

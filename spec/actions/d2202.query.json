@@ -2,25 +2,26 @@
   "action": "d2202.query",
   "version": "1.0.0",
   "object_type": "D2CollabTaskLifecycle",
-  "display_name": "collab-task 任务生命周期权限内查询",
-  "business_definition": "collab-task 任务生命周期权限内查询",
+  "display_name": "协同任务生命周期投影记录查询",
+  "business_definition": "按状态查询协同任务生命周期（collab.task.create）的 AI 双轨投影记录（租户隔离，只读）",
   "capability_type": "QUERY",
   "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: task:task:edit"
   ],
   "effects": [
-    "read-only"
+    "返回 D2CollabTaskLifecycle 的 AI 双轨投影记录（items/count），不产生业务写入"
   ],
   "dry_run": false,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:task:list"
+    "task:task:edit"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2202.query.input.json",
@@ -40,5 +41,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

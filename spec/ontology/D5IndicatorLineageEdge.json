@@ -1,0 +1,74 @@
+{
+  "object_type": "D5IndicatorLineageEdge",
+  "display_name": "D5 指标血缘边",
+  "module": "flowengine-indicator",
+  "table": "ind_lineage_edge",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "indicator-team",
+  "context_providers": [
+    "d5.indicator.lineage.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "indicatorId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "fromId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "toId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "rel",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "d50401.indicator.lineage"
+  ],
+  "events": [],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

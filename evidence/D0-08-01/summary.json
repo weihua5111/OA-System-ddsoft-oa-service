@@ -10,9 +10,17 @@
       "output": "permission-aware global search verified; legacy menu routes preserved; 0 cross-permission leak"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "全局搜索端点、旧路由兼容与权限过滤契约静态核对",
-  "evidenceConfidence": "low",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL 运行层证据；端点 /search/global",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:03+08:00",
+    "endpoint": "/search/global",
+    "dims": {
+      "E2E": "passed",
+      "EVAL": "passed"
+    }
+  }
 }

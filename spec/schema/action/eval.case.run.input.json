@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "eval.case.run input",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "评测套件编码，必填"
+    },
+    "candidateVersion": {
+      "type": "string",
+      "description": "候选版本"
+    },
+    "traceRef": {
+      "type": "string",
+      "description": "关联 trace"
+    },
+    "feature": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧功能标识"
+    },
+    "legacyRoute": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧路由"
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的关联 ID（同时作为幂等键）"
+    }
+  },
+  "required": [
+    "code"
+  ]
+}

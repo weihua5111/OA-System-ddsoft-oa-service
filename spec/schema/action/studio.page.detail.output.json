@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "pageId",
+    "pageName",
+    "sortOrder",
+    "width",
+    "height",
+    "background",
+    "content",
+    "revision",
+    "createBy",
+    "updateTime"
+  ],
+  "properties": {
+    "pageId": {
+      "type": "string"
+    },
+    "pageName": {
+      "type": "string"
+    },
+    "sortOrder": {},
+    "width": {},
+    "height": {},
+    "background": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "revision": {},
+    "createBy": {
+      "type": "string"
+    },
+    "updateTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

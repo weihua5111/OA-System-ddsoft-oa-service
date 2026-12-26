@@ -45,8 +45,13 @@ GATEWAY_HINT = re.compile(r"\bgateway\w*\s*\.|requireGateway\s*\(|OaActionGatewa
 NEXT_BEAN = re.compile(r"@Bean\b")
 CLASS_END = re.compile(r"\n\}")
 
-MODEL_ENV = ("WORKAI_AI_ENABLED", "WORKAI_AI_BASE_URL", "WORKAI_AI_API_KEY",
-             "WORKAI_AI_MODEL", "WORKAI_AI_SECRET")
+# 真实模型配置/凭据：与 application.yml（flowengine.workai.*）及 eval_gate.LIVE_MODEL_ENV 对齐。
+# 说明：原列表里的 WORKAI_AI_ENABLED 并非真实配置项（开关是 WORKAI_ENABLED，默认 true），
+# 若保留会把「凭据已配齐」误判成缺项而永远 SKIP，故更正为 4 个真实变量。
+MODEL_ENV = ("WORKAI_AI_BASE_URL", "WORKAI_AI_API_KEY", "WORKAI_AI_MODEL", "WORKAI_AI_SECRET")
+W005_DIR = ROOT / "evidence" / "W0-GATE" / "w0-05"
+W005_REPORT = W005_DIR / "w0_05_smoke_report.json"
+W005_INTENTS = W005_DIR / "w0_05_intents.json"
 
 
 def read_text(path: Path) -> str:
@@ -325,11 +330,45 @@ def g_parity(caps):
 
 
 # ---------------------------------------------------------------------- G5
+def _e_a_without_real_artifact(d):
+    """自称 E-A 的证据必须真的有运行产物。
+
+    判级口径见 v5.2 B.5：E-A = 真跑（真实运行产物）。若证据自己声明
+    「没有真实 HTTP/DB/浏览器 E2E」或「压测未执行/仅离线 smoke」，就不能标 E-A。
+    只在证据文件里**明确自述**这些事实时才判违规，避免误伤真实跑过的目录。
+    """
+    reasons = []
+    e2e = d / "e_e2e.json"
+    if e2e.exists():
+        try:
+            data = load_json(e2e)
+        except (ValueError, OSError):
+            data = {}
+        if isinstance(data, dict):
+            flags = [data.get(k) for k in ("httpE2e", "dbE2e", "browserE2e")]
+            if any(f is not None for f in flags) and not any(bool(f) for f in flags):
+                reasons.append("e_e2e.json 自述 httpE2e/dbE2e/browserE2e 全为 false（无真实端到端产物）")
+            kind = str(data.get("executionKind") or "")
+            if "Mockito" in kind or "mock" in kind.lower():
+                reasons.append("e_e2e.json 的 executionKind 为单测/Mockito（%s），不构成真实 E2E" % kind)
+    perf = d / "e_perf.json"
+    if perf.exists():
+        try:
+            data = load_json(perf)
+        except (ValueError, OSError):
+            data = {}
+        if isinstance(data, dict):
+            scope = str(data.get("scope") or "")
+            if "NOT executed" in scope or "offline" in scope.lower():
+                reasons.append("e_perf.json 自述未执行真实压测（scope=%s）" % scope)
+    return reasons
+
+
 def g_evidence():
     ev = ROOT / "evidence"
     dirs = sorted(d for d in ev.iterdir()
                   if d.is_dir() and d.name not in ("templates", "W0-GATE")) if ev.exists() else []
-    missing, graded = [], []
+    missing, graded, e_a_violations = [], [], []
     for d in dirs:
         s = d / "summary.json"
         if not s.exists():
@@ -347,10 +386,20 @@ def g_evidence():
                             "evidenceGrade": grade, "method": method})
         else:
             graded.append({"dir": d.name, "evidenceGrade": grade, "method": method})
-    red = bool(missing)
-    detail = "证据目录 %d 个：已标等级 %d，缺等级/方法 %d" % (len(dirs), len(graded), len(missing))
+            if grade == "E-A":
+                reasons = _e_a_without_real_artifact(d)
+                # W0-10：证据自述「声明高于证据」（overclaim）时不得标 E-A。
+                # 该字段由判级复核写入，说明产物是脚本字面量/通用探活而非该卡验收的真实运行。
+                if data.get("overclaim"):
+                    reasons.append("summary.json 自带 overclaim 记录（声明高于证据），不得标 E-A：%s"
+                                   % str(data.get("overclaim"))[:160])
+                if reasons:
+                    e_a_violations.append({"dir": d.name, "reasons": reasons})
+    red = bool(missing or e_a_violations)
+    detail = ("证据目录 %d 个：已标等级 %d，缺等级/方法 %d，E-A 无真实运行产物 %d"
+              % (len(dirs), len(graded), len(missing), len(e_a_violations)))
     return check("G5", "证据等级与生成方法（W0-02）", "RED" if red else "PASS", detail,
-                 {"missing": missing, "graded": graded})
+                 {"missing": missing, "graded": graded, "eAWithoutRealArtifact": e_a_violations})
 
 
 # ---------------------------------------------------------------------- G6
@@ -465,7 +514,121 @@ def g_dirs():
 
 
 # ---------------------------------------------------------------------- G9
-def g_model(with_model):
+def _w005_evidence_problems(cap_codes):
+    """按真实冒烟报告判级：覆盖全集、每条有 status/reason、FAIL 已解释、真实模型意图 >=3。"""
+    problems = []
+    items = {"reportPath": "evidence/W0-GATE/w0-05/w0_05_smoke_report.json",
+             "intentsPath": "evidence/W0-GATE/w0-05/w0_05_intents.json"}
+
+    if not W005_REPORT.exists():
+        return ["缺少冒烟报告 evidence/W0-GATE/w0-05/w0_05_smoke_report.json（先运行 scripts/ai-native/w0_05_smoke.py）"], items
+    try:
+        report = load_json(W005_REPORT)
+    except (ValueError, OSError) as exc:
+        return ["冒烟报告解析失败：%s" % exc], items
+    if not isinstance(report, dict):
+        return ["冒烟报告顶层不是 JSON 对象"], items
+    if not report.get("generatedAt"):
+        problems.append("冒烟报告缺少 generatedAt")
+    items["generatedAt"] = report.get("generatedAt")
+    items["baseUrl"] = report.get("baseUrl")
+
+    capabilities = report.get("capabilities")
+    if not isinstance(capabilities, list) or not capabilities:
+        return problems + ["冒烟报告缺少 capabilities 列表"], items
+    by_code, duplicates = {}, []
+    for entry in capabilities:
+        if not isinstance(entry, dict) or not entry.get("code"):
+            problems.append("capabilities 中存在缺少 code 的条目")
+            continue
+        code = entry["code"]
+        if code in by_code:
+            duplicates.append(code)
+            continue
+        by_code[code] = entry
+    if duplicates:
+        problems.append("冒烟报告存在重复能力码：%s" % ", ".join(sorted(set(duplicates))[:10]))
+
+    report_codes = set(by_code)
+    missing = sorted(cap_codes - report_codes)
+    extra = sorted(report_codes - cap_codes)
+    if missing:
+        problems.append("冒烟报告未覆盖当前运行时能力码 %d 个：%s%s"
+                        % (len(missing), ", ".join(missing[:10]), " 等" if len(missing) > 10 else ""))
+    if extra:
+        problems.append("冒烟报告包含当前运行时不存在的能力码 %d 个：%s%s"
+                        % (len(extra), ", ".join(extra[:10]), " 等" if len(extra) > 10 else ""))
+
+    valid = ("pass", "fail", "skip")
+    bad_status = ["%s=%r" % (c, e.get("status")) for c, e in by_code.items() if e.get("status") not in valid]
+    if bad_status:
+        problems.append("能力条目缺少合法 status(pass/fail/skip) %d 条：%s" % (len(bad_status), ", ".join(bad_status[:8])))
+    no_reason = [c for c, e in by_code.items()
+                 if not (isinstance(e.get("reason"), str) and e.get("reason").strip())]
+    if no_reason:
+        problems.append("能力条目缺少原因 reason %d 条：%s" % (len(no_reason), ", ".join(no_reason[:10])))
+
+    passed = sum(1 for e in by_code.values() if e.get("status") == "pass")
+    failed = sum(1 for e in by_code.values() if e.get("status") == "fail")
+    skipped = sum(1 for e in by_code.values() if e.get("status") == "skip")
+    items.update({"capabilityTotal": len(by_code), "passed": passed, "failed": failed, "skipped": skipped,
+                  "runtimeCodes": len(cap_codes)})
+    if report.get("capabilityTotal") != len(cap_codes):
+        problems.append("capabilityTotal=%r 与当前运行时能力码数 %d 不一致"
+                        % (report.get("capabilityTotal"), len(cap_codes)))
+    for key, expect in (("passed", passed), ("failed", failed), ("skipped", skipped)):
+        if report.get(key) != expect:
+            problems.append("报告汇总字段 %s=%r 与 capabilities 实际统计 %d 不一致" % (key, report.get(key), expect))
+    if report.get("capabilityTotal") != len(by_code):
+        problems.append("capabilityTotal=%r 与 capabilities 条目数 %d 不一致" % (report.get("capabilityTotal"), len(by_code)))
+
+    # FAIL 缺口必须逐条解释：failures 中给出 category 与 fix
+    explained = {}
+    for f in (report.get("failures") or []):
+        if isinstance(f, dict) and f.get("code") and str(f.get("category") or "").strip() \
+                and str(f.get("fix") or "").strip():
+            explained[f["code"]] = f
+    failed_codes = sorted(c for c, e in by_code.items() if e.get("status") == "fail")
+    unexplained = [c for c in failed_codes if c not in explained]
+    items["explainedFailures"] = len(failed_codes) - len(unexplained)
+    items["unexplainedFailures"] = unexplained[:20]
+    if unexplained:
+        problems.append("存在未解释的 FAIL 缺口 %d 个（failures 需覆盖每个 fail 能力并给出 category 与 fix）：%s%s"
+                        % (len(unexplained), ", ".join(unexplained[:10]), " 等" if len(unexplained) > 10 else ""))
+    categories = report.get("failureCategories")
+    if failed_codes and not (isinstance(categories, list) and categories):
+        problems.append("存在 FAIL 但缺少 failureCategories 分类")
+
+    # 真实模型意图端到端 >= 3
+    if not W005_INTENTS.exists():
+        problems.append("缺少真实模型意图端到端报告 evidence/W0-GATE/w0-05/w0_05_intents.json")
+    else:
+        try:
+            idoc = load_json(W005_INTENTS)
+        except (ValueError, OSError) as exc:
+            idoc = None
+            problems.append("真实模型意图报告解析失败：%s" % exc)
+        if idoc is not None:
+            intents = idoc.get("intents") if isinstance(idoc, dict) else idoc
+            if not isinstance(intents, list):
+                problems.append("真实模型意图报告缺少 intents 列表")
+            else:
+                passed_intents = [
+                    i for i in intents
+                    if isinstance(i, dict) and i.get("pass") is True
+                    and str(i.get("capabilityInvoked") or "").strip()
+                    and str(i.get("replyHead") or "").strip()
+                ]
+                items["intentsTotal"] = len(intents)
+                items["intentsPassed"] = len(passed_intents)
+                items["intentsPassedNames"] = [i.get("intent") for i in passed_intents]
+                if len(passed_intents) < 3:
+                    problems.append("真实模型意图端到端通过 %d 条（需 >= 3 条，且每条须有真实回复 replyHead 与 capabilityInvoked）"
+                                    % len(passed_intents))
+    return problems, items
+
+
+def g_model(with_model, caps=None):
     env = {k: bool(os.environ.get(k)) for k in MODEL_ENV}
     configured = all(env.values())
     if not with_model:
@@ -476,8 +639,19 @@ def g_model(with_model):
         return check("G9", "真实模型冒烟入口（W0-05）", "SKIP",
                      "模型凭据未配置（缺 %s）；入口已就绪，配置后可直接跑 W0-05 冒烟" % ", ".join(missing),
                      {"env": env})
-    return check("G9", "真实模型冒烟入口（W0-05）", "RED",
-                 "模型凭据已配置，但 W0-05 冒烟脚本尚未实现（需逐能力 pass/fail 报告）", {"env": env})
+    if caps is None:
+        caps, _scanned = ci.collect()
+    cap_codes = {c["code"] for c in caps}
+    problems, items = _w005_evidence_problems(cap_codes)
+    items["env"] = env
+    if problems:
+        return check("G9", "真实模型冒烟入口（W0-05）", "RED",
+                     "模型凭据已配置，但 W0-05 冒烟证据未达标：" + "；".join(problems), items)
+    return check("G9", "真实模型冒烟入口（W0-05）", "PASS",
+                 "模型凭据已配置；W0-05 冒烟报告覆盖当前运行时全部 %d 个能力码"
+                 "（pass %d / fail %d / skip %d，FAIL 缺口均已解释）；真实模型意图端到端通过 %d 条（>= 3）"
+                 % (len(cap_codes), items.get("passed", 0), items.get("failed", 0),
+                    items.get("skipped", 0), items.get("intentsPassed", 0)), items)
 
 
 def main():
@@ -489,7 +663,7 @@ def main():
     caps, scanned = ci.collect()
     g1, g2 = g_uniqueness(caps)
     checks = [g1, g2, g_write_channel(caps), g_parity(caps), g_evidence(), g_status(),
-              g_denominators(), g_dirs(), g_model(args.with_model)]
+              g_denominators(), g_dirs(), g_model(args.with_model, caps)]
 
     red = [c for c in checks if c["status"] == "RED"]
     summary = {

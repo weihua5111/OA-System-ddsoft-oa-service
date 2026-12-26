@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "bizType": {
+      "type": "string"
+    },
+    "bizId": {
+      "type": "string"
+    },
+    "followType": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "nextContent": {
+      "type": "string"
+    },
+    "nextTime": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "bizType",
+    "bizId",
+    "content"
+  ],
+  "additionalProperties": false
+}

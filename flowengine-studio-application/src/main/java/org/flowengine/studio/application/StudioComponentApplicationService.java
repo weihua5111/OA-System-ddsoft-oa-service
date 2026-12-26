@@ -3,6 +3,7 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.domain.model.entity.StudioComponent;
 import org.flowengine.studio.domain.repository.StudioComponentRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,8 @@ public class StudioComponentApplicationService {
 
     /** 组件名称长度上限，与建表语句的 VARCHAR(200) 对齐 */
     private static final int MAX_NAME_LENGTH = 200;
+    /** 主组件节点 ID 长度上限，与建表语句的 VARCHAR(64) 对齐 */
+    private static final int MAX_MAIN_NODE_LENGTH = 64;
 
     /** 查询某项目的全部组件定义（含变体取值，供组件面板分组展示；G4-4 校验项目归属） */
     public List<StudioComponent> selectListByProject(Long projectId) {
@@ -127,6 +130,113 @@ public class StudioComponentApplicationService {
     }
 
     /**
+     * 显式身份创建组件定义（AI Action 审批通过后以申请人身份执行一次）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioComponent createOwned(String tenantId, Long userId, boolean admin, Long projectId,
+                                       String componentName, String mainNodeId, String description,
+                                       String variantValues, String propDefs) {
+        requireIdentity(tenantId, userId, "StudioComponentApplicationService.createOwned");
+        if (projectId == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        StudioComponent entity = new StudioComponent()
+                .setProjectId(projectId)
+                .setComponentName(componentName)
+                .setMainNodeId(mainNodeId)
+                .setDescription(description)
+                .setVariantValues(variantValues)
+                .setPropDefs(propDefs);
+        validate(entity, true);
+        validateOptionalFields(entity);
+        checkMainNodeUnique(projectId, entity.getMainNodeId(), null);
+        LocalDateTime now = LocalDateTime.now();
+        String uid = String.valueOf(userId);
+        entity.setProjectId(projectId);
+        entity.setCreateBy(uid);
+        entity.setCreateTime(now);
+        entity.setUpdateBy(uid);
+        entity.setUpdateTime(now);
+        entity.setDelFlag("0");
+        studioComponentRepository.insert(entity);
+        return entity;
+    }
+
+    /**
+     * 显式身份更新组件定义；未传的 projectId/mainNodeId 沿用存量值。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOwned(String tenantId, Long userId, boolean admin, Long id, String componentName,
+                            String mainNodeId, String description, String variantValues, String propDefs) {
+        requireIdentity(tenantId, userId, "StudioComponentApplicationService.updateOwned");
+        if (id == null) {
+            throw new ServiceException("组件ID不能为空");
+        }
+        StudioComponent exist = studioComponentRepository.selectById(id);
+        if (exist == null) {
+            throw new ServiceException("组件不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        StudioComponent patch = new StudioComponent()
+                .setId(id)
+                .setProjectId(exist.getProjectId())
+                .setComponentName(componentName == null ? exist.getComponentName() : componentName)
+                .setMainNodeId(mainNodeId == null ? exist.getMainNodeId() : mainNodeId)
+                .setDescription(description)
+                .setVariantValues(variantValues)
+                .setPropDefs(propDefs);
+        validate(patch, false);
+        validateOptionalFields(patch);
+        if (!patch.getMainNodeId().equals(exist.getMainNodeId())) {
+            checkMainNodeUnique(exist.getProjectId(), patch.getMainNodeId(), id);
+        }
+        patch.setUpdateBy(String.valueOf(userId));
+        patch.setUpdateTime(LocalDateTime.now());
+        studioComponentRepository.updateById(patch);
+    }
+
+    /**
+     * 显式身份批量逻辑删除组件定义。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteOwned(String tenantId, Long userId, boolean admin, List<Long> ids) {
+        requireIdentity(tenantId, userId, "StudioComponentApplicationService.deleteOwned");
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的组件");
+        }
+        List<Long> distinct = ids.stream().distinct().toList();
+        for (Long id : distinct) {
+            StudioComponent exist = studioComponentRepository.selectById(id);
+            if (exist == null) {
+                throw new ServiceException("组件不存在或已被删除：" + id);
+            }
+            studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        }
+        studioComponentRepository.deleteByIds(distinct);
+        return distinct.size();
+    }
+
+    private static void requireIdentity(String tenantId, Long userId, String action) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, action);
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+    }
+
+    private static void validateOptionalFields(StudioComponent entity) {
+        if (entity.getDescription() != null && entity.getDescription().length() > 1000) {
+            throw new ServiceException("组件描述不能超过 1000 个字符");
+        }
+        if (entity.getVariantValues() != null && entity.getVariantValues().length() > 4000) {
+            throw new ServiceException("组件变体定义不能超过 4000 个字符");
+        }
+        if (entity.getPropDefs() != null && entity.getPropDefs().length() > 100000) {
+            throw new ServiceException("组件属性定义不能超过 100000 个字符");
+        }
+    }
+
+    /**
      * 删项目时级联逻辑删除该项目全部组件（G4-3）。
      * 归属校验由项目删除入口统一完成，本方法不重复校验。
      *
@@ -149,6 +259,9 @@ public class StudioComponentApplicationService {
         }
         if (StringUtils.isBlank(entity.getMainNodeId())) {
             throw new ServiceException("主组件节点ID不能为空");
+        }
+        if (entity.getMainNodeId().length() > MAX_MAIN_NODE_LENGTH) {
+            throw new ServiceException("主组件节点ID不能超过 " + MAX_MAIN_NODE_LENGTH + " 个字符");
         }
     }
 

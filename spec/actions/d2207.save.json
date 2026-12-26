@@ -2,26 +2,27 @@
   "action": "d2207.save",
   "version": "1.0.0",
   "object_type": "D2ImMessage",
-  "display_name": "IM 消息与敏感拦截受控写入",
-  "business_definition": "IM 消息与敏感拦截受控写入",
+  "display_name": "记录 IM 回复草稿并落 AI 投影",
+  "business_definition": "记录 IM 回复草稿并落 AI 双轨投影（含敏感/脚本注入片段拦截，经 D2BusinessDelegate 委派 im.draft，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: portal:layout:query"
   ],
   "effects": [
-    "D2ImMessage mutated by d2207.save",
-    "emit D2ImReplyDrafted"
+    "经 D2BusinessDelegate 调用 im.draft 读取会话历史并记录 D2 AI 投影",
+    "emit D2ImReplyDrafted 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:im:save"
+    "portal:layout:query"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2207.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

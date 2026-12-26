@@ -1,48 +1,34 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "查询租户与配额动作入参（平台级动作需超级管理员）",
+  "description": "查询租户入参（平台级只读治理读；需 system:tenant:query 权限；过滤字段全部可选）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户编号过滤，可空"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "租户主键ID过滤，可空"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "企业名称或联系人关键词，可空"
     },
     "packageId": {
-      "type": "long"
-    },
-    "companyName": {
-      "type": "string"
-    },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
+      "type": ["string", "integer"],
+      "description": "套餐ID过滤，可空"
     },
     "status": {
-      "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态过滤：0正常 1停用，可空"
     },
-    "maxUsers": {
-      "type": "long",
-      "minimum": -1
-    },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
-    },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
-    },
-    "rateLimitPerMinute": {
+    "limit": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 30,
+      "description": "最多返回条数，默认20，最大30"
     }
   },
   "additionalProperties": true

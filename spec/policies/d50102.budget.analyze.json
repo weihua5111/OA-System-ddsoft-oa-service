@@ -1,0 +1,15 @@
+{
+  "policy": "d50102.budget.analyze",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5PmBudgetItem"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'pm:budget:query'",
+  "require": [],
+  "deny_message": "当前用户无分析项目预算成本与EVM权限",
+  "audit": true
+}

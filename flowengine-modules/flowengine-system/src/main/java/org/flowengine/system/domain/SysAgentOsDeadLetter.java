@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** Agent OS 死信。 */
 @Data
-@TableName("sys_agent_os_dead_letter")
+@TableName(value = "sys_agent_os_dead_letter", autoResultMap = true)
 public class SysAgentOsDeadLetter implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -22,7 +24,7 @@ public class SysAgentOsDeadLetter implements Serializable {
     private Long stepId;
     private String reason;
     private Integer attempts;
-    private String payloadJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String payloadJson;
     private String status;
     private LocalDateTime createdAt;
     private LocalDateTime replayedAt;

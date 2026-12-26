@@ -2,7 +2,7 @@
 
 - Status: **passed**
 - Scope: offline deterministic reference router over Action Mesh contracts
-- Evaluated at: 2026-12-24T22:53:02+08:00
+- Evaluated at: 2026-12-25T10:50:09+08:00
 - Suite: collab-task-assistant v2.0.0 sha256 `648ea1f090744b75d5893d0c16cd6db3f2e1b649999879c84132b39140a1076f`
 
 | Metric | Value | Threshold |

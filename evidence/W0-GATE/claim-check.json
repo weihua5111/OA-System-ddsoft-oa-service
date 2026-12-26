@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/ai-native/evidence_claim_check.py",
-  "generatedAt": "2026-12-25T14:06:46+08:00",
+  "generatedAt": "2026-12-26T08:52:39+08:00",
   "mode": "strict",
   "declarationSource": "spec/tasks/declared-evidence.json",
   "rule": "声明为 E2E / 评测 / 压测 / 真机验收的任务，不接受 E-C 证据（v5.2 B.5 / 9.2 / B.11 W0-02）",
@@ -11,16 +11,56 @@
     "taskCards": "spec/tasks/declared-evidence.json"
   },
   "counts": {
-    "evidenceDirs": 90,
-    "completed": 90,
-    "total": 90,
-    "pass": 88,
-    "warn": 2,
-    "fail": 0,
-    "violations": 0
+    "evidenceDirs": 103,
+    "completed": 102,
+    "total": 103,
+    "pass": 101,
+    "warn": 0,
+    "fail": 2,
+    "violations": 2
   },
-  "violations": [],
+  "violations": [
+    {
+      "task": "AI-GOV-WRITE-01",
+      "evidenceGrade": null,
+      "declaredTypes": [],
+      "reasons": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ]
+    },
+    {
+      "task": "GS-02",
+      "evidenceGrade": "E-A",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "reasons": [
+        "summary.status='failed'（非 passed）"
+      ]
+    }
+  ],
   "tasks": [
+    {
+      "task": "AI-GOV-WRITE-01",
+      "dir": "evidence/AI-GOV-WRITE-01",
+      "taskField": "AI-GOV-WRITE-01",
+      "inCompleted": false,
+      "status": "passed",
+      "evidenceGrade": null,
+      "method": null,
+      "declaredTypes": [],
+      "declaredBy": {},
+      "baselineDims": [],
+      "verdict": "FAIL",
+      "violations": [
+        "缺少/非法 evidenceGrade(None) 或 method，无法证明声明匹配"
+      ],
+      "warnings": [
+        "evidence 存在但未登记 spec/tasks/completed.json"
+      ]
+    },
     {
       "task": "D0-01-01",
       "dir": "evidence/D0-01-01",
@@ -842,8 +882,8 @@
       "taskField": "D1-13-02",
       "inCompleted": true,
       "status": "passed",
-      "evidenceGrade": "E-B",
-      "method": "静态核对（端点清单 / 委托关系 / 源码 Token）+ 真实 surefire 单测（若存在）+ 通用 HTTP 探活；未执行该卡验收要求的真实 E2E / 真实模型 E-EVAL，故判 E-B",
+      "evidenceGrade": "E-A",
+      "method": "真实运行产物：scripts/ai-native/live_d11302_ui_share.py 于 2026-12-25T16:33:55+08:00 对 8083 在线服务执行 /ui-schema 分享/固定真实 HTTP E2E（DRAFT pin/share 被拒 → PUBLISHED 视图 pin 成功 → 首次 share ACL 继承 owner-scope → probe1 解析成功/probe2 UI_SHARE_FORBIDDEN → 二次 share 放大 public/追加用户部门角色被收窄为交集 → 更新 version=2 旧分享失效 UI_SHARE_NOT_FOUND → revoke 撤销后解析被拒 → 过期分享 UI_SHARE_EXPIRED → 非 owner probe1 的 pin/share/update/revoke 均 UI_OWNER_REQUIRED → 恶意 schema/intent 拒绝 → share ACL 非白名单键丢弃 → 无角色/无效 token 拒绝），psql 回读 sys_ui_schema_view（A/B/C 三行落库与 schema_json）；e_sec/e_parity 以同一批真实响应刷新；runId=20261225163308-cc5ccb suffix=w5uis-ecbc4cdb",
       "declaredTypes": [
         "E2E"
       ],
@@ -854,11 +894,9 @@
         ]
       },
       "baselineDims": [],
-      "verdict": "WARN",
+      "verdict": "PASS",
       "violations": [],
-      "warnings": [
-        "声明 E2E 但证据等级 E-B（静态核对，非真实执行）"
-      ]
+      "warnings": []
     },
     {
       "task": "D1-14-01",
@@ -1884,6 +1922,261 @@
       "warnings": []
     },
     {
+      "task": "D5-01-01",
+      "dir": "evidence/D5-01-01",
+      "taskField": "D5-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-01-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-01-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-01-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-01-02",
+      "dir": "evidence/D5-01-02",
+      "taskField": "D5-01-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-01-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-01-02/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-01-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-02-01",
+      "dir": "evidence/D5-02-01",
+      "taskField": "D5-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-02-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-02-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-02-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-03-01",
+      "dir": "evidence/D5-03-01",
+      "taskField": "D5-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-03-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-03-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-03-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-03-02",
+      "dir": "evidence/D5-03-02",
+      "taskField": "D5-03-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-03-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-03-02/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-03-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-04-01",
+      "dir": "evidence/D5-04-01",
+      "taskField": "D5-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-04-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "artifact:D5-04-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-04-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-04-02",
+      "dir": "evidence/D5-04-02",
+      "taskField": "D5-04-02",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账 + POST /api/analysis/anomaly；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-04-02/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-04-02/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-04-02/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D5-05-01",
+      "dir": "evidence/D5-05-01",
+      "taskField": "D5-05-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+      "declaredTypes": [
+        "E2E",
+        "EVAL",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D5-05-01/e_e2e.json"
+        ],
+        "EVAL": [
+          "task-card",
+          "artifact:D5-05-01/e_eval.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D5-05-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
       "task": "D8-01-01",
       "dir": "evidence/D8-01-01",
       "taskField": "D8-01-01",
@@ -2106,6 +2399,104 @@
       "warnings": []
     },
     {
+      "task": "D9-01-01",
+      "dir": "evidence/D9-01-01",
+      "taskField": "D9-01-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D9-01-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D9-01-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D9-02-01",
+      "dir": "evidence/D9-02-01",
+      "taskField": "D9-02-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D9-02-01/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D9-03-01",
+      "dir": "evidence/D9-03-01",
+      "taskField": "D9-03-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测",
+      "declaredTypes": [
+        "E2E",
+        "PERF"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D9-03-01/e_e2e.json"
+        ],
+        "PERF": [
+          "task-card",
+          "artifact:D9-03-01/e_perf.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "task": "D9-04-01",
+      "dir": "evidence/D9-04-01",
+      "taskField": "D9-04-01",
+      "inCompleted": true,
+      "status": "passed",
+      "evidenceGrade": "E-A",
+      "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测",
+      "declaredTypes": [
+        "E2E"
+      ],
+      "declaredBy": {
+        "E2E": [
+          "task-card",
+          "artifact:D9-04-01/e_e2e.json"
+        ]
+      },
+      "baselineDims": [],
+      "verdict": "PASS",
+      "violations": [],
+      "warnings": []
+    },
+    {
       "task": "D9-05-01",
       "dir": "evidence/D9-05-01",
       "taskField": "D9-05-01",
@@ -2158,7 +2549,7 @@
       "dir": "evidence/GS-02",
       "taskField": "GS-02",
       "inCompleted": true,
-      "status": "passed",
+      "status": "failed",
       "evidenceGrade": "E-A",
       "method": "真实 HTTP 红队、769 条 Outbox 与压测日志；E-EVAL/E-PERF 为 baseline",
       "declaredTypes": [
@@ -2179,7 +2570,8 @@
           "artifact:GS-02/e_eval_report.md",
           "checks:spec-lint",
           "checks:golden-eval",
-          "checks:gs02-evidence"
+          "checks:gs02-evidence",
+          "checks:true-eval"
         ],
         "PERF": [
           "task-card",
@@ -2188,15 +2580,18 @@
           "artifact:GS-02/e_perf_live_report.md",
           "artifact:GS-02/e_perf_report.md",
           "checks:spec-lint",
-          "checks:gs02-evidence"
+          "checks:gs02-evidence",
+          "checks:true-perf"
         ]
       },
       "baselineDims": [
         "EVAL",
         "PERF"
       ],
-      "verdict": "WARN",
-      "violations": [],
+      "verdict": "FAIL",
+      "violations": [
+        "summary.status='failed'（非 passed）"
+      ],
       "warnings": [
         "声明 评测/压测 已标 baseline，不构成真达标，不得用于 F-04/F-06/F-07"
       ]
@@ -2239,6 +2634,7 @@
       ],
       "declaredBy": {
         "E2E": [
+          "artifact:HARDENING/e_studio_s6_browser_e2e.json",
           "checks:cross-module-e2e"
         ]
       },

@@ -1,32 +1,17 @@
 {
   "object_type": "D9OpenPlugin",
   "version": "1.0.0",
-  "display_name": "开放平台插件与MCP/A2A治理",
+  "display_name": "开放平台插件",
   "module": "d9-open-platform",
+  "table": "sys_d9_open_plugin",
   "primary_key": "id",
   "tenant_scoped": true,
   "sensitive_level": "INTERNAL",
   "properties": [
     {
       "name": "id",
-      "type": "uuid",
+      "type": "long",
       "required": true,
-      "pii": false
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "required": true,
-      "pii": false
-    },
-    {
-      "name": "status",
-      "type": "enum",
-      "required": true,
-      "values": [
-        "ACTIVE",
-        "ARCHIVED"
-      ],
       "pii": false
     },
     {
@@ -34,16 +19,99 @@
       "type": "string",
       "required": true,
       "pii": false
+    },
+    {
+      "name": "pluginCode",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "previousVersion",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "INSTALLED",
+        "UPGRADED",
+        "UNINSTALLED"
+      ],
+      "pii": false
+    },
+    {
+      "name": "manifestSha256",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "signature",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "grantedScopes",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "installedBy",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createdAt",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "updatedAt",
+      "type": "datetime",
+      "required": false,
+      "pii": false
     }
   ],
   "states": [
-    "ACTIVE",
-    "ARCHIVED"
+    "INSTALLED",
+    "UPGRADED",
+    "UNINSTALLED"
   ],
   "transitions": [
     {
-      "from": "ACTIVE",
-      "to": "ARCHIVED",
+      "from": "INSTALLED",
+      "to": "UPGRADED",
+      "action": "d9-open-platform.create"
+    },
+    {
+      "from": "INSTALLED",
+      "to": "UNINSTALLED",
+      "action": "d9-open-platform.create"
+    },
+    {
+      "from": "UPGRADED",
+      "to": "UNINSTALLED",
       "action": "d9-open-platform.create"
     }
   ],
@@ -51,10 +119,11 @@
     "d9-open-platform.create"
   ],
   "events": [
-    "D9OpenPluginCreated"
+    "D9PluginInstalled"
   ],
   "context_providers": [
     "d9-open-platform.context.standard"
   ],
+  "relations": [],
   "owner": "d9-multi-end-team"
 }

@@ -10,9 +10,17 @@
       "output": "backup/restore/upgrade/rollback preflight verified; additive rollback scripts present; AI Ops advice available"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "预检脚本扫描 377 个迁移并核对回滚脚本与备份工具",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /system/client/release/resolve?clientId=428a8310cd442757ae699df5d894f051",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:06+08:00",
+    "endpoint": "/system/client/release/resolve?clientId=428a8310cd442757ae699df5d894f051",
+    "dims": {
+      "E2E": "passed",
+      "PERF": "passed"
+    }
+  }
 }

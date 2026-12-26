@@ -1,0 +1,42 @@
+{
+  "object_type": "EvalRun",
+  "version": "1.0.0",
+  "display_name": "评测运行",
+  "module": "flowengine-system",
+  "primary_key": "run_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "runId",
+      "type": "Long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "suiteCode",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "eval.case.run"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_eval_run"
+}

@@ -1,0 +1,15 @@
+{
+  "policy": "d50401.indicator.query",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5Indicator"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'indicator:indicator:list'",
+  "require": [],
+  "deny_message": "当前用户无查询指标定义与口径权限",
+  "audit": true
+}

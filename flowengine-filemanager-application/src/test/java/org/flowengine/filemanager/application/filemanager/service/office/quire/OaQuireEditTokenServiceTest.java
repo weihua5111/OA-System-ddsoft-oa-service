@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service.office.quire;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -13,6 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>令牌与密码都直接决定「谁能改文档」，这几条断言是安全回归线：
  * 盐随机、错密码不过、令牌不能跨文件/跨用户、失败 5 次必须被挡住。</p>
  */
+@Tag("local")
 class OaQuireEditTokenServiceTest {
 
     private final OaQuireEditTokenService service = new OaQuireEditTokenService("unit-test-secret");

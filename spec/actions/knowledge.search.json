@@ -1,0 +1,43 @@
+{
+  "action": "knowledge.search",
+  "version": "1.0.0",
+  "object_type": "KnowledgeDoc",
+  "display_name": "知识检索",
+  "business_definition": "在当前租户知识库中检索（只读；命中结果与权限由 Knowledge 内核裁剪）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:list"
+  ],
+  "effects": [],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/knowledge.search.input.json",
+  "output_schema": "spec/schema/action/knowledge.search.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

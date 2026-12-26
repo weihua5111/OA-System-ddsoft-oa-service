@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workDate": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "workHours": {
+            "type": "number"
+          },
+          "lateMinutes": {
+            "type": "integer"
+          },
+          "earlyMinutes": {
+            "type": "integer"
+          },
+          "remark": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -25,6 +25,11 @@ public class OaFormProjectCapabilities {
             + "\"description\":\"最多返回条数，默认10\"}},\"additionalProperties\":false}";
     private static final String ID = "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\","
             + "\"description\":\"记录数字ID\"}},\"required\":[\"id\"],\"additionalProperties\":false}";
+    /** 与 spec/schema/action/project.issue.list.input.json 契约一致：projectId 必填（按项目查询问题）。 */
+    private static final String PROJECT_ISSUE_LIST = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\","
+            + "\"description\":\"项目ID\"},\"keyword\":{\"type\":\"string\",\"description\":\"关键词，可空\"},"
+            + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":30,\"description\":\"最多返回条数，默认10\"}},"
+            + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
     private static final String PROJECT_SCOPE = " AND (p.manager_id = :uid OR p.sponsor_id = :uid "
             + "OR p.create_by::text = :uidText OR COALESCE(p.visibility, '') IN ('public', 'PUBLIC') "
             + "OR EXISTS (SELECT 1 FROM pm_member m WHERE m.project_id = p.id AND m.user_id = :uid "
@@ -173,7 +178,7 @@ public class OaFormProjectCapabilities {
                     var rows = jdbc.query("SELECT id, form_id, field_prop, version_no, version_name, content_length, "
                                     + "create_by_name, create_time FROM form_field_version fv WHERE fv.form_id = :fid "
                                     + "AND fv.tenant_id = :t AND COALESCE(fv.del_flag, 0) = 0 "
-                                    + "AND (:admin = true OR EXISTS (SELECT 1 FROM form_design fd WHERE fd.form_id = fv.form_id "
+                                    + "AND (:admin = true OR EXISTS (SELECT 1 FROM form_design fd WHERE fd.form_id::text = fv.form_id "
                                     + "AND fd.tenant_id = :t AND fd.create_by = :uidText)) "
                                     + "ORDER BY fv.version_no DESC LIMIT 50",
                             OaCapabilitySupport.params(ctx).addValue("fid", formId), (rs, i) ->
@@ -465,7 +470,7 @@ public class OaFormProjectCapabilities {
 
     @Bean
     WaCapabilityHandler projectIssueList(NamedParameterJdbcTemplate jdbc) {
-        return new SimpleCapability("project.issue.list", "项目问题", "查询项目问题列表", "项目", "READ", LIST,
+        return new SimpleCapability("project.issue.list", "项目问题", "查询项目问题列表", "项目", "READ", PROJECT_ISSUE_LIST,
                 (ctx, args) -> {
                     Long id = OaCapabilitySupport.longArg(args, "projectId", true);
                     String kw = OaCapabilitySupport.str(args, "keyword", false, 100);

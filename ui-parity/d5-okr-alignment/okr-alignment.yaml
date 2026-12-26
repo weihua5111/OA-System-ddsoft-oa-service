@@ -1,0 +1,15 @@
+suite: d5-okr-alignment-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50301-okr-query
+    classic: "/okr/objective"
+    agentAction: d50301.okr.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50301-okr-draft
+    classic: "/okr/objective"
+    agentAction: d50301.okr.draft
+    assert: [draft_preview_equal, audit_present, event_present]
+  - id: parity-d50301-okr-align
+    classic: "/okr/graph"
+    agentAction: d50301.okr.align
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "followupId": {
+      "type": "string"
+    },
+    "bizType": {
+      "type": "string"
+    },
+    "bizId": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "followupId",
+    "created"
+  ]
+}

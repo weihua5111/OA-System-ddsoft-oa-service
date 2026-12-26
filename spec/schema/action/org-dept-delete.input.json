@@ -1,13 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "删除部门入参",
+  "description": "删除部门入参（写操作；deptId 必填，未传时回退 id；需 system:dept:remove 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "部门ID兼容字段"
+    },
+    "deptId": {
+      "type": ["string", "integer"],
+      "description": "部门ID，必填（未传时回退 id）"
     }
   },
   "additionalProperties": true

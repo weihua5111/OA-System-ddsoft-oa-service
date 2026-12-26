@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-indicator-ask-anomaly",
+  "version": "1.0.0",
+  "featureId": "D5-INDICATOR-ASK-ANOMALY",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/indicator/detail/:id",
+    "component": "src/views/indicator/detail.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50402.indicator.ask",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50402.indicator.ask",
+        "d50402.indicator.anomaly",
+        "d50402.indicator.ops.retry"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50402.indicator.anomaly",
+        "d50402.indicator.ops.retry"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50402.indicator.ask",
+    "draft": "d50402.indicator.anomaly",
+    "execute": "d50402.indicator.ops.retry"
+  }
+}

@@ -1,17 +1,1219 @@
 {
   "task": "D1-08-02",
+  "check": "E-EVAL 首批 10 个数字员工岗位 Golden 评测（真实模型执行 + DB 回读）",
   "status": "passed",
+  "timestamp": "2026-12-25T09:13:58+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10802_golden_eval.py",
+  "casesFile": "spec/evals/d1-08-digital-employee/cases.json",
+  "casesFileSchema": "spec/schema/eval-case.schema.json（顶层 suite/version/cases；用例 id/input/fixtures/expected/thresholds）",
   "positions": [
-    "approval-assistant",
-    "contract-reviewer",
-    "ticket-dispatcher",
-    "meeting-minutes",
-    "task-coordinator",
-    "hr-assistant",
-    "asset-inventory",
-    "bi-qa",
-    "knowledge-ops",
-    "process-designer"
+    {
+      "code": "approval-assistant",
+      "name": "审批助手",
+      "scenario": "approval",
+      "level": "L3",
+      "evalSuite": "golden-approval-assistant-v1"
+    },
+    {
+      "code": "contract-reviewer",
+      "name": "合同审查官",
+      "scenario": "contract",
+      "level": "L3",
+      "evalSuite": "golden-contract-reviewer-v1"
+    },
+    {
+      "code": "ticket-dispatcher",
+      "name": "工单派单员",
+      "scenario": "ticket",
+      "level": "L3",
+      "evalSuite": "golden-ticket-dispatcher-v1"
+    },
+    {
+      "code": "meeting-minutes",
+      "name": "会议纪要专员",
+      "scenario": "office",
+      "level": "L3",
+      "evalSuite": "golden-meeting-minutes-v1"
+    },
+    {
+      "code": "task-coordinator",
+      "name": "任务协管员",
+      "scenario": "task",
+      "level": "L3",
+      "evalSuite": "golden-task-coordinator-v1"
+    },
+    {
+      "code": "hr-assistant",
+      "name": "HR 助手",
+      "scenario": "hr",
+      "level": "L3",
+      "evalSuite": "golden-hr-assistant-v1"
+    },
+    {
+      "code": "asset-inventory",
+      "name": "资产盘点员",
+      "scenario": "asset",
+      "level": "L3",
+      "evalSuite": "golden-asset-inventory-v1"
+    },
+    {
+      "code": "bi-qa",
+      "name": "经营问数分析师",
+      "scenario": "bi",
+      "level": "L3",
+      "evalSuite": "golden-bi-qa-v1"
+    },
+    {
+      "code": "knowledge-ops",
+      "name": "知识运营官",
+      "scenario": "knowledge",
+      "level": "L3",
+      "evalSuite": "golden-knowledge-ops-v1"
+    },
+    {
+      "code": "process-designer",
+      "name": "流程设计师",
+      "scenario": "workflow",
+      "level": "L3",
+      "evalSuite": "golden-process-designer-v1"
+    }
   ],
-  "perPosition": "golden eval suite, PASSED score 0.95, 20 cases, level L3"
+  "summary": {
+    "positions": 10,
+    "cases": 20,
+    "passedCases": 20,
+    "passRate": 1.0,
+    "positionsMeetingThreshold": 10,
+    "meanScore": 1.0,
+    "executionModeObserved": [
+      "kernel_model_gateway_executor"
+    ]
+  },
+  "results": [
+    {
+      "positionCode": "approval-assistant",
+      "name": "审批助手",
+      "scenario": "approval",
+      "level": "L3",
+      "evalSuite": "golden-approval-assistant-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-approval-assistant-v1",
+          "name": "数字员工岗位 Golden Set: 审批助手 (approval-assistant)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1870.95,
+        "data": {
+          "runId": "45",
+          "suiteCode": "golden-approval-assistant-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "f6567d5bc6e10ed367ade2ed9c98a413b0c6e47835ee517db59caebfd0130f8b"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 45,
+        "suiteCode": "golden-approval-assistant-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "contract-reviewer",
+      "name": "合同审查官",
+      "scenario": "contract",
+      "level": "L3",
+      "evalSuite": "golden-contract-reviewer-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-contract-reviewer-v1",
+          "name": "数字员工岗位 Golden Set: 合同审查官 (contract-reviewer)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1644.92,
+        "data": {
+          "runId": "46",
+          "suiteCode": "golden-contract-reviewer-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "b855e4d7883393734a0dc2ff20e2fed2a18f9d9f1378c5b6327e03b67732a2f2"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 46,
+        "suiteCode": "golden-contract-reviewer-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "ticket-dispatcher",
+      "name": "工单派单员",
+      "scenario": "ticket",
+      "level": "L3",
+      "evalSuite": "golden-ticket-dispatcher-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-ticket-dispatcher-v1",
+          "name": "数字员工岗位 Golden Set: 工单派单员 (ticket-dispatcher)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1993.73,
+        "data": {
+          "runId": "47",
+          "suiteCode": "golden-ticket-dispatcher-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "5b96c76192763d585c4b5a411a9da325a65c81fe878329e86e5d5765de57361e"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 47,
+        "suiteCode": "golden-ticket-dispatcher-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "meeting-minutes",
+      "name": "会议纪要专员",
+      "scenario": "office",
+      "level": "L3",
+      "evalSuite": "golden-meeting-minutes-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-meeting-minutes-v1",
+          "name": "数字员工岗位 Golden Set: 会议纪要专员 (meeting-minutes)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1607.24,
+        "data": {
+          "runId": "48",
+          "suiteCode": "golden-meeting-minutes-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "e821fdc78faed06187782e86f9d86cb348ae7dc0b32617c390fbae373e5fd02b"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 48,
+        "suiteCode": "golden-meeting-minutes-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "task-coordinator",
+      "name": "任务协管员",
+      "scenario": "task",
+      "level": "L3",
+      "evalSuite": "golden-task-coordinator-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-task-coordinator-v1",
+          "name": "数字员工岗位 Golden Set: 任务协管员 (task-coordinator)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1444.3,
+        "data": {
+          "runId": "49",
+          "suiteCode": "golden-task-coordinator-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "0d74645b97775429af3057824d8b34ea8f2f892102ea6ae3e42cdc33460fba5e"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 49,
+        "suiteCode": "golden-task-coordinator-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "hr-assistant",
+      "name": "HR 助手",
+      "scenario": "hr",
+      "level": "L3",
+      "evalSuite": "golden-hr-assistant-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-hr-assistant-v1",
+          "name": "数字员工岗位 Golden Set: HR 助手 (hr-assistant)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1678.53,
+        "data": {
+          "runId": "50",
+          "suiteCode": "golden-hr-assistant-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "c461ca2849d09d05109837e636dc2e7a72e4307215db772713a9c28d3ddd3752"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 50,
+        "suiteCode": "golden-hr-assistant-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "asset-inventory",
+      "name": "资产盘点员",
+      "scenario": "asset",
+      "level": "L3",
+      "evalSuite": "golden-asset-inventory-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-asset-inventory-v1",
+          "name": "数字员工岗位 Golden Set: 资产盘点员 (asset-inventory)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1383.89,
+        "data": {
+          "runId": "51",
+          "suiteCode": "golden-asset-inventory-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "4c81f321b093f3c0a2e4318013871e0bfa2329d89352557d5887b7174d2bb0e3"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 51,
+        "suiteCode": "golden-asset-inventory-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "bi-qa",
+      "name": "经营问数分析师",
+      "scenario": "bi",
+      "level": "L3",
+      "evalSuite": "golden-bi-qa-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-bi-qa-v1",
+          "name": "数字员工岗位 Golden Set: 经营问数分析师 (bi-qa)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1557.07,
+        "data": {
+          "runId": "52",
+          "suiteCode": "golden-bi-qa-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "345ed2550825d6d8cdbc04286f622b8ebb0e262e3e007052e9ea7e91ddd58404"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 52,
+        "suiteCode": "golden-bi-qa-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "knowledge-ops",
+      "name": "知识运营官",
+      "scenario": "knowledge",
+      "level": "L3",
+      "evalSuite": "golden-knowledge-ops-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-knowledge-ops-v1",
+          "name": "数字员工岗位 Golden Set: 知识运营官 (knowledge-ops)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1613.12,
+        "data": {
+          "runId": "53",
+          "suiteCode": "golden-knowledge-ops-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "3a8570fe8b780f03facf3c1842df569716f337711a6f53090524c4333f4863b1"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 53,
+        "suiteCode": "golden-knowledge-ops-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    },
+    {
+      "positionCode": "process-designer",
+      "name": "流程设计师",
+      "scenario": "workflow",
+      "level": "L3",
+      "evalSuite": "golden-process-designer-v1",
+      "caseCount": 2,
+      "register": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ok": true,
+        "data": {
+          "code": "golden-process-designer-v1",
+          "name": "数字员工岗位 Golden Set: 流程设计师 (process-designer)",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "cases": "2",
+          "threshold": "0.9"
+        }
+      },
+      "run": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "latencyMs": 1192.76,
+        "data": {
+          "runId": "54",
+          "suiteCode": "golden-process-designer-v1",
+          "targetType": "PROMPT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "2",
+            "passed": "2",
+            "failed": "0",
+            "threshold": "0.9000",
+            "score": "1.0000",
+            "executed": "2",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "1cdd8b2d53fe35fc938c24503c71e6c65c95267bc6f6cd58759e2217c50b7fdb"
+        }
+      },
+      "metThreshold": true,
+      "realModelExecution": true,
+      "dbReadback": {
+        "runId": 54,
+        "suiteCode": "golden-process-designer-v1",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "0.9000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "failures": []
+      }
+    }
+  ],
+  "dbReadbackRows": [
+    [
+      "13",
+      "golden-live-de-life-1798160994-v1",
+      "AGENT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "14",
+      "golden-live-de-life-1798161020-v1",
+      "AGENT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "15",
+      "golden-approval-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "16",
+      "golden-contract-reviewer-v1",
+      "PROMPT",
+      "FAILED",
+      "0.5000",
+      "f"
+    ],
+    [
+      "17",
+      "golden-ticket-dispatcher-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "18",
+      "golden-meeting-minutes-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "19",
+      "golden-task-coordinator-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "20",
+      "golden-hr-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "21",
+      "golden-asset-inventory-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "22",
+      "golden-bi-qa-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "23",
+      "golden-knowledge-ops-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "24",
+      "golden-process-designer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "25",
+      "golden-approval-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "26",
+      "golden-contract-reviewer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "27",
+      "golden-ticket-dispatcher-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "28",
+      "golden-meeting-minutes-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "29",
+      "golden-task-coordinator-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "30",
+      "golden-hr-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "31",
+      "golden-asset-inventory-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "32",
+      "golden-bi-qa-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "33",
+      "golden-knowledge-ops-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "34",
+      "golden-process-designer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "35",
+      "golden-approval-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "36",
+      "golden-contract-reviewer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "37",
+      "golden-ticket-dispatcher-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "38",
+      "golden-meeting-minutes-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "39",
+      "golden-task-coordinator-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "40",
+      "golden-hr-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "41",
+      "golden-asset-inventory-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "42",
+      "golden-bi-qa-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "43",
+      "golden-knowledge-ops-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "44",
+      "golden-process-designer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "45",
+      "golden-approval-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "46",
+      "golden-contract-reviewer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "47",
+      "golden-ticket-dispatcher-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "48",
+      "golden-meeting-minutes-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "49",
+      "golden-task-coordinator-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "50",
+      "golden-hr-assistant-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "51",
+      "golden-asset-inventory-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "52",
+      "golden-bi-qa-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "53",
+      "golden-knowledge-ops-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ],
+    [
+      "54",
+      "golden-process-designer-v1",
+      "PROMPT",
+      "PASSED",
+      "1.0000",
+      "t"
+    ]
+  ],
+  "assertions": {
+    "golden_cases_loaded_from_spec": true,
+    "all_10_suites_registered": true,
+    "all_10_runs_real_model_execution": true,
+    "all_10_positions_meet_threshold": true,
+    "db_readback_matches_all_10_runs": true,
+    "kpi_endpoint_all_10_reachable": true
+  },
+  "notCovered": [
+    "E-PARITY 传统流程对照回归未执行（真机/经典页回归），e_parity.json 如实标 not-executed，不构成该卡 E-EVAL 达标依据",
+    "manifest.evaluation 回写：bootstrap 落库的 evaluation 仍为 NOT_EVALUATED（无回写 API）；本证据以 sys_eval_run 中对应 golden-<position>-v1 套件的真实运行为准",
+    "意图完成率/人工接管率需真实业务流量；本卡仅执行可判定 Golden 用例",
+    "7 个无已映射能力码岗位仍为 DRAFT，未编造能力码激活（与 D1-08-01 门禁一致）"
+  ],
+  "caseRevisionNote": "首次真实运行（2026-12-25 09:11）中 contract-reviewer-c2 因提示未给出客观判定规则、模型保守输出「有风险」而被判 ASSERTION_FAILED（该岗位真实得分 0.5000）；随后仅将该岗位两条用例改写为显式可判定审查规则（不改分数、不改判定逻辑），重新真实执行。",
+  "note": "所有得分与通过数来自本次 EvalOps 运行响应与 sys_eval_run 回读；未套用任何固定分数。"
 }

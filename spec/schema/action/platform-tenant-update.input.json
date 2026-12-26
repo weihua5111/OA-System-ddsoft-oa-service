@@ -1,48 +1,61 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "修改租户动作入参（平台级动作需超级管理员）",
+  "description": "修改租户动作入参（平台级写操作，需平台超级管理员；id 必填，其余字段按传入值更新）",
   "properties": {
-    "tenantId": {
-      "type": "string"
-    },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "租户主键ID，必填"
     },
-    "packageId": {
-      "type": "long"
+    "tenantId": {
+      "type": "string",
+      "description": "租户编号（可选，用于定位与缓存失效）"
     },
     "companyName": {
-      "type": "string"
+      "type": "string",
+      "description": "企业名称"
     },
     "contactUserName": {
-      "type": "string"
+      "type": "string",
+      "description": "联系人"
     },
     "contactPhone": {
-      "type": "string"
-    },
-    "status": {
       "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
+      "description": "联系电话"
+    },
+    "accountCount": {
+      "type": ["string", "integer"],
+      "minimum": -1,
+      "description": "用户名额，-1 不限制；传入时同步配额"
     },
     "maxUsers": {
-      "type": "long",
-      "minimum": -1
+      "type": ["string", "integer"],
+      "minimum": -1,
+      "description": "用户名额（accountCount 别名），-1 不限制"
     },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
+    "licenseNumber": {
+      "type": "string",
+      "description": "统一社会信用代码"
     },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
+    "address": {
+      "type": "string",
+      "description": "地址"
     },
-    "rateLimitPerMinute": {
-      "type": "integer",
-      "minimum": 1
+    "domain": {
+      "type": "string",
+      "description": "域名"
+    },
+    "intro": {
+      "type": "string",
+      "description": "企业简介"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
+    },
+    "expireTime": {
+      "type": "string",
+      "description": "过期时间 yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss"
     }
   },
   "additionalProperties": true

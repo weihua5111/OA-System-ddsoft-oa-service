@@ -1,0 +1,46 @@
+{
+  "action": "hr.leave.submit",
+  "version": "1.0.0",
+  "object_type": "HrLeaveRequest",
+  "display_name": "提交请假申请",
+  "business_definition": "以当前员工身份创建并提交请假单（写操作，需审批；校验假期余额并冻结）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: hr:att:request"
+  ],
+  "effects": [
+    "HrLeaveRequest created and submitted",
+    "leave balance frozen"
+  ],
+  "dry_run": true,
+  "audience": [
+    "hr_admin"
+  ],
+  "permissions": [
+    "hr:att:request"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/hr.leave.submit.input.json",
+  "output_schema": "spec/schema/action/hr.leave.submit.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

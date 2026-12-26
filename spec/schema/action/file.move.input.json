@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "文件ID"
+    },
+    "parentId": {
+      "type": "string",
+      "description": "目标目录ID，空字符串表示根目录"
+    }
+  },
+  "required": [
+    "id",
+    "parentId"
+  ],
+  "additionalProperties": false
+}

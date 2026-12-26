@@ -1,1 +1,31 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["id"],"properties":{"id":{"type":"integer","minimum":1},"tenantId":{"type":"string"}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["noticeTitle"],
+  "properties": {
+    "noticeTitle": {
+      "type": "string",
+      "maxLength": 50,
+      "description": "公告标题，必填，不超过 50 字"
+    },
+    "noticeType": {
+      "type": "string",
+      "enum": ["1", "2"],
+      "description": "公告类型：1 通知 / 2 公告，缺省 2"
+    },
+    "noticeContent": {
+      "type": "string",
+      "description": "公告正文内容"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["0", "1"],
+      "description": "公告状态：0 正常 / 1 关闭，缺省 0"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
+    }
+  },
+  "additionalProperties": true
+}

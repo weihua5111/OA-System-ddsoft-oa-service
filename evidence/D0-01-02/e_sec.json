@@ -1,8 +1,8 @@
 {
   "task": "D0-01-02",
-  "status": "failed",
-  "crossTenantMatrixPassed": false,
-  "crossTenantSuccesses": -1,
+  "status": "passed",
+  "crossTenantMatrixPassed": true,
+  "crossTenantSuccesses": 0,
   "denialAudit": [
     "[TENANT_ACCESS_DENIED]",
     "TENANT_CROSS_DENIED",
@@ -11,6 +11,6 @@
   "checks": {
     "guardFailClosed": true,
     "unitMatrix": true,
-    "dbMatrix": false
+    "dbMatrix": true
   }
 }

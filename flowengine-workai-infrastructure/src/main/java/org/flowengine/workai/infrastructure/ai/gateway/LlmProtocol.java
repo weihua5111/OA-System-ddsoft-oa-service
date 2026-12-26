@@ -10,9 +10,10 @@ import org.flowengine.workai.domain.port.WaStreamListener;
 /**
  * 模型协议适配 SPI：只负责「一次」上游请求的线协议（请求体、状态码分类、响应解析）。
  *
- * <p>重试/退避、限流、超时策略由外层网关统一施加，未来接入 Anthropic 等原生协议时
+ * <p>重试/退避、限流、超时策略由外层网关统一施加，新增原生协议时
  * 只需新增一个实现并按 {@link #type()} 注册，无需重写弹性逻辑。
- * 当前仅有 OpenAI 兼容实现（{@link OpenAiCompatibleProtocol}）。
+ * 当前提供 OpenAI 兼容（{@link OpenAiCompatibleProtocol}）与 Anthropic 原生
+ * （{@link AnthropicProtocol}）两种实现。
  *
  * <p>约定：可重试失败（连接失败/429/5xx，且尚未开始消费流）抛 {@link GatewayRetryableException}；
  * 不可重试失败（4xx/读超时/流中途断开/取消）直接抛 {@code WaChatException}。

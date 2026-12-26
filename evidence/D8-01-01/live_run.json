@@ -1,0 +1,183 @@
+{
+  "task": "D8-01-01",
+  "generatedAt": "2026-12-25T07:15:17+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "draft_ai",
+      "request": {
+        "requestKey": "live-bb349dace5a14d6e"
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "11",
+          "contentType": "ARTICLE",
+          "status": "DRAFT",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "live 草稿 A",
+          "columnCode": "news",
+          "idempotent": false
+        },
+        "ms": 42.75
+      }
+    },
+    {
+      "step": "draft_same_request_key_idempotent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "11",
+          "contentType": "ARTICLE",
+          "status": "DRAFT",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "live 草稿 A",
+          "columnCode": "news",
+          "idempotent": true
+        },
+        "ms": 12.87
+      }
+    },
+    {
+      "step": "draft_xss_payload",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "12",
+          "contentType": "ARTICLE",
+          "status": "DRAFT",
+          "origin": "HUMAN",
+          "aiLabel": "",
+          "title": "alert(1)",
+          "columnCode": "",
+          "idempotent": false
+        },
+        "ms": 40.56
+      },
+      "note": "若请求被全局 XSS 过滤器净化而非被服务层拒绝，如实记录净化后的标题"
+    },
+    {
+      "step": "ai_publish_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_CONTENT_AI_PUBLISH_FORBIDDEN] AI 只能生成草稿，发布需人工审核",
+        "data": null,
+        "ms": 11.48
+      }
+    },
+    {
+      "step": "human_publish",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "11",
+          "contentType": "ARTICLE",
+          "status": "PUBLISHED",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "live 草稿 A",
+          "columnCode": "news",
+          "idempotent": false
+        },
+        "ms": 18.42
+      }
+    },
+    {
+      "step": "offline",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "11",
+          "contentType": "ARTICLE",
+          "status": "OFFLINE",
+          "origin": "AI_DRAFT",
+          "aiLabel": "AI 草稿待人工审核",
+          "title": "live 草稿 A",
+          "columnCode": "news",
+          "idempotent": false
+        },
+        "ms": 38.49
+      }
+    },
+    {
+      "step": "publish_from_offline_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_CONTENT_STATE_INVALID] 当前状态不允许执行该审核动作",
+        "data": null,
+        "ms": 17.87
+      }
+    },
+    {
+      "step": "list_without_valid_token",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "data": null,
+        "ms": 5.81
+      }
+    },
+    {
+      "step": "db_readback",
+      "governanceRows": [
+        [
+          "11",
+          "ARTICLE",
+          "OFFLINE",
+          "AI_DRAFT",
+          "live-bb349dace5a14d6e"
+        ]
+      ],
+      "outboxEvents": [
+        [
+          "D8ContentDrafted",
+          "11",
+          "NEW"
+        ],
+        [
+          "D8ContentPublished",
+          "11",
+          "NEW"
+        ],
+        [
+          "D8ContentOffline",
+          "11",
+          "NEW"
+        ]
+      ],
+      "xssStoredTitles": []
+    }
+  ],
+  "assertions": {
+    "draft_ok": true,
+    "idempotent_replay_ok": true,
+    "xss_neutralized_or_blocked": true,
+    "ai_publish_blocked": true,
+    "human_publish_ok": true,
+    "offline_ok": true,
+    "invalid_state_rejected": true,
+    "unauthenticated_rejected": true,
+    "db_row_persisted": true,
+    "outbox_event_written": true
+  },
+  "notCovered": [
+    "E-EVAL 摘要/推荐质量：需真实模型，本机无 WORKAI_AI_* 凭据",
+    "E-PARITY 栏目权限与经典内容/轮播页对照：需前端真机",
+    "经典 sys_info_content / sys_carousel 联动：当前治理表为独立切片，未接经典表"
+  ]
+}

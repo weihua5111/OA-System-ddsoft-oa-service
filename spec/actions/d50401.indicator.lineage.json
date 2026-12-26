@@ -1,0 +1,46 @@
+{
+  "action": "d50401.indicator.lineage",
+  "version": "1.0.0",
+  "object_type": "D5IndicatorLineageEdge",
+  "display_name": "查询指标血缘上下游",
+  "business_definition": "按指标与方向只读查询指标血缘上下游节点与依赖边",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: indicator:lineage:query"
+  ],
+  "effects": [
+    "只读查询 D5IndicatorLineageEdge，不修改业务状态"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "indicator:lineage:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50401.indicator.lineage.input.json",
+  "output_schema": "spec/schema/action/d50401.indicator.lineage.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 900,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

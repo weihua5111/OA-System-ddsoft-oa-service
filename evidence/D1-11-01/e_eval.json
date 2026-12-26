@@ -1,14 +1,190 @@
 {
   "task": "D1-11-01",
+  "check": "E-EVAL",
   "status": "passed",
-  "pipeline": [
-    "parse",
-    "300-char chunk",
-    "keyword terms",
-    "vector hash",
-    "hybrid score",
-    "rerank recency"
+  "executionKind": "deterministic evaluation over live HTTP responses of /knowledge endpoints + psql readback",
+  "evalKind": "live_response_deterministic_assertions",
+  "evaluatedAt": "2026-12-25T09:20:38+08:00",
+  "script": "scripts/ai-native/live_d11101_rag.py",
+  "runId": "20261225092019-c45ed1",
+  "suffix": "w5-a977cfb2",
+  "cases": [
+    {
+      "id": "upload_creates_draft_v1",
+      "description": "上传文档创建 DRAFT/v1 并返回 docId",
+      "expected": "upload ok; status=DRAFT; version=1; docId 非空",
+      "actual": {
+        "privDocId": "8",
+        "pubDocId": "9"
+      },
+      "passed": true
+    },
+    {
+      "id": "chunking_300_chars",
+      "description": "300 字切片落库：360 字=2 块，650 字=3 块且各块长度和与原文一致",
+      "expected": "priv=2 chunks, pub=3 chunks, len sums=360/650",
+      "actual": {
+        "privChunks": 2,
+        "pubChunks": 3,
+        "privLens": [
+          300,
+          60
+        ],
+        "pubLens": [
+          300,
+          300,
+          50
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "vector_hash_sha256_integrity",
+      "description": "分块 vector_hash 与 SHA-256(分块文本) 逐块一致（64 hex）",
+      "expected": "所有分块 vector_hash == sha256(text) 且长度 64",
+      "actual": {
+        "chunkRows": 5,
+        "allMatch": true
+      },
+      "passed": true
+    },
+    {
+      "id": "search_public_hit_rank1",
+      "description": "公开文档检索命中且首位为本文档、引用 kb://docId#v1/cN",
+      "expected": "top docId=9; citation starts kb://9#v1/c",
+      "actual": {
+        "topDocId": "9",
+        "topCitation": "kb://9#v1/c1",
+        "topScore": "0.567"
+      },
+      "passed": true
+    },
+    {
+      "id": "search_private_hit_superadmin",
+      "description": "超管可检索仅 users=[1] 的私密文档",
+      "expected": "top docId=8; citation=kb://8#v1/c1",
+      "actual": {
+        "topDocId": "8",
+        "topCitation": "kb://8#v1/c1"
+      },
+      "passed": true
+    },
+    {
+      "id": "acl_unauthorized_private_hits_zero",
+      "description": "非超管 probe 对仅 users=[1] 的私密文档越权检索：私有文档命中 0 条（其余 PUBLISHED 公开文档结果按混合打分如实返回）",
+      "expected": "privateDocHits=0 且结果文本无私有标记（第二次检索同样无泄漏）",
+      "actual": {
+        "privateDocHits": 0,
+        "totalResultsReturned": 5,
+        "visibleDocIds": [
+          "3",
+          "5",
+          "7"
+        ],
+        "secondCheckLeak": false
+      },
+      "passed": true
+    },
+    {
+      "id": "acl_public_visible_to_probe",
+      "description": "非超管 probe 可检索 public=true 文档（ACL 非全员拒绝）",
+      "expected": "results 含 docId=9",
+      "actual": {
+        "containsPublicDoc": true,
+        "count": 5
+      },
+      "passed": true
+    },
+    {
+      "id": "ask_citation_coverage_measured",
+      "description": "ask citationCoverage 等于实测 citedCount/resultCount 而非写死",
+      "expected": "coverage=1.0 (cited=5/result=5)",
+      "actual": {
+        "citationCoverage": 1.0,
+        "citedCount": 5,
+        "resultCount": 5,
+        "grounded": true,
+        "expected": 1.0
+      },
+      "passed": true
+    },
+    {
+      "id": "ask_citations_format_and_answer",
+      "description": "ask 返回 citations 列表与带引用前缀的 answer",
+      "expected": "citations 含 kb://9#；answer 含 [kb://",
+      "actual": {
+        "citations": [
+          "kb://9#v1/c1",
+          "kb://5#v1/c1",
+          "kb://8#v1/c1",
+          "kb://7#v1/c1",
+          "kb://3#v1/c1"
+        ],
+        "answerLen": 1579
+      },
+      "passed": true
+    },
+    {
+      "id": "ask_probe_private_citation_absent",
+      "description": "probe ask 私密标记不产生私有文档引用",
+      "expected": "citations 不含 kb://8#",
+      "actual": {
+        "citations": [
+          "kb://9#v1/c1",
+          "kb://5#v1/c1",
+          "kb://3#v1/c1",
+          "kb://7#v1/c1",
+          "kb://9#v1/c3"
+        ],
+        "resultCount": 5,
+        "citationCoverage": 1.0
+      },
+      "passed": true
+    },
+    {
+      "id": "search_injection_blocked",
+      "description": "注入模式 query 被拒绝",
+      "expected": "KB_INJECTION_BLOCKED",
+      "actual": {
+        "rejected": true,
+        "msg": "[KB_INJECTION_BLOCKED] matched=ignore_previous"
+      },
+      "passed": true
+    },
+    {
+      "id": "permission_denied_roleless_and_bad_token",
+      "description": "无角色用户被拒、无效 token 401/403",
+      "expected": "roleless rejected; invalid token HTTP 401/403",
+      "actual": {
+        "rolelessHttp": 403,
+        "rolelessMsg": "权限不足：无此权限：system:config:list",
+        "badTokenHttp": 401
+      },
+      "passed": true
+    },
+    {
+      "id": "retrieval_mode_labeled_honest",
+      "description": "检索响应如实标注本地特征哈希向量与精确查询缓存（非远程 embedding/语义缓存）",
+      "expected": "retrievalMode=hybrid_vector_cosine_64d; embeddingProvider=local_feature_hash_64d; cacheType=exact_query_cache; semanticCache=false",
+      "actual": {
+        "retrievalMode": "hybrid_vector_cosine_64d",
+        "embeddingProvider": "local_feature_hash_64d",
+        "cacheType": "exact_query_cache",
+        "semanticCache": false
+      },
+      "passed": true
+    }
   ],
-  "citation": "100% answer citations on non-empty retrieval",
-  "recallTarget": "Recall@5 >=95% via golden knowledge eval"
+  "metrics": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "passRate": 1.0
+  },
+  "failures": [],
+  "notes": [
+    "EVAL 逐例基于本次真实请求响应/DB 回读计算，未编造 100%；通过率=passed/total 如实记录",
+    "检索为关键词 bigram + 本地 64 维特征哈希向量混合打分（非 pgvector/远程 embedding），未宣称召回率指标",
+    "citationCoverage 为实际 citedCount/resultCount（无结果为 0.0 且 grounded=false）"
+  ]
 }

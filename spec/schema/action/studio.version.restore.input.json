@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "versionId": {
+      "type": "string",
+      "description": "要恢复的版本ID"
+    }
+  },
+  "required": [
+    "versionId"
+  ],
+  "additionalProperties": false
+}

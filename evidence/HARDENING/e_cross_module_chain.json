@@ -1,6 +1,154 @@
 {
   "check": "CROSS-MODULE-E2E",
-  "status": "failed",
-  "error": "workflow-model save 业务响应失败: {\"code\": 500, \"data\": null, \"msg\": \"系统处理异常，请联系管理员\", \"success\": false}",
-  "finishedAt": "2026-12-24T23:09:12"
+  "run": "CHAIN-20261224232242",
+  "baseUrl": "http://localhost:18083",
+  "tenantId": "000000",
+  "startedAt": "2026-12-24T23:22:42",
+  "finishedAt": "2026-12-24T23:22:46",
+  "status": "passed",
+  "steps": [
+    {
+      "step": "login",
+      "ok": true,
+      "at": "2026-12-24T23:22:42",
+      "tenantId": "000000",
+      "expireIn": "604799"
+    },
+    {
+      "step": "leave_approval_todo",
+      "ok": true,
+      "at": "2026-12-24T23:22:42",
+      "modelId": "6",
+      "instanceId": "6",
+      "todoVisible": true,
+      "finalStatus": "APPROVED"
+    },
+    {
+      "step": "notice_event",
+      "ok": true,
+      "at": "2026-12-24T23:22:42",
+      "noticeId": "2136120390056824833",
+      "eventCount": 1,
+      "eventType": "NoticePublished"
+    },
+    {
+      "step": "im_draft",
+      "ok": true,
+      "at": "2026-12-24T23:22:43",
+      "success": true,
+      "projectionId": "4"
+    },
+    {
+      "step": "schedule",
+      "ok": true,
+      "at": "2026-12-24T23:22:43",
+      "success": true,
+      "projectionId": "5"
+    },
+    {
+      "step": "meeting",
+      "ok": true,
+      "at": "2026-12-24T23:22:43",
+      "meetingId": "2136120391277367297",
+      "archived": "ARCHIVED",
+      "projectionId": "6"
+    },
+    {
+      "step": "collab_task_trace",
+      "ok": true,
+      "at": "2026-12-24T23:22:43",
+      "taskId": "29",
+      "projectionId": "7",
+      "traceEvents": 1
+    },
+    {
+      "step": "knowledge",
+      "ok": true,
+      "at": "2026-12-24T23:22:44",
+      "knowledgeId": "1",
+      "sourceTrace": "sourceId:CHAIN-20261224232242-KB;sourceVersion:v1;workflow:6;notice:2136120390056824833;task:29;meeting:2136120391277367297",
+      "listed": 1
+    },
+    {
+      "step": "ops_audit",
+      "ok": true,
+      "at": "2026-12-24T23:22:44",
+      "diagnoseKeys": [
+        "heapMaxMb",
+        "heapUsedMb",
+        "onlineUsers",
+        "readOnly",
+        "service",
+        "suggestions",
+        "uptimeSeconds"
+      ],
+      "opsEventCount": 1
+    }
+  ],
+  "dbChecks": {
+    "outbox": [
+      {
+        "eventType": "D2CollabTaskTransitioned",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D2ImReplyDrafted",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D2MeetingArchived",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D2ScheduleCreated",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D3WorkflowInstanceApproved",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D3WorkflowInstanceStarted",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D3WorkflowModelPublished",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D3WorkflowModelSaved",
+        "rows": 1,
+        "eventIdMatched": 1
+      },
+      {
+        "eventType": "D8KnowledgeRegistered",
+        "rows": 1,
+        "eventIdMatched": 1
+      }
+    ],
+    "requiredEvents": [
+      "D2CollabTaskTransitioned",
+      "D2ImReplyDrafted",
+      "D2MeetingArchived",
+      "D2ScheduleCreated",
+      "D3WorkflowInstanceApproved",
+      "D3WorkflowInstanceStarted",
+      "D3WorkflowModelPublished",
+      "D3WorkflowModelSaved",
+      "D8KnowledgeRegistered"
+    ],
+    "missingEvents": [],
+    "eventIdMismatched": [],
+    "noticeEventRows": 1,
+    "workflowStatus": "APPROVED",
+    "knowledgeRows": 1
+  },
+  "notes": "一次性克隆库执行；未写入现有业务库 postgres。"
 }

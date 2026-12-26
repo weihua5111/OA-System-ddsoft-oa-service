@@ -22,6 +22,12 @@ public interface StudioProjectRepository {
     PageResult<StudioProject> selectPage(int pageNum, int pageSize, String projectName,
                                          String projectType, String starred, Long userId);
 
+    /**
+     * 查询用户可访问的项目（本人创建或项目成员），按更新时间倒序，最多 limit 条。
+     * 供 Studio AI 只读查询复用统一的成员权限口径，避免在能力处理器中直写 SQL。
+     */
+    List<StudioProject> selectAccessibleList(String projectName, Long userId, int limit);
+
     /** 根据ID查询（已过滤逻辑删除） */
     StudioProject selectById(Long id);
 

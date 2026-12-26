@@ -1,15 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "切换租户上下文出参",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "activeTenantId": {
+      "type": "string",
+      "description": "切换后生效的动态租户编号"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "目标租户编号（兼容字段）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

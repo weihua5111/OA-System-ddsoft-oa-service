@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "PUBLISH",
+        "EXPORT"
+      ]
+    },
+    "releaseLabel": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "pageId": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "projectId",
+    "kind"
+  ]
+}

@@ -116,7 +116,12 @@ public class SysNoticeServiceImpl implements ISysNoticeService {
         if (notice.getTenantId() == null) {
             notice.setTenantId(TenantHelper.getTenantId());
         }
-        return baseMapper.insert(notice);
+        int rows = baseMapper.insert(notice);
+        if (rows > 0 && bo != null) {
+            // 回填生成主键，公告事件流据此关联 aggregate_id，避免事件成为孤儿记录。
+            bo.setNoticeId(notice.getNoticeId());
+        }
+        return rows;
     }
 
     /**

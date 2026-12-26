@@ -1,6 +1,8 @@
 {
   "task": "D3-01-03",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅源码与契约静态核对，未执行真机浏览器/经典页 Parity 回归",
   "sharedPort": "D3WfAiOrchestrationGovernanceController.java -> D3WfAiOrchestrationActionPort.java -> D3WfAiOrchestrationActionService.java",
   "compatibility": "经典 HCI 与 Agent 共用同一 ActionPort，意图与审计一致",
   "method": "源码与契约静态核对；未执行真机浏览器 Parity"

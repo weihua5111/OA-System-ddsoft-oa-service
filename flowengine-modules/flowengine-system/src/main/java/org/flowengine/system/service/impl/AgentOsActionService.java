@@ -14,6 +14,7 @@ import org.flowengine.system.domain.SysAgentOsTask;
 import org.flowengine.system.mapper.SysAgentOsDeadLetterMapper;
 import org.flowengine.system.mapper.SysAgentOsStepMapper;
 import org.flowengine.system.mapper.SysAgentOsTaskMapper;
+import org.flowengine.system.service.ActionGatewayActionPort;
 import org.flowengine.system.service.AgentOsActionPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,8 @@ public class AgentOsActionService implements AgentOsActionPort {
     private final SysAgentOsStepMapper stepMapper;
     private final ObjectMapper objectMapper;
     private final SysAgentOsDeadLetterMapper deadLetterMapper;
+    /** 步骤声明了 actionBindings 时，真实执行统一委派 Action 网关（Manifest/权限/Policy/风险/幂等/审计）。 */
+    private final ActionGatewayActionPort actionGateway;
     private static final int TOKEN_CAP = 200_000;
     private static final BigDecimal COST_CAP = new BigDecimal("100");
     private static final long TIME_CAP_MS = 600_000L;
@@ -115,6 +118,16 @@ public class AgentOsActionService implements AgentOsActionPort {
             }
             SysAgentOsStep ready = nextReady(steps);
             if (ready == null) {
+                LocalDateTime retryAt = nextRetryAt(steps);
+                if (retryAt != null) {
+                    // 退避窗口未到：不再在事务内阻塞 sleep，交回调用方按 nextAttemptAt 再次驱动。
+                    t.setStatus("RUNNING");
+                    touch(t);
+                    Map<String, Object> waiting = getTask(taskId);
+                    waiting.put("retryScheduled", true);
+                    waiting.put("nextAttemptAt", retryAt);
+                    return waiting;
+                }
                 t.setStatus("FAILED");
                 t.setEscalation("human_review");
                 t.setResultJson(write(Map.of("error", "no_ready_step", "planVersion", t.getPlanVersion())));
@@ -208,7 +221,8 @@ public class AgentOsActionService implements AgentOsActionPort {
         }
         Map<String, Object> inputs = inputs(t);
         inputs.put("approved", true);
-        if ("EXCEEDED".equals(t.getBudgetStatus())) {
+        boolean budgetHold = "EXCEEDED".equals(t.getBudgetStatus());
+        if (budgetHold) {
             // 人工确认后显式覆盖预算门禁，仍保留 degraded 标记与审计。
             t.setBudgetStatus("HUMAN_OVERRIDE");
             t.setDegraded(true);
@@ -217,10 +231,19 @@ public class AgentOsActionService implements AgentOsActionPort {
         Map<String, Object> g = parse(t.getGraphJson());
         g.put("inputs", inputs);
         t.setGraphJson(write(g));
-        waiting.setStatus("SUCCEEDED");
-        waiting.setOutputJson(write(Map.of("approved", true, "comment", comment == null ? "" : comment)));
-        waiting.setFinishedAt(LocalDateTime.now());
-        touchStep(waiting);
+        if (budgetHold) {
+            // 预算挂起不是人工确认步骤：人工覆盖预算后该步骤回到 PENDING 真正执行，不得伪造为已完成。
+            waiting.setStatus("PENDING");
+            waiting.setError(null);
+            waiting.setStartedAt(null);
+            waiting.setFinishedAt(null);
+            touchStep(waiting);
+        } else {
+            waiting.setStatus("SUCCEEDED");
+            waiting.setOutputJson(write(Map.of("approved", true, "comment", comment == null ? "" : comment)));
+            waiting.setFinishedAt(LocalDateTime.now());
+            touchStep(waiting);
+        }
         t.setResultJson(null);
         t.setEscalation(null);
         t.setStatus("RUNNING");
@@ -294,6 +317,7 @@ public class AgentOsActionService implements AgentOsActionPort {
         s.setSpanId(spanId());
         s.setStartedAt(start);
         s.setError(null);
+        s.setBackoffMs(0L);
         touchStep(s);
         int tokens = estimateTokens(s.getAction());
         BigDecimal cost = estimateCost(s.getAction());
@@ -330,6 +354,8 @@ public class AgentOsActionService implements AgentOsActionPort {
             taskMapper.updateById(t);
             s.setStatus("PENDING");
             s.setAttempt(0);
+            s.setBackoffMs(0L);
+            s.setFinishedAt(null);
             touchStep(s);
             return true;
         } catch (Exception e) {
@@ -342,7 +368,8 @@ public class AgentOsActionService implements AgentOsActionPort {
                 s.setBackoffMs(backoff);
                 s.setStatus("PENDING");
                 touchStep(s);
-                try { Thread.sleep(backoff); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+                // 退避不再用 Thread.sleep 阻塞事务（会长时间占用数据库连接）；
+                // 改为记录 backoffMs + finishedAt，由 nextReady/nextRetryAt 在下一次驱动时判定。
             } else {
                 s.setStatus("FAILED");
                 touchStep(s);
@@ -358,6 +385,11 @@ public class AgentOsActionService implements AgentOsActionPort {
         out.put("step", s.getStepKey());
         out.put("action", action);
         out.put("taskId", t.getTaskId());
+        // 步骤显式绑定真实能力码时，委派 Action 网关执行（Manifest/权限/Policy/风险/幂等/审计）。
+        Map<String, Object> binding = actionBinding(inputs, s);
+        if (binding != null) {
+            return executeBoundAction(t, s, binding, inputs, out);
+        }
         switch (action) {
             case "understand" -> {
                 out.put("summary", t.getGoal().length() > 120 ? t.getGoal().substring(0, 120) : t.getGoal());
@@ -384,7 +416,10 @@ public class AgentOsActionService implements AgentOsActionPort {
                 out.put("confidence", 0.86);
             }
             case "execute" -> {
-                out.put("executed", true);
+                // 未绑定真实能力码时不得声称已执行：如实标记未落地，由 Critic/调用方决定是否升级人工。
+                out.put("executed", false);
+                out.put("executionMode", "unbound-no-action");
+                out.put("requiresActionBinding", true);
                 out.put("queue", "general");
                 out.put("confidence", 0.9);
             }
@@ -411,6 +446,48 @@ public class AgentOsActionService implements AgentOsActionPort {
                 out.put("confidence", 0.8);
             }
         }
+        return out;
+    }
+
+    /** 读取步骤的真实能力码绑定：inputs.actionBindings[stepKey 或 action] = {actionCode, args, execute}。 */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> actionBinding(Map<String, Object> inputs, SysAgentOsStep s) {
+        Object raw = inputs == null ? null : inputs.get("actionBindings");
+        if (!(raw instanceof Map<?, ?> m)) return null;
+        Object byStep = m.get(s.getStepKey());
+        Object byAction = m.get(s.getAction());
+        Object v = byStep != null ? byStep : byAction;
+        if (!(v instanceof Map<?, ?> bm)) return null;
+        Object code = bm.get("actionCode") != null ? bm.get("actionCode") : bm.get("action");
+        if (code == null || String.valueOf(code).isBlank()) return null;
+        Map<String, Object> binding = new LinkedHashMap<>((Map<String, Object>) bm);
+        binding.put("actionCode", String.valueOf(code));
+        return binding;
+    }
+
+    /** 绑定步骤真实执行：统一走 Action 网关；网关拒绝按失败处理（进入重试/死信），不允许静默成功。 */
+    private Map<String, Object> executeBoundAction(SysAgentOsTask t, SysAgentOsStep s, Map<String, Object> binding,
+                                                   Map<String, Object> inputs, Map<String, Object> out) {
+        if (actionGateway == null) {
+            throw new ServiceException("[AGENT_GATEWAY_UNAVAILABLE] 步骤已绑定能力码但 Action 网关未装配: " + binding.get("actionCode"));
+        }
+        String code = String.valueOf(binding.get("actionCode"));
+        Map<String, Object> args = new LinkedHashMap<>();
+        if (binding.get("args") instanceof Map<?, ?> am) am.forEach((k, v) -> args.put(String.valueOf(k), v));
+        boolean execute = Boolean.TRUE.equals(binding.get("execute"));
+        String requestKey = "agent-os-" + t.getTaskId() + "-" + s.getStepKey() + "-a" + s.getAttempt();
+        Map<String, Object> gw = actionGateway.invoke(code, null, args, requestKey,
+            "agent-os:" + t.getTaskId(), true, null, !execute);
+        String status = String.valueOf(gw == null ? "FAILED" : gw.get("status"));
+        if ("FAILED".equals(status)) {
+            throw new ServiceException("[AGENT_ACTION_DENIED] " + code + " -> "
+                + (gw == null ? "empty" : gw.get("code") + ":" + gw.get("message")));
+        }
+        out.put("executionMode", "DRY_RUN".equals(status) ? "dry-run" : "execute");
+        out.put("executed", !"DRY_RUN".equals(status));
+        out.put("boundAction", code);
+        out.put("gateway", gw);
+        out.put("confidence", 0.93);
         return out;
     }
 
@@ -478,7 +555,7 @@ public class AgentOsActionService implements AgentOsActionPort {
             Map<String, Object> node = new LinkedHashMap<>();
             node.put("key", s.getStepKey());
             node.put("action", s.getAction());
-            node.put("dependsOn", parse(s.getDependsOn()));
+            node.put("dependsOn", parseList(s.getDependsOn()));
             graph.add(node);
         }
         Map<String, Object> g = parse(t.getGraphJson());
@@ -491,13 +568,34 @@ public class AgentOsActionService implements AgentOsActionPort {
     private SysAgentOsStep nextReady(List<SysAgentOsStep> steps) {
         Map<String, String> byKey = new LinkedHashMap<>();
         for (SysAgentOsStep s : steps) byKey.put(s.getStepKey(), s.getStatus());
+        LocalDateTime now = LocalDateTime.now();
         for (SysAgentOsStep s : steps) {
             if (!"PENDING".equals(s.getStatus())) continue;
+            if (retryAt(s, now) != null) continue; // 退避窗口未到
             List<?> list = parseList(s.getDependsOn());
             boolean ok = list.stream().allMatch(d -> "SUCCEEDED".equals(byKey.get(String.valueOf(d))));
             if (ok) return s;
         }
         return null;
+    }
+
+    /** 仍在退避窗口内的 PENDING 步骤的最早可重试时间；没有则返回 null。 */
+    private LocalDateTime nextRetryAt(List<SysAgentOsStep> steps) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime earliest = null;
+        for (SysAgentOsStep s : steps) {
+            if (!"PENDING".equals(s.getStatus())) continue;
+            LocalDateTime at = retryAt(s, now);
+            if (at != null && (earliest == null || at.isBefore(earliest))) earliest = at;
+        }
+        return earliest;
+    }
+
+    private LocalDateTime retryAt(SysAgentOsStep s, LocalDateTime now) {
+        if (s.getAttempt() == null || s.getAttempt() <= 0) return null;
+        if (s.getBackoffMs() == null || s.getBackoffMs() <= 0 || s.getFinishedAt() == null) return null;
+        LocalDateTime at = s.getFinishedAt().plusNanos(s.getBackoffMs() * 1_000_000L);
+        return at.isAfter(now) ? at : null;
     }
 
     private List<?> parseList(String json) {
@@ -525,6 +623,7 @@ public class AgentOsActionService implements AgentOsActionPort {
         m.put("startedAt", s.getStartedAt());
         m.put("finishedAt", s.getFinishedAt());
         m.put("backoffMs", s.getBackoffMs());
+        m.put("nextAttemptAt", retryAt(s, LocalDateTime.now()));
         m.put("timeoutMs", s.getTimeoutMs());
         m.put("tokensUsed", s.getTokensUsed());
         m.put("costUsed", s.getCostUsed());
@@ -665,6 +764,12 @@ public class AgentOsActionService implements AgentOsActionPort {
         touch(t);
         SysAgentOsStep active = steps.stream().filter(s -> "PENDING".equals(s.getStatus()) || "FAILED".equals(s.getStatus()))
             .findFirst().orElse(null);
+        // 预算挂起必须同步一个 WAITING_HUMAN 步骤，否则 /resume 会因找不到挂起点（AGENT_NO_WAITING_STEP）而无法恢复。
+        if (active != null) {
+            active.setStatus("WAITING_HUMAN");
+            active.setError(null);
+            touchStep(active);
+        }
         recordDeadLetter(t, active, reason, active == null ? 0 : active.getAttempt(), Map.of("reason", reason));
     }
 

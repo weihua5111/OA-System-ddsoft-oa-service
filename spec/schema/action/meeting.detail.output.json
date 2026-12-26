@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "meetingId",
+    "code",
+    "title",
+    "type",
+    "status",
+    "useDate",
+    "startTime",
+    "endTime",
+    "host",
+    "content",
+    "roomId"
+  ],
+  "properties": {
+    "meetingId": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "useDate": {
+      "type": "string"
+    },
+    "startTime": {
+      "type": "string"
+    },
+    "endTime": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "roomId": {}
+  },
+  "additionalProperties": true
+}

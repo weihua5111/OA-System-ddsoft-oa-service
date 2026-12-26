@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.application.dto.StudioEventBatchRequest;
 import org.flowengine.studio.domain.model.entity.StudioEvent;
 import org.flowengine.studio.domain.model.entity.StudioPage;
@@ -93,6 +94,25 @@ public class StudioEventApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public List<StudioEvent> batchSave(StudioEventBatchRequest req) {
+        return batchSave(req, null, null, false);
+    }
+
+    /**
+     * 显式身份批量提交本页事件变更（AI Action 审批通过后以申请人身份执行一次）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public List<StudioEvent> batchSaveOwned(String tenantId, Long userId, boolean admin,
+                                            StudioEventBatchRequest req) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "StudioEventApplicationService.batchSaveOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        return batchSave(req, userId, admin, true);
+    }
+
+    private List<StudioEvent> batchSave(StudioEventBatchRequest req, Long actorId, Boolean admin,
+                                        boolean owned) {
         if (req == null) {
             throw new ServiceException("请求体不能为空");
         }
@@ -100,14 +120,18 @@ public class StudioEventApplicationService {
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
         assertPageInProject(pageId, projectId);
         // R2-F-21：页面属于项目之外，再经 StudioAccessGuard 校验当前用户对项目的归属
-        studioAccessGuard.assertAccessible(projectId);
+        if (owned) {
+            studioAccessGuard.assertAccessibleOwned(projectId, actorId, admin);
+        } else {
+            studioAccessGuard.assertAccessible(projectId);
+        }
         List<StudioEventUpsertGuard> upserts = normalizeUpserts(req);
         List<Long> deleteIds = parseIdList(req.getDeleteIds(), "删除事件ID");
         if (deleteIds.isEmpty() && upserts.isEmpty()) {
             return List.of();
         }
 
-        String userId = LoginHelper.getUserIdStr();
+        String userId = owned ? String.valueOf(actorId) : LoginHelper.getUserIdStr();
         LocalDateTime now = LocalDateTime.now();
 
         // 一次拉齐 delete + update 涉及的行，避免 N+1。

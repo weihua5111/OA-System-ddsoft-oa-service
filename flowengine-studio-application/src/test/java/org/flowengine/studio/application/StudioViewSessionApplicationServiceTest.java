@@ -39,7 +39,7 @@ class StudioViewSessionApplicationServiceTest {
     void setUp() {
         loginHelper = mockStatic(LoginHelper.class);
         loginHelper.when(LoginHelper::getUserId).thenReturn(1001L);
-        service = new StudioViewSessionApplicationService(repo);
+        service = new StudioViewSessionApplicationService(repo, mock(StudioPageApplicationService.class));
     }
 
     @AfterEach

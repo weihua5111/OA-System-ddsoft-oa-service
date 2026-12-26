@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "fileId",
+    "fileName",
+    "fileSize",
+    "fileType",
+    "suffix",
+    "href",
+    "path",
+    "description",
+    "tags",
+    "public",
+    "downloads",
+    "browseCount",
+    "createBy",
+    "createTime"
+  ],
+  "properties": {
+    "fileId": {
+      "type": "string"
+    },
+    "fileName": {
+      "type": "string"
+    },
+    "fileSize": {},
+    "fileType": {
+      "type": "string"
+    },
+    "suffix": {
+      "type": "string"
+    },
+    "href": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "string"
+    },
+    "public": {
+      "type": "boolean"
+    },
+    "downloads": {},
+    "browseCount": {},
+    "createBy": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -7,14 +7,18 @@ import org.flowengine.workai.application.dto.WaModelView;
 import org.flowengine.workai.domain.error.WaChatException;
 import org.flowengine.workai.domain.model.WaChatMessage;
 import org.flowengine.workai.domain.model.WaProviderConfig;
+import org.flowengine.workai.domain.port.PromptResolvePort;
 import org.flowengine.workai.domain.port.WaChatProvider;
 import org.flowengine.workai.domain.port.WaProviderCatalog;
 import org.flowengine.workai.domain.port.WaStreamListener;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 对话编排：选模型 → 拼上下文 → 交给供应商端口。
@@ -32,8 +36,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WorkAiChatService {
 
+    /** D1-12-02：系统提示词注册编码；无已发布版本时回落到 flowengine.workai.system-prompt 配置。 */
+    private static final String PROMPT_CODE_CHAT_SYSTEM = "workai.chat.system";
+
     private final WaProviderCatalog providerCatalog;
     private final WaChatProvider chatProvider;
+
+    /** D1-12-02 Prompt/Skill 解析 SPI（非 final 以保持既有单测构造签名；缺失时安全回落配置提示词）。 */
+    @Autowired(required = false)
+    private ObjectProvider<PromptResolvePort> promptResolveProvider;
 
     @Value("${flowengine.workai.system-prompt:}")
     private String systemPrompt;
@@ -117,7 +128,7 @@ public class WorkAiChatService {
      */
     private List<WaChatMessage> buildMessages(WaChatCommand command) {
         List<WaChatMessage> result = new ArrayList<>();
-        String system = systemPrompt == null ? "" : systemPrompt.trim();
+        String system = resolveSystemPrompt(command);
         if (!system.isEmpty()) {
             StringBuilder withSkill = new StringBuilder(system);
             if (command.skillLabel() != null && !command.skillLabel().isBlank()) {
@@ -150,5 +161,36 @@ public class WorkAiChatService {
         result.addAll(kept);
         result.add(current);
         return result;
+    }
+
+    /**
+     * D1-12-02：优先解析已发布（ACTIVE/GRAY）Prompt；无已发布版本/解析器缺失时
+     * 安全回落到 {@code flowengine.workai.system-prompt} 配置，并在日志如实标注回落。
+     * 解析成功时 system 侧已把 version/checksum 写入 sys_ops_action_event(prompt.resolve) 追踪。
+     */
+    private String resolveSystemPrompt(WaChatCommand command) {
+        PromptResolvePort resolver = promptResolveProvider == null ? null : promptResolveProvider.getIfAvailable();
+        String fallbackReason = resolver == null ? "prompt_resolver_unavailable" : "no_published_prompt";
+        if (resolver != null) {
+            String bucketKey = "wa:" + (command.providerKey() == null ? "" : command.providerKey())
+                    + ":" + (command.modelKey() == null ? "" : command.modelKey());
+            try {
+                Map<String, Object> resolved = resolver.resolve(null, PROMPT_CODE_CHAT_SYSTEM, bucketKey);
+                Object contentObj = resolved == null ? null : resolved.get("content");
+                String content = contentObj == null ? null : String.valueOf(contentObj);
+                if (content != null && !content.isBlank()) {
+                    log.debug("[WorkAi] prompt 解析命中注册中心，code={} version={} checksum={} source={}",
+                            PROMPT_CODE_CHAT_SYSTEM, resolved.get("version"), resolved.get("checksum"),
+                            resolved.get("source"));
+                    return content.trim();
+                }
+            } catch (RuntimeException e) {
+                fallbackReason = "prompt_resolve_error";
+            }
+        }
+        String configured = systemPrompt == null ? "" : systemPrompt.trim();
+        log.info("[WorkAi] prompt 回落默认配置提示词：code={} fallback=true reason={}",
+                PROMPT_CODE_CHAT_SYSTEM, fallbackReason);
+        return configured;
     }
 }

@@ -23,7 +23,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class AiModelAppService {
 
-    private static final List<String> MODEL_TYPES = List.of("CHAT", "EMBEDDING");
+    // 20261225-chenweihua：与方案对齐四类模型实例，RERANK/VISION 供重排与多模态场景按类型登记
+    private static final List<String> MODEL_TYPES = List.of("CHAT", "EMBEDDING", "RERANK", "VISION");
 
     private final AiModelAgentRepository repo;
     private final AiLlmGateway gateway;
@@ -34,6 +35,24 @@ public class AiModelAppService {
     }
 
     // ---- 厂商 ----
+    /** 可配置的模型协议类型（从网关注册表取，避免前端与后端协议清单漂移） */
+    public List<Map<String, Object>> supportedProtocols() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (String type : gateway.supportedProtocols()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("type", type);
+            if ("ANTHROPIC".equalsIgnoreCase(type)) {
+                item.put("label", "Anthropic Messages 原生协议");
+                item.put("baseUrlHint", "https://api.anthropic.com（自动拼接 /v1/messages）");
+            } else {
+                item.put("label", "OpenAI 兼容协议");
+                item.put("baseUrlHint", "https://api.example.com/v1（自动拼接 /chat/completions）");
+            }
+            out.add(item);
+        }
+        return out;
+    }
+
     public List<Map<String, Object>> providers(AiContext ctx) {
         return repo.listProviders(ctx.tenantId()).stream().map(AiModelAppService::providerView).toList();
     }
@@ -53,10 +72,20 @@ public class AiModelAppService {
         }
         String type = AiJson.trimStr(body, "type").toUpperCase(Locale.ROOT);
         if (type.isEmpty()) {
-            type = "OPENAI";
+            type = "OPENAI_COMPATIBLE";
         }
-        if (!"OPENAI".equals(type)) {
-            throw new ServiceException("[AI_PROVIDER_004] 当前仅支持 OpenAI 兼容协议");
+        // 页面（ProviderTab）发 OPENAI，协议注册表认 OPENAI_COMPATIBLE：统一按兼容协议落库，
+        // 否则页面建出的厂商一连接测试就被拒（2026-12-25 实测：暂不支持的模型协议：OPENAI）。
+        if ("OPENAI".equals(type)) {
+            type = "OPENAI_COMPATIBLE";
+        }
+        if ("ANTHROPIC_MESSAGES".equals(type)) {
+            type = "ANTHROPIC";
+        }
+        // 20261225-chenweihua：协议类型以网关注册表为准，新增原生协议无需改这里的白名单
+        if (!gateway.supportedProtocols().contains(type)) {
+            throw new ServiceException("[AI_PROVIDER_004] 暂不支持的模型协议：" + type
+                    + "（当前支持：" + String.join(" / ", gateway.supportedProtocols()) + "）");
         }
         String status = "1".equals(AiJson.str(body, "status", "0")) ? "1" : "0";
         int timeout = Math.max(5, Math.min(300, AiJson.intVal(body, "timeoutSeconds", 60)));
@@ -132,7 +161,7 @@ public class AiModelAppService {
             modelType = id == null ? "CHAT" : findModel(ctx, id).modelType();
         }
         if (!MODEL_TYPES.contains(modelType)) {
-            throw new ServiceException("[AI_MODEL_003] 模型类型仅支持 CHAT / EMBEDDING");
+            throw new ServiceException("[AI_MODEL_003] 模型类型仅支持 CHAT / EMBEDDING / RERANK / VISION");
         }
         String displayName = AiJson.trimStr(body, "displayName");
         if (displayName.isEmpty()) {

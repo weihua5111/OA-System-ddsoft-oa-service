@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "description": "任务ID"
+    },
+    "title": {
+      "type": "string",
+      "description": "检查项标题，不超过255字（与库列宽一致）"
+    },
+    "subTaskId": {
+      "type": "string",
+      "description": "关联的直接子任务ID（必填，只能挂本任务的直接子任务）"
+    },
+    "checkCycle": {
+      "type": "string",
+      "description": "检查周期 DAILY/WEEKLY/BIWEEKLY/MONTHLY/ONCE，可空，默认 WEEKLY"
+    },
+    "dueDate": {
+      "type": "string",
+      "description": "截止日期 yyyy-MM-dd，可空"
+    }
+  },
+  "required": [
+    "taskId",
+    "title",
+    "subTaskId"
+  ],
+  "additionalProperties": false
+}

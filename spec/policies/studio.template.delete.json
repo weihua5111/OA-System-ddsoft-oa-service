@@ -1,0 +1,15 @@
+{
+  "policy": "studio.template.delete",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D3StudioProject"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'studio:template:delete'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：studio:template:delete，无法执行 studio.template.delete",
+  "audit": true
+}

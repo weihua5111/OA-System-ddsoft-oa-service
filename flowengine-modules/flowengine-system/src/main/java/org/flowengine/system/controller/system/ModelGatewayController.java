@@ -10,5 +10,6 @@ public class ModelGatewayController {
     @SaCheckPermission("system:config:list") @PostMapping("/route") public R<Map<String,Object>> route(@RequestBody Map<String,Object> b){return R.ok(port.route(str(b.get("capability")),Boolean.TRUE.equals(b.get("sensitiveData")),str(b.get("requiredRegion"))));}
     @SaCheckPermission("system:config:edit") @PostMapping("/invoke") public R<Map<String,Object>> invoke(@RequestBody Map<String,Object> b){return R.ok(port.invoke(b));}
     @SaCheckPermission("system:config:list") @GetMapping("/usage") public R<Map<String,Object>> usage(@RequestParam(required=false) String agentCode,@RequestParam(required=false) Long taskId){return R.ok(port.usageSummary(agentCode,taskId));}
+    @SaCheckPermission("system:config:list") @GetMapping("/decisions/replay") public R<Map<String,Object>> replayDecision(@RequestParam String correlationId){return R.ok(port.replayDecision(correlationId));}
     private String str(Object o){return o==null?null:String.valueOf(o);}
 }

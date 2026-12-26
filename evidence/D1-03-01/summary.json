@@ -1,26 +1,130 @@
 {
   "task": "D1-03-01",
   "status": "passed",
-  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:58:27+08:00",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T09:19:01+08:00",
   "checks": [
     {
       "name": "d10301-action-manifest-gateway",
       "ok": true,
-      "output": "Action Manifest runtime verified: 83 v5.0 contracts, OaActionGateway upgraded, Java/TS SDK, unit 7/7 PASS"
+      "output": "Action Manifest runtime verified: 191 v5.0 contracts, OaActionGateway upgraded, Java/TS SDK, unit 18/18 PASS"
     }
   ],
   "evidenceSummary": {
     "e_contract": "passed",
     "e_doc": "passed",
-    "e_perf": "passed",
+    "e_perf": "measured_budget_exceeded",
     "e_trace": "passed",
-    "e_unit": "passed"
+    "e_unit": "passed",
+    "e_verify": "passed"
   },
-  "evidenceGrade": "E-B",
-  "method": "verify_d10301 源码 Token + spec 校验 + 真实 surefire 单测 7/7",
+  "evidenceGrade": "E-A",
+  "method": "真实运行取证：javac 编译 Java SDK 示例（exit=0，产出 2 个 .class，见 sdk_classes_d10301）；真实 HTTP 调用 8083 在线服务测量 GET /action/manifest、manifest 详情、/action/stats、/action/audit、4 线程并发、网关开销交替成对 30 轮（direct/dryRun/full）、TTL 重调用（e_perf.executionKind=live_http_perf）；全部 214 次 HTTP 最终成功（含 37 次 429 退避重试）；网关开销预算未达成（full p50 58.64ms vs direct 27.0ms，117.19% > 10%）如实记录",
   "evidenceConfidence": "high",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_perf.json 无实测值（只有 TTL/预算配置）；e_doc.json 的 javaSdkCompiles=true 为脚本硬编码字面量，无 SDK 编译日志"
+  "gradedAt": "2026-12-25",
+  "gradedBy": "证据复核（2026-12-25）：按 v5.2 B.5 由 E-A 收敛为 E-B；2026-12-25 真实运行补齐后升级回 E-A",
+  "overclaim": null,
+  "upgrade": {
+    "at": "2026-12-25T09:19:01+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "runId": "20261225091723",
+    "script": "scripts/ai-native/live_d10301_perf_sdk.py",
+    "evidenceFiles": [
+      "evidence/D1-03-01/e_doc.json",
+      "evidence/D1-03-01/e_perf.json",
+      "evidence/D1-03-01/live_e_perf.json",
+      "evidence/D1-03-01/sdk_classes_d10301"
+    ],
+    "coversOverclaim": "e_perf.json 改为真实 HTTP 测量产物（含每次样本与 p50/p95）；e_doc.json 记录真实 javac 命令、退出码、stderr 与 .class 清单",
+    "residual": "网关开销 <10% 预算实测未达成（117.19%），不改变「真实运行产生证据」判级，但预算目标未满足需后续优化"
+  },
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:19:01+08:00",
+    "endpoint": "/action/manifest",
+    "dims": {
+      "PERF": "measured_budget_exceeded",
+      "DOC": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 PERF 运行层证据；端点 /action/manifest",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_perf.json 无实测值（只有 TTL/预算配置）；e_doc.json 的 javaSdkCompiles=true 为脚本硬编码字面量，无 SDK 编译日志"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:19:01+08:00",
+    "runId": "20261225091723",
+    "base": "http://127.0.0.1:8083",
+    "scripts": [
+      "scripts/ai-native/live_d10301_perf_sdk.py"
+    ],
+    "evidenceFiles": [
+      "evidence/D1-03-01/e_doc.json",
+      "evidence/D1-03-01/e_perf.json",
+      "evidence/D1-03-01/live_e_perf.json",
+      "evidence/D1-03-01/live_e_contract.json",
+      "evidence/D1-03-01/live_e_trace.json"
+    ],
+    "dims": {
+      "E-DOC": "passed",
+      "E-PERF": "measured_budget_exceeded",
+      "E-CONTRACT": "passed(earlier run)",
+      "E-TRACE": "passed(earlier run)"
+    },
+    "observed": {
+      "javacExitCode": 0,
+      "classFiles": 2,
+      "manifestList": {
+        "requests": 20,
+        "successes": 20,
+        "p50Ms": 36.11,
+        "p95Ms": 265.5,
+        "retry429": 13
+      },
+      "manifestDetail": {
+        "p50Ms": 11.08,
+        "p95Ms": 15.96
+      },
+      "concurrentManifestDetail": {
+        "requests": 32,
+        "successes": 32,
+        "errors": 0,
+        "p50Ms": 12.99,
+        "p95Ms": 115.38,
+        "throughputRps": 15.04,
+        "retry429": 4
+      },
+      "gatewayOverhead": {
+        "directP50Ms": 27.0,
+        "gatewayDryRunP50Ms": 25.59,
+        "gatewayFullP50Ms": 58.64,
+        "pairedFullMinusDirectMedianMs": 20.39,
+        "pairedCount": 30,
+        "overheadPercentVsDirect": 117.19,
+        "budgetRatio": 0.1,
+        "budgetMet": false
+      },
+      "ttl": {
+        "idleSeconds": 31,
+        "postTtlHttp": 200,
+        "postTtlDetailCallMs": 17.27
+      },
+      "httpSummary": {
+        "requests": 214,
+        "success": 214,
+        "error": 0,
+        "rateLimited429Retries": 37
+      }
+    },
+    "notCovered": [
+      "网关开销 <10% 预算未达成：交替成对 30 轮实测 full p50 58.64ms vs direct 27.0ms（+117.19%），budgetMet=false",
+      "浏览器/前端页面未纳入本卡 PERF 证据（browserE2e 非本卡声明维度）",
+      "并行会话共享 admin 单用户令牌桶导致 37 次 429 退避重试，时延含并行负载抖动"
+    ],
+    "evidenceGradeNote": "真实 javac 与真实 HTTP 测量产物已落盘并覆盖原 overclaim 指出的两项缺口；预算未达成如实记入 e_perf.budgetMet=false 与 notCovered"
+  }
 }

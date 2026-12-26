@@ -3,6 +3,7 @@ package org.flowengine.system.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.system.domain.SysEventOutbox;
 import org.flowengine.system.mapper.SysEventOutboxMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,13 @@ public class D3OutboxDispatcher {
 
     private final SysEventOutboxMapper mapper;
     private final D3OutboxSink sink;
+    /** GS-02 WP-6 queue 故障注入：可选依赖，未装配/未开启/未注入时消费行为与改动前完全一致。 */
+    private volatile FaultInjectionService faultInjection;
+
+    @Autowired(required = false)
+    public void setFaultInjection(FaultInjectionService faultInjection) {
+        this.faultInjection = faultInjection;
+    }
 
     public interface D3OutboxSink {
         void deliver(SysEventOutbox event);
@@ -38,6 +46,12 @@ public class D3OutboxDispatcher {
 
     @Transactional(rollbackFor = Exception.class)
     public int dispatchBatch(int limit) {
+        FaultInjectionService fi = faultInjection;
+        if (fi != null && fi.active(FaultInjectionService.TYPE_QUEUE) != null) {
+            // GS-02 WP-6 queue 故障注入：暂停消费。不领取批次、不标记 PUBLISHED，
+            // 待投递事件原样留在 sys_event_outbox，恢复后继续消费（不丢消息、可重放）。
+            return 0;
+        }
         int cap = Math.max(1, Math.min(limit, 100));
         List<SysEventOutbox> batch = mapper.selectDueForDispatch(cap, MAX_RETRY);
         int done = 0;

@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS studio_ai_draft;

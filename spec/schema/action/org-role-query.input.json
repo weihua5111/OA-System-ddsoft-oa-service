@@ -1,13 +1,38 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "查询角色入参",
+  "description": "查询角色入参（只读；过滤字段全部可选）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "角色名称或权限字符关键词，可空"
+    },
+    "roleId": {
+      "type": ["string", "integer"],
+      "description": "角色ID过滤，可空"
+    },
+    "roleKey": {
+      "type": "string",
+      "description": "角色权限字符过滤，可空"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态过滤：0正常 1停用，可空"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "description": "最多返回条数，默认20，最大30"
     }
   },
   "additionalProperties": true

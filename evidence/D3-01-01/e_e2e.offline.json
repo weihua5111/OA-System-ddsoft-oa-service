@@ -1,0 +1,24 @@
+{
+  "task": "D3-01-01",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E",
+  "governanceEndpoints": [
+    "/d3/workflow-model/list",
+    "/d3/workflow-model/validate",
+    "/d3/workflow-model/save",
+    "/d3/workflow-model/publish",
+    "/d3/workflow-model/registry",
+    "/d3/workflow-model/render"
+  ],
+  "unitScenarios": [
+    "save valid model + idempotency",
+    "invalid schema rejection",
+    "AI draft publish forbidden",
+    "publish deprecates previous active",
+    "steps/variables registry discovery",
+    "legacy render verbatim",
+    "cross-tenant publish rejected"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

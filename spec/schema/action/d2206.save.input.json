@@ -1,14 +1,35 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "roomId",
+    "date",
+    "startAt",
+    "endAt"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "roomId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "会议室ID（数字字符串），必填"
+    },
+    "date": {
+      "type": "string",
+      "description": "预定日期（yyyy-MM-dd），必填"
+    },
+    "startAt": {
+      "type": "string",
+      "description": "开始时间（HH:mm），必填"
+    },
+    "endAt": {
+      "type": "string",
+      "description": "结束时间（HH:mm，须晚于开始时间），必填"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

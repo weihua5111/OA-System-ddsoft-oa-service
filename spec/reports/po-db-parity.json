@@ -1,0 +1,1762 @@
+{
+  "module": "flowengine-modules/flowengine-system",
+  "poCount": 96,
+  "tablesChecked": 95,
+  "summary": {
+    "unused_column": 292
+  },
+  "problems": [
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_avue_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3AvueConfig.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_desktop_sync",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3DesktopSync.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_design",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormDesign.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_form_field_perm",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3FormFieldPerm.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_office_doc",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3OfficeDocument.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_query_def",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3QueryDefinition.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_ai_gen",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioAiGen.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_studio_project",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3StudioProject.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_superform_inst",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3SuperFormInstance.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_teable_app",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3TeableApp.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "biz_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "status"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "origin"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "payload_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "snapshot_json"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "version"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "request_key"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "created_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "created_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_d3_wf_ai_orch",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/D3WfAiOrchestration.java",
+      "column": "updated_at"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_client",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysClient.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_client",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysClient.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_client",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysClient.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_client",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysClient.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_client",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysClient.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysConfig.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysConfig.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysConfig.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysConfig.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysConfig.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysConfig.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dept",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDept.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dept",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDept.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dept",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDept.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dept",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDept.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dept",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDept.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dept",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDept.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_data",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictData.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_data",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictData.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_data",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictData.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_data",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictData.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_data",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictData.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_data",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictData.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictType.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictType.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictType.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictType.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictType.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_dict_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysDictType.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "type"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "route_name"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "href"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "target"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "top_menu_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "app_icon"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "is_folding"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "folding_type"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "menu_address"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "menu_category"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "is_show"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "use_user_ids"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "use_office_ids"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "use_role_ids"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "children"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "has_children"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "del_flag"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysMenu.java",
+      "column": "open_way"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_notice",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysNotice.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_notice",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysNotice.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_notice",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysNotice.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_notice",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysNotice.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_notice",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysNotice.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_notice",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysNotice.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "del_flag"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "ext2"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "ext3"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOss.java",
+      "column": "remark"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOssConfig.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOssConfig.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOssConfig.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOssConfig.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOssConfig.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_oss_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysOssConfig.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_post",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysPost.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_post",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysPost.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_post",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysPost.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_post",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysPost.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_post",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysPost.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_post",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysPost.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_role",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysRole.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_role",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysRole.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_role",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysRole.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_role",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysRole.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_role",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysRole.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_role",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysRole.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "del_flag"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_service_page_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysServicePageConfig.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_social",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysSocial.java",
+      "column": "del_flag"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenant.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenant.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenant.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenant.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenant.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant_package",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenantPackage.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant_package",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenantPackage.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant_package",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenantPackage.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant_package",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenantPackage.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_tenant_package",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysTenantPackage.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "personnel_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "personnel_name"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "department_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "department_name"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "post_name"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_user",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysUser.java",
+      "column": "post_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_websocket_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysWebsocketConfig.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_websocket_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysWebsocketConfig.java",
+      "column": "create_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_websocket_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysWebsocketConfig.java",
+      "column": "create_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_websocket_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysWebsocketConfig.java",
+      "column": "update_by"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_websocket_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysWebsocketConfig.java",
+      "column": "update_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_websocket_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/SysWebsocketConfig.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_wecom_services_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/domain/WecomServicesConfig.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "menu_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "query_param"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "create_dept"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "use_user_ids"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "use_office_ids"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "use_role_ids"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuEntity.java",
+      "column": "children"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_extend",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuExtend.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "show_structure"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "structure"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "level"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "effect"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "background_url"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "background_colour"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "multi_select"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "drag_sort"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "rotation"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "rotation_time"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "rotation_css"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "parting_line"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "parting_line_css"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "parting_line_colour"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "pound"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "parting_line_length"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "left_spacing"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "right_spacing"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "top_spacing"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "lower_spacing"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuType.java",
+      "column": "tenant_id"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuTypeConfig.java",
+      "column": "is_deleted"
+    },
+    {
+      "kind": "unused_column",
+      "table": "sys_menu_type_config",
+      "file": "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system/menu/domain/SysMenuTypeConfig.java",
+      "column": "tenant_id"
+    }
+  ]
+}

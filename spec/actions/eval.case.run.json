@@ -1,0 +1,45 @@
+{
+  "action": "eval.case.run",
+  "version": "1.0.0",
+  "object_type": "EvalRun",
+  "display_name": "运行评测套件",
+  "business_definition": "以调用者身份运行一次评测套件并落评测运行记录（真实写；无模型凭据时内核会如实失败）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:edit"
+  ],
+  "effects": [
+    "sys_eval_run 新增一条评测运行记录"
+  ],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/eval.case.run.input.json",
+  "output_schema": "spec/schema/action/eval.case.run.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

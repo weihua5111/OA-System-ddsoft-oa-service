@@ -8,8 +8,8 @@
   "resources": [
     "D9PaymentOrder"
   ],
-  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:payment:query'",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'system:payment:edit' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无支付订单对账退款人工审批治理操作权限",
+  "deny_message": "当前用户无支付订单创建操作权限（需 system:payment:edit）",
   "audit": true
 }

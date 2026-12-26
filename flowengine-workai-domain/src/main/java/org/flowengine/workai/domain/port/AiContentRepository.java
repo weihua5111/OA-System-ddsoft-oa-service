@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.flowengine.workai.domain.model.ai.AiModels.Automation;
+import org.flowengine.workai.domain.model.ai.AiModels.AutomationClaim;
 import org.flowengine.workai.domain.model.ai.AiModels.EvalCase;
 import org.flowengine.workai.domain.model.ai.AiModels.EvalRun;
 import org.flowengine.workai.domain.model.ai.AiModels.Knowledge;
@@ -100,7 +101,8 @@ public interface AiContentRepository {
 
     Automation findAutomationByWebhookKey(String webhookKey);
 
-    List<Automation> listDueAutomations(LocalDateTime now, int limit);
+    /** 原子抢占到期的计划任务：同一行只会被一个实例持有租约，直到执行完成或租约过期。 */
+    List<AutomationClaim> claimDueAutomations(LocalDateTime now, LocalDateTime leaseUntil, String leaseOwner, int limit);
 
     Automation insertAutomation(String tenantId, Long userId, Automation a);
 
@@ -108,8 +110,13 @@ public interface AiContentRepository {
 
     int deleteAutomation(String tenantId, Long id, Long userId);
 
-    int updateAutomationRun(String tenantId, Long id, LocalDateTime lastRunTime, String lastStatus,
-                            String lastError, LocalDateTime nextRunTime, int retryCount, LocalDateTime nextRetryTime);
+    /**
+     * 回写自动化执行结果。leaseOwner 非空时按租约持有者做 CAS 并释放租约；
+     * clearRunKey=true 时清空本次计划执行的幂等键，下一次计划会生成新的 key。
+     */
+    int updateAutomationRun(String tenantId, Long id, String leaseOwner, boolean clearRunKey,
+                            LocalDateTime lastRunTime, String lastStatus, String lastError,
+                            LocalDateTime nextRunTime, int retryCount, LocalDateTime nextRetryTime);
 
     int setAutomationArchived(String tenantId, Long id, Long userId, boolean archived, LocalDateTime nextRunTime);
 

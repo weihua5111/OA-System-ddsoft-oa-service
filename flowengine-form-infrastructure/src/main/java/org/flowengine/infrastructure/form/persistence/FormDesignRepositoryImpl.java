@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.form.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -106,6 +107,18 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
                 po.setDelFlag(0);
             }
             formDesignMapper.insert(po);
+        } else if (Integer.valueOf(1).equals(po.getDelFlag())) {
+            // 逻辑删除显式落库：FormDesignPO.delFlag 带 @TableLogic，MyBatis-Plus 的 updateById
+            // 不会把逻辑删除列放进 SET，且 WHERE 追加 del_flag=0，导致 save(delFlag=1) 静默更新 0 行
+            // （form.design.delete 返回 SUCCESS 但库里 form_design.del_flag 仍为 0）。
+            // 这里用显式 UpdateWrapper 置 del_flag=1，并一并写入 updateBy/updateTime，语义与原先直写等价。
+            LocalDateTime now = po.getUpdateTime() == null ? LocalDateTime.now() : po.getUpdateTime();
+            po.setUpdateTime(now);
+            formDesignMapper.update(null, new LambdaUpdateWrapper<FormDesignPO>()
+                    .eq(FormDesignPO::getFormId, po.getFormId())
+                    .set(FormDesignPO::getDelFlag, 1)
+                    .set(FormDesignPO::getUpdateBy, po.getUpdateBy())
+                    .set(FormDesignPO::getUpdateTime, now));
         } else {
             po.setUpdateTime(LocalDateTime.now());
             formDesignMapper.updateById(po);

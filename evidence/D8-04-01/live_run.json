@@ -1,0 +1,122 @@
+{
+  "task": "D8-04-01",
+  "generatedAt": "2026-12-25T07:15:28+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "ai_grade",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "10",
+          "examId": "154125",
+          "answerSheetId": "154126",
+          "status": "AI_GRADED",
+          "aiScore": "82.5",
+          "humanScore": null,
+          "scoreDelta": null,
+          "antiCheatFlag": false,
+          "idempotent": false
+        },
+        "ms": 48.16
+      }
+    },
+    {
+      "step": "ai_grade_same_request_key_idempotent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "10",
+          "examId": "154125",
+          "answerSheetId": "154126",
+          "status": "AI_GRADED",
+          "aiScore": "82.50",
+          "humanScore": null,
+          "scoreDelta": null,
+          "antiCheatFlag": false,
+          "idempotent": true
+        },
+        "ms": 31.4
+      }
+    },
+    {
+      "step": "human_review_publish",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "11",
+          "examId": "154125",
+          "answerSheetId": "154126",
+          "status": "PUBLISHED",
+          "aiScore": "82.50",
+          "humanScore": "85.0",
+          "scoreDelta": "2.50",
+          "antiCheatFlag": false,
+          "idempotent": false
+        },
+        "ms": 27.26
+      }
+    },
+    {
+      "step": "cheat_flag",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "12",
+          "examId": "154125",
+          "answerSheetId": "154126",
+          "status": "FLAGGED",
+          "aiScore": null,
+          "humanScore": null,
+          "scoreDelta": null,
+          "antiCheatFlag": true,
+          "idempotent": false
+        },
+        "ms": 22.49
+      }
+    },
+    {
+      "step": "db_readback",
+      "governanceRows": [
+        [
+          "10",
+          "154125",
+          "154126",
+          "AI_GRADED"
+        ],
+        [
+          "11",
+          "154125",
+          "154126",
+          "PUBLISHED"
+        ],
+        [
+          "12",
+          "154125",
+          "154126",
+          "FLAGGED"
+        ]
+      ]
+    }
+  ],
+  "assertions": {
+    "ai_grade_ok": true,
+    "idempotent_replay_ok": true,
+    "human_review_ok": true,
+    "cheat_flag_ok": true,
+    "db_rows_persisted": true
+  },
+  "notCovered": [
+    "E-EVAL 自动阅卷质量：需真实模型",
+    "题库/培训/证书能力：卡面要求未实现",
+    "E-PARITY 成绩与经典考试系统对照：需真机与经典数据"
+  ]
+}

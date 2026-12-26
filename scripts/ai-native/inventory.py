@@ -15,6 +15,8 @@ METHOD_MAPPING = re.compile(
     r'@(Get|Post|Put|Delete|Patch)Mapping\(\s*(?:value\s*=\s*|path\s*=\s*)?(?:\{\s*)?"?([^"\)]*)'
 )
 PERMISSION = re.compile(r'@SaCheckPermission\(\s*(?:value\s*=\s*)?(?:\{\s*)?"([^"]+)"')
+# 与 permission_registry.py 同口径：领域服务 requirePermission("...") 亦属代码级权限契约
+REQUIRE_PERMISSION = re.compile(r'requirePermission\(\s*"([^"]+)"')
 CREATE_TABLE = re.compile(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-zA-Z0-9_."]+)', re.IGNORECASE)
 
 
@@ -38,6 +40,8 @@ def scan_backend(root: Path) -> tuple[list[str], list[str], list[str]]:
                 continue
             text = file.read_text(encoding="utf-8", errors="ignore")
             for match in PERMISSION.finditer(text):
+                permissions.add(match.group(1))
+            for match in REQUIRE_PERMISSION.finditer(text):
                 permissions.add(match.group(1))
             if "@RestController" not in text and "@Controller" not in text:
                 continue

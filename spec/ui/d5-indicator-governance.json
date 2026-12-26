@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-indicator-governance",
+  "version": "1.0.0",
+  "featureId": "D5-INDICATOR-GOVERNANCE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/indicator/dict",
+    "component": "src/views/indicator/dict.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50401.indicator.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50401.indicator.query",
+        "d50401.indicator.lineage",
+        "d50401.indicator.govern"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50401.indicator.lineage",
+        "d50401.indicator.govern"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50401.indicator.query",
+    "draft": "d50401.indicator.lineage",
+    "execute": "d50401.indicator.govern"
+  }
+}

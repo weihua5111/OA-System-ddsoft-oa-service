@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -11,20 +13,84 @@ from pathlib import Path
 
 from common import dump_json
 
+_BACKEND: str | None = None  # "docker" 或本机 psql 可执行文件路径
 
-def _run(args: list[str], cwd: Path, stdin: str | None = None) -> tuple[bool, str]:
-    proc = subprocess.run(args, cwd=str(cwd), input=stdin, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+
+def _run(args: list[str], cwd: Path, stdin: str | None = None,
+         timeout: float | None = None, env: dict | None = None) -> tuple[bool, str]:
+    try:
+        proc = subprocess.run(args, cwd=str(cwd), input=stdin, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        return False, "timeout after %ss: %s" % (timeout, " ".join(args[:4]))
+    except OSError as exc:
+        return False, "spawn failed: %s" % exc
     return proc.returncode == 0, ((proc.stdout or "") + (proc.stderr or "")).strip()
 
 
-def _docker_psql(sql: str, db: str = "postgres") -> tuple[bool, str]:
-    return _run(["docker", "exec", "oa-postgres", "psql", "-U", "postgres", "-d", db, "-v",
-                 "ON_ERROR_STOP=1", "-At", "-c", sql], Path.cwd())
+def _local_psql() -> str | None:
+    env_bin = os.environ.get("PSQL_BIN")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
+    which = shutil.which("psql")
+    if which:
+        return which
+    for candidate in (r"D:\Program Files\PostgreSQL\18\bin\psql.exe",
+                      r"D:\Program Files\PostgreSQL\17\bin\psql.exe",
+                      r"D:\Program Files\PostgreSQL\16\bin\psql.exe",
+                      "/usr/bin/psql", "/usr/local/bin/psql"):
+        if Path(candidate).exists():
+            return candidate
+    return None
+
+
+def _pg_env() -> dict:
+    """本机 psql 需要口令：优先 PGPASSWORD，其次读 application-dev.yml 的默认值（不回显）。"""
+    env = dict(os.environ)
+    if not env.get("PGPASSWORD"):
+        yml = Path(__file__).resolve().parents[2] / "flowengine-server/src/main/resources/application-dev.yml"
+        if yml.exists():
+            match = re.search(r"\$\{SPRING_DATASOURCE_PASSWORD:([^}]*)\}",
+                              yml.read_text(encoding="utf-8"))
+            if match:
+                env["PGPASSWORD"] = match.group(1)
+    return env
+
+
+def _resolve_backend() -> str:
+    """优先 docker exec oa-postgres；不可用（挂起/失败）时回落到本机 psql。"""
+    global _BACKEND
+    if _BACKEND is not None:
+        return _BACKEND
+    ok, _ = _run(["docker", "exec", "oa-postgres", "psql", "-U", "postgres", "-d", "postgres",
+                  "-At", "-c", "SELECT 1"], Path.cwd(), timeout=20)
+    if ok:
+        _BACKEND = "docker"
+        return _BACKEND
+    local = _local_psql()
+    if not local:
+        raise RuntimeError("no psql backend: docker exec unavailable and no local psql found "
+                           "(set PSQL_BIN to a psql executable)")
+    _BACKEND = local
+    return _BACKEND
+
+
+def _psql(sql: str | None, db: str = "postgres", stdin: str | None = None) -> tuple[bool, str]:
+    backend = _resolve_backend()
+    if backend == "docker":
+        args = ["docker", "exec"] + (["-i"] if stdin is not None else []) + [
+            "oa-postgres", "psql", "-U", "postgres", "-d", db, "-v", "ON_ERROR_STOP=1"]
+        args += ["-At", "-c", sql] if sql is not None else ["-q"]
+        return _run(args, Path.cwd(), stdin=stdin, timeout=180)
+    args = [backend, "-h", os.environ.get("PGHOST", "127.0.0.1"),
+            "-p", os.environ.get("PGPORT", "5432"), "-U", os.environ.get("PGUSER", "postgres"),
+            "-d", db, "-v", "ON_ERROR_STOP=1"]
+    args += ["-At", "-c", sql] if sql is not None else ["-q"]
+    return _run(args, Path.cwd(), stdin=stdin, timeout=180, env=_pg_env())
 
 
 def _psql_scalar(sql: str, db: str) -> str:
-    ok, out = _docker_psql(sql, db)
+    ok, out = _psql(sql, db)
     if not ok:
         raise RuntimeError(out)
     lines = [line.strip() for line in out.splitlines() if line.strip() and not line.startswith("NOTICE")]
@@ -112,7 +178,7 @@ def _run_db_matrix(root: Path) -> tuple[bool, list[dict], str]:
     created = False
     matrix: list[dict] = []
     try:
-        ok, out = _docker_psql(f'CREATE DATABASE "{db}" TEMPLATE template0')
+        ok, out = _psql(f'CREATE DATABASE "{db}" TEMPLATE template0')
         if not ok:
             return False, matrix, f"create db failed: {out}"
         created = True
@@ -123,16 +189,14 @@ def _run_db_matrix(root: Path) -> tuple[bool, list[dict], str]:
         ]
         for rel in ddl_files:
             sql = (root / rel).read_text(encoding="utf-8")
-            ok, out = _run(["docker", "exec", "-i", "oa-postgres", "psql", "-U", "postgres", "-d", db,
-                            "-v", "ON_ERROR_STOP=1", "-q"], root, stdin=sql)
+            ok, out = _psql(None, db, stdin=sql)
             if not ok:
                 return False, matrix, f"apply {rel} failed: {out[-400:]}"
         sys_tables = (root / "script/ddl/postgresql/migrations/V20261210_06__schema_coverage_sys_tables.sql").read_text(encoding="utf-8")
         match = re.search(r'CREATE TABLE IF NOT EXISTS "sys_oss" \(.*?\n\);', sys_tables, re.S)
         if not match:
             return False, matrix, "sys_oss DDL not found"
-        ok, out = _run(["docker", "exec", "-i", "oa-postgres", "psql", "-U", "postgres", "-d", db,
-                        "-v", "ON_ERROR_STOP=1", "-q"], root, stdin='CREATE SEQUENCE IF NOT EXISTS "sys_oss_oss_id_seq";' + match.group(0))
+        ok, out = _psql(None, db, stdin='CREATE SEQUENCE IF NOT EXISTS "sys_oss_oss_id_seq";' + match.group(0))
         if not ok:
             return False, matrix, f"apply sys_oss failed: {out[-300:]}"
 
@@ -145,8 +209,7 @@ def _run_db_matrix(root: Path) -> tuple[bool, list[dict], str]:
         VALUES ('11111111-1111-1111-1111-111111111111', 'CollabTaskCreated', 'CollabTask', '1', 'tenant-A', '1', '{}'),
                ('22222222-2222-2222-2222-222222222222', 'CollabTaskCreated', 'CollabTask', '2', 'tenant-B', '2', '{}');
         """
-        ok, out = _run(["docker", "exec", "-i", "oa-postgres", "psql", "-U", "postgres", "-d", db,
-                        "-v", "ON_ERROR_STOP=1", "-q"], root, stdin=seed)
+        ok, out = _psql(None, db, stdin=seed)
         if not ok:
             return False, matrix, f"seed failed: {out[-300:]}"
 
@@ -181,8 +244,8 @@ def _run_db_matrix(root: Path) -> tuple[bool, list[dict], str]:
             f"{m['name']} expected={m['expected']} actual={m['actual']}" for m in failed)
     finally:
         if created:
-            _docker_psql(f'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = \'{db}\' AND pid <> pg_backend_pid()')
-            _docker_psql(f'DROP DATABASE IF EXISTS "{db}"')
+            _psql(f'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = \'{db}\' AND pid <> pg_backend_pid()')
+            _psql(f'DROP DATABASE IF EXISTS "{db}"')
 
 
 def verify_d002(root: Path) -> tuple[bool, str]:

@@ -1,14 +1,14 @@
 {
   "generatedBy": "scripts/ai-native/wave0_gate.py",
-  "generatedAt": "2026-12-24T22:52:29",
+  "generatedAt": "2026-12-26T09:30:20",
   "mode": "strict",
-  "scannedJavaFiles": 22,
-  "registrations": 122,
-  "distinctCodes": 122,
+  "scannedJavaFiles": 32,
+  "registrations": 319,
+  "distinctCodes": 319,
   "redCount": 3,
   "warnCount": 0,
-  "passCount": 5,
-  "skipCount": 1,
+  "passCount": 6,
+  "skipCount": 0,
   "checks": [
     {
       "id": "G1",
@@ -28,21 +28,39 @@
       "id": "G3",
       "title": "写能力通道合规（AI 写操作须经领域应用服务）",
       "status": "PASS",
-      "detail": "写能力 52 个：直写业务表 0（未豁免 0）、经网关 52、通道未识别 0",
+      "detail": "写能力 189 个：直写业务表 0（未豁免 0）、经网关 189、通道未识别 0",
       "items": {
         "directWrite": [],
         "viaGateway": [
           {
+            "code": "agent.task.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+            "line": 121,
+            "beanMethod": "kernelAgentTaskCreate"
+          },
+          {
             "code": "asset.info.update",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 362,
+            "line": 987,
             "beanMethod": "assetUpdateInfo"
           },
           {
             "code": "asset.purchase_order.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 688,
+            "line": 1288,
             "beanMethod": "assetPurchaseOrderCreate"
+          },
+          {
+            "code": "assistant.chat.delegate",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+            "line": 129,
+            "beanMethod": "kernelAssistantChatDelegate"
+          },
+          {
+            "code": "automation.run",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+            "line": 137,
+            "beanMethod": "kernelAutomationRun"
           },
           {
             "code": "calendar.event.create",
@@ -59,37 +77,445 @@
           {
             "code": "crm.followup.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
-            "line": 239,
+            "line": 241,
             "beanMethod": "crmFollowupCreate"
           },
           {
             "code": "crm.opportunity.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
-            "line": 127,
+            "line": 129,
             "beanMethod": "crmOpportunityCreate"
+          },
+          {
+            "code": "d2202.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 131,
+            "beanMethod": "d2202Save"
+          },
+          {
+            "code": "d2203.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 147,
+            "beanMethod": "d2203Save"
+          },
+          {
+            "code": "d2204.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 163,
+            "beanMethod": "d2204Save"
+          },
+          {
+            "code": "d2205.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 179,
+            "beanMethod": "d2205Save"
+          },
+          {
+            "code": "d2206.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 195,
+            "beanMethod": "d2206Save"
+          },
+          {
+            "code": "d2207.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 211,
+            "beanMethod": "d2207Save"
+          },
+          {
+            "code": "d2208.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 227,
+            "beanMethod": "d2208Save"
+          },
+          {
+            "code": "d2209.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 243,
+            "beanMethod": "d2209Save"
+          },
+          {
+            "code": "d2210.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 259,
+            "beanMethod": "d2210Save"
+          },
+          {
+            "code": "d2211.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 275,
+            "beanMethod": "d2211Save"
+          },
+          {
+            "code": "d2212.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD2GovernanceCapabilities.java",
+            "line": 291,
+            "beanMethod": "d2212Save"
+          },
+          {
+            "code": "d30101.publish",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 84,
+            "beanMethod": "d30101Publish"
+          },
+          {
+            "code": "d30101.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 76,
+            "beanMethod": "d30101Save"
+          },
+          {
+            "code": "d30102.decide",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 100,
+            "beanMethod": "d30102Decide"
+          },
+          {
+            "code": "d30102.start",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 92,
+            "beanMethod": "d30102Start"
+          },
+          {
+            "code": "d30102.transfer",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 108,
+            "beanMethod": "d30102Transfer"
+          },
+          {
+            "code": "d30103.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 124,
+            "beanMethod": "d30103Act"
+          },
+          {
+            "code": "d30103.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 116,
+            "beanMethod": "d30103Save"
+          },
+          {
+            "code": "d30201.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 140,
+            "beanMethod": "d30201Act"
+          },
+          {
+            "code": "d30201.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 132,
+            "beanMethod": "d30201Save"
+          },
+          {
+            "code": "d30202.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 156,
+            "beanMethod": "d30202Act"
+          },
+          {
+            "code": "d30202.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 148,
+            "beanMethod": "d30202Save"
+          },
+          {
+            "code": "d30301.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 172,
+            "beanMethod": "d30301Act"
+          },
+          {
+            "code": "d30301.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 164,
+            "beanMethod": "d30301Save"
+          },
+          {
+            "code": "d30401.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 188,
+            "beanMethod": "d30401Act"
+          },
+          {
+            "code": "d30401.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3WorkflowSliceACapabilities.java",
+            "line": 180,
+            "beanMethod": "d30401Save"
+          },
+          {
+            "code": "d30501.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 75,
+            "beanMethod": "d30501Act"
+          },
+          {
+            "code": "d30501.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 67,
+            "beanMethod": "d30501Save"
+          },
+          {
+            "code": "d30502.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 91,
+            "beanMethod": "d30502Act"
+          },
+          {
+            "code": "d30502.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 83,
+            "beanMethod": "d30502Save"
+          },
+          {
+            "code": "d30601.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 107,
+            "beanMethod": "d30601Act"
+          },
+          {
+            "code": "d30601.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 99,
+            "beanMethod": "d30601Save"
+          },
+          {
+            "code": "d30701.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 123,
+            "beanMethod": "d30701Act"
+          },
+          {
+            "code": "d30701.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 115,
+            "beanMethod": "d30701Save"
+          },
+          {
+            "code": "d30801.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 139,
+            "beanMethod": "d30801Act"
+          },
+          {
+            "code": "d30801.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 131,
+            "beanMethod": "d30801Save"
+          },
+          {
+            "code": "d30901.act",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 155,
+            "beanMethod": "d30901Act"
+          },
+          {
+            "code": "d30901.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD3SliceBCapabilities.java",
+            "line": 147,
+            "beanMethod": "d30901Save"
+          },
+          {
+            "code": "d50101.project.plan.draft",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 94,
+            "beanMethod": "d50101ProjectPlanDraft"
+          },
+          {
+            "code": "d50101.project.status.transit",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 110,
+            "beanMethod": "d50101ProjectStatusTransit"
+          },
+          {
+            "code": "d50102.risk.mitigate",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 126,
+            "beanMethod": "d50102RiskMitigate"
+          },
+          {
+            "code": "d50201.task.accept",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 142,
+            "beanMethod": "d50201TaskAccept"
+          },
+          {
+            "code": "d50201.task.ai.breakdown",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 150,
+            "beanMethod": "d50201TaskAiBreakdown"
+          },
+          {
+            "code": "d50301.okr.align",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 166,
+            "beanMethod": "d50301OkrAlign"
+          },
+          {
+            "code": "d50301.okr.draft",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 174,
+            "beanMethod": "d50301OkrDraft"
+          },
+          {
+            "code": "d50302.okr.score.finalize",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 198,
+            "beanMethod": "d50302OkrScoreFinalize"
+          },
+          {
+            "code": "d50302.okr.score.suggest",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 206,
+            "beanMethod": "d50302OkrScoreSuggest"
+          },
+          {
+            "code": "d50401.indicator.govern",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 214,
+            "beanMethod": "d50401IndicatorGovern"
+          },
+          {
+            "code": "d50402.indicator.ops.retry",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 254,
+            "beanMethod": "d50402IndicatorOpsRetry"
+          },
+          {
+            "code": "d50501.report.subscribe",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD5Capabilities.java",
+            "line": 270,
+            "beanMethod": "d50501ReportSubscribe"
+          },
+          {
+            "code": "d8.community.appeal",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 185,
+            "beanMethod": "d8CommunityAppeal"
+          },
+          {
+            "code": "d8.community.moderate",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 177,
+            "beanMethod": "d8CommunityModerate"
+          },
+          {
+            "code": "d8.community.points.adjust",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 193,
+            "beanMethod": "d8CommunityPointsAdjust"
+          },
+          {
+            "code": "d8.content.draft",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 209,
+            "beanMethod": "d8ContentDraft"
+          },
+          {
+            "code": "d8.content.review",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 217,
+            "beanMethod": "d8ContentReview"
+          },
+          {
+            "code": "d8.exam.cheat.flag",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 249,
+            "beanMethod": "d8ExamCheatFlag"
+          },
+          {
+            "code": "d8.exam.grade.ai",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 233,
+            "beanMethod": "d8ExamGradeAi"
+          },
+          {
+            "code": "d8.exam.score.review",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 241,
+            "beanMethod": "d8ExamScoreReview"
+          },
+          {
+            "code": "d8.knowledge.draft",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 265,
+            "beanMethod": "d8KnowledgeDraft"
+          },
+          {
+            "code": "d8.knowledge.expire",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 281,
+            "beanMethod": "d8KnowledgeExpire"
+          },
+          {
+            "code": "d8.knowledge.register",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 273,
+            "beanMethod": "d8KnowledgeRegister"
+          },
+          {
+            "code": "d8.qa.adopt",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 305,
+            "beanMethod": "d8QaAdopt"
+          },
+          {
+            "code": "d8.qa.draft",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD8Capabilities.java",
+            "line": 297,
+            "beanMethod": "d8QaDraft"
+          },
+          {
+            "code": "d9-identity-federation.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD9GovernanceCapabilities.java",
+            "line": 89,
+            "beanMethod": "d9IdentityFederationCreate"
+          },
+          {
+            "code": "d9-mobile-workbench.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD9GovernanceCapabilities.java",
+            "line": 97,
+            "beanMethod": "d9MobileWorkbenchCreate"
+          },
+          {
+            "code": "d9-open-platform.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD9GovernanceCapabilities.java",
+            "line": 105,
+            "beanMethod": "d9OpenPlatformCreate"
+          },
+          {
+            "code": "d9-payment-governance.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaD9GovernanceCapabilities.java",
+            "line": 113,
+            "beanMethod": "d9PaymentGovernanceCreate"
+          },
+          {
+            "code": "eval.case.run",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+            "line": 217,
+            "beanMethod": "kernelEvalCaseRun"
           },
           {
             "code": "file.delete",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 171,
+            "line": 172,
             "beanMethod": "fileDelete"
           },
           {
             "code": "file.folder.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 102,
+            "line": 103,
             "beanMethod": "fileFolderCreate"
           },
           {
             "code": "file.move",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 126,
+            "line": 127,
             "beanMethod": "fileMove"
           },
           {
             "code": "file.rename",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 156,
+            "line": 157,
             "beanMethod": "fileRename"
           },
           {
@@ -101,37 +527,37 @@
           {
             "code": "form.design.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 100,
+            "line": 105,
             "beanMethod": "formDesignCreate"
           },
           {
             "code": "form.design.delete",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 141,
+            "line": 146,
             "beanMethod": "formDesignDelete"
           },
           {
             "code": "form.design.publish",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 131,
+            "line": 136,
             "beanMethod": "formDesignPublish"
           },
           {
             "code": "form.design.update",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 118,
+            "line": 123,
             "beanMethod": "formDesignUpdate"
           },
           {
             "code": "form.field.version.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 198,
+            "line": 203,
             "beanMethod": "formFieldVersionCreate"
           },
           {
             "code": "form.table.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 264,
+            "line": 269,
             "beanMethod": "formTableDocCreate"
           },
           {
@@ -149,19 +575,19 @@
           {
             "code": "info.article.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 542,
+            "line": 1142,
             "beanMethod": "infoArticleCreate"
           },
           {
             "code": "info.article.update",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 341,
+            "line": 966,
             "beanMethod": "infoArticleUpdate"
           },
           {
             "code": "meeting.cancel",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
-            "line": 355,
+            "line": 357,
             "beanMethod": "meetingCancel"
           },
           {
@@ -173,8 +599,14 @@
           {
             "code": "meeting.participant.reply",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaCrmMeetingExtras.java",
-            "line": 337,
+            "line": 339,
             "beanMethod": "meetingParticipantReply"
+          },
+          {
+            "code": "notice.publish",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkbenchNoticeCapabilities.java",
+            "line": 77,
+            "beanMethod": "noticePublish"
           },
           {
             "code": "notice.send",
@@ -185,7 +617,7 @@
           {
             "code": "okr.checkin.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
-            "line": 591,
+            "line": 594,
             "beanMethod": "okrCheckinCreate"
           },
           {
@@ -215,7 +647,7 @@
           {
             "code": "okr.plan.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaTaskOkrCapabilities.java",
-            "line": 679,
+            "line": 685,
             "beanMethod": "okrPlanCreate"
           },
           {
@@ -225,34 +657,406 @@
             "beanMethod": "okrUpdate"
           },
           {
+            "code": "open.api.call",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+            "line": 169,
+            "beanMethod": "kernelOpenApiCall"
+          },
+          {
+            "code": "org.dept.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 555,
+            "beanMethod": "oaOrgDeptCreate"
+          },
+          {
+            "code": "org.dept.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 571,
+            "beanMethod": "oaOrgDeptDelete"
+          },
+          {
+            "code": "org.dept.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 563,
+            "beanMethod": "oaOrgDeptUpdate"
+          },
+          {
+            "code": "org.position.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 579,
+            "beanMethod": "oaOrgPositionCreate"
+          },
+          {
+            "code": "org.position.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 595,
+            "beanMethod": "oaOrgPositionDelete"
+          },
+          {
+            "code": "org.position.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 587,
+            "beanMethod": "oaOrgPositionUpdate"
+          },
+          {
+            "code": "org.role.auth-user.grant",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 643,
+            "beanMethod": "oaOrgRoleAuthUserGrant"
+          },
+          {
+            "code": "org.role.auth-user.revoke",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 651,
+            "beanMethod": "oaOrgRoleAuthUserRevoke"
+          },
+          {
+            "code": "org.role.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 603,
+            "beanMethod": "oaOrgRoleCreate"
+          },
+          {
+            "code": "org.role.data-scope",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 635,
+            "beanMethod": "oaOrgRoleDataScope"
+          },
+          {
+            "code": "org.role.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 619,
+            "beanMethod": "oaOrgRoleDelete"
+          },
+          {
+            "code": "org.role.status",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 627,
+            "beanMethod": "oaOrgRoleStatus"
+          },
+          {
+            "code": "org.role.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 611,
+            "beanMethod": "oaOrgRoleUpdate"
+          },
+          {
+            "code": "org.user.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 659,
+            "beanMethod": "oaOrgUserCreate"
+          },
+          {
+            "code": "org.user.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 675,
+            "beanMethod": "oaOrgUserDelete"
+          },
+          {
+            "code": "org.user.reset-password",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 691,
+            "beanMethod": "oaOrgUserResetPassword"
+          },
+          {
+            "code": "org.user.role.grant",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 699,
+            "beanMethod": "oaOrgUserRoleGrant"
+          },
+          {
+            "code": "org.user.status",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 683,
+            "beanMethod": "oaOrgUserStatus"
+          },
+          {
+            "code": "org.user.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaOrgCapabilities.java",
+            "line": 667,
+            "beanMethod": "oaOrgUserUpdate"
+          },
+          {
+            "code": "platform.package.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 276,
+            "beanMethod": "oaPlatformPackageSave"
+          },
+          {
+            "code": "platform.package.status",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 284,
+            "beanMethod": "oaPlatformPackageStatus"
+          },
+          {
+            "code": "platform.package.sync",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 292,
+            "beanMethod": "oaPlatformPackageSync"
+          },
+          {
+            "code": "platform.quota.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 300,
+            "beanMethod": "oaPlatformQuotaUpdate"
+          },
+          {
+            "code": "platform.tenant.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 244,
+            "beanMethod": "oaPlatformTenantCreate"
+          },
+          {
+            "code": "platform.tenant.status",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 260,
+            "beanMethod": "oaPlatformTenantStatus"
+          },
+          {
+            "code": "platform.tenant.switch",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 268,
+            "beanMethod": "oaPlatformTenantSwitch"
+          },
+          {
+            "code": "platform.tenant.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaPlatformCapabilities.java",
+            "line": 252,
+            "beanMethod": "oaPlatformTenantUpdate"
+          },
+          {
             "code": "project.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 324,
+            "line": 329,
             "beanMethod": "projectCreate"
           },
           {
             "code": "project.issue.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 500,
+            "line": 505,
             "beanMethod": "projectIssueCreate"
           },
           {
             "code": "project.member.add",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
-            "line": 397,
+            "line": 402,
             "beanMethod": "projectMemberAdd"
+          },
+          {
+            "code": "project.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaFormProjectCapabilities.java",
+            "line": 352,
+            "beanMethod": "projectUpdate"
+          },
+          {
+            "code": "studio.ai.draft.apply",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 699,
+            "beanMethod": "studioAiDraftApply"
+          },
+          {
+            "code": "studio.ai.draft.rollback",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 713,
+            "beanMethod": "studioAiDraftRollback"
+          },
+          {
+            "code": "studio.asset.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 508,
+            "beanMethod": "studioAssetDelete"
+          },
+          {
+            "code": "studio.asset.register",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 494,
+            "beanMethod": "studioAssetRegister"
+          },
+          {
+            "code": "studio.canvas.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 373,
+            "beanMethod": "studioCanvasCreate"
+          },
+          {
+            "code": "studio.canvas.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 418,
+            "beanMethod": "studioCanvasDelete"
+          },
+          {
+            "code": "studio.canvas.sort",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 405,
+            "beanMethod": "studioCanvasSort"
+          },
+          {
+            "code": "studio.canvas.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 390,
+            "beanMethod": "studioCanvasUpdate"
+          },
+          {
+            "code": "studio.collab.member.role",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 801,
+            "beanMethod": "studioCollabMemberRole"
+          },
+          {
+            "code": "studio.collab.share",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 816,
+            "beanMethod": "studioCollabShare"
+          },
+          {
+            "code": "studio.comment.add",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 743,
+            "beanMethod": "studioCommentAdd"
+          },
+          {
+            "code": "studio.comment.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 775,
+            "beanMethod": "studioCommentDelete"
+          },
+          {
+            "code": "studio.comment.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 761,
+            "beanMethod": "studioCommentUpdate"
+          },
+          {
+            "code": "studio.component.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 446,
+            "beanMethod": "studioComponentCreate"
+          },
+          {
+            "code": "studio.component.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 476,
+            "beanMethod": "studioComponentDelete"
+          },
+          {
+            "code": "studio.component.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 464,
+            "beanMethod": "studioComponentUpdate"
+          },
+          {
+            "code": "studio.event.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 660,
+            "beanMethod": "studioEventSave"
           },
           {
             "code": "studio.page.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 323,
+            "line": 267,
             "beanMethod": "studioPageCreate"
+          },
+          {
+            "code": "studio.page.patch",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 320,
+            "beanMethod": "studioPagePatch"
+          },
+          {
+            "code": "studio.page.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 303,
+            "beanMethod": "studioPageUpdate"
+          },
+          {
+            "code": "studio.preference.project.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 894,
+            "beanMethod": "studioPreferenceProjectSave"
+          },
+          {
+            "code": "studio.preference.user.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 868,
+            "beanMethod": "studioPreferenceUserSave"
           },
           {
             "code": "studio.project.create",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
-            "line": 251,
+            "line": 219,
             "beanMethod": "studioProjectCreate"
+          },
+          {
+            "code": "studio.project.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 285,
+            "beanMethod": "studioProjectUpdate"
+          },
+          {
+            "code": "studio.release.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 937,
+            "beanMethod": "studioReleaseCreate"
+          },
+          {
+            "code": "studio.release.rollback",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 951,
+            "beanMethod": "studioReleaseRollback"
+          },
+          {
+            "code": "studio.template.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 537,
+            "beanMethod": "studioTemplateCreate"
+          },
+          {
+            "code": "studio.template.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 550,
+            "beanMethod": "studioTemplateDelete"
+          },
+          {
+            "code": "studio.token.collection.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 574,
+            "beanMethod": "studioTokenCollectionCreate"
+          },
+          {
+            "code": "studio.token.collection.delete",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 600,
+            "beanMethod": "studioTokenCollectionDelete"
+          },
+          {
+            "code": "studio.token.collection.update",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 589,
+            "beanMethod": "studioTokenCollectionUpdate"
+          },
+          {
+            "code": "studio.variable.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 630,
+            "beanMethod": "studioVariableSave"
+          },
+          {
+            "code": "studio.version.create",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 334,
+            "beanMethod": "studioVersionCreate"
+          },
+          {
+            "code": "studio.version.restore",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 347,
+            "beanMethod": "studioVersionRestore"
+          },
+          {
+            "code": "studio.view.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkspaceCapabilities.java",
+            "line": 844,
+            "beanMethod": "studioViewSave"
           },
           {
             "code": "task.assign",
@@ -315,6 +1119,24 @@
             "beanMethod": "taskUpdate"
           },
           {
+            "code": "workbench.layout.pin",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkbenchNoticeCapabilities.java",
+            "line": 69,
+            "beanMethod": "workbenchLayoutPin"
+          },
+          {
+            "code": "workbench.layout.save",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkbenchNoticeCapabilities.java",
+            "line": 61,
+            "beanMethod": "workbenchLayoutSave"
+          },
+          {
+            "code": "workflow.ai.step",
+            "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/AiKernelCapabilities.java",
+            "line": 209,
+            "beanMethod": "kernelWorkflowAiStep"
+          },
+          {
             "code": "workflow.instance.start",
             "source": "flowengine-workai-infrastructure/src/main/java/org/flowengine/workai/infrastructure/capability/handlers/OaWorkflowWriteCapabilities.java",
             "line": 48,
@@ -351,124 +1173,16 @@
     {
       "id": "G4",
       "title": "契约-运行时双向一致",
-      "status": "RED",
-      "detail": "有契约无实现 0、有实现无契约 0、契约未映射 27、已声明未映射 119、已声明规划态契约 79、暂缓契约 22（违规 0）",
+      "status": "PASS",
+      "detail": "有契约无实现 0、有实现无契约 0、契约未映射 0、已声明未映射 0、已声明规划态契约 0、暂缓契约 0（违规 0）",
       "items": {
         "contractWithoutImplementation": [],
-        "contractNotMapped": [
-          "d30101.publish",
-          "d30101.save",
-          "d30102.decide",
-          "d30102.start",
-          "d30102.transfer",
-          "d30103.act",
-          "d30103.save",
-          "d30201.act",
-          "d30201.save",
-          "d30202.act",
-          "d30202.save",
-          "d30301.act",
-          "d30301.save",
-          "d30401.act",
-          "d30401.save",
-          "d30501.act",
-          "d30501.save",
-          "d30502.act",
-          "d30502.save",
-          "d30601.act",
-          "d30601.save",
-          "d30701.act",
-          "d30701.save",
-          "d30801.act",
-          "d30801.save",
-          "d30901.act",
-          "d30901.save"
-        ],
+        "contractNotMapped": [],
         "implementationWithoutContract": [],
-        "declaredUnmapped": 119,
-        "declaredPlannedActions": [
-          "d2202.query",
-          "d2202.save",
-          "d2203.query",
-          "d2203.save",
-          "d2204.query",
-          "d2204.save",
-          "d2205.query",
-          "d2205.save",
-          "d2206.query",
-          "d2206.save",
-          "d2207.query",
-          "d2207.save",
-          "d2208.query",
-          "d2208.save",
-          "d2209.query",
-          "d2209.save",
-          "d2210.query",
-          "d2210.save",
-          "d2211.query",
-          "d2211.save",
-          "d2212.query",
-          "d2212.save",
-          "d8.community.appeal",
-          "d8.community.moderate",
-          "d8.community.points.adjust",
-          "d8.community.query",
-          "d8.content.draft",
-          "d8.content.query",
-          "d8.content.review",
-          "d8.exam.cheat.flag",
-          "d8.exam.grade.ai",
-          "d8.exam.query",
-          "d8.exam.score.review",
-          "d8.knowledge.draft",
-          "d8.knowledge.expire",
-          "d8.knowledge.query",
-          "d8.knowledge.register",
-          "d8.qa.adopt",
-          "d8.qa.draft",
-          "d8.qa.duplicate.check",
-          "notice.publish",
-          "org.dept.create",
-          "org.dept.delete",
-          "org.dept.query",
-          "org.dept.update",
-          "org.position.create",
-          "org.position.delete",
-          "org.position.query",
-          "org.position.update",
-          "org.role.auth-user.grant",
-          "org.role.auth-user.revoke",
-          "org.role.create",
-          "org.role.data-scope",
-          "org.role.delete",
-          "org.role.query",
-          "org.role.status",
-          "org.role.update",
-          "org.tree.query",
-          "org.user.create",
-          "org.user.delete",
-          "org.user.query",
-          "org.user.reset-password",
-          "org.user.role.grant",
-          "org.user.role.query",
-          "org.user.status",
-          "org.user.update",
-          "platform.package.save",
-          "platform.package.status",
-          "platform.package.sync",
-          "platform.quota.get",
-          "platform.quota.update",
-          "platform.tenant.create",
-          "platform.tenant.query",
-          "platform.tenant.status",
-          "platform.tenant.switch",
-          "platform.tenant.update",
-          "workbench.layout.cards",
-          "workbench.layout.pin",
-          "workbench.layout.save"
-        ],
+        "declaredUnmapped": 0,
+        "declaredPlannedActions": [],
         "plannedWithoutReason": [],
-        "holdbackContracts": 22,
+        "holdbackContracts": 0,
         "holdbackViolations": [],
         "sentinelToolCodes": [
           {
@@ -482,29 +1196,11 @@
       "id": "G5",
       "title": "证据等级与生成方法（W0-02）",
       "status": "RED",
-      "detail": "证据目录 85 个：已标等级 81，缺等级/方法 4",
+      "detail": "证据目录 103 个：已标等级 102，缺等级/方法 1，E-A 无真实运行产物 0",
       "items": {
         "missing": [
           {
-            "dir": "D1-HARDENING",
-            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
-            "evidenceGrade": null,
-            "method": null
-          },
-          {
-            "dir": "D3-RUNTIME",
-            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
-            "evidenceGrade": "E-A",
-            "method": null
-          },
-          {
-            "dir": "D8-PERF",
-            "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
-            "evidenceGrade": null,
-            "method": null
-          },
-          {
-            "dir": "D8-UI",
+            "dir": "AI-GOV-WRITE-01",
             "reason": "缺少 evidenceGrade(E-A/E-B/E-C) 或 method",
             "evidenceGrade": null,
             "method": null
@@ -523,183 +1219,188 @@
           },
           {
             "dir": "D0-02-01",
-            "evidenceGrade": "E-B",
-            "method": "端点清单保留 + 控制器委托 ActionPort 静态核对，另 5 项单测"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /system/dept/list"
           },
           {
             "dir": "D0-02-02",
-            "evidenceGrade": "E-B",
-            "method": "扫描 808 个控制器做权限映射与旁路比对，附 8 项脚本自测"
+            "evidenceGrade": "E-A",
+            "method": "真实执行 verify.py --task D0-02-02（PASSED）+ 刷新 spec/permissions/registry.json 与源码 1688 权限码一致 + bypass_scan 实扫"
           },
           {
             "dir": "D0-03-01",
-            "evidenceGrade": "E-B",
-            "method": "端点/委托静态核对 + 3 项单测断言（确认与权限拦截）"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /system/config/list"
           },
           {
             "dir": "D0-04-01",
-            "evidenceGrade": "E-B",
-            "method": "端点保留与事件/权限契约核对 + 2 项单测断言"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL 运行层证据；端点 /system/notice/list"
           },
           {
             "dir": "D0-05-01",
-            "evidenceGrade": "E-C",
-            "method": "编译通过（mvnw compile exit 0）加端点与表字段自述"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /resource/oss/list"
           },
           {
             "dir": "D0-05-02",
-            "evidenceGrade": "E-B",
-            "method": "分片上限、OnlyOffice、水印等静态守卫与端点契约核对"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /resource/oss/list"
           },
           {
             "dir": "D0-06-01",
-            "evidenceGrade": "E-C",
-            "method": "编译通过（mvnw compile exit 0）加运维端口与端点自述"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /monitor/ops/events"
           },
           {
             "dir": "D0-07-01",
-            "evidenceGrade": "E-B",
-            "method": "发布/灰度/回滚端点清单、分桶规则与 SSO 路径静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /system/client/release/resolve?clientId=428a8310cd442757ae699df5d894f051"
           },
           {
             "dir": "D0-08-01",
-            "evidenceGrade": "E-B",
-            "method": "全局搜索端点、旧路由兼容与权限过滤契约静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL 运行层证据；端点 /search/global"
           },
           {
             "dir": "D0-09-01",
-            "evidenceGrade": "E-B",
-            "method": "开放接口端点、Key 生命周期与安全契约静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实执行 --task --task D0-09-01（退出码 0，PASSED）+ 8083 在线服务运行态核对"
           },
           {
             "dir": "D0-10-01",
-            "evidenceGrade": "E-B",
-            "method": "预检脚本扫描 377 个迁移并核对回滚脚本与备份工具"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /system/client/release/resolve?clientId=428a8310cd442757ae699df5d894f051"
           },
           {
             "dir": "D1-01-01",
-            "evidenceGrade": "E-B",
-            "method": "本体元模型清单、schemaLint 计数与端点契约静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实执行 --task --task D1-01-01（退出码 0，PASSED）+ 8083 在线服务运行态核对"
           },
           {
             "dir": "D1-01-02",
-            "evidenceGrade": "E-B",
-            "method": "扫描 1095 张表与 5455 端点生成覆盖报告，1085 张整批豁免"
+            "evidenceGrade": "E-A",
+            "method": "真实执行 --task --task D1-01-02（退出码 0，PASSED）+ 8083 在线服务运行态核对"
           },
           {
             "dir": "D1-02-01",
-            "evidenceGrade": "E-B",
-            "method": "ContextProvider 契约、脱敏与快照表静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 EVAL 运行层证据；端点 /context/cache/stats"
           },
           {
             "dir": "D1-02-02",
-            "evidenceGrade": "E-B",
-            "method": "缓存 TTL、失效端点、租户键与预算裁剪契约静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 PERF 运行层证据；端点 /context/cache/stats"
           },
           {
             "dir": "D1-03-01",
-            "evidenceGrade": "E-B",
-            "method": "verify_d10301 源码 Token + spec 校验 + 真实 surefire 单测 7/7"
+            "evidenceGrade": "E-A",
+            "method": "真实运行取证：javac 编译 Java SDK 示例（exit=0，产出 2 个 .class，见 sdk_classes_d10301）；真实 HTTP 调用 8083 在线服务测量 GET /action/manifest、manifest 详情、/action/stats、/action/audit、4 线程并发、网关开销交替成对 30 轮（direct/dryRun/full）、TTL 重调用（e_perf.executionKind=live_http_perf）；全部 214 次 HTTP 最终成功（含 37 次 429 退避重试）；网关开销预算未达成（full p50 58.64ms vs direct 27.0ms，117.19% > 10%）如实记录"
           },
           {
             "dir": "D1-03-02",
-            "evidenceGrade": "E-B",
-            "method": "verify_d10302 源码与迁移 Token 核对 + 同一 surefire 单测 7/7"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP + psql 回读 E2E：POST /action/invoke collab.task.complete(L3) 与 file.delete(L4) 无确认码生成确认卡、双人复核（同一审批人二次批准被拒）、携确认码执行、幂等重放/参数摘要冲突、补偿重开任务；超时路径用 psql 仅更新本轮自建 hitl 行 expire_time 为过去后 confirm 返回 ACTION_CONFIRM_EXPIRED，携过期确认码 invoke 被拒并回读 ESCALATED；拒绝路径验证 REJECTED；E-SEC 绕过尝试全部拒绝；psql 回读 sys_action_hitl / sys_action_invocation / fe_file_manager（recycle_flag=1）"
           },
           {
             "dir": "D1-03-03",
-            "evidenceGrade": "E-B",
-            "method": "bypass_scan 实扫 818 个控制器 + ADR 与扫描脚本存在性核对"
+            "evidenceGrade": "E-A",
+            "method": "真实执行 --task --task D1-03-03（退出码 0，PASSED）+ 8083 在线服务运行态核对"
           },
           {
             "dir": "D1-04-01",
-            "evidenceGrade": "E-B",
-            "method": "Outbox 表、重试上限、兼容规则与重放流程契约静态核对"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /events/backbone/dead-letters"
           },
           {
             "dir": "D1-05-01",
-            "evidenceGrade": "E-C",
-            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告"
+            "evidenceGrade": "E-A",
+            "method": "真实运行：对 8083 在线服务执行 Policy Kernel 真实 HTTP 生命周期/DSL/双人审批/冲突/回滚/令牌/决策日志 + psql SELECT 回读 + 30 次合法 decide 与 10 次非法输入拒绝的真实延迟测量（runId=20261225091343-3f35fd，2026-12-25T09:14:18+08:00）；单测证据读取真实 surefire XML（30 例全绿）。脚本 scripts/ai-native/live_d10501_policy_kernel.py"
           },
           {
             "dir": "D1-05-02",
-            "evidenceGrade": "E-C",
-            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，无单测类与 surefire 报告"
+            "evidenceGrade": "E-A",
+            "method": "真实运行：对 8083 在线服务执行 superadmin/普通用户/无角色用户的 /policy/kernel/rbac/check、/policy/kernel/rbac/mask、/policy/kernel/decide legacy 回落与 /system/user/getInfo，并用 psql SELECT 回读 sys_policy_decision_log 验证 legacy.rbac@1.0.0 与 dataScope obligations（runId=20261225091559-f5d2e9，2026-12-25T09:16:05+08:00）；前端权限配置页已盘点（AI 能力与权限页调用权限 Tab、角色菜单/数据范围配置页存在），前端 9527 未运行故浏览器 E2E 未执行。脚本 scripts/ai-native/live_d10502_rbac_compat.py"
           },
           {
             "dir": "D1-06-01",
-            "evidenceGrade": "E-C",
-            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，e2e/eval 为脚本字面量"
+            "evidenceGrade": "E-A",
+            "method": "真实运行：对 8083 在线服务执行 Agent OS 创建/路由/规划/执行/Critic/绑定能力码经 Action 网关委托/simulateFailure 退避重试耗尽+死信/replan 版本 2→3 与上限拒绝/cancel 中断/trace 查询，并用 psql SELECT 回读 sys_agent_os_task/step/dead_letter 与 sys_action_invocation（runId=20261225091810-20fed3，2026-12-25T09:18:34+08:00）；E-EVAL 对 12 个真实 HTTP 结果用例逐条比对 passRate=1.00（确定性编排评测，非 LLM）。脚本 scripts/ai-native/live_d10601_agent_os.py"
           },
           {
             "dir": "D1-06-02",
-            "evidenceGrade": "E-C",
-            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，e2e/perf 为脚本字面量"
+            "evidenceGrade": "E-A",
+            "method": "真实运行：对 8083 在线服务执行 Agent OS 预算钳制/Token 超限降级/时间预算超时转人工/100ms→200ms 退避与重试耗尽/死信重放/取消真实 HTTP 流程，并用 psql SELECT 回读 sys_agent_os_task/step/dead_letter；性能为 30 次 create + 30 次 /budget + 10 次 cancel 的真实延迟分布与退避/死信计数（runId=20261225092237-2e9e52，2026-12-25T09:23:26+08:00）。脚本 scripts/ai-native/live_d10602_agent_budget.py"
           },
           {
             "dir": "D1-06-03",
-            "evidenceGrade": "E-C",
-            "method": "仅文件存在 + 源码 Token 子串 + bypass_scan，eval/perf 为脚本字面量"
+            "evidenceGrade": "E-A",
+            "method": "真实运行：对 8083 在线服务执行 Agent 注册（通配拒绝/显式能力码）/发现（能力过滤 + actionAllowed 隔离）/7 个跨模块已映射动作经 /action/invoke 真实执行（capability.roster、model.route、knowledge.search、personal.memory.context、agent.task.create、automation.run、workai.entry）/startCollab 真实结果/共享黑板 CAS（版本自增+冲突拒绝）；并用 psql SELECT 回读 sys_mesh_agent/sys_mesh_collab/sys_action_invocation/sys_agent_os_task。E-EVAL 为对 18 个真实 HTTP 结果用例逐条比对的确定性契约/协作评测 passRate=1.00（非 LLM 成功率）；E-PERF 为 30 次 discover + 20 次真实 /action/invoke + 10 次协作查询的真实延迟分布与 /action/stats、psql 计数核对（runId=20261225092929-f1b2de，2026-12-25T09:30:11+08:00）。脚本 scripts/ai-native/live_d10603_agent_mesh.py"
           },
           {
             "dir": "D1-08-01",
-            "evidenceGrade": "E-C",
-            "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 在线服务（Bearer 鉴权）+ psql 回读：对抗通配权限注册、创建(DRAFT)→onboard(GRAY)→未评测 activate 被 [DE_EVAL_GATE_FAILED] 拒绝→EvalOps AGENT 门禁套件经 ActionGateway 真实执行 PASSED→activate(ACTIVE)→扩权升级拒绝→收窄升级(1.1.0/GRAY)→回滚恢复 1.0.0 且保持 GRAY→disable→archive 全链路；e_e2e.json 为本次真实请求/响应、DB 回读与逐条断言。"
           },
           {
             "dir": "D1-08-02",
-            "evidenceGrade": "E-C",
-            "method": "verify_d1801 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 在线服务 + 真实模型执行：从 spec/evals/d1-08-digital-employee/cases.json 加载 10 岗位 20 条 Golden 用例，逐岗位注册 EvalOps PROMPT 套件并经 /evalops/suites/{code}/run 通过内核 Model Gateway 调用真实模型判定（executionMode=kernel_model_gateway_executor、suppliedActual=0），逐岗位真实 score/门禁/失败样本与 DB 回读见 e_eval.json；E-PARITY 未执行真机对照，如实标 not-executed。"
           },
           {
             "dir": "D1-10-01",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11001 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 在线服务（Bearer 鉴权）+ psql 回读：五类记忆写入/同 key 冲突 SUPERSEDED/TTL 过期/软删除审计/关键词检索命中与负例/Context Graph 组装与预算截断真实评测（命中率取实际结果，不宣称语义召回）；并对记忆检索与 Context Graph 执行多线程并发 HTTP 压测，记录样本量、延迟分位与错误数。"
           },
           {
             "dir": "D1-11-01",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d11101_rag.py 于 2026-12-25T09:20:54+08:00 对 8083 在线服务执行 /knowledge 真实 HTTP 业务流（POST /knowledge/docs 上传私密+公开文档 → POST review → POST publish → GET /knowledge/docs?status=PUBLISHED → GET /knowledge/search 命中/ACL/limit/injection → GET /knowledge/ask 引用字段与 citationCoverage 实测 → 无角色/无效 token 拒绝路径），psql 回读 sys_knowledge_doc 与 sys_knowledge_chunk（分块数、SHA-256 vector_hash 逐块核对）；EVAL 为真实响应/DB 回读确定性断言 13 例通过 13；PERF 实测 GET /knowledge/search 30 次（p50=23.733 ms, p95=87.704 ms, max=274.134 ms, err=0）与 GET /knowledge/ask 20 次（p50=63.388 ms, p95=208.314 ms, max=208.314 ms, err=0）；runId=20261225092019-c45ed1 suffix=w5-a977cfb2"
           },
           {
             "dir": "D1-11-02",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d11102_governance.py 于 2026-12-25T09:24:41+08:00 对 8083 在线服务执行 /knowledge 治理真实 HTTP 全流程（上传→未审核发布被拒 KB_NOT_REVIEWED→审核驳回/通过→发布→检索可见→PUT 更新 v2 增量索引reused=1/written=1/deleted=0→DRAFT 不可检索→再审核发布→回滚 v1 版本 3 检索恢复→注入文档发布被拒 KB_INJECTION_BLOCKED matched=ignore_previous→injection/check 12 条规则→过期文档发布后检索被 expires_at 过滤→ACL 缓存隔离与 /knowledge/cache/stats→无角色/无效 token 拒绝），psql 回读 sys_knowledge_doc / sys_knowledge_chunk / sys_knowledge_version 并逐块核对 SHA-256；EVAL 真实响应/DB 回读确定性用例 19/19 通过；PERF 实测上传 10 次(p50=84.065/p95=121.985 ms, err=0)、检索 30 次(p50=82.091/p95=271.008/max=412.963 ms, err=0)、问答 20 次(p50=101.704/p95=471.659/max=471.659 ms, err=0)；runId=20261225092407-84cf6f suffix=w5gov-87bd1cc9"
           },
           {
             "dir": "D1-12-01",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实运行取证（真实 HTTP + 真实上游模型调用 + psql 回读）：MODEL 评测门禁校验通过后登记 ACTIVE 端点；POST /model-gateway/invoke 连续 8 次真实调用（mode=live/measured=true，记录客户端与服务端时延、tokens、cost，8/8 成功）；POST /model-gateway/route 验证敏感数据要求 CN 与未知 capability 降级 local-rules；低配额端点（quotaTokens=1）首次命中后二次 QUOTA_EXCEEDED 切流；simulateFailure=true 全失败降级 local-fallback；GET /model-gateway/usage 与 psql 回读 sys_model_usage/sys_model_endpoint 对账；最后经登记接口将 d11201-* 测试端点置 INACTIVE 清理"
           },
           {
             "dir": "D1-12-02",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实运行取证（真实 HTTP + 真实模型调用 + Action 网关 dry-run 执行 + psql 回读）：POST /evalops/suites 注册并运行 PROMPT v1.0.0/v1.1.0 评测套件（用例经模型网关真实调用上游模型，runId=64/65 PASSED score=1.0000 executionMode=kernel_model_gateway_executor executed=2）与 SKILL 套件（用例经 Action 网关 dry-run 真实执行，runId=66 PASSED score=1.0000 executionMode=kernel_action_gateway_executor executed=1）；负向验证旧入口自报 score 被拒 PS_EVAL_REQUIRED、未评测 approve 被拒 PS_EVAL_NOT_PASSED、未知 evalRunId 被拒 PS_EVAL_RUN_NOT_FOUND；POST /prompt-skills 注册 PROMPT v1.0.0/v1.1.0 与 SKILL v1.0.0 草稿，submitEval 用真实 evalRunId 回填 PASSED/REVIEWED → approve 进入 GRAY 10% → gray 100% 使旧 ACTIVE 置 DEPRECATED → resolve 按 bucketKey 实测分流（bucket=0 取 GRAY v1.1.0、bucket=82 取 ACTIVE v1.0.0）→ rollback 回 v1.0.0 实测 155.12ms（≤300s 预算）且 v1.1.0 置 ROLLED_BACK → SKILL 审批全量后 resolve ACTIVE traceable；psql 回读 sys_prompt_skill / sys_eval_run / sys_ops_action_event 对账一致"
           },
           {
             "dir": "D1-12-03",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11203 源码 Token 核对（service+controller），无单测与运行产物"
+            "evidenceGrade": "E-A",
+            "method": "真实运行取证（真实 HTTP + psql 回读）：GET /ai-compat/features 与 /ai-compat/regression 反射核对 14 个存量 Controller 路由/权限与内核路由映射（kernelAvailable/permissionConsistent 14/14）；POST /events/backbone/publish 真实发布 Outbox 事件；POST /evalops/suites 与 /prompt-skills 真实创建 PROMPT/SKILL 评测套件与草稿；14 个 feature 逐个 POST /ai-compat/route execute=true 经 Action 网关真实委派内核动作（14/14 EXECUTED/SUCCESS；eval 经 eval.case.run 真实运行 EvalOps 套件 runId=69/70 PASSED，随后用真实 runId submitEval→approve→gray 100% 再用 prompt/skill 委派 resolve）；负向探针：未知 feature 拒绝 AI_COMPAT_FEATURE_UNKNOWN、ghost eventId 拒绝 EVENT_NOT_FOUND、默认不传 execute 仅 DRY_RUN 且无调用落库；安全探针：无 token/错误 token 调用 /features、/route(execute=true)、/regression 均 401；psql 回读 sys_action_invocation（14 条主委派 SUCCESS 且 trace_id==request_key==correlationId，另有 eval-skill SUCCESS 与 ghost FAILED 各 1 条）、sys_event_consume_log、sys_prompt_skill、sys_eval_run、sys_ops_action_event 对账一致；e_parity 如实保留后端 parity=false/UNKNOWN（未做 legacy 页面/数据真实回归）"
           },
           {
             "dir": "D1-13-01",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d11301_ui_schema.py 于 2026-12-25T09:25:58+08:00 对 8083 在线服务执行 /ui-schema 真实 HTTP E2E（POST /ui-schema/validate 合法 schema 通过 + 非白名单组件/非白名单 action + 9 组危险/非法模式拒绝；POST /ui-schema/generate 生成工作台 schema + 恶意/空 intent 拒绝；POST /ui-schema/views 保存 DRAFT/PUBLISHED/无 fallbackRoute 默认回退 + 非法 schema 拒绝；GET /ui-schema/views 列表；无角色/无效 token 拒绝路径），psql 回读 sys_ui_schema_view（3 行状态/版本/owner/回退路由/schema_json）；e_contract/e_sec/e_parity 同步刷新为同一批真实响应结果；runId=20261225092551-e679d3 suffix=w5ui-5e435fa6"
           },
           {
             "dir": "D1-13-02",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d11302_ui_share.py 于 2026-12-25T16:33:55+08:00 对 8083 在线服务执行 /ui-schema 分享/固定真实 HTTP E2E（DRAFT pin/share 被拒 → PUBLISHED 视图 pin 成功 → 首次 share ACL 继承 owner-scope → probe1 解析成功/probe2 UI_SHARE_FORBIDDEN → 二次 share 放大 public/追加用户部门角色被收窄为交集 → 更新 version=2 旧分享失效 UI_SHARE_NOT_FOUND → revoke 撤销后解析被拒 → 过期分享 UI_SHARE_EXPIRED → 非 owner probe1 的 pin/share/update/revoke 均 UI_OWNER_REQUIRED → 恶意 schema/intent 拒绝 → share ACL 非白名单键丢弃 → 无角色/无效 token 拒绝），psql 回读 sys_ui_schema_view（A/B/C 三行落库与 schema_json）；e_sec/e_parity 以同一批真实响应刷新；runId=20261225163308-cc5ccb suffix=w5uis-ecbc4cdb"
           },
           {
             "dir": "D1-14-01",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11401 源码 Token + 实体/迁移存在性 + bypass_scan 后硬编码写 e_*.json"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 在线服务 + psql 回读：注册 PROMPT 套件并由 /evalops/suites/{code}/run 经内核 Model Gateway 真实调用模型执行（通过/失败双套件）、门禁运行前后判定、/evalops/runs/{id}/replay 真实重跑并比对指纹、/evalops/failures 校验失败样本 dueAt=+24h、/evalops/simulate 逐条重放与跨请求确定性摘要；e_perf.json 为 simulate 16 样本与 replay 真实模型重跑的延迟分布。"
           },
           {
             "dir": "D1-14-02",
-            "evidenceGrade": "E-C",
-            "method": "verify_d11401 源码 Token + 实体存在性 + bypass_scan 后硬编码写 e_*.json"
+            "evidenceGrade": "E-A",
+            "method": "真实 HTTP 调用 8083 在线服务（Bearer 鉴权）+ psql 回读：发布计划 SHADOW→GRAY（40 主体真实分桶）→RELEASED→手动回滚，及指标越界（errorRate/successRate）触发自动回滚并校验 rollbackDueAt≤5min、健康指标不误回滚；自进化提案 SECURITY/内容安全扫描/缺评测拒绝与正常提案人工审批全链路。e_e2e.json / e_trace.json / e_sec.json 为本次真实请求响应与 DB 回读。"
+          },
+          {
+            "dir": "D1-HARDENING",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 50 个 JUnit 单测（11 测试类，0 失败）+ 真实 PostgreSQL 加固复核，证据 e_unit.json/e_postgres.json/e_round2.json/e_round3.json"
           },
           {
             "dir": "D10-01-01",
@@ -743,163 +1444,243 @@
           },
           {
             "dir": "D10-09-01",
-            "evidenceGrade": "E-C",
-            "method": "spec-lint、自测与门禁脚本输出写入 summary 自述"
+            "evidenceGrade": "E-A",
+            "method": "verify.py 真实执行 spec-lint + half-done 自测与干净门禁（e_verify.json），并由 _probe_d1009_entry.py 对 8083 实测：已完成入口带 Bearer 200/code=200、匿名 401、未完成入口 404"
           },
           {
             "dir": "D2-01-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/workbench/list"
           },
           {
             "dir": "D2-02-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/collabtasklifecycle/list"
           },
           {
             "dir": "D2-03-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/personalspace/list"
           },
           {
             "dir": "D2-04-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/schedule/list"
           },
           {
             "dir": "D2-05-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/meeting/list"
           },
           {
             "dir": "D2-05-02",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d2/roombooking/list"
           },
           {
             "dir": "D2-06-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/im/list"
           },
           {
             "dir": "D2-07-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/notice/list"
           },
           {
             "dir": "D2-08-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/fileasset/list"
           },
           {
             "dir": "D2-09-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/infocontent/list"
           },
           {
             "dir": "D2-10-01",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/qacommunity/list"
           },
           {
             "dir": "D2-10-02",
             "evidenceGrade": "E-A",
-            "method": "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d2/examlearning/list"
           },
           {
             "dir": "D3-01-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"
           },
           {
             "dir": "D3-01-02",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/workflow-instance/list"
           },
           {
             "dir": "D3-01-03",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/wf-ai-orch/list"
           },
           {
             "dir": "D3-02-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"
           },
           {
             "dir": "D3-02-02",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/form-perm/list"
           },
           {
             "dir": "D3-03-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/superform/list"
           },
           {
             "dir": "D3-04-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/avue-config/list"
           },
           {
             "dir": "D3-05-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/studio-project/list"
           },
           {
             "dir": "D3-05-02",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/studio-ai/list"
           },
           {
             "dir": "D3-06-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/teable-app/list"
           },
           {
             "dir": "D3-07-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /d3/query-def/list"
           },
           {
             "dir": "D3-08-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /d3/office-doc/list"
           },
           {
             "dir": "D3-09-01",
             "evidenceGrade": "E-A",
-            "method": "javac 定点编译 + JUnit Console 真实单测 + 真实 PostgreSQL 18.7 迁移与集成测试 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断"
+            "method": "javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"
+          },
+          {
+            "dir": "D3-RUNTIME",
+            "evidenceGrade": "E-A",
+            "method": "javac 定点编译 + JUnit surefire 真实单测 + 真实 PostgreSQL 迁移/集成测试 + MockMvc HTTP 冒烟 + 静态契约/源码核对"
+          },
+          {
+            "dir": "D5-01-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-01-02",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-02-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-03-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-03-02",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-04-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-04-02",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账 + POST /api/analysis/anomaly；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
+          },
+          {
+            "dir": "D5-05-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟"
           },
           {
             "dir": "D8-01-01",
-            "evidenceGrade": "E-B",
-            "method": "静态核对 + 真实 surefire 单测 5/5 + 离线确定性路由评测（非真 E-EVAL）"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d8_w4_upgrade.py 于 2026-12-25T09:09:15+08:00 对 8083 在线服务执行 D8-01-01 业务流 真实 HTTP E2E（含正向/拒绝/无效 token 鉴权路径 10 步，全部断言通过）+ psql 回读治理表与 sys_event_outbox；EVAL 为真实 HTTP 响应与 DB 回读的确定性评测 10 例 + 真实执行 60 例 Action Mesh Golden Set 路由；PARITY 以真实 list 响应字段核对 classicRoute/uiSchema；端点 /d8/content/list"
           },
           {
             "dir": "D8-02-01",
-            "evidenceGrade": "E-B",
-            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d8_w4_upgrade.py 于 2026-12-25T09:09:16+08:00 对 8083 在线服务执行 D8-02-01 业务流 真实 HTTP E2E（含正向/拒绝/无效 token 鉴权路径 12 步，全部断言通过）+ psql 回读治理表与 sys_event_outbox；EVAL 为真实 HTTP 响应与 DB 回读的确定性评测 12 例 + 真实执行 60 例 Action Mesh Golden Set 路由；PARITY 以真实 list 响应字段核对 classicRoute/uiSchema；端点 /d8/community/list"
           },
           {
             "dir": "D8-03-01",
-            "evidenceGrade": "E-B",
-            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d8_w4_upgrade.py 于 2026-12-25T09:09:16+08:00 对 8083 在线服务执行 D8-03-01 业务流 真实 HTTP E2E（含正向/拒绝/无效 token 鉴权路径 10 步，全部断言通过）+ psql 回读治理表与 sys_event_outbox；EVAL 为真实 HTTP 响应与 DB 回读的确定性评测 10 例 + 真实执行 60 例 Action Mesh Golden Set 路由；PARITY 以真实 list 响应字段核对 classicRoute/uiSchema；端点 /d8/qa/list"
           },
           {
             "dir": "D8-04-01",
-            "evidenceGrade": "E-B",
-            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d8_w4_upgrade.py 于 2026-12-25T09:09:16+08:00 对 8083 在线服务执行 D8-04-01 业务流 真实 HTTP E2E（含正向/拒绝/无效 token 鉴权路径 11 步，全部断言通过）+ psql 回读治理表与 sys_event_outbox；EVAL 为真实 HTTP 响应与 DB 回读的确定性评测 11 例 + 真实执行 60 例 Action Mesh Golden Set 路由；PARITY 以真实 list 响应字段核对 classicRoute/uiSchema；端点 /d8/exam/list"
           },
           {
             "dir": "D8-05-01",
-            "evidenceGrade": "E-B",
-            "method": "静态核对 + 真实 surefire 单测 4/4 + 离线确定性路由评测（非真 E-EVAL）"
+            "evidenceGrade": "E-A",
+            "method": "真实运行产物：scripts/ai-native/live_d8_w4_upgrade.py 于 2026-12-25T09:09:17+08:00 对 8083 在线服务执行 D8-05-01 业务流 真实 HTTP E2E（含正向/拒绝/无效 token 鉴权路径 11 步，全部断言通过）+ psql 回读治理表与 sys_event_outbox；EVAL 为真实 HTTP 响应与 DB 回读的确定性评测 11 例 + 真实执行 60 例 Action Mesh Golden Set 路由；PARITY 以真实 list 响应字段核对 classicRoute/uiSchema；端点 /d8/knowledge/list"
           },
           {
             "dir": "D8-DB",
-            "evidenceGrade": "E-B",
-            "method": "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志"
+            "evidenceGrade": "E-A",
+            "method": "真实 psql 回读（scripts/ai-native/live_d8_w4_db.py，2026-12-25T09:09:07+08:00）：校验 5 张 sys_d8_* 表、12 个业务索引（含部分唯一索引谓词）、主键/非空约束、真实行数、5 个迁移文件与 flyway_schema_history 记录；完整可复现命令与 psql 原始输出见 evidence/D8-DB/db_regression_live.log 与 db_regression.json"
+          },
+          {
+            "dir": "D8-PERF",
+            "evidenceGrade": "E-A",
+            "method": "真实闭环虚拟用户压测 D8 5 个读端点（8083 在线服务），证据 e_perf.json/e_perf_report.md/capacity_guard.json"
+          },
+          {
+            "dir": "D8-UI",
+            "evidenceGrade": "E-A",
+            "method": "真机浏览器 Parity 实测 5 个页面路由并落盘截图，证据 e_parity_browser.json 与 5 张 PNG"
+          },
+          {
+            "dir": "D9-01-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测"
+          },
+          {
+            "dir": "D9-02-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测"
+          },
+          {
+            "dir": "D9-03-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测"
+          },
+          {
+            "dir": "D9-04-01",
+            "evidenceGrade": "E-A",
+            "method": "真实 PostgreSQL 迁移与读写 + D9HttpHarness 真实 HTTP 调用生产 ActionService + 44 项 JUnit 实测"
+          },
+          {
+            "dir": "D9-05-01",
+            "evidenceGrade": "E-A",
+            "method": "Chrome 多端矩阵 + 生产等价性能采集 + Web/桌面契约 Parity + ECDSA-P256 验签实测，verify_d90501.py --check 复核"
           },
           {
             "dir": "GS-01",
@@ -913,24 +1694,41 @@
           },
           {
             "dir": "GS-03",
-            "evidenceGrade": "E-C",
-            "method": "仅 summary 自述 spec-lint/coverage/generator-smoke 输出"
+            "evidenceGrade": "E-A",
+            "method": "verify.py 真实执行 spec-lint + coverage + generator-smoke（临时目录 3 个 fixture 共 30 文件，lint 通过），运行记录见 e_verify.json；未在真实业务模块落地新特性生成"
+          },
+          {
+            "dir": "HARDENING",
+            "evidenceGrade": "E-A",
+            "method": "真实跨模块 HTTP 链路 + 真实 PostgreSQL 集成测试 + 加固单测 + 隔离快照全量 Maven package 发布门禁，证据 e_cross_module_chain.json/e_hardening_postgres.json/e_hardening_unit.json/e_maven_package_gate.json"
+          },
+          {
+            "dir": "W0-02",
+            "evidenceGrade": "E-A",
+            "method": "verify_w0.verify_w002 真实遍历 86 个证据目录核对 evidenceGrade+method、GS-02 基线标注与 claim-check 违规数；运行记录 e_verify.json"
+          },
+          {
+            "dir": "W0-06",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 scripts/ai-native/live_w0_verify.py --task W0-06：运行 verify.py --task W0-06、verify_w006() 并记录真实 stdout/exitCode/文件 sha256，独立脚本复算文档复用判定命中数(25)、B.3.1 存在性、ADR-006 记录；产物 evidence/W0-06/e_verify.json"
+          },
+          {
+            "dir": "W0-10",
+            "evidenceGrade": "E-A",
+            "method": "真实执行 scripts/ai-native/live_w0_verify.py --task W0-10 --with-eval-gate：运行 verify.py --task W0-10、eval_gate.py（真实重跑 D8 五切片与 GS-02 Golden Set 评测并校验报告，产出 evidence/W0-GATE/eval-gate.json）、python 单测 11 项，并解析 .github/workflows/ai-native-gates.yml 引用的脚本存在性；产物 evidence/W0-10/e_eval.json（executionKind=live_command_execution）。覆盖边界：eval_gate 的离线 Golden Set 部分已实跑；需真实模型凭据的维度 eval_gate 自身标为 NOT-COVERED。"
           }
-        ]
+        ],
+        "eAWithoutRealArtifact": []
       }
     },
     {
       "id": "G6",
       "title": "状态单一来源一致性（W0-03）",
       "status": "RED",
-      "detail": "completed.json 80 项 / evidence 目录 85 个；证据有但未登记 5，登记但无证据 0；feature 状态与任务不一致 否",
+      "detail": "completed.json 102 项 / evidence 目录 103 个；证据有但未登记 1，登记但无证据 0；feature 状态与任务不一致 否",
       "items": {
         "evidenceNotInCompleted": [
-          "D1-HARDENING",
-          "D3-RUNTIME",
-          "D8-DB",
-          "D8-PERF",
-          "D8-UI"
+          "AI-GOV-WRITE-01"
         ],
         "completedWithoutEvidence": [],
         "features": [
@@ -1002,7 +1800,7 @@
           },
           {
             "feature_id": "D2-WORKBENCH-DUAL-TRACK",
-            "status": "todo",
+            "status": "done",
             "tasks": [
               "D2-01-01"
             ],
@@ -1199,6 +1997,102 @@
               "D3-09-01"
             ],
             "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D9-MOBILE-WORKBENCH",
+            "status": "done",
+            "tasks": [
+              "D9-01-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D9-IDENTITY-FEDERATION",
+            "status": "done",
+            "tasks": [
+              "D9-02-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D9-PAYMENT-GOVERNANCE",
+            "status": "done",
+            "tasks": [
+              "D9-03-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D9-OPEN-PLATFORM",
+            "status": "done",
+            "tasks": [
+              "D9-04-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-PM-CORE",
+            "status": "done",
+            "tasks": [
+              "D5-01-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-PM-RISK-BUDGET",
+            "status": "done",
+            "tasks": [
+              "D5-01-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-TASK-ACCEPTANCE",
+            "status": "done",
+            "tasks": [
+              "D5-02-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-OKR-ALIGNMENT",
+            "status": "done",
+            "tasks": [
+              "D5-03-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-OKR-REVIEW-SCORE",
+            "status": "done",
+            "tasks": [
+              "D5-03-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-INDICATOR-GOVERNANCE",
+            "status": "done",
+            "tasks": [
+              "D5-04-01"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-INDICATOR-ASK-ANOMALY",
+            "status": "done",
+            "tasks": [
+              "D5-04-02"
+            ],
+            "tasksNotCompleted": []
+          },
+          {
+            "feature_id": "D5-REPORT-INSIGHT",
+            "status": "done",
+            "tasks": [
+              "D5-05-01"
+            ],
+            "tasksNotCompleted": []
           }
         ]
       }
@@ -1207,30 +2101,30 @@
       "id": "G7",
       "title": "指标分母一致性（W0-03）",
       "status": "PASS",
-      "detail": "当前生成物权限分母 [1710]（1 个取值）；历史证据分母 [1686] 属取证时点值，按只增补约定不改写，仅记录漂移",
+      "detail": "当前生成物权限分母 [1760]（1 个取值）；历史证据分母 [1688] 属取证时点值，按只增补约定不改写，仅记录漂移",
       "items": [
         {
           "source": "spec/inventory/current.json",
-          "mtime": "2026-12-24T20:08:21",
+          "mtime": "2026-12-26T08:51:59",
           "historical": false,
-          "endpoints": 5640,
-          "permissions": 1710,
-          "tables": 1148,
-          "frontendViews": 2712
+          "endpoints": 5928,
+          "permissions": 1760,
+          "tables": 1223,
+          "frontendViews": 3054
         },
         {
           "source": "spec/permissions/registry.json",
-          "mtime": "2026-12-24T20:04:54",
+          "mtime": "2026-12-26T03:36:59",
           "historical": false,
-          "permissions": 1710,
+          "permissions": 1760,
           "coreMapped": 43
         },
         {
           "source": "evidence/D0-02-02/summary.json",
-          "mtime": "2026-12-24T18:21:31",
+          "mtime": "2026-12-25T16:42:22",
           "historical": true,
-          "permissions": 1686,
-          "mapped": 1686
+          "permissions": 1688,
+          "mapped": 1688
         }
       ]
     },
@@ -1244,15 +2138,34 @@
     {
       "id": "G9",
       "title": "真实模型冒烟入口（W0-05）",
-      "status": "SKIP",
-      "detail": "未指定 --with-model；本轮只做不依赖模型的落地",
+      "status": "RED",
+      "detail": "模型凭据已配置，但 W0-05 冒烟证据未达标：冒烟报告包含当前运行时不存在的能力码 14 个：audit.control.query, audit.csa.query, audit.dashboard.overview, audit.deficiency.action.verify, audit.deficiency.close, audit.deficiency.query, audit.rcm.coverage, audit.risk.assess, audit.risk.detail, audit.risk.heatmap 等；capabilityTotal=333 与当前运行时能力码数 319 不一致",
       "items": {
+        "reportPath": "evidence/W0-GATE/w0-05/w0_05_smoke_report.json",
+        "intentsPath": "evidence/W0-GATE/w0-05/w0_05_intents.json",
+        "generatedAt": "2026-12-26T09:25:23+08:00",
+        "baseUrl": "127.0.0.1:8083",
+        "capabilityTotal": 333,
+        "passed": 320,
+        "failed": 1,
+        "skipped": 12,
+        "runtimeCodes": 319,
+        "explainedFailures": 1,
+        "unexplainedFailures": [],
+        "intentsTotal": 5,
+        "intentsPassed": 5,
+        "intentsPassedNames": [
+          "time_query",
+          "workflow_todo_query",
+          "org_user_search",
+          "task_list_query",
+          "notice_unread_query"
+        ],
         "env": {
-          "WORKAI_AI_ENABLED": false,
-          "WORKAI_AI_BASE_URL": false,
-          "WORKAI_AI_API_KEY": false,
-          "WORKAI_AI_MODEL": false,
-          "WORKAI_AI_SECRET": false
+          "WORKAI_AI_BASE_URL": true,
+          "WORKAI_AI_API_KEY": true,
+          "WORKAI_AI_MODEL": true,
+          "WORKAI_AI_SECRET": true
         }
       }
     }

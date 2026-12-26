@@ -2,26 +2,27 @@
   "action": "d2210.save",
   "version": "1.0.0",
   "object_type": "D2InfoContent",
-  "display_name": "信息中心与内容安全受控写入",
-  "business_definition": "信息中心与内容安全受控写入",
+  "display_name": "生成资讯 AI 草稿并记录 AI 投影",
+  "business_definition": "生成资讯 AI 草稿并记录 AI 双轨投影（脚本注入拦截，经 D2BusinessDelegate 委派 info.ai.draft，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: community:group:add"
   ],
   "effects": [
-    "D2InfoContent mutated by d2210.save",
-    "emit D2InfoAiDrafted"
+    "经 D2BusinessDelegate 调用 info.ai.draft 写入真实资讯草稿数据并记录 D2 AI 投影",
+    "emit D2InfoAiDrafted 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:info:save"
+    "community:group:add"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2210.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

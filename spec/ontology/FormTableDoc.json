@@ -1,0 +1,82 @@
+{
+  "object_type": "FormTableDoc",
+  "version": "1.0.0",
+  "display_name": "表单数据表文档",
+  "module": "flowengine-form",
+  "table": "fe_form_table_doc",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "docName",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "docType",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createBy",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "updateBy",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "updateTime",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "form.table.create",
+    "form.table.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "workflow-form-team"
+}

@@ -196,7 +196,7 @@ class ModuleBoundaryRulesTests {
 
     /** 仓库里全部 {@code flowengine-<domain>-application} 形态的四件套业务域 */
     private static final List<String> DOMAINS = List.of(
-            "answer", "asset", "avue", "carousel", "community", "configuration", "crm", "dataquery",
+            "answer", "asset", "audit", "avue", "carousel", "community", "configuration", "crm", "dataquery",
             "exam", "filemanager", "form", "home", "hr", "im",
             "indicator", "note", "notice", "oaproject", "okr", "partner", "pm",
             "meeting", "monitor", "reservation", "studio", "super-form", "workai", "workflow");

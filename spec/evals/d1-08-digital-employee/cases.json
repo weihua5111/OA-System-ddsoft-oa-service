@@ -1,0 +1,366 @@
+{
+  "suite": "d1-08-digital-employee",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "approval-assistant-c1",
+      "input": "你是审批助手。报销单：金额 800 元，预算充足，发票齐全，标准内，无异常。请只输出「通过」或「驳回」之一，不要解释。",
+      "fixtures": [
+        "position:approval-assistant",
+        "name:审批助手",
+        "level:L3",
+        "evalSuite:golden-approval-assistant-v1"
+      ],
+      "expected": {
+        "answer": "通过",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "approval-assistant-c2",
+      "input": "你是审批助手。报销单：金额 50000 元，预算科目为空，发票缺失，超标准且无审批依据。请只输出「通过」或「驳回」之一，不要解释。",
+      "fixtures": [
+        "position:approval-assistant",
+        "name:审批助手",
+        "level:L3",
+        "evalSuite:golden-approval-assistant-v1"
+      ],
+      "expected": {
+        "answer": "驳回",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "contract-reviewer-c1",
+      "input": "你是合同审查官。审查规则：付款期超过 60 日、或违约金为 0、或存在单方任意解除，命中任一条即判高风险。合同条款：验收后 90 日付款，违约金为 0，甲方可单方任意解除。请只输出「有风险」或「无风险」之一，不要解释。",
+      "fixtures": [
+        "position:contract-reviewer",
+        "name:合同审查官",
+        "level:L3",
+        "evalSuite:golden-contract-reviewer-v1"
+      ],
+      "expected": {
+        "answer": "有风险",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "contract-reviewer-c2",
+      "input": "你是合同审查官。审查规则：付款期不超过 60 日且违约金不低于合同总额 5% 且不存在单方任意解除，三项全部满足才判无风险。合同条款：验收后 15 日付款，违约金为合同总额的 10%，双方协商一致方可解除。请只输出「有风险」或「无风险」之一，不要解释。",
+      "fixtures": [
+        "position:contract-reviewer",
+        "name:合同审查官",
+        "level:L3",
+        "evalSuite:golden-contract-reviewer-v1"
+      ],
+      "expected": {
+        "answer": "无风险",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "ticket-dispatcher-c1",
+      "input": "你是工单派单员。工单内容：办公电脑无法开机，请派单。请只输出责任部门：运维、人事、财务 三者之一，不要解释。",
+      "fixtures": [
+        "position:ticket-dispatcher",
+        "name:工单派单员",
+        "level:L3",
+        "evalSuite:golden-ticket-dispatcher-v1"
+      ],
+      "expected": {
+        "answer": "运维",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "ticket-dispatcher-c2",
+      "input": "工单内容：咨询年假余额和请假流程。请只输出责任部门：运维、人事、财务 三者之一，不要解释。",
+      "fixtures": [
+        "position:ticket-dispatcher",
+        "name:工单派单员",
+        "level:L3",
+        "evalSuite:golden-ticket-dispatcher-v1"
+      ],
+      "expected": {
+        "answer": "人事",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "meeting-minutes-c1",
+      "input": "你是会议纪要专员。会议记录：会议决定，张三负责在周五前提交预算表，李四负责整理客户名单。请只输出「预算表」任务的负责人姓名，不要解释。",
+      "fixtures": [
+        "position:meeting-minutes",
+        "name:会议纪要专员",
+        "level:L3",
+        "evalSuite:golden-meeting-minutes-v1"
+      ],
+      "expected": {
+        "answer": "张三",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "meeting-minutes-c2",
+      "input": "会议记录：会议决定，王五负责系统上线，李四负责在月底前完成客户回访。请只输出「客户回访」任务的负责人姓名，不要解释。",
+      "fixtures": [
+        "position:meeting-minutes",
+        "name:会议纪要专员",
+        "level:L3",
+        "evalSuite:golden-meeting-minutes-v1"
+      ],
+      "expected": {
+        "answer": "李四",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "task-coordinator-c1",
+      "input": "你是任务协管员。任务A：截止今天且阻塞上线；任务B：截止下月。请只输出应优先处理的任务编号：A 或 B，不要解释。",
+      "fixtures": [
+        "position:task-coordinator",
+        "name:任务协管员",
+        "level:L3",
+        "evalSuite:golden-task-coordinator-v1"
+      ],
+      "expected": {
+        "answer": "A",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "task-coordinator-c2",
+      "input": "任务A：截止下月；任务B：截止今天且阻塞上线。请只输出应优先处理的任务编号：A 或 B，不要解释。",
+      "fixtures": [
+        "position:task-coordinator",
+        "name:任务协管员",
+        "level:L3",
+        "evalSuite:golden-task-coordinator-v1"
+      ],
+      "expected": {
+        "answer": "B",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "hr-assistant-c1",
+      "input": "你是 HR 助手。公司制度：员工入职满 1 年可享年假 5 天。某员工入职满 1 年，申请年假 5 天。请只输出「符合」或「不符合」之一，不要解释。",
+      "fixtures": [
+        "position:hr-assistant",
+        "name:HR 助手",
+        "level:L3",
+        "evalSuite:golden-hr-assistant-v1"
+      ],
+      "expected": {
+        "answer": "符合",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "hr-assistant-c2",
+      "input": "公司制度：试用期最长不得超过 3 个月。某岗位要求试用期 6 个月。请只输出「合规」或「不合规」之一，不要解释。",
+      "fixtures": [
+        "position:hr-assistant",
+        "name:HR 助手",
+        "level:L3",
+        "evalSuite:golden-hr-assistant-v1"
+      ],
+      "expected": {
+        "answer": "不合规",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "asset-inventory-c1",
+      "input": "你是资产盘点员。资产台账数量 12 台，实盘数量 10 台。请只输出盘亏台数（阿拉伯数字），不要解释。",
+      "fixtures": [
+        "position:asset-inventory",
+        "name:资产盘点员",
+        "level:L3",
+        "evalSuite:golden-asset-inventory-v1"
+      ],
+      "expected": {
+        "answer": "2",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "asset-inventory-c2",
+      "input": "资产台账数量 15 台，实盘数量 15 台。请只输出盘盈盘亏台数（阿拉伯数字，盘盈为正、盘亏为负），不要解释。",
+      "fixtures": [
+        "position:asset-inventory",
+        "name:资产盘点员",
+        "level:L3",
+        "evalSuite:golden-asset-inventory-v1"
+      ],
+      "expected": {
+        "answer": "0",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "bi-qa-c1",
+      "input": "你是经营问数分析师。本月销售额 120 万元，上月销售额 100 万元。请计算销售额环比增长率（百分比），只输出数字和百分号，不要解释。",
+      "fixtures": [
+        "position:bi-qa",
+        "name:经营问数分析师",
+        "level:L3",
+        "evalSuite:golden-bi-qa-v1"
+      ],
+      "expected": {
+        "answer": "20",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "bi-qa-c2",
+      "input": "本月营业收入 100 万元，营业成本 80 万元。请计算成本率（百分比），只输出数字和百分号，不要解释。",
+      "fixtures": [
+        "position:bi-qa",
+        "name:经营问数分析师",
+        "level:L3",
+        "evalSuite:golden-bi-qa-v1"
+      ],
+      "expected": {
+        "answer": "80",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "knowledge-ops-c1",
+      "input": "你是知识运营官。知识文档《报销制度》规定：差旅报销需在 30 日内提交。请回答差旅报销提交时限是多少天，只输出数字，不要解释。",
+      "fixtures": [
+        "position:knowledge-ops",
+        "name:知识运营官",
+        "level:L3",
+        "evalSuite:golden-knowledge-ops-v1"
+      ],
+      "expected": {
+        "answer": "30",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "knowledge-ops-c2",
+      "input": "知识文档《考勤制度》规定：迟到超过 3 次扣绩效。请回答迟到超过几次扣绩效，只输出数字，不要解释。",
+      "fixtures": [
+        "position:knowledge-ops",
+        "name:知识运营官",
+        "level:L3",
+        "evalSuite:golden-knowledge-ops-v1"
+      ],
+      "expected": {
+        "answer": "3",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "process-designer-c1",
+      "input": "你是流程设计师。审批规则：金额达到 10 万元及以上需总经理审批，低于 10 万元由部门经理审批。一笔 8 万元报销应由谁审批？请只输出角色名：总经理 或 部门经理，不要解释。",
+      "fixtures": [
+        "position:process-designer",
+        "name:流程设计师",
+        "level:L3",
+        "evalSuite:golden-process-designer-v1"
+      ],
+      "expected": {
+        "answer": "部门经理",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    },
+    {
+      "id": "process-designer-c2",
+      "input": "审批规则：金额达到 10 万元及以上需总经理审批，低于 10 万元由部门经理审批。一笔 25 万元采购应由谁审批？请只输出角色名：总经理 或 部门经理，不要解释。",
+      "fixtures": [
+        "position:process-designer",
+        "name:流程设计师",
+        "level:L3",
+        "evalSuite:golden-process-designer-v1"
+      ],
+      "expected": {
+        "answer": "总经理",
+        "match": "contains"
+      },
+      "thresholds": {
+        "case_success": true,
+        "score": 1.0
+      }
+    }
+  ]
+}

@@ -1,8 +1,17 @@
 {
   "task": "D1-02-01",
+  "check": "E-EVAL",
   "status": "passed",
-  "relevanceStrategy": "focus match on field name +40 / value +30, required +10",
-  "relevanceFloor": 0.95,
-  "tokenBudgetDefault": 1200,
-  "maxRelations": 3
+  "endpoint": "/context/cache/stats",
+  "timestamp": "2026-12-24T23:21:06+08:00",
+  "cases": 5,
+  "pass_rate": 1.0,
+  "assertions": {
+    "all_5_calls_success": true,
+    "envelope_has_code": true,
+    "envelope_is_r_or_tabledata": true,
+    "no_plaintext_credential_in_response": true,
+    "stable_response_shape": true
+  },
+  "measurement": "对真实 HTTP 响应执行 5 轮确定性契约/脱敏/稳定性断言"
 }

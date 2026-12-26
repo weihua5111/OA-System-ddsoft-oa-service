@@ -1,0 +1,45 @@
+{
+  "action": "form.design.update",
+  "version": "1.0.0",
+  "object_type": "FormDesign",
+  "display_name": "编辑表单设计",
+  "business_definition": "由创建人修改表单元数据或追加新版本内容（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: form:design:edit"
+  ],
+  "effects": [
+    "FormDesign state mutated by form.design.update"
+  ],
+  "dry_run": true,
+  "audience": [
+    "form_admin"
+  ],
+  "permissions": [
+    "form:design:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/form.design.update.input.json",
+  "output_schema": "spec/schema/action/form.design.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,14 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "title",
+    "version"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "公告/制度标题，必填"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "制度版本（作为 docCode/bizKey），必填"
+    },
+    "content": {
+      "type": "string",
+      "description": "公告/制度正文，可空"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

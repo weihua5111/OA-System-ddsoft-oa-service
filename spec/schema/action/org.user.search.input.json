@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "keyword": {
+      "type": "string",
+      "description": "姓名/账号/手机号关键词"
+    }
+  },
+  "required": [
+    "keyword"
+  ],
+  "additionalProperties": false
+}

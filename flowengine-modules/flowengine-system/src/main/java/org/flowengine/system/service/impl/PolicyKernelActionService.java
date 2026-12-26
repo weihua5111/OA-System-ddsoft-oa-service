@@ -14,6 +14,7 @@ import org.flowengine.system.mapper.SysPolicyDecisionLogMapper;
 import org.flowengine.system.mapper.SysPolicyDefinitionMapper;
 import org.flowengine.system.service.PolicyKernelActionPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
@@ -183,7 +184,31 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
     @Override
     public Map<String, Object> decide(Map<String, Object> request) {
         LoginUser user = requireRead();
-        String tenantId = TenantIsolationGuard.requireTenantId();
+        return doDecide(request, user, TenantIsolationGuard.requireTenantId());
+    }
+
+    /**
+     * 运行时决策热路径（网关每次调用都会走）。
+     * <p>传播级别用 SUPPORTS 而非类级 REQUIRED：这里只写一行决策日志（单语句本身原子），
+     * 不需要为它单独开事务（BEGIN/COMMIT 多两次 DB 往返）；若外层已有事务则照常加入。
+     * 写语义与判级口径不变，只是去掉热路径上无意义的事务开销。</p>
+     */
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public Map<String, Object> decideRuntime(Map<String, Object> request) {
+        LoginUser user = requireLogin();
+        return doDecide(request, user, TenantIsolationGuard.requireTenantId());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public Map<String, Object> decideRuntime(Map<String, Object> request, LoginUser user) {
+        LoginUser u = user == null || user.getUserId() == null ? requireLogin() : user;
+        return doDecide(request, u, TenantIsolationGuard.requireTenantId());
+    }
+
+    /** 决策内核：求值激活 Policy DSL（无匹配时走 legacy RBAC 兼容回退）并写入决策日志。 */
+    private Map<String, Object> doDecide(Map<String, Object> request, LoginUser user, String tenantId) {
         long start = System.nanoTime();
         String action = str(request.get("action"));
         if (action == null) throw new ServiceException("[POLICY_ACTION_REQUIRED]");
@@ -199,16 +224,15 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
         facts.putIfAbsent("user.deptId", user.getDeptId());
         facts.putIfAbsent("tenantId", tenantId);
         facts.putIfAbsent("roles", user.getRolePermission() == null ? List.of() : user.getRolePermission());
-        List<SysPolicyDefinition> active = cachedActive(tenantId);
-        List<SysPolicyDefinition> candidates = active.stream()
-            .filter(p -> actions(parse(p.getDslJson())).contains(action))
-            .sorted(Comparator.comparing((SysPolicyDefinition p) -> p.getPriority() == null ? 0 : p.getPriority()).reversed())
+        List<Compiled> candidates = compiledActive(tenantId).stream()
+            .filter(c -> c.actions().contains(action))
             .toList();
         String decision = null, reason = null, policyCode = null, policyVersion = null;
         Map<String, Object> obligations = new LinkedHashMap<>();
         if (!candidates.isEmpty()) {
-            for (SysPolicyDefinition p : candidates) {
-                Map<String, Object> dsl = parse(p.getDslJson());
+            for (Compiled c : candidates) {
+                SysPolicyDefinition p = c.def();
+                Map<String, Object> dsl = c.dsl();
                 if (!conditionsMatch(dsl, facts)) continue;
                 if ("DENY".equals(p.getEffect())) {
                     decision = "DENY"; reason = "policy denied"; policyCode = p.getCode(); policyVersion = p.getVersion();
@@ -329,7 +353,23 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
 
     @Override
     public Map<String, Object> rbacCheck(String permission, Map<String, Object> resource) {
-        LoginUser user = requireRead();
+        return doRbacCheck(requireRead(), permission);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public Map<String, Object> rbacCheckRuntime(String permission, Map<String, Object> resource) {
+        return doRbacCheck(requireLogin(), permission);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public Map<String, Object> rbacCheckRuntime(String permission, Map<String, Object> resource, LoginUser user) {
+        LoginUser u = user == null || user.getUserId() == null ? requireLogin() : user;
+        return doRbacCheck(u, permission);
+    }
+
+    private Map<String, Object> doRbacCheck(LoginUser user, String permission) {
         boolean allowed = legacyAllow(user, permission);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("permission", permission);
@@ -343,7 +383,15 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
 
     @Override
     public Map<String, Object> fieldMask(List<String> fields) {
-        LoginUser user = requireRead();
+        return doFieldMask(requireRead(), fields);
+    }
+
+    @Override
+    public Map<String, Object> fieldMaskRuntime(List<String> fields) {
+        return doFieldMask(requireLogin(), fields);
+    }
+
+    private Map<String, Object> doFieldMask(LoginUser user, List<String> fields) {
         boolean admin = LoginHelper.isSuperAdmin(user.getUserId());
         Map<String, Object> values = new LinkedHashMap<>();
         List<String> masked = new ArrayList<>();
@@ -384,14 +432,23 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
             .eq(SysPolicyDefinition::getStatus, "ACTIVE"));
     }
 
-    private List<SysPolicyDefinition> cachedActive(String tenantId) {
+    private List<Compiled> compiledActive(String tenantId) {
         long now = System.currentTimeMillis();
         Cached c = cache.get(tenantId);
         if (c != null && now - c.at < CACHE_MS) return c.rows;
         List<SysPolicyDefinition> rows = policyMapper.selectList(new LambdaQueryWrapper<SysPolicyDefinition>()
             .eq(SysPolicyDefinition::getTenantId, tenantId).eq(SysPolicyDefinition::getStatus, "ACTIVE"));
-        cache.put(tenantId, new Cached(rows, now));
-        return rows;
+        // 决策热路径：DSL 解析结果与 actions 集合随缓存一起编译，避免每次决策对每条策略重复解析 JSON
+        List<Compiled> compiled = rows.stream()
+            .map(p -> {
+                Map<String, Object> dsl = parse(p.getDslJson());
+                return new Compiled(p, dsl, new LinkedHashSet<>(actions(dsl)),
+                    p.getPriority() == null ? 0 : p.getPriority());
+            })
+            .sorted(Comparator.comparingInt(Compiled::priority).reversed())
+            .toList();
+        cache.put(tenantId, new Cached(compiled, now));
+        return compiled;
     }
 
     private void validateDsl(Map<String, Object> dsl) {
@@ -466,14 +523,20 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
         return require("system:config:edit");
     }
 
-    private LoginUser require(String permission) {
+    /** 运行时调用边界：只要求已登录且存在租户上下文（控制台端点另有 @SaCheckPermission 守卫）。 */
+    private LoginUser requireLogin() {
         LoginUser user = LoginHelper.getLoginUser();
         if (user == null || user.getUserId() == null) throw new ServiceException("[POLICY_FORBIDDEN] 未登录");
+        TenantIsolationGuard.requireTenantId();
+        return user;
+    }
+
+    private LoginUser require(String permission) {
+        LoginUser user = requireLogin();
         if (!LoginHelper.isSuperAdmin(user.getUserId())
                 && (user.getMenuPermission() == null || !user.getMenuPermission().contains(permission))) {
             throw new ServiceException("[POLICY_FORBIDDEN] 缺少权限: " + permission);
         }
-        TenantIsolationGuard.requireTenantId();
         return user;
     }
 
@@ -522,5 +585,8 @@ public class PolicyKernelActionService implements PolicyKernelActionPort {
         }
     }
 
-    private record Cached(List<SysPolicyDefinition> rows, long at) {}
+    /** 编译后的策略：DSL 只解析一次，随缓存复用。 */
+    private record Compiled(SysPolicyDefinition def, Map<String, Object> dsl, Set<String> actions, int priority) {}
+
+    private record Cached(List<Compiled> rows, long at) {}
 }

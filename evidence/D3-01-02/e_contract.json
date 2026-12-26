@@ -1,6 +1,8 @@
 {
   "task": "D3-01-02",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "静态契约与源码校验（未执行真实 HTTP/DB 契约测试）",
   "objectType": "D3WorkflowInstance",
   "actions": [
     "d30102.start",

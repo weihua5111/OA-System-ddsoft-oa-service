@@ -6,6 +6,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.studio.application.ai.StudioAiApplicationService;
+import org.flowengine.studio.application.ai.StudioAiDraftApplicationService;
 import org.flowengine.studio.application.ai.StudioAiStreamEvent;
 import org.flowengine.studio.application.dto.StudioAiGenerateRequest;
 import org.flowengine.studio.application.dto.StudioAiProviderUpsertRequest;
@@ -17,6 +18,7 @@ import org.flowengine.studio.domain.ai.AiProviderSummary;
 import org.flowengine.studio.domain.ai.AiProviderType;
 import org.flowengine.studio.domain.ai.AiTaskType;
 import org.flowengine.studio.domain.ai.AiUiGenerationMode;
+import org.flowengine.studio.domain.model.entity.StudioAiDraft;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,6 +31,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.util.Map;
 
 import java.util.List;
 import java.util.Locale;
@@ -56,6 +60,7 @@ public class StudioAiController {
     private static final long DEFAULT_STREAM_TIMEOUT_MS = 320_000L;
 
     private final StudioAiApplicationService studioAiApplicationService;
+    private final StudioAiDraftApplicationService studioAiDraftApplicationService;
     private final StudioAiConcurrencyGuard concurrencyGuard;
 
     @Value("${flowengine.studio.ai.request-timeout-ms:320000}")
@@ -101,7 +106,9 @@ public class StudioAiController {
                     studioAiApplicationService.generateStreaming(
                             tenantId,
                             userId,
+                            isAdminQuietly(),
                             providerId,
+                            body.getPageId(),
                             request,
                             event -> send(emitter, event)
                     );
@@ -197,6 +204,95 @@ public class StudioAiController {
     @PostMapping("/providers/{id}/test")
     public R<String> testProvider(@PathVariable String id) {
         return R.ok(studioAiApplicationService.testConnection(currentTenant(), id));
+    }
+
+    @GetMapping("/drafts")
+    public R<List<Map<String, Object>>> drafts(@RequestParam String pageId,
+                                               @RequestParam(required = false, defaultValue = "20") int limit) {
+        return R.ok(studioAiDraftApplicationService.listOwned(currentTenant(), currentUserId(), isAdminQuietly(),
+                        parseLong(pageId, "pageId"), limit).stream().map(this::toDraftView).toList());
+    }
+
+    @GetMapping("/drafts/{id}")
+    public R<Map<String, Object>> draftDetail(@PathVariable String id) {
+        return R.ok(toDraftView(studioAiDraftApplicationService.getOwned(currentTenant(), currentUserId(),
+                isAdminQuietly(), parseLong(id, "id"))));
+    }
+
+    @PostMapping("/drafts/{id}/apply")
+    public R<Map<String, Object>> applyDraft(@PathVariable String id,
+                                             @RequestBody(required = false) Map<String, Object> body) {
+        Integer revision = body != null && body.get("revision") != null
+                ? Integer.valueOf(String.valueOf(body.get("revision"))) : null;
+        String versionLabel = body == null || body.get("versionLabel") == null
+                ? null : String.valueOf(body.get("versionLabel"));
+        return R.ok(studioAiDraftApplicationService.applyOwned(currentTenant(), currentUserId(), isAdminQuietly(),
+                parseLong(id, "id"), revision, versionLabel));
+    }
+
+    @PostMapping("/drafts/{id}/rollback")
+    public R<Map<String, Object>> rollbackDraft(@PathVariable String id) {
+        return R.ok(studioAiDraftApplicationService.rollbackOwned(currentTenant(), currentUserId(),
+                isAdminQuietly(), parseLong(id, "id")));
+    }
+
+    private Map<String, Object> toDraftView(StudioAiDraft draft) {
+        Map<String, Object> view = new java.util.LinkedHashMap<>();
+        view.put("draftId", String.valueOf(draft.getId()));
+        view.put("projectId", String.valueOf(draft.getProjectId()));
+        view.put("pageId", String.valueOf(draft.getPageId()));
+        view.put("taskType", draft.getTaskType());
+        view.put("uiMode", draft.getUiMode());
+        view.put("providerId", draft.getProviderId());
+        view.put("prompt", draft.getPrompt());
+        view.put("baseRevision", draft.getBaseRevision());
+        view.put("status", draft.getStatus());
+        view.put("result", parseJson(draft.getResultJson()));
+        view.put("preview", parseJson(draft.getPreviewJson()));
+        view.put("appliedRevision", draft.getAppliedRevision());
+        view.put("rollbackVersionId", draft.getRollbackVersionId() == null
+                ? null : String.valueOf(draft.getRollbackVersionId()));
+        view.put("appliedVersionId", draft.getAppliedVersionId() == null
+                ? null : String.valueOf(draft.getAppliedVersionId()));
+        view.put("version", draft.getVersion());
+        view.put("createdBy", draft.getCreatedBy());
+        view.put("createTime", draft.getCreateTime());
+        view.put("updateTime", draft.getUpdateTime());
+        return view;
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+
+    private static Object parseJson(String json) {
+        if (json == null || json.isBlank()) {
+            return Map.of();
+        }
+        try {
+            return JSON.readValue(json, Object.class);
+        } catch (Exception e) {
+            return json;
+        }
+    }
+
+    private static Long parseLong(String value, String field) {
+        try {
+            return Long.valueOf(value);
+        } catch (Exception e) {
+            throw new IllegalArgumentException(field + " 格式不正确");
+        }
+    }
+
+    private static Long currentUserId() {
+        return parseLong(LoginHelper.getUserIdStr(), "当前用户");
+    }
+
+    private static boolean isAdminQuietly() {
+        try {
+            return LoginHelper.isAdmin();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void send(SseEmitter emitter, StudioAiStreamEvent event) {

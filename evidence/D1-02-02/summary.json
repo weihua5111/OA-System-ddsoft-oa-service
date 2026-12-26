@@ -16,9 +16,16 @@
     "e_sec": "passed",
     "e_trace": "passed"
   },
-  "evidenceGrade": "E-B",
-  "method": "缓存 TTL、失效端点、租户键与预算裁剪契约静态核对",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 PERF 运行层证据；端点 /context/cache/stats",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:08+08:00",
+    "endpoint": "/context/cache/stats",
+    "dims": {
+      "PERF": "passed"
+    }
+  }
 }

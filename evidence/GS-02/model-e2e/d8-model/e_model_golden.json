@@ -1,0 +1,34 @@
+{
+  "check": "E-MODEL-GOLDEN",
+  "status": "passed",
+  "model": "deepseek-v4.1-flash-1214",
+  "checkedAt": "2026-12-25T10:04:22",
+  "total": 300,
+  "passed": 300,
+  "failed": 0,
+  "categories": {
+    "boundary": {
+      "total": 58,
+      "passed": 58
+    },
+    "guard": {
+      "total": 30,
+      "passed": 30
+    },
+    "hitl": {
+      "total": 32,
+      "passed": 32
+    },
+    "intent": {
+      "total": 180,
+      "passed": 180
+    }
+  },
+  "elapsedSeconds": 117.3,
+  "totalTokens": 321731,
+  "latencyMs": {
+    "p50": 1431.1,
+    "p95": 2554.6
+  },
+  "failures": []
+}

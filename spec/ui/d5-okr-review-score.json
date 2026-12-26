@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-okr-review-score",
+  "version": "1.0.0",
+  "featureId": "D5-OKR-REVIEW-SCORE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/okr/score",
+    "component": "src/views/okr/score/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50302.okr.review.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50302.okr.review.query",
+        "d50302.okr.score.suggest",
+        "d50302.okr.score.finalize"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50302.okr.score.suggest",
+        "d50302.okr.score.finalize"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50302.okr.review.query",
+    "draft": "d50302.okr.score.suggest",
+    "execute": "d50302.okr.score.finalize"
+  }
+}

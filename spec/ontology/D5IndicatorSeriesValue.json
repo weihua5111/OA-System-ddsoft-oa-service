@@ -1,0 +1,88 @@
+{
+  "object_type": "D5IndicatorSeriesValue",
+  "display_name": "D5 指标序列值",
+  "module": "flowengine-indicator",
+  "table": "ind_series_value",
+  "primary_key": "id",
+  "sensitive_level": "CONFIDENTIAL",
+  "owner": "indicator-team",
+  "context_providers": [
+    "d5.indicator.series.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "indicatorId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "orgId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "statYear",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "monthNo",
+      "type": "integer",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tyValue",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "lyValue",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "planValue",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "OBSERVED"
+  ],
+  "transitions": [],
+  "actions": [
+    "d50402.indicator.anomaly"
+  ],
+  "events": [],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

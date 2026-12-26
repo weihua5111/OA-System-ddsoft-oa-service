@@ -13,6 +13,7 @@ import org.flowengine.workai.application.support.AiChatSink;
 import org.flowengine.workai.application.support.AiContext;
 import org.flowengine.workai.application.support.AiJson;
 import org.flowengine.workai.domain.model.ai.AiModels.Automation;
+import org.flowengine.workai.domain.model.ai.AiModels.AutomationClaim;
 import org.flowengine.workai.domain.model.ai.AiModels.Run;
 import org.flowengine.workai.domain.model.ai.AiModels.Workflow;
 import org.flowengine.workai.domain.model.ai.AiModels.WorkflowVersion;
@@ -30,6 +31,9 @@ import org.springframework.stereotype.Service;
 public class AiAutomationAppService {
 
     private static final List<String> TRIGGERS = List.of("CRON", "ONCE", "WEBHOOK");
+    /** 调度租约：应大于单次任务的最长执行时间，进程崩溃后到期自动由其他实例接管 */
+    private static final long LEASE_MINUTES = 10;
+    private static final String INSTANCE_ID = resolveInstanceId();
 
     private final AiContentRepository contentRepo;
     private final AiModelAgentRepository modelRepo;
@@ -179,7 +183,7 @@ public class AiAutomationAppService {
 
     public Map<String, Object> runNow(AiContext ctx, Long id) {
         Automation a = require(ctx.tenantId(), id);
-        return executeAndRecord(a, null);
+        return executeAndRecord(a, null, null, manualRunKey(a));
     }
 
     /** 公开 Webhook 入口（无需登录，凭不可猜测的 webhookKey） */
@@ -201,41 +205,44 @@ public class AiAutomationAppService {
         if (input.length() > 4000) {
             throw new ServiceException("[AI_AUTO_010] 执行输入不能超过 4000 字");
         }
-        return executeAndRecord(a, input.isEmpty() ? null : input);
+        return executeAndRecord(a, input.isEmpty() ? null : input, null, manualRunKey(a));
     }
 
     @Scheduled(fixedDelay = 30_000L, initialDelay = 15_000L)
     public void runDue() {
         LocalDateTime now = LocalDateTime.now();
-        List<Automation> due;
+        List<AutomationClaim> due;
         try {
-            due = contentRepo.listDueAutomations(now, 20);
+            // 数据库层原子抢占 + 租约，多实例同时调度时同一任务只会被一个实例拿到
+            due = contentRepo.claimDueAutomations(now, now.plusMinutes(LEASE_MINUTES), INSTANCE_ID, 20);
         } catch (Exception e) {
             return;
         }
-        for (Automation a : due) {
+        for (AutomationClaim claim : due) {
+            Automation a = claim.automation();
             try {
-                executeAndRecord(a, null);
+                executeAndRecord(a, null, INSTANCE_ID, claim.runKey());
             } catch (Exception e) {
                 try {
                     LocalDateTime failedAt = LocalDateTime.now();
                     String msg = AiRules.maskSensitive(String.valueOf(e.getMessage()));
                     if (a.maxRetries() > 0 && a.retryCount() < a.maxRetries()) {
                         LocalDateTime retryAt = failedAt.plusSeconds(backoffSeconds(a.retryCount() + 1));
-                        contentRepo.updateAutomationRun(a.tenantId(), a.id(), failedAt, "FAILED",
+                        contentRepo.updateAutomationRun(a.tenantId(), a.id(), INSTANCE_ID, false, failedAt, "FAILED",
                                 AiRules.truncate(msg, 500), retryAt, a.retryCount() + 1, retryAt);
                     } else {
-                        contentRepo.updateAutomationRun(a.tenantId(), a.id(), failedAt, "FAILED",
+                        contentRepo.updateAutomationRun(a.tenantId(), a.id(), INSTANCE_ID, true, failedAt, "FAILED",
                                 AiRules.truncate(msg, 500), nextRunAfter(a, failedAt), 0, null);
                     }
                 } catch (Exception ignore) {
-                    // 调度异常不上抛，等待下一轮
+                    // 调度异常不上抛，租约到期后由下一轮或其它实例接管
                 }
             }
         }
     }
 
-    private Map<String, Object> executeAndRecord(Automation a, String inputOverride) {
+    private Map<String, Object> executeAndRecord(Automation a, String inputOverride, String leaseOwner,
+                                                 String runKey) {
         String tenant = a.tenantId();
         Long uid = a.runAsUserId();
         Long deptId = uid == null ? null : modelRepo.findUserDeptId(uid);
@@ -280,7 +287,7 @@ public class AiAutomationAppService {
                             null, "RUNNING", null, 0, 0, 0, BigDecimal.ZERO, 0, AiRules.truncate(input, 2000), null,
                             null, now, null));
                     AiWorkflowEngine.WorkflowRun wr = workflowEngine.run(tenant, uid, deptId, false, ip, wf.id(), graph,
-                            modelId, input, rid, null, null, null);
+                            modelId, input, rid, null, null, null, runKey);
                     int dur = (int) java.time.Duration.between(now, LocalDateTime.now()).toMillis();
                     int total = wr.promptTokens() + wr.completionTokens();
                     chatRepo.updateRun(tenant, new Run(rid, null, null, null, null, wf.id(), a.id(), uid, trigger, null,
@@ -315,9 +322,10 @@ public class AiAutomationAppService {
             next = "WAITING_APPROVAL".equals(status) ? null : a.nextRunTime();
         }
         try {
-            contentRepo.updateAutomationRun(tenant, a.id(), finished, status, error, next, retryCount, nextRetryTime);
+            contentRepo.updateAutomationRun(tenant, a.id(), leaseOwner, leaseOwner != null && nextRetryTime == null,
+                    finished, status, error, next, retryCount, nextRetryTime);
         } catch (Exception ignore) {
-            // 状态回写失败不影响本次执行结果
+            // 状态回写失败不影响本次执行结果，租约到期后由调度接管
         }
         out.put("runId", runId == null ? null : String.valueOf(runId));
         out.put("status", status);
@@ -332,6 +340,24 @@ public class AiAutomationAppService {
     private static long backoffSeconds(int attempt) {
         int shift = Math.min(Math.max(attempt - 1, 0), 7);
         return Math.min(30L << shift, 3600L);
+    }
+
+    /** 手动触发/Webhook 每次独立幂等键，保证单次执行内节点重试仍可复用 */
+    private static String manualRunKey(Automation a) {
+        return "manual:" + a.id() + ":" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private static String resolveInstanceId() {
+        String configured = System.getenv("WORKAI_INSTANCE_ID");
+        if (configured != null && !configured.isBlank()) {
+            return AiRules.truncate(configured.trim(), 120);
+        }
+        String host = System.getenv("HOSTNAME");
+        if (host == null || host.isBlank()) {
+            host = "local";
+        }
+        String pid = String.valueOf(ProcessHandle.current().pid());
+        return AiRules.truncate(host + ":" + pid + ":" + UUID.randomUUID().toString().substring(0, 8), 128);
     }
 
     private static LocalDateTime nextRunAfter(Automation a, LocalDateTime now) {

@@ -1,13 +1,56 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "新增角色入参",
+  "description": "新增角色入参（写操作；roleName、roleKey、roleSort 必填，需 system:role:add 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
+    },
+    "roleName": {
+      "type": "string",
+      "description": "角色名称，必填"
+    },
+    "roleKey": {
+      "type": "string",
+      "description": "角色权限字符，必填"
+    },
+    "roleSort": {
+      "type": "integer",
+      "description": "显示顺序，必填"
+    },
+    "dataScope": {
+      "type": "string",
+      "enum": ["1", "2", "3", "4", "5", "6"],
+      "description": "数据范围：1全部 2自定 3本部门 4本部门及以下 5仅本人 6部门及以下或本人"
+    },
+    "menuCheckStrictly": {
+      "type": "boolean",
+      "description": "菜单树选择项是否关联显示"
+    },
+    "deptCheckStrictly": {
+      "type": "boolean",
+      "description": "部门树选择项是否关联显示"
+    },
+    "menuIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "关联菜单ID列表，可空，缺省空数组"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态：0正常 1停用，缺省 0"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
     }
   },
   "additionalProperties": true

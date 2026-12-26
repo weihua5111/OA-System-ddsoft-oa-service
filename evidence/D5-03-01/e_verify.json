@@ -1,0 +1,14 @@
+{
+  "task": "D5-03-01",
+  "status": "passed",
+  "commit": "dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c",
+  "verifiedAt": "2026-12-26T01:20:07+08:00",
+  "checks": [
+    {
+      "name": "d50301-okr-alignment",
+      "ok": true,
+      "output": "D5-03-01 E-A: 3 Action 真跑 latency=[141.372, 16.397, 36.033] ms; DB 回读 [14, 14, 4]; Outbox 1; Golden 9/9; JUnit 17/17; 8083 /okr/goal/page 101.983ms; 8083 /action/invoke 3/3 ok"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

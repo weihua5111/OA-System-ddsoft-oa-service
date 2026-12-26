@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "assetId": {
+      "type": "string"
+    },
+    "assetNo": {
+      "type": "string"
+    },
+    "assetName": {
+      "type": "string"
+    },
+    "categoryPath": {
+      "type": "string"
+    },
+    "externalSystem": {
+      "type": "string"
+    },
+    "externalNo": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "useStatus": {
+      "type": "string"
+    },
+    "purchaseDate": {
+      "type": "string"
+    },
+    "enableDate": {
+      "type": "string"
+    },
+    "remark": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

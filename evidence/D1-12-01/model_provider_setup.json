@@ -1,0 +1,94 @@
+{
+  "task": "D1-12-01",
+  "check": "大模型接入配置（AI 模型管理页面对应接口）与真实连通性测试",
+  "generatedAt": "2026-12-25T08:44:16+08:00",
+  "provider": {
+    "id": "129744592090431488",
+    "code": "dashscope",
+    "name": "阿里云百炼 Token Plan",
+    "type": "OPENAI_COMPATIBLE",
+    "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "status": "1"
+  },
+  "providerKeyMasked": "sk-s****EpYQ",
+  "model": {
+    "id": "129744592312729600",
+    "providerId": "129744592090431488",
+    "modelKey": "deepseek-v4.1-flash-1214",
+    "displayName": "deepseek-v4.1-flash-1214",
+    "modelType": "CHAT",
+    "status": "1",
+    "isDefault": "1"
+  },
+  "steps": [
+    {
+      "step": "update_provider",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "129744592090431488",
+          "code": "dashscope",
+          "name": "阿里云百炼 Token Plan",
+          "type": "OPENAI_COMPATIBLE",
+          "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "apiKeyMasked": "sk-s****EpYQ",
+          "hasKey": true,
+          "timeoutSeconds": "120",
+          "maxOutputTokens": "4096",
+          "status": "1",
+          "sort": "0",
+          "remark": "2026-12-25 接入大模型"
+        }
+      }
+    },
+    {
+      "step": "update_model",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "129744592312729600",
+          "providerId": "129744592090431488",
+          "providerCode": "dashscope",
+          "modelKey": "deepseek-v4.1-flash-1214",
+          "displayName": "deepseek-v4.1-flash-1214",
+          "modelType": "CHAT",
+          "contextLength": "131072",
+          "maxOutput": "4096",
+          "inputPrice": "0.000000",
+          "outputPrice": "0.000000",
+          "isDefault": "1",
+          "status": "1",
+          "sort": "0",
+          "remark": "2026-12-25 接入大模型"
+        }
+      }
+    },
+    {
+      "step": "connectivity_test",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "ok": true,
+          "reply": "ok",
+          "durationMs": "774"
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "provider_saved": true,
+    "api_key_masked_not_plaintext": true,
+    "model_saved": true,
+    "connectivity_real_call_ok": true
+  },
+  "notCovered": [
+    "经内核 Model Gateway（/model-gateway/invoke）的真实调用由单独脚本验证（需重启进程注入 env:// 密钥并过 MODEL 门禁）"
+  ],
+  "note": "密钥只从环境变量读取并直接写入服务端；本文件不含任何密钥明文。"
+}

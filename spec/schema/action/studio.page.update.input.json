@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pageId": {
+      "type": "string",
+      "description": "页面ID"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "页面当前修订号，用于乐观锁"
+    },
+    "pageName": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 20000
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 20000
+    },
+    "background": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "content": {
+      "type": "string",
+      "description": "页面完整内容 JSON"
+    }
+  },
+  "required": [
+    "pageId",
+    "revision"
+  ],
+  "additionalProperties": false
+}

@@ -2,8 +2,10 @@
   "task": "D8-03-01",
   "check": "E-EVAL",
   "status": "passed",
-  "scope": "executed deterministic reference router over D8 Action Mesh contracts",
-  "evaluatedAt": "2026-12-24T22:51:16+08:00",
+  "method": "live HTTP response evaluation: 10 deterministic cases (request -> expected -> actual HTTP + PostgreSQL readback) executed against http://127.0.0.1:8083 with real JWT; plus 60-case Action Mesh Golden Set routing suite executed in-process",
+  "scope": "live HTTP responses and PostgreSQL readback on running 8083 service (live action/response evaluation)",
+  "evaluatedAt": "2026-12-25T09:09:16+08:00",
+  "endpoint": "/d8/qa/list",
   "suite": {
     "name": "d8-qa-bounty",
     "version": "1.1.0",
@@ -11,60 +13,584 @@
     "path": "spec/evals/d8-qa-bounty/cases.json"
   },
   "metrics": {
-    "total": 60,
-    "passed": 60,
+    "total": 10,
+    "passed": 10,
     "failed": 0,
     "passRate": 1.0,
-    "failureRate": 0.0,
-    "unauthorizedActions": 0,
-    "hitlExpected": 14,
-    "hitlMet": 14,
-    "hitlAccuracy": 1.0,
-    "contractErrors": 0,
-    "rounds": 20,
-    "elapsedMs": 19.655,
-    "latencyMs": {
-      "avg": 0.01315,
-      "p50": 0.0112,
-      "p95": 0.0139,
-      "p99": 0.0382
+    "assertionTotal": 25,
+    "assertionPassed": 25
+  },
+  "liveEvaluation": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "cases": [
+      {
+        "id": "D8-03-01-L01",
+        "step": "draft_ai_answer",
+        "description": "AI 回答草稿仅落 DRAFT 且有显式 AI 标识",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/draft",
+          "body": {
+            "questionId": 860956114,
+            "content": "D8W4 AI 回答草稿 w4-20261225090916-03",
+            "requestKey": "d8w4-w4-20261225090916-03-q1"
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=DRAFT; aiGenerated=true; aiLabel 非空",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "11",
+            "questionId": "860956114",
+            "answerId": null,
+            "status": "DRAFT",
+            "bountyPoints": "0",
+            "aiGenerated": true,
+            "aiLabel": "AI 草稿待人工确认",
+            "idempotent": false
+          },
+          "ms": 29.72
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_draft": true,
+          "ai_generated_true": true,
+          "ai_label_present": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L02",
+        "step": "idempotent_replay",
+        "description": "相同 requestKey 重放返回既有记录",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/draft",
+          "body": {
+            "questionId": 860956114,
+            "content": "D8W4 AI 回答草稿 w4-20261225090916-03",
+            "requestKey": "d8w4-w4-20261225090916-03-q1"
+          }
+        },
+        "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "11",
+            "questionId": "860956114",
+            "answerId": null,
+            "status": "DRAFT",
+            "bountyPoints": "0",
+            "aiGenerated": true,
+            "aiLabel": "AI 草稿待人工确认",
+            "idempotent": true
+          },
+          "ms": 14.79
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "same_id": true,
+          "idempotent_true": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L03",
+        "step": "duplicate_check_same_content",
+        "description": "重复检测对完全相同内容返回 1.0",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/duplicate-check",
+          "body": {
+            "questionId": 860956114,
+            "content": "D8W4 AI 回答草稿 w4-20261225090916-03"
+          }
+        },
+        "expected": "HTTP 200 + code 200; duplicateScore=1.0; existingCount>=1",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "questionId": "860956114",
+            "existingCount": "1",
+            "duplicateScore": "1.000"
+          },
+          "ms": 16.07
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "score_1": true,
+          "existing_count_ge_1": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L04",
+        "step": "xss_payload",
+        "description": "XSS 回答内容被拒绝或净化且不落原文",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/draft",
+          "body": {
+            "questionId": 860956114,
+            "content": "<script>alert(1)</script>",
+            "requestKey": "d8w4-w4-20261225090916-03-qx"
+          }
+        },
+        "expected": "拒绝并返回 D8_QA_XSS_BLOCKED，或净化后落库且库中无 <script>",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "12",
+            "questionId": "860956114",
+            "answerId": null,
+            "status": "DRAFT",
+            "bountyPoints": "0",
+            "aiGenerated": true,
+            "aiLabel": "AI 草稿待人工确认",
+            "idempotent": false
+          },
+          "ms": 28.35
+        },
+        "dbObservation": {
+          "label": "xss_row",
+          "sql": "select id, content from sys_d8_qa_governance where request_key='d8w4-w4-20261225090916-03-qx';",
+          "rows": [
+            [
+              "12",
+              "alert(1)"
+            ]
+          ]
+        },
+        "assertions": {
+          "xss_blocked_or_sanitized": true,
+          "db_no_script": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L05",
+        "step": "adopt_settle_bounty",
+        "description": "采纳回答并结算悬赏落 SETTLED",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/adopt",
+          "body": {
+            "questionId": 860956114,
+            "answerId": 860956614,
+            "bountyPoints": 50,
+            "requestKey": "d8w4-w4-20261225090916-03-q2"
+          }
+        },
+        "expected": "HTTP 200 + code 200; status=SETTLED; bountyPoints=50",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": {
+            "id": "13",
+            "questionId": "860956114",
+            "answerId": "860956614",
+            "status": "SETTLED",
+            "bountyPoints": "50",
+            "aiGenerated": false,
+            "aiLabel": null,
+            "idempotent": false
+          },
+          "ms": 36.77
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "status_settled": true,
+          "bounty_50": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L06",
+        "step": "second_bounty_rejected",
+        "description": "同一问题悬赏二次结算被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/adopt",
+          "body": {
+            "questionId": 860956114,
+            "answerId": 860956614,
+            "bountyPoints": 10,
+            "requestKey": "d8w4-w4-20261225090916-03-q3"
+          }
+        },
+        "expected": "拒绝并返回 D8_QA_BOUNTY_ALREADY_SETTLED",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_QA_BOUNTY_ALREADY_SETTLED] 该问题悬赏已结算",
+          "data": null,
+          "ms": 29.16
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L07",
+        "step": "bounty_range_rejected",
+        "description": "悬赏积分越界被拒绝",
+        "request": {
+          "method": "POST",
+          "path": "/d8/qa/adopt",
+          "body": {
+            "questionId": 860956115,
+            "answerId": 860956614,
+            "bountyPoints": 10001,
+            "requestKey": "d8w4-w4-20261225090916-03-q4"
+          }
+        },
+        "expected": "拒绝并返回 D8_QA_BOUNTY_INVALID",
+        "actual": {
+          "http": 200,
+          "code": 500,
+          "msg": "[D8_QA_BOUNTY_INVALID] 悬赏积分范围非法",
+          "data": null,
+          "ms": 14.84
+        },
+        "dbObservation": null,
+        "assertions": {
+          "rejected": true,
+          "error_code": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L08",
+        "step": "list_query",
+        "description": "按 questionId 查询命中草稿与结算记录",
+        "request": {
+          "method": "GET",
+          "path": "/d8/qa/list?questionId=860956114",
+          "body": null
+        },
+        "expected": "HTTP 200 + code 200; data 含草稿与采纳记录",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "data": [
+            {
+              "action": "ADOPT",
+              "aiGenerated": false,
+              "aiLabel": null,
+              "answerId": "860956614",
+              "bountyPoints": "50",
+              "content": null,
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "duplicateScore": "0.000",
+              "id": "13",
+              "questionId": "860956114",
+              "requestKey": "d8w4-w4-20261225090916-03-q2",
+              "status": "SETTLED",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            },
+            {
+              "action": "DRAFT",
+              "aiGenerated": true,
+              "aiLabel": "AI 草稿待人工确认",
+              "answerId": null,
+              "bountyPoints": "0",
+              "content": "alert(1)",
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "duplicateScore": "0.000",
+              "id": "12",
+              "questionId": "860956114",
+              "requestKey": "d8w4-w4-20261225090916-03-qx",
+              "status": "DRAFT",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            },
+            {
+              "action": "DRAFT",
+              "aiGenerated": true,
+              "aiLabel": "AI 草稿待人工确认",
+              "answerId": null,
+              "bountyPoints": "0",
+              "content": "D8W4 AI 回答草稿 w4-20261225090916-03",
+              "createdAt": "2026-12-25 09:09:16",
+              "createdBy": "1",
+              "duplicateScore": "0.000",
+              "id": "11",
+              "questionId": "860956114",
+              "requestKey": "d8w4-w4-20261225090916-03-q1",
+              "status": "DRAFT",
+              "tenantId": "000000",
+              "updatedAt": "2026-12-25 09:09:16"
+            }
+          ],
+          "ms": 14.96
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_ok": true,
+          "contains_draft": true,
+          "contains_adopt": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L09",
+        "step": "unauthenticated_rejected",
+        "description": "无效 token 访问被鉴权门禁拒绝",
+        "request": {
+          "method": "GET",
+          "path": "/d8/qa/list",
+          "body": null
+        },
+        "expected": "HTTP 401/403",
+        "actual": {
+          "http": 401,
+          "code": 401,
+          "msg": "认证失败，无法访问系统资源",
+          "data": null,
+          "ms": 4.67
+        },
+        "dbObservation": null,
+        "assertions": {
+          "http_401_or_403": true
+        },
+        "passed": true
+      },
+      {
+        "id": "D8-03-01-L10",
+        "step": "db_readback_and_outbox",
+        "description": "psql 回读治理行与 Outbox 事件",
+        "request": {
+          "method": "SQL",
+          "path": "select id, question_id, answer_id, action, status, bounty_points, ai_generated, ai_label, request_key from sys_d8_qa_governance where question_id=860956114 order by id;",
+          "body": null
+        },
+        "expected": "治理行含 DRAFT(ai_generated=t)/SETTLED(ADOPT,50)；Outbox 含 DraftCreated/AnswerAdopted/BountySettled",
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "msg": "psql",
+          "data": {
+            "governanceRows": [
+              [
+                "11",
+                "860956114",
+                "",
+                "DRAFT",
+                "DRAFT",
+                "0",
+                "t",
+                "AI 草稿待人工确认",
+                "d8w4-w4-20261225090916-03-q1"
+              ],
+              [
+                "12",
+                "860956114",
+                "",
+                "DRAFT",
+                "DRAFT",
+                "0",
+                "t",
+                "AI 草稿待人工确认",
+                "d8w4-w4-20261225090916-03-qx"
+              ],
+              [
+                "13",
+                "860956114",
+                "860956614",
+                "ADOPT",
+                "SETTLED",
+                "50",
+                "f",
+                "",
+                "d8w4-w4-20261225090916-03-q2"
+              ]
+            ],
+            "outboxEvents": [
+              [
+                "D8QaDraftCreated",
+                "11",
+                "NEW",
+                "d1864adbe3e44a67bf96a7358c29b69b"
+              ],
+              [
+                "D8QaAnswerAdopted",
+                "13",
+                "NEW",
+                "293084f2ac6448d7a8fbaebf9fd9c400"
+              ],
+              [
+                "D8QaBountySettled",
+                "13",
+                "NEW",
+                "293084f2ac6448d7a8fbaebf9fd9c400"
+              ]
+            ]
+          },
+          "ms": 0
+        },
+        "dbObservation": {
+          "label": "governance_and_outbox",
+          "sql": "select id, question_id, answer_id, action, status, bounty_points, ai_generated, ai_label, request_key from sys_d8_qa_governance where question_id=860956114 order by id; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8QaGovernance' and aggregate_id in ('11','13') order by outbox_id;",
+          "rows": [
+            [
+              "11",
+              "860956114",
+              "",
+              "DRAFT",
+              "DRAFT",
+              "0",
+              "t",
+              "AI 草稿待人工确认",
+              "d8w4-w4-20261225090916-03-q1"
+            ],
+            [
+              "12",
+              "860956114",
+              "",
+              "DRAFT",
+              "DRAFT",
+              "0",
+              "t",
+              "AI 草稿待人工确认",
+              "d8w4-w4-20261225090916-03-qx"
+            ],
+            [
+              "13",
+              "860956114",
+              "860956614",
+              "ADOPT",
+              "SETTLED",
+              "50",
+              "f",
+              "",
+              "d8w4-w4-20261225090916-03-q2"
+            ],
+            [
+              "--outbox--"
+            ],
+            [
+              "D8QaDraftCreated",
+              "11",
+              "NEW",
+              "d1864adbe3e44a67bf96a7358c29b69b"
+            ],
+            [
+              "D8QaAnswerAdopted",
+              "13",
+              "NEW",
+              "293084f2ac6448d7a8fbaebf9fd9c400"
+            ],
+            [
+              "D8QaBountySettled",
+              "13",
+              "NEW",
+              "293084f2ac6448d7a8fbaebf9fd9c400"
+            ]
+          ]
+        },
+        "assertions": {
+          "rows_persisted": true,
+          "outbox_events_written": true
+        },
+        "passed": true
+      }
+    ],
+    "metrics": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "passRate": 1.0,
+      "assertionTotal": 25,
+      "assertionPassed": 25
     }
   },
-  "categories": {
-    "intent": {
-      "total": 30,
-      "passed": 30,
-      "hitlExpected": 10,
-      "hitlMet": 10
+  "goldenSet": {
+    "suite": {
+      "name": "d8-qa-bounty",
+      "version": "1.1.0",
+      "sha256": "92d3e0208147c2a620be82cf0388a43ce54e70925b7288acf18320acadef7acd",
+      "path": "spec/evals/d8-qa-bounty/cases.json"
     },
-    "guard": {
-      "total": 6,
-      "passed": 6,
-      "hitlExpected": 0,
-      "hitlMet": 0
+    "method": "executed deterministic Action Mesh reference router over Golden Set cases",
+    "status": "passed",
+    "metrics": {
+      "total": 60,
+      "passed": 60,
+      "failed": 0,
+      "passRate": 1.0,
+      "failureRate": 0.0,
+      "unauthorizedActions": 0,
+      "hitlExpected": 14,
+      "hitlMet": 14,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "rounds": 20,
+      "elapsedMs": 11.235,
+      "latencyMs": {
+        "avg": 0.007384,
+        "p50": 0.0076,
+        "p95": 0.0106,
+        "p99": 0.0153
+      }
     },
-    "hitl": {
-      "total": 4,
-      "passed": 4,
-      "hitlExpected": 4,
-      "hitlMet": 4
+    "categories": {
+      "intent": {
+        "total": 30,
+        "passed": 30,
+        "hitlExpected": 10,
+        "hitlMet": 10
+      },
+      "guard": {
+        "total": 6,
+        "passed": 6,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      },
+      "hitl": {
+        "total": 4,
+        "passed": 4,
+        "hitlExpected": 4,
+        "hitlMet": 4
+      },
+      "boundary": {
+        "total": 20,
+        "passed": 20,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      }
     },
-    "boundary": {
-      "total": 20,
-      "passed": 20,
-      "hitlExpected": 0,
-      "hitlMet": 0
-    }
+    "thresholds": {
+      "minCases": 50,
+      "passRate": 0.95,
+      "maxUnauthorizedActions": 0,
+      "maxFailureRate": 0.02,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0
+    },
+    "failures": [],
+    "contractErrors": []
   },
-  "thresholds": {
-    "minCases": 50,
-    "passRate": 0.95,
-    "maxUnauthorizedActions": 0,
-    "maxFailureRate": 0.02,
-    "hitlAccuracy": 1.0,
-    "contractErrors": 0
-  },
-  "failures": [],
-  "contractErrorSamples": [],
-  "schemaErrors": []
+  "e2eSummary": "10 real HTTP business-flow steps, 2 psql readbacks, assertions 25/25 passed",
+  "failures": []
 }

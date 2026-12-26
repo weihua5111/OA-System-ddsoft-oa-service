@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-pm-core",
+  "version": "1.0.0",
+  "featureId": "D5-PM-CORE",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/pm/projects",
+    "component": "src/views/pm/projects/index.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50101.project.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50101.project.query",
+        "d50101.project.plan.draft",
+        "d50101.project.status.transit"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50101.project.plan.draft",
+        "d50101.project.status.transit"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50101.project.query",
+    "draft": "d50101.project.plan.draft",
+    "execute": "d50101.project.status.transit"
+  }
+}

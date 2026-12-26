@@ -2,25 +2,26 @@
   "action": "d2203.query",
   "version": "1.0.0",
   "object_type": "D2PersonalItem",
-  "display_name": "个人空间与我的事项权限内查询",
-  "business_definition": "个人空间与我的事项权限内查询",
+  "display_name": "个人事项汇总投影记录查询",
+  "business_definition": "按状态查询个人事项汇总（personal.items.summary）的 AI 双轨投影记录（租户隔离，只读）",
   "capability_type": "QUERY",
   "risk": "L0",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: portal:layout:query"
   ],
   "effects": [
-    "read-only"
+    "返回 D2PersonalItem 的 AI 双轨投影记录（items/count），不产生业务写入"
   ],
   "dry_run": false,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:personal:list"
+    "portal:layout:query"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2203.query.input.json",
@@ -40,5 +41,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

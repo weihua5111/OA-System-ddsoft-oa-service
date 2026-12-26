@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "versionId",
+    "projectId",
+    "pageId",
+    "created"
+  ],
+  "properties": {
+    "versionId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "pageId": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

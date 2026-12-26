@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "supplierId": {
+      "type": "string"
+    },
+    "contractNo": {
+      "type": "string"
+    },
+    "totalAmount": {
+      "type": "number"
+    },
+    "orderDate": {
+      "type": "string"
+    },
+    "expectedDate": {
+      "type": "string"
+    },
+    "remark": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

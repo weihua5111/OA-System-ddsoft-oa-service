@@ -78,8 +78,19 @@ public class ActionGatewayController {
 
     @SaCheckPermission("system:config:edit")
     @PostMapping("/invocation/{invocationId}/compensate")
-    public R<Map<String, Object>> compensate(@PathVariable Long invocationId) {
-        return R.ok(port.compensate(invocationId));
+    public R<Map<String, Object>> compensate(@PathVariable Long invocationId,
+                                            @RequestBody(required = false) Map<String, Object> body) {
+        Map<String, Object> args = body == null ? Map.of() : body;
+        Object inner = args.get("args");
+        Map<String, Object> callArgs = inner instanceof Map<?, ?> m ? castArgs(m) : args;
+        return R.ok(port.compensate(invocationId, callArgs));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> castArgs(Map<?, ?> m) {
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        m.forEach((k, v) -> out.put(String.valueOf(k), v));
+        return out;
     }
 
     @SaCheckPermission("system:config:list")

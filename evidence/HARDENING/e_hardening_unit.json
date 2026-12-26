@@ -1,0 +1,41 @@
+{
+  "check": "D0-D2-D3-D8-HARDENING-UNIT",
+  "status": "passed",
+  "executedAt": "2026-12-24T23:02:00+08:00",
+  "runner": "JUnit Platform 6.0.3 via D1TestRunner (manual javac; Maven testCompile blocked by concurrent WorkbenchActionServiceTest)",
+  "results": {
+    "newHardeningTests": {
+      "class": "org.flowengine.system.controller.D0D2D3D8HardeningTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "outboxEnvelopeMustShareEventIdAndCorrelationIdAcrossD2D3D8",
+        "d8AndD0WriteServicesMustDeclareRollbackTransactions",
+        "governanceWriteEndpointsMustDeclarePermissionOrLoginBoundary",
+        "d8ContentOfflineMustOnlyApplyToPublishedContent",
+        "confirmationConsumeMustRejectConcurrentWinnerAndNonceReplay",
+        "numberFormatExceptionShouldMapTo400BusinessEnvelope"
+      ]
+    },
+    "existingD2D3D8Regression": {
+      "tests": 192,
+      "failures": 0,
+      "errors": 0
+    },
+    "existingD0ConfigNoticeRegression": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "fixesVerifiedByThisSuite": [
+    "D2/D3/D8 Outbox 信封 eventId/correlationId 与表行一致",
+    "D8 五个治理服务写方法具备 rollbackFor=Exception 事务边界",
+    "D0 配置/公告/文件/客户端发布/OpenAPI 治理写方法事务边界",
+    "治理写端点权限或登录边界全覆盖（>=60 个写端点，0 缺失）",
+    "D8 内容审核状态机（OFFLINE 仅 PUBLISHED 可执行）",
+    "D3 确认令牌并发抢占与 nonce 重放只捕获 DuplicateKeyException",
+    "NumberFormatException 统一映射 400 业务响应"
+  ]
+}

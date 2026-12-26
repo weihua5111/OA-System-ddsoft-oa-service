@@ -1,18 +1,129 @@
 {
   "task": "D1-06-01",
+  "check": "E-TRACE 每步 Span",
+  "runId": "20261225091810-20fed3",
+  "generatedAt": "2026-12-25T09:18:11+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "743b2de6",
   "status": "passed",
-  "perStepSpan": [
-    "spanId",
-    "stepKey",
-    "action",
-    "status",
-    "attempt",
-    "durationMs",
-    "startedAt",
-    "finishedAt",
-    "critique",
-    "error"
+  "endpoint": "GET /agent-os/trace?correlationId=",
+  "correlationId": "419f11ec-fc2d-402e-a1c8-0137a8596ea1",
+  "httpE2e": true,
+  "dbE2e": true,
+  "executionKind": "real HTTP GET + psql SELECT readback",
+  "spans": [
+    {
+      "spanId": "sp_b4debd30352b49028d6e",
+      "stepKey": "s1_classify",
+      "action": "classify",
+      "status": "SUCCEEDED",
+      "attempt": "1",
+      "durationMs": "8",
+      "startedAt": "2026-12-25 09:18:12",
+      "finishedAt": "2026-12-25 09:18:12",
+      "critique": {
+        "reason": "ok",
+        "accepted": true,
+        "confidence": "0.92"
+      },
+      "error": null
+    },
+    {
+      "spanId": "sp_7c150d85a8894efca84e",
+      "stepKey": "s2_policy_check",
+      "action": "policy_check",
+      "status": "SUCCEEDED",
+      "attempt": "1",
+      "durationMs": "8",
+      "startedAt": "2026-12-25 09:18:12",
+      "finishedAt": "2026-12-25 09:18:12",
+      "critique": {
+        "reason": "ok",
+        "accepted": true,
+        "confidence": "0.86"
+      },
+      "error": null
+    },
+    {
+      "spanId": "sp_56b2820aa91343ad88e4",
+      "stepKey": "s3_supervisor_review",
+      "action": "supervisor_review",
+      "status": "SUCCEEDED",
+      "attempt": "1",
+      "durationMs": "7",
+      "startedAt": "2026-12-25 09:18:12",
+      "finishedAt": "2026-12-25 09:18:12",
+      "critique": {
+        "reason": "ok",
+        "accepted": true,
+        "confidence": "0.93"
+      },
+      "error": null
+    },
+    {
+      "spanId": "sp_4e99439c9b34464d8a33",
+      "stepKey": "s4_summarize",
+      "action": "summarize",
+      "status": "SUCCEEDED",
+      "attempt": "1",
+      "durationMs": "8",
+      "startedAt": "2026-12-25 09:18:12",
+      "finishedAt": "2026-12-25 09:18:12",
+      "critique": {
+        "reason": "ok",
+        "accepted": true,
+        "confidence": "0.95"
+      },
+      "error": null
+    }
   ],
-  "correlationIdPropagated": true,
-  "traceEndpoint": "GET /agent-os/trace?correlationId="
+  "apiResponseTaskCount": 1,
+  "psqlSteps": [
+    {
+      "step_id": 299,
+      "task_id": 72,
+      "step_key": "s1_classify",
+      "action": "classify",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "span_id": "sp_b4debd30352b49028d6e",
+      "duration_ms": 8
+    },
+    {
+      "step_id": 300,
+      "task_id": 72,
+      "step_key": "s2_policy_check",
+      "action": "policy_check",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "span_id": "sp_7c150d85a8894efca84e",
+      "duration_ms": 8
+    },
+    {
+      "step_id": 301,
+      "task_id": 72,
+      "step_key": "s3_supervisor_review",
+      "action": "supervisor_review",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "span_id": "sp_56b2820aa91343ad88e4",
+      "duration_ms": 7
+    },
+    {
+      "step_id": 302,
+      "task_id": 72,
+      "step_key": "s4_summarize",
+      "action": "summarize",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "span_id": "sp_4e99439c9b34464d8a33",
+      "duration_ms": 8
+    }
+  ],
+  "assertions": {
+    "trace_endpoint_200": true,
+    "trace_returns_task_by_correlation": true,
+    "trace_has_4_spans": true,
+    "spans_have_required_fields": true
+  }
 }

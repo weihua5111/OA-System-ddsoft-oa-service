@@ -1,0 +1,45 @@
+{
+  "action": "workflow.ai.step",
+  "version": "1.0.0",
+  "object_type": "AgentOsTask",
+  "display_name": "工作流 AI 步骤委派",
+  "business_definition": "把旧 AI 工作流的一个 AI 步骤委派为 Agent OS 任务（只建任务，不隐式执行）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:edit"
+  ],
+  "effects": [
+    "sys_agent_os_task 新增一条任务记录"
+  ],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/workflow.ai.step.input.json",
+  "output_schema": "spec/schema/action/workflow.ai.step.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,34 +1,609 @@
 {
+  "task": "D8-05-01",
   "check": "E-E2E",
-  "scope": "笔记/知识库/制度知识沉淀",
-  "executed": true,
-  "testClass": "D8KnowledgeActionServiceTest",
-  "tests": 4,
-  "failures": 0,
-  "errors": [],
+  "status": "passed",
+  "executionKind": "live HTTP E2E against running 8083 Spring Boot service with PostgreSQL psql readback",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "endpoint": "/d8/knowledge/list",
+  "executedAt": "2026-12-25T09:09:17+08:00",
+  "environment": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "auth": "POST /auth/login (admin, Bearer token; token not persisted)"
+  },
+  "suffix": "w4-20261225090916-05",
   "steps": [
     {
-      "method": "draftShouldBePrivateAndRejectScript",
-      "scenario": "个人笔记隐私隔离并拦截脚本",
-      "ok": true
+      "step": "draft_private",
+      "description": "知识摘要草稿默认 DRAFT + PRIVATE",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/draft",
+        "body": {
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "title": "D8W4 笔记草稿 w4-20261225090916-05",
+          "aiSummary": "AI 摘要草稿",
+          "requestKey": "d8w4-w4-20261225090916-05-k1"
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=DRAFT; visibility=PRIVATE",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "8",
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "DRAFT",
+          "visibility": "PRIVATE",
+          "status": "DRAFT",
+          "sourceTrace": null,
+          "idempotent": false
+        },
+        "ms": 30.14
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_draft": true,
+        "visibility_private": true
+      },
+      "passed": true
     },
     {
-      "method": "registerShouldRequireSourceTrace",
-      "scenario": "知识登记强制来源与版本可追溯",
-      "ok": true
+      "step": "idempotent_replay",
+      "description": "相同 requestKey 重放返回既有记录",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/draft",
+        "body": {
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "title": "D8W4 笔记草稿 w4-20261225090916-05",
+          "aiSummary": "AI 摘要草稿",
+          "requestKey": "d8w4-w4-20261225090916-05-k1"
+        }
+      },
+      "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "8",
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "DRAFT",
+          "visibility": "PRIVATE",
+          "status": "DRAFT",
+          "sourceTrace": null,
+          "idempotent": true
+        },
+        "ms": 15.8
+      },
+      "assertions": {
+        "http_ok": true,
+        "same_id": true,
+        "idempotent_true": true
+      },
+      "passed": true
     },
     {
-      "method": "registerShouldPersistTraceAndEvent",
-      "scenario": "来源追溯落库并写 Outbox",
-      "ok": true
+      "step": "trace_required_rejected",
+      "description": "来源追踪缺少来源/版本被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/register",
+        "body": {
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "1.0",
+          "visibility": "PRIVATE",
+          "sourceTrace": "trace-without-source-and-version",
+          "requestKey": "d8w4-w4-20261225090916-05-k2"
+        }
+      },
+      "expected": "拒绝并返回 D8_KNOWLEDGE_TRACE_REQUIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_KNOWLEDGE_TRACE_REQUIRED] 来源追踪须包含来源标识与版本",
+        "data": null,
+        "ms": 14.36
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
     },
     {
-      "method": "expireShouldRejectNonOwner",
-      "scenario": "非所有者不得标记过期",
-      "ok": true
+      "step": "register_active",
+      "description": "来源可追溯的知识登记落 ACTIVE",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/register",
+        "body": {
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "1.0",
+          "visibility": "TENANT",
+          "sourceTrace": "source=d8w4-src-w4-20261225090916-05 version=1.0 (D8W4 live E2E)",
+          "requestKey": "d8w4-w4-20261225090916-05-k3"
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=ACTIVE; sourceVersion=1.0; sourceTrace 含 sourceId",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "9",
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "1.0",
+          "visibility": "TENANT",
+          "status": "ACTIVE",
+          "sourceTrace": "source=d8w4-src-w4-20261225090916-05 version=1.0 (D8W4 live E2E)",
+          "idempotent": false
+        },
+        "ms": 31.88
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_active": true,
+        "source_version_1_0": true,
+        "source_trace_contains": true
+      },
+      "passed": true
+    },
+    {
+      "step": "list_query_keyword",
+      "description": "按来源关键字检索命中草稿与登记记录",
+      "request": {
+        "method": "GET",
+        "path": "/d8/knowledge/list?keyword=d8w4-src-w4-20261225090916-05",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; data 含草稿与登记记录",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": [
+          {
+            "aiSummary": null,
+            "createdAt": "2026-12-25 09:09:16",
+            "expiryAt": null,
+            "id": "9",
+            "knowledgeType": "NOTE",
+            "ownerId": "1",
+            "requestKey": "d8w4-w4-20261225090916-05-k3",
+            "sourceId": "d8w4-src-w4-20261225090916-05",
+            "sourceTrace": "source=d8w4-src-w4-20261225090916-05 version=1.0 (D8W4 live E2E)",
+            "sourceVersion": "1.0",
+            "status": "ACTIVE",
+            "tenantId": "000000",
+            "title": null,
+            "updatedAt": "2026-12-25 09:09:16",
+            "visibility": "TENANT"
+          },
+          {
+            "aiSummary": "AI 摘要草稿",
+            "createdAt": "2026-12-25 09:09:16",
+            "expiryAt": null,
+            "id": "8",
+            "knowledgeType": "NOTE",
+            "ownerId": "1",
+            "requestKey": "d8w4-w4-20261225090916-05-k1",
+            "sourceId": "d8w4-src-w4-20261225090916-05",
+            "sourceTrace": null,
+            "sourceVersion": "DRAFT",
+            "status": "DRAFT",
+            "tenantId": "000000",
+            "title": "D8W4 笔记草稿 w4-20261225090916-05",
+            "updatedAt": "2026-12-25 09:09:16",
+            "visibility": "PRIVATE"
+          }
+        ],
+        "ms": 19.61
+      },
+      "assertions": {
+        "http_ok": true,
+        "contains_draft": true,
+        "contains_active": true
+      },
+      "passed": true
+    },
+    {
+      "step": "expire_active",
+      "description": "生效知识标记过期落 EXPIRED",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/9/expire",
+        "body": {
+          "reason": "D8W4 过期演练 w4-20261225090916-05",
+          "requestKey": "d8w4-w4-20261225090916-05-k4"
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=EXPIRED",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "9",
+          "knowledgeType": "NOTE",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "1.0",
+          "visibility": "TENANT",
+          "status": "EXPIRED",
+          "sourceTrace": "source=d8w4-src-w4-20261225090916-05 version=1.0 (D8W4 live E2E)",
+          "idempotent": false
+        },
+        "ms": 49.26
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_expired": true
+      },
+      "passed": true
+    },
+    {
+      "step": "expire_twice_rejected",
+      "description": "已过期知识再次过期被状态守卫拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/9/expire",
+        "body": {
+          "reason": "重复过期",
+          "requestKey": "d8w4-w4-20261225090916-05-k5"
+        }
+      },
+      "expected": "拒绝并返回 D8_KNOWLEDGE_STATE_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_KNOWLEDGE_STATE_INVALID] 仅生效知识可标记过期",
+        "data": null,
+        "ms": 29.29
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "expire_draft_rejected",
+      "description": "DRAFT 草稿不可标记过期",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/8/expire",
+        "body": {
+          "reason": "草稿不可过期",
+          "requestKey": "d8w4-w4-20261225090916-05-k6"
+        }
+      },
+      "expected": "拒绝并返回 D8_KNOWLEDGE_STATE_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_KNOWLEDGE_STATE_INVALID] 仅生效知识可标记过期",
+        "data": null,
+        "ms": 35.31
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "xss_payload",
+      "description": "XSS 摘要/标题被拒绝或净化且不落原文",
+      "request": {
+        "method": "POST",
+        "path": "/d8/knowledge/draft",
+        "body": {
+          "knowledgeType": "POLICY",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "title": "XSS probe <script>alert(1)</script>",
+          "aiSummary": "<script>alert(1)</script>",
+          "requestKey": "d8w4-w4-20261225090916-05-kx"
+        }
+      },
+      "expected": "拒绝并返回 D8_KNOWLEDGE_XSS_BLOCKED，或净化后落库且库中无 <script>",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "10",
+          "knowledgeType": "POLICY",
+          "sourceId": "d8w4-src-w4-20261225090916-05",
+          "sourceVersion": "DRAFT",
+          "visibility": "PRIVATE",
+          "status": "DRAFT",
+          "sourceTrace": null,
+          "idempotent": false
+        },
+        "ms": 30.71
+      },
+      "assertions": {
+        "xss_blocked_or_sanitized": true,
+        "db_no_script": true
+      },
+      "passed": true,
+      "dbObservation": {
+        "label": "xss_row",
+        "sql": "select id, title, ai_summary from sys_d8_knowledge_governance where request_key='d8w4-w4-20261225090916-05-kx';",
+        "rows": [
+          [
+            "10",
+            "XSS probe alert(1)",
+            "alert(1)"
+          ]
+        ]
+      }
+    },
+    {
+      "step": "unauthenticated_rejected",
+      "description": "无效 token 访问被鉴权门禁拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/d8/knowledge/list",
+        "body": null
+      },
+      "expected": "HTTP 401/403",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "data": null,
+        "ms": 12.67
+      },
+      "assertions": {
+        "http_401_or_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "db_readback_and_outbox",
+      "description": "psql 回读治理行与 Outbox 事件",
+      "request": {
+        "method": "SQL",
+        "path": "select id, knowledge_type, source_id, source_version, visibility, status, owner_id, request_key from sys_d8_knowledge_governance where source_id='d8w4-src-w4-20261225090916-05' order by id;",
+        "body": null
+      },
+      "expected": "治理行含 DRAFT(PRIVATE) 与 EXPIRED(TENANT, v1.0)；Outbox 含 Drafted/Registered/Expired",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "psql",
+        "data": {
+          "governanceRows": [
+            [
+              "8",
+              "NOTE",
+              "d8w4-src-w4-20261225090916-05",
+              "DRAFT",
+              "PRIVATE",
+              "DRAFT",
+              "1",
+              "d8w4-w4-20261225090916-05-k1"
+            ],
+            [
+              "9",
+              "NOTE",
+              "d8w4-src-w4-20261225090916-05",
+              "1.0",
+              "TENANT",
+              "EXPIRED",
+              "1",
+              "d8w4-w4-20261225090916-05-k3"
+            ],
+            [
+              "10",
+              "POLICY",
+              "d8w4-src-w4-20261225090916-05",
+              "DRAFT",
+              "PRIVATE",
+              "DRAFT",
+              "1",
+              "d8w4-w4-20261225090916-05-kx"
+            ]
+          ],
+          "outboxEvents": [
+            [
+              "D8KnowledgeDrafted",
+              "8",
+              "NEW",
+              "4a953a7e82bd4cf2b3ee12fd3b656268"
+            ],
+            [
+              "D8KnowledgeRegistered",
+              "9",
+              "NEW",
+              "1a86bddfa63e462d8c47e2f57d36f8b8"
+            ],
+            [
+              "D8KnowledgeExpired",
+              "9",
+              "NEW",
+              "a5b9cb9cd17347a8b4915ab03f24dec4"
+            ]
+          ]
+        },
+        "ms": 0
+      },
+      "assertions": {
+        "rows_persisted": true,
+        "outbox_events_written": true
+      },
+      "passed": true,
+      "dbObservation": {
+        "label": "governance_and_outbox",
+        "sql": "select id, knowledge_type, source_id, source_version, visibility, status, owner_id, request_key from sys_d8_knowledge_governance where source_id='d8w4-src-w4-20261225090916-05' order by id; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8KnowledgeAsset' and aggregate_id in ('8','9') order by outbox_id;",
+        "rows": [
+          [
+            "8",
+            "NOTE",
+            "d8w4-src-w4-20261225090916-05",
+            "DRAFT",
+            "PRIVATE",
+            "DRAFT",
+            "1",
+            "d8w4-w4-20261225090916-05-k1"
+          ],
+          [
+            "9",
+            "NOTE",
+            "d8w4-src-w4-20261225090916-05",
+            "1.0",
+            "TENANT",
+            "EXPIRED",
+            "1",
+            "d8w4-w4-20261225090916-05-k3"
+          ],
+          [
+            "10",
+            "POLICY",
+            "d8w4-src-w4-20261225090916-05",
+            "DRAFT",
+            "PRIVATE",
+            "DRAFT",
+            "1",
+            "d8w4-w4-20261225090916-05-kx"
+          ],
+          [
+            "--outbox--"
+          ],
+          [
+            "D8KnowledgeDrafted",
+            "8",
+            "NEW",
+            "4a953a7e82bd4cf2b3ee12fd3b656268"
+          ],
+          [
+            "D8KnowledgeRegistered",
+            "9",
+            "NEW",
+            "1a86bddfa63e462d8c47e2f57d36f8b8"
+          ],
+          [
+            "D8KnowledgeExpired",
+            "9",
+            "NEW",
+            "a5b9cb9cd17347a8b4915ab03f24dec4"
+          ]
+        ]
+      }
     }
   ],
-  "status": "passed",
-  "task": "D8-05-01",
-  "verifiedAt": "2026-12-24T21:51:14+08:00"
+  "dbReadbacks": [
+    {
+      "label": "xss_row",
+      "sql": "select id, title, ai_summary from sys_d8_knowledge_governance where request_key='d8w4-w4-20261225090916-05-kx';",
+      "rows": [
+        [
+          "10",
+          "XSS probe alert(1)",
+          "alert(1)"
+        ]
+      ]
+    },
+    {
+      "label": "governance_and_outbox",
+      "sql": "select id, knowledge_type, source_id, source_version, visibility, status, owner_id, request_key from sys_d8_knowledge_governance where source_id='d8w4-src-w4-20261225090916-05' order by id; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8KnowledgeAsset' and aggregate_id in ('8','9') order by outbox_id;",
+      "rows": [
+        [
+          "8",
+          "NOTE",
+          "d8w4-src-w4-20261225090916-05",
+          "DRAFT",
+          "PRIVATE",
+          "DRAFT",
+          "1",
+          "d8w4-w4-20261225090916-05-k1"
+        ],
+        [
+          "9",
+          "NOTE",
+          "d8w4-src-w4-20261225090916-05",
+          "1.0",
+          "TENANT",
+          "EXPIRED",
+          "1",
+          "d8w4-w4-20261225090916-05-k3"
+        ],
+        [
+          "10",
+          "POLICY",
+          "d8w4-src-w4-20261225090916-05",
+          "DRAFT",
+          "PRIVATE",
+          "DRAFT",
+          "1",
+          "d8w4-w4-20261225090916-05-kx"
+        ],
+        [
+          "--outbox--"
+        ],
+        [
+          "D8KnowledgeDrafted",
+          "8",
+          "NEW",
+          "4a953a7e82bd4cf2b3ee12fd3b656268"
+        ],
+        [
+          "D8KnowledgeRegistered",
+          "9",
+          "NEW",
+          "1a86bddfa63e462d8c47e2f57d36f8b8"
+        ],
+        [
+          "D8KnowledgeExpired",
+          "9",
+          "NEW",
+          "a5b9cb9cd17347a8b4915ab03f24dec4"
+        ]
+      ]
+    }
+  ],
+  "assertions": {
+    "draft_private:http_ok": true,
+    "draft_private:status_draft": true,
+    "draft_private:visibility_private": true,
+    "idempotent_replay:http_ok": true,
+    "idempotent_replay:same_id": true,
+    "idempotent_replay:idempotent_true": true,
+    "trace_required_rejected:rejected": true,
+    "trace_required_rejected:error_code": true,
+    "register_active:http_ok": true,
+    "register_active:status_active": true,
+    "register_active:source_version_1_0": true,
+    "register_active:source_trace_contains": true,
+    "list_query_keyword:http_ok": true,
+    "list_query_keyword:contains_draft": true,
+    "list_query_keyword:contains_active": true,
+    "expire_active:http_ok": true,
+    "expire_active:status_expired": true,
+    "expire_twice_rejected:rejected": true,
+    "expire_twice_rejected:error_code": true,
+    "expire_draft_rejected:rejected": true,
+    "expire_draft_rejected:error_code": true,
+    "xss_payload:xss_blocked_or_sanitized": true,
+    "xss_payload:db_no_script": true,
+    "unauthenticated_rejected:http_401_or_403": true,
+    "db_readback_and_outbox:rows_persisted": true,
+    "db_readback_and_outbox:outbox_events_written": true
+  },
+  "totalAssertions": 26,
+  "passedAssertions": 26,
+  "failedAssertions": [],
+  "summary": "11 real HTTP business-flow steps, 2 psql readbacks, assertions 26/26 passed"
 }

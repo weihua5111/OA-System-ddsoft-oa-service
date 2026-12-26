@@ -1,0 +1,1294 @@
+{
+  "task": "D1-05-01",
+  "check": "E-CONTRACT 策略冲突测试 + DSL 版本生命周期",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:09+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "dslCases": [
+    {
+      "case": "all_ops_match",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 16.563,
+        "data": {
+          "decisionId": "940",
+          "decision": "ALLOW",
+          "reason": "policy matched",
+          "policy": "live.allow.4749e9a0cf@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "capabilityToken": "cap_1e4f***",
+          "tokenExpiresAt": "2026-12-25 03:53:10",
+          "correlationId": "live-20261225034749-e9a0cf-dsl-ok",
+          "latencyUs": "3604"
+        }
+      }
+    },
+    {
+      "case": "violate_GTE",
+      "facts": {
+        "amount": 999,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 12.553,
+        "data": {
+          "decisionId": "941",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-GTE",
+          "latencyUs": "47"
+        }
+      }
+    },
+    {
+      "case": "violate_IN",
+      "facts": {
+        "amount": 1500,
+        "deptId": 105,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 11.31,
+        "data": {
+          "decisionId": "942",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-IN",
+          "latencyUs": "48"
+        }
+      }
+    },
+    {
+      "case": "violate_CONTAINS",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 11.925,
+        "data": {
+          "decisionId": "943",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-CONTAINS",
+          "latencyUs": "93"
+        }
+      }
+    },
+    {
+      "case": "violate_EXISTS",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 11.702,
+        "data": {
+          "decisionId": "944",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-EXISTS",
+          "latencyUs": "65"
+        }
+      }
+    },
+    {
+      "case": "violate_NE",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L4",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 9.9,
+        "data": {
+          "decisionId": "945",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-NE",
+          "latencyUs": "57"
+        }
+      }
+    },
+    {
+      "case": "violate_NOT_IN",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "black",
+        "flag": "yes",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 11.453,
+        "data": {
+          "decisionId": "946",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-NOT_IN",
+          "latencyUs": "69"
+        }
+      }
+    },
+    {
+      "case": "violate_EQ",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "no",
+        "limit": 5000
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 10.596,
+        "data": {
+          "decisionId": "947",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-EQ",
+          "latencyUs": "59"
+        }
+      }
+    },
+    {
+      "case": "violate_LTE",
+      "facts": {
+        "amount": 1500,
+        "deptId": 103,
+        "title": "季度采购复盘",
+        "approver": "alice",
+        "riskLevel": "L2",
+        "channel": "oa",
+        "flag": "yes",
+        "limit": 5001
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 10.437,
+        "data": {
+          "decisionId": "948",
+          "decision": "DENY",
+          "reason": "policy conditions not matched",
+          "policy": null,
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225034749-e9a0cf-dsl-LTE",
+          "latencyUs": "66"
+        }
+      }
+    }
+  ],
+  "dslAssertions": {
+    "all_ops_match_ALLOW": true,
+    "violate_GTE_DENY": true,
+    "violate_IN_DENY": true,
+    "violate_CONTAINS_DENY": true,
+    "violate_EXISTS_DENY": true,
+    "violate_NE_DENY": true,
+    "violate_NOT_IN_DENY": true,
+    "violate_EQ_DENY": true,
+    "violate_LTE_DENY": true
+  },
+  "lifecycle": [
+    {
+      "step": "createDraft_allow_with_injected_status_approvers",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 17.517,
+        "data": {
+          "policyId": "16",
+          "code": "live.allow.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "DRAFT",
+          "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+          "approvedBy1": null,
+          "approvedBy2": null,
+          "activatedAt": null
+        }
+      }
+    },
+    {
+      "step": "submit_allow",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 52.233,
+        "data": {
+          "policyId": "16",
+          "code": "live.allow.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "PENDING_APPROVAL",
+          "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+          "approvedBy1": null,
+          "approvedBy2": null,
+          "activatedAt": null
+        }
+      }
+    },
+    {
+      "step": "approve_by_creator_admin_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审",
+        "success": false,
+        "ms": 15.392,
+        "data": null
+      }
+    },
+    {
+      "step": "approve_first_approver_a",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 19.563,
+        "data": {
+          "policyId": "16",
+          "code": "live.allow.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "PENDING_APPROVAL",
+          "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+          "approvedBy1": "2136187191461543938",
+          "approvedBy2": null,
+          "activatedAt": null,
+          "pendingApprovals": "1"
+        }
+      }
+    },
+    {
+      "step": "approve_same_approver_a_again_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DUAL_APPROVAL_REQUIRED] 需两名不同审批人且不能自审",
+        "success": false,
+        "ms": 14.764,
+        "data": null
+      }
+    },
+    {
+      "step": "approve_second_approver_b",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 23.996,
+        "data": {
+          "policyId": "16",
+          "code": "live.allow.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": "100",
+          "effect": "ALLOW",
+          "status": "ACTIVE",
+          "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+          "approvedBy1": "2136187191461543938",
+          "approvedBy2": "2136187192904384513",
+          "activatedAt": "2026-12-25 03:48:10",
+          "pendingApprovals": "0"
+        }
+      }
+    }
+  ],
+  "dbSchemaProbe": {
+    "available": true,
+    "ok": true,
+    "rows": [
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "definition_id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('sys_action_definition_definition_id_seq'::regclass)"
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "tenant_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": "'000000'::character varying"
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "action_code",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "version",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "object_type",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "display_name",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "risk",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "manifest_json",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "checksum",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "status",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": "'ACTIVE'::character varying"
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "created_by",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "created_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "sys_action_definition",
+        "column_name": "activated_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "hitl_id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('sys_action_hitl_hitl_id_seq'::regclass)"
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "tenant_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": "'000000'::character varying"
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "invocation_id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "action_code",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "risk",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "confirm_code",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "state",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": "'WAIT_CONFIRM'::character varying"
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "first_approver_id",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "second_approver_id",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "approve1_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "approve2_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "expire_time",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "reject_reason",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "created_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "sys_action_hitl",
+        "column_name": "updated_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "invocation_id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('sys_action_invocation_invocation_id_seq'::regclass)"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "tenant_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": "'000000'::character varying"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "request_key",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "action_code",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "version",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "risk",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "caller",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "agent_allowed",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "status",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "params_digest",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": "''::character varying"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "result_digest",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": "''::character varying"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "duration_ms",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "error_message",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "trace_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_action_invocation",
+        "column_name": "created_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "decision_id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('sys_policy_decision_log_decision_id_seq'::regclass)"
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "tenant_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": "'000000'::character varying"
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "action",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "resource_type",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "resource_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "subject_id",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "decision",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "reason",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "obligations",
+        "data_type": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "policy_code",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "policy_version",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "capability_token",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "token_expires_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "correlation_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "latency_us",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_decision_log",
+        "column_name": "decided_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "policy_id",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "column_default": "nextval('sys_policy_definition_policy_id_seq'::regclass)"
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "tenant_id",
+        "data_type": "character varying",
+        "is_nullable": "YES",
+        "column_default": "'000000'::character varying"
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "code",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "version",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "priority",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": "100"
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "effect",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "dsl_json",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "status",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": "'DRAFT'::character varying"
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "checksum",
+        "data_type": "character varying",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "created_by",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "approved_by_1",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "approved_by_2",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "created_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "sys_policy_definition",
+        "column_name": "activated_at",
+        "data_type": "timestamp without time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      }
+    ]
+  },
+  "conflict": {
+    "created": true,
+    "lifecycle": [
+      {
+        "step": "createDraft_deny",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 13.836,
+          "data": {
+            "policyId": "17",
+            "code": "live.deny.4749e9a0cf",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "DRAFT",
+            "checksum": "0a9b06e72908974fc94b21136278accca44066196a4e6aa09db378fc81156523",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "submit_deny",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 15.267,
+          "data": {
+            "policyId": "17",
+            "code": "live.deny.4749e9a0cf",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "PENDING_APPROVAL",
+            "checksum": "0a9b06e72908974fc94b21136278accca44066196a4e6aa09db378fc81156523",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "approve_deny_a",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 15.207,
+          "data": {
+            "policyId": "17",
+            "code": "live.deny.4749e9a0cf",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "PENDING_APPROVAL",
+            "checksum": "0a9b06e72908974fc94b21136278accca44066196a4e6aa09db378fc81156523",
+            "approvedBy1": "2136187191461543938",
+            "approvedBy2": null,
+            "activatedAt": null,
+            "pendingApprovals": "1"
+          }
+        }
+      },
+      {
+        "step": "approve_deny_b",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 15.8,
+          "data": {
+            "policyId": "17",
+            "code": "live.deny.4749e9a0cf",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "DENY",
+            "status": "ACTIVE",
+            "checksum": "0a9b06e72908974fc94b21136278accca44066196a4e6aa09db378fc81156523",
+            "approvedBy1": "2136187191461543938",
+            "approvedBy2": "2136187192904384513",
+            "activatedAt": "2026-12-25 03:48:12",
+            "pendingApprovals": "0"
+          }
+        }
+      },
+      {
+        "step": "decide_after_conflict_should_deny",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 11.978,
+          "data": {
+            "decisionId": "949",
+            "decision": "DENY",
+            "reason": "policy denied",
+            "policy": "live.deny.4749e9a0cf@1.0.0",
+            "obligations": {},
+            "capabilityToken": null,
+            "tokenExpiresAt": null,
+            "correlationId": "live-20261225034749-e9a0cf-conflict-deny",
+            "latencyUs": "2408"
+          }
+        }
+      }
+    ],
+    "conflictsResponse": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 11.512,
+      "data": [
+        {
+          "action": [
+            "live.policy.164893b3c0"
+          ],
+          "left": "live.allow.164893b3c0@1.0.0:ALLOW",
+          "right": "live.deny.164893b3c0@1.0.0:DENY",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        },
+        {
+          "action": [
+            "live.policy.23057907b1"
+          ],
+          "left": "live.deny.23057907b1@1.0.0:DENY",
+          "right": "live.allow.23057907b1@1.0.0:ALLOW",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        },
+        {
+          "action": [
+            "live.policy.3251f6aa93"
+          ],
+          "left": "live.deny.3251f6aa93@1.0.0:DENY",
+          "right": "live.allow.3251f6aa93@1.0.0:ALLOW",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        },
+        {
+          "action": [
+            "live.policy.3536c092d2"
+          ],
+          "left": "live.deny.3536c092d2@1.0.0:DENY",
+          "right": "live.allow.3536c092d2@1.0.0:ALLOW",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        },
+        {
+          "action": [
+            "live.policy.3648a5eeac"
+          ],
+          "left": "live.deny.3648a5eeac@1.0.0:DENY",
+          "right": "live.allow.3648a5eeac@1.0.0:ALLOW",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        },
+        {
+          "action": [
+            "live.policy.4749e9a0cf"
+          ],
+          "left": "live.allow.4749e9a0cf@1.0.0:ALLOW",
+          "right": "live.deny.4749e9a0cf@1.0.0:DENY",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        }
+      ]
+    },
+    "assertions": {
+      "deny_policy_activated": true,
+      "conflicts_endpoint_200": true,
+      "effect_conflict_detected": true,
+      "matchedConflict": [
+        {
+          "action": [
+            "live.policy.4749e9a0cf"
+          ],
+          "left": "live.allow.4749e9a0cf@1.0.0:ALLOW",
+          "right": "live.deny.4749e9a0cf@1.0.0:DENY",
+          "priority": "100",
+          "type": "EFFECT_CONFLICT"
+        }
+      ],
+      "deny_overrides_conflict": true
+    }
+  },
+  "rollback": {
+    "steps": [
+      {
+        "step": "createDraft_v2",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 12.347,
+          "data": {
+            "policyId": "18",
+            "code": "live.allow.4749e9a0cf",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "DRAFT",
+            "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "submit_v2",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 14.106,
+          "data": {
+            "policyId": "18",
+            "code": "live.allow.4749e9a0cf",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "PENDING_APPROVAL",
+            "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+            "approvedBy1": null,
+            "approvedBy2": null,
+            "activatedAt": null
+          }
+        }
+      },
+      {
+        "step": "approve_v2_first",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 28.45,
+          "data": {
+            "policyId": "18",
+            "code": "live.allow.4749e9a0cf",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "PENDING_APPROVAL",
+            "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+            "approvedBy1": "2136187191461543938",
+            "approvedBy2": null,
+            "activatedAt": null,
+            "pendingApprovals": "1"
+          }
+        }
+      },
+      {
+        "step": "approve_v2_second_activates",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 20.699,
+          "data": {
+            "policyId": "18",
+            "code": "live.allow.4749e9a0cf",
+            "version": "2.0.0",
+            "priority": "90",
+            "effect": "ALLOW",
+            "status": "ACTIVE",
+            "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+            "approvedBy1": "2136187191461543938",
+            "approvedBy2": "2136187192904384513",
+            "activatedAt": "2026-12-25 03:48:12",
+            "pendingApprovals": "0"
+          }
+        }
+      },
+      {
+        "step": "rollback_to_v1",
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "success": true,
+          "ms": 19.507,
+          "data": {
+            "policyId": "16",
+            "code": "live.allow.4749e9a0cf",
+            "version": "1.0.0",
+            "priority": "100",
+            "effect": "ALLOW",
+            "status": "ACTIVE",
+            "checksum": "64ffe38e1b0bc5323349a0081c554d7a373f61edd5fe6ac5d09a6ed6ef76ed44",
+            "approvedBy1": "2136187191461543938",
+            "approvedBy2": "2136187192904384513",
+            "activatedAt": "2026-12-25 03:48:12"
+          }
+        }
+      }
+    ],
+    "assertions": {
+      "v2_activated": true,
+      "rollback_returns_v1_active": true,
+      "psql_v1_active_after_rollback": true,
+      "psql_v2_deprecated_after_rollback": true
+    },
+    "dbReadback": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "policy_id": 16,
+          "code": "live.allow.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": 100,
+          "effect": "ALLOW",
+          "status": "ACTIVE",
+          "created_by": 1,
+          "approved_by_1": 2136187191461543938,
+          "approved_by_2": 2136187192904384513,
+          "activated_at": "2026-12-25 03:48:12"
+        },
+        {
+          "policy_id": 18,
+          "code": "live.allow.4749e9a0cf",
+          "version": "2.0.0",
+          "priority": 90,
+          "effect": "ALLOW",
+          "status": "DEPRECATED",
+          "created_by": 1,
+          "approved_by_1": 2136187191461543938,
+          "approved_by_2": 2136187192904384513,
+          "activated_at": "2026-12-25 03:48:12"
+        },
+        {
+          "policy_id": 17,
+          "code": "live.deny.4749e9a0cf",
+          "version": "1.0.0",
+          "priority": 100,
+          "effect": "DENY",
+          "status": "ACTIVE",
+          "created_by": 1,
+          "approved_by_1": 2136187191461543938,
+          "approved_by_2": 2136187192904384513,
+          "activated_at": "2026-12-25 03:48:12"
+        }
+      ]
+    }
+  }
+}

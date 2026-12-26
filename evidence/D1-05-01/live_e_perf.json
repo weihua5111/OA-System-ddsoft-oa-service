@@ -1,0 +1,36 @@
+{
+  "task": "D1-05-01",
+  "check": "E-PERF 决策 P95",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:09+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "endpoint": "POST /policy/kernel/decide",
+  "rounds": 30,
+  "clientLatencyMs": {
+    "count": 30,
+    "p50": 11.293,
+    "p95": 32.486,
+    "p99": 33.362,
+    "min": 8.465,
+    "max": 33.362
+  },
+  "serverDecisionLatencyUs": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "min": null,
+    "max": null
+  },
+  "successCount": 30,
+  "failureCount": 0,
+  "failuresSample": [],
+  "rateLimit": {
+    "source": "UserQuotaInterceptor 单用户令牌桶（perUserRatePerSecond=20）",
+    "retry429": 0,
+    "pacing": "固定 80ms 节奏串行请求，429 按 Retry-After:1 退避重试；仅成功那次计入延迟样本"
+  },
+  "measurement": "对真实 POST /policy/kernel/decide 串行 30 轮（80ms 节奏 + 429 退避重试），记录客户端+服务端 latencyUs，按分位计算 P50/P95/P99；每轮均真实写决策日志",
+  "note": "卡片未声明明确 P95 阈值，此处只报告真实测量值，不虚构阈值判定"
+}

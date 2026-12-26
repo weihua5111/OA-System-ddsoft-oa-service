@@ -1,6 +1,7 @@
 package org.flowengine.workai.infrastructure.ai;
 
 import java.util.List;
+import java.util.Set;
 
 import org.flowengine.workai.domain.error.WaChatException;
 import org.flowengine.workai.domain.error.WaErrorCode;
@@ -8,6 +9,7 @@ import org.flowengine.workai.domain.model.ai.AiModels.ModelConnection;
 import org.flowengine.workai.domain.port.AiLlmGateway;
 import org.flowengine.workai.domain.port.WaStreamListener;
 import org.flowengine.workai.infrastructure.ai.gateway.GatewayTimeoutPolicy;
+import org.flowengine.workai.infrastructure.ai.gateway.ModelEndpoint;
 import org.flowengine.workai.infrastructure.ai.gateway.ProtocolRequest;
 import org.flowengine.workai.infrastructure.ai.gateway.ResilientModelClient;
 import org.flowengine.workai.infrastructure.config.WorkAiGatewayProperties;
@@ -30,6 +32,33 @@ public class OpenAiCompatibleLlmGateway implements AiLlmGateway {
     public OpenAiCompatibleLlmGateway(ResilientModelClient client, WorkAiGatewayProperties gatewayProperties) {
         this.client = client;
         this.gatewayProperties = gatewayProperties;
+    }
+
+    @Override
+    public Set<String> supportedProtocols() {
+        return client.supportedProtocols();
+    }
+
+    @Override
+    public List<String> rankEndpoints(List<EndpointCandidate> candidates) {
+        if (candidates == null || candidates.isEmpty()) {
+            return List.of();
+        }
+        List<ModelEndpoint> endpoints = candidates.stream()
+                .map(c -> new ModelEndpoint(c.endpointCode(), c.baseUrl(), c.apiKey(), c.modelKey(),
+                        c.protocolType(), c.readTimeoutMs(), c.weight(), c.priority()))
+                .toList();
+        return client.selector().order(endpoints, client.health()).stream()
+                .map(ModelEndpoint::endpointKey).toList();
+    }
+
+    @Override
+    public void reportEndpointHealth(String endpointCode, boolean success) {
+        if (success) {
+            client.health().recordSuccess(endpointCode);
+        } else {
+            client.health().recordFailure(endpointCode);
+        }
     }
 
     @Override
@@ -74,8 +103,13 @@ public class OpenAiCompatibleLlmGateway implements AiLlmGateway {
             return "向量化正常，维度=" + vectors.get(0).size();
         }
         List<ChatMessage> msgs = List.of(ChatMessage.user("请只回复：ok"));
-        StreamResult result = stream(conn, msgs, List.of(), 16, 0.0, null);
-        return WaHttpSupport.truncate(result.content() == null ? "" : result.content().trim(), 100);
+        // 推理模型会先消耗思考 token，16 的预算可能只产生 reasoning 而无正文
+        StreamResult result = stream(conn, msgs, List.of(), 256, 0.0, null);
+        String content = result.content() == null ? "" : result.content().trim();
+        if (content.isEmpty()) {
+            throw new WaChatException(WaErrorCode.AI_UPSTREAM_ERROR, "模型未返回有效回复，请检查模型名称与输出预算");
+        }
+        return WaHttpSupport.truncate(content, 100);
     }
 
     private ProtocolRequest request(ModelConnection conn, String baseUrl) {

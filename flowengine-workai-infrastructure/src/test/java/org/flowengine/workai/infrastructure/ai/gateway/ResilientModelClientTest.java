@@ -120,7 +120,7 @@ class ResilientModelClientTest {
     void 未注册的协议类型明确拒绝而不是静默回落() {
         StubProtocol protocol = new StubProtocol("OPENAI_COMPATIBLE");
         ResilientModelClient client = client(protocol, new WorkAiGatewayProperties(), new ArrayList<>(), 2);
-        ProtocolRequest unknown = new ProtocolRequest("ANTHROPIC", "https://stub.invalid", "k", "m", 5000);
+        ProtocolRequest unknown = new ProtocolRequest("FOO_BAR", "https://stub.invalid", "k", "m", 5000);
 
         WaChatException error = assertThrows(WaChatException.class,
                 () -> client.stream(unknown, List.of(ChatMessage.user("hi")), List.of(), 16, 0.7, null));

@@ -2,7 +2,7 @@
   "task": "D1-12-01",
   "status": "passed",
   "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:59:12+08:00",
+  "verifiedAt": "2026-12-25T09:25:54+08:00",
   "checks": [
     {
       "name": "d11201-model-gateway",
@@ -16,10 +16,135 @@
     "e_sec": "passed",
     "e_trace": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_perf.json 标 passed 并写入 quotaEnforced=true，但无任何压测或运行产物"
+  "evidenceGrade": "E-A",
+  "method": "真实运行取证（真实 HTTP + 真实上游模型调用 + psql 回读）：MODEL 评测门禁校验通过后登记 ACTIVE 端点；POST /model-gateway/invoke 连续 8 次真实调用（mode=live/measured=true，记录客户端与服务端时延、tokens、cost，8/8 成功）；POST /model-gateway/route 验证敏感数据要求 CN 与未知 capability 降级 local-rules；低配额端点（quotaTokens=1）首次命中后二次 QUOTA_EXCEEDED 切流；simulateFailure=true 全失败降级 local-fallback；GET /model-gateway/usage 与 psql 回读 sys_model_usage/sys_model_endpoint 对账；最后经登记接口将 d11201-* 测试端点置 INACTIVE 清理",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "证据复核（2026-12-25）：按 v5.2 B.5 由 E-A 收敛为 E-B；2026-12-25 真实运行补齐后升级回 E-A",
+  "overclaim": null,
+  "upgrade": {
+    "at": "2026-12-25T09:25:54+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "runId": "20261225092538",
+    "script": "scripts/ai-native/live_d11201_perf.py",
+    "evidenceFiles": [
+      "evidence/D1-12-01/e_perf.json",
+      "evidence/D1-12-01/live_e_perf.json",
+      "evidence/D1-12-01/live_model_gate_bootstrap.json",
+      "evidence/D1-12-01/live_model_chat.json",
+      "evidence/D1-12-01/live_gate.json"
+    ],
+    "coversOverclaim": "e_perf.json 为真实运行产物（executionKind=live_http_model_gateway_perf），包含 8 次真实模型调用样本、配额切流 attempts、降级 attempts、路由与用量 DB 对账，不再是无压测的静态声明",
+    "residual": "真实调用客户端 p50 784.05ms 高于 300ms 读预算参考值（延迟取决于上游模型推理耗时，如实记录）；本轮 UK/合规端点区域仅验证 CN 路由约束，未做多区域实测"
+  },
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:25:54+08:00",
+    "endpoint": "/model-gateway/invoke",
+    "dims": {
+      "PERF": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 PERF 运行层证据；端点 /model-gateway/usage",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_perf.json 标 passed 并写入 quotaEnforced=true，但无任何压测或运行产物"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:25:54+08:00",
+    "runId": "20261225092538",
+    "base": "http://127.0.0.1:8083",
+    "scripts": [
+      "scripts/ai-native/live_d11201_perf.py"
+    ],
+    "evidenceFiles": [
+      "evidence/D1-12-01/e_perf.json",
+      "evidence/D1-12-01/live_e_perf.json",
+      "evidence/D1-12-01/live_model_gate_bootstrap.json",
+      "evidence/D1-12-01/live_model_chat.json",
+      "evidence/D1-12-01/live_gate.json"
+    ],
+    "dims": {
+      "E-PERF": "passed",
+      "E-SEC": "passed(earlier run)",
+      "E-TRACE": "passed(earlier run)",
+      "E-CONTRACT": "passed(earlier run)"
+    },
+    "observed": {
+      "modelVersion": "deepseek-v4.1-flash-1214",
+      "baseUrlHost": "token-plan.cn-beijing.maas.aliyuncs.com",
+      "apiKeyRef": "env://WORKAI_AI_API_KEY",
+      "endpointCode": "d11201-perf-20261225092538",
+      "realInvoke": {
+        "iterations": 8,
+        "successes": 8,
+        "errors": 0,
+        "mode": "live",
+        "clientLatencyMs": {
+          "p50": 784.05,
+          "p95": 1396.73,
+          "min": 611.47,
+          "max": 1396.73
+        },
+        "serverLatencyMs": {
+          "p50": 613.0,
+          "p95": 1247.0,
+          "min": 543.0,
+          "max": 1247.0
+        },
+        "totalTokens": 584,
+        "averageTokensPerCall": 73.0
+      },
+      "quota": {
+        "lowQuotaTokens": 1,
+        "call1Endpoint": "d11201-lowquota-20261225092538",
+        "call1Attempts": [
+          "d11201-lowquota-20261225092538:OK"
+        ],
+        "call2Endpoint": "d11201-perf-20261225092538",
+        "call2Attempts": [
+          "d11201-lowquota-20261225092538:QUOTA_EXCEEDED",
+          "d11201-perf-20261225092538:OK"
+        ]
+      },
+      "degradation": {
+        "endpoint": "local-fallback",
+        "degraded": true,
+        "fallback": "local-rules",
+        "attempts": [
+          "d11201-lowquota-20261225092538:QUOTA_EXCEEDED",
+          "d11201-perf-20261225092538:FAILED",
+          "dashscope-kernel-20261225085310:FAILED",
+          "local-fallback:DEGRADED"
+        ]
+      },
+      "routing": {
+        "sensitiveDataRequiresCN": true,
+        "unknownCapabilityDegradesToLocalRules": true
+      },
+      "usage": {
+        "apiCalls": 8,
+        "apiTotalTokens": 584,
+        "dbCalls": 8,
+        "dbTokens": 584,
+        "dbFailed": 0,
+        "reconciled": true
+      },
+      "cleanup": "d11201-* 测试端点（含本卡 20261225092322/20261225092504/20261225092538 批次）均已置 INACTIVE",
+      "httpSummary": {
+        "requests": 37,
+        "error": 0,
+        "rateLimited429Retries": 0
+      }
+    },
+    "notCovered": [
+      "浏览器/前端页面未纳入本卡 PERF 证据",
+      "真实调用时延依赖上游模型推理（客户端 p50 784.05ms / p95 1396.73ms），高于 300ms 读预算参考值，未做模型侧优化",
+      "未做多地域/多 provider 并发压测，仅验证 CN 路由约束与单真实端点调用"
+    ],
+    "evidenceGradeNote": "已由真实模型调用与 psql 对账产物覆盖原 overclaim（静态 quotaEnforced 声明、无运行产物）；性能时延与预算偏差如实记录"
+  }
 }

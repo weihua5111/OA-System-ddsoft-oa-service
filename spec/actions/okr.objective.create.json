@@ -1,0 +1,46 @@
+{
+  "action": "okr.objective.create",
+  "version": "1.0.0",
+  "object_type": "OkrObjective",
+  "display_name": "新建 OKR 目标",
+  "business_definition": "以当前员工身份在指定或当前进行中周期下创建草稿 OKR 目标（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: okr:goal:add"
+  ],
+  "effects": [
+    "OkrObjective draft created",
+    "emit change record"
+  ],
+  "dry_run": true,
+  "audience": [
+    "okr_admin"
+  ],
+  "permissions": [
+    "okr:goal:add"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/okr.objective.create.input.json",
+  "output_schema": "spec/schema/action/okr.objective.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -1,0 +1,13 @@
+{
+  "check": "E-PERF",
+  "scope": "offline dual-track result assembly smoke; live 5000-concurrency load test NOT executed",
+  "iterations": 500,
+  "p95_ms": 0.0079,
+  "p99_ms": 0.063,
+  "budget_p95_ms": 5.0,
+  "budget_p99_ms": 20.0,
+  "elapsed_ms": 2.923,
+  "status": "passed",
+  "task": "D2-07-01",
+  "verifiedAt": "2026-12-25T01:38:53+08:00"
+}

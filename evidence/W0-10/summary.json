@@ -1,0 +1,27 @@
+{
+  "task": "W0-10",
+  "status": "passed",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T09:24:04+08:00",
+  "checks": [
+    {
+      "name": "w010-ci-gates",
+      "ok": true,
+      "output": "CI 含 wave0_gate/evidence_claim_check/eval_gate；G5 同时生效 E-A 硬校验与 overclaim 阻断；E-C 复核结论已入 ADR-006"
+    },
+    {
+      "name": "w010-live-eval-gate",
+      "ok": true,
+      "output": "真实执行 verify.py --task W0-10、eval_gate.py（重跑 Golden Set 评测并写 evidence/W0-GATE/eval-gate.json，exit=0）、ai-native python 单测（11 tests OK）；解析 CI workflow 引用的脚本全部存在，见 e_eval.json（含真实命令 stdout/耗时/exitCode 与文件 sha256）"
+    }
+  ],
+  "evidenceSummary": {
+    "e_eval": "passed",
+    "e_verify": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 scripts/ai-native/live_w0_verify.py --task W0-10 --with-eval-gate：运行 verify.py --task W0-10、eval_gate.py（真实重跑 D8 五切片与 GS-02 Golden Set 评测并校验报告，产出 evidence/W0-GATE/eval-gate.json）、python 单测 11 项，并解析 .github/workflows/ai-native-gates.yml 引用的脚本存在性；产物 evidence/W0-10/e_eval.json（executionKind=live_command_execution）。覆盖边界：eval_gate 的离线 Golden Set 部分已实跑；需真实模型凭据的维度 eval_gate 自身标为 NOT-COVERED。",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实执行校验与评测门禁命令并落盘实际输出（e_eval.json）"
+}

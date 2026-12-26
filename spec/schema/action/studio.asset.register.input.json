@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "assetName": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "assetType": {
+      "type": "string",
+      "enum": [
+        "image",
+        "video",
+        "font",
+        "other"
+      ]
+    },
+    "mimeType": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "fileUrl": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "fileSize": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    }
+  },
+  "required": [
+    "projectId",
+    "assetName",
+    "fileUrl"
+  ],
+  "additionalProperties": false
+}

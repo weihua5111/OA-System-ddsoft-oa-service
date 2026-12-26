@@ -1,13 +1,117 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "修改用户入参",
+  "description": "修改用户入参（写操作；userId 必填，未传时回退 id；其余字段按传入值更新，不修改密码）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "用户ID兼容字段"
+    },
+    "userId": {
+      "type": ["string", "integer"],
+      "description": "用户ID，必填（未传时回退 id）"
+    },
+    "deptId": {
+      "type": ["string", "integer"],
+      "description": "所属部门ID"
+    },
+    "userName": {
+      "type": "string",
+      "description": "登录账号"
+    },
+    "nickName": {
+      "type": "string",
+      "description": "用户昵称"
+    },
+    "phonenumber": {
+      "type": "string",
+      "description": "手机号码"
+    },
+    "phone": {
+      "type": "string",
+      "description": "手机号码（phonenumber 别名）"
+    },
+    "email": {
+      "type": "string",
+      "description": "邮箱"
+    },
+    "sex": {
+      "type": "string",
+      "enum": ["0", "1", "2"],
+      "description": "性别：0男 1女 2未知"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态：0正常 1停用"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
+    },
+    "roleIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "角色ID列表（传入会按此重建用户角色）"
+    },
+    "postIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "岗位ID列表"
+    },
+    "userType": {
+      "type": "string",
+      "description": "用户类型"
+    },
+    "employeeNo": {
+      "type": "string",
+      "description": "工号"
+    },
+    "userLevel": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "用户级别（1-10）"
+    },
+    "education": {
+      "type": "string",
+      "description": "学历"
+    },
+    "address": {
+      "type": "string",
+      "description": "地址"
+    },
+    "idCard": {
+      "type": "string",
+      "description": "身份证号"
+    },
+    "entryDate": {
+      "type": "string",
+      "description": "入职日期 yyyy-MM-dd"
+    },
+    "formalDate": {
+      "type": "string",
+      "description": "转正日期 yyyy-MM-dd"
+    },
+    "extUserType": {
+      "type": "string",
+      "description": "用户类型扩展"
+    },
+    "mainPostDeptId": {
+      "type": ["string", "integer"],
+      "description": "主岗位公司部门ID"
+    },
+    "otherPostDeptIds": {
+      "type": "string",
+      "description": "兼任岗位公司部门ID，多个逗号分隔"
     }
   },
   "additionalProperties": true

@@ -2,7 +2,7 @@
   "task": "D1-11-01",
   "status": "passed",
   "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:59:04+08:00",
+  "verifiedAt": "2026-12-25T09:20:54+08:00",
   "checks": [
     {
       "name": "d11101-knowledge-rag",
@@ -16,10 +16,94 @@
     "e_perf": "passed",
     "e_sec": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明三个页面流程、e_eval.json 称引用率 100%，均无真实请求或运行产物"
+  "evidenceGrade": "E-A",
+  "method": "真实运行产物：scripts/ai-native/live_d11101_rag.py 于 2026-12-25T09:20:54+08:00 对 8083 在线服务执行 /knowledge 真实 HTTP 业务流（POST /knowledge/docs 上传私密+公开文档 → POST review → POST publish → GET /knowledge/docs?status=PUBLISHED → GET /knowledge/search 命中/ACL/limit/injection → GET /knowledge/ask 引用字段与 citationCoverage 实测 → 无角色/无效 token 拒绝路径），psql 回读 sys_knowledge_doc 与 sys_knowledge_chunk（分块数、SHA-256 vector_hash 逐块核对）；EVAL 为真实响应/DB 回读确定性断言 13 例通过 13；PERF 实测 GET /knowledge/search 30 次（p50=23.733 ms, p95=87.704 ms, max=274.134 ms, err=0）与 GET /knowledge/ask 20 次（p50=63.388 ms, p95=208.314 ms, max=208.314 ms, err=0）；runId=20261225092019-c45ed1 suffix=w5-a977cfb2",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "真实运行证据升级（2026-12-25，scripts/ai-native/live_d11101_rag.py）：E2E/EVAL/PERF 真实执行，解除 E-B",
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:20:54+08:00",
+    "runId": "20261225092019-c45ed1",
+    "endpoint": "/knowledge",
+    "script": "scripts/ai-native/live_d11101_rag.py",
+    "suffix": "w5-a977cfb2",
+    "artifacts": [
+      "e_e2e.json",
+      "e_eval.json",
+      "e_perf.json",
+      "e_sec.json"
+    ],
+    "dims": {
+      "E2E": "passed",
+      "EVAL": "passed",
+      "PERF": "passed",
+      "SEC": "passed"
+    },
+    "assertions": {
+      "e2e": "90/90",
+      "eval": "13/13"
+    },
+    "observed": {
+      "search": {
+        "count": 30,
+        "successCount": 30,
+        "errorCount": 0,
+        "p50": 23.733,
+        "p95": 87.704,
+        "p99": 274.134,
+        "min": 7.021,
+        "max": 274.134,
+        "cacheHits": 10,
+        "rateLimit429Retries": 6
+      },
+      "ask": {
+        "count": 20,
+        "successCount": 20,
+        "errorCount": 0,
+        "p50": 63.388,
+        "p95": 208.314,
+        "p99": 208.314,
+        "min": 15.079,
+        "max": 208.314,
+        "cacheHits": 10,
+        "rateLimit429Retries": 1
+      },
+      "citationCoverageAdminAskPublic": 1.0,
+      "citationCoverageProbeAskPrivate": 1.0,
+      "privateDocId": "8",
+      "publicDocId": "9"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL/PERF 运行层证据；端点 /knowledge/docs",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明三个页面流程、e_eval.json 称引用率 100%，均无真实请求或运行产物"
+  },
+  "regradeResolution": "2026-12-25 解除 E-B：scripts/ai-native/live_d11101_rag.py 对 8083 真实执行 /knowledge 上传/审核/发布/查询/检索/问答/ACL/拒绝路径并 psql 回读文档与分块；e_e2e.json 为真实 HTTP+DB 产物（httpE2e=true, dbE2e=true）；e_eval.json 逐例记录真实响应断言（13/13）；e_perf.json 为真实逐次搜索/问答延迟测量（search n=30, ask n=20）。原 overclaim「e_e2e 无真实请求、e_eval 称引用率 100%」已由真实运行产物替换；citationCoverage 为实测公式值。",
+  "eAUpgrade": {
+    "at": "2026-12-25T09:20:54+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "basis": "真实 HTTP + psql 回读 + 真实延迟测量，声明维度 E2E/EVAL/PERF 均落盘，overclaim 已解决"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:20:54+08:00",
+    "runId": "20261225092019-c45ed1",
+    "script": "scripts/ai-native/live_d11101_rag.py",
+    "files": [
+      "evidence/D1-11-01/e_e2e.json",
+      "evidence/D1-11-01/e_eval.json",
+      "evidence/D1-11-01/e_perf.json",
+      "evidence/D1-11-01/e_sec.json"
+    ],
+    "notCovered": [
+      "检索底座为关键词 bigram + 本地 64 维特征哈希向量余弦混合打分（local_feature_hash_64d），非 pgvector ANN，非远程 embedding 语义召回",
+      "upload 仅接收文本，未解析 PDF/DOCX/XLSX（AiDocParser 未复用）",
+      "未运行浏览器页面（browserE2e=false），E2E 为真实 HTTP + psql 回读",
+      "未用 golden 语料评测 Recall@5>=95%；EVAL 为真实检索/回答响应的确定性断言"
+    ]
+  }
 }

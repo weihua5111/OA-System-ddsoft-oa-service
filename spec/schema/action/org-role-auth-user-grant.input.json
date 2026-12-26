@@ -1,13 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "角色授权用户入参",
+  "description": "角色授权用户入参（写操作；roleId 必填，未传时回退 id；userIds 支持数组或逗号分隔字符串）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "角色ID兼容字段"
+    },
+    "roleId": {
+      "type": ["string", "integer"],
+      "description": "角色ID，必填（未传时回退 id）"
+    },
+    "userIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "授权用户ID列表，必填（也可传逗号分隔字符串）"
     }
   },
   "additionalProperties": true

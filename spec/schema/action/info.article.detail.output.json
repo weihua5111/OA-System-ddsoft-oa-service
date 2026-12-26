@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "articleId",
+    "title",
+    "content",
+    "author",
+    "status",
+    "auditStatus",
+    "readCount",
+    "createTime"
+  ],
+  "properties": {
+    "articleId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "status": {},
+    "auditStatus": {},
+    "readCount": {},
+    "createTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,17 +1,28 @@
 {
   "task": "D1-03-01",
   "status": "passed",
-  "tests": 7,
+  "tests": 18,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
   "cases": [
+    "allowedWriteActionMasksFieldsAndPublishesManifestEvents",
+    "compensateExecutesDeclaredCompensationAndFallsBackWhenVersionRowMissing",
+    "compensateWithMismatchedArgsMustBeRejected",
+    "compensateWithoutOriginalArgsMustBeRejected",
     "dryRunHasNoSideEffectsAndNoIdempotencyRecord",
+    "eventPublishFailureFailsInvocationInsteadOfSilentlySucceeding",
     "hitlConfirmAdvancesDualReviewAndRejectsExpired",
     "idempotentReplayDoesNotReExecuteBusiness",
+    "kernelExecutionFailureMustThrowAfterAuditingInIndependentTransaction",
+    "kernelRbacCheckDisagreementIsExplicitlyRejected",
     "l3WithoutConfirmationCreatesHitlAndNeverExecutes",
     "l4AgentAutoExecutionIsForbidden",
     "l4WithoutHumanApprovalOrWithAgentMustFailManifestValidation",
-    "schemaValidationEnforcesRequiredTypesAndAdditionalProperties"
+    "missingPolicyKernelFailsClosed",
+    "policyAllowWithRbacDenyIsExplicitlyRejected",
+    "policyDenialIsRejectedEvenWhenTraditionalRbacAllows",
+    "schemaValidationEnforcesRequiredTypesAndAdditionalProperties",
+    "writeActionWithoutEventBackboneIsRejectedBeforeExecution"
   ]
 }

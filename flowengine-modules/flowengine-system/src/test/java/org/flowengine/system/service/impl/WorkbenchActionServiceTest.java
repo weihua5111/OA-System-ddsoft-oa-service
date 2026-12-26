@@ -1,26 +1,30 @@
 package org.flowengine.system.service.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
-import org.flowengine.system.domain.SysWorkbenchLayout;
+import org.flowengine.system.domain.SysD2AiProjection;
 import org.flowengine.system.domain.SysEventOutbox;
+import org.flowengine.system.mapper.SysD2AiProjectionMapper;
 import org.flowengine.system.mapper.SysEventOutboxMapper;
-import org.flowengine.system.mapper.SysWorkbenchLayoutMapper;
+import org.flowengine.system.service.D2BusinessDelegate;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,52 +33,45 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** D2-01-01 工作台双轨：统一数据源、越权组件拦截、幂等保存与 AI 视图固化。 */
+/** D2-01-01 工作台双轨：真双轨委派、幂等投影与 Outbox 信封一致性。 */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
 @Tag("local")
 class WorkbenchActionServiceTest {
 
-    @Mock SysWorkbenchLayoutMapper mapper;
-    @Mock SysEventOutboxMapper outboxMapper;
+    private static final ObjectMapper JSON = new ObjectMapper();
 
-    private WorkbenchActionService service() {
-        return new WorkbenchActionService(mapper, outboxMapper, new ObjectMapper());
+    @Mock SysD2AiProjectionMapper projectionMapper;
+    @Mock SysEventOutboxMapper outboxMapper;
+    @Mock ObjectProvider<D2BusinessDelegate> delegateProvider;
+    @Mock D2BusinessDelegate delegate;
+
+    private D2WorkbenchActionService service() {
+        D2ActionSupport support = new D2ActionSupport(outboxMapper, projectionMapper, JSON, delegateProvider);
+        return new D2WorkbenchActionService(projectionMapper, support);
     }
 
-    private LoginUser user(String... perms) {
+    private LoginUser user() {
         LoginUser u = new LoginUser();
         u.setUserId(1L);
         u.setTenantId("000000");
-        u.setMenuPermission(Set.of(perms));
+        u.setMenuPermission(Set.of("portal:layout:edit"));
         return u;
     }
 
     @Test
-    void cardsShouldExposeUnifiedDataSource() {
+    void applyAiViewShouldRejectInvalidJsonBeforeDelegate() {
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
-            login.when(LoginHelper::getLoginUser).thenReturn(user("workbench:layout:list"));
+            login.when(LoginHelper::getLoginUser).thenReturn(user());
             login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
-            @SuppressWarnings("unchecked")
-            List<String> cards = (List<String>) service().cards().get("cards");
-            assertEquals(List.of("backlog", "calendar", "message", "quickApp", "aiSuggestion"), cards);
-        }
-    }
 
-    @Test
-    void saveShouldRejectUnauthorizedComponent() {
-        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
-             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
-            login.when(LoginHelper::getLoginUser).thenReturn(user("workbench:layout:save"));
-            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
-            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
-            String json = "[{\"component\":\"secretAdminWidget\"}]";
             ServiceException ex = assertThrows(ServiceException.class,
-                    () -> service().save("CLASSIC", json, "k1"));
-            assertTrue(ex.getMessage().contains("D2_WORKBENCH_CARD_DENIED"));
-            verify(mapper, never()).insert(any(SysWorkbenchLayout.class));
+                    () -> service().applyAiView("AI", "{not-json", "k1"));
+            assertTrue(ex.getMessage().contains("D2_WORKBENCH_CARDS_INVALID"));
+            verify(delegateProvider, never()).getIfAvailable();
+            verify(projectionMapper, never()).insert(any(SysD2AiProjection.class));
             verify(outboxMapper, never()).insert(any(SysEventOutbox.class));
         }
     }
@@ -83,44 +80,59 @@ class WorkbenchActionServiceTest {
     void saveShouldBeIdempotentByRequestKey() {
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
-            LoginUser u = user("workbench:layout:save");
-            login.when(LoginHelper::getLoginUser).thenReturn(u);
+            login.when(LoginHelper::getLoginUser).thenReturn(user());
             login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
-            login.when(LoginHelper::getUserId).thenReturn(1L);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
-            SysWorkbenchLayout existing = new SysWorkbenchLayout();
+            SysD2AiProjection existing = new SysD2AiProjection();
             existing.setId(9L);
             existing.setTenantId("000000");
-            existing.setViewMode("AI");
-            existing.setCardsJson("[{\"component\":\"backlog\"}]");
-            when(mapper.selectOne(any())).thenReturn(existing);
-            Map<String, Object> out = service().save("AI", "[{\"component\":\"backlog\"}]", "k2");
+            existing.setAction("workbench.layout.save");
+            existing.setBizRef("CLASSIC");
+            existing.setPayloadJson("{\"panel\":{\"panelCode\":\"CLASSIC\"}}");
+            existing.setRequestKey("k2");
+            when(projectionMapper.selectOne(any())).thenReturn(existing);
+
+            Map<String, Object> out = service().save("CLASSIC", "{\"cards\":[]}", "k2");
             assertEquals(true, out.get("idempotent"));
-            verify(mapper, never()).insert(any(SysWorkbenchLayout.class));
+            assertEquals(9L, out.get("projectionId"));
+            verify(delegateProvider, never()).getIfAvailable();
+            verify(projectionMapper, never()).insert(any(SysD2AiProjection.class));
+            verify(outboxMapper, never()).insert(any(SysEventOutbox.class));
         }
     }
 
     @Test
-    void pinShouldCopyAiViewToClassicAndEmitEvent() {
+    void applyAiViewShouldDelegateRecordProjectionAndEmitConsistentEvent() throws Exception {
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
-            login.when(LoginHelper::getLoginUser).thenReturn(user("workbench:layout:save"));
+            login.when(LoginHelper::getLoginUser).thenReturn(user());
             login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
-            login.when(LoginHelper::getUserId).thenReturn(1L);
             tenant.when(TenantHelper::getTenantId).thenReturn("000000");
-            SysWorkbenchLayout ai = new SysWorkbenchLayout();
-            ai.setId(3L);
-            ai.setTenantId("000000");
-            ai.setViewMode("AI");
-            ai.setCardsJson("[{\"component\":\"aiSuggestion\"},{\"component\":\"backlog\"}]");
-            when(mapper.selectOne(any())).thenReturn(null, ai, null);
-            Map<String, Object> out = service().pin("k3");
-            assertEquals("CLASSIC", out.get("viewMode"));
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> cards = (List<Map<String, Object>>) out.get("cards");
-            assertEquals(2, cards.size());
-            assertEquals("aiSuggestion", cards.get(0).get("component"));
-            verify(outboxMapper).insert(any(SysEventOutbox.class));
+            when(delegateProvider.getIfAvailable()).thenReturn(delegate);
+            when(delegate.execute(any(), any(), any(), any()))
+                    .thenReturn(Map.of("panel", Map.of("panelCode", "AI", "panelName", "AI 视图")));
+            when(projectionMapper.insert(any(SysD2AiProjection.class))).thenAnswer(inv -> {
+                SysD2AiProjection row = inv.getArgument(0);
+                row.setId(11L);
+                return 1;
+            });
+
+            Map<String, Object> out = service().applyAiView("AI", "[{\"component\":\"backlog\"}]", "k3");
+            assertEquals(true, out.get("success"));
+            assertEquals(false, out.get("idempotent"));
+            assertEquals(11L, out.get("projectionId"));
+
+            ArgumentCaptor<SysEventOutbox> boxCaptor = ArgumentCaptor.forClass(SysEventOutbox.class);
+            verify(outboxMapper).insert(boxCaptor.capture());
+            SysEventOutbox box = boxCaptor.getValue();
+            assertEquals("WorkbenchLayoutSaved", box.getEventType());
+            assertEquals("000000", box.getTenantId());
+            JsonNode payload = JSON.readTree(box.getPayload());
+            assertEquals(box.getEventId(), payload.get("eventId").asText());
+            assertEquals(box.getCorrelationId(), payload.get("correlationId").asText());
+            assertEquals("workbench.layout.save", payload.get("body").get("action").asText());
+            assertTrue(payload.get("body").get("dualTrack").asBoolean());
+            assertFalse(box.getEventId().isBlank());
         }
     }
 }

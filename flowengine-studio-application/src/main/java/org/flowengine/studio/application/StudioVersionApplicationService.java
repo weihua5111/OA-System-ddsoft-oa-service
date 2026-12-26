@@ -3,6 +3,7 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioVersion;
 import org.flowengine.studio.domain.repository.StudioVersionRepository;
@@ -68,6 +69,39 @@ public class StudioVersionApplicationService {
         }
         // 新增版本快照必须归属当前用户项目
         studioAccessGuard.assertAccessible(entity.getProjectId());
+        return insertInternal(entity, LoginHelper.getUserIdStr());
+    }
+
+    /**
+     * 显式身份创建页面快照：供 AI Action 在审批通过后以申请人身份保存当前页面内容。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long createSnapshotOwned(String tenantId, Long userId, boolean admin,
+                                    Long projectId, Long pageId, String versionLabel) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioVersionApplicationService.createSnapshotOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (projectId == null || pageId == null) {
+            throw new ServiceException("项目ID与页面ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        StudioPage page = studioPageApplicationService.selectOwned(tenantId, userId, admin, pageId);
+        if (!projectId.equals(page.getProjectId())) {
+            throw new ServiceException("页面不属于指定项目");
+        }
+        if (StringUtils.isBlank(page.getContent())) {
+            throw new ServiceException("当前页面内容为空，无法保存版本");
+        }
+        StudioVersion entity = new StudioVersion()
+                .setProjectId(projectId)
+                .setPageId(pageId)
+                .setVersionLabel(StringUtils.isBlank(versionLabel) ? "版本快照" : versionLabel.trim())
+                .setSnapshot(page.getContent());
+        return insertInternal(entity, String.valueOf(userId));
+    }
+
+    private Long insertInternal(StudioVersion entity, String operator) {
         if (StringUtils.isBlank(entity.getSnapshot())) {
             throw new ServiceException("版本快照内容不能为空");
         }
@@ -80,7 +114,7 @@ public class StudioVersionApplicationService {
         if (entity.getNodeCount() == null) {
             entity.setNodeCount(0);
         }
-        entity.setCreateBy(LoginHelper.getUserIdStr());
+        entity.setCreateBy(operator);
         entity.setCreateTime(LocalDateTime.now());
         entity.setDelFlag("0");
         studioVersionRepository.insert(entity);
@@ -113,6 +147,36 @@ public class StudioVersionApplicationService {
                 .setRevision(current.getRevision())
                 .setContent(version.getSnapshot());
         studioPageApplicationService.update(patch);
+    }
+
+    /**
+     * 显式身份恢复版本：供 AI Action 在审批通过后以申请人身份写回页面内容。
+     *
+     * @return 页面保存后的新 revision
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int restoreOwned(String tenantId, Long userId, boolean admin, Long versionId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioVersionApplicationService.restoreOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (versionId == null) {
+            throw new ServiceException("版本ID不能为空");
+        }
+        StudioVersion version = studioVersionRepository.selectById(versionId);
+        if (version == null) {
+            throw new ServiceException("版本不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(version.getProjectId(), userId, admin);
+        if (version.getPageId() == null) {
+            throw new ServiceException("该版本为整文档快照，暂不支持恢复");
+        }
+        StudioPage current = studioPageApplicationService.selectOwned(tenantId, userId, admin, version.getPageId());
+        if (!version.getProjectId().equals(current.getProjectId())) {
+            throw new ServiceException("版本与页面归属不一致");
+        }
+        return studioPageApplicationService.updateOwned(tenantId, userId, admin, current.getId(),
+                current.getRevision(), null, null, null, null, version.getSnapshot());
     }
 
     /**

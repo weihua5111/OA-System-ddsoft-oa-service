@@ -1,0 +1,53 @@
+{
+  "object_type": "AgentOsTask",
+  "version": "1.0.0",
+  "display_name": "Agent OS 任务",
+  "module": "flowengine-system",
+  "primary_key": "task_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "taskId",
+      "type": "Long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "taskType",
+      "type": "String",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "goal",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "agent.task.create",
+    "assistant.chat.delegate",
+    "automation.run",
+    "workflow.ai.step",
+    "workai.entry"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_agent_os_task"
+}

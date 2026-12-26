@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** Agent OS 步骤与 Span。 */
 @Data
-@TableName("sys_agent_os_step")
+@TableName(value = "sys_agent_os_step", autoResultMap = true)
 public class SysAgentOsStep implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -22,13 +24,13 @@ public class SysAgentOsStep implements Serializable {
     private String stepKey;
     private String title;
     private String action;
-    private String dependsOn;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String dependsOn;
     private String status;
     private Integer attempt;
     private Integer maxAttempts;
-    private String inputJson;
-    private String outputJson;
-    private String critiqueJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String inputJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String outputJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String critiqueJson;
     private String error;
     private String spanId;
     private LocalDateTime startedAt;

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "任务ID"
+    },
+    "status": {
+      "type": "integer",
+      "description": "目标状态（领域 9 态）：1 草稿、2 待开始、3 进行中、4 待提交、5 待验收、6 已完成、7 已暂停、8 已取消、9 已结束(作废)",
+      "minimum": 1,
+      "maximum": 9
+    },
+    "reason": {
+      "type": "string",
+      "description": "变更原因，可空"
+    }
+  },
+  "required": [
+    "id",
+    "status"
+  ],
+  "additionalProperties": false
+}

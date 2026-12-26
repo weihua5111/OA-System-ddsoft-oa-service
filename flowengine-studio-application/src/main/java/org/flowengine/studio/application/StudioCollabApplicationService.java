@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.collab.CollabApplier;
 import org.flowengine.studio.domain.collab.CollabPermission;
@@ -17,6 +18,7 @@ import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
 import org.flowengine.studio.domain.model.entity.StudioMember;
 import org.flowengine.studio.domain.repository.StudioCollabRepository;
 import org.flowengine.studio.domain.repository.StudioPageRepository;
+import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioShare;
 import org.springframework.dao.DuplicateKeyException;
@@ -32,6 +34,7 @@ import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -83,6 +86,8 @@ public class StudioCollabApplicationService {
 
     private final StudioCollabRepository collabRepository;
     private final StudioPageRepository pageRepository;
+    /** 显式身份校验协作成员/分享归属使用 */
+    private final StudioProjectRepository projectRepository;
     /**
      * 压实直接写 studio_page.content，绕开了 Controller 上的 @CacheEvict，
      * 写完必须自己把预览包缓存打掉，否则预览页在 TTL（5 分钟）内一直读旧内容。
@@ -148,6 +153,134 @@ public class StudioCollabApplicationService {
         } catch (InterruptedException error) {
             persistExecutor.shutdownNow();
             Thread.currentThread().interrupt();
+        }
+    }
+
+    // ===================== 显式身份协作治理入口（AI Action 审批后以申请人身份执行） =====================
+
+    /** 项目成员列表（显式身份；只返回 userId/name/role，不暴露任何令牌/哈希）。 */
+    public List<Map<String, Object>> listMembersOwned(String tenantId, Long userId, boolean admin, Long projectId) {
+        requireProjectAccess(tenantId, userId, admin, projectId);
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (StudioMember row : collabRepository.listMembers(String.valueOf(projectId))) {
+            if (row.getDelFlag() != null && row.getDelFlag() != 0) {
+                continue;
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("userId", row.getUserId() == null ? "" : row.getUserId());
+            item.put("name", row.getUserName() == null ? "" : row.getUserName());
+            item.put("role", row.getRole() == null ? "editor" : row.getRole());
+            items.add(item);
+        }
+        return items;
+    }
+
+    /** 修改成员角色（仅项目所有者或管理员；不允许修改 owner 与自身角色）。 */
+    public Map<String, Object> setMemberRoleOwned(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  String targetUserId, String role) {
+        requireProjectOwner(tenantId, userId, admin, projectId);
+        if (!CollabPermission.isAssignable(role)) {
+            throw new ServiceException("角色仅支持 editor / commenter / viewer");
+        }
+        if (targetUserId == null || targetUserId.isBlank()) {
+            throw new ServiceException("目标成员ID不能为空");
+        }
+        if (String.valueOf(userId).equals(targetUserId)) {
+            throw new ServiceException("不能修改自己的角色");
+        }
+        StudioMember existing = collabRepository.findMember(String.valueOf(projectId), targetUserId);
+        if (existing == null || (existing.getDelFlag() != null && existing.getDelFlag() != 0)) {
+            throw new ServiceException("项目成员不存在");
+        }
+        if ("owner".equals(existing.getRole())) {
+            throw new ServiceException("不能修改项目所有者角色");
+        }
+        existing.setRole(role);
+        collabRepository.updateMember(existing);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("projectId", String.valueOf(projectId));
+        out.put("userId", targetUserId);
+        out.put("role", role);
+        out.put("updated", true);
+        return out;
+    }
+
+    /** 生成/重置项目分享链接（仅项目所有者或管理员；仅返回明文令牌，不返回哈希）。 */
+    public Map<String, Object> ensureShareLinkOwned(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   String permission) {
+        requireProjectOwner(tenantId, userId, admin, projectId);
+        String perm = permission == null || permission.isBlank() ? "editor" : permission.trim();
+        if (!CollabPermission.isAssignable(perm)) {
+            throw new ServiceException("分享权限仅支持 editor / commenter / viewer");
+        }
+        Object lock = shareLocks.computeIfAbsent(String.valueOf(projectId), key -> new Object());
+        synchronized (lock) {
+            StudioShare row = collabRepository.findShareByProject(String.valueOf(projectId));
+            String token = UUID.randomUUID().toString().replace("-", "");
+            if (row == null) {
+                row = new StudioShare();
+                row.setProjectId(String.valueOf(projectId));
+                row.setToken(token);
+                row.setTokenHash(sha256(token));
+                row.setPermission(perm);
+                row.setDelFlag(0);
+                collabRepository.insertShare(row);
+            } else {
+                row.setToken(token);
+                row.setTokenHash(sha256(token));
+                row.setPermission(perm);
+                row.setDelFlag(0);
+                collabRepository.updateShare(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("projectId", String.valueOf(projectId));
+            out.put("token", token);
+            out.put("permission", perm);
+            return out;
+        }
+    }
+
+    private void requireProjectAccess(String tenantId, Long userId, boolean admin, Long projectId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioCollabApplicationService");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        assertProjectVisible(projectId, userId, admin);
+    }
+
+    private void requireProjectOwner(String tenantId, Long userId, boolean admin, Long projectId) {
+        requireProjectAccess(tenantId, userId, admin, projectId);
+        if (admin) {
+            return;
+        }
+        Map<Long, String> owners = projectRepository.selectOwnersByIds(List.of(projectId));
+        String owner = owners.get(projectId);
+        if (owner == null || owner.isBlank()) {
+            return;
+        }
+        if (!owner.equals(String.valueOf(userId))) {
+            throw new ServiceException("只有项目所有者可以管理成员与分享");
+        }
+    }
+
+    private void assertProjectVisible(Long projectId, Long userId, boolean admin) {
+        Map<Long, String> owners = projectRepository.selectOwnersByIds(List.of(projectId));
+        if (!owners.containsKey(projectId)) {
+            throw new ServiceException("项目不存在或已被删除");
+        }
+        if (admin) {
+            return;
+        }
+        String owner = owners.get(projectId);
+        if (owner == null || owner.isBlank() || owner.equals(String.valueOf(userId))) {
+            return;
+        }
+        StudioMember member = collabRepository.findMember(String.valueOf(projectId), String.valueOf(userId));
+        if (member == null || (member.getDelFlag() != null && member.getDelFlag() != 0)) {
+            throw new ServiceException("无权访问该项目");
         }
     }
 

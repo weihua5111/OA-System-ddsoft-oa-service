@@ -2,26 +2,27 @@
   "action": "d2205.save",
   "version": "1.0.0",
   "object_type": "D2Meeting",
-  "display_name": "会议中心受控写入",
-  "business_definition": "会议中心受控写入",
+  "display_name": "归档会议并记录 AI 投影",
+  "business_definition": "归档会议并记录 AI 双轨投影（经 D2BusinessDelegate 委派 meeting.archive，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: portal:panel:edit"
   ],
   "effects": [
-    "D2Meeting mutated by d2205.save",
-    "emit D2MeetingArchived"
+    "经 D2BusinessDelegate 调用 meeting.archive 归档真实会议数据并记录 D2 AI 投影",
+    "emit D2MeetingArchived 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:meeting:save"
+    "portal:panel:edit"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2205.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

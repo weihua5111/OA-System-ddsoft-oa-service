@@ -28,6 +28,9 @@
     },
     "correlationId": {
       "type": "string"
+    },
+    "body": {
+      "type": "object"
     }
   },
   "additionalProperties": true

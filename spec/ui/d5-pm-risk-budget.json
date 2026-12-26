@@ -1,0 +1,46 @@
+{
+  "uiSchemaId": "d5-pm-risk-budget",
+  "version": "1.0.0",
+  "featureId": "D5-PM-RISK-BUDGET",
+  "mode": "hybrid",
+  "fallback": {
+    "classicRoute": "/pm/projects/detail/:id",
+    "component": "src/views/pm/projects/detail/tabs/BudgetTab.vue"
+  },
+  "components": [
+    {
+      "type": "DataTable",
+      "source": "d50102.risk.query",
+      "columns": [
+        "id",
+        "status",
+        "name",
+        "tenantId"
+      ]
+    },
+    {
+      "type": "ActionBar",
+      "actions": [
+        "d50102.risk.query",
+        "d50102.budget.analyze",
+        "d50102.risk.mitigate"
+      ]
+    },
+    {
+      "type": "ConfirmDialog",
+      "bindings": [
+        "confirm",
+        "cancel"
+      ],
+      "actions": [
+        "d50102.budget.analyze",
+        "d50102.risk.mitigate"
+      ]
+    }
+  ],
+  "bindings": {
+    "query": "d50102.risk.query",
+    "draft": "d50102.budget.analyze",
+    "execute": "d50102.risk.mitigate"
+  }
+}

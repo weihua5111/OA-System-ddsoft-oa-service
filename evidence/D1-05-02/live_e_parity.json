@@ -1,0 +1,49 @@
+{
+  "task": "D1-05-02",
+  "check": "E-PARITY 传统授权",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:19+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "observed": {
+    "legacySources": [
+      "menuPermission",
+      "rolePermission",
+      "superAdmin"
+    ],
+    "superAdmin": {
+      "allowed": true,
+      "dataScope": "ALL",
+      "roles": [
+        "superadmin"
+      ]
+    },
+    "normalUser": {
+      "allowed": true,
+      "dataScope": "DEPT",
+      "roles": [
+        "test1"
+      ]
+    },
+    "unownedPermission": {
+      "permission": "monitor:online:list",
+      "allowed": false,
+      "dataScope": "DEPT",
+      "deptId": "103",
+      "roles": [
+        "test1"
+      ],
+      "frontendHiddenNotBoundary": true
+    }
+  },
+  "assertions": {
+    "super_admin_allowed_ALL": true,
+    "normal_user_owned_permission_allowed_DEPT": true,
+    "normal_user_unowned_permission_denied": true,
+    "spoofed_resource_cannot_escalate_to_ALL": true
+  },
+  "measurement": "对比传统 menu/role/superAdmin 语义在 /policy/kernel/rbac/check 的实际返回（本轮未构造既有页面授权 UI 对照）",
+  "notCovered": [
+    "E-PARITY 页面级对照：未用前端浏览器走原权限配置页，仅服务端 API 对照"
+  ]
+}

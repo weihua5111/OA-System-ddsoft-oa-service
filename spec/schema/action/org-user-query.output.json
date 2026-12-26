@@ -1,12 +1,60 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询用户出参（items 为用户列表；手机号脱敏返回，只读能力不返回 success）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回条数"
+    },
+    "items": {
+      "type": "array",
+      "description": "用户列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "用户ID"
+          },
+          "userName": {
+            "type": "string",
+            "description": "登录账号"
+          },
+          "nickName": {
+            "type": "string",
+            "description": "用户昵称"
+          },
+          "deptId": {
+            "type": "string",
+            "description": "部门ID"
+          },
+          "deptName": {
+            "type": "string",
+            "description": "部门名称"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号码（已脱敏）"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间 yyyy-MM-dd HH:mm"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

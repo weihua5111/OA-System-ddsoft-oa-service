@@ -4,14 +4,18 @@
   "title": "FeatureRecord",
   "type": "object",
   "required": [
-    "feature_id", "domain", "name", "priority", "classic_hci", "ai_native",
-    "object_types", "actions", "events", "policies", "tasks", "parity_cases", "owner", "status"
+    "feature_id", "domain", "name", "priority", "risk_tier", "classic_hci", "ai_native",
+    "object_types", "actions", "events", "policies", "tasks", "parity_cases", "owner", "status", "gates"
   ],
   "properties": {
     "feature_id": { "type": "string", "minLength": 3 },
     "domain": { "type": "string", "pattern": "^D([0-9]|10)$" },
     "name": { "type": "string", "minLength": 2 },
     "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["high", "medium", "low", "unclassified"]
+    },
     "classic_hci": {
       "type": "object",
       "required": ["menu", "route", "component", "permissions", "apis"],
@@ -43,7 +47,21 @@
     "tasks": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
     "parity_cases": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
     "owner": { "type": "string", "minLength": 2 },
-    "status": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] }
+    "status": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] },
+    "gates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["passed", "pending", "waived", "not_applicable"] },
+          "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "note": { "type": "string" },
+          "adr": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
   },
   "additionalProperties": false
 }

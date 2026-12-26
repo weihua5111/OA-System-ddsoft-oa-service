@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "componentId",
+    "projectId",
+    "componentName",
+    "mainNodeId",
+    "updateTime"
+  ],
+  "properties": {
+    "componentId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "componentName": {
+      "type": "string"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mainNodeId": {
+      "type": "string"
+    },
+    "setId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "variantValues": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "propDefs": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updateTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

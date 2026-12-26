@@ -1,16 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [
-    "success",
-    "id"
-  ],
   "properties": {
-    "success": {
-      "type": "boolean"
+    "linkId": {
+      "type": "integer",
+      "description": "绑定的身份映射ID"
     },
-    "id": {
-      "type": "string"
+    "provider": {
+      "type": "string",
+      "description": "身份提供方"
+    },
+    "externalId": {
+      "type": "string",
+      "description": "外部身份唯一标识"
+    },
+    "userId": {
+      "type": "integer",
+      "description": "内部员工ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "映射状态：ACTIVE/UNBOUND"
+    },
+    "replayed": {
+      "type": "boolean",
+      "description": "是否幂等重放"
     }
   },
   "additionalProperties": true

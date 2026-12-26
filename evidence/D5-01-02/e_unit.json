@@ -1,0 +1,85 @@
+{
+  "task": "D5-01-02",
+  "check": "E-UNIT",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:44:07+08:00",
+  "tests": 17,
+  "passed": 17,
+  "failures": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "pmActionsNormalizeArgumentsAndPassRequestKey()",
+      "status": "passed"
+    },
+    {
+      "name": "riskAndBudgetActionsDelegate()",
+      "status": "passed"
+    },
+    {
+      "name": "okrActionsNormalizeDecimalLongAndRequestKey()",
+      "status": "passed"
+    },
+    {
+      "name": "missingRequiredParamsAndRequestKeyPassthrough()",
+      "status": "passed"
+    },
+    {
+      "name": "indicatorActionsDelegate()",
+      "status": "passed"
+    },
+    {
+      "name": "supportsExactlyTheTwentySixLegacyCodes()",
+      "status": "passed"
+    },
+    {
+      "name": "taskActionsDelegate()",
+      "status": "passed"
+    },
+    {
+      "name": "supportsExactlyTheTwentyFourD5Codes()",
+      "status": "passed"
+    },
+    {
+      "name": "projectActionsNormalizeArgumentsAndDelegate()",
+      "status": "passed"
+    },
+    {
+      "name": "legacyActionsRejectMissingRequiredParameters()",
+      "status": "passed"
+    },
+    {
+      "name": "reportActionsDelegate()",
+      "status": "passed"
+    },
+    {
+      "name": "okrActionsNormalizeArgumentsAndDelegate()",
+      "status": "passed"
+    },
+    {
+      "name": "unknownActionAndMissingPortFailFast()",
+      "status": "passed"
+    },
+    {
+      "name": "阈值边界：恰好等于阈值命中，略高于阈值不命中",
+      "status": "passed"
+    },
+    {
+      "name": "正常集：命中同比/环比/计划偏差，附带来源行与告警旁证",
+      "status": "passed"
+    },
+    {
+      "name": "空集：null/空行/无来源行均返回空结果且不报错",
+      "status": "passed"
+    },
+    {
+      "name": "连续趋势异常：连续三个月同向偏离判为集体异常，并可只回指定月份",
+      "status": "passed"
+    }
+  ],
+  "suites": [
+    "D5ActionExtensionTest",
+    "IndAnomalyDetectorTest"
+  ],
+  "measurement": "JUnit Platform Launcher 真实执行已编译的 D5 测试类"
+}

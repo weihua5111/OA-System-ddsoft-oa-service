@@ -1,10 +1,10 @@
 {
   "task": "D1-03-03",
   "status": "passed",
-  "controllersScanned": 844,
-  "coreControllers": 43,
-  "coreMeshControllers": 43,
-  "coreMissingPermission": 10,
+  "controllersScanned": 857,
+  "coreControllers": 56,
+  "coreMeshControllers": 56,
+  "coreMissingPermission": 0,
   "actionGatewayControllerMesh": true,
   "newBypassControllers": 0
 }

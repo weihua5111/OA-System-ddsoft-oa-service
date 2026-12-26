@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.flowengine.workai.domain.model.ai.AiModels.Automation;
+import org.flowengine.workai.domain.model.ai.AiModels.AutomationClaim;
 import org.flowengine.workai.domain.model.ai.AiModels.EvalCase;
 import org.flowengine.workai.domain.model.ai.AiModels.EvalRun;
 import org.flowengine.workai.domain.model.ai.AiModels.Knowledge;
@@ -411,11 +412,22 @@ public class JdbcAiContentRepository implements AiContentRepository {
     }
 
     @Override
-    public List<Automation> listDueAutomations(LocalDateTime now, int limit) {
-        return jdbc.query("SELECT " + autoCols() + " FROM fe_ai_automation WHERE del_flag = '0' AND status = '0' "
-                        + "AND archived = '0' AND next_run_time IS NOT NULL AND next_run_time <= :now "
-                        + "ORDER BY next_run_time ASC LIMIT :lim",
-                new MapSqlParameterSource("now", now).addValue("lim", Math.min(Math.max(limit, 1), 50)), this::mapAutomation);
+    public List<AutomationClaim> claimDueAutomations(LocalDateTime now, LocalDateTime leaseUntil,
+                                                     String leaseOwner, int limit) {
+        // 单条 UPDATE + FOR UPDATE SKIP LOCKED 在数据库层原子抢占：
+        // 多实例并发扫描时同一行只会被一个实例锁住并返回，未抢到的实例直接跳过。
+        String sql = "UPDATE fe_ai_automation SET lease_owner = :owner, lease_until = :leaseUntil, "
+                + "run_key = COALESCE(NULLIF(run_key, ''), "
+                + "'auto:' || tenant_id || ':' || id || ':' || to_char(next_run_time, 'YYYYMMDDHH24MISSMS')), "
+                + "update_time = NOW() "
+                + "WHERE id IN (SELECT id FROM fe_ai_automation WHERE del_flag = '0' AND status = '0' "
+                + "AND archived = '0' AND next_run_time IS NOT NULL AND next_run_time <= :now "
+                + "AND (lease_until IS NULL OR lease_until <= :now) "
+                + "ORDER BY next_run_time ASC LIMIT :lim FOR UPDATE SKIP LOCKED) "
+                + "RETURNING " + autoCols() + ", run_key";
+        return jdbc.query(sql, new MapSqlParameterSource("now", now).addValue("leaseUntil", leaseUntil)
+                        .addValue("owner", leaseOwner).addValue("lim", Math.min(Math.max(limit, 1), 50)),
+                (rs, i) -> new AutomationClaim(mapAutomation(rs, i), rs.getString("run_key")));
     }
 
     @Override
@@ -453,16 +465,25 @@ public class JdbcAiContentRepository implements AiContentRepository {
     }
 
     @Override
-    public int updateAutomationRun(String tenantId, Long id, LocalDateTime lastRunTime, String lastStatus,
-                                   String lastError, LocalDateTime nextRunTime, int retryCount,
-                                   LocalDateTime nextRetryTime) {
+    public int updateAutomationRun(String tenantId, Long id, String leaseOwner, boolean clearRunKey,
+                                   LocalDateTime lastRunTime, String lastStatus, String lastError,
+                                   LocalDateTime nextRunTime, int retryCount, LocalDateTime nextRetryTime) {
+        MapSqlParameterSource params = new MapSqlParameterSource("t", tenantId).addValue("id", id)
+                .addValue("lrt", lastRunTime).addValue("ls", lastStatus)
+                .addValue("le", AiRules.truncate(lastError, 500)).addValue("next", nextRunTime)
+                .addValue("rc", Math.max(0, retryCount)).addValue("nrt", nextRetryTime);
+        if (leaseOwner != null && !leaseOwner.isBlank()) {
+            // 租约 CAS：只有仍持有该租约的实例才能回写，避免超时被接管后旧实例覆盖新结果
+            return jdbc.update("UPDATE fe_ai_automation SET last_run_time = :lrt, last_status = :ls, "
+                            + "last_error = :le, next_run_time = :next, retry_count = :rc, next_retry_time = :nrt, "
+                            + "lease_owner = NULL, lease_until = NULL, "
+                            + "run_key = CASE WHEN :clearKey THEN NULL ELSE run_key END, update_time = NOW() "
+                            + "WHERE tenant_id = :t AND id = :id AND lease_owner = :owner",
+                    params.addValue("clearKey", clearRunKey).addValue("owner", leaseOwner));
+        }
         return jdbc.update("UPDATE fe_ai_automation SET last_run_time = :lrt, last_status = :ls, last_error = :le, "
                         + "next_run_time = :next, retry_count = :rc, next_retry_time = :nrt, update_time = NOW() "
-                        + "WHERE tenant_id = :t AND id = :id",
-                new MapSqlParameterSource("t", tenantId).addValue("id", id).addValue("lrt", lastRunTime)
-                        .addValue("ls", lastStatus).addValue("le", AiRules.truncate(lastError, 500))
-                        .addValue("next", nextRunTime).addValue("rc", Math.max(0, retryCount))
-                        .addValue("nrt", nextRetryTime));
+                        + "WHERE tenant_id = :t AND id = :id", params);
     }
 
     @Override
@@ -548,38 +569,66 @@ public class JdbcAiContentRepository implements AiContentRepository {
                 .addValue("src", s.sourceFile()).addValue("note", nvl(s.reviewNote(), ""));
     }
 
+    /**
+     * D1-10-01 记忆合流：个人记忆统一读写 sys_memory_entry（Memory Fabric 底座），
+     * 不再写 fe_ai_memory（该表已废弃，仅保留历史数据）。
+     */
     @Override
     public List<Memory> listMemories(String tenantId, Long userId, boolean onlyEnabled) {
-        return jdbc.query("SELECT id, user_id, category, content, enabled, source, create_time FROM fe_ai_memory "
-                        + "WHERE tenant_id = :t AND user_id = :uid AND del_flag = '0' "
-                        + (onlyEnabled ? "AND enabled = '1' " : "") + "ORDER BY id DESC LIMIT 100",
-                new MapSqlParameterSource("t", tenantId).addValue("uid", userId), this::mapMemory);
+        return jdbc.query("SELECT memory_id, subject_id, source, content, status, created_at FROM sys_memory_entry "
+                        + "WHERE tenant_id = :t AND subject_id = :uid AND memory_key LIKE 'legacy:%' "
+                        + "AND status <> 'DELETED' "
+                        + (onlyEnabled ? "AND status = 'ACTIVE' " : "") + "ORDER BY memory_id DESC LIMIT 100",
+                new MapSqlParameterSource("t", tenantId).addValue("uid", String.valueOf(userId)), this::mapMemory);
     }
 
     @Override
     public Memory insertMemory(String tenantId, Long userId, Memory m) {
-        long id = AiIds.next();
-        jdbc.update("INSERT INTO fe_ai_memory (id, user_id, category, content, enabled, source, tenant_id, create_by) "
-                        + "VALUES (:id, :uid, :cat, :content, :enabled, :source, :t, :uid)",
-                new MapSqlParameterSource("id", id).addValue("uid", userId).addValue("cat", nvl(m.category(), "PREF"))
-                        .addValue("content", m.content()).addValue("enabled", m.enabled() ? "1" : "0")
-                        .addValue("source", nvl(m.source(), "MANUAL")).addValue("t", tenantId));
-        return new Memory(id, userId, m.category(), m.content(), m.enabled(), m.source(), LocalDateTime.now());
+        String category = nvl(m.category(), "PREF");
+        String source = nvl(m.source(), "MANUAL");
+        Long id = jdbc.queryForObject("INSERT INTO sys_memory_entry "
+                        + "(memory_type, subject_id, memory_key, content, summary, confidence, source, version, status, "
+                        + "tenant_id, created_at, updated_at) VALUES "
+                        + "(:type, :uid, :key, :content, :summary, 0.8000, :source, 1, :status, :t, NOW(), NOW()) "
+                        + "RETURNING memory_id",
+                new MapSqlParameterSource("type", memoryTypeOf(category))
+                        .addValue("uid", String.valueOf(userId))
+                        .addValue("key", "legacy:" + AiIds.next())
+                        .addValue("content", m.content())
+                        .addValue("summary", m.content() == null ? "" : m.content().substring(0, Math.min(120, m.content().length())))
+                        .addValue("source", "fe_ai_memory:" + category + ":" + source)
+                        .addValue("status", m.enabled() ? "ACTIVE" : "DISABLED")
+                        .addValue("t", tenantId),
+                Long.class);
+        return new Memory(id, userId, category, m.content(), m.enabled(), source, LocalDateTime.now());
     }
 
     @Override
     public int updateMemoryEnabled(String tenantId, Long id, Long userId, boolean enabled) {
-        return jdbc.update("UPDATE fe_ai_memory SET enabled = :e, update_by = :uid, update_time = NOW(), "
-                        + "revision = revision + 1 WHERE tenant_id = :t AND id = :id AND user_id = :uid AND del_flag = '0'",
-                new MapSqlParameterSource("t", tenantId).addValue("id", id).addValue("uid", userId)
-                        .addValue("e", enabled ? "1" : "0"));
+        return jdbc.update("UPDATE sys_memory_entry SET status = :e, updated_at = NOW() "
+                        + "WHERE tenant_id = :t AND memory_id = :id AND subject_id = :uid AND status <> 'DELETED'",
+                new MapSqlParameterSource("t", tenantId).addValue("id", id)
+                        .addValue("uid", String.valueOf(userId))
+                        .addValue("e", enabled ? "ACTIVE" : "DISABLED"));
     }
 
     @Override
     public int deleteMemory(String tenantId, Long id, Long userId) {
-        return jdbc.update("UPDATE fe_ai_memory SET del_flag = '1', update_by = :uid, update_time = NOW(), "
-                        + "revision = revision + 1 WHERE tenant_id = :t AND id = :id AND user_id = :uid AND del_flag = '0'",
-                new MapSqlParameterSource("t", tenantId).addValue("id", id).addValue("uid", userId));
+        return jdbc.update("UPDATE sys_memory_entry SET status = 'DELETED', updated_at = NOW() "
+                        + "WHERE tenant_id = :t AND memory_id = :id AND subject_id = :uid AND status <> 'DELETED'",
+                new MapSqlParameterSource("t", tenantId).addValue("id", id)
+                        .addValue("uid", String.valueOf(userId)));
+    }
+
+    /** 个人记忆 category → Memory Fabric 五类记忆。 */
+    private String memoryTypeOf(String category) {
+        return switch (category == null ? "" : category.toUpperCase()) {
+            case "TASK" -> "WORK";
+            case "FLOW" -> "PROCEDURAL";
+            case "EVENT" -> "EPISODIC";
+            case "ORG" -> "ORG";
+            default -> "SEMANTIC";
+        };
     }
 
     // ==================== 评测 ====================
@@ -740,8 +789,24 @@ public class JdbcAiContentRepository implements AiContentRepository {
     }
 
     private Memory mapMemory(ResultSet rs, int i) throws SQLException {
-        return new Memory(lng(rs, "id"), lng(rs, "user_id"), rs.getString("category"), rs.getString("content"),
-                "1".equals(rs.getString("enabled")), rs.getString("source"), ldt(rs, "create_time"));
+        String raw = rs.getString("source");
+        String category = "PREF";
+        String source = "MANUAL";
+        if (raw != null && raw.startsWith("fe_ai_memory:")) {
+            String[] parts = raw.substring("fe_ai_memory:".length()).split(":", 2);
+            if (parts.length > 0 && !parts[0].isBlank()) category = parts[0];
+            if (parts.length > 1 && !parts[1].isBlank()) source = parts[1];
+        } else if (raw != null && !raw.isBlank()) {
+            source = raw;
+        }
+        long userId = 0L;
+        try {
+            userId = Long.parseLong(String.valueOf(rs.getString("subject_id")));
+        } catch (Exception ignore) {
+            // subject_id 非数字时保持 0，由上层按需处理
+        }
+        return new Memory(lng(rs, "memory_id"), userId, category, rs.getString("content"),
+                "ACTIVE".equals(rs.getString("status")), source, ldt(rs, "created_at"));
     }
 
     private EvalCase mapEvalCase(ResultSet rs, int i) throws SQLException {

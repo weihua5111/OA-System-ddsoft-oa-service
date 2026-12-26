@@ -1,0 +1,35 @@
+{
+  "object_type": "EventConsumeLog",
+  "version": "1.0.0",
+  "display_name": "事件消费记录",
+  "module": "flowengine-system",
+  "primary_key": "consume_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "consumer",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "eventId",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "open.api.call"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_event_consume_log"
+}

@@ -1,0 +1,60 @@
+{
+  "task": "STUDIO-S4",
+  "title": "AI 生成治理链：草稿 → 差异预览 → 人工确认 → 页面补丁 → 版本快照 → 可回退",
+  "completed_at": "2026-12-25",
+  "status": "passed",
+  "actions": [
+    "studio.ai.draft.list",
+    "studio.ai.draft.detail",
+    "studio.ai.draft.apply",
+    "studio.ai.draft.rollback"
+  ],
+  "read_actions": 2,
+  "write_actions": 2,
+  "implementation": {
+    "governance_chain": "UI 生成携带 pageId 时，模型结果只写入 studio_ai_draft 草稿表并推送 draft 事件（draftId + 差异预览）；页面不会被模型直接修改",
+    "state_machine": "DRAFT → APPLIED → REVERTED，状态流转均带 version 乐观锁与状态 CAS；CAS 失败抛冲突错误并整体回滚事务",
+    "apply_flow": "同一事务内：校验草稿归属与页面归属 → 校验 baseRevision/expectedRevision → 应用前版本快照（回退目标）→ StudioPageApplicationService.patchOwned 写入页面 → 应用后版本快照 → markApplied",
+    "rollback_flow": "仅 APPLIED 草稿可回退，恢复到应用前版本快照并 markReverted",
+    "preview": "PAGE 模式 replace（upserts + deletes + added/updated/removed/fields 明细），LAYOUT 模式 merge（仅 upserts，不删除既有节点）",
+    "explicit_identity": "草稿列表/详情/应用/回退均以当前员工身份 + 项目成员/管理员权限校验执行；写 Action 标记 WRITE 进入统一审批链",
+    "security": [
+      "生成节点 name/style/props 中出现 <script、javascript:、on*= 脚本特征时拒绝落草稿",
+      "生成中断检测 Thread.interrupted()，取消/超时/上游失败均不产生草稿",
+      "提示词落库截断至 8000 字符；版本标签长度上限 255 对齐数据库列宽",
+      "列表分页 limit 归一化到 1..50"
+    ],
+    "schema": "新增 PostgreSQL 迁移 V20270202_01__studio_ai_draft.sql（studio_ai_draft，19 列，2 索引）与回滚脚本；真实库只读校验列结构与迁移一致、当前 0 行业务数据"
+  },
+  "bug_fixes": [
+    "StudioAiDraftApplicationService.createDraft 增加 result.taskType() 必须为 UI_GENERATION 的校验，避免文案结果误落页面草稿",
+    "StudioAiController 返回当前用户ID 统一解析为 Long，与草稿应用服务显式身份类型对齐；JSON 解析复用静态 ObjectMapper"
+  ],
+  "api": [
+    "POST /studio/ai/generate（新增可选 pageId，UI 生成时落草稿并推送 draft 事件）",
+    "GET /studio/ai/drafts?pageId=&limit=",
+    "GET /studio/ai/drafts/{id}",
+    "POST /studio/ai/drafts/{id}/apply",
+    "POST /studio/ai/drafts/{id}/rollback"
+  ],
+  "verification": {
+    "flowengine-studio-application": "146 tests, 0 failures",
+    "flowengine-studio-api": "26 tests, 0 failures",
+    "StudioActionCapabilitiesTest": "19 tests, 0 failures",
+    "flowengine-server related": "55 tests, 0 failures",
+    "spec_lint": "PASS",
+    "postgresql_read_only": "studio_ai_draft 19 cols, rows=0; log studio_s4_pg_read_check.log"
+  },
+  "evidence_files": [
+    "evidence/HARDENING/e_studio_s4_ai_governance.json",
+    "evidence/HARDENING/studio_s4_ai_tests.log",
+    "evidence/HARDENING/studio_s4_governance_tests.log",
+    "evidence/HARDENING/studio_s4_controller.log",
+    "evidence/HARDENING/studio_s4_app.log",
+    "evidence/HARDENING/studio_s4_api.log",
+    "evidence/HARDENING/studio_s4_capability.log",
+    "evidence/HARDENING/studio_s4_server.log",
+    "evidence/HARDENING/studio_s4_spec_lint.log",
+    "evidence/HARDENING/studio_s4_pg_read_check.log"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "krId": {
+      "type": "string"
+    },
+    "currentValue": {
+      "type": "number"
+    },
+    "confidence": {
+      "type": "string"
+    },
+    "progressDesc": {
+      "type": "string"
+    },
+    "planId": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "krId",
+    "currentValue"
+  ],
+  "additionalProperties": false
+}

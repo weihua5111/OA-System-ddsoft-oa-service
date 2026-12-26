@@ -1,15 +1,351 @@
 {
   "task": "D1-05-02",
+  "check": "E-E2E 权限兼容/数据范围/脱敏/legacy 回落真实 HTTP + DB",
+  "runId": "20261225091559-f5d2e9",
+  "generatedAt": "2026-12-25T09:15:59+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "86f8dfc6",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "executionKind": "real HTTP against live Spring Boot 8083 + psql SELECT readback; frontend static inventory",
+  "scope": "RBAC compatibility / data scope / masking / legacy fallback / superadmin bypass via live HTTP",
   "status": "passed",
-  "compatEndpoints": [
+  "endpoints": [
     "POST /policy/kernel/rbac/check",
-    "POST /policy/kernel/rbac/mask"
+    "POST /policy/kernel/rbac/mask",
+    "POST /policy/kernel/decide",
+    "GET /policy/kernel/decisions",
+    "GET /system/user/getInfo"
   ],
-  "existingPermissionPagesUnchanged": true,
-  "checks": [
-    "super admin allowed all",
-    "menu/role permission parity",
-    "non-admin sensitive fields masked",
-    "spoofed resource owner ignored for data scope decision"
+  "superadmin": {
+    "rbacCheck": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 19.763,
+      "data": {
+        "permission": "system:config:list",
+        "allowed": true,
+        "dataScope": "ALL",
+        "deptId": "103",
+        "roles": [
+          "superadmin"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "mask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 23.655,
+      "data": {
+        "fields": {
+          "phone": "<authorized>",
+          "idCard": "<authorized>",
+          "bankCard": "<authorized>",
+          "salary": "<authorized>",
+          "email": "<authorized>",
+          "address": "<authorized>",
+          "title": "<authorized>"
+        },
+        "maskedFields": [],
+        "masked": false
+      }
+    },
+    "getInfoHttp": 200
+  },
+  "normalUser": {
+    "username": "u_86f8dfc6",
+    "rbacCheckOwned": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 23.245,
+      "data": {
+        "permission": "system:config:list",
+        "allowed": true,
+        "dataScope": "DEPT",
+        "deptId": "103",
+        "roles": [
+          "test1"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "rbacCheckUnowned": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 41.846,
+      "data": {
+        "permission": "monitor:online:list",
+        "allowed": false,
+        "dataScope": "DEPT",
+        "deptId": "103",
+        "roles": [
+          "test1"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "mask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 31.008,
+      "data": {
+        "fields": {
+          "phone": "***",
+          "idCard": "***",
+          "bankCard": "***",
+          "salary": "***",
+          "email": "***",
+          "address": "***",
+          "title": "<authorized>"
+        },
+        "maskedFields": [
+          "phone",
+          "idCard",
+          "bankCard",
+          "salary",
+          "email",
+          "address"
+        ],
+        "masked": true
+      }
+    },
+    "getInfoHttp": 200
+  },
+  "legacyFallback": [
+    {
+      "case": "superadmin_legacy_allow",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 104.022,
+        "data": {
+          "decisionId": "1268",
+          "decision": "ALLOW",
+          "reason": "legacy_rbac_allow",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "capabilityToken": "cap_2d4d***",
+          "tokenExpiresAt": "2026-12-25 09:21:01",
+          "correlationId": "live-20261225091559-f5d2e9-legacy-admin",
+          "latencyUs": "13695"
+        }
+      }
+    },
+    {
+      "case": "normal_user_legacy_allow",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 62.296,
+        "data": {
+          "decisionId": "1269",
+          "decision": "ALLOW",
+          "reason": "legacy_rbac_allow",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "DEPT",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "capabilityToken": "cap_e40a***",
+          "tokenExpiresAt": "2026-12-25 09:21:01",
+          "correlationId": "live-20261225091559-f5d2e9-legacy-user-allow",
+          "latencyUs": "71"
+        }
+      }
+    },
+    {
+      "case": "normal_user_legacy_deny_unowned_permission",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 55.56,
+        "data": {
+          "decisionId": "1270",
+          "decision": "DENY",
+          "reason": "legacy_rbac_deny",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091559-f5d2e9-legacy-user-deny",
+          "latencyUs": "30"
+        }
+      }
+    },
+    {
+      "case": "normal_user_legacy_deny_unknown_action",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 46.664,
+        "data": {
+          "decisionId": "1271",
+          "decision": "DENY",
+          "reason": "legacy_rbac_deny",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {},
+          "capabilityToken": null,
+          "tokenExpiresAt": null,
+          "correlationId": "live-20261225091559-f5d2e9-legacy-noperm",
+          "latencyUs": "227"
+        }
+      }
+    }
+  ],
+  "psqlDecisionLog": {
+    "rowsRun": [
+      {
+        "decision_id": 1268,
+        "action": "live.nopolicy.86f8dfc6",
+        "resource_id": "r-legacy-admin",
+        "subject_id": 1,
+        "decision": "ALLOW",
+        "reason": "legacy_rbac_allow",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "policy_code": "legacy.rbac",
+        "policy_version": "1.0.0",
+        "correlation_id": "live-20261225091559-f5d2e9-legacy-admin",
+        "latency_us": 13695,
+        "decided_at": "2026-12-25 09:16:01"
+      },
+      {
+        "decision_id": 1269,
+        "action": "live.nopolicy.86f8dfc6",
+        "resource_id": "r-legacy-user",
+        "subject_id": 2136269694839017473,
+        "decision": "ALLOW",
+        "reason": "legacy_rbac_allow",
+        "obligations": {
+          "dataScope": "DEPT",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "policy_code": "legacy.rbac",
+        "policy_version": "1.0.0",
+        "correlation_id": "live-20261225091559-f5d2e9-legacy-user-allow",
+        "latency_us": 71,
+        "decided_at": "2026-12-25 09:16:01"
+      },
+      {
+        "decision_id": 1270,
+        "action": "live.nopolicy.86f8dfc6",
+        "resource_id": "r-legacy-user-deny",
+        "subject_id": 2136269694839017473,
+        "decision": "DENY",
+        "reason": "legacy_rbac_deny",
+        "obligations": {},
+        "policy_code": "legacy.rbac",
+        "policy_version": "1.0.0",
+        "correlation_id": "live-20261225091559-f5d2e9-legacy-user-deny",
+        "latency_us": 30,
+        "decided_at": "2026-12-25 09:16:02"
+      },
+      {
+        "decision_id": 1271,
+        "action": "live.nopolicy.86f8dfc6",
+        "resource_id": "r-legacy-noperm",
+        "subject_id": 2136269694839017473,
+        "decision": "DENY",
+        "reason": "legacy_rbac_deny",
+        "obligations": {},
+        "policy_code": "legacy.rbac",
+        "policy_version": "1.0.0",
+        "correlation_id": "live-20261225091559-f5d2e9-legacy-noperm",
+        "latency_us": 227,
+        "decided_at": "2026-12-25 09:16:02"
+      }
+    ],
+    "rowCountRun": 4
+  },
+  "frontendInventory": {
+    "webRoot": "D:\\dev\\ddsoft-oa-web",
+    "webRootExists": true,
+    "pages": {
+      "aiCapability": {
+        "path": "D:\\dev\\ddsoft-oa-web\\src\\views\\_business\\ai\\capability\\index.vue",
+        "exists": true,
+        "bytes": 23701,
+        "markers": {
+          "hasPermissionTab": true,
+          "hasAclCheck": true,
+          "hasDataScope": false,
+          "hasRoleMenuGrant": false
+        }
+      },
+      "roleList": {
+        "path": "D:\\dev\\ddsoft-oa-web\\src\\views\\_business\\role\\role\\index.vue",
+        "exists": true,
+        "bytes": 10411,
+        "markers": {
+          "hasPermissionTab": true,
+          "hasAclCheck": false,
+          "hasDataScope": true,
+          "hasRoleMenuGrant": true
+        }
+      },
+      "roleMenuDrawer": {
+        "path": "D:\\dev\\ddsoft-oa-web\\src\\views\\_business\\role\\role\\components\\RoleMenuDrawer.vue",
+        "exists": true,
+        "bytes": 17251,
+        "markers": {
+          "hasPermissionTab": true,
+          "hasAclCheck": false,
+          "hasDataScope": false,
+          "hasRoleMenuGrant": true
+        }
+      },
+      "roleDataScopeDrawer": {
+        "path": "D:\\dev\\ddsoft-oa-web\\src\\views\\_business\\role\\role\\components\\RoleDataScopeDrawer.vue",
+        "exists": true,
+        "bytes": 6395,
+        "markers": {
+          "hasPermissionTab": true,
+          "hasAclCheck": false,
+          "hasDataScope": true,
+          "hasRoleMenuGrant": false
+        }
+      }
+    },
+    "devServer9527Open": false,
+    "browserE2eExecuted": false,
+    "note": "权限配置页已存在（AI 能力与权限页『调用权限』Tab、角色菜单权限/数据范围抽屉）；本环境前端 9527 未运行，浏览器级 E2E 未执行，本轮以真实 HTTP + 后端断言 + psql 回读覆盖 E2E"
+  },
+  "assertions": {
+    "superadmin_rbac_allowed_dataScope_ALL": true,
+    "superadmin_mask_not_masked": true,
+    "normal_user_owned_permission_allowed_DEPT": true,
+    "normal_user_unowned_permission_denied": true,
+    "normal_user_spoofed_resource_ignored": true,
+    "normal_user_mask_six_sensitive_fields": true,
+    "unauthorized_attempts_rejected": true,
+    "legacy_fallback_superadmin_allow_ALL": true,
+    "legacy_fallback_normal_user_allow_DEPT": true,
+    "legacy_fallback_unowned_deny": true,
+    "legacy_fallback_unknown_action_deny": true,
+    "psql_decision_log_readback_verified": true,
+    "frontend_permission_pages_present": true
+  },
+  "notCovered": [
+    "浏览器级权限配置页 E2E：9527 未运行，未执行浏览器操作；已记录页面现状并以真实 HTTP+DB 断言覆盖"
   ]
 }

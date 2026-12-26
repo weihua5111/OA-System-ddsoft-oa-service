@@ -1,0 +1,50 @@
+{
+  "rule": "d5.risk.mitigate.permission",
+  "version": "1.0.0",
+  "display_name": "D5 风险应对权限校验",
+  "scope": {
+    "domain": "D5",
+    "org": "*",
+    "effective_from": "2026-12-25"
+  },
+  "kind": "POLICY",
+  "facts": [
+    "subject.permissions",
+    "risk.tenantId"
+  ],
+  "condition": "d50102.risk.mitigate invoked",
+  "consequences": [
+    {
+      "require_permission": [
+        "pm:risk:edit"
+      ]
+    }
+  ],
+  "priority": 100,
+  "owner": "pm-team",
+  "tests": [
+    {
+      "given": {
+        "subject.permissions": [
+          "pm:risk:edit"
+        ]
+      },
+      "expect": {
+        "allowed": true
+      }
+    },
+    {
+      "given": {
+        "subject.permissions": []
+      },
+      "expect": {
+        "allowed": false,
+        "code": "D5_PERMISSION_DENIED"
+      }
+    }
+  ],
+  "rollback": {
+    "previous_version": "1.0.0",
+    "strategy": "version_switch"
+  }
+}

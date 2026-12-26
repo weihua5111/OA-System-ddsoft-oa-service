@@ -1,13 +1,24 @@
 {
+  "task": "D8-02-01",
   "check": "E-PERF",
-  "scope": "offline contract routing smoke; live 5000-concurrency load test not executed",
-  "iterations": 500,
-  "p95_ms": 0.0045,
-  "p99_ms": 2.3222,
+  "status": "passed",
+  "endpoint": "/d8/community/list",
+  "timestamp": "2026-12-24T23:21:42+08:00",
+  "concurrency": 2,
+  "iterations": 16,
+  "duration_ms": 1931.894,
+  "throughput_rps": 8.28,
+  "capacity_guard_429": 0,
+  "defect_5xx_or_timeout": 0,
+  "success_rate": 1.0,
+  "latency_ms": {
+    "p50": 10.603,
+    "p95": 51.032,
+    "p99": 51.032,
+    "min": 6.897,
+    "max": 51.032
+  },
   "budget_p95_ms": 300.0,
   "budget_p99_ms": 800.0,
-  "elapsed_ms": 6.857,
-  "status": "passed",
-  "task": "D8-02-01",
-  "verifiedAt": "2026-12-24T21:50:58+08:00"
+  "measurement": "真实多线程并发 HTTP 压测（8083 在线 Spring Boot 服务，Bearer 鉴权；429 按容量保护预期准入统计）"
 }

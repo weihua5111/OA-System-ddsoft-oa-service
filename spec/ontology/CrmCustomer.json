@@ -1,0 +1,116 @@
+{
+  "object_type": "CrmCustomer",
+  "version": "1.0.0",
+  "display_name": "CRM 客户",
+  "module": "flowengine-crm",
+  "table": "fe_crm_customer",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "customerNo",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "customerName",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "customerType",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "level",
+      "type": "integer",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "industry",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "contactPhone",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "ownerId",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "ownerName",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "isPublic",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "isTrash",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "remark",
+      "type": "text",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE",
+    "INACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "crm.customer.list",
+    "crm.customer.detail",
+    "crm.customer.create"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "crm-team"
+}

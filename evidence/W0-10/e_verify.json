@@ -1,0 +1,14 @@
+{
+  "task": "W0-10",
+  "status": "passed",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T09:24:04+08:00",
+  "checks": [
+    {
+      "name": "w010-ci-gates",
+      "ok": true,
+      "output": "CI 含 wave0_gate/evidence_claim_check/eval_gate；G5 同时生效 E-A 硬校验与 overclaim 阻断；E-C 复核结论已入 ADR-006"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

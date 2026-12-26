@@ -3,6 +3,172 @@
   "note": "自动候选，仅供人工确认；确认后写入 spec/mapping/action-capability.json",
   "candidates": [
     {
+      "action": "agent.task.create",
+      "candidate": "agent.task.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "asset.category.list",
+      "candidate": "asset.category.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.asset.list",
+        "asset.supplier.list",
+        "asset.list"
+      ]
+    },
+    {
+      "action": "asset.detail",
+      "candidate": "asset.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.detail",
+        "project.detail",
+        "okr.detail"
+      ]
+    },
+    {
+      "action": "asset.info.update",
+      "candidate": "asset.info.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "info.article.update",
+        "task.update",
+        "task.status.update"
+      ]
+    },
+    {
+      "action": "asset.inventory_task.detail",
+      "candidate": "asset.inventory_task.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "asset.inventory_task.list",
+        "task.detail",
+        "asset.purchase_order.detail"
+      ]
+    },
+    {
+      "action": "asset.inventory_task.list",
+      "candidate": "asset.inventory_task.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "asset.inventory_task.detail",
+        "task.member.list",
+        "task.list"
+      ]
+    },
+    {
+      "action": "asset.list",
+      "candidate": "asset.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.asset.list",
+        "asset.supplier.list",
+        "asset.category.list"
+      ]
+    },
+    {
+      "action": "asset.purchase_order.create",
+      "candidate": "asset.purchase_order.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "asset.purchase_order.list",
+        "asset.purchase_order.detail",
+        "task.create"
+      ]
+    },
+    {
+      "action": "asset.purchase_order.detail",
+      "candidate": "asset.purchase_order.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "asset.purchase_order.list",
+        "asset.purchase_order.create",
+        "asset.inventory_task.detail"
+      ]
+    },
+    {
+      "action": "asset.purchase_order.list",
+      "candidate": "asset.purchase_order.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "asset.purchase_order.detail",
+        "asset.purchase_order.create",
+        "studio.asset.list"
+      ]
+    },
+    {
+      "action": "asset.supplier.list",
+      "candidate": "asset.supplier.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.asset.list",
+        "asset.list",
+        "asset.category.list"
+      ]
+    },
+    {
+      "action": "assistant.chat.delegate",
+      "candidate": "assistant.chat.delegate",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "automation.run",
+      "candidate": "automation.run",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "eval.case.run"
+      ]
+    },
+    {
+      "action": "calendar.event.create",
+      "candidate": "calendar.event.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "calendar.event.list",
+        "task.create",
+        "studio.version.create"
+      ]
+    },
+    {
+      "action": "calendar.event.list",
+      "candidate": "calendar.event.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.event.list",
+        "calendar.event.create",
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "capability.roster",
+      "candidate": "capability.roster",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
       "action": "collab.task.assign",
       "candidate": "task.assign",
       "confidence": 0.67,
@@ -11,6 +177,61 @@
         "workflow.task.transfer",
         "workflow.task.reject",
         "workflow.task.approve"
+      ]
+    },
+    {
+      "action": "collab.task.checklist.add",
+      "candidate": "task.checklist.add",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.add",
+        "task.comment.add",
+        "task.checklist.toggle"
+      ]
+    },
+    {
+      "action": "collab.task.checklist.list",
+      "candidate": "task.checklist.list",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.list",
+        "task.list",
+        "task.comment.list"
+      ]
+    },
+    {
+      "action": "collab.task.checklist.toggle",
+      "candidate": "task.checklist.toggle",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.checklist.list",
+        "task.checklist.add",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "collab.task.comment.add",
+      "candidate": "task.comment.add",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.add",
+        "task.comment.list",
+        "task.checklist.add"
+      ]
+    },
+    {
+      "action": "collab.task.comment.list",
+      "candidate": "task.comment.list",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.list",
+        "task.list",
+        "task.comment.add"
       ]
     },
     {
@@ -28,6 +249,17 @@
       "action": "collab.task.create",
       "candidate": "task.create",
       "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "agent.task.create",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "collab.task.delete",
+      "candidate": "task.delete",
+      "confidence": 0.67,
       "ambiguous": false,
       "alternatives": [
         "workflow.task.transfer",
@@ -36,473 +268,1351 @@
       ]
     },
     {
-      "action": "d2202.query",
-      "candidate": null,
-      "confidence": 0,
+      "action": "collab.task.detail",
+      "candidate": "task.detail",
+      "confidence": 0.67,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "asset.inventory_task.detail",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "collab.task.list",
+      "candidate": "task.member.list",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "task.list",
+        "task.comment.list",
+        "task.checklist.list"
+      ]
+    },
+    {
+      "action": "collab.task.member.add",
+      "candidate": "task.member.add",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.list",
+        "task.comment.add",
+        "task.checklist.add"
+      ]
+    },
+    {
+      "action": "collab.task.member.list",
+      "candidate": "task.member.list",
+      "confidence": 0.75,
+      "ambiguous": true,
+      "alternatives": [
+        "studio.collab.member.list",
+        "task.member.add",
+        "task.list"
+      ]
+    },
+    {
+      "action": "collab.task.status.update",
+      "candidate": "task.status.update",
+      "confidence": 0.75,
+      "ambiguous": false,
+      "alternatives": [
+        "task.update",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "collab.task.update",
+      "candidate": "task.update",
+      "confidence": 0.67,
+      "ambiguous": true,
+      "alternatives": [
+        "task.status.update",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "crm.contact.list",
+      "candidate": "crm.contact.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.product.list",
+        "crm.order.list",
+        "crm.opportunity.list"
+      ]
+    },
+    {
+      "action": "crm.customer.create",
+      "candidate": "crm.customer.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.opportunity.create",
+        "crm.followup.create",
+        "crm.customer.list"
+      ]
+    },
+    {
+      "action": "crm.customer.detail",
+      "candidate": "crm.customer.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.customer.list",
+        "crm.customer.create",
+        "workflow.inst.detail"
+      ]
+    },
+    {
+      "action": "crm.customer.list",
+      "candidate": "crm.customer.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.product.list",
+        "crm.order.list",
+        "crm.opportunity.list"
+      ]
+    },
+    {
+      "action": "crm.followup.create",
+      "candidate": "crm.followup.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.opportunity.create",
+        "crm.followup.list",
+        "crm.customer.create"
+      ]
+    },
+    {
+      "action": "crm.followup.list",
+      "candidate": "crm.followup.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.product.list",
+        "crm.order.list",
+        "crm.opportunity.list"
+      ]
+    },
+    {
+      "action": "crm.opportunity.create",
+      "candidate": "crm.opportunity.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.opportunity.list",
+        "crm.followup.create",
+        "crm.customer.create"
+      ]
+    },
+    {
+      "action": "crm.opportunity.list",
+      "candidate": "crm.opportunity.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.product.list",
+        "crm.order.list",
+        "crm.opportunity.create"
+      ]
+    },
+    {
+      "action": "crm.order.list",
+      "candidate": "crm.order.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.product.list",
+        "crm.opportunity.list",
+        "crm.followup.list"
+      ]
+    },
+    {
+      "action": "crm.product.list",
+      "candidate": "crm.product.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "crm.order.list",
+        "crm.opportunity.list",
+        "crm.followup.list"
+      ]
+    },
+    {
+      "action": "d2202.query",
+      "candidate": "d2202.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2202.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2202.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2203.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2203.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2203.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2203.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2204.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2204.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2204.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2204.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2205.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2205.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2205.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2205.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2206.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2206.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2206.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2206.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2207.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2207.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2207.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2207.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2208.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2208.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2208.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2208.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2209.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2209.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2209.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2209.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2210.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2210.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.query",
+        "d2210.save"
+      ]
     },
     {
       "action": "d2210.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2210.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2211.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2211.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.query",
+        "d2211.save",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2211.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2211.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d2212.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d2212.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d2212.save",
+        "d2211.query",
+        "d2210.query"
+      ]
     },
     {
       "action": "d2212.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d2212.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30101.publish",
-      "candidate": "form.design.publish",
-      "confidence": 0.33,
+      "candidate": "d30101.publish",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "notice.publish",
+        "d30101.save",
+        "form.design.publish"
+      ]
     },
     {
       "action": "d30101.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30101.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30102.decide",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30102.decide",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30102.transfer",
+        "d30102.start"
+      ]
     },
     {
       "action": "d30102.start",
-      "candidate": "workflow.instance.start",
-      "confidence": 0.33,
+      "candidate": "d30102.start",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30102.transfer",
+        "d30102.decide",
+        "workflow.instance.start"
+      ]
     },
     {
       "action": "d30102.transfer",
-      "candidate": "workflow.task.transfer",
-      "confidence": 0.33,
+      "candidate": "d30102.transfer",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30102.start",
+        "d30102.decide",
+        "workflow.task.transfer"
+      ]
     },
     {
       "action": "d30103.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30103.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30103.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30103.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30201.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30201.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30201.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30201.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30202.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30202.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30202.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30202.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30301.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30301.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30301.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30301.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30401.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30401.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30401.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30401.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30501.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30501.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30501.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30501.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30502.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30502.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30502.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30502.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30601.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30601.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30601.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30601.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30701.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30701.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.act",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30701.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30701.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.save",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30801.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30801.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.save",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30801.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30801.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.act",
+        "d30701.save"
+      ]
     },
     {
       "action": "d30901.act",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d30901.act",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.save",
+        "d30801.act",
+        "d30701.act"
+      ]
     },
     {
       "action": "d30901.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "d30901.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d30901.act",
+        "d30801.save",
+        "d30701.save"
+      ]
+    },
+    {
+      "action": "d50101.project.plan.draft",
+      "candidate": "d50101.project.plan.draft",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50101.project.status.transit",
+        "d50101.project.query",
+        "studio.project.update"
+      ]
+    },
+    {
+      "action": "d50101.project.query",
+      "candidate": "d50101.project.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50101.project.status.transit",
+        "d50101.project.plan.draft",
+        "studio.project.update"
+      ]
+    },
+    {
+      "action": "d50101.project.status.transit",
+      "candidate": "d50101.project.status.transit",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50101.project.query",
+        "d50101.project.plan.draft",
+        "task.status.update"
+      ]
+    },
+    {
+      "action": "d50102.budget.analyze",
+      "candidate": "d50102.budget.analyze",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50102.risk.query",
+        "d50102.risk.mitigate"
+      ]
+    },
+    {
+      "action": "d50102.risk.mitigate",
+      "candidate": "d50102.risk.mitigate",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50102.risk.query",
+        "project.risk.list",
+        "d50102.budget.analyze"
+      ]
+    },
+    {
+      "action": "d50102.risk.query",
+      "candidate": "d50102.risk.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50102.risk.mitigate",
+        "project.risk.list",
+        "platform.tenant.query"
+      ]
+    },
+    {
+      "action": "d50201.task.accept",
+      "candidate": "d50201.task.accept",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50201.task.query",
+        "d50201.task.ai.breakdown",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "d50201.task.ai.breakdown",
+      "candidate": "d50201.task.ai.breakdown",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50201.task.query",
+        "d50201.task.accept",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "d50201.task.query",
+      "candidate": "d50201.task.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50201.task.accept",
+        "d50201.task.ai.breakdown",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "d50301.okr.align",
+      "candidate": "d50301.okr.align",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50301.okr.query",
+        "d50301.okr.draft",
+        "okr.update"
+      ]
+    },
+    {
+      "action": "d50301.okr.draft",
+      "candidate": "d50301.okr.draft",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50301.okr.query",
+        "d50301.okr.align",
+        "okr.update"
+      ]
+    },
+    {
+      "action": "d50301.okr.query",
+      "candidate": "d50301.okr.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50301.okr.draft",
+        "d50301.okr.align",
+        "d50302.okr.review.query"
+      ]
+    },
+    {
+      "action": "d50302.okr.review.query",
+      "candidate": "d50302.okr.review.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.review.list",
+        "d50302.okr.score.suggest",
+        "d50302.okr.score.finalize"
+      ]
+    },
+    {
+      "action": "d50302.okr.score.finalize",
+      "candidate": "d50302.okr.score.finalize",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50302.okr.score.suggest",
+        "d50302.okr.review.query",
+        "okr.update"
+      ]
+    },
+    {
+      "action": "d50302.okr.score.suggest",
+      "candidate": "d50302.okr.score.suggest",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50302.okr.score.finalize",
+        "d50302.okr.review.query",
+        "okr.update"
+      ]
+    },
+    {
+      "action": "d50401.indicator.govern",
+      "candidate": "d50401.indicator.govern",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50401.indicator.query",
+        "d50401.indicator.lineage",
+        "d50402.indicator.ask"
+      ]
+    },
+    {
+      "action": "d50401.indicator.lineage",
+      "candidate": "d50401.indicator.lineage",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50401.indicator.query",
+        "d50401.indicator.govern",
+        "d50402.indicator.ask"
+      ]
+    },
+    {
+      "action": "d50401.indicator.query",
+      "candidate": "d50401.indicator.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50401.indicator.lineage",
+        "d50401.indicator.govern",
+        "platform.tenant.query"
+      ]
+    },
+    {
+      "action": "d50402.indicator.anomaly",
+      "candidate": "d50402.indicator.anomaly",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50402.indicator.ask",
+        "d50402.indicator.ops.retry",
+        "d50401.indicator.query"
+      ]
+    },
+    {
+      "action": "d50402.indicator.ask",
+      "candidate": "d50402.indicator.ask",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50402.indicator.anomaly",
+        "d50402.indicator.ops.retry",
+        "d50401.indicator.query"
+      ]
+    },
+    {
+      "action": "d50402.indicator.ops.retry",
+      "candidate": "d50402.indicator.ops.retry",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50402.indicator.ask",
+        "d50402.indicator.anomaly",
+        "ops.diagnose"
+      ]
+    },
+    {
+      "action": "d50501.report.query",
+      "candidate": "d50501.report.query",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50501.report.summary",
+        "d50501.report.subscribe",
+        "platform.tenant.query"
+      ]
+    },
+    {
+      "action": "d50501.report.subscribe",
+      "candidate": "d50501.report.subscribe",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50501.report.summary",
+        "d50501.report.query"
+      ]
+    },
+    {
+      "action": "d50501.report.summary",
+      "candidate": "d50501.report.summary",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50501.report.subscribe",
+        "d50501.report.query"
+      ]
     },
     {
       "action": "d8.community.appeal",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.community.appeal",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.community.query",
+        "d8.community.moderate",
+        "d8.community.points.adjust"
+      ]
     },
     {
       "action": "d8.community.moderate",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.community.moderate",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.community.query",
+        "d8.community.appeal",
+        "d8.community.points.adjust"
+      ]
     },
     {
       "action": "d8.community.points.adjust",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.community.points.adjust",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.community.query",
+        "d8.community.moderate",
+        "d8.community.appeal"
+      ]
     },
     {
       "action": "d8.community.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.community.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.knowledge.query",
+        "d8.exam.query",
+        "d8.content.query"
+      ]
     },
     {
       "action": "d8.content.draft",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.content.draft",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.qa.draft",
+        "d8.knowledge.draft",
+        "d8.content.review"
+      ]
     },
     {
       "action": "d8.content.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.content.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.knowledge.query",
+        "d8.exam.query",
+        "d8.content.review"
+      ]
     },
     {
       "action": "d8.content.review",
-      "candidate": "okr.review.list",
-      "confidence": 0.33,
+      "candidate": "d8.content.review",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.content.query",
+        "d8.content.draft",
+        "d8.exam.score.review"
+      ]
     },
     {
       "action": "d8.exam.cheat.flag",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.exam.cheat.flag",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.exam.score.review",
+        "d8.exam.query",
+        "d8.exam.grade.ai"
+      ]
     },
     {
       "action": "d8.exam.grade.ai",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.exam.grade.ai",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.exam.score.review",
+        "d8.exam.query",
+        "d8.exam.cheat.flag"
+      ]
     },
     {
       "action": "d8.exam.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.exam.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.knowledge.query",
+        "d8.content.query",
+        "d8.community.query"
+      ]
     },
     {
       "action": "d8.exam.score.review",
-      "candidate": "okr.review.list",
-      "confidence": 0.25,
+      "candidate": "d8.exam.score.review",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.exam.query",
+        "d8.exam.grade.ai",
+        "d8.exam.cheat.flag"
+      ]
     },
     {
       "action": "d8.knowledge.draft",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.knowledge.draft",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.qa.draft",
+        "d8.knowledge.register",
+        "d8.knowledge.query"
+      ]
     },
     {
       "action": "d8.knowledge.expire",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.knowledge.expire",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.knowledge.register",
+        "d8.knowledge.query",
+        "d8.knowledge.draft"
+      ]
     },
     {
       "action": "d8.knowledge.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.knowledge.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.knowledge.register",
+        "d8.knowledge.expire",
+        "d8.knowledge.draft"
+      ]
     },
     {
       "action": "d8.knowledge.register",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.knowledge.register",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.knowledge.query",
+        "d8.knowledge.expire",
+        "d8.knowledge.draft"
+      ]
     },
     {
       "action": "d8.qa.adopt",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.qa.adopt",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.qa.draft",
+        "d8.qa.duplicate.check",
+        "d8.knowledge.register"
+      ]
     },
     {
       "action": "d8.qa.draft",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.qa.draft",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.qa.adopt",
+        "d8.knowledge.draft",
+        "d8.content.draft"
+      ]
     },
     {
       "action": "d8.qa.duplicate.check",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "d8.qa.duplicate.check",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "d8.qa.draft",
+        "d8.qa.adopt",
+        "d8.knowledge.register"
+      ]
+    },
+    {
+      "action": "d9-identity-federation.create",
+      "candidate": "d9-identity-federation.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "project.create",
+        "meeting.create"
+      ]
+    },
+    {
+      "action": "d9-mobile-workbench.create",
+      "candidate": "d9-mobile-workbench.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "project.create",
+        "meeting.create"
+      ]
+    },
+    {
+      "action": "d9-open-platform.create",
+      "candidate": "d9-open-platform.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "project.create",
+        "meeting.create"
+      ]
+    },
+    {
+      "action": "d9-payment-governance.create",
+      "candidate": "d9-payment-governance.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "project.create",
+        "meeting.create"
+      ]
+    },
+    {
+      "action": "eval.case.run",
+      "candidate": "eval.case.run",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "automation.run"
+      ]
+    },
+    {
+      "action": "file.delete",
+      "candidate": "file.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.delete",
+        "okr.delete",
+        "file.rename"
+      ]
+    },
+    {
+      "action": "file.detail",
+      "candidate": "file.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.detail",
+        "project.detail",
+        "okr.detail"
+      ]
+    },
+    {
+      "action": "file.folder.create",
+      "candidate": "file.folder.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "studio.version.create",
+        "studio.template.create"
+      ]
+    },
+    {
+      "action": "file.list",
+      "candidate": "file.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.list",
+        "project.list",
+        "meeting.list"
+      ]
+    },
+    {
+      "action": "file.move",
+      "candidate": "file.move",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "file.rename",
+        "file.list",
+        "file.detail"
+      ]
+    },
+    {
+      "action": "file.rename",
+      "candidate": "file.rename",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "file.move",
+        "file.list",
+        "file.detail"
+      ]
+    },
+    {
+      "action": "form.data.save",
+      "candidate": "form.data.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workbench.layout.save",
+        "studio.view.save",
+        "studio.variable.save"
+      ]
+    },
+    {
+      "action": "form.design.create",
+      "candidate": "form.design.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.table.create",
+        "form.design.update",
+        "form.design.publish"
+      ]
+    },
+    {
+      "action": "form.design.delete",
+      "candidate": "form.design.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.design.update",
+        "form.design.publish",
+        "form.design.list"
+      ]
+    },
+    {
+      "action": "form.design.detail",
+      "candidate": "form.design.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.design.update",
+        "form.design.publish",
+        "form.design.list"
+      ]
+    },
+    {
+      "action": "form.design.list",
+      "candidate": "form.design.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.design.version.list",
+        "form.table.list",
+        "form.instance.list"
+      ]
     },
     {
       "action": "form.design.publish",
@@ -516,392 +1626,1844 @@
       ]
     },
     {
-      "action": "notice.publish",
-      "candidate": "notice.send",
-      "confidence": 0.5,
+      "action": "form.design.update",
+      "candidate": "form.design.update",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": [
+        "form.design.publish",
+        "form.design.list",
+        "form.design.detail"
+      ]
+    },
+    {
+      "action": "form.design.version.list",
+      "candidate": "form.design.version.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.field.version.list",
+        "form.design.list",
+        "studio.version.list"
+      ]
+    },
+    {
+      "action": "form.field.version.create",
+      "candidate": "form.field.version.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.field.version.list",
+        "studio.version.create",
+        "form.table.create"
+      ]
+    },
+    {
+      "action": "form.field.version.list",
+      "candidate": "form.field.version.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.field.version.create",
+        "form.design.version.list",
+        "studio.version.list"
+      ]
+    },
+    {
+      "action": "form.instance.list",
+      "candidate": "form.instance.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.table.list",
+        "form.design.list",
+        "project.form.template.list"
+      ]
+    },
+    {
+      "action": "form.table.create",
+      "candidate": "form.table.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.table.list",
+        "form.design.create",
+        "form.field.version.create"
+      ]
+    },
+    {
+      "action": "form.table.list",
+      "candidate": "form.table.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "form.table.create",
+        "form.instance.list",
+        "form.design.list"
+      ]
+    },
+    {
+      "action": "hr.attendance.list",
+      "candidate": "hr.attendance.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "hr.leave.list",
+        "hr.leave.balance.list",
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "hr.leave.balance.list",
+      "candidate": "hr.leave.balance.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "hr.leave.list",
+        "hr.leave.submit",
+        "hr.attendance.list"
+      ]
+    },
+    {
+      "action": "hr.leave.list",
+      "candidate": "hr.leave.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "hr.leave.balance.list",
+        "hr.leave.submit",
+        "hr.attendance.list"
+      ]
+    },
+    {
+      "action": "hr.leave.submit",
+      "candidate": "hr.leave.submit",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "hr.leave.list",
+        "hr.leave.balance.list",
+        "hr.attendance.list"
+      ]
+    },
+    {
+      "action": "im.message.send",
+      "candidate": "im.message.send",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "notice.send"
+      ]
+    },
+    {
+      "action": "info.article.create",
+      "candidate": "info.article.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "info.article.update",
+        "info.article.list",
+        "info.article.detail"
+      ]
+    },
+    {
+      "action": "info.article.detail",
+      "candidate": "info.article.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "info.article.update",
+        "info.article.list",
+        "info.article.create"
+      ]
+    },
+    {
+      "action": "info.article.list",
+      "candidate": "info.article.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "info.article.update",
+        "info.article.detail",
+        "info.article.create"
+      ]
+    },
+    {
+      "action": "info.article.update",
+      "candidate": "info.article.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "info.article.list",
+        "info.article.detail",
+        "info.article.create"
+      ]
+    },
+    {
+      "action": "knowledge.search",
+      "candidate": "knowledge.search",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "org.user.search",
+        "d8.knowledge.register",
+        "d8.knowledge.query"
+      ]
+    },
+    {
+      "action": "meeting.cancel",
+      "candidate": "meeting.cancel",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "meeting.list",
+        "meeting.detail",
+        "meeting.create"
+      ]
+    },
+    {
+      "action": "meeting.create",
+      "candidate": "meeting.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.create",
+        "project.create",
+        "meeting.list"
+      ]
+    },
+    {
+      "action": "meeting.detail",
+      "candidate": "meeting.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.detail",
+        "project.detail",
+        "okr.detail"
+      ]
+    },
+    {
+      "action": "meeting.list",
+      "candidate": "meeting.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "meeting.participant.list",
+        "task.list",
+        "project.list"
+      ]
+    },
+    {
+      "action": "meeting.participant.list",
+      "candidate": "meeting.participant.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "meeting.participant.reply",
+        "meeting.list",
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "meeting.participant.reply",
+      "candidate": "meeting.participant.reply",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "meeting.participant.list",
+        "meeting.list",
+        "meeting.detail"
+      ]
+    },
+    {
+      "action": "model.route",
+      "candidate": "model.route",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "notice.publish",
+      "candidate": "notice.publish",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "notice.send",
+        "d30101.publish",
+        "notice.unread.list"
+      ]
+    },
+    {
+      "action": "notice.send",
+      "candidate": "notice.send",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "notice.publish",
         "notice.unread.list",
-        "form.design.publish"
+        "im.message.send"
+      ]
+    },
+    {
+      "action": "notice.unread.list",
+      "candidate": "notice.unread.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.initiated.list",
+        "workflow.done.list"
+      ]
+    },
+    {
+      "action": "okr.checkin.create",
+      "candidate": "okr.checkin.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.plan.create",
+        "okr.objective.create",
+        "okr.kr.create"
+      ]
+    },
+    {
+      "action": "okr.checkin.list",
+      "candidate": "okr.checkin.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.review.list",
+        "okr.plan.list",
+        "okr.objective.list"
+      ]
+    },
+    {
+      "action": "okr.cycle.list",
+      "candidate": "okr.cycle.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.review.list",
+        "okr.plan.list",
+        "okr.objective.list"
+      ]
+    },
+    {
+      "action": "okr.delete",
+      "candidate": "okr.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.delete",
+        "okr.update",
+        "okr.detail"
+      ]
+    },
+    {
+      "action": "okr.detail",
+      "candidate": "okr.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.detail",
+        "project.detail",
+        "okr.update"
+      ]
+    },
+    {
+      "action": "okr.kr.create",
+      "candidate": "okr.kr.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.plan.create",
+        "okr.objective.create",
+        "okr.kr.update"
+      ]
+    },
+    {
+      "action": "okr.kr.list",
+      "candidate": "okr.kr.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.review.list",
+        "okr.plan.list",
+        "okr.objective.list"
+      ]
+    },
+    {
+      "action": "okr.kr.update",
+      "candidate": "okr.kr.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.update",
+        "okr.kr.list",
+        "okr.kr.create"
+      ]
+    },
+    {
+      "action": "okr.objective.create",
+      "candidate": "okr.objective.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.plan.create",
+        "okr.objective.list",
+        "okr.kr.create"
+      ]
+    },
+    {
+      "action": "okr.objective.list",
+      "candidate": "okr.objective.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.review.list",
+        "okr.plan.list",
+        "okr.objective.create"
+      ]
+    },
+    {
+      "action": "okr.plan.create",
+      "candidate": "okr.plan.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.plan.list",
+        "okr.objective.create",
+        "okr.kr.create"
+      ]
+    },
+    {
+      "action": "okr.plan.list",
+      "candidate": "okr.plan.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.review.list",
+        "okr.plan.create",
+        "okr.objective.list"
+      ]
+    },
+    {
+      "action": "okr.review.list",
+      "candidate": "okr.review.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.plan.list",
+        "okr.objective.list",
+        "okr.kr.list"
+      ]
+    },
+    {
+      "action": "okr.update",
+      "candidate": "okr.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "okr.kr.update",
+        "task.update",
+        "project.update"
+      ]
+    },
+    {
+      "action": "open.api.call",
+      "candidate": "open.api.call",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "ops.diagnose",
+      "candidate": "ops.diagnose",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "d50402.indicator.ops.retry"
       ]
     },
     {
       "action": "org.dept.create",
-      "candidate": "org.dept.list",
-      "confidence": 0.67,
+      "candidate": "org.dept.create",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": [
-        "task.create",
-        "studio.project.create",
-        "studio.page.create"
+        "org.user.create",
+        "org.role.create",
+        "org.position.create"
       ]
     },
     {
       "action": "org.dept.delete",
-      "candidate": "org.dept.list",
-      "confidence": 0.67,
+      "candidate": "org.dept.delete",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": [
-        "task.delete",
-        "org.user.search",
-        "org.user.detail"
+        "org.user.delete",
+        "org.role.delete",
+        "org.position.delete"
+      ]
+    },
+    {
+      "action": "org.dept.list",
+      "candidate": "org.dept.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "org.post.list",
+        "org.dept.update",
+        "org.dept.query"
       ]
     },
     {
       "action": "org.dept.query",
-      "candidate": "org.dept.list",
-      "confidence": 0.67,
+      "candidate": "org.dept.query",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": [
-        "org.user.search",
-        "org.user.detail",
-        "org.post.list"
+        "org.user.query",
+        "org.tree.query",
+        "org.role.query"
       ]
     },
     {
       "action": "org.dept.update",
-      "candidate": "org.dept.list",
-      "confidence": 0.67,
+      "candidate": "org.dept.update",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": [
-        "task.update",
-        "task.status.update",
-        "org.user.search"
+        "org.user.update",
+        "org.role.update",
+        "org.position.update"
+      ]
+    },
+    {
+      "action": "org.form.template.list",
+      "candidate": "org.form.template.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "project.form.template.list",
+        "studio.template.list",
+        "org.post.list"
       ]
     },
     {
       "action": "org.position.create",
-      "candidate": "task.create",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.position.create",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "studio.project.create",
-        "studio.page.create",
-        "project.issue.create"
+        "org.user.create",
+        "org.role.create",
+        "org.position.update"
       ]
     },
     {
       "action": "org.position.delete",
-      "candidate": "task.delete",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.position.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.search",
-        "org.user.detail",
-        "org.post.list"
+        "org.user.delete",
+        "org.role.delete",
+        "org.position.update"
       ]
     },
     {
       "action": "org.position.query",
-      "candidate": "org.user.search",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.position.query",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.dept.list"
+        "org.user.query",
+        "org.tree.query",
+        "org.role.query"
       ]
     },
     {
       "action": "org.position.update",
-      "candidate": "task.update",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.position.update",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "task.status.update",
-        "org.user.search",
-        "org.user.detail"
+        "org.user.update",
+        "org.role.update",
+        "org.position.query"
+      ]
+    },
+    {
+      "action": "org.post.list",
+      "candidate": "org.post.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "org.dept.list",
+        "org.form.template.list",
+        "workflow.todo.list"
       ]
     },
     {
       "action": "org.role.auth-user.grant",
-      "candidate": "org.user.search",
-      "confidence": 0.25,
-      "ambiguous": true,
+      "candidate": "org.role.auth-user.grant",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.form.template.list"
+        "org.user.role.grant",
+        "org.role.auth-user.revoke",
+        "org.user.role.query"
       ]
     },
     {
       "action": "org.role.auth-user.revoke",
-      "candidate": "org.user.search",
-      "confidence": 0.25,
-      "ambiguous": true,
+      "candidate": "org.role.auth-user.revoke",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.form.template.list"
+        "org.role.auth-user.grant",
+        "org.user.role.query",
+        "org.user.role.grant"
       ]
     },
     {
       "action": "org.role.create",
-      "candidate": "task.create",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.role.create",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "studio.project.create",
-        "studio.page.create",
-        "project.issue.create"
+        "org.user.create",
+        "org.role.update",
+        "org.role.status"
       ]
     },
     {
       "action": "org.role.data-scope",
-      "candidate": "org.user.search",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.role.data-scope",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.dept.list"
+        "org.role.update",
+        "org.role.status",
+        "org.role.query"
       ]
     },
     {
       "action": "org.role.delete",
-      "candidate": "task.delete",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.role.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.search",
-        "org.user.detail",
-        "org.post.list"
+        "org.user.delete",
+        "org.role.update",
+        "org.role.status"
       ]
     },
     {
       "action": "org.role.query",
-      "candidate": "org.user.search",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.role.query",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.dept.list"
+        "org.user.role.query",
+        "org.user.query",
+        "org.tree.query"
       ]
     },
     {
       "action": "org.role.status",
-      "candidate": "task.status.update",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.role.status",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.search",
-        "org.user.detail",
-        "org.post.list"
+        "org.user.status",
+        "org.role.update",
+        "org.role.query"
       ]
     },
     {
       "action": "org.role.update",
-      "candidate": "task.update",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.role.update",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "task.status.update",
-        "org.user.search",
-        "org.user.detail"
+        "org.user.update",
+        "org.role.status",
+        "org.role.query"
       ]
     },
     {
       "action": "org.tree.query",
-      "candidate": "org.user.search",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "org.tree.query",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.dept.list"
+        "org.user.query",
+        "org.role.query",
+        "org.position.query"
       ]
     },
     {
       "action": "org.user.create",
-      "candidate": "org.user.search",
-      "confidence": 0.67,
-      "ambiguous": true,
+      "candidate": "org.user.create",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "task.create",
-        "studio.project.create"
+        "org.user.update",
+        "org.user.status",
+        "org.user.search"
       ]
     },
     {
       "action": "org.user.delete",
-      "candidate": "org.user.search",
-      "confidence": 0.67,
-      "ambiguous": true,
+      "candidate": "org.user.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "task.delete",
-        "org.post.list"
+        "org.user.update",
+        "org.user.status",
+        "org.user.search"
+      ]
+    },
+    {
+      "action": "org.user.detail",
+      "candidate": "org.user.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "org.user.update",
+        "org.user.status",
+        "org.user.search"
       ]
     },
     {
       "action": "org.user.query",
-      "candidate": "org.user.search",
-      "confidence": 0.67,
-      "ambiguous": true,
+      "candidate": "org.user.query",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.dept.list"
+        "org.user.role.query",
+        "org.user.update",
+        "org.user.status"
       ]
     },
     {
       "action": "org.user.reset-password",
-      "candidate": "org.user.search",
-      "confidence": 0.67,
-      "ambiguous": true,
+      "candidate": "org.user.reset-password",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.dept.list"
+        "org.user.update",
+        "org.user.status",
+        "org.user.search"
       ]
     },
     {
       "action": "org.user.role.grant",
-      "candidate": "org.user.search",
-      "confidence": 0.5,
-      "ambiguous": true,
+      "candidate": "org.user.role.grant",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.form.template.list"
+        "org.user.role.query",
+        "org.role.auth-user.grant",
+        "org.user.update"
       ]
     },
     {
       "action": "org.user.role.query",
-      "candidate": "org.user.search",
-      "confidence": 0.5,
-      "ambiguous": true,
+      "candidate": "org.user.role.query",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "org.post.list",
-        "org.form.template.list"
+        "org.user.role.grant",
+        "org.user.query",
+        "org.role.query"
+      ]
+    },
+    {
+      "action": "org.user.search",
+      "candidate": "org.user.search",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "org.user.update",
+        "org.user.status",
+        "org.user.reset-password"
       ]
     },
     {
       "action": "org.user.status",
-      "candidate": "org.user.search",
-      "confidence": 0.67,
-      "ambiguous": true,
+      "candidate": "org.user.status",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "task.status.update",
-        "org.post.list"
+        "org.user.update",
+        "org.user.search",
+        "org.user.reset-password"
       ]
     },
     {
       "action": "org.user.update",
-      "candidate": "org.user.search",
-      "confidence": 0.67,
-      "ambiguous": true,
+      "candidate": "org.user.update",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "org.user.detail",
-        "task.update",
-        "task.status.update"
+        "org.user.status",
+        "org.user.search",
+        "org.user.reset-password"
       ]
     },
     {
-      "action": "platform.package.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "action": "personal.memory.context",
+      "candidate": "personal.memory.context",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": []
+    },
+    {
+      "action": "platform.package.save",
+      "candidate": "platform.package.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "platform.package.sync",
+        "platform.package.status",
+        "workbench.layout.save"
+      ]
     },
     {
       "action": "platform.package.status",
-      "candidate": "task.status.update",
-      "confidence": 0.33,
+      "candidate": "platform.package.status",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "platform.tenant.status",
+        "platform.package.sync",
+        "platform.package.save"
+      ]
     },
     {
       "action": "platform.package.sync",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "platform.package.sync",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "platform.package.status",
+        "platform.package.save",
+        "platform.tenant.update"
+      ]
     },
     {
       "action": "platform.quota.get",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "platform.quota.get",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "platform.quota.update",
+        "studio.view.get",
+        "platform.tenant.update"
+      ]
     },
     {
       "action": "platform.quota.update",
-      "candidate": "task.update",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "platform.quota.update",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "task.status.update",
-        "okr.update",
-        "okr.kr.update"
+        "platform.tenant.update",
+        "platform.quota.get",
+        "task.update"
       ]
     },
     {
       "action": "platform.tenant.create",
-      "candidate": "task.create",
-      "confidence": 0.33,
-      "ambiguous": true,
+      "candidate": "platform.tenant.create",
+      "confidence": 1.0,
+      "ambiguous": false,
       "alternatives": [
-        "studio.project.create",
-        "studio.page.create",
-        "project.issue.create"
+        "platform.tenant.update",
+        "platform.tenant.switch",
+        "platform.tenant.status"
       ]
     },
     {
       "action": "platform.tenant.query",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "platform.tenant.query",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
-    },
-    {
-      "action": "platform.tenant.status",
-      "candidate": "task.status.update",
-      "confidence": 0.33,
-      "ambiguous": false,
-      "alternatives": []
-    },
-    {
-      "action": "platform.tenant.switch",
-      "candidate": null,
-      "confidence": 0,
-      "ambiguous": false,
-      "alternatives": []
-    },
-    {
-      "action": "platform.tenant.update",
-      "candidate": "task.update",
-      "confidence": 0.33,
-      "ambiguous": true,
       "alternatives": [
-        "task.status.update",
-        "okr.update",
-        "okr.kr.update"
+        "platform.tenant.update",
+        "platform.tenant.switch",
+        "platform.tenant.status"
       ]
     },
     {
-      "action": "workbench.layout.cards",
-      "candidate": null,
-      "confidence": 0,
+      "action": "platform.tenant.status",
+      "candidate": "platform.tenant.status",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "platform.tenant.update",
+        "platform.tenant.switch",
+        "platform.tenant.query"
+      ]
+    },
+    {
+      "action": "platform.tenant.switch",
+      "candidate": "platform.tenant.switch",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "platform.tenant.update",
+        "platform.tenant.status",
+        "platform.tenant.query"
+      ]
+    },
+    {
+      "action": "platform.tenant.update",
+      "candidate": "platform.tenant.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "platform.tenant.switch",
+        "platform.tenant.status",
+        "platform.tenant.query"
+      ]
+    },
+    {
+      "action": "project.create",
+      "candidate": "project.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.create",
+        "project.issue.create",
+        "task.create"
+      ]
+    },
+    {
+      "action": "project.detail",
+      "candidate": "project.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.detail",
+        "task.detail",
+        "project.update"
+      ]
+    },
+    {
+      "action": "project.form.template.list",
+      "candidate": "project.form.template.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "org.form.template.list",
+        "studio.template.list",
+        "studio.project.list"
+      ]
+    },
+    {
+      "action": "project.issue.create",
+      "candidate": "project.issue.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.create",
+        "project.issue.list",
+        "project.create"
+      ]
+    },
+    {
+      "action": "project.issue.list",
+      "candidate": "project.issue.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "project.stage.list",
+        "project.risk.list"
+      ]
+    },
+    {
+      "action": "project.list",
+      "candidate": "project.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "project.stage.list",
+        "project.risk.list"
+      ]
+    },
+    {
+      "action": "project.member.add",
+      "candidate": "project.member.add",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.add",
+        "project.member.list",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "project.member.list",
+      "candidate": "project.member.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.member.list",
+        "studio.project.list",
+        "project.stage.list"
+      ]
+    },
+    {
+      "action": "project.milestone.list",
+      "candidate": "project.milestone.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "project.stage.list",
+        "project.risk.list"
+      ]
+    },
+    {
+      "action": "project.risk.list",
+      "candidate": "project.risk.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "project.stage.list",
+        "project.milestone.list"
+      ]
+    },
+    {
+      "action": "project.stage.list",
+      "candidate": "project.stage.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "project.risk.list",
+        "project.milestone.list"
+      ]
+    },
+    {
+      "action": "project.update",
+      "candidate": "project.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.update",
+        "task.update",
+        "project.list"
+      ]
+    },
+    {
+      "action": "prompt.resolve",
+      "candidate": "prompt.resolve",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "skill.resolve"
+      ]
+    },
+    {
+      "action": "skill.resolve",
+      "candidate": "skill.resolve",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "prompt.resolve"
+      ]
+    },
+    {
+      "action": "studio.ai.draft.apply",
+      "candidate": "studio.ai.draft.apply",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.ai.draft.rollback",
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail"
+      ]
+    },
+    {
+      "action": "studio.ai.draft.detail",
+      "candidate": "studio.ai.draft.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.ai.draft.rollback",
+        "studio.ai.draft.list",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.draft.list",
+      "candidate": "studio.ai.draft.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.ai.draft.rollback",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.ai.draft.rollback",
+      "candidate": "studio.ai.draft.rollback",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.ai.draft.list",
+        "studio.ai.draft.detail",
+        "studio.ai.draft.apply"
+      ]
+    },
+    {
+      "action": "studio.asset.delete",
+      "candidate": "studio.asset.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "studio.asset.list",
+      "candidate": "studio.asset.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.asset.register",
+      "candidate": "studio.asset.register",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.asset.list",
+        "studio.asset.delete",
+        "studio.view.save"
+      ]
+    },
+    {
+      "action": "studio.canvas.create",
+      "candidate": "studio.canvas.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.create",
+        "studio.template.create",
+        "studio.release.create"
+      ]
+    },
+    {
+      "action": "studio.canvas.delete",
+      "candidate": "studio.canvas.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.delete"
+      ]
+    },
+    {
+      "action": "studio.canvas.list",
+      "candidate": "studio.canvas.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.canvas.sort",
+      "candidate": "studio.canvas.sort",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.canvas.update",
+        "studio.canvas.list",
+        "studio.canvas.delete"
+      ]
+    },
+    {
+      "action": "studio.canvas.update",
+      "candidate": "studio.canvas.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.update",
+        "studio.page.update",
+        "studio.component.update"
+      ]
+    },
+    {
+      "action": "studio.collab.member.list",
+      "candidate": "studio.collab.member.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.collab.member.role",
+        "task.member.list",
+        "studio.version.list"
+      ]
+    },
+    {
+      "action": "studio.collab.member.role",
+      "candidate": "studio.collab.member.role",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.collab.member.list",
+        "studio.collab.share",
+        "task.member.list"
+      ]
+    },
+    {
+      "action": "studio.collab.share",
+      "candidate": "studio.collab.share",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.collab.member.role",
+        "studio.collab.member.list",
+        "studio.view.save"
+      ]
+    },
+    {
+      "action": "studio.comment.add",
+      "candidate": "studio.comment.add",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.comment.add",
+        "studio.comment.update",
+        "studio.comment.list"
+      ]
+    },
+    {
+      "action": "studio.comment.delete",
+      "candidate": "studio.comment.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.delete",
+        "studio.comment.update"
+      ]
+    },
+    {
+      "action": "studio.comment.list",
+      "candidate": "studio.comment.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "task.comment.list",
+        "studio.version.list",
+        "studio.variable.list"
+      ]
+    },
+    {
+      "action": "studio.comment.update",
+      "candidate": "studio.comment.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.update",
+        "studio.page.update",
+        "studio.component.update"
+      ]
+    },
+    {
+      "action": "studio.component.create",
+      "candidate": "studio.component.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.create",
+        "studio.template.create",
+        "studio.release.create"
+      ]
+    },
+    {
+      "action": "studio.component.delete",
+      "candidate": "studio.component.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.template.delete",
+        "studio.component.update",
+        "studio.component.list"
+      ]
+    },
+    {
+      "action": "studio.component.detail",
+      "candidate": "studio.component.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.detail",
+        "studio.project.detail",
+        "studio.page.detail"
+      ]
+    },
+    {
+      "action": "studio.component.list",
+      "candidate": "studio.component.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.component.update",
+      "candidate": "studio.component.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.update",
+        "studio.page.update",
+        "studio.component.list"
+      ]
+    },
+    {
+      "action": "studio.event.list",
+      "candidate": "studio.event.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.event.save",
+      "candidate": "studio.event.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.save",
+        "studio.event.list"
+      ]
+    },
+    {
+      "action": "studio.page.create",
+      "candidate": "studio.page.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.create",
+        "studio.template.create",
+        "studio.release.create"
+      ]
+    },
+    {
+      "action": "studio.page.detail",
+      "candidate": "studio.page.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.detail",
+        "studio.project.detail",
+        "studio.page.update"
+      ]
+    },
+    {
+      "action": "studio.page.list",
+      "candidate": "studio.page.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.page.patch",
+      "candidate": "studio.page.patch",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.page.update",
+        "studio.page.list",
+        "studio.page.detail"
+      ]
+    },
+    {
+      "action": "studio.page.update",
+      "candidate": "studio.page.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.update",
+        "studio.page.patch",
+        "studio.page.list"
+      ]
+    },
+    {
+      "action": "studio.preference.project.list",
+      "candidate": "studio.preference.project.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "studio.preference.user.list",
+        "studio.preference.project.save"
+      ]
+    },
+    {
+      "action": "studio.preference.project.save",
+      "candidate": "studio.preference.project.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.preference.user.save",
+        "studio.preference.project.list",
+        "studio.view.save"
+      ]
+    },
+    {
+      "action": "studio.preference.user.list",
+      "candidate": "studio.preference.user.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.preference.user.save",
+        "studio.preference.project.list",
+        "studio.version.list"
+      ]
+    },
+    {
+      "action": "studio.preference.user.save",
+      "candidate": "studio.preference.user.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.preference.user.list",
+        "studio.preference.project.save",
+        "studio.view.save"
+      ]
+    },
+    {
+      "action": "studio.project.create",
+      "candidate": "studio.project.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.create",
+        "studio.template.create",
+        "studio.release.create"
+      ]
+    },
+    {
+      "action": "studio.project.detail",
+      "candidate": "studio.project.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.detail",
+        "studio.project.update",
+        "studio.project.list"
+      ]
+    },
+    {
+      "action": "studio.project.list",
+      "candidate": "studio.project.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.preference.project.list",
+        "studio.version.list",
+        "studio.variable.list"
+      ]
+    },
+    {
+      "action": "studio.project.update",
+      "candidate": "studio.project.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.project.list",
+        "studio.project.detail",
+        "studio.project.create"
+      ]
+    },
+    {
+      "action": "studio.release.create",
+      "candidate": "studio.release.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.create",
+        "studio.template.create",
+        "studio.release.rollback"
+      ]
+    },
+    {
+      "action": "studio.release.detail",
+      "candidate": "studio.release.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.rollback",
+        "studio.release.list",
+        "studio.release.create"
+      ]
+    },
+    {
+      "action": "studio.release.list",
+      "candidate": "studio.release.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.release.rollback",
+      "candidate": "studio.release.rollback",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.release.list",
+        "studio.release.detail",
+        "studio.release.create"
+      ]
+    },
+    {
+      "action": "studio.template.create",
+      "candidate": "studio.template.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.create",
+        "studio.template.list",
+        "studio.template.delete"
+      ]
+    },
+    {
+      "action": "studio.template.delete",
+      "candidate": "studio.template.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.template.list",
+        "studio.template.create",
+        "studio.component.delete"
+      ]
+    },
+    {
+      "action": "studio.template.list",
+      "candidate": "studio.template.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.list",
+        "studio.template.delete"
+      ]
+    },
+    {
+      "action": "studio.token.collection.create",
+      "candidate": "studio.token.collection.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.token.collection.update",
+        "studio.token.collection.list",
+        "studio.token.collection.delete"
+      ]
+    },
+    {
+      "action": "studio.token.collection.delete",
+      "candidate": "studio.token.collection.delete",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.token.collection.update",
+        "studio.token.collection.list",
+        "studio.token.collection.create"
+      ]
+    },
+    {
+      "action": "studio.token.collection.list",
+      "candidate": "studio.token.collection.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.token.collection.update",
+        "studio.token.collection.delete",
+        "studio.token.collection.create"
+      ]
+    },
+    {
+      "action": "studio.token.collection.update",
+      "candidate": "studio.token.collection.update",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.token.collection.list",
+        "studio.token.collection.delete",
+        "studio.token.collection.create"
+      ]
+    },
+    {
+      "action": "studio.variable.list",
+      "candidate": "studio.variable.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.variable.save",
+        "studio.template.list"
+      ]
+    },
+    {
+      "action": "studio.variable.save",
+      "candidate": "studio.variable.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.view.save",
+        "studio.variable.list",
+        "studio.event.save"
+      ]
+    },
+    {
+      "action": "studio.version.create",
+      "candidate": "studio.version.create",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.restore",
+        "studio.version.list",
+        "studio.template.create"
+      ]
+    },
+    {
+      "action": "studio.version.list",
+      "candidate": "studio.version.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.restore",
+        "studio.version.create",
+        "studio.variable.list"
+      ]
+    },
+    {
+      "action": "studio.version.restore",
+      "candidate": "studio.version.restore",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.version.list",
+        "studio.version.create",
+        "studio.view.save"
+      ]
+    },
+    {
+      "action": "studio.view.get",
+      "candidate": "studio.view.get",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.view.save",
+        "studio.version.restore",
+        "studio.version.list"
+      ]
+    },
+    {
+      "action": "studio.view.save",
+      "candidate": "studio.view.save",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "studio.view.get",
+        "studio.variable.save",
+        "studio.event.save"
+      ]
+    },
+    {
+      "action": "system.time.now",
+      "candidate": "system.time.now",
+      "confidence": 1.0,
       "ambiguous": false,
       "alternatives": []
+    },
+    {
+      "action": "workai.entry",
+      "candidate": "workai.entry",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": []
+    },
+    {
+      "action": "workbench.layout.cards",
+      "candidate": "workbench.layout.cards",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workbench.layout.save",
+        "workbench.layout.pin"
+      ]
     },
     {
       "action": "workbench.layout.pin",
-      "candidate": null,
-      "confidence": 0,
+      "candidate": "workbench.layout.pin",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "workbench.layout.save",
+        "workbench.layout.cards"
+      ]
     },
     {
       "action": "workbench.layout.save",
-      "candidate": "form.data.save",
-      "confidence": 0.33,
+      "candidate": "workbench.layout.save",
+      "confidence": 1.0,
       "ambiguous": false,
-      "alternatives": []
+      "alternatives": [
+        "workbench.layout.pin",
+        "workbench.layout.cards",
+        "studio.view.save"
+      ]
+    },
+    {
+      "action": "workflow.ai.step",
+      "candidate": "workflow.ai.step",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "workflow.done.list",
+      "candidate": "workflow.done.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.initiated.list",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "workflow.initiated.list",
+      "candidate": "workflow.initiated.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.done.list",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "workflow.inst.detail",
+      "candidate": "workflow.inst.detail",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.todo.list",
+        "workflow.task.transfer",
+        "workflow.task.reject"
+      ]
+    },
+    {
+      "action": "workflow.instance.start",
+      "candidate": "workflow.instance.start",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.instance.withdraw",
+        "workflow.todo.list",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "workflow.instance.withdraw",
+      "candidate": "workflow.instance.withdraw",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.instance.start",
+        "workflow.todo.list",
+        "workflow.task.transfer"
+      ]
+    },
+    {
+      "action": "workflow.task.approve",
+      "candidate": "workflow.task.approve",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.task.transfer",
+        "workflow.task.reject",
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "workflow.task.reject",
+      "candidate": "workflow.task.reject",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.task.transfer",
+        "workflow.task.approve",
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "workflow.task.transfer",
+      "candidate": "workflow.task.transfer",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.task.reject",
+        "workflow.task.approve",
+        "workflow.todo.list"
+      ]
+    },
+    {
+      "action": "workflow.todo.list",
+      "candidate": "workflow.todo.list",
+      "confidence": 1.0,
+      "ambiguous": false,
+      "alternatives": [
+        "workflow.initiated.list",
+        "workflow.done.list",
+        "workflow.task.transfer"
+      ]
     }
   ]
 }

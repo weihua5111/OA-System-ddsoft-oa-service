@@ -1,22 +1,214 @@
 {
   "task": "D1-05-02",
+  "check": "E-SEC 字段/行级越权与前端非安全边界",
+  "runId": "20261225091559-f5d2e9",
+  "generatedAt": "2026-12-25T09:15:59+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "86f8dfc6",
   "status": "passed",
-  "rowLevel": "dataScope obligation ALL/DEPT, tenant guard on every query",
   "fieldLevel": {
-    "maskable": [
-      "phone",
-      "idCard",
-      "bankCard",
-      "salary",
-      "email",
-      "address"
-    ],
-    "mask": "***",
-    "superAdminBypass": true
+    "superadminMask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 23.655,
+      "data": {
+        "fields": {
+          "phone": "<authorized>",
+          "idCard": "<authorized>",
+          "bankCard": "<authorized>",
+          "salary": "<authorized>",
+          "email": "<authorized>",
+          "address": "<authorized>",
+          "title": "<authorized>"
+        },
+        "maskedFields": [],
+        "masked": false
+      }
+    },
+    "normalMask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 31.008,
+      "data": {
+        "fields": {
+          "phone": "***",
+          "idCard": "***",
+          "bankCard": "***",
+          "salary": "***",
+          "email": "***",
+          "address": "***",
+          "title": "<authorized>"
+        },
+        "maskedFields": [
+          "phone",
+          "idCard",
+          "bankCard",
+          "salary",
+          "email",
+          "address"
+        ],
+        "masked": true
+      }
+    },
+    "assertions": {
+      "normal_six_fields_stars": true,
+      "superadmin_not_masked": true
+    }
   },
+  "rowLevel": {
+    "spoofedResourceRequest": {
+      "permission": "system:config:list",
+      "resource": {
+        "ownerId": 1,
+        "deptId": 1,
+        "dataScope": "ALL",
+        "tenantId": "999999"
+      }
+    },
+    "normalUserResponse": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 23.245,
+      "data": {
+        "permission": "system:config:list",
+        "allowed": true,
+        "dataScope": "DEPT",
+        "deptId": "103",
+        "roles": [
+          "test1"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "assertions": {
+      "spoof_ignored_dataScope_DEPT": true,
+      "unowned_permission_denied": true
+    }
+  },
+  "unauthorizedApiAttempts": [
+    {
+      "name": "rbac_check_no_token",
+      "rejected": true,
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 6.108,
+        "data": null
+      }
+    },
+    {
+      "name": "rbac_check_invalid_token",
+      "rejected": true,
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 32.898,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_rbac_check",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 33.441,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_rbac_mask",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 116.279,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_decisions",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 59.253,
+        "data": null
+      }
+    }
+  ],
   "frontendIsNotSecurityBoundary": true,
   "serverSideEnforcement": [
     "@SaCheckPermission",
-    "Policy Kernel decide"
-  ]
+    "Policy Kernel decide / rbacCheckRuntime / fieldMaskRuntime"
+  ],
+  "assertions": {
+    "all_unauthorized_attempts_rejected": true,
+    "field_level_masking_enforced": true,
+    "row_level_spoof_ineffective": true
+  },
+  "probeUsers": {
+    "normal": {
+      "username": "u_86f8dfc6",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 147.674,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 596
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "nr_86f8dfc6",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 171.17,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 599
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  }
 }

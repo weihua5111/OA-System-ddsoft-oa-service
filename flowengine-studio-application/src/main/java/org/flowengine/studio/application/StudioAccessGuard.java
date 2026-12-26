@@ -3,7 +3,9 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.application.security.StudioLoginEntryWhitelist;
+import org.flowengine.studio.domain.model.entity.StudioMember;
 import org.flowengine.studio.domain.model.entity.StudioProject;
+import org.flowengine.studio.domain.repository.StudioCollabRepository;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -49,6 +51,8 @@ public class StudioAccessGuard {
 
     private final StudioProjectRepository studioProjectRepository;
     private final StudioLoginEntryWhitelist loginEntryWhitelist;
+    /** 项目成员口径：AI 只读/写入的显式身份校验与项目列表范围保持一致 */
+    private final StudioCollabRepository studioCollabRepository;
 
     /**
      * 校验当前用户对指定项目可访问（轻量版，不返回项目实体）。
@@ -195,6 +199,43 @@ public class StudioAccessGuard {
      * @param projectId 项目 ID（错误文案与白名单判定用）
      * @param owner     项目创建人；null / 空白视为历史数据放行
      */
+    /**
+     * 显式身份归属校验：供 AI Action 审批通过后「以申请人身份执行」使用。
+     * <p>
+     * 与 {@link #assertAccessible(Long)} 规则一致（管理员、历史无归属数据放行，其余仅允许创建人），
+     * 但不读取登录态，避免审批人会话覆盖申请人身份。
+     */
+    public void assertAccessibleOwned(Long projectId, Long userId, boolean admin) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        Map<Long, String> owners = studioProjectRepository.selectOwnersByIds(List.of(projectId));
+        if (!owners.containsKey(projectId)) {
+            throw new ServiceException("项目不存在或已被删除");
+        }
+        if (admin) {
+            return;
+        }
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        String owner = owners.get(projectId);
+        if (owner == null || owner.isBlank()) {
+            return;
+        }
+        if (!owner.equals(String.valueOf(userId)) && !isActiveMember(projectId, userId)) {
+            throw new ServiceException("无权访问该项目");
+        }
+    }
+
+    private boolean isActiveMember(Long projectId, Long userId) {
+        if (studioCollabRepository == null || projectId == null || userId == null) {
+            return false;
+        }
+        StudioMember member = studioCollabRepository.findMember(String.valueOf(projectId), String.valueOf(userId));
+        return member != null && (member.getDelFlag() == null || member.getDelFlag() == 0);
+    }
+
     private void assertOwnership(Long projectId, String owner) {
         if (LoginHelper.isAdmin()) {
             return;

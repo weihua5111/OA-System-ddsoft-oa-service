@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "taskId": {
+      "type": "string"
+    },
+    "taskNo": {
+      "type": "string"
+    },
+    "planNo": {
+      "type": "string"
+    },
+    "planName": {
+      "type": "string"
+    },
+    "ownerName": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "dueDate": {
+      "type": "string"
+    },
+    "checkCount": {
+      "type": "integer"
+    },
+    "diffCount": {
+      "type": "integer"
+    },
+    "remark": {
+      "type": "string"
+    },
+    "createTime": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

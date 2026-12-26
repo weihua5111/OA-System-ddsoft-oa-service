@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "indicatorId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statYear": {
+      "type": "integer"
+    },
+    "monthNo": {
+      "type": "integer"
+    },
+    "threshold": {
+      "type": "number",
+      "description": "偏差百分比阈值（10 表示 10%，默认 10），与 POST /api/analysis/anomaly 口径一致"
+    }
+  },
+  "additionalProperties": false
+}

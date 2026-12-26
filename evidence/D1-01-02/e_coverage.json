@@ -3,23 +3,46 @@
   "status": "passed",
   "coreCoverage": 1.0,
   "tables": {
-    "total": 1133,
-    "registered": 17,
-    "exempted": 1116,
+    "total": 1164,
+    "registered": 40,
+    "exempted": 1124,
     "gaps": 0,
     "registeredMapping": {
       "collab_task": "CollabTask",
       "fe_oa_notice": "OaNotice",
       "form_design": "FormDesign",
+      "sys_collab_task_lifecycle": "D2CollabTaskLifecycle",
+      "sys_d2_notice_policy": "D2NoticePolicy",
+      "sys_d3_avue_config": "D3AvueConfig",
+      "sys_d3_desktop_sync": "D3DesktopSync",
+      "sys_d3_form_design": "D3FormDesign",
+      "sys_d3_form_field_perm": "D3FormFieldPerm",
+      "sys_d3_office_doc": "D3OfficeDocument",
+      "sys_d3_query_def": "D3QueryDefinition",
+      "sys_d3_studio_ai_gen": "D3StudioAiGen",
+      "sys_d3_studio_project": "D3StudioProject",
+      "sys_d3_superform_inst": "D3SuperFormInstance",
+      "sys_d3_teable_app": "D3TeableApp",
+      "sys_d3_wf_ai_orch": "D3WfAiOrchestration",
+      "sys_d3_workflow_instance": "D3WorkflowInstance",
+      "sys_d3_workflow_model": "D3WorkflowModel",
       "sys_d8_community_governance": "D8CommunityModeration",
       "sys_d8_content_governance": "D8Content",
       "sys_d8_exam_governance": "D8ExamGovernance",
       "sys_d8_knowledge_governance": "D8KnowledgeAsset",
       "sys_d8_qa_governance": "D8QaGovernance",
       "sys_dept": "Dept",
-      "sys_notice": "D2NoticePolicy",
+      "sys_exam_learning": "D2ExamRecord",
+      "sys_file_asset": "D2FileAsset",
+      "sys_im": "D2ImMessage",
+      "sys_info_content": "D2InfoContent",
+      "sys_meeting": "D2Meeting",
+      "sys_personal_space": "D2PersonalItem",
       "sys_post": "Position",
+      "sys_qa_community": "D2QaPost",
       "sys_role": "Role",
+      "sys_room_booking": "D2RoomBooking",
+      "sys_schedule": "D2Schedule",
       "sys_tenant": "Tenant",
       "sys_tenant_package": "TenantPackage",
       "sys_tenant_quota": "TenantQuota",
@@ -28,8 +51,8 @@
     }
   },
   "surfaces": {
-    "endpoints": 5585,
-    "frontendViews": 2712
+    "endpoints": 5699,
+    "frontendViews": 2714
   },
   "exemptionSummary": {
     "domain-owners": {
@@ -54,7 +77,7 @@
     },
     "platform-team": {
       "owner": "platform-team",
-      "count": 135,
+      "count": 143,
       "adr": "ADR-ONT-001"
     }
   },

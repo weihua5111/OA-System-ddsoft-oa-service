@@ -1,0 +1,264 @@
+{
+  "task": "W9-RUNTIME",
+  "runId": "20261225163530-7918b0",
+  "generatedAt": "2026-12-25T16:35:43+08:00",
+  "base": "127.0.0.1:8083",
+  "script": "scripts/ai-native/live_w9_runtime.py",
+  "status": "passed",
+  "assertions": {
+    "manifest_explicit_version_returns_spec_contract": true,
+    "manifest_unknown_version_rejected": true,
+    "evalops_action_reject_returns_200_not_500": true,
+    "evalops_run_structured_failed": true,
+    "evalops_run_row_persisted_in_db": true,
+    "task_delete_http_ok_no_s_tenant_id_error": true,
+    "task_parent_and_child_soft_deleted_in_db": true,
+    "form_design_created_for_delete_test": true,
+    "form_design_delete_creates_pending_card": true,
+    "form_design_delete_dual_review_approved": true,
+    "form_design_delete_invoke_success": true,
+    "form_design_del_flag_1_in_db": true
+  },
+  "steps": [
+    {
+      "step": "manifest_explicit_version_spec",
+      "request": "GET /action/manifest/collab.task.create?version=1.0.0",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 182.044,
+        "data": {
+          "_truncated": true,
+          "bytes": 1030,
+          "_preview": "{\"action\": \"collab.task.create\", \"version\": \"1.0.0\", \"object_type\": \"CollabTask\", \"display_name\": \"创建协作任务\", \"risk\": \"L2\", \"requires_confirmation\": false, \"requires_human_approval\": false, \"permissions\": [\"task:task:add\"], \"data_scope\": \"tenant_and_creator\", \"input_schema\": \"spec/schema/action/collab.task.create.input.json\", \"output_schema\": \"spec/schema/action/collab.task.create.output.json\", \"idempotency\": {\"strategy\": \"request_key\", \"ttl_seconds\": \"86400\"}, \"compensation\": \"collab.task.delete\", \"slo\": {\"p95_ms\": \"500\", \"p99_ms\": \"1500\", \"availability\": \"99.99%\"}, \"events\": [\"CollabTaskCreate"
+        }
+      }
+    },
+    {
+      "step": "manifest_unknown_version_rejected",
+      "request": "GET /action/manifest/collab.task.create?version=9.9.9",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_VERSION_NOT_FOUND] 未找到版本: collab.task.create@9.9.9",
+        "ms": 640.533,
+        "data": null
+      }
+    },
+    {
+      "step": "evalops_register_agent_suite",
+      "request": "POST /evalops/suites",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 181.982,
+        "data": {
+          "code": "w9-runtime-5f30405c",
+          "name": "W9 runtime action reject",
+          "targetType": "AGENT",
+          "targetVersion": "1.0.0",
+          "cases": "1",
+          "threshold": "0.9"
+        }
+      }
+    },
+    {
+      "step": "evalops_run_rejected_action_case",
+      "request": "POST /evalops/suites/w9-runtime-5f30405c/run",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 246.133,
+        "data": {
+          "_truncated": true,
+          "bytes": 838,
+          "_preview": "{\"runId\": \"74\", \"suiteCode\": \"w9-runtime-5f30405c\", \"targetType\": \"AGENT\", \"targetVersion\": \"1.0.0\", \"status\": \"FAILED\", \"score\": \"0.0000\", \"gatePassed\": false, \"report\": {\"total\": \"1\", \"passed\": \"0\", \"failed\": \"1\", \"threshold\": \"0.9000\", \"score\": \"0.0000\", \"executed\": \"1\", \"unexecuted\": \"0\", \"missingActual\": \"0\", \"suppliedActual\": \"0\", \"executionMode\": \"kernel_action_gateway_executor\"}, \"failures\": [{\"caseId\": \"a1\", \"input\": null, \"expected\": \"ok\", \"actual\": \"__EXECUTION_ERROR__:[ACTION_VERSION_NOT_FOUND] 未找到版本: collab.task.create@9.9.9\", \"reasonCode\": \"EXECUTION_ERROR\", \"detail\": \"[ACTION_VE"
+        }
+      }
+    },
+    {
+      "step": "evalops_db_readback",
+      "request": "SELECT sys_eval_run suite=w9-runtime-5f30405c",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "data": [
+          {
+            "run_id": 74,
+            "suite_code": "w9-runtime-5f30405c",
+            "status": "FAILED",
+            "gate_passed": false,
+            "failures_head": "[{\"dueAt\": \"2026-12-26T16:35:33.510412300\", \"input\": null, \"actual\": \"__EXECUTION_ERROR__:[ACTION_VERSION_NOT_FOUND] 未找到版本: collab.task.create@9.9.9\", \"caseId\": \"a1\", \"detail\": \"[ACTION_VERSION_NOT_FOUND] 未找到版本: collab.task.create@9.9.9\", \"status\": \"OPEN\", \"expected\": \"ok\", \"reasonCode\": \"EXECUTION_"
+          }
+        ]
+      }
+    },
+    {
+      "step": "task_create_parent",
+      "request": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 542.383,
+        "data": "442"
+      }
+    },
+    {
+      "step": "task_create_child",
+      "request": "POST /oa/task/create",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 166.282,
+        "data": "443"
+      }
+    },
+    {
+      "step": "task_delete_parent",
+      "request": "DELETE /oa/task/delete/442",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 219.969,
+        "data": null
+      }
+    },
+    {
+      "step": "task_db_readback",
+      "request": "SELECT collab_task id in (442,443)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "data": [
+          {
+            "id": 442,
+            "del_flag": 1,
+            "delete_by": 1
+          },
+          {
+            "id": 443,
+            "del_flag": 1,
+            "delete_by": 1
+          }
+        ]
+      }
+    },
+    {
+      "step": "form_design_create",
+      "request": "POST /admin/formDesign/formSave",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 67.689,
+        "data": "19"
+      }
+    },
+    {
+      "step": "form_design_delete_pending",
+      "request": "POST /action/invoke form.design.delete (no confirm)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 79.884,
+        "data": {
+          "_truncated": true,
+          "bytes": 668,
+          "_preview": "{\"status\": \"PENDING_CONFIRMATION\", \"hitlId\": \"29\", \"invocationId\": \"500\", \"confirmCode\": \"HITL-65e30778bfa37d943311\", \"action\": \"form.design.delete\", \"risk\": \"L4\", \"state\": \"WAIT_CONFIRM\", \"requiresHumanApproval\": true, \"dualReviewRequired\": true, \"expireTime\": \"2026-12-26 16:35:40\", \"confirmCard\": {\"displayName\": \"删除表单设计\", \"businessDefinition\": \"由创建人删除表单设计（写操作，需审批）\", \"risk\": \"L4\", \"parameters\": {\"id\": \"19\"}, \"effects\": [\"FormDesign state mutated by form.design.delete\", \"irreversible delete requires human approval and dual review\"], \"preconditions\": [\"tenant context present\", \"subject authenti"
+        }
+      }
+    },
+    {
+      "step": "form_design_delete_approve_1",
+      "request": "POST /action/hitl/29/confirm approver=300",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 51.175,
+        "data": {
+          "hitlId": "29",
+          "action": "form.design.delete",
+          "state": "WAIT_DUAL_REVIEW",
+          "risk": "L4"
+        }
+      }
+    },
+    {
+      "step": "form_design_delete_approve_2",
+      "request": "POST /action/hitl/29/confirm approver=301",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 82.059,
+        "data": {
+          "hitlId": "29",
+          "action": "form.design.delete",
+          "state": "APPROVED",
+          "risk": "L4"
+        }
+      }
+    },
+    {
+      "step": "form_design_delete_execute",
+      "request": "POST /action/invoke form.design.delete (approved code)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 190.584,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "500",
+          "action": "form.design.delete",
+          "version": "1.0.0",
+          "risk": "L4",
+          "idempotentReplay": false,
+          "confirmation": "CONFIRMED",
+          "result": {
+            "formId": "19",
+            "deleted": true
+          },
+          "policyDecisionId": "3319",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          }
+        }
+      }
+    },
+    {
+      "step": "form_design_db_readback",
+      "request": "SELECT form_design form_id=19",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "data": [
+          {
+            "form_id": 19,
+            "del_flag": 1,
+            "update_by": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "covers": [
+    "evalops action-case rejection returns structured FAILED run (no 500) + sys_eval_run row",
+    "collab.task.delete recursive CTE no s.tenant_id error + parent/child del_flag=1",
+    "form.design.delete L4 dual review + form_design.del_flag=1 in DB",
+    "explicit version manifest hits spec contract; unknown version rejected",
+    "confirm expired ESCALATED -> covered by live_d10302_e2e.py",
+    "digital employee rollback clears previous_* -> covered by live_d10801_lifecycle.py"
+  ]
+}

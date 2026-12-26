@@ -2,8 +2,8 @@
   "action": "d9-open-platform.create",
   "version": "1.0.0",
   "object_type": "D9OpenPlugin",
-  "display_name": "创建开放平台插件与MCP/A2A治理",
-  "business_definition": "以当前用户身份创建开放平台插件与MCP/A2A治理（写操作）",
+  "display_name": "安装开放平台插件",
+  "business_definition": "校验清单 HMAC 签名后安装开放平台插件并记录授权 scope（D9OpenPlugin），落 D9PluginInstalled 事件",
   "capability_type": "COMMAND",
   "risk": "L3",
   "requires_confirmation": true,
@@ -11,15 +11,16 @@
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:client:query"
+    "permission: system:client:edit",
+    "plugin not already installed",
+    "scopes within read:object/write:task/read:notice/notify:webhook"
   ],
   "effects": [
-    "D9OpenPlugin state mutated by d9-open-platform.create",
-    "emit D9OpenPluginCreated"
+    "D9OpenPlugin 写入 INSTALLED 插件记录与 granted_scopes（sys_d9_open_plugin）",
+    "emit D9PluginInstalled"
   ],
   "dry_run": true,
   "permissions": [
-    "system:client:query",
     "system:client:edit"
   ],
   "data_scope": "tenant",
@@ -35,13 +36,16 @@
     "availability": "99.99%"
   },
   "events": [
-    "D9OpenPluginCreated"
+    "D9PluginInstalled"
   ],
   "audit": {
     "required": true,
     "include_diff": true,
-    "pii_fields": []
+    "pii_fields": [
+      "secret",
+      "signature"
+    ]
   },
   "agent_allowed": true,
-  "compensation": "撤销本次 d9-open-platform.create 产生的变更并写入审计"
+  "compensation": "卸载本次安装的插件（置为 UNINSTALLED 或回滚版本）并写入审计"
 }

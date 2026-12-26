@@ -1,12 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "删除角色出参",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "deleted": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "已删除的角色ID列表"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

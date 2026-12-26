@@ -1,0 +1,49 @@
+{
+  "task": "D5-01-01",
+  "status": "passed",
+  "evidenceGrade": "E-A",
+  "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+  "evidenceConfidence": "high",
+  "verdict": "PASS",
+  "featureId": "D5-PM-CORE",
+  "checks": [
+    {
+      "name": "d5-ea-live-gate",
+      "ok": true,
+      "output": ""
+    }
+  ],
+  "measured": {
+    "actions": 3,
+    "actionLatenciesMs": {
+      "d50101.project.query": 183.01,
+      "d50101.project.plan.draft": 26.692,
+      "d50101.project.status.transit": 67.212
+    },
+    "dbRowsInTx": {
+      "d50101.project.query": 25,
+      "d50101.project.plan.draft": 25,
+      "d50101.project.status.transit": 2043
+    },
+    "outboxEvents": 1,
+    "gatewayInvocationRowsInTx": 2,
+    "goldenCases": 200,
+    "goldenPassed": 200,
+    "junitTests": 17,
+    "junitPassed": 17,
+    "httpClassicLatencyMs": 15.109,
+    "liveHttpActions": 3,
+    "liveHttpActionsOk": 3,
+    "liveHttpActionLatenciesMs": {
+      "d50101.project.query": 40.323,
+      "d50101.project.plan.draft": 25.48,
+      "d50101.project.status.transit": 23.851
+    },
+    "liveHttpAnalysisAnomalyOk": null,
+    "perfActionP95Ms": 51.135,
+    "zeroPollution": true
+  },
+  "transactionRolledBack": true,
+  "newEndpointsOn8083": true,
+  "verifiedAt": "2026-12-26T08:47:21+08:00"
+}

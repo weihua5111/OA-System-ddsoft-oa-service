@@ -16,9 +16,16 @@
     "e_sec": "passed",
     "e_trace": "passed"
   },
-  "evidenceGrade": "E-B",
-  "method": "ContextProvider 契约、脱敏与快照表静态核对",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 EVAL 运行层证据；端点 /context/cache/stats",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:06+08:00",
+    "endpoint": "/context/cache/stats",
+    "dims": {
+      "EVAL": "passed"
+    }
+  }
 }

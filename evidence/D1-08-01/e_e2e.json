@@ -1,6 +1,1199 @@
 {
   "task": "D1-08-01",
+  "check": "E-E2E 数字员工 Manifest、生命周期与回滚（真实 HTTP + psql 回读）",
   "status": "passed",
-  "lifecycle": "DRAFT->GRAY->ACTIVE->GRAY(upgrade)->ACTIVE(rollback); ACTIVE->DISABLED->GRAY; ->ARCHIVED",
-  "rollback": "previous manifest/version restored and rollbackVersion audited"
+  "timestamp": "2026-12-25T16:34:53+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10801_lifecycle.py",
+  "employeeCode": "live-de-life-1798187677",
+  "suiteCode": "golden-live-de-life-1798187677-v1",
+  "evalRunId": "73",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "executionKind": "live-http+psql-readback",
+  "steps": [
+    {
+      "step": "register_wildcard_rejected",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_PERMISSION_CEILING_INVALID] 禁止通配符且权限不能为空",
+        "ms": 212.24,
+        "data": null
+      }
+    },
+    {
+      "step": "register",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees",
+        "body": {
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "tokenBudget": 4000,
+            "costBudget": 0.5,
+            "timeBudgetMs": 30000
+          },
+          "rollbackVersion": "1.0.0"
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 414.25,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "DRAFT",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "tokenBudget": "4000",
+            "costBudget": "0.5",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:38"
+        }
+      }
+    },
+    {
+      "step": "get_after_register",
+      "request": {
+        "method": "GET",
+        "path": "/digital-employees/live-de-life-1798187677",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 225.29,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "DRAFT",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:38",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {}
+        }
+      }
+    },
+    {
+      "step": "onboard",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/onboard",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 387.91,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "GRAY",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:40",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {}
+        }
+      }
+    },
+    {
+      "step": "activate_blocked_without_eval",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/activate",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_EVAL_GATE_FAILED] 未通过评测门禁不得激活: no_eval_run",
+        "ms": 250.62,
+        "data": null
+      }
+    },
+    {
+      "step": "register_agent_eval_suite",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/suites",
+        "body": {
+          "code": "golden-live-de-life-1798187677-v1",
+          "name": "数字员工上线门禁-live-de-life-1798187677",
+          "targetType": "AGENT",
+          "targetVersion": "1.0.0",
+          "threshold": 1.0,
+          "cases": [
+            {
+              "id": "gate-c1",
+              "actionCode": "agent.task.create",
+              "args": {
+                "goal": "数字员工生命周期 E2E 门禁真实执行 live-de-life-1798187677",
+                "taskType": "de-e2e"
+              },
+              "expected": "",
+              "match": "notEmpty"
+            }
+          ]
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 388.74,
+        "data": {
+          "code": "golden-live-de-life-1798187677-v1",
+          "name": "数字员工上线门禁-live-de-life-1798187677",
+          "targetType": "AGENT",
+          "targetVersion": "1.0.0",
+          "cases": "1",
+          "threshold": "1.0"
+        }
+      }
+    },
+    {
+      "step": "run_agent_eval_suite",
+      "request": {
+        "method": "POST",
+        "path": "/evalops/suites/golden-live-de-life-1798187677-v1/run",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1799.44,
+        "data": {
+          "runId": "73",
+          "suiteCode": "golden-live-de-life-1798187677-v1",
+          "targetType": "AGENT",
+          "targetVersion": "1.0.0",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "1",
+            "passed": "1",
+            "failed": "0",
+            "threshold": "1.0000",
+            "score": "1.0000",
+            "executed": "1",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_action_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "c3943672113778464bbcea6363863aa39a27d588069bc8d5448f6446fef76c39"
+        }
+      }
+    },
+    {
+      "step": "ci_gate_after_eval_run",
+      "request": {
+        "method": "GET",
+        "path": "/evalops/gate?targetType=AGENT&targetVersion=1.0.0",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 740.2,
+        "data": {
+          "targetType": "AGENT",
+          "targetVersion": "1.0.0",
+          "allowed": true,
+          "runId": "73",
+          "reason": "eval_gate_passed",
+          "allChangesRequireEval": false,
+          "evalGateReusable": true,
+          "gateWiredPaths": [
+            "PromptSkill.approve",
+            "DigitalEmployee.transition(activate)",
+            "ModelGateway.registerEndpoint(ACTIVE)"
+          ],
+          "gatePendingPaths": [
+            "D3WfAiOrchestration.publish"
+          ],
+          "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+          "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+        }
+      }
+    },
+    {
+      "step": "activate_after_gate_passed",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/activate",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 710.83,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "ACTIVE",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:45",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {}
+        }
+      }
+    },
+    {
+      "step": "permission_check_allowed",
+      "request": {
+        "method": "GET",
+        "path": "/digital-employees/live-de-life-1798187677/permission-check",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 195.43,
+        "data": {
+          "code": "live-de-life-1798187677",
+          "status": "ACTIVE",
+          "allowed": true,
+          "ceiling": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "permission": "workflow.todo.list"
+        }
+      }
+    },
+    {
+      "step": "permission_check_denied",
+      "request": {
+        "method": "GET",
+        "path": "/digital-employees/live-de-life-1798187677/permission-check",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 340.77,
+        "data": {
+          "code": "live-de-life-1798187677",
+          "status": "ACTIVE",
+          "allowed": false,
+          "ceiling": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "permission": "system:config:edit"
+        }
+      }
+    },
+    {
+      "step": "upgrade_escalation_rejected",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/upgrade",
+        "body": {
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.2.0",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve",
+            "workflow.task.reject"
+          ],
+          "kpis": [
+            "accuracy>=0.90"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "tokenBudget": 4000,
+            "costBudget": 0.5,
+            "timeBudgetMs": 30000
+          },
+          "rollbackVersion": "1.0.0"
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_PERMISSION_ESCALATION_FORBIDDEN]",
+        "ms": 461.81,
+        "data": null
+      }
+    },
+    {
+      "step": "upgrade_narrowed",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/upgrade",
+        "body": {
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员 v1.1",
+          "owner": "oa-ai-platform",
+          "version": "1.1.0",
+          "permissions": [
+            "workflow.todo.list"
+          ],
+          "kpis": [
+            "accuracy>=0.90"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "tokenBudget": 4000,
+            "costBudget": 0.5,
+            "timeBudgetMs": 30000
+          },
+          "rollbackVersion": "1.0.0"
+        }
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 509.16,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员 v1.1",
+          "owner": "oa-ai-platform",
+          "version": "1.1.0",
+          "status": "GRAY",
+          "permissions": [
+            "workflow.todo.list"
+          ],
+          "kpis": [
+            "accuracy>=0.90"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.0.0",
+          "previousVersion": "1.0.0",
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:47",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90"
+            ],
+            "name": "live 生命周期校验员 v1.1",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.1.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "step": "rollback",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/rollback",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 314.67,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "GRAY",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.1.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:49",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {},
+          "rollbackStatusReason": "回滚后回到 GRAY；重新激活须再次通过评测门禁，不得因回滚直接上线"
+        }
+      }
+    },
+    {
+      "step": "disable",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/disable",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 575.58,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "DISABLED",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.1.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:50",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {}
+        }
+      }
+    },
+    {
+      "step": "archive",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/archive",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 244.07,
+        "data": {
+          "employeeId": "19",
+          "code": "live-de-life-1798187677",
+          "name": "live 生命周期校验员",
+          "owner": "oa-ai-platform",
+          "version": "1.0.0",
+          "status": "ARCHIVED",
+          "permissions": [
+            "workflow.todo.list",
+            "workflow.task.approve"
+          ],
+          "kpis": [
+            "accuracy>=0.90",
+            "human_override_available=true"
+          ],
+          "evalSuite": "golden-live-de-life-1798187677-v1",
+          "budget": {
+            "costBudget": "0.5",
+            "tokenBudget": "4000",
+            "timeBudgetMs": "30000"
+          },
+          "rollbackVersion": "1.1.0",
+          "previousVersion": null,
+          "createdAt": "2026-12-25 16:34:38",
+          "updatedAt": "2026-12-25 16:34:51",
+          "manifest": {
+            "code": "live-de-life-1798187677",
+            "kpis": [
+              "accuracy>=0.90",
+              "human_override_available=true"
+            ],
+            "name": "live 生命周期校验员",
+            "owner": "oa-ai-platform",
+            "budget": {
+              "costBudget": "0.5",
+              "tokenBudget": "4000",
+              "timeBudgetMs": "30000"
+            },
+            "version": "1.0.0",
+            "evalSuite": "golden-live-de-life-1798187677-v1",
+            "permissions": [
+              "workflow.todo.list",
+              "workflow.task.approve"
+            ],
+            "rollbackVersion": "1.0.0"
+          },
+          "previousManifest": {}
+        }
+      }
+    },
+    {
+      "step": "activate_from_archived_rejected",
+      "request": {
+        "method": "POST",
+        "path": "/digital-employees/live-de-life-1798187677/activate",
+        "body": null
+      },
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[DE_TRANSITION_INVALID] ARCHIVED -> activate",
+        "ms": 228.9,
+        "data": null
+      }
+    },
+    {
+      "step": "unauthenticated_catalog",
+      "request": {
+        "method": "GET",
+        "path": "/digital-employees",
+        "token": "invalid-token"
+      },
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源"
+      }
+    }
+  ],
+  "dbReadback": {
+    "afterRegister": {
+      "status": "DRAFT",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.0.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterOnboard": {
+      "status": "GRAY",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.0.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterBlockedActivate": {
+      "status": "GRAY",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.0.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterActivate": {
+      "status": "ACTIVE",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.0.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterEscalationAttempt": {
+      "status": "ACTIVE",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.0.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterUpgrade": {
+      "status": "GRAY",
+      "version": "1.1.0",
+      "previousVersion": "1.0.0",
+      "rollbackVersion": "1.0.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90"
+        ],
+        "name": "live 生命周期校验员 v1.1",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.1.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      }
+    },
+    "afterRollback": {
+      "status": "GRAY",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.1.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterDisable": {
+      "status": "DISABLED",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.1.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterArchive": {
+      "status": "ARCHIVED",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.1.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "afterInvalidTransition": {
+      "status": "ARCHIVED",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "rollbackVersion": "1.1.0",
+      "evalSuite": "golden-live-de-life-1798187677-v1",
+      "permissions": [
+        "workflow.todo.list",
+        "workflow.task.approve"
+      ],
+      "manifest": {
+        "code": "live-de-life-1798187677",
+        "kpis": [
+          "accuracy>=0.90",
+          "human_override_available=true"
+        ],
+        "name": "live 生命周期校验员",
+        "owner": "oa-ai-platform",
+        "budget": {
+          "costBudget": "0.5",
+          "tokenBudget": "4000",
+          "timeBudgetMs": "30000"
+        },
+        "version": "1.0.0",
+        "evalSuite": "golden-live-de-life-1798187677-v1",
+        "permissions": [
+          "workflow.todo.list",
+          "workflow.task.approve"
+        ],
+        "rollbackVersion": "1.0.0"
+      },
+      "previousManifest": {}
+    },
+    "evalRunRow": [
+      [
+        "73",
+        "golden-live-de-life-1798187677-v1",
+        "AGENT",
+        "1.0.0",
+        "PASSED",
+        "1.0000",
+        "t",
+        "{\"score\": \"1.0000\", \"total\": \"1\", \"failed\": \"0\", \"passed\": \"1\", \"executed\": \"1\", \"threshold\": \"1.0000\", \"unexecuted\": \"0\", \"executionMode\": \"kernel_action_gateway_executor\", \"missingActual\": \"0\", \"suppliedActual\": \"0\"}"
+      ]
+    ],
+    "evalRunReport": {
+      "score": "1.0000",
+      "total": "1",
+      "failed": "0",
+      "passed": "1",
+      "executed": "1",
+      "threshold": "1.0000",
+      "unexecuted": "0",
+      "executionMode": "kernel_action_gateway_executor",
+      "missingActual": "0",
+      "suppliedActual": "0"
+    }
+  },
+  "assertions": {
+    "wildcard_rejected": true,
+    "register_ok_draft": true,
+    "db_after_register_matches": true,
+    "get_ok_draft": true,
+    "onboard_ok_gray": true,
+    "activate_blocked_without_eval_gate": true,
+    "agent_suite_real_action_execution_passed": true,
+    "ci_gate_allowed_after_eval": true,
+    "activate_ok_active": true,
+    "permission_ceiling_allows_and_denies": true,
+    "upgrade_escalation_rejected_and_db_unchanged": true,
+    "upgrade_narrowed_gray": true,
+    "rollback_restores_version_and_stays_gray": true,
+    "rollback_clears_previous_version_and_manifest": true,
+    "disable_ok_disabled": true,
+    "archive_ok_archived": true,
+    "activate_from_archived_rejected": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "notCovered": [
+    "浏览器 UI E2E 未执行（本卡仅需 E-E2E 生命周期，采用真实 HTTP + DB 回读）",
+    "EvalOps AGENT 门禁套件经 ActionGateway 以 dry-run 模式真实执行（校验权限/策略/参数 Schema，不产生业务写副作用）",
+    "10 岗位的真实模型 Golden 评测见 D1-08-02（e_eval.json）；已评测结果回写 bootstrap manifest 的 evaluation 字段尚无 API，仍显示 NOT_EVALUATED",
+    "rollback 后 previous_version / previous_manifest_json 的置空由断言 rollback_clears_previous_version_and_manifest 经 psql 回读验证（W9 修复：updateById 跳过 null，改为显式 LambdaUpdateWrapper 置空）"
+  ],
+  "note": "唯一 code 后缀避免与历史运行数据冲突；所有响应为本次真实请求返回值，DB 回读来自 psql。"
 }

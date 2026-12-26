@@ -3,12 +3,11 @@
   "type": "object",
   "required": [],
   "properties": {
-    "bizKey": {
-      "type": "string"
-    },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

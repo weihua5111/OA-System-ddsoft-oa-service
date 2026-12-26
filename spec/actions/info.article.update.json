@@ -1,0 +1,45 @@
+{
+  "action": "info.article.update",
+  "version": "1.0.0",
+  "object_type": "D2InfoContent",
+  "display_name": "编辑信息文章",
+  "business_definition": "编辑本人创建的文章（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: community:group:add"
+  ],
+  "effects": [
+    "D2InfoContent state mutated by info.article.update"
+  ],
+  "dry_run": true,
+  "audience": [
+    "info_admin"
+  ],
+  "permissions": [
+    "community:group:add"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/info.article.update.input.json",
+  "output_schema": "spec/schema/action/info.article.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

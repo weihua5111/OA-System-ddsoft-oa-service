@@ -1,32 +1,17 @@
 {
   "object_type": "D9MobileWorkbench",
   "version": "1.0.0",
-  "display_name": "移动与企微工作台后端治理",
+  "display_name": "移动端/企微工作台同步投影",
   "module": "d9-mobile-workbench",
+  "table": "sys_d9_mobile_workbench",
   "primary_key": "id",
   "tenant_scoped": true,
   "sensitive_level": "INTERNAL",
   "properties": [
     {
       "name": "id",
-      "type": "uuid",
+      "type": "long",
       "required": true,
-      "pii": false
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "required": true,
-      "pii": false
-    },
-    {
-      "name": "status",
-      "type": "enum",
-      "required": true,
-      "values": [
-        "ACTIVE",
-        "ARCHIVED"
-      ],
       "pii": false
     },
     {
@@ -34,27 +19,106 @@
       "type": "string",
       "required": true,
       "pii": false
+    },
+    {
+      "name": "deviceId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "channel",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "MOBILE",
+        "WECOM",
+        "SYNC_ACK"
+      ],
+      "pii": false
+    },
+    {
+      "name": "entryType",
+      "type": "enum",
+      "required": false,
+      "values": [
+        "MESSAGE",
+        "TODO",
+        "APPROVAL",
+        "TASK",
+        "CALENDAR",
+        "SYNC"
+      ],
+      "pii": false
+    },
+    {
+      "name": "aggregateId",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "payload",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "syncCursor",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createdBy",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "createdAt",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "updatedAt",
+      "type": "datetime",
+      "required": false,
+      "pii": false
     }
   ],
   "states": [
-    "ACTIVE",
-    "ARCHIVED"
+    "ACKED"
   ],
-  "transitions": [
-    {
-      "from": "ACTIVE",
-      "to": "ARCHIVED",
-      "action": "d9-mobile-workbench.create"
-    }
-  ],
+  "transitions": [],
   "actions": [
     "d9-mobile-workbench.create"
   ],
   "events": [
-    "D9MobileWorkbenchCreated"
+    "D9MobileSynced"
   ],
   "context_providers": [
     "d9-mobile-workbench.context.standard"
   ],
+  "relations": [],
   "owner": "d9-multi-end-team"
 }

@@ -1,11 +1,24 @@
 {
   "task": "D0-05-02",
+  "check": "E-PERF",
   "status": "passed",
-  "guards": [
-    "MAX_MERGE_CHUNKS=10000",
-    "MAX_MERGED_FILE_SIZE=FileSecurityValidator.DEFAULT_MAX_REQUEST_SIZE",
-    "bounded merge loop",
-    "streaming chunk writes"
-  ],
-  "scope": "static guard and regression-test contract verification; load benchmark deferred to staging"
+  "endpoint": "/resource/oss/list",
+  "timestamp": "2026-12-24T23:21:00+08:00",
+  "concurrency": 2,
+  "iterations": 16,
+  "duration_ms": 2045.931,
+  "throughput_rps": 7.82,
+  "capacity_guard_429": 0,
+  "defect_5xx_or_timeout": 0,
+  "success_rate": 1.0,
+  "latency_ms": {
+    "p50": 17.358,
+    "p95": 183.912,
+    "p99": 183.912,
+    "min": 8.676,
+    "max": 183.912
+  },
+  "budget_p95_ms": 300.0,
+  "budget_p99_ms": 800.0,
+  "measurement": "真实多线程并发 HTTP 压测（8083 在线 Spring Boot 服务，Bearer 鉴权；429 按容量保护预期准入统计）"
 }

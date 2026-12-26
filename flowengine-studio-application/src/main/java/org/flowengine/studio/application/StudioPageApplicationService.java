@@ -1,5 +1,7 @@
 package org.flowengine.studio.application;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.studio.domain.NodePatchApplier;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -71,6 +74,7 @@ public class StudioPageApplicationService {
     /** 默认页面尺寸，新建页面未指定时使用 */
     private static final int DEFAULT_PAGE_WIDTH = 1440;
     private static final int DEFAULT_PAGE_HEIGHT = 900;
+    private static final ObjectMapper PATCH_JSON = new ObjectMapper();
 
     /**
      * 默认页面名，新建页面未指定名称时使用。
@@ -391,8 +395,128 @@ public class StudioPageApplicationService {
                     ", projectId=" + exist.getProjectId());
             throw e;
         }
+        return applyPatchAndSave(exist, revision, upsertsJson, deletes, viewJson, LoginHelper.getUserIdStr());
+    }
+
+    /**
+     * 显式身份页面保存入口：供 AI Action 在审批通过后以申请人身份执行。
+     * <p>
+     * 只覆盖显式传入的字段，沿用 {@link #update(StudioPage)} 的内容清洗、大小上限、
+     * 乐观锁与预览包缓存失效规则。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int updateOwned(String tenantId, Long userId, boolean admin, Long pageId, Integer revision,
+                           String pageName, Integer width, Integer height, String background, String content) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioPageApplicationService.updateOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (pageId == null) {
+            throw new ServiceException("页面ID不能为空");
+        }
+        StudioPage exist = studioPageRepository.selectById(pageId);
+        if (exist == null) {
+            throw new ServiceException("页面不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
         if (revision == null) {
-            log.debug("[StudioPage] 保存补丁失败: 缺少版本号, pageId=" + id);
+            throw new ServiceException("缺少版本号，无法保存");
+        }
+        if (pageName == null && width == null && height == null && background == null && content == null) {
+            throw new ServiceException("至少提供一个可修改字段");
+        }
+        if (pageName != null) {
+            String name = pageName.trim();
+            if (name.isEmpty()) {
+                throw new ServiceException("页面名称不能为空");
+            }
+            if (name.length() > 200) {
+                throw new ServiceException("页面名称不能超过 200 个字符");
+            }
+            pageName = name;
+        }
+        if (width != null && (width < 100 || width > 20_000)) {
+            throw new ServiceException("页面宽度必须在 100 到 20000 之间");
+        }
+        if (height != null && (height < 100 || height > 20_000)) {
+            throw new ServiceException("页面高度必须在 100 到 20000 之间");
+        }
+        if (background != null && background.length() > 255) {
+            throw new ServiceException("页面背景配置不能超过 255 个字符");
+        }
+        if (content != null) {
+            content = StudioPageContentSanitizer.stripRuntimeEvents(content);
+            if (content.length() > MAX_CONTENT_CHARS) {
+                throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
+            }
+        }
+        StudioPage entity = new StudioPage()
+                .setId(pageId)
+                .setRevision(revision)
+                .setPageName(pageName)
+                .setWidth(width)
+                .setHeight(height)
+                .setBackground(background)
+                .setContent(content)
+                .setUpdateBy(String.valueOf(userId));
+        int rows = studioPageRepository.updateWithRevision(entity);
+        if (rows == 0) {
+            throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
+        }
+        previewCacheInvalidator.evictProject(exist.getProjectId());
+        return revision + 1;
+    }
+
+    /**
+     * 显式身份页面补丁入口：把节点 upserts 与被删节点 id 合入现有 content，
+     * 复用与整页保存相同的内容清洗、大小上限、乐观锁与预览包缓存失效。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int patchOwned(String tenantId, Long userId, boolean admin, Long pageId, Integer revision,
+                          List<Map<String, Object>> upserts, List<String> deletes, Map<String, Object> view) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioPageApplicationService.patchOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (pageId == null) {
+            throw new ServiceException("页面ID不能为空");
+        }
+        StudioPage exist = studioPageRepository.selectById(pageId);
+        if (exist == null) {
+            throw new ServiceException("页面不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        if (revision == null) {
+            throw new ServiceException("缺少版本号，无法保存");
+        }
+        List<String> upsertsJson = serializeNodes(upserts);
+        String viewJson = serializeView(view);
+        Set<String> deleteIds = deletes == null ? Set.of() : new LinkedHashSet<>(deletes);
+        return applyPatchAndSave(exist, revision, upsertsJson, deleteIds, viewJson, String.valueOf(userId));
+    }
+
+    /**
+     * 显式身份读取页面：供版本快照等 AI 应用服务复用同一套租户/归属校验。
+     */
+    public StudioPage selectOwned(String tenantId, Long userId, boolean admin, Long pageId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioPageApplicationService.selectOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        if (pageId == null) {
+            throw new ServiceException("页面ID不能为空");
+        }
+        StudioPage page = studioPageRepository.selectById(pageId);
+        if (page == null) {
+            throw new ServiceException("页面不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(page.getProjectId(), userId, admin);
+        return page;
+    }
+
+    private int applyPatchAndSave(StudioPage exist, Integer revision, List<String> upsertsJson,
+                                  Set<String> deletes, String viewJson, String operator) {
+        if (revision == null) {
             throw new ServiceException("缺少版本号，无法保存");
         }
         List<String> safeUpserts = upsertsJson == null ? List.of() : upsertsJson;
@@ -401,29 +525,58 @@ public class StudioPageApplicationService {
         try {
             merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes, viewJson);
         } catch (IllegalArgumentException e) {
-            log.debug("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + id + ", error=" + e.getMessage());
+            log.debug("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + exist.getId() + ", error=" + e.getMessage());
             throw new ServiceException("保存补丁失败: " + e.getMessage());
         }
         merged = StudioPageContentSanitizer.stripRuntimeEvents(merged);
         if (merged.length() > MAX_CONTENT_CHARS) {
-            log.debug("[StudioPage] 保存补丁失败: 页面内容过大, pageId=" + id +
-                    ", contentLength=" + merged.length() + ", maxAllowed=" + MAX_CONTENT_CHARS);
+            log.debug("[StudioPage] 保存补丁失败: 页面内容过大, pageId=" + exist.getId()
+                    + ", contentLength=" + merged.length() + ", maxAllowed=" + MAX_CONTENT_CHARS);
             throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
         }
         StudioPage entity = new StudioPage();
-        entity.setId(id);
+        entity.setId(exist.getId());
         entity.setRevision(revision);
         entity.setContent(merged);
-        entity.setUpdateBy(LoginHelper.getUserIdStr());
+        entity.setUpdateBy(operator);
         int rows = studioPageRepository.updateWithRevision(entity);
         if (rows == 0) {
-            log.debug("[StudioPage] 保存补丁失败: 乐观锁冲突, pageId=" + id +
-                    ", clientRevision=" + revision + ", dbRevision=" + exist.getRevision());
+            log.debug("[StudioPage] 保存补丁失败: 乐观锁冲突, pageId=" + exist.getId()
+                    + ", clientRevision=" + revision + ", dbRevision=" + exist.getRevision());
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
-        log.debug("[StudioPage] 保存补丁成功: pageId=" + id + ", newRevision=" + (revision + 1));
+        log.debug("[StudioPage] 保存补丁成功: pageId=" + exist.getId() + ", newRevision=" + (revision + 1));
         previewCacheInvalidator.evictProject(exist.getProjectId());
         return revision + 1;
+    }
+
+    private static List<String> serializeNodes(List<Map<String, Object>> upserts) {
+        if (upserts == null || upserts.isEmpty()) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>(upserts.size());
+        for (Map<String, Object> node : upserts) {
+            if (node == null) {
+                continue;
+            }
+            try {
+                out.add(PATCH_JSON.writeValueAsString(node));
+            } catch (JsonProcessingException e) {
+                throw new ServiceException("节点补丁序列化失败: " + e.getOriginalMessage());
+            }
+        }
+        return out;
+    }
+
+    private static String serializeView(Map<String, Object> view) {
+        if (view == null || view.isEmpty()) {
+            return null;
+        }
+        try {
+            return PATCH_JSON.writeValueAsString(view);
+        } catch (JsonProcessingException e) {
+            throw new ServiceException("视口参数序列化失败: " + e.getOriginalMessage());
+        }
     }
 
     /**

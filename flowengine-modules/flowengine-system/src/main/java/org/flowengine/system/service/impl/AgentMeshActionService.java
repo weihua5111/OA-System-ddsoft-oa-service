@@ -12,6 +12,7 @@ import org.flowengine.system.domain.SysMeshAgent;
 import org.flowengine.system.domain.SysMeshCollab;
 import org.flowengine.system.mapper.SysMeshAgentMapper;
 import org.flowengine.system.mapper.SysMeshCollabMapper;
+import org.flowengine.system.service.ActionGatewayActionPort;
 import org.flowengine.system.service.AgentMeshActionPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,11 @@ public class AgentMeshActionService implements AgentMeshActionPort {
     private final SysMeshAgentMapper agentMapper;
     private final SysMeshCollabMapper collabMapper;
     private final ObjectMapper objectMapper;
+    /** 交接必须真正执行目标 Action：统一走 Action 网关（Manifest/权限/Policy/风险/幂等/审计）。 */
+    private final ActionGatewayActionPort actionGateway;
+
+    /** 支持的协作场景：只允许使用 spec/mapping/action-capability.json 中已映射的真实能力码。 */
+    private static final List<String> SUPPORTED_SCENARIOS = List.of("approval", "task", "meeting");
 
     @Override
     public Map<String, Object> registerAgent(Map<String, Object> body) {
@@ -47,6 +53,10 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         a.setName(str(body.get("name")) == null ? code : str(body.get("name")));
         List<String> caps = list(body.get("capabilities"));
         List<String> perms = list(body.get("permissions"));
+        // 与 D1-08-01 数字员工口径一致：禁止 * 通配，权限必须是显式能力码。
+        if (caps.contains("*") || perms.contains("*")) {
+            throw new ServiceException("[MESH_WILDCARD_FORBIDDEN] 能力与权限禁止使用 * 通配，必须显式声明能力码");
+        }
         a.setCapabilities(write(caps));
         a.setPermissions(write(perms));
         a.setOwner(str(body.get("owner")) == null ? "platform" : str(body.get("owner")));
@@ -64,10 +74,10 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         for (SysMeshAgent a : activeAgents()) {
             if (!"ACTIVE".equals(a.getStatus())) continue;
             if (capability != null && !capability.isBlank() && !parseList(a.getCapabilities()).contains(capability)) continue;
-            if (action != null && !action.isBlank() && !canPerform(a, action)) continue;
+            // 能力匹配但无该动作权限的 Agent 仍然返回，并用 actionAllowed=false 显式标注（不静默丢弃）。
             Map<String, Object> m = agentView(a);
             m.put("matchedCapability", capability);
-            m.put("actionAllowed", action == null || canPerform(a, action));
+            m.put("actionAllowed", action == null || action.isBlank() || canPerform(a, action));
             out.add(m);
         }
         return out;
@@ -79,8 +89,9 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         String tenantId = TenantIsolationGuard.requireTenantId();
         if (goal == null || goal.isBlank()) throw new ServiceException("[MESH_GOAL_REQUIRED]");
         String sc = scenario == null ? "" : scenario.toLowerCase();
-        if (!List.of("approval", "contract", "ticket").contains(sc)) {
-            throw new ServiceException("[MESH_SCENARIO_UNSUPPORTED] 支持 approval/contract/ticket");
+        if (!SUPPORTED_SCENARIOS.contains(sc)) {
+            throw new ServiceException("[MESH_SCENARIO_UNSUPPORTED] 支持 " + String.join("/", SUPPORTED_SCENARIOS)
+                + "；合同/工单域本轮无已映射能力码，不允许用虚构能力码编排");
         }
         ensureDefaultAgents(tenantId);
         SysMeshCollab c = new SysMeshCollab();
@@ -102,30 +113,29 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         collabMapper.insert(c);
         List<Object[]> steps = switch (sc) {
             case "approval" -> List.of(
-                new Object[]{"approval.classify", "approval.classify", "approver-agent"},
-                new Object[]{"policy.evaluate", "policy.evaluate", "policy-agent"},
-                new Object[]{"approval.resolve", "approval.resolve", "approver-agent"});
-            case "contract" -> List.of(
-                new Object[]{"contract.parse", "contract.parse", "contract-agent"},
-                new Object[]{"contract.review", "contract.review", "contract-agent"},
-                new Object[]{"contract.resolve", "contract.resolve", "contract-agent"});
+                new Object[]{"workflow.todo.list", "workflow.todo.list", "approver-agent"},
+                new Object[]{"workflow.inst.detail", "workflow.inst.detail", "policy-agent"},
+                new Object[]{"workflow.task.approve", "workflow.task.approve", "approver-agent"});
+            case "task" -> List.of(
+                new Object[]{"collab.task.list", "collab.task.list", "task-agent"},
+                new Object[]{"collab.task.detail", "collab.task.detail", "task-agent"},
+                new Object[]{"collab.task.status.update", "collab.task.status.update", "task-agent"});
             default -> List.of(
-                new Object[]{"ticket.classify", "ticket.classify", "ticket-agent"},
-                new Object[]{"ticket.dispatch", "ticket.dispatch", "ticket-agent"},
-                new Object[]{"ticket.resolve", "ticket.resolve", "ticket-agent"});
+                new Object[]{"meeting.list", "meeting.list", "meeting-agent"},
+                new Object[]{"meeting.detail", "meeting.detail", "meeting-agent"},
+                new Object[]{"meeting.participant.list", "meeting.participant.list", "meeting-agent"});
         };
         for (Object[] st : steps) {
             String capability = String.valueOf(st[0]), action = String.valueOf(st[1]);
-            SysMeshAgent target = pickAgent(capability, action);
+            String preferred = String.valueOf(st[2]);
+            SysMeshAgent target = pickAgent(capability, action, preferred);
             if (target == null) {
                 escalate(c, "no_capable_agent:" + capability);
                 return getCollab(c.getCollabId());
             }
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("goal", goal);
-            payload.put("capability", capability);
-            payload.put("agent", target.getCode());
-            payload.put("action", action);
+            // 入参必须符合目标动作的 input_schema（additionalProperties=false），
+            // 不能把 goal/capability/agent 等编排元数据混进业务入参，否则网关按 ACTION_SCHEMA_INVALID 拒绝。
+            Map<String, Object> payload = meshActionArgs(action, goal, c.getCollabId());
             if (!handoffInternal(c, target.getCode(), action, "msg_" + UUID.randomUUID(), payload)) {
                 return getCollab(c.getCollabId());
             }
@@ -226,6 +236,12 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         long sameEdge = path.stream().filter(p -> p instanceof Map<?, ?> pm
             && Objects.equals(str(pm.get("to")), toCode) && Objects.equals(str(pm.get("action")), action)).count();
         if (sameEdge >= 2) { escalate(c, "loop_guard:repeated_handoff"); return false; }
+        // 真正执行目标 Action：走 Action 网关，未注册/无权限/Policy 拒绝一律升级人工，不允许只记边不执行。
+        Map<String, Object> gw = executeTargetAction(c, to, action, messageId, payload);
+        if ("FAILED".equals(String.valueOf(gw.get("status")))) {
+            escalate(c, "gateway_denied:" + action + ":" + gw.get("code"));
+            return false;
+        }
         Map<String, Object> edge = new LinkedHashMap<>();
         edge.put("seq", c.getHops() + 1);
         edge.put("from", c.getCurrentAgent());
@@ -233,6 +249,10 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         edge.put("action", action);
         edge.put("messageId", messageId);
         edge.put("status", "DONE");
+        edge.put("executionMode", "DRY_RUN".equals(String.valueOf(gw.get("status"))) ? "dry-run" : "execute");
+        edge.put("gatewayStatus", gw.get("status"));
+        edge.put("gatewayCode", gw.get("code"));
+        edge.put("invocationId", gw.get("invocationId"));
         path.add(edge);
         List<Object> items = new ArrayList<>(parseList(bb.get("items")));
         Map<String, Object> item = new LinkedHashMap<>();
@@ -240,6 +260,7 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         item.put("agent", toCode);
         item.put("action", action);
         item.put("payload", payload);
+        item.put("gateway", gw);
         items.add(item);
         bb.put("items", items);
         if (messageId != null) seen.add(messageId);
@@ -254,6 +275,37 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         return true;
     }
 
+    /**
+     * 交接即执行：payload.execute=true 时真实执行（走网关风险/HITL/幂等/审计），
+     * 否则按 dry-run 只做 Manifest/权限/Policy/Schema 校验与影响预览。
+     * 网关未装配或抛错一律如实返回 FAILED，由上层升级人工。
+     */
+    private Map<String, Object> executeTargetAction(SysMeshCollab c, SysMeshAgent to, String action,
+                                                   String messageId, Map<String, Object> payload) {
+        if (actionGateway == null) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("status", "FAILED");
+            out.put("code", "MESH_GATEWAY_UNAVAILABLE");
+            out.put("message", "Action 网关未装配，交接不允许只记录不执行");
+            return out;
+        }
+        Map<String, Object> args = new LinkedHashMap<>(payload == null ? Map.of() : payload);
+        Object executeFlag = args.remove("execute");
+        boolean execute = Boolean.TRUE.equals(executeFlag);
+        String requestKey = "mesh-" + c.getCollabId() + "-" + (messageId == null ? UUID.randomUUID() : messageId);
+        try {
+            Map<String, Object> r = actionGateway.invoke(action, null, args, requestKey,
+                "agent-mesh:" + to.getCode(), true, null, !execute);
+            return r == null ? Map.of("status", "FAILED", "code", "MESH_GATEWAY_EMPTY") : r;
+        } catch (Exception e) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("status", "FAILED");
+            out.put("code", "MESH_GATEWAY_ERROR");
+            out.put("message", String.valueOf(e.getMessage()));
+            return out;
+        }
+    }
+
     private void escalate(SysMeshCollab c, String reason) {
         c.setStatus("WAITING_HUMAN");
         c.setEscalation(reason);
@@ -261,23 +313,59 @@ public class AgentMeshActionService implements AgentMeshActionPort {
         touch(c);
     }
 
-    private SysMeshAgent pickAgent(String capability, String action) {
-        for (SysMeshAgent a : activeAgents()) {
+    /**
+     * 干跑编排入参：严格按目标动作契约的 input_schema 构造。
+     * startCollab 阶段为 dry-run（只做 Manifest/权限/策略/Schema 预检、零副作用），
+     * 尚无真实业务 ID，因此详情/动作类步骤使用带协作编号的字符串占位标识；
+     * 真正执行需调用 handoff 并传 payload.execute=true 与真实入参。
+     */
+    private Map<String, Object> meshActionArgs(String action, String goal, Long collabId) {
+        String ref = "mesh-" + collabId;
+        String opinion = goal == null ? "" : goal;
+        if (opinion.length() > 500) opinion = opinion.substring(0, 500);
+        return switch (action) {
+            case "workflow.todo.list", "collab.task.list", "meeting.list" -> Map.of("limit", 10);
+            case "workflow.inst.detail" -> Map.of("instId", ref);
+            case "workflow.task.approve" -> Map.of("taskId", ref, "opinion", opinion);
+            case "collab.task.detail", "meeting.detail", "meeting.participant.list" -> Map.of("id", ref);
+            case "collab.task.status.update" -> Map.of("id", ref, "status", 3, "reason", opinion);
+            default -> Map.of();
+        };
+    }
+
+    private SysMeshAgent pickAgent(String capability, String action, String preferredCode) {
+        List<SysMeshAgent> all = activeAgents();
+        if (preferredCode != null && !preferredCode.isBlank()) {
+            for (SysMeshAgent a : all) {
+                if (preferredCode.equals(a.getCode()) && "ACTIVE".equals(a.getStatus())
+                    && parseList(a.getCapabilities()).contains(capability) && canPerform(a, action)) return a;
+            }
+        }
+        for (SysMeshAgent a : all) {
             if ("ACTIVE".equals(a.getStatus()) && parseList(a.getCapabilities()).contains(capability) && canPerform(a, action)) return a;
         }
         return null;
     }
 
     private boolean canPerform(SysMeshAgent a, String action) {
-        List<Object> perms = parseList(a.getPermissions());
-        return perms.contains("*") || perms.contains(action);
+        if (action == null || action.isBlank()) return false;
+        // 不再接受 * 通配：权限必须是显式能力码（与 D1-08-01 数字员工权限上限口径一致）。
+        return parseList(a.getPermissions()).contains(action);
     }
 
     private void ensureDefaultAgents(String tenantId) {
-        seed(tenantId, "approver-agent", "审批数字员工", List.of("approval.classify", "approval.resolve"), List.of("approval.classify", "approval.resolve"));
-        seed(tenantId, "policy-agent", "策略数字员工", List.of("policy.evaluate"), List.of("policy.evaluate"));
-        seed(tenantId, "contract-agent", "合同法务数字员工", List.of("contract.parse", "contract.review", "contract.resolve"), List.of("contract.parse", "contract.review", "contract.resolve"));
-        seed(tenantId, "ticket-agent", "工单数字员工", List.of("ticket.classify", "ticket.dispatch", "ticket.resolve"), List.of("ticket.classify", "ticket.dispatch", "ticket.resolve"));
+        seed(tenantId, "approver-agent", "审批数字员工",
+            List.of("workflow.todo.list", "workflow.inst.detail", "workflow.task.approve"),
+            List.of("workflow.todo.list", "workflow.inst.detail", "workflow.task.approve"));
+        seed(tenantId, "policy-agent", "策略数字员工",
+            List.of("workflow.inst.detail", "workflow.initiated.list"),
+            List.of("workflow.inst.detail", "workflow.initiated.list"));
+        seed(tenantId, "task-agent", "任务协管数字员工",
+            List.of("collab.task.list", "collab.task.detail", "collab.task.status.update"),
+            List.of("collab.task.list", "collab.task.detail", "collab.task.status.update"));
+        seed(tenantId, "meeting-agent", "会议数字员工",
+            List.of("meeting.list", "meeting.detail", "meeting.participant.list"),
+            List.of("meeting.list", "meeting.detail", "meeting.participant.list"));
     }
 
     private void seed(String tenantId, String code, String name, List<String> caps, List<String> perms) {

@@ -1,19 +1,178 @@
 {
   "task": "D1-03-02",
+  "check": "E-CONTRACT 幂等/补偿",
+  "runId": "20261225163604",
+  "generatedAt": "2026-12-25T16:36:07+08:00",
+  "startedAt": "2026-12-25T16:36:04+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10302_e2e.py",
   "status": "passed",
-  "idempotency": {
-    "strategy": "request_key",
-    "scope": "(tenant_id, request_key)",
-    "conflictCode": "ACTION_IDEMPOTENCY_CONFLICT",
-    "replayFlag": "idempotentReplay"
+  "executionKind": "live_http_e2e",
+  "assertions": {
+    "pending_created": true,
+    "executed_success": true,
+    "replay_returns_idempotent": true,
+    "digest_mismatch_rejected": true,
+    "compensation_requires_original_args": true,
+    "compensation_rejects_mismatched_args": true,
+    "compensation_completed": true,
+    "compensation_really_reopened_task": true
   },
-  "compensation": {
-    "source": "manifest.compensation",
-    "endpoint": "POST /action/invocation/{id}/compensate",
-    "onlySuccessful": true
-  },
-  "dryRun": {
-    "noSideEffects": true,
-    "noIdempotencyRecord": true
-  }
+  "steps": [
+    {
+      "step": "l3_invoke_without_confirm_code",
+      "request": "POST /action/invoke collab.task.complete (no confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 311.5,
+        "data": {
+          "status": "PENDING_CONFIRMATION",
+          "hitlId": "30",
+          "invocationId": "501",
+          "confirmCode": "HITL-858e8f12dddeb932f124",
+          "action": "collab.task.complete",
+          "risk": "L3",
+          "state": "WAIT_CONFIRM",
+          "requiresHumanApproval": true,
+          "dualReviewRequired": false,
+          "expireTime": "2026-12-26 16:36:09",
+          "confirmCard": {
+            "displayName": "完成协作任务",
+            "businessDefinition": "以当前登录员工身份执行完成协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计",
+            "risk": "L3",
+            "parameters": {
+              "taskId": "444"
+            },
+            "effects": [
+              "CollabTask state mutated by collab.task.complete",
+              "emit CollabTaskCompleted"
+            ],
+            "preconditions": [
+              "tenant context present",
+              "subject authenticated",
+              "permission: task:task:finish"
+            ],
+            "dryRunSupported": true
+          }
+        }
+      }
+    },
+    {
+      "step": "l3_invoke_with_approved_confirm_code",
+      "request": "POST /action/invoke collab.task.complete (approved confirmCode)",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1042.07,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "501",
+          "action": "collab.task.complete",
+          "version": "1.0.0",
+          "risk": "L3",
+          "idempotentReplay": false,
+          "confirmation": "CONFIRMED",
+          "result": {
+            "success": true,
+            "taskId": "444",
+            "status": "COMPLETED"
+          },
+          "policyDecisionId": "3323",
+          "policy": "legacy.rbac@1.0.0",
+          "obligations": {
+            "dataScope": "ALL",
+            "maskFields": [],
+            "requireHitl": false
+          },
+          "eventsPublished": [
+            "CollabTaskCompleted"
+          ]
+        }
+      }
+    },
+    {
+      "step": "idempotent_replay_same_request_key",
+      "request": "POST /action/invoke same requestKey & args",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 500.2,
+        "data": {
+          "status": "SUCCESS",
+          "invocationId": "501",
+          "action": "collab.task.complete",
+          "version": "1.0.0",
+          "risk": "L3",
+          "idempotentReplay": true,
+          "resultDigest": "e439aa7e51a5c1a6b5c885c5859ba5745283a41045bd95036a68ef56973df827",
+          "message": "幂等重放：相同 request_key 不重复执行业务"
+        }
+      }
+    },
+    {
+      "step": "same_request_key_different_args_should_conflict",
+      "request": "POST /action/invoke same requestKey different args",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 177.34,
+        "data": {
+          "status": "FAILED",
+          "code": "ACTION_IDEMPOTENCY_CONFLICT",
+          "message": "request_key 复用且参数摘要不一致"
+        }
+      }
+    },
+    {
+      "step": "compensate_without_args_should_be_rejected",
+      "request": "POST /action/invocation/{id}/compensate empty body",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_COMPENSATION_ARGS_REQUIRED] 调用单只存参数摘要不存原文（不落 PII），补偿须回传原调用入参并通过摘要校验",
+        "ms": 157.25,
+        "data": null
+      }
+    },
+    {
+      "step": "compensate_with_mismatched_args_should_be_rejected",
+      "request": "POST /action/invocation/{id}/compensate mismatched args",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_COMPENSATION_ARGS_MISMATCH] 回传参数与原调用摘要不一致，拒绝补偿",
+        "ms": 122.18,
+        "data": null
+      }
+    },
+    {
+      "step": "compensate_successful_invocation",
+      "request": "POST /action/invocation/{id}/compensate original args",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 444.42,
+        "data": {
+          "invocationId": "501",
+          "action": "collab.task.complete",
+          "compensation": "collab.task.unfinish",
+          "status": "COMPENSATED",
+          "argsDigestVerified": true,
+          "result": {
+            "success": true,
+            "taskId": "444",
+            "status": "3",
+            "statusName": "进行中"
+          }
+        }
+      }
+    }
+  ],
+  "measurement": "同一 request_key 重复调用 /action/invoke 校验幂等重放与参数摘要冲突；调用 /action/invocation/{id}/compensate 校验缺参拒绝、参数摘要不一致拒绝、回传原参数后真实执行补偿（任务状态重开为 3）"
 }

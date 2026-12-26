@@ -1,0 +1,89 @@
+{
+  "task": "STUDIO-S3",
+  "title": "Studio 画布/组件/素材/模板/变量集合/变量/事件 Action",
+  "completed_at": "2026-12-25",
+  "status": "passed",
+  "batches": [
+    {
+      "batch": "S3a",
+      "actions": [
+        "studio.canvas.list",
+        "studio.canvas.create",
+        "studio.canvas.update",
+        "studio.canvas.sort",
+        "studio.canvas.delete",
+        "studio.component.detail",
+        "studio.component.create",
+        "studio.component.update",
+        "studio.component.delete",
+        "studio.asset.register",
+        "studio.asset.delete"
+      ],
+      "write_actions": 9,
+      "read_actions": 2,
+      "verification": {
+        "flowengine-studio-application": "114 tests, 0 failures",
+        "StudioActionCapabilitiesTest": "12 tests, 0 failures",
+        "flowengine-server related": "52 tests, 0 failures",
+        "spec_lint": "PASS",
+        "postgresql_schema_read_only": "studio_canvas 13 cols, studio_component 14 cols, studio_asset 15 cols; schema check log PASS"
+      }
+    },
+    {
+      "batch": "S3b",
+      "actions": [
+        "studio.template.list",
+        "studio.template.create",
+        "studio.template.delete",
+        "studio.token.collection.list",
+        "studio.token.collection.create",
+        "studio.token.collection.update",
+        "studio.token.collection.delete",
+        "studio.variable.list",
+        "studio.variable.save",
+        "studio.event.list",
+        "studio.event.save"
+      ],
+      "write_actions": 7,
+      "read_actions": 4,
+      "verification": {
+        "flowengine-studio-application": "127 tests, 0 failures",
+        "StudioActionCapabilitiesTest": "16 tests, 0 failures",
+        "flowengine-server related": "54 tests, 0 failures",
+        "spec_lint": "PASS",
+        "postgresql_schema_read_only": "fe_studio_template 16 cols, studio_token_collection 14 cols, studio_variable 16 cols, studio_event 17 cols; schema check log PASS"
+      }
+    }
+  ],
+  "implementation": {
+    "explicit_identity": "所有写 Action 均通过应用服务 *Owned(tenantId,userId,admin,...) 以申请人身份执行；网关只做参数解析、输出投影与事务边界",
+    "permission": "读 Action 使用 studio:template:list；写 Action 使用 studio:template:save / studio:template:delete；统一进入 WRITE 审批链",
+    "validation": [
+      "画布名称/尺寸/背景校验，乐观锁 revision 冲突保护，项目至少保留一张画布，排序先全量校验后写入",
+      "组件主节点唯一性校验（自然键 [project_id, main_node_id]），长度上限与数据库 VARCHAR(64)/VARCHAR(200) 对齐",
+      "素材类型枚举、URL/MIME/名称长度与数据库列宽对齐，素材仅登记引用元信息不做上传",
+      "模板名称/范围/内容长度校验，删除前全量存在性校验，避免部分成功",
+      "变量集合归属校验、内置只读集合禁止改名/删除、修复 deleteByIds 未实际删除的既有缺陷",
+      "变量/事件批量保存先校验项目归属与页面归属，显式身份写入 create_by/update_by，删除走逻辑删除"
+    ]
+  },
+  "bug_fixes": [
+    "StudioTokenCollectionApplicationService.deleteByIds 原先只做权限与只读校验但从未调用 repository.deleteByIds，已修复并补充单测",
+    "StudioAssetApplicationService 长度上限与真实库列宽对齐：名称 255、fileUrl 1000、mimeType 128；补充 MIME 长度校验",
+    "StudioComponentApplicationService 增加 mainNodeId 64 字符上限校验，与数据库 VARCHAR(64) 对齐",
+    "新增 StudioTemplateRepository.selectByIds 支持删除前按 ID 全量校验"
+  ],
+  "evidence_files": [
+    "evidence/HARDENING/e_studio_s3_resource_actions.json",
+    "evidence/HARDENING/studio_s3a_app_tests.log",
+    "evidence/HARDENING/studio_s3a_capability_tests.log",
+    "evidence/HARDENING/studio_s3a_server_tests.log",
+    "evidence/HARDENING/studio_s3a_spec_lint.log",
+    "evidence/HARDENING/studio_s3a_pg_schema_check.log",
+    "evidence/HARDENING/studio_s3b_app_tests.log",
+    "evidence/HARDENING/studio_s3b_capability_tests.log",
+    "evidence/HARDENING/studio_s3b_server_tests.log",
+    "evidence/HARDENING/studio_s3b_spec_lint.log",
+    "evidence/HARDENING/studio_s3b_pg_schema_check.log"
+  ]
+}

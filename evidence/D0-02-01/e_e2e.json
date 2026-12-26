@@ -1,37 +1,25 @@
 {
   "task": "D0-02-01",
+  "check": "E-E2E",
   "status": "passed",
-  "method": "classic controller route preservation + controller delegation contract verification",
-  "classicEndpointsPreserved": {
-    "dept": [
-      "GET /system/dept/list",
-      "POST /system/dept",
-      "PUT /system/dept",
-      "DELETE /system/dept/{deptId}"
-    ],
-    "post": [
-      "GET /system/post/list",
-      "POST /system/post",
-      "PUT /system/post",
-      "DELETE /system/post/{postIds}"
-    ],
-    "user": [
-      "GET /system/user/list",
-      "POST /system/user",
-      "PUT /system/user",
-      "PUT /system/user/authRole"
-    ],
-    "role": [
-      "GET /system/role/list",
-      "POST /system/role",
-      "PUT /system/role/dataScope",
-      "PUT /system/role/authUser/selectAll"
-    ]
+  "endpoint": "/system/dept/list",
+  "method": "GET",
+  "timestamp": "2026-12-24T23:20:57+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 14.225,
+    "response_bytes": 4806
   },
-  "pages": [
-    "/system/dept",
-    "/system/post",
-    "/system/user",
-    "/system/role"
-  ]
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

@@ -36,6 +36,12 @@ public class AiModelController {
     private final WaStreamExecutor streamExecutor;
 
     @SaCheckPermission("ai:provider:list")
+    @GetMapping("/protocols")
+    public R<List<Map<String, Object>>> protocols() {
+        return R.ok(service.supportedProtocols());
+    }
+
+    @SaCheckPermission("ai:provider:list")
     @GetMapping("/providers")
     public R<List<Map<String, Object>>> providers() {
         return R.ok(service.providers(AiContexts.current()));

@@ -1,0 +1,193 @@
+{
+  "generatedAt": "2026-12-25T01:38:53+08:00",
+  "makefile": "Makefile",
+  "makeAvailable": false,
+  "blocked": [
+    "本机未安装 GNU make（make 不在 PATH），无法执行 make 侧做运行级对账；本报告的 make 侧结论来自 Makefile 静态解析"
+  ],
+  "targets": [
+    {
+      "target": "ai-native-tests",
+      "makefileModule": "unittest",
+      "makefileScript": null,
+      "makefileArgs": "discover -s scripts/ai-native/tests -p \"test_*.py\" -v",
+      "makefileGuards": [],
+      "cmd": {
+        "exists": true,
+        "path": "scripts/ai-native/ai-native-tests.cmd",
+        "script": null,
+        "module": "unittest",
+        "forwardsArgs": false,
+        "hasTaskArg": false,
+        "hasGuard": false
+      },
+      "problems": [],
+      "run": {
+        "target": "ai-native-tests",
+        "command": "cmd /c scripts/ai-native/ai-native-tests.cmd",
+        "exitCode": 0,
+        "expectedNonZeroGuard": false,
+        "ok": true,
+        "stdoutTail": [],
+        "stderrTail": [
+          "Ran 11 tests in 13.869s",
+          "",
+          "OK"
+        ]
+      }
+    },
+    {
+      "target": "coverage",
+      "makefileModule": null,
+      "makefileScript": "scripts/ai-native/coverage.py",
+      "makefileArgs": "",
+      "makefileGuards": [],
+      "cmd": {
+        "exists": true,
+        "path": "scripts/ai-native/coverage.cmd",
+        "script": "coverage.py",
+        "module": null,
+        "forwardsArgs": true,
+        "hasTaskArg": false,
+        "hasGuard": false
+      },
+      "problems": [],
+      "run": {
+        "target": "coverage",
+        "command": "cmd /c scripts/ai-native/coverage.cmd",
+        "exitCode": 0,
+        "expectedNonZeroGuard": false,
+        "ok": true,
+        "stdoutTail": [
+          "[coverage] features=33 core=3 endpoints=72/5699 permissions=1688/1688 tables=40/1164",
+          "[coverage] AI-Native score=100.0 action=1.0 object=1.0 policy=1.0 event=1.0 parity=1.0 aiEntry=1.0",
+          "[coverage] permissionRegistry total=1688 featureBound=1688 policyBound=1688 dataScopeBound=1688 unmapped=0 unknown=0",
+          "[coverage] PASS"
+        ],
+        "stderrTail": []
+      }
+    },
+    {
+      "target": "inventory",
+      "makefileModule": null,
+      "makefileScript": "scripts/ai-native/inventory.py",
+      "makefileArgs": "",
+      "makefileGuards": [],
+      "cmd": {
+        "exists": true,
+        "path": "scripts/ai-native/inventory.cmd",
+        "script": "inventory.py",
+        "module": null,
+        "forwardsArgs": true,
+        "hasTaskArg": false,
+        "hasGuard": false
+      },
+      "problems": [],
+      "run": {
+        "target": "inventory",
+        "command": "cmd /c scripts/ai-native/inventory.cmd",
+        "exitCode": 0,
+        "expectedNonZeroGuard": false,
+        "ok": true,
+        "stdoutTail": [
+          "[inventory] endpoints=5699 permissions=1688 tables=1164 frontendViews=2714 -> D:\\dev\\ddsoft-oa-service\\spec\\inventory\\current.json"
+        ],
+        "stderrTail": []
+      }
+    },
+    {
+      "target": "new-feature",
+      "makefileModule": null,
+      "makefileScript": "scripts/ai-native/new_feature.py",
+      "makefileArgs": "$(ARGS)",
+      "makefileGuards": [
+        "@test -n \"$(ARGS)\" || (echo \"ARGS is required\" && exit 1)"
+      ],
+      "cmd": {
+        "exists": true,
+        "path": "scripts/ai-native/new-feature.cmd",
+        "script": "new_feature.py",
+        "module": null,
+        "forwardsArgs": true,
+        "hasTaskArg": false,
+        "hasGuard": true
+      },
+      "problems": [],
+      "run": {
+        "target": "new-feature",
+        "command": "cmd /c scripts/ai-native/new-feature.cmd",
+        "exitCode": 1,
+        "expectedNonZeroGuard": true,
+        "ok": true,
+        "stdoutTail": [
+          "ARGS is required"
+        ],
+        "stderrTail": []
+      }
+    },
+    {
+      "target": "spec-lint",
+      "makefileModule": null,
+      "makefileScript": "scripts/ai-native/spec_lint.py",
+      "makefileArgs": "",
+      "makefileGuards": [],
+      "cmd": {
+        "exists": true,
+        "path": "scripts/ai-native/spec-lint.cmd",
+        "script": "spec_lint.py",
+        "module": null,
+        "forwardsArgs": true,
+        "hasTaskArg": false,
+        "hasGuard": false
+      },
+      "problems": [],
+      "run": {
+        "target": "spec-lint",
+        "command": "cmd /c scripts/ai-native/spec-lint.cmd",
+        "exitCode": 0,
+        "expectedNonZeroGuard": false,
+        "ok": true,
+        "stdoutTail": [
+          "[spec-lint] WARN: D3-TEABLE-APP: N-14 声明 pending，但自动校验已通过（压测冒烟证据齐全）；可更新为 passed",
+          "[spec-lint] WARN: D3-QUERY-DEF: N-14 声明 pending，但自动校验已通过（压测冒烟证据齐全）；可更新为 passed",
+          "[spec-lint] WARN: D3-OFFICE-DOC: N-14 声明 pending，但自动校验已通过（压测冒烟证据齐全）；可更新为 passed",
+          "[spec-lint] WARN: D3-DESKTOP-SYNC: N-14 声明 pending，但自动校验已通过（压测冒烟证据齐全）；可更新为 passed",
+          "[spec-lint] PASS"
+        ],
+        "stderrTail": []
+      }
+    },
+    {
+      "target": "verify",
+      "makefileModule": null,
+      "makefileScript": "scripts/ai-native/verify.py",
+      "makefileArgs": "--task $(TASK)",
+      "makefileGuards": [
+        "@test -n \"$(TASK)\" || (echo \"TASK is required, e.g. make verify TASK=GS-03\" && exit 1)"
+      ],
+      "cmd": {
+        "exists": true,
+        "path": "scripts/ai-native/verify.cmd",
+        "script": "verify.py",
+        "module": null,
+        "forwardsArgs": false,
+        "hasTaskArg": true,
+        "hasGuard": true
+      },
+      "problems": [],
+      "run": {
+        "target": "verify",
+        "command": "cmd /c scripts/ai-native/verify.cmd D2-07-01",
+        "exitCode": 0,
+        "expectedNonZeroGuard": false,
+        "ok": true,
+        "stdoutTail": [
+          "[verify:D2-07-01] PASS d20701-d2",
+          "[verify:D2-07-01] PASSED"
+        ],
+        "stderrTail": []
+      }
+    }
+  ],
+  "red": false
+}

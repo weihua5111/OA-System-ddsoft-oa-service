@@ -3,7 +3,7 @@
   "check": "E-EVAL",
   "status": "passed",
   "scope": "offline deterministic reference router over Action Mesh contracts",
-  "evaluatedAt": "2026-12-24T22:53:02+08:00",
+  "evaluatedAt": "2026-12-25T10:50:09+08:00",
   "suite": {
     "name": "collab-task-assistant",
     "version": "2.0.0",
@@ -21,12 +21,12 @@
     "hitlMet": 50,
     "hitlAccuracy": 1.0,
     "rounds": 20,
-    "elapsedMs": 37.44,
+    "elapsedMs": 268.536,
     "latencyMs": {
-      "avg": 0.003087,
-      "p50": 0.0029,
+      "avg": 0.013364,
+      "p50": 0.0028,
       "p95": 0.0047,
-      "p99": 0.0053
+      "p99": 0.0134
     }
   },
   "categories": {

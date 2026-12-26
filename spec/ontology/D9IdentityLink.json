@@ -1,21 +1,47 @@
 {
   "object_type": "D9IdentityLink",
   "version": "1.0.0",
-  "display_name": "统一身份适配与映射审计",
+  "display_name": "统一身份映射",
   "module": "d9-identity-federation",
+  "table": "sys_d9_identity_link",
   "primary_key": "id",
   "tenant_scoped": true,
   "sensitive_level": "INTERNAL",
   "properties": [
     {
       "name": "id",
-      "type": "uuid",
+      "type": "long",
       "required": true,
       "pii": false
     },
     {
-      "name": "title",
+      "name": "tenantId",
       "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "provider",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "WECOM",
+        "DINGTALK",
+        "FEISHU",
+        "SMS",
+        "EMAIL"
+      ],
+      "pii": false
+    },
+    {
+      "name": "externalId",
+      "type": "string",
+      "required": true,
+      "pii": true
+    },
+    {
+      "name": "userId",
+      "type": "long",
       "required": true,
       "pii": false
     },
@@ -25,25 +51,43 @@
       "required": true,
       "values": [
         "ACTIVE",
-        "ARCHIVED"
+        "UNBOUND"
       ],
       "pii": false
     },
     {
-      "name": "tenantId",
+      "name": "boundBy",
+      "type": "long",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "boundAt",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "unboundAt",
+      "type": "datetime",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "requestKey",
       "type": "string",
-      "required": true,
+      "required": false,
       "pii": false
     }
   ],
   "states": [
     "ACTIVE",
-    "ARCHIVED"
+    "UNBOUND"
   ],
   "transitions": [
     {
-      "from": "ACTIVE",
-      "to": "ARCHIVED",
+      "from": "UNBOUND",
+      "to": "ACTIVE",
       "action": "d9-identity-federation.create"
     }
   ],
@@ -51,10 +95,11 @@
     "d9-identity-federation.create"
   ],
   "events": [
-    "D9IdentityLinkCreated"
+    "D9IdentityLinked"
   ],
   "context_providers": [
     "d9-identity-federation.context.standard"
   ],
+  "relations": [],
   "owner": "d9-multi-end-team"
 }

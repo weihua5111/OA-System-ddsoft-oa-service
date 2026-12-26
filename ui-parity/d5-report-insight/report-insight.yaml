@@ -1,0 +1,15 @@
+suite: d5-report-insight-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50501-report-query
+    classic: "/pm/reports"
+    agentAction: d50501.report.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50501-report-summary
+    classic: "/pm/reports"
+    agentAction: d50501.report.summary
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50501-report-subscribe
+    classic: "/indicator/subscribe"
+    agentAction: d50501.report.subscribe
+    assert: [draft_preview_equal, audit_present, event_present]

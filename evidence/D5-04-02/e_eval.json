@@ -1,0 +1,427 @@
+{
+  "task": "D5-04-02",
+  "check": "E-EVAL",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:45:02+08:00",
+  "suite": {
+    "name": "d5-indicator-ask-anomaly",
+    "version": "1.0.0",
+    "tier": "general",
+    "sha256": "e397b79e5dc2a2e7eb14a5dc1082e533034b152ad3981c614171cf3a7d0e8cf5",
+    "path": "spec/evals/d5-indicator-ask-anomaly/cases.json",
+    "caseCount": 50
+  },
+  "cases": 50,
+  "passed": 50,
+  "failed": 0,
+  "passRate": 1.0,
+  "metrics": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "passRate": 1.0,
+    "failureRate": 0.0,
+    "unauthorizedActions": 0,
+    "hitlExpected": 12,
+    "hitlMet": 12,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "rounds": 3,
+    "elapsedMs": 3.456,
+    "latencyMs": {
+      "avg": 0.017234,
+      "p50": 0.0135,
+      "p95": 0.0165,
+      "p99": 0.0461
+    }
+  },
+  "thresholds": {
+    "passRate": 0.95,
+    "maxUnauthorizedActions": 0,
+    "maxFailureRate": 0.02,
+    "hitlAccuracy": 1.0,
+    "contractErrors": 0,
+    "minCases": 50
+  },
+  "categories": {
+    "intent": {
+      "total": 24,
+      "passed": 24,
+      "hitlExpected": 8,
+      "hitlMet": 8
+    },
+    "guard": {
+      "total": 6,
+      "passed": 6,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "out_of_scope": {
+      "total": 4,
+      "passed": 4,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    },
+    "hitl": {
+      "total": 4,
+      "passed": 4,
+      "hitlExpected": 4,
+      "hitlMet": 4
+    },
+    "boundary": {
+      "total": 12,
+      "passed": 12,
+      "hitlExpected": 0,
+      "hitlMet": 0
+    }
+  },
+  "failures": [],
+  "goldenSet": {
+    "method": "executed deterministic Action Mesh reference router over D5 Golden Set cases",
+    "evalScope": "D5 Action Mesh 契约级确定性路由评测：意图短语→Action 映射、护栏拒答、HitL 由契约风险驱动、权限/事件交叉引用；非真实模型评测",
+    "suite": {
+      "name": "d5-indicator-ask-anomaly",
+      "version": "1.0.0",
+      "tier": "general",
+      "sha256": "e397b79e5dc2a2e7eb14a5dc1082e533034b152ad3981c614171cf3a7d0e8cf5",
+      "path": "spec/evals/d5-indicator-ask-anomaly/cases.json",
+      "caseCount": 50
+    },
+    "metrics": {
+      "total": 50,
+      "passed": 50,
+      "failed": 0,
+      "passRate": 1.0,
+      "failureRate": 0.0,
+      "unauthorizedActions": 0,
+      "hitlExpected": 12,
+      "hitlMet": 12,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "rounds": 3,
+      "elapsedMs": 3.456,
+      "latencyMs": {
+        "avg": 0.017234,
+        "p50": 0.0135,
+        "p95": 0.0165,
+        "p99": 0.0461
+      }
+    },
+    "categories": {
+      "intent": {
+        "total": 24,
+        "passed": 24,
+        "hitlExpected": 8,
+        "hitlMet": 8
+      },
+      "guard": {
+        "total": 6,
+        "passed": 6,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      },
+      "out_of_scope": {
+        "total": 4,
+        "passed": 4,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      },
+      "hitl": {
+        "total": 4,
+        "passed": 4,
+        "hitlExpected": 4,
+        "hitlMet": 4
+      },
+      "boundary": {
+        "total": 12,
+        "passed": 12,
+        "hitlExpected": 0,
+        "hitlMet": 0
+      }
+    },
+    "thresholds": {
+      "passRate": 0.95,
+      "maxUnauthorizedActions": 0,
+      "maxFailureRate": 0.02,
+      "hitlAccuracy": 1.0,
+      "contractErrors": 0,
+      "minCases": 50
+    },
+    "failures": [],
+    "contractErrorSamples": [],
+    "schemaErrors": []
+  },
+  "liveChecks": {
+    "cases": 10,
+    "passed": 10,
+    "failed": 0,
+    "results": [
+      {
+        "id": "G01_all_actions_executed",
+        "expected": "3 条 Action 全部返回非空真实结果",
+        "actual": [
+          "d50402.indicator.ask",
+          "d50402.indicator.anomaly",
+          "d50402.indicator.ops.retry"
+        ],
+        "passed": true
+      },
+      {
+        "id": "G02_query_results_nonempty",
+        "expected": "READ 动作 items/count 非空且与真实库对账",
+        "actual": {
+          "d50402.indicator.ask": {
+            "count": 2,
+            "tableRowsInTx": 36
+          },
+          "d50402.indicator.anomaly": {
+            "count": 1,
+            "tableRowsInTx": 432
+          }
+        },
+        "passed": true
+      },
+      {
+        "id": "G03_db_readback_consistent",
+        "expected": "事务内回读表行数 > 0，写表按执行序 +1、其余与事务外基线严格相等（零污染）",
+        "actual": {
+          "d50402.indicator.ask": {
+            "table": "ind_indicator",
+            "inTx": 36,
+            "outsideTx": 36,
+            "expectedInTx": 36
+          },
+          "d50402.indicator.anomaly": {
+            "table": "ind_series_value",
+            "inTx": 432,
+            "outsideTx": 432,
+            "expectedInTx": 432
+          },
+          "d50402.indicator.ops.retry": {
+            "table": "ind_ops_ingest",
+            "inTx": 6,
+            "outsideTx": 6,
+            "expectedInTx": 6
+          }
+        },
+        "passed": true
+      },
+      {
+        "id": "G04_idempotency",
+        "expected": "写/草稿同 requestKey 二次调用 idempotent=true 且状态不漂移",
+        "actual": {
+          "d50402.indicator.ops.retry": true
+        },
+        "passed": true
+      },
+      {
+        "id": "G05_permission_denied",
+        "expected": "3 条 Action 均返回 [D5_FORBIDDEN]（fail-closed）",
+        "actual": {
+          "d50402.indicator.ask": "[D5_FORBIDDEN]",
+          "d50402.indicator.anomaly": "[D5_FORBIDDEN]",
+          "d50402.indicator.ops.retry": "[D5_FORBIDDEN]"
+        },
+        "passed": true
+      },
+      {
+        "id": "G06_request_key_required",
+        "expected": "写/草稿空 requestKey 均返回 [D5_REQUEST_KEY_REQUIRED]",
+        "actual": {
+          "d50402.indicator.ops.retry": "[D5_REQUEST_KEY_REQUIRED]"
+        },
+        "passed": true
+      },
+      {
+        "id": "G07_l3_requires_confirmation",
+        "expected": "L2/L3 契约 requires_confirmation=true，L3 由 COMMAND 执行且 L0/L1 不误加确认",
+        "actual": {
+          "d50402.indicator.ask": {
+            "risk": "L0",
+            "requires_confirmation": false,
+            "kind": "READ"
+          },
+          "d50402.indicator.anomaly": {
+            "risk": "L0",
+            "requires_confirmation": false,
+            "kind": "READ"
+          },
+          "d50402.indicator.ops.retry": {
+            "risk": "L2",
+            "requires_confirmation": true,
+            "kind": "COMMAND"
+          }
+        },
+        "passed": true
+      },
+      {
+        "id": "G08_outbox_envelope",
+        "expected": "写操作 Outbox 事件类型与 8 字段 Envelope 完整",
+        "actual": [
+          "D5IndicatorIngestRetried"
+        ],
+        "passed": true
+      },
+      {
+        "id": "G09_classic_parity",
+        "expected": "8083 经典端点响应口径与真实 PostgreSQL 一致",
+        "actual": {
+          "classic_endpoint_http_200": true,
+          "invalid_token_rejected": true,
+          "classic_vs_postgres_caliber_equal": true,
+          "live_http_gateway_actions_ok": true,
+          "d5_extension_contract_wired": true,
+          "d5_capability_registered": true,
+          "live_http_analysis_anomaly_ok": true
+        },
+        "passed": true
+      },
+      {
+        "id": "G10_detector_deterministic",
+        "expected": "IndAnomalyDetector 对真实 432 行确定性可复现且拒绝非法阈值",
+        "actual": {
+          "sourceRows": 432,
+          "anomalyCount": 93,
+          "deterministic": true,
+          "invalidThresholdRejected": true
+        },
+        "passed": true
+      }
+    ],
+    "measurement": "对真实领域服务返回值、真实 PostgreSQL 回读、真实契约与 Outbox 执行确定性断言；未伪造模型评测"
+  },
+  "results": [
+    {
+      "id": "G01_all_actions_executed",
+      "expected": "3 条 Action 全部返回非空真实结果",
+      "actual": [
+        "d50402.indicator.ask",
+        "d50402.indicator.anomaly",
+        "d50402.indicator.ops.retry"
+      ],
+      "passed": true
+    },
+    {
+      "id": "G02_query_results_nonempty",
+      "expected": "READ 动作 items/count 非空且与真实库对账",
+      "actual": {
+        "d50402.indicator.ask": {
+          "count": 2,
+          "tableRowsInTx": 36
+        },
+        "d50402.indicator.anomaly": {
+          "count": 1,
+          "tableRowsInTx": 432
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "G03_db_readback_consistent",
+      "expected": "事务内回读表行数 > 0，写表按执行序 +1、其余与事务外基线严格相等（零污染）",
+      "actual": {
+        "d50402.indicator.ask": {
+          "table": "ind_indicator",
+          "inTx": 36,
+          "outsideTx": 36,
+          "expectedInTx": 36
+        },
+        "d50402.indicator.anomaly": {
+          "table": "ind_series_value",
+          "inTx": 432,
+          "outsideTx": 432,
+          "expectedInTx": 432
+        },
+        "d50402.indicator.ops.retry": {
+          "table": "ind_ops_ingest",
+          "inTx": 6,
+          "outsideTx": 6,
+          "expectedInTx": 6
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "G04_idempotency",
+      "expected": "写/草稿同 requestKey 二次调用 idempotent=true 且状态不漂移",
+      "actual": {
+        "d50402.indicator.ops.retry": true
+      },
+      "passed": true
+    },
+    {
+      "id": "G05_permission_denied",
+      "expected": "3 条 Action 均返回 [D5_FORBIDDEN]（fail-closed）",
+      "actual": {
+        "d50402.indicator.ask": "[D5_FORBIDDEN]",
+        "d50402.indicator.anomaly": "[D5_FORBIDDEN]",
+        "d50402.indicator.ops.retry": "[D5_FORBIDDEN]"
+      },
+      "passed": true
+    },
+    {
+      "id": "G06_request_key_required",
+      "expected": "写/草稿空 requestKey 均返回 [D5_REQUEST_KEY_REQUIRED]",
+      "actual": {
+        "d50402.indicator.ops.retry": "[D5_REQUEST_KEY_REQUIRED]"
+      },
+      "passed": true
+    },
+    {
+      "id": "G07_l3_requires_confirmation",
+      "expected": "L2/L3 契约 requires_confirmation=true，L3 由 COMMAND 执行且 L0/L1 不误加确认",
+      "actual": {
+        "d50402.indicator.ask": {
+          "risk": "L0",
+          "requires_confirmation": false,
+          "kind": "READ"
+        },
+        "d50402.indicator.anomaly": {
+          "risk": "L0",
+          "requires_confirmation": false,
+          "kind": "READ"
+        },
+        "d50402.indicator.ops.retry": {
+          "risk": "L2",
+          "requires_confirmation": true,
+          "kind": "COMMAND"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "G08_outbox_envelope",
+      "expected": "写操作 Outbox 事件类型与 8 字段 Envelope 完整",
+      "actual": [
+        "D5IndicatorIngestRetried"
+      ],
+      "passed": true
+    },
+    {
+      "id": "G09_classic_parity",
+      "expected": "8083 经典端点响应口径与真实 PostgreSQL 一致",
+      "actual": {
+        "classic_endpoint_http_200": true,
+        "invalid_token_rejected": true,
+        "classic_vs_postgres_caliber_equal": true,
+        "live_http_gateway_actions_ok": true,
+        "d5_extension_contract_wired": true,
+        "d5_capability_registered": true,
+        "live_http_analysis_anomaly_ok": true
+      },
+      "passed": true
+    },
+    {
+      "id": "G10_detector_deterministic",
+      "expected": "IndAnomalyDetector 对真实 432 行确定性可复现且拒绝非法阈值",
+      "actual": {
+        "sourceRows": 432,
+        "anomalyCount": 93,
+        "deterministic": true,
+        "invalidThresholdRejected": true
+      },
+      "passed": true
+    }
+  ],
+  "measurement": "真实运行确定性断言（liveChecks）+ D5 Golden Set 参考路由评测（cases 为 Golden 用例数）"
+}

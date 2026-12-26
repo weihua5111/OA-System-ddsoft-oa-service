@@ -1,8 +1,8 @@
 {
   "task": "D0-09-01",
   "status": "passed",
-  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T12:07:47+08:00",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-24T23:26:32+08:00",
   "checks": [
     {
       "name": "d0901-open-api",
@@ -10,9 +10,19 @@
       "output": "open API key lifecycle and webhook governance verified; hashed secrets, constant-time verify, dead letter"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "开放接口端点、Key 生命周期与安全契约静态核对",
-  "evidenceConfidence": "medium",
+  "evidenceSummary": {
+    "e_contract": "passed",
+    "e_doc": "passed",
+    "e_sec": "passed",
+    "e_trace": "passed"
+  },
+  "evidenceGrade": "E-A",
+  "method": "真实执行 --task --task D0-09-01（退出码 0，PASSED）+ 8083 在线服务运行态核对",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:26:06+08:00",
+    "verify": "PASSED"
+  }
 }

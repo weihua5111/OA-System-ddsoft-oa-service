@@ -1,6 +1,8 @@
 {
   "task": "D3-04-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
   "invariant": "字段迁移须提供 from/to 映射并留存 before 快照以支持回滚",
   "events": [
     "D3AvueConfigSaved",

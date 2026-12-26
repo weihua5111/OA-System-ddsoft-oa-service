@@ -1,0 +1,14 @@
+{
+  "term": "d5_risk_mitigation",
+  "version": "1.0.0",
+  "display_name": "D5 风险应对",
+  "definition": "记录风险应对策略与状态迁移的确定性写操作，写审计与 Outbox",
+  "metric_refs": [
+    "d5.pm.budget.execution_rate"
+  ],
+  "related_object_types": [
+    "D5PmRisk",
+    "D5PmBudgetItem"
+  ],
+  "owner": "ai-native-team"
+}

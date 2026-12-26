@@ -1,6 +1,8 @@
 {
   "task": "D3-08-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
   "invariant": "OnlyOffice 回调须校验签名，AI 修改需人工修订确认，版本递增可追溯",
   "events": [
     "D3OfficeSaved",

@@ -30,60 +30,15 @@ jobs:
           python3 scripts/ai-native/half_done_scan.py --self-test
       - name: Run AI-native gate self-tests
         run: python3 -m unittest discover -s scripts/ai-native/tests -p "test_*.py" -v
-      - name: Verify completed Wave 0-gate tasks
-        run: |
-          python3 scripts/ai-native/verify.py --task GS-03
-          python3 scripts/ai-native/verify.py --task D10-09-01
-          python3 scripts/ai-native/verify.py --task GS-02
-      - name: Verify D1-03 Action Manifest / OaActionGateway / HITL
-        run: |
-          python3 scripts/ai-native/verify.py --task D1-03-01
-          python3 scripts/ai-native/verify.py --task D1-03-02
-          python3 scripts/ai-native/verify.py --task D1-03-03
-      - name: Verify D2 tasks
-        run: |
-          python3 scripts/ai-native/verify.py --task D2-01-01
-          python3 scripts/ai-native/verify.py --task D2-02-01
-          python3 scripts/ai-native/verify.py --task D2-03-01
-          python3 scripts/ai-native/verify.py --task D2-04-01
-          python3 scripts/ai-native/verify.py --task D2-05-01
-          python3 scripts/ai-native/verify.py --task D2-05-02
-          python3 scripts/ai-native/verify.py --task D2-06-01
-          python3 scripts/ai-native/verify.py --task D2-07-01
-          python3 scripts/ai-native/verify.py --task D2-08-01
-          python3 scripts/ai-native/verify.py --task D2-09-01
-          python3 scripts/ai-native/verify.py --task D2-10-01
-          python3 scripts/ai-native/verify.py --task D2-10-02
-      - name: Verify D3 tasks
-        run: |
-          python3 scripts/ai-native/verify.py --task D3-01-01
-          python3 scripts/ai-native/verify.py --task D3-01-02
-          python3 scripts/ai-native/verify.py --task D3-01-03
-          python3 scripts/ai-native/verify.py --task D3-02-01
-          python3 scripts/ai-native/verify.py --task D3-02-02
-          python3 scripts/ai-native/verify.py --task D3-03-01
-          python3 scripts/ai-native/verify.py --task D3-04-01
-          python3 scripts/ai-native/verify.py --task D3-05-01
-          python3 scripts/ai-native/verify.py --task D3-05-02
-          python3 scripts/ai-native/verify.py --task D3-06-01
-          python3 scripts/ai-native/verify.py --task D3-07-01
-          python3 scripts/ai-native/verify.py --task D3-08-01
-          python3 scripts/ai-native/verify.py --task D3-09-01
-      - name: Verify D8 tasks
-        run: |
-          python3 scripts/ai-native/verify.py --task D8-01-01
-          python3 scripts/ai-native/verify.py --task D8-02-01
-          python3 scripts/ai-native/verify.py --task D8-03-01
-          python3 scripts/ai-native/verify.py --task D8-04-01
-          python3 scripts/ai-native/verify.py --task D8-05-01
-      - name: Verify D10 engineering, quality, security and OSS gates
-        run: |
-          python3 scripts/ai-native/verify.py --task D10-01-01
-          python3 scripts/ai-native/verify.py --task D10-02-01
-          python3 scripts/ai-native/verify.py --task D10-03-01
-          python3 scripts/ai-native/verify.py --task D10-04-01
-          python3 scripts/ai-native/verify.py --task D10-05-01
-          python3 scripts/ai-native/verify.py --task D10-06-01
-          python3 scripts/ai-native/verify.py --task D10-07-01
-          python3 scripts/ai-native/verify.py --task D10-08-01
-          python3 scripts/ai-native/verify.py --task D10-09-01
+      - name: Wave 0 gate (G1-G9, blocking)
+        run: python3 scripts/ai-native/wave0_gate.py
+      - name: Evidence grade vs task claim consistency (blocking)
+        run: python3 scripts/ai-native/evidence_claim_check.py
+      - name: Evaluation regression gate (offline Golden Sets, blocking)
+        run: python3 scripts/ai-native/eval_gate.py
+      - name: Slice definitions vs runtime capabilities (blocking)
+        run: python3 scripts/ai-native/slice_check.py
+      # 20261226-chenweihua：原先 9 个 step 逐个调 verify.py --task（45 个任务），与本地 make verify 两套清单；
+      # 现统一收口为 make verify-ci = spec-lint + status-check（单一状态源）+ CI_VERIFY_TASKS 全量校验。
+      - name: Makefile verify-ci (spec + status source + 45 task verifiers)
+        run: make verify-ci

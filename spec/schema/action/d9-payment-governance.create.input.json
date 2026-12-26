@@ -2,13 +2,42 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "required": [
-    "title"
+    "orderNo",
+    "amountCents",
+    "channel"
   ],
   "properties": {
-    "title": {
+    "orderNo": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 300
+      "maxLength": 64,
+      "description": "商户订单号，长度不超过 64"
+    },
+    "amountCents": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "订单金额（分），必须大于 0"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "WECHAT_PAY",
+        "ALIPAY",
+        "OFFLINE",
+        "BANK_TRANSFER"
+      ],
+      "description": "支付渠道白名单"
+    },
+    "aiOriginated": {
+      "type": "boolean",
+      "default": true,
+      "description": "是否由 AI 发起；为 true 时订单强制 hitlRequired=true，缺省 true"
+    },
+    "requestKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "幂等键（1~128 字符），可空，缺省由执行器生成"
     }
   },
   "additionalProperties": false

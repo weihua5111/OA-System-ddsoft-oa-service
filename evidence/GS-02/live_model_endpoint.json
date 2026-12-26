@@ -1,0 +1,39 @@
+{
+  "task": "GS-02",
+  "check": "E-EVAL-live model endpoint registration",
+  "generatedAt": "2026-12-25T10:02:37+08:00",
+  "endpointCode": "gs02-live-model-20261225100237",
+  "provider": "aliyun-dashscope",
+  "model": "deepseek-v4.1-flash-1214",
+  "status": "ACTIVE",
+  "routable": true,
+  "evalGate": {
+    "targetType": "MODEL",
+    "targetVersion": "deepseek-v4.1-flash-1214",
+    "allowed": true,
+    "runId": "9",
+    "reason": "eval_gate_passed",
+    "allChangesRequireEval": false,
+    "evalGateReusable": true,
+    "gateWiredPaths": [
+      "PromptSkill.approve",
+      "DigitalEmployee.transition(activate)",
+      "ModelGateway.registerEndpoint(ACTIVE)"
+    ],
+    "gatePendingPaths": [
+      "D3WfAiOrchestration.publish"
+    ],
+    "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+    "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+  },
+  "quotaTokens": "300000",
+  "priority": "50",
+  "apiKeyRef": "env://WORKAI_AI_API_KEY",
+  "baseUrlHost": "token-plan.cn-beijing.maas.aliyuncs.com",
+  "reason": "共享端点 dashscope-kernel-20261225085310 本地配额 200000 tokens 已耗尽，登记专用端点做真实模型评测",
+  "response": {
+    "http": 200,
+    "code": 200,
+    "msg": "操作成功"
+  }
+}

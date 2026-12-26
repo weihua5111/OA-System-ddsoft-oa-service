@@ -1,15 +1,43 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询租户配额出参（无配额记录时返回默认不限制值且 persisted=false）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户编号"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "maxUsers": {
+      "type": "integer",
+      "description": "用户名额，-1 不限制"
+    },
+    "maxStorageMb": {
+      "type": "integer",
+      "description": "存储配额(MB)，-1 不限制"
+    },
+    "monthlyAiTokens": {
+      "type": "integer",
+      "description": "每月 AI token 配额，-1 不限制"
+    },
+    "rateLimitPerMinute": {
+      "type": "integer",
+      "description": "每分钟请求配额"
+    },
+    "persisted": {
+      "type": "boolean",
+      "description": "是否已落库（false 表示返回的是默认值）"
+    },
+    "updateTime": {
+      "type": "string",
+      "description": "最近更新时间 yyyy-MM-dd HH:mm（仅已落库时返回）"
     }
   },
   "additionalProperties": true

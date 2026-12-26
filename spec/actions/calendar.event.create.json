@@ -1,0 +1,48 @@
+{
+  "action": "calendar.event.create",
+  "version": "1.0.0",
+  "object_type": "D2Schedule",
+  "display_name": "创建个人日程",
+  "business_definition": "以当前员工身份创建一条个人日程（写操作，需要审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: crm:schedule:add"
+  ],
+  "effects": [
+    "D2Schedule state mutated by calendar.event.create",
+    "emit D2ScheduleCreated"
+  ],
+  "dry_run": true,
+  "audience": [
+    "schedule_admin"
+  ],
+  "permissions": [
+    "crm:schedule:add"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/calendar.event.create.input.json",
+  "output_schema": "spec/schema/action/calendar.event.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D2ScheduleCreated"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

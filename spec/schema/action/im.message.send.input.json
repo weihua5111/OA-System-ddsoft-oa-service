@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "toUserId": {
+      "type": "string",
+      "description": "接收人员工ID"
+    },
+    "content": {
+      "type": "string",
+      "description": "文本内容，不超过2000字"
+    }
+  },
+  "required": [
+    "toUserId",
+    "content"
+  ],
+  "additionalProperties": false
+}

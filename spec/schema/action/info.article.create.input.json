@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "标题，不超过200字"
+    },
+    "content": {
+      "type": "string",
+      "description": "正文内容"
+    }
+  },
+  "required": [
+    "title",
+    "content"
+  ],
+  "additionalProperties": false
+}

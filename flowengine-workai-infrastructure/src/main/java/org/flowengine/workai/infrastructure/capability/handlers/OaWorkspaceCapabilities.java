@@ -2,6 +2,7 @@ package org.flowengine.workai.infrastructure.capability.handlers;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,9 +24,6 @@ public class OaWorkspaceCapabilities {
     private static final String FILE_SCOPE = " AND (f.create_by = :uidText OR COALESCE(f.is_public, '0') = '1' "
             + "OR EXISTS (SELECT 1 FROM fe_file_manager_auth a WHERE a.file_id = f.id AND a.auth_type = '1' "
             + "AND a.auth_obj_type = 'user' AND a.auth_obj_id::text = :uidText))";
-    private static final String STUDIO_SCOPE = " AND (p.create_by::text = :uidText "
-            + "OR EXISTS (SELECT 1 FROM studio_member m WHERE m.project_id = p.id AND m.user_id = :uid "
-            + "AND COALESCE(m.del_flag, '0') = '0'))";
     private static final String ASSET_SCOPE = " AND (a.owner_user_id = :uid OR a.user_id = :uid OR a.keeper_user_id = :uid "
             + "OR a.dept_id = (SELECT u.dept_id FROM sys_user u WHERE u.user_id = :uid LIMIT 1))";
     private static final String FILE_BRIEF = "{\"type\":\"object\",\"properties\":{\"keyword\":{\"type\":\"string\","
@@ -33,6 +31,9 @@ public class OaWorkspaceCapabilities {
             + "\"description\":\"最多返回条数，默认10\"}},\"additionalProperties\":false}";
     private static final String ID_SCHEMA = "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\","
             + "\"description\":\"记录数字ID\"}},\"required\":[\"id\"],\"additionalProperties\":false}";
+    private static final String STUDIO_IDS_SCHEMA = "{\"type\":\"object\",\"properties\":{\"ids\":{\"type\":\"array\","
+            + "\"items\":{\"type\":\"string\"},\"description\":\"待操作记录ID数组\"}},\"required\":[\"ids\"],"
+            + "\"additionalProperties\":false}";
 
     @Bean
     WaCapabilityHandler fileList(NamedParameterJdbcTemplate jdbc) {
@@ -188,56 +189,23 @@ public class OaWorkspaceCapabilities {
     }
 
     @Bean
-    WaCapabilityHandler studioProjectList(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioProjectList(ObjectProvider<OaActionGateway> gateways) {
         return new SimpleCapability("studio.project.list", "设计项目列表", "查询当前用户创建或参与的设计项目",
                 "设计系统", "READ", FILE_BRIEF, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     String kw = OaCapabilitySupport.str(args, "keyword", false, 100);
                     int lim = OaCapabilitySupport.limit(args, 10);
-                    var rows = jdbc.query("SELECT p.id, p.project_name, p.project_type, p.canvas_width, "
-                                    + "p.canvas_height, p.status, p.revision, p.create_time FROM studio_project p "
-                                    + "WHERE p.tenant_id = :t AND COALESCE(p.del_flag, '0') = '0'" + STUDIO_SCOPE
-                                    + " AND (:kw = '' OR p.project_name ILIKE :like) "
-                                    + "ORDER BY p.update_time DESC NULLS LAST, p.id DESC LIMIT :lim",
-                            OaCapabilitySupport.params(ctx).addValue("kw", kw).addValue("like", "%" + kw + "%")
-                                    .addValue("lim", lim), (rs, i) -> OaCapabilitySupport.mapOf(
-                                            "projectId", String.valueOf(rs.getLong("id")),
-                                            "projectName", rs.getString("project_name"),
-                                            "projectType", rs.getString("project_type"),
-                                            "width", rs.getObject("canvas_width"),
-                                            "height", rs.getObject("canvas_height"),
-                                            "status", rs.getString("status"),
-                                            "revision", rs.getObject("revision"),
-                                            "createTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("create_time"))));
-                    return OaCapabilitySupport.result("items", rows);
+                    return gateway.listStudioProjects(ctx.tenantId(), ctx.userId(), kw, lim);
                 });
     }
 
     @Bean
-    WaCapabilityHandler studioProjectDetail(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioProjectDetail(ObjectProvider<OaActionGateway> gateways) {
         return new SimpleCapability("studio.project.detail", "设计项目详情", "查看当前用户有权限的设计项目详情",
                 "设计系统", "READ", ID_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     Long id = requireId(args);
-                    List<Map<String, Object>> rows = jdbc.query("SELECT p.id, p.project_name, p.project_type, "
-                                    + "p.description, p.canvas_width, p.canvas_height, p.cover_url, p.status, "
-                                    + "p.revision, p.create_by, p.create_time FROM studio_project p "
-                                    + "WHERE p.tenant_id = :t AND p.id = :id "
-                                    + "AND COALESCE(p.del_flag, '0') = '0'" + STUDIO_SCOPE,
-                            OaCapabilitySupport.params(ctx).addValue("id", id), (rs, i) ->
-                                    OaCapabilitySupport.mapOf("projectId", String.valueOf(rs.getLong("id")),
-                                            "projectName", rs.getString("project_name"),
-                                            "projectType", rs.getString("project_type"),
-                                            "description", rs.getString("description"),
-                                            "width", rs.getObject("canvas_width"),
-                                            "height", rs.getObject("canvas_height"),
-                                            "coverUrl", rs.getString("cover_url"),
-                                            "status", rs.getString("status"),
-                                            "revision", rs.getObject("revision"),
-                                            "createBy", rs.getString("create_by"),
-                                            "createTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("create_time"))));
-                    if (rows.isEmpty()) {
-                        throw new IllegalArgumentException("设计项目不存在或无权访问：" + id);
-                    }
-                    return rows.get(0);
+                    return gateway.getStudioProjectDetail(ctx.tenantId(), ctx.userId(), ctx.admin(), id);
                 });
     }
 
@@ -259,62 +227,38 @@ public class OaWorkspaceCapabilities {
     }
 
     @Bean
-    WaCapabilityHandler studioPageList(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioPageList(ObjectProvider<OaActionGateway> gateways) {
         String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\","
                 + "\"description\":\"设计项目ID\"},\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":30}},"
                 + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
         return new SimpleCapability("studio.page.list", "设计页面列表", "查询指定设计项目下的页面（校验项目成员权限）",
                 "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     Long projectId = requireProjectId(args);
                     int lim = OaCapabilitySupport.limit(args, 20);
-                    requireStudioProject(jdbc, ctx, projectId);
-                    var rows = jdbc.query("SELECT id, page_name, sort_order, width, height, revision, update_time "
-                                    + "FROM studio_page WHERE project_id = :pid AND tenant_id = :t "
-                                    + "AND COALESCE(del_flag, '0') = '0' ORDER BY sort_order NULLS LAST, id LIMIT :lim",
-                            OaCapabilitySupport.params(ctx).addValue("pid", projectId).addValue("lim", lim),
-                            (rs, i) -> OaCapabilitySupport.mapOf("pageId", String.valueOf(rs.getLong("id")),
-                                    "pageName", rs.getString("page_name"), "sortOrder", rs.getObject("sort_order"),
-                                    "width", rs.getObject("width"), "height", rs.getObject("height"),
-                                    "revision", rs.getObject("revision"),
-                                    "updateTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("update_time"))));
-                    return OaCapabilitySupport.result("items", rows);
+                    return gateway.listStudioPages(ctx.tenantId(), ctx.userId(), ctx.admin(), projectId, lim);
                 });
     }
 
     @Bean
-    WaCapabilityHandler studioPageDetail(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioPageDetail(ObjectProvider<OaActionGateway> gateways) {
         String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
                 + "\"pageId\":{\"type\":\"string\"}},\"required\":[\"projectId\",\"pageId\"],"
                 + "\"additionalProperties\":false}";
         return new SimpleCapability("studio.page.detail", "设计页面详情",
                 "查看指定设计项目下页面的配置与内容（校验项目成员权限）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     Long projectId = requireProjectId(args);
                     Long pageId = OaCapabilitySupport.longArg(args, "pageId", true);
                     if (pageId == null) {
                         throw new IllegalArgumentException("pageId 不能为空");
                     }
-                    requireStudioProject(jdbc, ctx, projectId);
-                    List<Map<String, Object>> rows = jdbc.query("SELECT id, page_name, sort_order, width, height, "
-                                    + "background, content, revision, create_by, update_time FROM studio_page "
-                                    + "WHERE id = :id AND project_id = :pid AND tenant_id = :t "
-                                    + "AND COALESCE(del_flag, '0') = '0'",
-                            OaCapabilitySupport.params(ctx).addValue("id", pageId).addValue("pid", projectId),
-                            (rs, i) -> OaCapabilitySupport.mapOf("pageId", String.valueOf(rs.getLong("id")),
-                                    "pageName", rs.getString("page_name"), "sortOrder", rs.getObject("sort_order"),
-                                    "width", rs.getObject("width"), "height", rs.getObject("height"),
-                                    "background", rs.getString("background"),
-                                    "content", OaCapabilitySupport.cut(rs.getString("content"), 6000),
-                                    "revision", rs.getObject("revision"), "createBy", rs.getString("create_by"),
-                                    "updateTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("update_time"))));
-                    if (rows.isEmpty()) {
-                        throw new IllegalArgumentException("页面不存在或无权访问：" + pageId);
-                    }
-                    return rows.get(0);
+                    return gateway.getStudioPageDetail(ctx.tenantId(), ctx.userId(), ctx.admin(), projectId, pageId);
                 });
     }
 
     @Bean
-    WaCapabilityHandler studioPageCreate(NamedParameterJdbcTemplate jdbc, ObjectProvider<OaActionGateway> gateways) {
+    WaCapabilityHandler studioPageCreate(ObjectProvider<OaActionGateway> gateways) {
         String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\",\"description\":\"设计项目ID\"},"
                 + "\"pageName\":{\"type\":\"string\",\"description\":\"页面名称\"},"
                 + "\"width\":{\"type\":\"integer\",\"description\":\"宽度，默认1280\"},"
@@ -327,8 +271,689 @@ public class OaWorkspaceCapabilities {
                     String name = OaCapabilitySupport.str(args, "pageName", true, 200);
                     int width = OaCapabilitySupport.intArg(args, "width", 1280, 100, 20000);
                     int height = OaCapabilitySupport.intArg(args, "height", 800, 100, 20000);
-                    requireStudioProject(jdbc, ctx, projectId);
                     return gateway.createStudioPage(ctx.tenantId(), ctx.userId(), projectId, name, width, height);
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioProjectUpdate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"revision\":{\"type\":\"integer\",\"minimum\":0},\"projectName\":{\"type\":\"string\",\"maxLength\":200},"
+                + "\"projectType\":{\"type\":\"string\",\"maxLength\":32},\"description\":{\"type\":\"string\",\"maxLength\":1000},"
+                + "\"coverUrl\":{\"type\":\"string\",\"maxLength\":500}},"
+                + "\"required\":[\"projectId\",\"revision\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.project.update", "更新设计项目", "更新设计项目名称、类型、描述或封面（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.updateStudioProject(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), requireIntArg(args, "revision", 0, Integer.MAX_VALUE),
+                            presentText(args, "projectName", 200), presentText(args, "projectType", 32),
+                            presentText(args, "description", 1000), presentText(args, "coverUrl", 500));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioPageUpdate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"pageId\":{\"type\":\"string\"},"
+                + "\"revision\":{\"type\":\"integer\",\"minimum\":0},\"pageName\":{\"type\":\"string\",\"maxLength\":200},"
+                + "\"width\":{\"type\":\"integer\",\"minimum\":100,\"maximum\":20000},"
+                + "\"height\":{\"type\":\"integer\",\"minimum\":100,\"maximum\":20000},"
+                + "\"background\":{\"type\":\"string\",\"maxLength\":255},\"content\":{\"type\":\"string\"}},"
+                + "\"required\":[\"pageId\",\"revision\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.page.update", "保存设计页面", "保存页面名称、尺寸、背景或完整内容（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.updateStudioPage(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "pageId"), requireIntArg(args, "revision", 0, Integer.MAX_VALUE),
+                            presentText(args, "pageName", 200), presentIntArg(args, "width", 100, 20000),
+                            presentIntArg(args, "height", 100, 20000), presentText(args, "background", 255),
+                            presentText(args, "content", 1_400_000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioPagePatch(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"pageId\":{\"type\":\"string\"},"
+                + "\"revision\":{\"type\":\"integer\",\"minimum\":0},\"upserts\":{\"type\":\"array\",\"items\":{\"type\":\"object\"}},"
+                + "\"deletes\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"view\":{\"type\":\"object\"}},"
+                + "\"required\":[\"pageId\",\"revision\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.page.patch", "差量保存设计页面", "按节点 id 合并页面补丁（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.patchStudioPage(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "pageId"), requireIntArg(args, "revision", 0, Integer.MAX_VALUE),
+                            mapListValue(args, "upserts"), stringListValue(args, "deletes"), mapValue(args, "view"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioVersionCreate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\"},\"versionLabel\":{\"type\":\"string\",\"maxLength\":255}},"
+                + "\"required\":[\"projectId\",\"pageId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.version.create", "保存设计版本快照", "为当前页面内容创建版本快照（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioVersion(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), requireLongArg(args, "pageId"),
+                            presentText(args, "versionLabel", 255));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioVersionRestore(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"versionId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"versionId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.version.restore", "恢复设计版本", "将页面内容恢复到指定版本（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.restoreStudioVersion(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "versionId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCanvasList(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.canvas.list", "设计画布列表", "查询指定设计项目的画布（校验项目成员权限）",
+                "设计系统", "READ", PAGE_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    Long projectId = requireProjectId(args);
+                    int lim = OaCapabilitySupport.limit(args, 20);
+                    return gateway.listStudioCanvases(ctx.tenantId(), ctx.userId(), ctx.admin(), projectId, lim);
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCanvasCreate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"canvasName\":{\"type\":\"string\",\"maxLength\":200},\"width\":{\"type\":\"integer\","
+                + "\"minimum\":100,\"maximum\":20000},\"height\":{\"type\":\"integer\",\"minimum\":100,"
+                + "\"maximum\":20000},\"background\":{\"type\":\"string\",\"maxLength\":10000}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.canvas.create", "新建设计画布", "在有权访问的设计项目中新建画布（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioCanvas(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), presentText(args, "canvasName", 200),
+                            presentIntArg(args, "width", 100, 20000), presentIntArg(args, "height", 100, 20000),
+                            presentText(args, "background", 10000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCanvasUpdate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"canvasId\":{\"type\":\"string\"},"
+                + "\"revision\":{\"type\":\"integer\",\"minimum\":0},\"canvasName\":{\"type\":\"string\","
+                + "\"maxLength\":200},\"width\":{\"type\":\"integer\",\"minimum\":100,\"maximum\":20000},"
+                + "\"height\":{\"type\":\"integer\",\"minimum\":100,\"maximum\":20000},\"background\":{\"type\":\"string\","
+                + "\"maxLength\":10000}},\"required\":[\"canvasId\",\"revision\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.canvas.update", "更新设计画布", "更新画布名称、尺寸或背景（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.updateStudioCanvas(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "canvasId"), requireIntArg(args, "revision", 0, Integer.MAX_VALUE),
+                            presentText(args, "canvasName", 200), presentIntArg(args, "width", 100, 20000),
+                            presentIntArg(args, "height", 100, 20000), presentText(args, "background", 10000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCanvasSort(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"orders\":{\"type\":\"array\",\"items\":"
+                + "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"sortOrder\":{\"type\":\"integer\"}},"
+                + "\"required\":[\"id\",\"sortOrder\"]}}},\"required\":[\"orders\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.canvas.sort", "调整设计画布排序", "批量调整画布顺序（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    List<Map<String, Object>> orders = mapListValue(args, "orders");
+                    if (orders == null || orders.isEmpty()) {
+                        throw new IllegalArgumentException("orders 不能为空");
+                    }
+                    return gateway.sortStudioCanvas(ctx.tenantId(), ctx.userId(), ctx.admin(), orders);
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCanvasDelete(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.canvas.delete", "删除设计画布", "将画布移入回收站（写操作，需审批）",
+                "设计系统", "WRITE", STUDIO_IDS_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.deleteStudioCanvas(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireStudioIds(args));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioComponentDetail(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"componentId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"componentId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.component.detail", "设计组件详情", "查看组件定义详情（校验项目成员权限）",
+                "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.getStudioComponentDetail(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "componentId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioComponentCreate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"componentName\":{\"type\":\"string\",\"maxLength\":200},\"mainNodeId\":{\"type\":\"string\","
+                + "\"maxLength\":64},\"description\":{\"type\":\"string\",\"maxLength\":1000},"
+                + "\"variantValues\":{\"type\":\"string\",\"maxLength\":4000},\"propDefs\":{\"type\":\"string\","
+                + "\"maxLength\":100000}},\"required\":[\"projectId\",\"componentName\",\"mainNodeId\"],"
+                + "\"additionalProperties\":false}";
+        return new SimpleCapability("studio.component.create", "创建设计组件", "登记主组件定义（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioComponent(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.str(args, "componentName", true, 200),
+                            OaCapabilitySupport.str(args, "mainNodeId", true, 64),
+                            presentText(args, "description", 1000), presentText(args, "variantValues", 4000),
+                            presentText(args, "propDefs", 100000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioComponentUpdate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"componentId\":{\"type\":\"string\"},"
+                + "\"componentName\":{\"type\":\"string\",\"maxLength\":200},\"mainNodeId\":{\"type\":\"string\","
+                + "\"maxLength\":64},\"description\":{\"type\":\"string\",\"maxLength\":1000},"
+                + "\"variantValues\":{\"type\":\"string\",\"maxLength\":4000},\"propDefs\":{\"type\":\"string\","
+                + "\"maxLength\":100000}},\"required\":[\"componentId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.component.update", "更新设计组件", "更新组件名称、关联节点或定义（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.updateStudioComponent(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "componentId"), presentText(args, "componentName", 200),
+                            presentText(args, "mainNodeId", 64), presentText(args, "description", 1000),
+                            presentText(args, "variantValues", 4000), presentText(args, "propDefs", 100000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioComponentDelete(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.component.delete", "删除设计组件", "逻辑删除组件定义（写操作，需审批）",
+                "设计系统", "WRITE", STUDIO_IDS_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.deleteStudioComponent(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireStudioIds(args));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioAssetRegister(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"assetName\":{\"type\":\"string\",\"maxLength\":255},\"assetType\":{\"type\":\"string\","
+                + "\"enum\":[\"image\",\"video\",\"font\",\"other\"]},\"mimeType\":{\"type\":\"string\","
+                + "\"maxLength\":128},\"fileUrl\":{\"type\":\"string\",\"maxLength\":1000},"
+                + "\"fileSize\":{\"type\":\"integer\",\"minimum\":0},\"width\":{\"type\":\"integer\","
+                + "\"minimum\":0,\"maximum\":100000},\"height\":{\"type\":\"integer\",\"minimum\":0,"
+                + "\"maximum\":100000}},\"required\":[\"projectId\",\"assetName\",\"fileUrl\"],"
+                + "\"additionalProperties\":false}";
+        return new SimpleCapability("studio.asset.register", "登记设计素材", "登记素材引用元信息（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.registerStudioAsset(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.str(args, "assetName", true, 255),
+                            presentText(args, "assetType", 16), presentText(args, "mimeType", 128),
+                            OaCapabilitySupport.str(args, "fileUrl", true, 1000),
+                            presentLongArg(args, "fileSize"), presentIntArg(args, "width", 0, 100000),
+                            presentIntArg(args, "height", 0, 100000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioAssetDelete(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.asset.delete", "删除设计素材", "逻辑删除素材登记（写操作，需审批）",
+                "设计系统", "WRITE", STUDIO_IDS_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.deleteStudioAsset(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireStudioIds(args));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTemplateList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"scope\":{\"type\":\"string\",\"enum\":[\"page\",\"component\"]},"
+                + "\"keyword\":{\"type\":\"string\",\"maxLength\":100},\"limit\":{\"type\":\"integer\","
+                + "\"minimum\":1,\"maximum\":30}},\"additionalProperties\":false}";
+        return new SimpleCapability("studio.template.list", "设计模板列表", "查询本地模板（租户级）",
+                "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioTemplates(ctx.tenantId(), ctx.userId(),
+                            presentText(args, "scope", 16), presentText(args, "keyword", 100),
+                            OaCapabilitySupport.limit(args, 20));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTemplateCreate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"maxLength\":200},"
+                + "\"scope\":{\"type\":\"string\",\"enum\":[\"page\",\"component\"]},"
+                + "\"description\":{\"type\":\"string\",\"maxLength\":500},\"cover\":{\"type\":\"string\","
+                + "\"maxLength\":500},\"content\":{\"type\":\"string\",\"maxLength\":1400000}},"
+                + "\"required\":[\"name\",\"scope\",\"content\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.template.create", "另存设计模板", "将页面或组件内容另存为本地模板（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioTemplate(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            OaCapabilitySupport.str(args, "name", true, 200),
+                            OaCapabilitySupport.str(args, "scope", true, 16),
+                            presentText(args, "description", 500), presentText(args, "cover", 500),
+                            OaCapabilitySupport.str(args, "content", true, 1_400_000));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTemplateDelete(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.template.delete", "删除设计模板", "批量删除本地模板（写操作，需审批）",
+                "设计系统", "WRITE", STUDIO_IDS_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.deleteStudioTemplate(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireStudioIds(args));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTokenCollectionList(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.token.collection.list", "变量集合列表",
+                "查询指定设计项目的变量集合（校验项目成员权限）", "设计系统", "READ", PAGE_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioTokenCollections(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.limit(args, 20));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTokenCollectionCreate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"collectionName\":{\"type\":\"string\",\"maxLength\":200},\"modes\":{\"type\":\"string\","
+                + "\"maxLength\":524288},\"tokens\":{\"type\":\"string\",\"maxLength\":524288}},"
+                + "\"required\":[\"projectId\",\"collectionName\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.token.collection.create", "创建变量集合",
+                "在有权访问的设计项目中创建变量集合（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioTokenCollection(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.str(args, "collectionName", true, 200),
+                            presentText(args, "modes", 524288), presentText(args, "tokens", 524288));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTokenCollectionUpdate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"collectionId\":{\"type\":\"string\"},"
+                + "\"collectionName\":{\"type\":\"string\",\"maxLength\":200},\"modes\":{\"type\":\"string\","
+                + "\"maxLength\":524288},\"tokens\":{\"type\":\"string\",\"maxLength\":524288}},"
+                + "\"required\":[\"collectionId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.token.collection.update", "更新变量集合",
+                "更新变量集合名称、模式或变量（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.updateStudioTokenCollection(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "collectionId"), presentText(args, "collectionName", 200),
+                            presentText(args, "modes", 524288), presentText(args, "tokens", 524288));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioTokenCollectionDelete(ObjectProvider<OaActionGateway> gateways) {
+        return new SimpleCapability("studio.token.collection.delete", "删除变量集合",
+                "逻辑删除变量集合，内置只读集合拒绝删除（写操作，需审批）", "设计系统", "WRITE", STUDIO_IDS_SCHEMA,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.deleteStudioTokenCollection(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireStudioIds(args));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioVariableList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\",\"description\":\"可空；为空查询项目全局变量\"},"
+                + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":30}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.variable.list", "设计变量列表",
+                "查询项目全局变量或指定页面变量（校验项目成员权限）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioVariables(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.longArg(args, "pageId", false),
+                            OaCapabilitySupport.limit(args, 30));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioVariableSave(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\"},\"upserts\":{\"type\":\"array\",\"items\":{\"type\":\"object\"}},"
+                + "\"deleteIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.variable.save", "批量保存设计变量",
+                "批量新增、更新或删除变量（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.saveStudioVariables(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.longArg(args, "pageId", false),
+                            mapListValue(args, "upserts"), stringListValue(args, "deleteIds"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioEventList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\",\"description\":\"可空；为空查询项目下全部事件\"},"
+                + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":30}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.event.list", "设计事件列表",
+                "查询项目或指定页面事件（校验项目成员权限）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioEvents(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), OaCapabilitySupport.longArg(args, "pageId", false),
+                            OaCapabilitySupport.limit(args, 30));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioEventSave(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\"},\"upserts\":{\"type\":\"array\",\"items\":{\"type\":\"object\"}},"
+                + "\"deleteIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},"
+                + "\"required\":[\"projectId\",\"pageId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.event.save", "批量保存设计事件",
+                "批量新增、更新或删除页面/组件事件（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.saveStudioEvents(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireProjectId(args), requireLongArg(args, "pageId"),
+                            mapListValue(args, "upserts"), stringListValue(args, "deleteIds"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioAiDraftList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"pageId\":{\"type\":\"string\"},"
+                + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":50}},"
+                + "\"required\":[\"pageId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.ai.draft.list", "AI 生成草稿列表",
+                "查询指定页面最近的 AI 生成草稿（校验项目成员权限）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioAiDrafts(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "pageId"), OaCapabilitySupport.limit(args, 20));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioAiDraftDetail(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"draftId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"draftId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.ai.draft.detail", "AI 生成草稿详情",
+                "查看 AI 草稿、结构化结果与差异预览", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.getStudioAiDraft(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "draftId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioAiDraftApply(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"draftId\":{\"type\":\"string\"},"
+                + "\"revision\":{\"type\":\"integer\",\"minimum\":0},\"versionLabel\":{\"type\":\"string\","
+                + "\"maxLength\":255}},\"required\":[\"draftId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.ai.draft.apply", "应用 AI 生成草稿",
+                "人工确认后把草稿补丁应用到页面，并创建应用前后版本快照（写操作，需审批）",
+                "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.applyStudioAiDraft(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "draftId"), presentIntArg(args, "revision", 0, Integer.MAX_VALUE),
+                            presentText(args, "versionLabel", 255));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioAiDraftRollback(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"draftId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"draftId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.ai.draft.rollback", "回退 AI 生成草稿",
+                "把已应用的 AI 草稿回退到应用前版本快照（写操作，需审批）", "设计系统", "WRITE", schema,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.rollbackStudioAiDraft(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "draftId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCommentList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\",\"description\":\"页面ID，可空表示全项目评论\"}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.comment.list", "设计评论列表",
+                "查询项目的评论与回复（校验项目成员权限）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioComments(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), presentLongArg(args, "pageId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCommentAdd(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\"},\"parentId\":{\"type\":\"string\"},"
+                + "\"nodeId\":{\"type\":\"string\"},\"content\":{\"type\":\"string\",\"maxLength\":2000},"
+                + "\"posX\":{\"type\":\"number\"},\"posY\":{\"type\":\"number\"},"
+                + "\"resolved\":{\"type\":\"string\",\"enum\":[\"0\",\"1\"]}},"
+                + "\"required\":[\"projectId\",\"pageId\",\"content\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.comment.add", "新增设计评论",
+                "在页面上新增评论或回复（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.addStudioComment(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), requireLongArg(args, "pageId"),
+                            presentLongArg(args, "parentId"), presentText(args, "nodeId", 64),
+                            OaCapabilitySupport.str(args, "content", true, 2000),
+                            decimalArg(args, "posX"), decimalArg(args, "posY"),
+                            presentText(args, "resolved", 1));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCommentUpdate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"commentId\":{\"type\":\"string\"},"
+                + "\"content\":{\"type\":\"string\",\"maxLength\":2000},"
+                + "\"resolved\":{\"type\":\"string\",\"enum\":[\"0\",\"1\"]}},"
+                + "\"required\":[\"commentId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.comment.update", "更新设计评论",
+                "修改评论内容或标记已解决（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.updateStudioComment(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "commentId"), presentText(args, "content", 2000),
+                            presentText(args, "resolved", 1));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCommentDelete(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"ids\":{\"type\":\"array\","
+                + "\"items\":{\"type\":\"string\"},\"minItems\":1,\"maxItems\":100}},"
+                + "\"required\":[\"ids\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.comment.delete", "删除设计评论",
+                "批量删除评论，顶层评论会连带其回复（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.deleteStudioComments(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            longIdList(args, "ids"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCollabMemberList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.collab.member.list", "设计协作成员列表",
+                "查询项目成员及其协作角色（不暴露令牌/哈希）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioCollabMembers(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCollabMemberRole(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"targetUserId\":{\"type\":\"string\"},"
+                + "\"role\":{\"type\":\"string\",\"enum\":[\"editor\",\"commenter\",\"viewer\"]}},"
+                + "\"required\":[\"projectId\",\"targetUserId\",\"role\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.collab.member.role", "修改协作成员角色",
+                "修改项目成员协作角色，仅项目所有者/管理员可执行（写操作，需审批）", "设计系统", "WRITE", schema,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.setStudioCollabMemberRole(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), OaCapabilitySupport.str(args, "targetUserId", true, 64),
+                            OaCapabilitySupport.str(args, "role", true, 16));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioCollabShare(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"permission\":{\"type\":\"string\",\"enum\":[\"editor\",\"commenter\",\"viewer\"]}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.collab.share", "生成设计分享链接",
+                "生成或重置项目分享令牌，仅项目所有者/管理员可执行（写操作，需审批）", "设计系统", "WRITE", schema,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioShareLink(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), presentText(args, "permission", 16));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioViewGet(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"projectId\",\"pageId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.view.get", "读取设计视口",
+                "读取当前员工在指定页面的视口位置与缩放（默认 0,0,1）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.getStudioViewSession(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), requireLongArg(args, "pageId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioViewSave(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"pageId\":{\"type\":\"string\"},\"x\":{\"type\":\"number\"},\"y\":{\"type\":\"number\"},"
+                + "\"zoom\":{\"type\":\"number\"}},"
+                + "\"required\":[\"projectId\",\"pageId\",\"zoom\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.view.save", "保存设计视口",
+                "保存当前员工的视口位置与缩放（写操作，需审批）", "设计系统", "WRITE", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.saveStudioViewSession(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), requireLongArg(args, "pageId"),
+                            decimalArg(args, "x"), decimalArg(args, "y"), decimalArg(args, "zoom"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioPreferenceUserList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}";
+        return new SimpleCapability("studio.preference.user.list", "读取个人设计偏好",
+                "读取当前员工的个人设计偏好（按租户与用户隔离）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioUserPreferences(ctx.tenantId(), ctx.userId());
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioPreferenceUserSave(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"preferences\":{\"type\":\"object\","
+                + "\"additionalProperties\":{\"type\":\"string\"}}},"
+                + "\"required\":[\"preferences\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.preference.user.save", "保存个人设计偏好",
+                "增量保存当前员工的个人设计偏好，值为 null 表示删除（写操作，需审批）", "设计系统", "WRITE", schema,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.saveStudioUserPreferences(ctx.tenantId(), ctx.userId(),
+                            stringMapArg(args, "preferences"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioPreferenceProjectList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.preference.project.list", "读取项目设计偏好",
+                "读取项目级设计偏好（校验项目成员权限）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioProjectPreferences(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioPreferenceProjectSave(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"preferences\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}},"
+                + "\"required\":[\"projectId\",\"preferences\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.preference.project.save", "保存项目设计偏好",
+                "增量保存项目级设计偏好，值为 null 表示删除（写操作，需审批）", "设计系统", "WRITE", schema,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.saveStudioProjectPreferences(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), stringMapArg(args, "preferences"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioReleaseList(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"kind\":{\"type\":\"string\",\"enum\":[\"PUBLISH\",\"EXPORT\"]},"
+                + "\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":50}},"
+                + "\"required\":[\"projectId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.release.list", "设计发布/导出记录",
+                "查询项目的发布与导出审计记录（不含快照大字段）", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.listStudioReleases(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), presentText(args, "kind", 16),
+                            OaCapabilitySupport.limit(args, 20));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioReleaseDetail(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"releaseId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"releaseId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.release.detail", "设计发布/导出详情",
+                "查看单条发布/导出记录及页面快照内容", "设计系统", "READ", schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.getStudioRelease(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "releaseId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioReleaseCreate(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\"},"
+                + "\"kind\":{\"type\":\"string\",\"enum\":[\"PUBLISH\",\"EXPORT\"]},"
+                + "\"releaseLabel\":{\"type\":\"string\",\"maxLength\":255},"
+                + "\"pageId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"projectId\",\"kind\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.release.create", "创建设计发布/导出",
+                "把项目页面快照固化为发布或导出记录并写入内容摘要与审计（写操作，需审批）", "设计系统", "WRITE", schema,
+                (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.createStudioRelease(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "projectId"), OaCapabilitySupport.str(args, "kind", true, 16),
+                            presentText(args, "releaseLabel", 255), presentLongArg(args, "pageId"));
+                });
+    }
+
+    @Bean
+    WaCapabilityHandler studioReleaseRollback(ObjectProvider<OaActionGateway> gateways) {
+        String schema = "{\"type\":\"object\",\"properties\":{\"releaseId\":{\"type\":\"string\"}},"
+                + "\"required\":[\"releaseId\"],\"additionalProperties\":false}";
+        return new SimpleCapability("studio.release.rollback", "回退设计发布版本",
+                "恢复到指定发布快照，回退前自动保存页面版本快照并追加审计记录（写操作，需审批）", "设计系统", "WRITE",
+                schema, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
+                    return gateway.rollbackStudioRelease(ctx.tenantId(), ctx.userId(), ctx.admin(),
+                            requireLongArg(args, "releaseId"));
                 });
     }
 
@@ -426,60 +1051,35 @@ public class OaWorkspaceCapabilities {
     }
 
     @Bean
-    WaCapabilityHandler studioComponentList(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioComponentList(ObjectProvider<OaActionGateway> gateways) {
         return new SimpleCapability("studio.component.list", "设计组件列表", "查询指定设计项目的组件（校验项目成员权限）",
                 "设计系统", "READ", PAGE_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     Long projectId = requireProjectId(args);
                     int lim = OaCapabilitySupport.limit(args, 20);
-                    requireStudioProject(jdbc, ctx, projectId);
-                    var rows = jdbc.query("SELECT id, component_name, description, set_id, update_time FROM studio_component "
-                                    + "WHERE project_id = :pid AND tenant_id = :t AND COALESCE(del_flag, '0') = '0' "
-                                    + "ORDER BY update_time DESC NULLS LAST, id DESC LIMIT :lim",
-                            OaCapabilitySupport.params(ctx).addValue("pid", projectId).addValue("lim", lim),
-                            (rs, i) -> OaCapabilitySupport.mapOf("componentId", String.valueOf(rs.getLong("id")),
-                                    "componentName", rs.getString("component_name"),
-                                    "description", rs.getString("description"), "setId", rs.getObject("set_id"),
-                                    "updateTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("update_time"))));
-                    return OaCapabilitySupport.result("items", rows);
+                    return gateway.listStudioComponents(ctx.tenantId(), ctx.userId(), ctx.admin(), projectId, lim);
                 });
     }
 
     @Bean
-    WaCapabilityHandler studioAssetList(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioAssetList(ObjectProvider<OaActionGateway> gateways) {
         return new SimpleCapability("studio.asset.list", "设计素材列表", "查询指定设计项目的素材（校验项目成员权限）",
                 "设计系统", "READ", PAGE_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     Long projectId = requireProjectId(args);
                     int lim = OaCapabilitySupport.limit(args, 20);
-                    requireStudioProject(jdbc, ctx, projectId);
-                    var rows = jdbc.query("SELECT id, asset_name, asset_type, mime_type, file_size, create_time "
-                                    + "FROM studio_asset WHERE project_id = :pid AND tenant_id = :t "
-                                    + "AND COALESCE(del_flag, '0') = '0' ORDER BY create_time DESC NULLS LAST, id DESC LIMIT :lim",
-                            OaCapabilitySupport.params(ctx).addValue("pid", projectId).addValue("lim", lim),
-                            (rs, i) -> OaCapabilitySupport.mapOf("assetId", String.valueOf(rs.getLong("id")),
-                                    "assetName", rs.getString("asset_name"), "assetType", rs.getString("asset_type"),
-                                    "mimeType", rs.getString("mime_type"), "fileSize", rs.getObject("file_size"),
-                                    "createTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("create_time"))));
-                    return OaCapabilitySupport.result("items", rows);
+                    return gateway.listStudioAssets(ctx.tenantId(), ctx.userId(), ctx.admin(), projectId, lim);
                 });
     }
 
     @Bean
-    WaCapabilityHandler studioVersionList(NamedParameterJdbcTemplate jdbc) {
+    WaCapabilityHandler studioVersionList(ObjectProvider<OaActionGateway> gateways) {
         return new SimpleCapability("studio.version.list", "设计版本列表", "查询指定设计项目的版本记录（校验项目成员权限）",
                 "设计系统", "READ", PAGE_SCHEMA, (ctx, args) -> {
+                    OaActionGateway gateway = requireGateway(gateways);
                     Long projectId = requireProjectId(args);
                     int lim = OaCapabilitySupport.limit(args, 20);
-                    requireStudioProject(jdbc, ctx, projectId);
-                    var rows = jdbc.query("SELECT id, version_label, page_id, node_count, create_by, create_time "
-                                    + "FROM studio_version WHERE project_id = :pid AND tenant_id = :t "
-                                    + "AND COALESCE(del_flag, '0') = '0' ORDER BY create_time DESC NULLS LAST, id DESC LIMIT :lim",
-                            OaCapabilitySupport.params(ctx).addValue("pid", projectId).addValue("lim", lim),
-                            (rs, i) -> OaCapabilitySupport.mapOf("versionId", String.valueOf(rs.getLong("id")),
-                                    "versionLabel", rs.getString("version_label"),
-                                    "pageId", rs.getObject("page_id") == null ? null : String.valueOf(rs.getObject("page_id")),
-                                    "nodeCount", rs.getObject("node_count"), "createBy", rs.getString("create_by"),
-                                    "createTime", OaCapabilitySupport.fmtTimestamp(rs.getObject("create_time"))));
-                    return OaCapabilitySupport.result("items", rows);
+                    return gateway.listStudioVersions(ctx.tenantId(), ctx.userId(), ctx.admin(), projectId, lim);
                 });
     }
 
@@ -494,7 +1094,7 @@ public class OaWorkspaceCapabilities {
                     var rows = jdbc.query("SELECT id, article_title, user_name, status, audit_status, read_count, "
                                     + "create_time FROM article_info WHERE tenant_id = :t "
                                     + "AND COALESCE(del_flag, '0') = '0' "
-                                    + "AND (user_id = :uid OR COALESCE(status::text, '1') NOT IN ('0', 'draft', 'DRAFT')) "
+                                    + "AND (user_id = :uidText OR COALESCE(status::text, '1') NOT IN ('0', 'draft', 'DRAFT')) "
                                     + "AND (:kw = '' OR article_title ILIKE :like) "
                                     + "ORDER BY create_time DESC NULLS LAST, id DESC LIMIT :lim",
                             OaCapabilitySupport.params(ctx).addValue("kw", kw).addValue("like", "%" + kw + "%")
@@ -737,12 +1337,199 @@ public class OaWorkspaceCapabilities {
                 });
     }
 
+    private static java.math.BigDecimal decimalArg(Map<String, Object> args, String key) {
+        Object raw = args == null ? null : args.get(key);
+        if (raw == null || String.valueOf(raw).trim().isEmpty()) {
+            return null;
+        }
+        try {
+            java.math.BigDecimal value = new java.math.BigDecimal(String.valueOf(raw).trim());
+            if (value.abs().compareTo(new java.math.BigDecimal("1000000000")) > 0) {
+                throw new IllegalArgumentException(key + " 超出合理范围");
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(key + " 必须是数字");
+        }
+    }
+
+    private static Map<String, String> stringMapArg(Map<String, Object> args, String key) {
+        Object raw = args == null ? null : args.get(key);
+        if (!(raw instanceof Map<?, ?> map) || map.isEmpty()) {
+            throw new IllegalArgumentException(key + " 必须是非空对象");
+        }
+        if (map.size() > 100) {
+            throw new IllegalArgumentException(key + " 最多 100 项");
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String k = String.valueOf(entry.getKey()).trim();
+            if (k.isEmpty() || k.length() > 100) {
+                throw new IllegalArgumentException(key + " 的键长度需在 1~100 之间");
+            }
+            Object v = entry.getValue();
+            if (v == null) {
+                out.put(k, null);
+            } else {
+                String text = String.valueOf(v);
+                if (text.length() > 4000) {
+                    throw new IllegalArgumentException(key + " 的值长度不能超过 4000");
+                }
+                out.put(k, text);
+            }
+        }
+        return out;
+    }
+
+    private static List<Long> longIdList(Map<String, Object> args, String key) {
+        Object raw = args == null ? null : args.get(key);
+        if (!(raw instanceof List<?> list) || list.isEmpty() || list.size() > 100) {
+            throw new IllegalArgumentException(key + " 必须是 1~100 个 ID 的数组");
+        }
+        List<Long> out = new java.util.ArrayList<>(list.size());
+        for (Object item : list) {
+            String text = item == null ? "" : String.valueOf(item).trim();
+            if (!text.matches("\\d{1,20}")) {
+                throw new IllegalArgumentException(key + " 包含非法 ID");
+            }
+            out.add(Long.parseLong(text));
+        }
+        return out;
+    }
+
+    private static Long requireLongArg(Map<String, Object> args, String key) {
+        Long value = OaCapabilitySupport.longArg(args, key, true);
+        if (value == null) {
+            throw new IllegalArgumentException(key + " 不能为空");
+        }
+        return value;
+    }
+
+    private static int requireIntArg(Map<String, Object> args, String key, int min, int max) {
+        Integer value = presentIntArg(args, key, min, max);
+        if (value == null) {
+            throw new IllegalArgumentException(key + " 不能为空");
+        }
+        return value;
+    }
+
+    private static String presentText(Map<String, Object> args, String key, int max) {
+        if (args == null || !args.containsKey(key) || args.get(key) == null) {
+            return null;
+        }
+        return OaCapabilitySupport.str(args, key, false, max);
+    }
+
+    private static Integer presentIntArg(Map<String, Object> args, String key, int min, int max) {
+        if (args == null || !args.containsKey(key) || args.get(key) == null) {
+            return null;
+        }
+        Object raw = args.get(key);
+        int value;
+        if (raw instanceof Number number) {
+            value = number.intValue();
+        } else {
+            String text = String.valueOf(raw).trim();
+            if (!text.matches("-?\\d+")) {
+                throw new IllegalArgumentException(key + " 必须是整数");
+            }
+            try {
+                value = Integer.parseInt(text);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(key + " 超出整数范围");
+            }
+        }
+        if (value < min || value > max) {
+            throw new IllegalArgumentException(key + " 必须在 " + min + " 到 " + max + " 之间");
+        }
+        return value;
+    }
+
+    private static java.util.List<Map<String, Object>> mapListValue(Map<String, Object> args, String key) {
+        Object raw = args == null ? null : args.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (!(raw instanceof java.util.List<?> list)) {
+            throw new IllegalArgumentException(key + " 必须是数组");
+        }
+        java.util.List<Map<String, Object>> out = new java.util.ArrayList<>(list.size());
+        for (Object item : list) {
+            if (!(item instanceof Map<?, ?> map)) {
+                throw new IllegalArgumentException(key + " 的元素必须是对象");
+            }
+            Map<String, Object> copy = new java.util.LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                copy.put(String.valueOf(entry.getKey()), entry.getValue());
+            }
+            out.add(copy);
+        }
+        return out;
+    }
+
+    private static java.util.List<String> stringListValue(Map<String, Object> args, String key) {
+        Object raw = args == null ? null : args.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (!(raw instanceof java.util.List<?> list)) {
+            throw new IllegalArgumentException(key + " 必须是数组");
+        }
+        java.util.List<String> out = new java.util.ArrayList<>(list.size());
+        for (Object item : list) {
+            if (item == null || String.valueOf(item).isBlank()) {
+                throw new IllegalArgumentException(key + " 的元素不能为空");
+            }
+            out.add(String.valueOf(item).trim());
+        }
+        return out;
+    }
+
+    private static Map<String, Object> mapValue(Map<String, Object> args, String key) {
+        Object raw = args == null ? null : args.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (!(raw instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException(key + " 必须是对象");
+        }
+        Map<String, Object> copy = new java.util.LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            copy.put(String.valueOf(entry.getKey()), entry.getValue());
+        }
+        return copy;
+    }
+
     private static OaActionGateway requireGateway(ObjectProvider<OaActionGateway> gateways) {
         OaActionGateway gateway = gateways.getIfAvailable();
         if (gateway == null) {
             throw new IllegalStateException("OA 写操作网关未装配，请确认部署在 server 模块");
         }
         return gateway;
+    }
+
+    private static Long presentLongArg(Map<String, Object> args, String key) {
+        if (args == null || !args.containsKey(key) || args.get(key) == null) {
+            return null;
+        }
+        Object raw = args.get(key);
+        if (raw instanceof Number number) {
+            return number.longValue();
+        }
+        String text = String.valueOf(raw).trim();
+        try {
+            return Long.valueOf(text);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(key + " 必须是整数");
+        }
+    }
+
+    private static List<String> requireStudioIds(Map<String, Object> args) {
+        List<String> ids = stringListValue(args, "ids");
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("ids 不能为空");
+        }
+        return ids;
     }
 
     private static Long requireId(Map<String, Object> args) {
@@ -759,15 +1546,6 @@ public class OaWorkspaceCapabilities {
             throw new IllegalArgumentException("projectId 不能为空");
         }
         return id;
-    }
-
-    private static void requireStudioProject(NamedParameterJdbcTemplate jdbc, CapabilityContext ctx, Long projectId) {
-        Long cnt = jdbc.queryForObject("SELECT count(*) FROM studio_project p WHERE p.tenant_id = :t "
-                        + "AND p.id = :id AND COALESCE(p.del_flag, '0') = '0'" + STUDIO_SCOPE,
-                OaCapabilitySupport.params(ctx).addValue("id", projectId), Long.class);
-        if (cnt == null || cnt == 0) {
-            throw new IllegalArgumentException("设计项目不存在或无权访问：" + projectId);
-        }
     }
 
     private static final String PAGE_SCHEMA = "{\"type\":\"object\",\"properties\":{\"projectId\":{\"type\":\"string\","

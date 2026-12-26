@@ -1,0 +1,14 @@
+{
+  "term": "d5_okr_alignment",
+  "version": "1.0.0",
+  "display_name": "D5 OKR 对齐",
+  "definition": "目标间建立上下对齐关系并校验无环的确定性操作",
+  "metric_refs": [
+    "d5.okr.score_achievement"
+  ],
+  "related_object_types": [
+    "D5OkrRelation",
+    "D5OkrObjective"
+  ],
+  "owner": "ai-native-team"
+}

@@ -1,0 +1,31 @@
+{
+  "metric": "d5.indicator.anomaly_rate",
+  "version": "1.0.0",
+  "display_name": "D5 指标异常检出率",
+  "business_definition": "检出异常的指标序列点数占检测序列点总数比例",
+  "formula": "count(ind_series_value where abs(ty_value - plan_value) > threshold) / count(ind_series_value)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "D5IndicatorSeriesValue"
+    ],
+    "service": "d5.d5.indicator.anomaly_rate"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "indicator-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sample": 10,
+        "matched": 8
+      },
+      "expect": {
+        "ratio": 0.8
+      }
+    }
+  ]
+}

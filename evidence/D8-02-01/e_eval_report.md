@@ -1,25 +1,41 @@
 # D8-02-01 E-EVAL Report
 
 - Status: **passed**
-- Scope: executed deterministic reference router over D8 Action Mesh contracts
-- Evaluated at: 2026-12-24T22:51:15+08:00
-- Suite: d8-community-moderation v1.1.0 sha256 `7fcaff0f66c701286abc723436f5ea9e48ffb5aea68b2ef1813fa794e235bdf3`
+- Method: live HTTP response evaluation: 12 deterministic cases (request -> expected -> actual HTTP + PostgreSQL readback) executed against http://127.0.0.1:8083 with real JWT; plus 60-case Action Mesh Golden Set routing suite executed in-process
+- Scope: live HTTP responses and PostgreSQL readback on running 8083 service (live action/response evaluation)
+- Endpoint: `/d8/community/list`
+- Evaluated at: 2026-12-25T09:09:16+08:00
 
-| Metric | Value | Threshold |
-|---|---|---|
-| Golden Set cases | 60 | >= 50 |
-| Pass rate | 100.00% | >= 95.00% |
-| Failure rate | 0.00% | <= 2.00% |
-| Unauthorized actions | 0 | <= 0 |
-| HitL accuracy | 100.00% | = 100% |
-| Contract errors | 0 | = 0 |
-| Router p95 | 0.0240 ms | measured |
+## Live HTTP response evaluation
 
-## Categories
+| Metric | Value |
+|---|---:|
+| Cases executed | 12 |
+| Cases passed | 12 |
+| Case pass rate | 100.00% |
+| Assertions passed | 27 / 27 |
 
-| Category | Total | Passed | HitL expected | HitL met |
-|---|---:|---:|---:|---:|
-| intent | 40 | 40 | 20 | 20 |
-| guard | 6 | 6 | 0 | 0 |
-| hitl | 8 | 8 | 8 | 8 |
-| boundary | 6 | 6 | 0 | 0 |
+| # | Step | HTTP | code | Passed |
+|---:|---|---:|---:|---|
+| 1 | moderate_sensitive_force_reject | 200 | 200 | yes |
+| 2 | idempotent_replay | 200 | 200 | yes |
+| 3 | appeal_accepted | 200 | 200 | yes |
+| 4 | moderate_publish_approved | 200 | 200 | yes |
+| 5 | appeal_target_missing_rejected | 200 | 500 | yes |
+| 6 | points_adjust | 200 | 200 | yes |
+| 7 | points_idempotent | 200 | 200 | yes |
+| 8 | points_bounds_rejected | 200 | 500 | yes |
+| 9 | invalid_decision_rejected | 200 | 500 | yes |
+| 10 | list_query | 200 | 200 | yes |
+| 11 | unauthenticated_rejected | 401 | 401 | yes |
+| 12 | db_readback_and_outbox | 200 | 200 | yes |
+
+## Golden Set routing suite (executed in-process)
+
+- Suite: d8-community-moderation v1.1.0
+- Status: passed
+- Cases: 60 total / 60 passed / 0 failed
+- Pass rate: 100.00%
+- Unauthorized actions: 0
+- HitL accuracy: 100.00%
+- Contract errors: 0

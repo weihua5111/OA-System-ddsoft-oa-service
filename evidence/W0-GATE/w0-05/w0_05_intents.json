@@ -1,0 +1,167 @@
+{
+  "taskId": "W0-05",
+  "generatedAt": "2026-12-26T09:25:08+08:00",
+  "runId": "20261226092310-5ff55cc1",
+  "baseUrl": "127.0.0.1:8083",
+  "endpoint": "/workai/assistant/chat/stream",
+  "modelEnvCovered": [
+    "WORKAI_AI_BASE_URL",
+    "WORKAI_AI_API_KEY",
+    "WORKAI_AI_MODEL",
+    "WORKAI_AI_SECRET"
+  ],
+  "modelEnvMissing": [],
+  "model": [
+    {
+      "providerKey": "dashscope",
+      "label": "deepseek-v4.1-flash-1214",
+      "modelKey": null
+    }
+  ],
+  "agent": {
+    "code": "w005-smoke-agent",
+    "id": "130118675241943040",
+    "created": true,
+    "publishedNow": true,
+    "publishCode": 200,
+    "toolCodes": [
+      "system.time.now",
+      "workflow.todo.list",
+      "org.user.search",
+      "task.list",
+      "notice.unread.list"
+    ]
+  },
+  "intents": [
+    {
+      "intent": "time_query",
+      "requestSummary": "现在几点了？请调用可用工具查询当前时间后告诉我具体时间。",
+      "replyHead": "现在是 **2026年12月26日（星期六）09:25:11**，时区为 Asia/Shanghai。",
+      "capabilityInvoked": "system.time.now",
+      "capabilitiesInvoked": [
+        "system.time.now"
+      ],
+      "expectedCapability": "system.time.now",
+      "toolEndStatus": "SUCCESS",
+      "latencyMs": 1931.2,
+      "traceId": "b8dc826a19444367afda4020361a25d4",
+      "runId": "130118677804662784",
+      "conversationId": "130118677724971008",
+      "http": 200,
+      "pass": true,
+      "reason": "模型调用工具 system.time.now 成功并基于结果回复"
+    },
+    {
+      "intent": "workflow_todo_query",
+      "requestSummary": "帮我查一下我现在有哪些待办流程，请调用工具查询后告诉我待办数量。",
+      "replyHead": "查询结果：你当前**没有待办流程**，待办数量为 **0**。 - 数据来源：流程中心「我的待办」查询，返回 0 条未办理任务 如需核对历史已办或已被撤回的流程，可以再告诉我，我帮你进一步查看。",
+      "capabilityInvoked": "workflow.todo.list",
+      "capabilitiesInvoked": [
+        "workflow.todo.list"
+      ],
+      "expectedCapability": "workflow.todo.list",
+      "toolEndStatus": "SUCCESS",
+      "latencyMs": 3414.0,
+      "traceId": "93ff828f73f54e2ab65810837298db32",
+      "runId": "130118685887086592",
+      "conversationId": "130118685811589120",
+      "http": 200,
+      "pass": true,
+      "reason": "模型调用工具 workflow.todo.list 成功并基于结果回复"
+    },
+    {
+      "intent": "org_user_search",
+      "requestSummary": "请在通讯录里搜索员工 admin，请调用工具查询后告诉我查到的姓名和部门。",
+      "replyHead": "我查询了通讯录，结果如下： - **姓名**：admin（昵称：管理员） - **部门**：部门 ID 是 103；本次查询没有返回该部门的名称 - 其他：用户 ID 是 1，手机号是 158\\*\\*\\*\\*8888 我还需要确认部门名称。目前通讯录搜索只返回了部门 ID，没有返回部门名称；你如果需要部门全称，我可以再帮你查询。",
+      "capabilityInvoked": "org.user.search",
+      "capabilitiesInvoked": [
+        "org.user.search"
+      ],
+      "expectedCapability": "org.user.search",
+      "toolEndStatus": "SUCCESS",
+      "latencyMs": 1989.3,
+      "traceId": "2b3dd0ee162149b691dcf48f57dfa4cf",
+      "runId": "130118700151914496",
+      "conversationId": "130118700088999936",
+      "http": 200,
+      "pass": true,
+      "reason": "模型调用工具 org.user.search 成功并基于结果回复"
+    },
+    {
+      "intent": "task_list_query",
+      "requestSummary": "帮我查看最近的协作任务列表，请调用工具查询后告诉我第一条任务的标题。",
+      "replyHead": "第一条协作任务是 **《项目复盘与知识沉淀》**（编号 XC-37）。 - 状态为进行中，进度为 41%，优先级为 2 - 截止时间：2027-04-28 - 创建时间：2027-04-22 数据来源：我的任务列表（task.list，返回共 10 条任务）。需要我列出全部任务，还是只看进行中的任务？",
+      "capabilityInvoked": "task.list",
+      "capabilitiesInvoked": [
+        "task.list"
+      ],
+      "expectedCapability": "task.list",
+      "toolEndStatus": "SUCCESS",
+      "latencyMs": 2114.5,
+      "traceId": "2e156c1c8406475ca4c2ba806c0d5add",
+      "runId": "130118708720877568",
+      "conversationId": "130118708674740224",
+      "http": 200,
+      "pass": true,
+      "reason": "模型调用工具 task.list 成功并基于结果回复"
+    },
+    {
+      "intent": "notice_unread_query",
+      "requestSummary": "我有多少条未读的站内通知？请调用工具查询后告诉我数量。",
+      "replyHead": "查询结果：未读站内通知返回 **30 条**；这是我这次查询的上限（limit=30），所以实际未读数可能更多。 - 数据来源：我的未读通知（当前员工） - 内容主要是 `pm` 模块的逾期与自动升级提醒（如「生产环境偶发登录超时」、「施工日志整理」等），时间集中在 2026-12-25 至 2026-12-26 - 下一步：如需精确总数或逐条处理，我可以再拉取或按模块筛选",
+      "capabilityInvoked": "notice.unread.list",
+      "capabilitiesInvoked": [
+        "notice.unread.list"
+      ],
+      "expectedCapability": "notice.unread.list",
+      "toolEndStatus": "SUCCESS",
+      "latencyMs": 2380.8,
+      "traceId": "fb87094457104b938208d479d64c9062",
+      "runId": "130118717327589376",
+      "conversationId": "130118717289840640",
+      "http": 200,
+      "pass": true,
+      "reason": "模型调用工具 notice.unread.list 成功并基于结果回复"
+    }
+  ],
+  "assertions": {
+    "model_env_complete": true,
+    "all_intents_http_200": true,
+    "intents_passed_ge_3": true,
+    "intents_passed": 5,
+    "intents_total": 5
+  },
+  "cleanup": [
+    {
+      "target": "conversation:130118677724971008",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "target": "conversation:130118685811589120",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "target": "conversation:130118700088999936",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "target": "conversation:130118708674740224",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "target": "conversation:130118717289840640",
+      "http": 200,
+      "code": 200
+    },
+    {
+      "target": "agent:130118675241943040",
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功"
+    }
+  ]
+}

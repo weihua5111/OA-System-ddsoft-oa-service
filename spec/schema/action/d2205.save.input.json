@@ -1,14 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "meetingId"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "meetingId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "会议ID（数字字符串），必填"
+    },
+    "minutes": {
+      "type": "string",
+      "description": "会议纪要，可空"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

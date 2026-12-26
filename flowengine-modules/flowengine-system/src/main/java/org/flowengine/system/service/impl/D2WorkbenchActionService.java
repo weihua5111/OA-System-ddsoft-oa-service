@@ -22,6 +22,8 @@ public class D2WorkbenchActionService implements D2WorkbenchActionPort {
     private static final String PERM_SAVE = "portal:layout:edit";
     private static final String ACTION = "workbench.layout.save";
     private static final String EVENT = "WorkbenchLayoutSaved";
+    private static final String ACTION_PIN = "workbench.layout.pin";
+    private static final String EVENT_PIN = "WorkbenchAiViewPinned";
 
     private final SysD2AiProjectionMapper projectionMapper;
     private final D2ActionSupport support;
@@ -71,6 +73,32 @@ public class D2WorkbenchActionService implements D2WorkbenchActionPort {
                 support.writeJson(delegated), requestKey);
         support.appendEvent(EVENT, "WorkbenchLayout", String.valueOf(row.getId()), tenantId,
                 Map.of("action", ACTION, "bizRef", viewMode, "dualTrack", true));
+        return support.result(delegated, row, false);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> pin(String cardsJson, String requestKey) {
+        String tenantId = support.requirePermission(PERM_SAVE);
+        SysD2AiProjection replay = support.findReplay(tenantId, requestKey);
+        if (replay != null) {
+            return support.result(support.readJson(replay.getPayloadJson()), replay, true);
+        }
+        if (!support.isValidJson(cardsJson)) {
+            throw new ServiceException("[D2_WORKBENCH_CARDS_INVALID] 卡片配置不是合法 JSON");
+        }
+        // 固定为传统卡片视图：复用既有 workbench.layout.save 委派链路（D2BusinessDelegate 只识别该动作码），
+        // 投影动作与事件按 pin 语义单独记账。
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("viewMode", "CLASSIC");
+        args.put("cardsJson", cardsJson);
+        args.put("isDefault", "1");
+        args.put("requestKey", requestKey);
+        Map<String, Object> delegated = support.delegate(ACTION, tenantId, support.actorId(), args);
+        SysD2AiProjection row = support.record(tenantId, support.actorId(), ACTION_PIN, "CLASSIC",
+                support.writeJson(delegated), requestKey);
+        support.appendEvent(EVENT_PIN, "WorkbenchLayout", String.valueOf(row.getId()), tenantId,
+                Map.of("action", ACTION_PIN, "bizRef", "CLASSIC", "dualTrack", true));
         return support.result(delegated, row, false);
     }
 }

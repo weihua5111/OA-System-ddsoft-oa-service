@@ -1,0 +1,46 @@
+{
+  "action": "project.create",
+  "version": "1.0.0",
+  "object_type": "PmProject",
+  "display_name": "新建项目",
+  "business_definition": "以当前用户为项目经理创建项目并加入成员表（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:project:add"
+  ],
+  "effects": [
+    "PmProject created",
+    "creator added as project member"
+  ],
+  "dry_run": true,
+  "audience": [
+    "project_admin"
+  ],
+  "permissions": [
+    "pm:project:add"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/project.create.input.json",
+  "output_schema": "spec/schema/action/project.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** 策略决策审计日志。 */
 @Data
-@TableName("sys_policy_decision_log")
+@TableName(value = "sys_policy_decision_log", autoResultMap = true)
 public class SysPolicyDecisionLog implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -24,7 +26,7 @@ public class SysPolicyDecisionLog implements Serializable {
     private Long subjectId;
     private String decision;
     private String reason;
-    private String obligations;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String obligations;
     private String policyCode;
     private String policyVersion;
     private String capabilityToken;

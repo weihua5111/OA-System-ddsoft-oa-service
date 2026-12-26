@@ -1,0 +1,14 @@
+{
+  "task": "W0-02",
+  "status": "passed",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T00:54:36+08:00",
+  "checks": [
+    {
+      "name": "w002-evidence-grade",
+      "ok": true,
+      "output": "证据目录 86 个全部有 evidenceGrade+method；GS-02 已标基线；claim-check 违规 0（F-04/F-06/F-07 不得引用基线）"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

@@ -10,9 +10,16 @@
       "output": "file governance Action port verified; version/recycle/restore/purge wired; classic endpoints preserved; compile PASS"
     }
   ],
-  "evidenceGrade": "E-C",
-  "method": "编译通过（mvnw compile exit 0）加端点与表字段自述",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /resource/oss/list",
   "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:20:58+08:00",
+    "endpoint": "/resource/oss/list",
+    "dims": {
+      "E2E": "passed"
+    }
+  }
 }

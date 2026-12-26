@@ -1,0 +1,13 @@
+{
+  "term": "d5_indicator_anomaly",
+  "version": "1.0.0",
+  "display_name": "D5 指标异常归因",
+  "definition": "基于序列值与阈值的确定性异常检测和归因结果",
+  "metric_refs": [
+    "d5.indicator.anomaly_rate"
+  ],
+  "related_object_types": [
+    "D5IndicatorSeriesValue"
+  ],
+  "owner": "ai-native-team"
+}

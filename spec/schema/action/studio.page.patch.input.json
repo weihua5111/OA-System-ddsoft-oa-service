@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pageId": {
+      "type": "string",
+      "description": "页面ID"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "页面当前修订号，用于乐观锁"
+    },
+    "upserts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "新增或变更的完整节点对象"
+    },
+    "deletes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "需要删除的节点 id"
+    },
+    "view": {
+      "type": "object",
+      "description": "视口参数，可空"
+    }
+  },
+  "required": [
+    "pageId",
+    "revision"
+  ],
+  "additionalProperties": false
+}

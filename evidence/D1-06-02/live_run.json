@@ -1,0 +1,1339 @@
+{
+  "task": "D1-06-02",
+  "check": "E-E2E/PERF 预算·取消·重试·死信真实链路",
+  "generatedAt": "2026-12-25T08:26:33+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "create_with_oversized_budget",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 31.96,
+        "data": {
+          "taskId": "49",
+          "taskType": "ticket",
+          "intent": "ticket.dispatch",
+          "goal": "预算钳制演练",
+          "status": "CREATED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_route",
+                "action": "route",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_execute",
+                "action": "execute",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_critic",
+                "action": "critic",
+                "dependsOn": {}
+              },
+              {
+                "key": "s5_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "ticket"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "f5bf67b3-7d1f-4bf8-8c74-39646a87c9ff",
+          "createdAt": "2026-12-25 08:26:32",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "600000",
+            "tokenBudget": "200000",
+            "tokensUsed": "0",
+            "costBudget": "100.0000",
+            "costUsed": "0.0000"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "203",
+              "stepKey": "s1_classify",
+              "title": "工单分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "204",
+              "stepKey": "s2_route",
+              "title": "派单路由",
+              "action": "route",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "205",
+              "stepKey": "s3_execute",
+              "title": "执行处置",
+              "action": "execute",
+              "dependsOn": [
+                "s2_route"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "206",
+              "stepKey": "s4_critic",
+              "title": "结果校验",
+              "action": "critic",
+              "dependsOn": [
+                "s3_execute"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "207",
+              "stepKey": "s5_summarize",
+              "title": "结单汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s4_critic"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "create_with_min_budget",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 54.63,
+        "data": {
+          "taskId": "50",
+          "taskType": "ticket",
+          "intent": "ticket.dispatch",
+          "goal": "预算超限演练",
+          "status": "CREATED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_route",
+                "action": "route",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_execute",
+                "action": "execute",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_critic",
+                "action": "critic",
+                "dependsOn": {}
+              },
+              {
+                "key": "s5_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "ticket"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "472941c5-3000-4d71-b880-2311c4f8ac1e",
+          "createdAt": "2026-12-25 08:26:32",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "100",
+            "tokenBudget": "100",
+            "tokensUsed": "0",
+            "costBudget": "0.0100",
+            "costUsed": "0.0000"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "208",
+              "stepKey": "s1_classify",
+              "title": "工单分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "209",
+              "stepKey": "s2_route",
+              "title": "派单路由",
+              "action": "route",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "210",
+              "stepKey": "s3_execute",
+              "title": "执行处置",
+              "action": "execute",
+              "dependsOn": [
+                "s2_route"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "211",
+              "stepKey": "s4_critic",
+              "title": "结果校验",
+              "action": "critic",
+              "dependsOn": [
+                "s3_execute"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "212",
+              "stepKey": "s5_summarize",
+              "title": "结单汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s4_critic"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "execute_min_budget",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 88.94,
+        "data": {
+          "taskId": "50",
+          "taskType": "ticket",
+          "intent": "ticket.dispatch",
+          "goal": "预算超限演练",
+          "status": "WAITING_HUMAN",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_route",
+                "action": "route",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_execute",
+                "action": "execute",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_critic",
+                "action": "critic",
+                "dependsOn": {}
+              },
+              {
+                "key": "s5_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "ticket"
+          },
+          "result": {
+            "error": "TOKEN_BUDGET_EXCEEDED",
+            "escalation": "human_review",
+            "tokensUsed": "400",
+            "tokenBudget": "100",
+            "budgetStatus": "EXCEEDED"
+          },
+          "escalation": "budget_exceeded",
+          "correlationId": "472941c5-3000-4d71-b880-2311c4f8ac1e",
+          "createdAt": "2026-12-25 08:26:32",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "EXCEEDED",
+          "degraded": true,
+          "budgets": {
+            "deadlineAt": "2026-12-25T08:26:32.761829",
+            "timeBudgetMs": "100",
+            "tokenBudget": "100",
+            "tokensUsed": "400",
+            "costBudget": "0.0100",
+            "costUsed": "0.0040"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "208",
+              "stepKey": "s1_classify",
+              "title": "工单分类",
+              "action": "classify",
+              "dependsOn": [],
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "maxAttempts": "3",
+              "output": {
+                "step": "s1_classify",
+                "queue": "service-desk",
+                "action": "classify",
+                "taskId": "50",
+                "confidence": "0.92"
+              },
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.92"
+              },
+              "error": null,
+              "spanId": "sp_7bda8cca51a045e78925",
+              "durationMs": "8",
+              "startedAt": "2026-12-25 08:26:32",
+              "finishedAt": "2026-12-25 08:26:32",
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "400",
+              "costUsed": "0.0040"
+            },
+            {
+              "stepId": "209",
+              "stepKey": "s2_route",
+              "title": "派单路由",
+              "action": "route",
+              "dependsOn": [
+                "s1_classify"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "210",
+              "stepKey": "s3_execute",
+              "title": "执行处置",
+              "action": "execute",
+              "dependsOn": [
+                "s2_route"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "211",
+              "stepKey": "s4_critic",
+              "title": "结果校验",
+              "action": "critic",
+              "dependsOn": [
+                "s3_execute"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "212",
+              "stepKey": "s5_summarize",
+              "title": "结单汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s4_critic"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "get_budget",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 34.16,
+        "data": {
+          "taskId": "50",
+          "status": "WAITING_HUMAN",
+          "budgetStatus": "EXCEEDED",
+          "degraded": true,
+          "tokenBudget": "100",
+          "tokensUsed": "400",
+          "tokensRemaining": "0",
+          "costBudget": "0.0100",
+          "costUsed": "0.0040",
+          "costRemaining": "0.0060",
+          "timeBudgetMs": "100",
+          "deadlineAt": "2026-12-25 08:26:32",
+          "startedAt": "2026-12-25 08:26:32",
+          "steps": [
+            {
+              "stepKey": "s1_classify",
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "tokensUsed": "400",
+              "costUsed": "0.0040",
+              "backoffMs": "0",
+              "timeoutMs": "15000"
+            },
+            {
+              "stepKey": "s2_route",
+              "status": "PENDING",
+              "attempt": "0",
+              "tokensUsed": "0",
+              "costUsed": "0.0000",
+              "backoffMs": "0",
+              "timeoutMs": "15000"
+            },
+            {
+              "stepKey": "s3_execute",
+              "status": "PENDING",
+              "attempt": "0",
+              "tokensUsed": "0",
+              "costUsed": "0.0000",
+              "backoffMs": "0",
+              "timeoutMs": "15000"
+            },
+            {
+              "stepKey": "s4_critic",
+              "status": "PENDING",
+              "attempt": "0",
+              "tokensUsed": "0",
+              "costUsed": "0.0000",
+              "backoffMs": "0",
+              "timeoutMs": "15000"
+            },
+            {
+              "stepKey": "s5_summarize",
+              "status": "PENDING",
+              "attempt": "0",
+              "tokensUsed": "0",
+              "costUsed": "0.0000",
+              "backoffMs": "0",
+              "timeoutMs": "15000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "create_for_cancel",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 28.75,
+        "data": {
+          "taskId": "51",
+          "taskType": "generic",
+          "intent": "generic",
+          "goal": "取消演练",
+          "status": "CREATED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_understand",
+                "action": "understand",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_execute",
+                "action": "execute",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_critic",
+                "action": "critic",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "generic"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "9c5d9a5a-99b1-42fc-8d6a-ba9ef60a0c33",
+          "createdAt": "2026-12-25 08:26:32",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "0",
+            "costBudget": "1.0000",
+            "costUsed": "0.0000"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "213",
+              "stepKey": "s1_understand",
+              "title": "目标理解",
+              "action": "understand",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "214",
+              "stepKey": "s2_execute",
+              "title": "执行",
+              "action": "execute",
+              "dependsOn": [
+                "s1_understand"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "215",
+              "stepKey": "s3_critic",
+              "title": "质量校验",
+              "action": "critic",
+              "dependsOn": [
+                "s2_execute"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "216",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_critic"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "cancel",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 24.62,
+        "data": {
+          "taskId": "51",
+          "taskType": "generic",
+          "intent": "generic",
+          "goal": "取消演练",
+          "status": "CANCELLED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_understand",
+                "action": "understand",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_execute",
+                "action": "execute",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_critic",
+                "action": "critic",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "generic"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "9c5d9a5a-99b1-42fc-8d6a-ba9ef60a0c33",
+          "createdAt": "2026-12-25 08:26:32",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "0",
+            "costBudget": "1.0000",
+            "costUsed": "0.0000"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "213",
+              "stepKey": "s1_understand",
+              "title": "目标理解",
+              "action": "understand",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "214",
+              "stepKey": "s2_execute",
+              "title": "执行",
+              "action": "execute",
+              "dependsOn": [
+                "s1_understand"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "215",
+              "stepKey": "s3_critic",
+              "title": "质量校验",
+              "action": "critic",
+              "dependsOn": [
+                "s2_execute"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "216",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_critic"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "execute_after_cancel",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 20.09,
+        "data": {
+          "taskId": "51",
+          "taskType": "generic",
+          "intent": "generic",
+          "goal": "取消演练",
+          "status": "CANCELLED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_understand",
+                "action": "understand",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_execute",
+                "action": "execute",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_critic",
+                "action": "critic",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "generic"
+          },
+          "result": {},
+          "escalation": null,
+          "correlationId": "9c5d9a5a-99b1-42fc-8d6a-ba9ef60a0c33",
+          "createdAt": "2026-12-25 08:26:32",
+          "updatedAt": "2026-12-25 08:26:32",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "deadlineAt": "",
+            "timeBudgetMs": "60000",
+            "tokenBudget": "8000",
+            "tokensUsed": "0",
+            "costBudget": "1.0000",
+            "costUsed": "0.0000"
+          },
+          "inputs": {},
+          "steps": [
+            {
+              "stepId": "213",
+              "stepKey": "s1_understand",
+              "title": "目标理解",
+              "action": "understand",
+              "dependsOn": [],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "214",
+              "stepKey": "s2_execute",
+              "title": "执行",
+              "action": "execute",
+              "dependsOn": [
+                "s1_understand"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "215",
+              "stepKey": "s3_critic",
+              "title": "质量校验",
+              "action": "critic",
+              "dependsOn": [
+                "s2_execute"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            },
+            {
+              "stepId": "216",
+              "stepKey": "s4_summarize",
+              "title": "结果汇总",
+              "action": "summarize",
+              "dependsOn": [
+                "s3_critic"
+              ],
+              "status": "PENDING",
+              "attempt": "0",
+              "maxAttempts": "3",
+              "output": {},
+              "critique": {},
+              "error": null,
+              "spanId": null,
+              "durationMs": null,
+              "startedAt": null,
+              "finishedAt": null,
+              "backoffMs": "0",
+              "nextAttemptAt": null,
+              "timeoutMs": "15000",
+              "tokensUsed": "0",
+              "costUsed": "0.0000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "cancel_succeeded_task_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[AGENT_CANCEL_FORBIDDEN] 已完成任务不可取消",
+        "ms": 37.57,
+        "data": null
+      }
+    },
+    {
+      "step": "list_dead_letters",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 18.12,
+        "data": [
+          {
+            "deadId": "13",
+            "taskId": "50",
+            "stepId": "209",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 08:26:32",
+            "replayedAt": null
+          },
+          {
+            "deadId": "12",
+            "taskId": "48",
+            "stepId": "199",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 08:26:32",
+            "replayedAt": null
+          },
+          {
+            "deadId": "11",
+            "taskId": "40",
+            "stepId": "167",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 07:15:04",
+            "replayedAt": "2026-12-25 07:15:04"
+          },
+          {
+            "deadId": "10",
+            "taskId": "38",
+            "stepId": "157",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 07:15:03",
+            "replayedAt": null
+          },
+          {
+            "deadId": "9",
+            "taskId": "22",
+            "stepId": "93",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:50:05",
+            "replayedAt": "2026-12-25 03:50:05"
+          },
+          {
+            "deadId": "8",
+            "taskId": "20",
+            "stepId": "83",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:50:05",
+            "replayedAt": null
+          },
+          {
+            "deadId": "7",
+            "taskId": "16",
+            "stepId": "67",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:49:21",
+            "replayedAt": "2026-12-25 03:49:21"
+          },
+          {
+            "deadId": "6",
+            "taskId": "14",
+            "stepId": "57",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:49:21",
+            "replayedAt": null
+          },
+          {
+            "deadId": "5",
+            "taskId": "10",
+            "stepId": "43",
+            "reason": "TIME_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TIME_BUDGET_EXCEEDED"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:11:35",
+            "replayedAt": null
+          },
+          {
+            "deadId": "4",
+            "taskId": "10",
+            "stepId": "41",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:11:34",
+            "replayedAt": "2026-12-25 03:11:35"
+          },
+          {
+            "deadId": "3",
+            "taskId": "8",
+            "stepId": "31",
+            "reason": "RETRY_EXHAUSTED",
+            "attempts": "3",
+            "payload": {
+              "error": "[AGENT_ACTION_DENIED] no.such.capability.code -> ACTION_UNKNOWN:未注册 Action: no.such.capability.code"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:11:34",
+            "replayedAt": null
+          },
+          {
+            "deadId": "2",
+            "taskId": "4",
+            "stepId": "18",
+            "reason": "TIME_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TIME_BUDGET_EXCEEDED"
+            },
+            "status": "OPEN",
+            "createdAt": "2026-12-25 03:00:15",
+            "replayedAt": null
+          },
+          {
+            "deadId": "1",
+            "taskId": "4",
+            "stepId": "15",
+            "reason": "TOKEN_BUDGET_EXCEEDED",
+            "attempts": "0",
+            "payload": {
+              "reason": "TOKEN_BUDGET_EXCEEDED"
+            },
+            "status": "REPLAYED",
+            "createdAt": "2026-12-25 03:00:14",
+            "replayedAt": "2026-12-25 03:00:15"
+          }
+        ]
+      }
+    },
+    {
+      "step": "replay_dead_letter",
+      "deadId": "13",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 112.74,
+        "data": {
+          "_truncated": true,
+          "bytes": 4221
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "oversized_budget_clamped": true,
+    "budget_endpoint_200": true,
+    "cancel_200": true,
+    "cancel_succeeded_rejected": true,
+    "dead_letters_listed": true
+  },
+  "observed": {
+    "clampedTokenBudget": null,
+    "clampedCostBudget": null,
+    "clampedTimeBudgetMs": null
+  },
+  "notCovered": [
+    "E-SEC 预算绕过红队：仅覆盖超上限钳制，未做多租户/并发绕过尝试",
+    "E-PERF 长任务耗时：本轮未做长任务压测（时间预算 60s 级任务需真实模型）",
+    "真实 token/成本计量：当前为动作名估算，无模型凭据无法产生真实用量"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "policy": "d50302.okr.score.suggest",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5OkrScore"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'okr:score:list'",
+  "require": [],
+  "deny_message": "当前用户无生成OKR评分建议权限",
+  "audit": true
+}

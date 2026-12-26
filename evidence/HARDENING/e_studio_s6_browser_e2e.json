@@ -1,0 +1,55 @@
+{
+  "batch": "STUDIO-S6",
+  "date": "2026-12-25",
+  "status": "in_progress_waiting_backend_restart",
+  "runtime": {
+    "frontend": "http://localhost:9527",
+    "backend": "http://127.0.0.1:8083",
+    "note": "未重启任何服务；后端进程仍为启动时代码"
+  },
+  "test_project": {
+    "project_id": "2136374347903791105",
+    "name": "S6双轨回归-20261225",
+    "page_id": "2136374348373553154"
+  },
+  "traditional_ui_e2e": {
+    "status": "passed",
+    "steps": [
+      "新建项目 S6双轨回归-20261225 并进入编辑器",
+      "快捷键 R 绘制矩形、T 添加文本，图层数 3/60",
+      "修改矩形填充色 #fde68a 并自动保存（已保存）",
+      "创建命名版本 S6双轨验收版本（3 节点）并查看结构差异",
+      "新增矩形到 4 节点后恢复命名版本，画布回到 3 节点",
+      "打开站内只读预览，新标签 /studio/preview/{project}/{page} 正常渲染文字内容"
+    ]
+  },
+  "ai_dual_track_e2e": {
+    "status": "blocked_pending_backend_restart",
+    "provider": "S6本地Mock (OpenAI 兼容, http://127.0.0.1:18080/v1, 仅用于本地 E2E)",
+    "completed": [
+      "前端补充 AI 生成携带 pageId、SSE draft 事件解析、人工确认调用草稿应用接口、应用后刷新文档、SSE 401 自动续期重试",
+      "浏览器生成成功返回“草稿已生成，等待确认”，预览节点 RECT · AI回归卡片 280×140",
+      "浏览器点击“确认应用到画布”调用后端草稿应用成功（studio_ai_draft id=1 status=APPLIED）"
+    ],
+    "defects_found_and_fixed": [
+      {
+        "id": "S6-DEF-01",
+        "issue": "studio_ai_draft.created_by 为 bigint，实体写入 String 导致真实 PostgreSQL 插入失败：column created_by is of type bigint but expression is of type character varying",
+        "fix": "新增迁移 V20270202_04__studio_ai_draft_created_by_varchar.sql（及回滚）将列改为 varchar(64)；已在线对测试库应用类型修改（表 0 行），浏览器重试生成成功",
+        "state": "verified_live"
+      },
+      {
+        "id": "S6-DEF-02",
+        "issue": "草稿预览 upserts 直接序列化 AI 枚举节点：type 为大写 RECT 且缺少 zIndex/locked/hidden/groupId/radius/opacity 等画布字段，应用后画布无法渲染（整页空白）",
+        "fix": "StudioAiDraftApplicationService.buildPreview 新增 toCanvasUpsert，统一归一为画布 ComponentSchema（小写 type、完整布局默认字段、style/props 对象）；新增断言测试",
+        "unit_tests": "StudioAiDraftApplicationServiceTest 12/12、StudioAiApplicationGovernanceTest 6/6、StudioAiApplicationServiceTest 7/7，合计 25/25 PASS；flowengine-studio-application install 成功",
+        "state": "fixed_code_pending_backend_restart"
+      }
+    ],
+    "remaining_after_restart": [
+      "重跑浏览器 AI 生成→确认应用，断言画布真实渲染 AI回归卡片且版本快照节点数正确",
+      "验证 AI 应用回退（rollback）恢复应用前页面 revision 与快照",
+      "补齐 S6 证据与日志并勾选 v5/计划 S6"
+    ]
+  }
+}

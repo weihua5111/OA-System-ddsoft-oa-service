@@ -1,13 +1,1883 @@
 {
   "task": "D1-13-02",
+  "check": "E-E2E",
   "status": "passed",
-  "flow": [
-    "save published",
-    "pin",
-    "share with acl+expiry",
-    "resolve token",
-    "update invalidates old share",
-    "revoke"
+  "executionKind": "live HTTP E2E against running 8083 Spring Boot service with PostgreSQL psql readback",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "endpoint": "/ui-schema/views/{id}/pin|share|revoke, /ui-schema/shared/{token}",
+  "executedAt": "2026-12-25T16:33:55+08:00",
+  "environment": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "auth": "POST /auth/login (admin superadmin owner; probe1/probe2 roleIds=[3] same tenant; roleless; share tokens masked)"
+  },
+  "runId": "20261225163308-cc5ccb",
+  "suffix": "w5uis-ecbc4cdb",
+  "steps": [
+    {
+      "step": "save_draft_view",
+      "description": "保存 DRAFT 视图（用于验证未发布固定/分享被拒）",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-share-draft-w5uis-ecbc4cdb",
+          "schema": {
+            "component": "page",
+            "title": "W5 DRAFT 视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "draft 内容"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": false
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=DRAFT; viewId 非空",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 995.612,
+        "data": {
+          "viewId": "7",
+          "name": "w5-share-draft-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "DRAFT",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "component": "page",
+            "title": "W5 DRAFT 视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "draft 内容"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_returned": true,
+        "status_draft": true
+      },
+      "passed": true
+    },
+    {
+      "step": "pin_draft_rejected",
+      "description": "DRAFT 视图 pin 被 UI_PIN_REQUIRES_PUBLISHED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/7/pin",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_PIN_REQUIRES_PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_PIN_REQUIRES_PUBLISHED]",
+        "ms": 323.688,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "share_draft_rejected",
+      "description": "DRAFT 视图 share 被 UI_SHARE_REQUIRES_PUBLISHED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/7/share",
+        "body": {
+          "acl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ]
+          }
+        }
+      },
+      "expected": "拒绝并返回 UI_SHARE_REQUIRES_PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_REQUIRES_PUBLISHED]",
+        "ms": 227.801,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_published_view",
+      "description": "保存 PUBLISHED 视图 B（admin 为 owner）",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "schema": {
+            "component": "page",
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "分享内容第一版 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=PUBLISHED; owner=1; fallbackRoute=/workai/legacy",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 407.504,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "component": "page",
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "分享内容第一版 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_returned": true,
+        "status_published": true,
+        "owner_admin": true,
+        "fallback_route": true
+      },
+      "passed": true
+    },
+    {
+      "step": "pin_published_view",
+      "description": "已发布视图 pin 成功：pinned=true",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/8/pin",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; pinned=true; status=PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 308.975,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "分享内容第一版 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "pinned_true": true,
+        "status_published": true
+      },
+      "passed": true
+    },
+    {
+      "step": "share_first_owner_scope",
+      "description": "首次 share：记录 ACL 继承来源 owner-scope，未收窄，token=uiv_*",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/8/share",
+        "body": {
+          "acl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ],
+            "depts": [],
+            "roles": []
+          }
+        }
+      },
+      "expected": "HTTP 200 + code 200; shareToken=uiv_*; aclInherited=true; aclInheritedFrom=view:8:owner-scope; aclNarrowed=false; shareAcl 仅含授权 users=[2136379724561117186]",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 655.704,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "分享内容第一版 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_2d37***len=52",
+          "shareAcl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ],
+            "depts": [],
+            "roles": [],
+            "_meta": {
+              "inheritedFrom": "view:8:owner-scope",
+              "narrowed": false
+            }
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "shareUrl": "/ui/shared/uiv_2d37***",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:8:owner-scope",
+          "aclNarrowed": false
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "token_uiv": true,
+        "acl_inherited_true": true,
+        "inherited_from_owner_scope": true,
+        "narrowed_false": true,
+        "stored_acl": true,
+        "stored_meta": true,
+        "share_url": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_shared_authorized_probe1",
+      "description": "ACL 白名单用户 probe1 解析分享 token：返回视图与 schema",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_2d37***",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; viewId=8; schema 一致; aclInheritedFrom=view:8:owner-scope; aclNarrowed=false; fallbackRoute=/workai/legacy",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 760.229,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "分享内容第一版 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_2d37***len=52",
+          "shareAcl": {
+            "_meta": {
+              "narrowed": false,
+              "inheritedFrom": "view:8:owner-scope"
+            },
+            "depts": [],
+            "roles": [],
+            "users": [
+              "2136379724561117186"
+            ],
+            "public": false
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:8:owner-scope",
+          "aclNarrowed": false,
+          "permissionBoundary": "server-side schema + action policy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_matches": true,
+        "schema_matches": true,
+        "acl_inherited_true": true,
+        "inherited_from_owner_scope": true,
+        "narrowed_false": true,
+        "fallback_legacy": true,
+        "permission_boundary": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_shared_unauthorized_probe2",
+      "description": "同租户非 ACL 用户 probe2 解析分享 token 被 UI_SHARE_FORBIDDEN 拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_2d37***",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_SHARE_FORBIDDEN",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_FORBIDDEN]",
+        "ms": 828.546,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "share_second_narrowed",
+      "description": "二次 share 试图放大 public/追加用户/部门/角色：被收窄为与上次 ACL 交集（public=false, users 仅 uid1），narrowed=true",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/8/share",
+        "body": {
+          "acl": {
+            "public": true,
+            "users": [
+              "2136379724561117186",
+              "2136379747101306882"
+            ],
+            "depts": [
+              "103"
+            ],
+            "roles": [
+              "test1"
+            ]
+          }
+        }
+      },
+      "expected": "HTTP 200 + code 200; 新 token; aclNarrowed=true; aclInheritedFrom=view:8:previous-share-acl; shareAcl.public=false; users=[2136379724561117186]; depts=[]; roles=[]",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 423.256,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "分享内容第一版 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_8876***len=52",
+          "shareAcl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ],
+            "depts": [],
+            "roles": [],
+            "_meta": {
+              "inheritedFrom": "view:8:previous-share-acl",
+              "narrowed": true
+            }
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "shareUrl": "/ui/shared/uiv_8876***",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:8:previous-share-acl",
+          "aclNarrowed": true
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "token_uiv": true,
+        "different_token": true,
+        "narrowed_true": true,
+        "inherited_from_previous": true,
+        "public_remains_false": true,
+        "users_narrowed_to_uid1": true,
+        "depts_empty": true,
+        "roles_empty": true,
+        "meta_narrowed": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_narrowed_probe2_still_forbidden",
+      "description": "收窄后 probe2 仍不可解析（追加用户被裁剪）",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_8876***",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_SHARE_FORBIDDEN",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_FORBIDDEN]",
+        "ms": 503.63,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_narrowed_probe1_ok",
+      "description": "收窄后 probe1 仍可解析；响应如实返回 aclNarrowed=true 与 previous-share-acl 来源",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_8876***",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; viewId=8; aclNarrowed=true; aclInheritedFrom=view:8:previous-share-acl",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 563.637,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 分享视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "分享内容第一版 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_8876***len=52",
+          "shareAcl": {
+            "_meta": {
+              "narrowed": true,
+              "inheritedFrom": "view:8:previous-share-acl"
+            },
+            "depts": [],
+            "roles": [],
+            "users": [
+              "2136379724561117186"
+            ],
+            "public": false
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:8:previous-share-acl",
+          "aclNarrowed": true,
+          "permissionBoundary": "server-side schema + action policy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_matches": true,
+        "narrowed_true": true,
+        "inherited_from_previous": true,
+        "schema_matches": true
+      },
+      "passed": true
+    },
+    {
+      "step": "update_view_invalidates_share",
+      "description": "PUT 更新视图：version=2、invalidated=true、shareToken 清空；如实标注无历史快照/回滚",
+      "request": {
+        "method": "PUT",
+        "path": "/ui-schema/views/8",
+        "body": {
+          "schema": {
+            "component": "page",
+            "title": "W5 分享视图 v2 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "更新后的第二版内容 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; version=2; invalidated=true; shareToken=null; schema 更新为 v2; versionHistoryPersisted=false; versionRollbackSupported=false",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1427.523,
+        "data": {
+          "viewId": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": "2",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": true,
+          "schema": {
+            "component": "page",
+            "title": "W5 分享视图 v2 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "更新后的第二版内容 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {
+            "_meta": {
+              "narrowed": true,
+              "inheritedFrom": "view:8:previous-share-acl"
+            },
+            "depts": [],
+            "roles": [],
+            "users": [
+              "2136379724561117186"
+            ],
+            "public": false
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "versionHistoryPersisted": false,
+          "versionRollbackSupported": false,
+          "versionNote": "仅保留 version 计数与旧分享失效，不保存历史版本快照/回滚"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "version_2": true,
+        "status_published": true,
+        "invalidated_true": true,
+        "share_token_null": true,
+        "schema_updated": true,
+        "version_history_false": true,
+        "version_rollback_false": true,
+        "version_note_present": true
+      },
+      "passed": true
+    },
+    {
+      "step": "old_share_invalid_after_update",
+      "description": "更新后旧分享 token 解析失败（shareToken 清空且 invalidated=true；拒绝码为 UI_SHARE_NOT_FOUND 或 UI_SHARE_INVALIDATED）",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_8876***",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_SHARE_NOT_FOUND（源码修复清空分享列后）或 UI_SHARE_INVALIDATED（按 invalidated 标记拒绝）",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_NOT_FOUND]",
+        "ms": 1166.855,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code_invalidated_or_not_found": true
+      },
+      "passed": true
+    },
+    {
+      "step": "pin_invalidated_rejected",
+      "description": "失效(invalidated=true)视图再次 pin 被 UI_PIN_REQUIRES_PUBLISHED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/8/pin",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_PIN_REQUIRES_PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_PIN_REQUIRES_PUBLISHED]",
+        "ms": 1050.509,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "share_invalidated_rejected",
+      "description": "失效(invalidated=true)视图再次 share 被 UI_SHARE_REQUIRES_PUBLISHED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/8/share",
+        "body": {
+          "acl": {
+            "public": true
+          }
+        }
+      },
+      "expected": "拒绝并返回 UI_SHARE_REQUIRES_PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_REQUIRES_PUBLISHED]",
+        "ms": 1063.021,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_view_c",
+      "description": "保存 PUBLISHED 视图 C（用于撤销/过期/owner 校验）",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-revoke-w5uis-ecbc4cdb",
+          "schema": {
+            "component": "page",
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "撤销测试内容 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": true
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=PUBLISHED",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 389.883,
+        "data": {
+          "viewId": "9",
+          "name": "w5-revoke-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "component": "page",
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "撤销测试内容 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": null,
+          "shareAcl": {},
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_returned": true,
+        "status_published": true
+      },
+      "passed": true
+    },
+    {
+      "step": "share_c_acl_whitelist_keys",
+      "description": "share C：ACL 非白名单键(html/evilKey)被丢弃，只保留 public/users/depts/roles+_meta",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/share",
+        "body": {
+          "acl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ],
+            "html": "<b>x</b>",
+            "evilKey": "x"
+          }
+        }
+      },
+      "expected": "HTTP 200 + code 200; shareAcl 键仅 public/users/depts/roles/_meta；html/evilKey 被丢弃；users=[2136379724561117186]",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 472.45,
+        "data": {
+          "viewId": "9",
+          "name": "w5-revoke-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "撤销测试内容 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_acb4***len=52",
+          "shareAcl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ],
+            "depts": [],
+            "roles": [],
+            "_meta": {
+              "inheritedFrom": "view:9:owner-scope",
+              "narrowed": false
+            }
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "shareUrl": "/ui/shared/uiv_acb4***",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:9:owner-scope",
+          "aclNarrowed": false
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "token_uiv": true,
+        "acl_keys_whitelisted_only": true,
+        "html_dropped": true,
+        "evil_dropped": true,
+        "users_kept": true,
+        "inherited_from_owner_scope": true,
+        "narrowed_false": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_c_probe1_ok",
+      "description": "share C 后 probe1 解析成功",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_acb4***",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; viewId=9; schema 一致; aclInheritedFrom=view:9:owner-scope",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 536.288,
+        "data": {
+          "viewId": "9",
+          "name": "w5-revoke-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "撤销测试内容 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_acb4***len=52",
+          "shareAcl": {
+            "_meta": {
+              "narrowed": false,
+              "inheritedFrom": "view:9:owner-scope"
+            },
+            "depts": [],
+            "roles": [],
+            "users": [
+              "2136379724561117186"
+            ],
+            "public": false
+          },
+          "shareExpiresAt": null,
+          "fallbackRoute": "/workai/legacy",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:9:owner-scope",
+          "aclNarrowed": false,
+          "permissionBoundary": "server-side schema + action policy"
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "view_id_matches": true,
+        "schema_matches": true,
+        "inherited_from_owner_scope": true
+      },
+      "passed": true
+    },
+    {
+      "step": "revoke_share_c",
+      "description": "POST /ui-schema/views/{id}/revoke 撤销分享：shared=false, revoked=true",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/revoke",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; viewId=9; shared=false; revoked=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 456.186,
+        "data": {
+          "viewId": "9",
+          "shared": false,
+          "revoked": true
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "revoked_true": true,
+        "shared_false": true,
+        "view_id_matches": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_after_revoke_rejected",
+      "description": "撤销后原分享 token 解析被 UI_SHARE_NOT_FOUND 拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_acb4***",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_SHARE_NOT_FOUND（需 share_token 已从库中置空；修复前 updateById 跳过 null 会导致仍可解析）",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_NOT_FOUND]",
+        "ms": 752.005,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "share_c_with_past_expiry",
+      "description": "share C 设置过期时间 2020-01-01（已过期）",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/share",
+        "body": {
+          "acl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ]
+          },
+          "expiresAt": "2020-01-01T00:00:00"
+        }
+      },
+      "expected": "HTTP 200 + code 200; shareExpiresAt 以 2020-01-01 开头",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 735.47,
+        "data": {
+          "viewId": "9",
+          "name": "w5-revoke-w5uis-ecbc4cdb",
+          "version": "1",
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "schema": {
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "撤销测试内容 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          },
+          "shareToken": "uiv_060c***len=52",
+          "shareAcl": {
+            "public": false,
+            "users": [
+              "2136379724561117186"
+            ],
+            "depts": [],
+            "roles": [],
+            "_meta": {
+              "inheritedFrom": "view:9:owner-scope",
+              "narrowed": false
+            }
+          },
+          "shareExpiresAt": "2020-01-01 00:00:00",
+          "fallbackRoute": "/workai/legacy",
+          "shareUrl": "/ui/shared/uiv_060c***",
+          "aclInherited": true,
+          "aclInheritedFrom": "view:9:owner-scope",
+          "aclNarrowed": false
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "token_uiv": true,
+        "expires_at_returned": true
+      },
+      "passed": true
+    },
+    {
+      "step": "resolve_expired_share_rejected",
+      "description": "过期分享 token 解析被 UI_SHARE_EXPIRED 拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_060c***",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_SHARE_EXPIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SHARE_EXPIRED]",
+        "ms": 669.819,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "revoke_c_cleanup",
+      "description": "再次撤销 C 清理过期分享",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/revoke",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; revoked=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 1957.2,
+        "data": {
+          "viewId": "9",
+          "shared": false,
+          "revoked": true
+        }
+      },
+      "assertions": {
+        "http_ok": true,
+        "revoked_true": true
+      },
+      "passed": true
+    },
+    {
+      "step": "non_owner_pin_rejected",
+      "description": "非 owner(probe1, 同租户有配置编辑权限) pin C 被 UI_OWNER_REQUIRED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/pin",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_OWNER_REQUIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_OWNER_REQUIRED]",
+        "ms": 805.253,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "non_owner_share_rejected",
+      "description": "非 owner probe1 share C 被 UI_OWNER_REQUIRED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/share",
+        "body": {
+          "acl": {
+            "public": true
+          }
+        }
+      },
+      "expected": "拒绝并返回 UI_OWNER_REQUIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_OWNER_REQUIRED]",
+        "ms": 495.522,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "non_owner_update_rejected",
+      "description": "非 owner probe1 更新 C 被 UI_OWNER_REQUIRED 拒绝",
+      "request": {
+        "method": "PUT",
+        "path": "/ui-schema/views/9",
+        "body": {
+          "schema": {
+            "component": "page",
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "component": "text",
+                "content": "撤销测试内容 w5uis-ecbc4cdb"
+              },
+              {
+                "component": "button",
+                "label": "关闭",
+                "action": "none"
+              }
+            ],
+            "fallbackRoute": "/workai/legacy"
+          },
+          "publish": true
+        }
+      },
+      "expected": "拒绝并返回 UI_OWNER_REQUIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_OWNER_REQUIRED]",
+        "ms": 480.547,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "non_owner_revoke_rejected",
+      "description": "非 owner probe1 revoke C 被 UI_OWNER_REQUIRED 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/revoke",
+        "body": null
+      },
+      "expected": "拒绝并返回 UI_OWNER_REQUIRED",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_OWNER_REQUIRED]",
+        "ms": 454.337,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "save_malicious_schema_rejected",
+      "description": "保存含 javascript: 危险模式的 schema 被 UI_SCHEMA_INVALID 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views",
+        "body": {
+          "name": "w5-xss-w5uis-ecbc4cdb",
+          "schema": {
+            "component": "page",
+            "title": "xss-save",
+            "children": [
+              {
+                "component": "button",
+                "label": "javascript:alert(1)",
+                "action": "none"
+              }
+            ]
+          },
+          "publish": true
+        }
+      },
+      "expected": "拒绝并返回 UI_SCHEMA_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SCHEMA_INVALID] [root[0].label dangerous content]",
+        "ms": 493.262,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "update_malicious_schema_rejected",
+      "description": "更新 B 为含危险模式 schema 被 UI_SCHEMA_INVALID 拒绝",
+      "request": {
+        "method": "PUT",
+        "path": "/ui-schema/views/8",
+        "body": {
+          "schema": {
+            "component": "page",
+            "title": "xss-save",
+            "children": [
+              {
+                "component": "button",
+                "label": "javascript:alert(1)",
+                "action": "none"
+              }
+            ]
+          },
+          "publish": true
+        }
+      },
+      "expected": "拒绝并返回 UI_SCHEMA_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_SCHEMA_INVALID] [root[0].label dangerous content]",
+        "ms": 585.788,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "generate_malicious_intent_rejected",
+      "description": "generate 恶意 javascript: intent 被 UI_MALICIOUS_INPUT 拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/generate",
+        "body": {
+          "intent": "javascript:alert(1)",
+          "taskType": "x"
+        }
+      },
+      "expected": "拒绝并返回 UI_MALICIOUS_INPUT",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[UI_MALICIOUS_INPUT]",
+        "ms": 418.993,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "roleless_resolve_rejected",
+      "description": "无角色用户 GET /ui-schema/shared/{token} 被拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_060c***",
+        "body": null
+      },
+      "expected": "拒绝（HTTP 401/403 或 FORBIDDEN/权限不足）",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 787.522,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true,
+        "forbidden_or_401_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "roleless_share_rejected",
+      "description": "无角色用户 share 视图被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/ui-schema/views/9/share",
+        "body": {
+          "acl": {
+            "public": true
+          }
+        }
+      },
+      "expected": "拒绝（非 200 成功）",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:edit",
+        "ms": 781.709,
+        "data": null
+      },
+      "assertions": {
+        "rejected": true
+      },
+      "passed": true
+    },
+    {
+      "step": "invalid_token_shared_rejected",
+      "description": "无效 token 访问 GET /ui-schema/shared/{token} 被鉴权门禁拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/ui-schema/shared/uiv_060c***",
+        "body": null
+      },
+      "expected": "HTTP 401/403",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 118.044,
+        "data": null
+      },
+      "assertions": {
+        "http_401_or_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "db_ui_schema_views",
+      "description": "psql 回读 sys_ui_schema_view：A/B/C 三行版本/状态/pinned/invalidated/share_token/shareAcl/回退路由/schema",
+      "request": {
+        "method": "SQL(SELECT)",
+        "path": "select coalesce(json_agg(t),'[]'::json) from (select view_id::text as view_id, name, version, status, owner::text as owner, pinned, invalidated, (share_token is not null) as has_share_token, share_acl_json, share_expires_at::text as share_expires_at_text, fallback_route, schema_json from sys_ui_schema_view where view_id in (7,8,9) order by view_id) t;",
+        "body": null
+      },
+      "expected": "A: DRAFT/v1/无分享；B: PUBLISHED/v2/pinned=true/invalidated=true 且 share_token/share_acl_json/share_expires_at 均清空（旧分享失效）；C: PUBLISHED/v1/撤销后 share_token 与 share_acl_json/share_expires_at 为空；owner=1；schema_json B 为 v2",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "psql",
+        "data": [
+          {
+            "view_id": "7",
+            "name": "w5-share-draft-w5uis-ecbc4cdb",
+            "version": 1,
+            "status": "DRAFT",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "has_share_token": false,
+            "share_acl_json": null,
+            "share_expires_at_text": null,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 DRAFT 视图 w5uis-ecbc4cdb",
+              "children": [
+                {
+                  "content": "draft 内容",
+                  "component": "text"
+                },
+                {
+                  "label": "关闭",
+                  "action": "none",
+                  "component": "button"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "8",
+            "name": "w5-share-w5uis-ecbc4cdb",
+            "version": 2,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": true,
+            "invalidated": true,
+            "has_share_token": false,
+            "share_acl_json": null,
+            "share_expires_at_text": null,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 分享视图 v2 w5uis-ecbc4cdb",
+              "children": [
+                {
+                  "content": "更新后的第二版内容 w5uis-ecbc4cdb",
+                  "component": "text"
+                },
+                {
+                  "label": "关闭",
+                  "action": "none",
+                  "component": "button"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "9",
+            "name": "w5-revoke-w5uis-ecbc4cdb",
+            "version": 1,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "has_share_token": false,
+            "share_acl_json": null,
+            "share_expires_at_text": null,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 撤销视图 w5uis-ecbc4cdb",
+              "children": [
+                {
+                  "content": "撤销测试内容 w5uis-ecbc4cdb",
+                  "component": "text"
+                },
+                {
+                  "label": "关闭",
+                  "action": "none",
+                  "component": "button"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          }
+        ],
+        "ms": 0
+      },
+      "dbObservation": {
+        "label": "db_ui_schema_views",
+        "sql": "select coalesce(json_agg(t),'[]'::json) from (select view_id::text as view_id, name, version, status, owner::text as owner, pinned, invalidated, (share_token is not null) as has_share_token, share_acl_json, share_expires_at::text as share_expires_at_text, fallback_route, schema_json from sys_ui_schema_view where view_id in (7,8,9) order by view_id) t;",
+        "ok": true,
+        "rows": [
+          {
+            "view_id": "7",
+            "name": "w5-share-draft-w5uis-ecbc4cdb",
+            "version": 1,
+            "status": "DRAFT",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "has_share_token": false,
+            "share_acl_json": null,
+            "share_expires_at_text": null,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 DRAFT 视图 w5uis-ecbc4cdb",
+              "children": [
+                {
+                  "content": "draft 内容",
+                  "component": "text"
+                },
+                {
+                  "label": "关闭",
+                  "action": "none",
+                  "component": "button"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "8",
+            "name": "w5-share-w5uis-ecbc4cdb",
+            "version": 2,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": true,
+            "invalidated": true,
+            "has_share_token": false,
+            "share_acl_json": null,
+            "share_expires_at_text": null,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 分享视图 v2 w5uis-ecbc4cdb",
+              "children": [
+                {
+                  "content": "更新后的第二版内容 w5uis-ecbc4cdb",
+                  "component": "text"
+                },
+                {
+                  "label": "关闭",
+                  "action": "none",
+                  "component": "button"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          },
+          {
+            "view_id": "9",
+            "name": "w5-revoke-w5uis-ecbc4cdb",
+            "version": 1,
+            "status": "PUBLISHED",
+            "owner": "1",
+            "pinned": false,
+            "invalidated": false,
+            "has_share_token": false,
+            "share_acl_json": null,
+            "share_expires_at_text": null,
+            "fallback_route": "/workai/legacy",
+            "schema_json": {
+              "title": "W5 撤销视图 w5uis-ecbc4cdb",
+              "children": [
+                {
+                  "content": "撤销测试内容 w5uis-ecbc4cdb",
+                  "component": "text"
+                },
+                {
+                  "label": "关闭",
+                  "action": "none",
+                  "component": "button"
+                }
+              ],
+              "component": "page",
+              "fallbackRoute": "/workai/legacy"
+            }
+          }
+        ]
+      },
+      "assertions": {
+        "db_ok": true,
+        "rows_three": true,
+        "draft_row": true,
+        "view_b_version_2": true,
+        "view_b_published_invalidated": true,
+        "view_b_pinned_true": true,
+        "view_b_share_token_cleared": true,
+        "view_b_share_acl_cleared": true,
+        "view_b_schema_v2": true,
+        "view_c_revoked_cleared": true,
+        "view_c_published_not_invalidated": true,
+        "owners_admin": true,
+        "fallback_all_legacy": true
+      },
+      "passed": true
+    }
   ],
-  "fallbackToClassic": true
+  "dbReadbacks": [
+    {
+      "label": "db_ui_schema_views",
+      "sql": "select coalesce(json_agg(t),'[]'::json) from (select view_id::text as view_id, name, version, status, owner::text as owner, pinned, invalidated, (share_token is not null) as has_share_token, share_acl_json, share_expires_at::text as share_expires_at_text, fallback_route, schema_json from sys_ui_schema_view where view_id in (7,8,9) order by view_id) t;",
+      "ok": true,
+      "rows": [
+        {
+          "view_id": "7",
+          "name": "w5-share-draft-w5uis-ecbc4cdb",
+          "version": 1,
+          "status": "DRAFT",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "has_share_token": false,
+          "share_acl_json": null,
+          "share_expires_at_text": null,
+          "fallback_route": "/workai/legacy",
+          "schema_json": {
+            "title": "W5 DRAFT 视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "draft 内容",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          }
+        },
+        {
+          "view_id": "8",
+          "name": "w5-share-w5uis-ecbc4cdb",
+          "version": 2,
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": true,
+          "invalidated": true,
+          "has_share_token": false,
+          "share_acl_json": null,
+          "share_expires_at_text": null,
+          "fallback_route": "/workai/legacy",
+          "schema_json": {
+            "title": "W5 分享视图 v2 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "更新后的第二版内容 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          }
+        },
+        {
+          "view_id": "9",
+          "name": "w5-revoke-w5uis-ecbc4cdb",
+          "version": 1,
+          "status": "PUBLISHED",
+          "owner": "1",
+          "pinned": false,
+          "invalidated": false,
+          "has_share_token": false,
+          "share_acl_json": null,
+          "share_expires_at_text": null,
+          "fallback_route": "/workai/legacy",
+          "schema_json": {
+            "title": "W5 撤销视图 w5uis-ecbc4cdb",
+            "children": [
+              {
+                "content": "撤销测试内容 w5uis-ecbc4cdb",
+                "component": "text"
+              },
+              {
+                "label": "关闭",
+                "action": "none",
+                "component": "button"
+              }
+            ],
+            "component": "page",
+            "fallbackRoute": "/workai/legacy"
+          }
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "save_draft_view:http_ok": true,
+    "save_draft_view:view_id_returned": true,
+    "save_draft_view:status_draft": true,
+    "pin_draft_rejected:rejected": true,
+    "pin_draft_rejected:error_code": true,
+    "share_draft_rejected:rejected": true,
+    "share_draft_rejected:error_code": true,
+    "save_published_view:http_ok": true,
+    "save_published_view:view_id_returned": true,
+    "save_published_view:status_published": true,
+    "save_published_view:owner_admin": true,
+    "save_published_view:fallback_route": true,
+    "pin_published_view:http_ok": true,
+    "pin_published_view:pinned_true": true,
+    "pin_published_view:status_published": true,
+    "share_first_owner_scope:http_ok": true,
+    "share_first_owner_scope:token_uiv": true,
+    "share_first_owner_scope:acl_inherited_true": true,
+    "share_first_owner_scope:inherited_from_owner_scope": true,
+    "share_first_owner_scope:narrowed_false": true,
+    "share_first_owner_scope:stored_acl": true,
+    "share_first_owner_scope:stored_meta": true,
+    "share_first_owner_scope:share_url": true,
+    "resolve_shared_authorized_probe1:http_ok": true,
+    "resolve_shared_authorized_probe1:view_id_matches": true,
+    "resolve_shared_authorized_probe1:schema_matches": true,
+    "resolve_shared_authorized_probe1:acl_inherited_true": true,
+    "resolve_shared_authorized_probe1:inherited_from_owner_scope": true,
+    "resolve_shared_authorized_probe1:narrowed_false": true,
+    "resolve_shared_authorized_probe1:fallback_legacy": true,
+    "resolve_shared_authorized_probe1:permission_boundary": true,
+    "resolve_shared_unauthorized_probe2:rejected": true,
+    "resolve_shared_unauthorized_probe2:error_code": true,
+    "share_second_narrowed:http_ok": true,
+    "share_second_narrowed:token_uiv": true,
+    "share_second_narrowed:different_token": true,
+    "share_second_narrowed:narrowed_true": true,
+    "share_second_narrowed:inherited_from_previous": true,
+    "share_second_narrowed:public_remains_false": true,
+    "share_second_narrowed:users_narrowed_to_uid1": true,
+    "share_second_narrowed:depts_empty": true,
+    "share_second_narrowed:roles_empty": true,
+    "share_second_narrowed:meta_narrowed": true,
+    "resolve_narrowed_probe2_still_forbidden:rejected": true,
+    "resolve_narrowed_probe2_still_forbidden:error_code": true,
+    "resolve_narrowed_probe1_ok:http_ok": true,
+    "resolve_narrowed_probe1_ok:view_id_matches": true,
+    "resolve_narrowed_probe1_ok:narrowed_true": true,
+    "resolve_narrowed_probe1_ok:inherited_from_previous": true,
+    "resolve_narrowed_probe1_ok:schema_matches": true,
+    "update_view_invalidates_share:http_ok": true,
+    "update_view_invalidates_share:version_2": true,
+    "update_view_invalidates_share:status_published": true,
+    "update_view_invalidates_share:invalidated_true": true,
+    "update_view_invalidates_share:share_token_null": true,
+    "update_view_invalidates_share:schema_updated": true,
+    "update_view_invalidates_share:version_history_false": true,
+    "update_view_invalidates_share:version_rollback_false": true,
+    "update_view_invalidates_share:version_note_present": true,
+    "old_share_invalid_after_update:rejected": true,
+    "old_share_invalid_after_update:error_code_invalidated_or_not_found": true,
+    "pin_invalidated_rejected:rejected": true,
+    "pin_invalidated_rejected:error_code": true,
+    "share_invalidated_rejected:rejected": true,
+    "share_invalidated_rejected:error_code": true,
+    "save_view_c:http_ok": true,
+    "save_view_c:view_id_returned": true,
+    "save_view_c:status_published": true,
+    "share_c_acl_whitelist_keys:http_ok": true,
+    "share_c_acl_whitelist_keys:token_uiv": true,
+    "share_c_acl_whitelist_keys:acl_keys_whitelisted_only": true,
+    "share_c_acl_whitelist_keys:html_dropped": true,
+    "share_c_acl_whitelist_keys:evil_dropped": true,
+    "share_c_acl_whitelist_keys:users_kept": true,
+    "share_c_acl_whitelist_keys:inherited_from_owner_scope": true,
+    "share_c_acl_whitelist_keys:narrowed_false": true,
+    "resolve_c_probe1_ok:http_ok": true,
+    "resolve_c_probe1_ok:view_id_matches": true,
+    "resolve_c_probe1_ok:schema_matches": true,
+    "resolve_c_probe1_ok:inherited_from_owner_scope": true,
+    "revoke_share_c:http_ok": true,
+    "revoke_share_c:revoked_true": true,
+    "revoke_share_c:shared_false": true,
+    "revoke_share_c:view_id_matches": true,
+    "resolve_after_revoke_rejected:rejected": true,
+    "resolve_after_revoke_rejected:error_code": true,
+    "share_c_with_past_expiry:http_ok": true,
+    "share_c_with_past_expiry:token_uiv": true,
+    "share_c_with_past_expiry:expires_at_returned": true,
+    "resolve_expired_share_rejected:rejected": true,
+    "resolve_expired_share_rejected:error_code": true,
+    "revoke_c_cleanup:http_ok": true,
+    "revoke_c_cleanup:revoked_true": true,
+    "non_owner_pin_rejected:rejected": true,
+    "non_owner_pin_rejected:error_code": true,
+    "non_owner_share_rejected:rejected": true,
+    "non_owner_share_rejected:error_code": true,
+    "non_owner_update_rejected:rejected": true,
+    "non_owner_update_rejected:error_code": true,
+    "non_owner_revoke_rejected:rejected": true,
+    "non_owner_revoke_rejected:error_code": true,
+    "save_malicious_schema_rejected:rejected": true,
+    "save_malicious_schema_rejected:error_code": true,
+    "update_malicious_schema_rejected:rejected": true,
+    "update_malicious_schema_rejected:error_code": true,
+    "generate_malicious_intent_rejected:rejected": true,
+    "generate_malicious_intent_rejected:error_code": true,
+    "roleless_resolve_rejected:rejected": true,
+    "roleless_resolve_rejected:forbidden_or_401_403": true,
+    "roleless_share_rejected:rejected": true,
+    "invalid_token_shared_rejected:http_401_or_403": true,
+    "db_ui_schema_views:db_ok": true,
+    "db_ui_schema_views:rows_three": true,
+    "db_ui_schema_views:draft_row": true,
+    "db_ui_schema_views:view_b_version_2": true,
+    "db_ui_schema_views:view_b_published_invalidated": true,
+    "db_ui_schema_views:view_b_pinned_true": true,
+    "db_ui_schema_views:view_b_share_token_cleared": true,
+    "db_ui_schema_views:view_b_share_acl_cleared": true,
+    "db_ui_schema_views:view_b_schema_v2": true,
+    "db_ui_schema_views:view_c_revoked_cleared": true,
+    "db_ui_schema_views:view_c_published_not_invalidated": true,
+    "db_ui_schema_views:owners_admin": true,
+    "db_ui_schema_views:fallback_all_legacy": true
+  },
+  "totalAssertions": 124,
+  "passedAssertions": 124,
+  "failedAssertions": [],
+  "summary": "34 real HTTP/SQL steps, 1 psql readbacks, assertions 124/124 passed",
+  "notCovered": [
+    "update 仅递增 version 并使旧分享失效，不保存历史版本快照/回滚",
+    "「原视图 ACL」以上一次分享 ACL 边界为准（sys_ui_schema_view 无独立视图 ACL 列）",
+    "未运行前端渲染器/浏览器页面（browserE2e=false）；E2E 为真实 HTTP + psql 回读",
+    "未做跨租户分享解析用例（本次为同租户 ACL 收窄/越权/owner 校验）"
+  ]
 }

@@ -2,6 +2,6 @@
   "task": "D1-01-02",
   "status": "passed",
   "adr": "docs/adr/ADR-ONT-001-object-exemption.md",
-  "exemptionCount": 1116,
+  "exemptionCount": 1124,
   "allHaveOwner": true
 }

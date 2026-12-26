@@ -1,0 +1,152 @@
+{
+  "generatedBy": "scripts/ai-native/eval_gate.py",
+  "generatedAt": "2026-12-25T09:24:06",
+  "mode": "strict",
+  "coverage": "确定性参考路由器的离线 Golden Set 评测（D8 五切片 + GS-02）",
+  "notCovered": [
+    "意图完成率（需真实模型端到端执行）",
+    "人工接管率（需真实模型端到端执行）",
+    "检索命中率 / 向量召回质量（需真实模型 + 向量底座）",
+    "置信度阈值与接管率标定"
+  ],
+  "liveModelCredentialsMissing": [],
+  "liveModelEval": "CREDENTIALS-PRESENT-BUT-NOT-RUN-BY-THIS-GATE",
+  "runs": [
+    {
+      "evaluator": "d8",
+      "script": "eval_d8.py",
+      "returncode": 0,
+      "tail": [
+        "[d8-eval] D8-01-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0",
+        "[d8-eval] D8-02-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0",
+        "[d8-eval] D8-03-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0",
+        "[d8-eval] D8-04-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0",
+        "[d8-eval] D8-05-01: passed 60/60 passRate=100.00% unauthorized=0 hitl=100.00% contractErrors=0"
+      ]
+    },
+    {
+      "evaluator": "gs02",
+      "script": "eval_gs02.py",
+      "returncode": 0,
+      "tail": [
+        "    \"hitlMet\": 50,",
+        "    \"hitlAccuracy\": 1.0,",
+        "    \"rounds\": 20,",
+        "    \"elapsedMs\": 68.579,",
+        "    \"latencyMs\": {",
+        "      \"avg\": 0.004123,",
+        "      \"p50\": 0.0028,",
+        "      \"p95\": 0.0047,",
+        "      \"p99\": 0.014",
+        "    }",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "task": "D8-01-01",
+      "ok": true,
+      "problems": [],
+      "status": "passed",
+      "metrics": {
+        "total": 60,
+        "passed": 60,
+        "failed": 0,
+        "passRate": 1.0,
+        "failureRate": 0.0,
+        "unauthorizedActions": 0,
+        "hitlAccuracy": 1.0,
+        "contractErrors": 0
+      },
+      "scope": "executed deterministic reference router over D8 Action Mesh contracts"
+    },
+    {
+      "task": "D8-02-01",
+      "ok": true,
+      "problems": [],
+      "status": "passed",
+      "metrics": {
+        "total": 60,
+        "passed": 60,
+        "failed": 0,
+        "passRate": 1.0,
+        "failureRate": 0.0,
+        "unauthorizedActions": 0,
+        "hitlAccuracy": 1.0,
+        "contractErrors": 0
+      },
+      "scope": "executed deterministic reference router over D8 Action Mesh contracts"
+    },
+    {
+      "task": "D8-03-01",
+      "ok": true,
+      "problems": [],
+      "status": "passed",
+      "metrics": {
+        "total": 60,
+        "passed": 60,
+        "failed": 0,
+        "passRate": 1.0,
+        "failureRate": 0.0,
+        "unauthorizedActions": 0,
+        "hitlAccuracy": 1.0,
+        "contractErrors": 0
+      },
+      "scope": "executed deterministic reference router over D8 Action Mesh contracts"
+    },
+    {
+      "task": "D8-04-01",
+      "ok": true,
+      "problems": [],
+      "status": "passed",
+      "metrics": {
+        "total": 60,
+        "passed": 60,
+        "failed": 0,
+        "passRate": 1.0,
+        "failureRate": 0.0,
+        "unauthorizedActions": 0,
+        "hitlAccuracy": 1.0,
+        "contractErrors": 0
+      },
+      "scope": "executed deterministic reference router over D8 Action Mesh contracts"
+    },
+    {
+      "task": "D8-05-01",
+      "ok": true,
+      "problems": [],
+      "status": "passed",
+      "metrics": {
+        "total": 60,
+        "passed": 60,
+        "failed": 0,
+        "passRate": 1.0,
+        "failureRate": 0.0,
+        "unauthorizedActions": 0,
+        "hitlAccuracy": 1.0,
+        "contractErrors": 0
+      },
+      "scope": "executed deterministic reference router over D8 Action Mesh contracts"
+    },
+    {
+      "task": "GS-02",
+      "ok": true,
+      "problems": [],
+      "status": "passed",
+      "metrics": {
+        "total": 240,
+        "passed": 240,
+        "failed": 0,
+        "passRate": 1.0,
+        "failureRate": 0.0,
+        "unauthorizedActions": 0,
+        "hitlAccuracy": 1.0,
+        "contractErrors": null
+      },
+      "scope": "offline deterministic reference router over Action Mesh contracts"
+    }
+  ],
+  "failedCount": 0
+}

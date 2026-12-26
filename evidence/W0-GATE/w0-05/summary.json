@@ -1,0 +1,52 @@
+{
+  "taskId": "W0-05",
+  "task": "W0-05",
+  "status": "passed",
+  "evidenceGrade": "E-A",
+  "producedBy": "scripts/ai-native/w0_05_smoke.py",
+  "method": "真实运行取证（真实 HTTP 逐能力冒烟 + 真实模型意图端到端 + 可清理真实写链路 + Action 网关 dryRun 契约校验 + psql 只读回读）：对 GET /workai/admin/capability 实时返回的 333 个能力码（规范旧数字 122，以实时计数为准）逐个发起真实调用并记录 pass/fail/skip 与原因；权限维度覆盖未登录/低权限探测账号；非法入参验证结构化错误；租户维度 psql 回读 tenant_id；真实模型经 /workai/assistant/chat/stream 驱动工具调用完成 5 个意图端到端。",
+  "generatedAt": "2026-12-26T09:25:23+08:00",
+  "baseUrl": "127.0.0.1:8083",
+  "runId": "20261226092310-5ff55cc1",
+  "evidenceConfidence": "high",
+  "overclaim": null,
+  "capabilityTotal": 333,
+  "passed": 320,
+  "failed": 1,
+  "skipped": 12,
+  "intentsTotal": 5,
+  "intentsPassed": 5,
+  "modelEnvCovered": [
+    "WORKAI_AI_BASE_URL",
+    "WORKAI_AI_API_KEY",
+    "WORKAI_AI_MODEL",
+    "WORKAI_AI_SECRET"
+  ],
+  "assertions": {
+    "capabilities_fetched": true,
+    "all_runtime_capabilities_covered": true,
+    "every_capability_has_status_and_reason": true,
+    "read_real_http_call_coverage": true,
+    "write_real_or_dryrun_call_coverage": true,
+    "real_write_cleanup_chains_executed": true,
+    "every_failure_explained_in_fixplan": true,
+    "permission_unauthenticated_all_denied": true,
+    "permission_low_privilege_denied": true,
+    "invalid_args_structured_ge_3": true,
+    "tenant_readback_ok": true,
+    "model_env_complete": true,
+    "model_intents_passed_ge_3": true,
+    "model_intents_all_tool_success": true
+  },
+  "artifacts": [
+    "evidence/W0-GATE/w0-05/w0_05_smoke_report.json",
+    "evidence/W0-GATE/w0-05/w0_05_intents.json",
+    "evidence/W0-GATE/w0-05/summary.json",
+    "evidence/W0-GATE/w0-05/smoke-report.md"
+  ],
+  "knownGaps": [
+    "部分读详情能力因样例表 0 行记为 skip（原因见报告 skips），非跳过真实调用：其余 100% 能力均有真实调用记录",
+    "跨租户越权实测未覆盖（缺少第二个租户账号），仅完成本租户 tenant_id 一致性回读",
+    "规范 v5.2 旧数字 122 为历史口径；本报告以 GET /workai/admin/capability 实时返回 333 个能力码为准"
+  ]
+}

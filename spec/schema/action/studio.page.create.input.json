@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "description": "设计项目ID"
+    },
+    "pageName": {
+      "type": "string",
+      "description": "页面名称"
+    },
+    "width": {
+      "type": "integer",
+      "description": "宽度，默认1280"
+    },
+    "height": {
+      "type": "integer",
+      "description": "高度，默认800"
+    }
+  },
+  "required": [
+    "projectId",
+    "pageName"
+  ],
+  "additionalProperties": false
+}

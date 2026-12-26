@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.oaproject.task.application.dto.OaTaskRecycleVO;
 import org.flowengine.oaproject.task.application.service.OaTaskLogService;
 import org.flowengine.oaproject.task.application.service.OaTaskRecycleService;
@@ -54,7 +55,8 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
             throw new ServiceException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
         // 连带恢复整棵软删子树（：原只恢复一层，孙任务成孤儿）
-        taskPort.restoreSubtree(id);
+        // 递归 CTE 的 mapper 跳过了租户拦截器自动改写，显式传当前租户保证租户隔离
+        taskPort.restoreSubtree(id, TenantIsolationGuard.requireTenantId());
         // 补操作日志：恢复任务（操作人取登录态）
         taskLogService.record(id, "restore", "恢复任务", null, null,
                 LoginHelper.getUserId(), LoginHelper.getUsername());
@@ -66,8 +68,8 @@ public class OaTaskRecycleServiceImpl implements OaTaskRecycleService {
         if (taskPort.deleteForeverById(id) <= 0) {
             throw new ServiceException("回收站不存在该任务或任务已在回收站之外: id=" + id);
         }
-        // 连带清理整棵软删子树
-        taskPort.deleteForeverSubtree(id);
+        // 连带清理整棵软删子树（同上：显式传当前租户）
+        taskPort.deleteForeverSubtree(id, TenantIsolationGuard.requireTenantId());
         // 补操作日志：彻底删除（操作人取登录态）
         taskLogService.record(id, "delete", "彻底删除", null, null,
                 LoginHelper.getUserId(), LoginHelper.getUsername());

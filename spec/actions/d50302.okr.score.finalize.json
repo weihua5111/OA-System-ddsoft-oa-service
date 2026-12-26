@@ -1,0 +1,50 @@
+{
+  "action": "d50302.okr.score.finalize",
+  "version": "1.0.0",
+  "object_type": "D5OkrScore",
+  "display_name": "定稿OKR评分",
+  "business_definition": "人工确认后定稿评分并锁定评分版本，写审计与 Outbox；按 requestKey 幂等",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: okr:score:score"
+  ],
+  "effects": [
+    "D5OkrScore state mutated by d50302.okr.score.finalize",
+    "emit D5OkrScoreFinalized"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接产生业务状态变更，采用人工审批与幂等键控制",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "okr:score:score"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50302.okr.score.finalize.input.json",
+  "output_schema": "spec/schema/action/d50302.okr.score.finalize.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5OkrScoreFinalized"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "requires_human_approval": true,
+  "compensation": "解锁评分记录并恢复定稿前评分值，写入审计与 Outbox 补偿事件 D5OkrScoreFinalized"
+}

@@ -1,16 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [
-    "success",
-    "id"
-  ],
   "properties": {
-    "success": {
-      "type": "boolean"
+    "deviceId": {
+      "type": "string",
+      "description": "设备标识"
     },
-    "id": {
-      "type": "string"
+    "syncCursor": {
+      "type": "string",
+      "description": "已确认的同步游标"
+    },
+    "status": {
+      "type": "string",
+      "description": "投影状态，ACKED"
+    },
+    "replayed": {
+      "type": "boolean",
+      "description": "是否幂等重放"
     }
   },
   "additionalProperties": true

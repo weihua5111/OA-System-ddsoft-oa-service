@@ -5,8 +5,10 @@ import cn.dev33.satoken.exception.NotPermissionException;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.HttpStatus;
 import com.fasterxml.jackson.core.JsonParseException;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,8 @@ import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.expression.ExpressionException;
 import org.flowengine.common.web.utils.ClientDisconnectUtils;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.validation.BindException;
@@ -41,6 +45,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.io.IOException;
+import java.util.Locale;
 
 /**
  * 全局异常处理器
@@ -200,13 +205,18 @@ public class GlobalExceptionHandler {
 
     /**
      * 认证失败
+     *
+     * <p>20261225：用 ResponseEntity 显式声明 application/json。SSE 接口（produces=text/event-stream）的客户端
+     * 只接受 text/event-stream，原先返回 R&lt;Void&gt; 时 JSON 消息转换器按 Accept 协商失败，抛
+     * HttpMediaTypeNotAcceptableException，401 退化成空响应 500，NotLoginException 一路抛到 Tomcat 刷 ERROR 堆栈。
      */
-    @ResponseStatus(org.springframework.http.HttpStatus.UNAUTHORIZED)
     @ExceptionHandler(NotLoginException.class)
-    public R<Void> handleNotLoginException(NotLoginException e, HttpServletRequest request) {
+    public ResponseEntity<R<Void>> handleNotLoginException(NotLoginException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.warn("请求地址'{}',认证失败'{}',无法访问系统资源", requestURI, e.getMessage());
-        return R.fail(HttpStatus.HTTP_UNAUTHORIZED, "认证失败，无法访问系统资源");
+        return ResponseEntity.status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(R.fail(HttpStatus.HTTP_UNAUTHORIZED, "认证失败，无法访问系统资源"));
     }
 
     /**
@@ -301,13 +311,36 @@ public class GlobalExceptionHandler {
      * 这是正常网络行为，禁止 ERROR + 全堆栈刷屏。
      */
     @ExceptionHandler(HttpMessageNotWritableException.class)
-    public void handleHttpMessageNotWritable(HttpMessageNotWritableException e, HttpServletRequest request) {
+    public void handleHttpMessageNotWritable(HttpMessageNotWritableException e, HttpServletRequest request,
+                                             HttpServletResponse response) {
         String requestURI = request.getRequestURI();
         if (ClientDisconnectUtils.isClientDisconnect(e)) {
             log.debug("请求地址'{}',客户端已断开，响应写入中止: {}", requestURI, e.getMostSpecificCause().getMessage());
             return;
         }
+        // SSE 长连接被客户端断开（关页/刷新/切传输通道）后，Tomcat 以 ERROR 分发重入错误页写错误体；
+        // 此时原响应已按 text/event-stream 提交（Content-Type 不可再改），错误属性 Map 无法用该
+        // Content-Type 序列化，抛出的正是本条异常。客户端连接已断、收不到任何内容，属正常网络行为，
+        // 只记 debug，不刷 ERROR 堆栈。
+        if (isSseErrorDispatch(request, response)) {
+            log.debug("请求地址'{}',SSE 已断开后的错误分发响应无法序列化(可忽略): {}",
+                    requestURI, e.getMostSpecificCause().getMessage());
+            return;
+        }
         log.error("请求地址'{}',响应序列化失败.", requestURI, e);
+    }
+
+    /**
+     * 判断是否为「SSE 响应已提交后 Tomcat 的 ERROR 分发」：错误分发请求（带
+     * {@code jakarta.servlet.error.request_uri}）且响应 Content-Type 已被固定为 text/event-stream。
+     */
+    private boolean isSseErrorDispatch(HttpServletRequest request, HttpServletResponse response) {
+        if (request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI) == null) {
+            return false;
+        }
+        String contentType = response.getContentType();
+        return contentType != null
+                && contentType.toLowerCase(Locale.ROOT).startsWith(MediaType.TEXT_EVENT_STREAM_VALUE);
     }
 
     /** 数字格式错误（请求体中的数字字段传入非数字）按客户端参数错误返回 400。 */

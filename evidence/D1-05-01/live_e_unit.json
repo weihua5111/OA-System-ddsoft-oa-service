@@ -1,0 +1,159 @@
+{
+  "task": "D1-05-01",
+  "check": "unit tests (PolicyKernelActionServiceTest)",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:09+08:00",
+  "base": "http://127.0.0.1:8083",
+  "surefire": {
+    "org.flowengine.system.service.impl.PolicyKernelActionServiceTest": {
+      "found": true,
+      "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.PolicyKernelActionServiceTest.xml",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "dualApprovalRejectsSelfApprovalAndSameApproverThenActivatesOnSecondDistinctApprover",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.119"
+        },
+        {
+          "name": "rollbackReactivatesApprovedVersionAndDeprecatesCurrentActive",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.009"
+        },
+        {
+          "name": "conflictDetectionReportsOnlyOverlappingSamePriorityOppositeEffects",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.005"
+        },
+        {
+          "name": "dslOperatorsEvaluateCorrectlyAcrossAllSupportedOps",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.019"
+        },
+        {
+          "name": "legacyRbacParityFallsBackToMenuPermissionsAndWritesDecisionLog",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "createDraftValidatesVersionEffectAndDslThenPersistsDraft",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.006"
+        },
+        {
+          "name": "decideAllowIssuesCapabilityTokenBoundToActionAndResource",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.011"
+        },
+        {
+          "name": "decideDenyOverridesLowerPriorityAllowAndWritesDecisionLog",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.006"
+        },
+        {
+          "name": "redTeamNonAdminCannotCallControlPlaneOrEscalatePermissionsAndSensitiveFieldsAreMasked",
+          "classname": "org.flowengine.system.service.impl.PolicyKernelActionServiceTest",
+          "time": "0.004"
+        }
+      ]
+    },
+    "org.flowengine.system.service.impl.ActionGatewayActionServiceTest": {
+      "found": true,
+      "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.ActionGatewayActionServiceTest.xml",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "missingPolicyKernelFailsClosed",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "1.837"
+        },
+        {
+          "name": "hitlConfirmAdvancesDualReviewAndRejectsExpired",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.016"
+        },
+        {
+          "name": "idempotentReplayDoesNotReExecuteBusiness",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.039"
+        },
+        {
+          "name": "l3WithoutConfirmationCreatesHitlAndNeverExecutes",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.016"
+        },
+        {
+          "name": "l4WithoutHumanApprovalOrWithAgentMustFailManifestValidation",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.004"
+        },
+        {
+          "name": "l4AgentAutoExecutionIsForbidden",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.009"
+        },
+        {
+          "name": "compensateExecutesDeclaredCompensationAndFallsBackWhenVersionRowMissing",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "policyDenialIsRejectedEvenWhenTraditionalRbacAllows",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.01"
+        },
+        {
+          "name": "compensateWithoutOriginalArgsMustBeRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "policyAllowWithRbacDenyIsExplicitlyRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.013"
+        },
+        {
+          "name": "dryRunHasNoSideEffectsAndNoIdempotencyRecord",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "eventPublishFailureFailsInvocationInsteadOfSilentlySucceeding",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.015"
+        },
+        {
+          "name": "allowedWriteActionMasksFieldsAndPublishesManifestEvents",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.011"
+        },
+        {
+          "name": "schemaValidationEnforcesRequiredTypesAndAdditionalProperties",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.005"
+        },
+        {
+          "name": "writeActionWithoutEventBackboneIsRejectedBeforeExecution",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.011"
+        },
+        {
+          "name": "kernelRbacCheckDisagreementIsExplicitlyRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.013"
+        },
+        {
+          "name": "compensateWithMismatchedArgsMustBeRejected",
+          "classname": "org.flowengine.system.service.impl.ActionGatewayActionServiceTest",
+          "time": "0.009"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "文章ID"
+    },
+    "title": {
+      "type": "string",
+      "description": "新标题，可空，不超过200字"
+    },
+    "content": {
+      "type": "string",
+      "description": "新正文，可空"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

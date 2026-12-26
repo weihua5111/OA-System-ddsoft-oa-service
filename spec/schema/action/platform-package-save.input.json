@@ -1,48 +1,39 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "保存租户套餐动作入参（平台级动作需超级管理员）",
+  "description": "保存租户套餐动作入参（平台级写操作，需平台超级管理员；packageName 必填，packageId 为空新增、非空修改）",
   "properties": {
-    "tenantId": {
-      "type": "string"
+    "packageId": {
+      "type": ["string", "integer"],
+      "description": "套餐ID，空为新增、非空为修改（未传时回退 id）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "套餐ID兼容字段"
     },
-    "packageId": {
-      "type": "long"
+    "packageName": {
+      "type": "string",
+      "description": "套餐名称，必填"
     },
-    "companyName": {
-      "type": "string"
+    "menuIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "关联菜单ID列表，缺省空数组"
     },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
+    "menuCheckStrictly": {
+      "type": "boolean",
+      "description": "菜单树选择项是否关联显示"
     },
     "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态：0正常 1停用，新增缺省 0"
+    },
+    "remark": {
       "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
-    },
-    "maxUsers": {
-      "type": "long",
-      "minimum": -1
-    },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
-    },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
-    },
-    "rateLimitPerMinute": {
-      "type": "integer",
-      "minimum": 1
+      "description": "备注"
     }
   },
   "additionalProperties": true

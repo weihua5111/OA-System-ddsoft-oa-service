@@ -1,15 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "同步租户套餐菜单出参",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "被同步的租户编号"
+    },
+    "packageId": {
+      "type": ["string", "integer"],
+      "description": "被同步的套餐ID"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

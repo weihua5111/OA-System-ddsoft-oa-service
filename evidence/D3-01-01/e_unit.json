@@ -1,17 +1,20 @@
 {
   "task": "D3-01-01",
   "status": "passed",
+  "executed": true,
+  "executionKind": "JUnit5 Mockito 单元测试（非真实 HTTP/DB E2E）",
+  "notExecutedReason": null,
   "tests": 7,
   "failures": 0,
   "errors": 0,
   "cases": [
-    "shouldDiscoverStepsAndVariablesFromActiveRegistry()",
-    "shouldForbidAiDraftPublish()",
-    "shouldPublishAndDeprecatePreviousActive()",
-    "shouldRejectCrossTenantModel()",
-    "shouldRejectInvalidModelSchema()",
-    "shouldRenderLegacySnapshotVerbatim()",
-    "shouldSaveValidModelAndBeIdempotent()"
+    "shouldDiscoverStepsAndVariablesFromActiveRegistry",
+    "shouldForbidAiDraftPublish",
+    "shouldPublishAndDeprecatePreviousActive",
+    "shouldRejectCrossTenantModel",
+    "shouldRejectInvalidModelSchema",
+    "shouldRenderLegacySnapshotVerbatim",
+    "shouldSaveValidModelAndBeIdempotent"
   ],
-  "method": "JUnit Platform Console Standalone 真实执行 7 个 Mockito 单测"
+  "method": "JUnit Platform Console Standalone 真实执行 Mockito 单测"
 }

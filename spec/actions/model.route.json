@@ -1,0 +1,43 @@
+{
+  "action": "model.route",
+  "version": "1.0.0",
+  "object_type": "ModelEndpoint",
+  "display_name": "模型路由选择",
+  "business_definition": "按能力/敏感数据/区域约束选择可用模型端点（只读，不发起模型调用）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:list"
+  ],
+  "effects": [],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/model.route.input.json",
+  "output_schema": "spec/schema/action/model.route.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

@@ -2,8 +2,8 @@
   "action": "d9-identity-federation.create",
   "version": "1.0.0",
   "object_type": "D9IdentityLink",
-  "display_name": "创建统一身份适配与映射审计",
-  "business_definition": "以当前用户身份创建统一身份适配与映射审计（写操作）",
+  "display_name": "绑定统一身份映射",
+  "business_definition": "通过验证码挑战核验后绑定外部身份与内部用户的统一身份映射（D9IdentityLink），幂等键防重复绑定并发布 D9IdentityLinked 事件",
   "capability_type": "COMMAND",
   "risk": "L3",
   "requires_confirmation": true,
@@ -11,15 +11,16 @@
   "preconditions": [
     "tenant context present",
     "subject authenticated",
-    "permission: system:identity:query"
+    "permission: system:identity:edit",
+    "challenge valid and unconsumed",
+    "provider in WECOM/DINGTALK/FEISHU/SMS/EMAIL"
   ],
   "effects": [
-    "D9IdentityLink state mutated by d9-identity-federation.create",
-    "emit D9IdentityLinkCreated"
+    "D9IdentityLink 写入 ACTIVE 绑定记录（sys_d9_identity_link）",
+    "消费一次性验证码挑战并 emit D9IdentityLinked"
   ],
   "dry_run": true,
   "permissions": [
-    "system:identity:query",
     "system:identity:edit"
   ],
   "data_scope": "tenant",
@@ -35,13 +36,16 @@
     "availability": "99.99%"
   },
   "events": [
-    "D9IdentityLinkCreated"
+    "D9IdentityLinked"
   ],
   "audit": {
     "required": true,
     "include_diff": true,
-    "pii_fields": []
+    "pii_fields": [
+      "code",
+      "secret"
+    ]
   },
-  "agent_allowed": true,
-  "compensation": "撤销本次 d9-identity-federation.create 产生的变更并写入审计"
+  "agent_allowed": false,
+  "compensation": "通过 d9-identity-federation.create 产生的绑定可由解绑能力置为 UNBOUND 并写入审计"
 }

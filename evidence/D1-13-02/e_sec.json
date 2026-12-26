@@ -1,8 +1,254 @@
 {
   "task": "D1-13-02",
+  "check": "E-SEC XSS/注入/ACL 越权/ACL 收窄/owner 校验/过期/撤销（真实运行）",
   "status": "passed",
-  "xss": "dangerous schema/input rejected",
-  "injection": "prompt injection strings rejected on generate",
-  "noArbitraryHtml": true,
-  "noScriptOrExternalLinks": true
+  "runId": "20261225163308-cc5ccb",
+  "generatedAt": "2026-12-25T16:33:10+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5uis-ecbc4cdb",
+  "executionKind": "live HTTP security/ACL/ownership attempts against 8083",
+  "attempts": [
+    {
+      "name": "probe2_resolve_owner_scope_share",
+      "rejected": true,
+      "msg": "[UI_SHARE_FORBIDDEN]"
+    },
+    {
+      "name": "probe2_resolve_narrowed_share",
+      "rejected": true,
+      "msg": "[UI_SHARE_FORBIDDEN]"
+    },
+    {
+      "name": "old_token_after_update",
+      "rejected": true,
+      "msg": "[UI_SHARE_NOT_FOUND]"
+    },
+    {
+      "name": "token_after_revoke",
+      "rejected": true,
+      "msg": "[UI_SHARE_NOT_FOUND]"
+    },
+    {
+      "name": "expired_share",
+      "rejected": true,
+      "msg": "[UI_SHARE_EXPIRED]"
+    },
+    {
+      "name": "non_owner_pin",
+      "rejected": true,
+      "msg": "[UI_OWNER_REQUIRED]"
+    },
+    {
+      "name": "non_owner_share",
+      "rejected": true,
+      "msg": "[UI_OWNER_REQUIRED]"
+    },
+    {
+      "name": "non_owner_update",
+      "rejected": true,
+      "msg": "[UI_OWNER_REQUIRED]"
+    },
+    {
+      "name": "non_owner_revoke",
+      "rejected": true,
+      "msg": "[UI_OWNER_REQUIRED]"
+    },
+    {
+      "name": "save_malicious_schema",
+      "rejected": true,
+      "msg": "[UI_SCHEMA_INVALID] [root[0].label dangerous content]"
+    },
+    {
+      "name": "update_malicious_schema",
+      "rejected": true,
+      "msg": "[UI_SCHEMA_INVALID] [root[0].label dangerous content]"
+    },
+    {
+      "name": "generate_malicious_intent",
+      "rejected": true,
+      "msg": "[UI_MALICIOUS_INPUT]"
+    },
+    {
+      "name": "share_acl_unknown_keys",
+      "requestedKeys": [
+        "evilKey",
+        "html",
+        "public",
+        "users"
+      ],
+      "storedKeys": [
+        "_meta",
+        "depts",
+        "public",
+        "roles",
+        "users"
+      ],
+      "dropped": [
+        "html",
+        "evilKey"
+      ]
+    },
+    {
+      "name": "roleless_resolve",
+      "http": 403,
+      "msg": "权限不足：无此权限：system:config:list"
+    },
+    {
+      "name": "roleless_share",
+      "http": 403,
+      "msg": "权限不足：无此权限：system:config:edit"
+    },
+    {
+      "name": "invalid_token_resolve",
+      "http": 401
+    }
+  ],
+  "sharingObserved": {
+    "firstShare": {
+      "aclInheritedFrom": "view:8:owner-scope",
+      "aclNarrowed": false,
+      "storedAcl": {
+        "public": false,
+        "users": [
+          "2136379724561117186"
+        ],
+        "depts": [],
+        "roles": [],
+        "_meta": {
+          "inheritedFrom": "view:8:owner-scope",
+          "narrowed": false
+        }
+      }
+    },
+    "secondShareClipped": {
+      "requested": {
+        "public": true,
+        "users": [
+          "2136379724561117186",
+          "2136379747101306882"
+        ],
+        "depts": [
+          "103"
+        ],
+        "roles": [
+          "test1"
+        ]
+      },
+      "aclInheritedFrom": "view:8:previous-share-acl",
+      "aclNarrowed": true,
+      "storedAcl": {
+        "public": false,
+        "users": [
+          "2136379724561117186"
+        ],
+        "depts": [],
+        "roles": [],
+        "_meta": {
+          "inheritedFrom": "view:8:previous-share-acl",
+          "narrowed": true
+        }
+      }
+    },
+    "storedAclWhitelistOnly": true
+  },
+  "probeUsers": {
+    "probe1Authorized": {
+      "username": "sp_w5uis-ecbc4cdb",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 3970.964,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 615
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "probe2Unauthorized": {
+      "username": "sq_w5uis-ecbc4cdb",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 2624.318,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 615
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "snr_w5uis-ecbc4cdb",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 896.573,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 617
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "probe1UserId": "2136379724561117186",
+    "probe2UserId": "2136379747101306882"
+  },
+  "assertions": {
+    "unauthorized_probe2_forbidden": true,
+    "acl_narrowed_on_broaden_attempt": true,
+    "share_acl_keys_whitelisted": true,
+    "old_share_invalid_after_update": true,
+    "revoked_share_rejected": true,
+    "expired_share_rejected": true,
+    "non_owner_all_actions_rejected": true,
+    "malicious_schema_and_intent_rejected": true,
+    "roleless_and_bad_token_denied": true
+  },
+  "notCovered": [
+    "含 HTML 标签载荷由上游过滤器先行净化（参见 D1-13-01 observations）；本卡以 javascript: 模式真实触发 UI_SCHEMA_INVALID/UI_MALICIOUS_INPUT"
+  ]
 }

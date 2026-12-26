@@ -1,0 +1,34 @@
+{
+  "object_type": "OpsDiagnosis",
+  "version": "1.0.0",
+  "display_name": "运行诊断快照",
+  "module": "flowengine-system",
+  "primary_key": "generatedAt",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "generatedAt",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "jvm",
+      "type": "Object",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "ops.diagnose"
+  ],
+  "events": [],
+  "owner": "ai-platform-team"
+}

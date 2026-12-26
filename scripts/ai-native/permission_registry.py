@@ -14,6 +14,8 @@ from typing import Any
 from common import dump_json, repo_root, write_text
 
 PERMISSION = re.compile(r'@SaCheckPermission\(\s*(?:value\s*=\s*)?(?:\{\s*)?"([^"]+)"')
+# 领域服务里以 support.requirePermission("...") 显式校验的权限码同样属于对外契约，缺失会导致契约权限无法对账
+REQUIRE_PERMISSION = re.compile(r'requirePermission\(\s*"([^"]+)"')
 CLASS_MAPPING = re.compile(r'@RequestMapping\(\s*(?:value\s*=\s*)?(?:\{\s*)?"([^"]*)"')
 WRITE_MAPPING = re.compile(r'@(Post|Put|Delete|Patch)Mapping')
 
@@ -69,7 +71,7 @@ def build_registry(root: Path) -> dict[str, Any]:
     sources: dict[str, tuple[str, str, bool]] = {}
     for file in _java_files(root):
         text = file.read_text(encoding="utf-8", errors="ignore")
-        perms = PERMISSION.findall(text)
+        perms = PERMISSION.findall(text) + REQUIRE_PERMISSION.findall(text)
         if not perms:
             continue
         rel = file.relative_to(root).as_posix()

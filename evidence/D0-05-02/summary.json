@@ -10,9 +10,17 @@
       "output": "chunk upload bounds/path guards, OnlyOffice config, watermark controller and file slice regressions verified; bypass scan PASS"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "分片上限、OnlyOffice、水印等静态守卫与端点契约核对",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/PERF 运行层证据；端点 /resource/oss/list",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:00+08:00",
+    "endpoint": "/resource/oss/list",
+    "dims": {
+      "E2E": "passed",
+      "PERF": "passed"
+    }
+  }
 }

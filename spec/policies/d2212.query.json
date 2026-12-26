@@ -8,8 +8,8 @@
   "resources": [
     "D2ExamRecord"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:exam:list' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'exam:manage:query' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无考试管理查询权限",
   "audit": true
 }

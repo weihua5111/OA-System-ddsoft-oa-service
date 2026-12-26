@@ -1,0 +1,17 @@
+{
+  "policy": "d50301.okr.align",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5OkrRelation"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'okr:relation:add'",
+  "require": [
+    "hitl.confirmation"
+  ],
+  "deny_message": "当前用户无建立OKR目标对齐权限",
+  "audit": true
+}

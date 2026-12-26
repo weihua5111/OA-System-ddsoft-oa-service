@@ -1,0 +1,15 @@
+{
+  "policy": "collab.task.detail",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "CollabTask"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:task:edit'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：task:task:edit，无法执行 collab.task.detail",
+  "audit": true
+}

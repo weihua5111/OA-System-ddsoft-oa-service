@@ -1,0 +1,103 @@
+{
+  "object_type": "D5IndicatorOpsIngest",
+  "display_name": "D5 指标采集任务",
+  "module": "flowengine-indicator",
+  "table": "ind_ops_ingest",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "indicator-team",
+  "context_providers": [
+    "d5.indicator.ops.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "system",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "indicators",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "direct",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "rate",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "freq",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "sortNo",
+      "type": "integer",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "FAILED",
+    "RETRYING",
+    "SUCCESS"
+  ],
+  "transitions": [
+    {
+      "from": "FAILED",
+      "to": "RETRYING",
+      "action": "d50402.indicator.ops.retry"
+    },
+    {
+      "from": "RETRYING",
+      "to": "SUCCESS",
+      "action": "d50402.indicator.ops.retry"
+    }
+  ],
+  "actions": [
+    "d50402.indicator.ops.retry"
+  ],
+  "events": [
+    "D5IndicatorIngestRetried"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

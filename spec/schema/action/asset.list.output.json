@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "assetNo": {
+            "type": "string"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "categoryPath": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "useStatus": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "ownerUserId": {
+            "type": "string"
+          },
+          "deptId": {
+            "type": "string"
+          },
+          "createTime": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

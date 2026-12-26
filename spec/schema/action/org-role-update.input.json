@@ -1,13 +1,60 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "修改角色入参",
+  "description": "修改角色入参（写操作；roleId 必填，未传时回退 id；menuIds 必填并按其重建菜单授权）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "角色ID兼容字段"
+    },
+    "roleId": {
+      "type": ["string", "integer"],
+      "description": "角色ID，必填（未传时回退 id）"
+    },
+    "roleName": {
+      "type": "string",
+      "description": "角色名称"
+    },
+    "roleKey": {
+      "type": "string",
+      "description": "角色权限字符"
+    },
+    "roleSort": {
+      "type": "integer",
+      "description": "显示顺序"
+    },
+    "dataScope": {
+      "type": "string",
+      "enum": ["1", "2", "3", "4", "5", "6"],
+      "description": "数据范围：1全部 2自定 3本部门 4本部门及以下 5仅本人 6部门及以下或本人"
+    },
+    "menuCheckStrictly": {
+      "type": "boolean",
+      "description": "菜单树选择项是否关联显示"
+    },
+    "deptCheckStrictly": {
+      "type": "boolean",
+      "description": "部门树选择项是否关联显示"
+    },
+    "menuIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "关联菜单ID列表，必填：更新会按此重建角色菜单授权，空数组表示清空"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态：0正常 1停用"
+    },
+    "remark": {
+      "type": "string",
+      "description": "备注"
     }
   },
   "additionalProperties": true

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectName": {
+      "type": "string",
+      "description": "项目名称，不超过200字"
+    },
+    "projectType": {
+      "type": "string",
+      "description": "项目类型，可空，不超过32字"
+    },
+    "description": {
+      "type": "string",
+      "description": "描述，可空，不超过1000字"
+    }
+  },
+  "required": [
+    "projectName"
+  ],
+  "additionalProperties": false
+}

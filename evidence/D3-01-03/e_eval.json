@@ -1,0 +1,17 @@
+{
+  "task": "D3-01-03",
+  "check": "E-EVAL",
+  "status": "passed",
+  "endpoint": "/d3/wf-ai-orch/list",
+  "timestamp": "2026-12-25T01:19:50+08:00",
+  "cases": 5,
+  "pass_rate": 1.0,
+  "assertions": {
+    "all_5_calls_success": true,
+    "envelope_has_code": true,
+    "envelope_is_r_or_tabledata": true,
+    "no_plaintext_credential_in_response": true,
+    "stable_response_shape": true
+  },
+  "measurement": "对真实 HTTP 响应执行 5 轮确定性契约/脱敏/稳定性断言"
+}

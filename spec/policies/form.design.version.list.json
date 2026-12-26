@@ -1,0 +1,15 @@
+{
+  "policy": "form.design.version.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "FormDesign"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'oa:formTemplate:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：oa:formTemplate:list，无法执行 form.design.version.list",
+  "audit": true
+}

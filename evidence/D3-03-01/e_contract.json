@@ -1,6 +1,8 @@
 {
   "task": "D3-03-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅静态源码/契约核对，未执行真实 HTTP/DB 契约测试",
   "invariant": "协作编辑带乐观锁版本校验，冲突拒绝覆盖，版本单调递增",
   "events": [
     "D3SuperFormSaved",

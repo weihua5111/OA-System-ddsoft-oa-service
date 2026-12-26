@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "workai.entry output",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "description": "内核返回状态"
+    },
+    "result": {
+      "type": "object",
+      "description": "内核返回体（结构由内核决定）"
+    }
+  },
+  "additionalProperties": true
+}

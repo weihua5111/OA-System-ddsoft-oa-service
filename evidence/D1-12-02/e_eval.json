@@ -1,6 +1,356 @@
 {
   "task": "D1-12-02",
+  "check": "E-EVAL Prompt/Skill 评测运行与评分门禁",
   "status": "passed",
-  "gate": "eval score >= 0.8 PASSED required",
-  "unreviewedActivationBlocked": true
+  "executionKind": "live_evalops_model_and_action_execution",
+  "runId": "20261225094038",
+  "generatedAt": "2026-12-25T09:40:39+08:00",
+  "startedAt": "2026-12-25T09:40:38+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11202_prompt_eval.py",
+  "runs": [
+    {
+      "role": "prompt_v1",
+      "suite": "d11202-suite-p1-20261225094038",
+      "runId": "64",
+      "api": {
+        "runId": "64",
+        "suiteCode": "d11202-suite-p1-20261225094038",
+        "targetType": "PROMPT",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "total": "2",
+          "passed": "2",
+          "failed": "0",
+          "threshold": "1.0000",
+          "score": "1.0000",
+          "executed": "2",
+          "unexecuted": "0",
+          "missingActual": "0",
+          "suppliedActual": "0",
+          "executionMode": "kernel_model_gateway_executor"
+        },
+        "failures": [],
+        "traceRef": null,
+        "replayOf": null,
+        "reproducibleDigest": "1772d1522cfede2b6441e3898772be705096c0aaefaa3fcc966eade4cb4f47fa"
+      },
+      "db": {
+        "run_id": 64,
+        "suite_code": "d11202-suite-p1-20261225094038",
+        "target_type": "PROMPT",
+        "target_version": "1.0.0",
+        "status": "PASSED",
+        "score": 1.0,
+        "gate_passed": true,
+        "report_json": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "1.0000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "created_at": "2026-12-25 09:40:43"
+      },
+      "cases": [
+        {
+          "id": "c1",
+          "input": "请只回答数字：1+1 等于几？",
+          "prompt": "请只回答数字：1+1 等于几？",
+          "expected": "2",
+          "match": "contains"
+        },
+        {
+          "id": "c2",
+          "input": "请只回答一个中文词：中国的首都是哪里？",
+          "prompt": "请只回答一个中文词：中国的首都是哪里？",
+          "expected": "北京",
+          "match": "contains"
+        }
+      ]
+    },
+    {
+      "role": "prompt_v2",
+      "suite": "d11202-suite-p2-20261225094038",
+      "runId": "65",
+      "api": {
+        "runId": "65",
+        "suiteCode": "d11202-suite-p2-20261225094038",
+        "targetType": "PROMPT",
+        "targetVersion": "1.1.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "total": "2",
+          "passed": "2",
+          "failed": "0",
+          "threshold": "1.0000",
+          "score": "1.0000",
+          "executed": "2",
+          "unexecuted": "0",
+          "missingActual": "0",
+          "suppliedActual": "0",
+          "executionMode": "kernel_model_gateway_executor"
+        },
+        "failures": [],
+        "traceRef": null,
+        "replayOf": null,
+        "reproducibleDigest": "270f958e66e07e16e7eb9194983387e55bce3afd5a418838c762e6520a3eef93"
+      },
+      "db": {
+        "run_id": 65,
+        "suite_code": "d11202-suite-p2-20261225094038",
+        "target_type": "PROMPT",
+        "target_version": "1.1.0",
+        "status": "PASSED",
+        "score": 1.0,
+        "gate_passed": true,
+        "report_json": {
+          "score": "1.0000",
+          "total": "2",
+          "failed": "0",
+          "passed": "2",
+          "executed": "2",
+          "threshold": "1.0000",
+          "unexecuted": "0",
+          "executionMode": "kernel_model_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "created_at": "2026-12-25 09:40:46"
+      },
+      "cases": [
+        {
+          "id": "c1",
+          "input": "请只回答数字：1+1 等于几？",
+          "prompt": "请只回答数字：1+1 等于几？",
+          "expected": "2",
+          "match": "contains"
+        },
+        {
+          "id": "c2",
+          "input": "请只回答一个中文词：中国的首都是哪里？",
+          "prompt": "请只回答一个中文词：中国的首都是哪里？",
+          "expected": "北京",
+          "match": "contains"
+        }
+      ]
+    },
+    {
+      "role": "skill_v1",
+      "suite": "d11202-suite-sk-20261225094038",
+      "runId": "66",
+      "api": {
+        "runId": "66",
+        "suiteCode": "d11202-suite-sk-20261225094038",
+        "targetType": "SKILL",
+        "targetVersion": "1.0.0",
+        "status": "PASSED",
+        "score": "1.0000",
+        "gatePassed": true,
+        "report": {
+          "total": "1",
+          "passed": "1",
+          "failed": "0",
+          "threshold": "1.0000",
+          "score": "1.0000",
+          "executed": "1",
+          "unexecuted": "0",
+          "missingActual": "0",
+          "suppliedActual": "0",
+          "executionMode": "kernel_action_gateway_executor"
+        },
+        "failures": [],
+        "traceRef": null,
+        "replayOf": null,
+        "reproducibleDigest": "dce6156c34b6dfbee42e8f94526259f7e15532196b04443951c24e53cad838fe"
+      },
+      "db": {
+        "run_id": 66,
+        "suite_code": "d11202-suite-sk-20261225094038",
+        "target_type": "SKILL",
+        "target_version": "1.0.0",
+        "status": "PASSED",
+        "score": 1.0,
+        "gate_passed": true,
+        "report_json": {
+          "score": "1.0000",
+          "total": "1",
+          "failed": "0",
+          "passed": "1",
+          "executed": "1",
+          "threshold": "1.0000",
+          "unexecuted": "0",
+          "executionMode": "kernel_action_gateway_executor",
+          "missingActual": "0",
+          "suppliedActual": "0"
+        },
+        "created_at": "2026-12-25 09:40:48"
+      },
+      "cases": [
+        {
+          "id": "s1",
+          "actionCode": "collab.task.comment.add",
+          "args": {
+            "taskId": "103",
+            "content": "d11202 eval dryrun"
+          },
+          "requestKey": "d11202-eval-skill-20261225094038",
+          "expected": "DRY_RUN",
+          "match": "contains"
+        }
+      ]
+    }
+  ],
+  "assertions": {
+    "prompt_v1_run_passed_via_model_gateway": true,
+    "prompt_v2_run_passed_via_model_gateway": true,
+    "skill_run_passed_via_action_gateway": true,
+    "eval_runs_persisted_with_real_report": true
+  },
+  "dbReadback": {
+    "sys_eval_run": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "run_id": 64,
+          "suite_code": "d11202-suite-p1-20261225094038",
+          "target_type": "PROMPT",
+          "target_version": "1.0.0",
+          "status": "PASSED",
+          "score": 1.0,
+          "gate_passed": true,
+          "report_json": {
+            "score": "1.0000",
+            "total": "2",
+            "failed": "0",
+            "passed": "2",
+            "executed": "2",
+            "threshold": "1.0000",
+            "unexecuted": "0",
+            "executionMode": "kernel_model_gateway_executor",
+            "missingActual": "0",
+            "suppliedActual": "0"
+          },
+          "created_at": "2026-12-25 09:40:43"
+        },
+        {
+          "run_id": 65,
+          "suite_code": "d11202-suite-p2-20261225094038",
+          "target_type": "PROMPT",
+          "target_version": "1.1.0",
+          "status": "PASSED",
+          "score": 1.0,
+          "gate_passed": true,
+          "report_json": {
+            "score": "1.0000",
+            "total": "2",
+            "failed": "0",
+            "passed": "2",
+            "executed": "2",
+            "threshold": "1.0000",
+            "unexecuted": "0",
+            "executionMode": "kernel_model_gateway_executor",
+            "missingActual": "0",
+            "suppliedActual": "0"
+          },
+          "created_at": "2026-12-25 09:40:46"
+        },
+        {
+          "run_id": 66,
+          "suite_code": "d11202-suite-sk-20261225094038",
+          "target_type": "SKILL",
+          "target_version": "1.0.0",
+          "status": "PASSED",
+          "score": 1.0,
+          "gate_passed": true,
+          "report_json": {
+            "score": "1.0000",
+            "total": "1",
+            "failed": "0",
+            "passed": "1",
+            "executed": "1",
+            "threshold": "1.0000",
+            "unexecuted": "0",
+            "executionMode": "kernel_action_gateway_executor",
+            "missingActual": "0",
+            "suppliedActual": "0"
+          },
+          "created_at": "2026-12-25 09:40:48"
+        }
+      ]
+    },
+    "sys_prompt_skill": {
+      "available": true,
+      "ok": true,
+      "rows": [
+        {
+          "ps_id": 12,
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v1",
+          "kind": "PROMPT",
+          "version": "1.0.0",
+          "eval_suite": "d11202-suite-p1-20261225094038",
+          "eval_status": "PASSED",
+          "eval_score": 1.0,
+          "traffic_percent": 100,
+          "status": "ACTIVE",
+          "checksum": "4cd7651cbfd69b47bebd8b78afa3ac4cba751553b7919558baa2eb31d3e48a40",
+          "approved_by": 1,
+          "rolled_back_from": "1.1.0",
+          "created_at": "2026-12-25 09:40:43"
+        },
+        {
+          "ps_id": 13,
+          "code": "d11202-prompt-20261225094038",
+          "name": "D1-12-02 Prompt v2",
+          "kind": "PROMPT",
+          "version": "1.1.0",
+          "eval_suite": "d11202-suite-p2-20261225094038",
+          "eval_status": "PASSED",
+          "eval_score": 1.0,
+          "traffic_percent": 0,
+          "status": "ROLLED_BACK",
+          "checksum": "327d0c3f4713fa7353b56038d4519bb40cfda6cc2bfa61225d0f171df26b990e",
+          "approved_by": 1,
+          "rolled_back_from": null,
+          "created_at": "2026-12-25 09:40:46"
+        },
+        {
+          "ps_id": 14,
+          "code": "d11202-skill-20261225094038",
+          "name": "D1-12-02 Skill v1",
+          "kind": "SKILL",
+          "version": "1.0.0",
+          "eval_suite": "d11202-suite-sk-20261225094038",
+          "eval_status": "PASSED",
+          "eval_score": 1.0,
+          "traffic_percent": 100,
+          "status": "ACTIVE",
+          "checksum": "a2dd189e2a0c1d5835a485b6eae6982efdbacf7757a076bbb29acf6e41f6a9de",
+          "approved_by": 1,
+          "rolled_back_from": null,
+          "created_at": "2026-12-25 09:40:49"
+        }
+      ]
+    }
+  },
+  "measurement": "真实运行 EvalOps：PROMPT 套件用例无 actual 且带 prompt/input，由 EvalOps 真实调用模型网关上游模型并断言输出（report.executionMode=kernel_model_gateway_executor、executed=2）；SKILL 套件用例带 actionCode，由 EvalOps 通过 Action 网关 dry-run 真实执行（executionMode=kernel_action_gateway_executor、executed=1）；评分与 gatePassed 均落库 sys_eval_run，PromptSkill.submitEval 只接受真实 evalRunId 回填",
+  "notCovered": [
+    "未覆盖 AGENT/WORKFLOW 目标类型评测套件的真实执行（非本卡 Prompt/Skill 取证范围）",
+    "PROMPT 评测用例数量为 2 条，仅验证评测门禁链路真实性，不构成模型质量基准"
+  ],
+  "knownDefects": [
+    "EvalOpsActionService 类级 @Transactional + executeSuite action 分支 catch 异常会导致事务 rollback-only，runSuite 提交抛 UnexpectedRollbackException（500 且 sys_eval_run 无记录）；本次 SKILL 用例不传 actionVersion 规避"
+  ]
 }

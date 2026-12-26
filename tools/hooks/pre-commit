@@ -29,4 +29,15 @@ if [ $? -ne 0 ]; then
     echo "[pre-commit] 这类问题 compile 不报错，只在启动时 Failed to parse mapping resource。" >&2
     exit 1
 fi
+
+# 20261226-chenweihua：AI-native 契约 / Schema / 门禁脚本变更时先跑 spec_lint（规范 §8.2 L1）。
+# 只在暂存区触及 spec/ 或 scripts/ai-native/ 时触发，避免无关 Java 提交被存量契约问题误伤。
+if [ -n "$(git diff --cached --name-only -- spec scripts/ai-native)" ]; then
+    echo "[pre-commit] 检测到 spec/scripts/ai-native 变更，运行 spec_lint…" >&2
+    $PY scripts/ai-native/spec_lint.py
+    if [ $? -ne 0 ]; then
+        echo "[pre-commit] 已阻止提交：spec 契约校验失败，请按上方提示修复后重试。" >&2
+        exit 1
+    fi
+fi
 exit 0

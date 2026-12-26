@@ -1,0 +1,50 @@
+{
+  "action": "d50101.project.status.transit",
+  "version": "1.0.0",
+  "object_type": "D5PmProject",
+  "display_name": "迁移项目状态",
+  "business_definition": "按项目状态机迁移项目状态，校验前置状态与权限，写入审计与 Outbox 事件；按 requestKey 幂等",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:project:edit"
+  ],
+  "effects": [
+    "D5PmProject state mutated by d50101.project.status.transit",
+    "emit D5ProjectStatusTransited"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接产生业务状态变更，采用人工审批与幂等键控制",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "pm:project:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50101.project.status.transit.input.json",
+  "output_schema": "spec/schema/action/d50101.project.status.transit.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5ProjectStatusTransited"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "requires_human_approval": true,
+  "compensation": "按审计前后状态快照回退至迁移前状态并写入 Outbox 补偿事件 D5ProjectStatusTransited"
+}

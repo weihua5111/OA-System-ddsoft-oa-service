@@ -1,0 +1,187 @@
+{
+  "object_type": "D5Indicator",
+  "display_name": "D5 指标定义与口径",
+  "module": "flowengine-indicator",
+  "table": "ind_indicator",
+  "primary_key": "id",
+  "sensitive_level": "INTERNAL",
+  "owner": "indicator-team",
+  "context_providers": [
+    "d5.indicator.context",
+    "tenant.context"
+  ],
+  "properties": [
+    {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "dept",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "base",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "target",
+      "type": "decimal",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "definition",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "formula",
+      "type": "text",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "monitorStatus",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ingestStatus",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "ownerBiz",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "ownerData",
+      "type": "string",
+      "required": false,
+      "pii": true,
+      "sensitive": true
+    },
+    {
+      "name": "createBy",
+      "type": "long",
+      "required": false,
+      "pii": false,
+      "sensitive": true
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false,
+      "sensitive": true
+    }
+  ],
+  "states": [
+    "启用",
+    "停用",
+    "归档"
+  ],
+  "transitions": [
+    {
+      "from": "启用",
+      "to": "停用",
+      "action": "d50401.indicator.govern"
+    },
+    {
+      "from": "停用",
+      "to": "启用",
+      "action": "d50401.indicator.govern"
+    },
+    {
+      "from": "停用",
+      "to": "归档",
+      "action": "d50401.indicator.govern"
+    }
+  ],
+  "actions": [
+    "d50401.indicator.query",
+    "d50401.indicator.govern",
+    "d50402.indicator.ask"
+  ],
+  "events": [
+    "D5IndicatorGoverned"
+  ],
+  "version": "1.0.0",
+  "tenant_scoped": true
+}

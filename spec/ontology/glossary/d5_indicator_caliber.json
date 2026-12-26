@@ -1,0 +1,14 @@
+{
+  "term": "d5_indicator_caliber",
+  "version": "1.0.0",
+  "display_name": "D5 指标口径",
+  "definition": "指标计算口径定义与版本，治理操作需记录审计与事件",
+  "metric_refs": [
+    "d5.indicator.anomaly_rate"
+  ],
+  "related_object_types": [
+    "D5Indicator",
+    "D5IndicatorLineageEdge"
+  ],
+  "owner": "ai-native-team"
+}

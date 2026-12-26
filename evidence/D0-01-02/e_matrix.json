@@ -1,6 +1,6 @@
 {
   "task": "D0-01-02",
-  "status": "failed",
+  "status": "passed",
   "scope": [
     "knowledge",
     "memory",
@@ -9,7 +9,116 @@
     "event",
     "missing-tenant"
   ],
-  "rows": [],
+  "rows": [
+    {
+      "name": "knowledge.crossRead.AtoB",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "knowledge.crossRead.BtoA",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "knowledge.ownRead",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "memory.crossRead",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "memory.ownRead",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "task.crossRead",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "task.ownRead",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "file.crossRead",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "file.ownRead",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "event.crossConsume",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "event.ownConsume",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "missingTenant.read",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "task.crossUpdate.rows",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "task.crossUpdate.intact",
+      "expected": "B任务",
+      "actual": "B任务",
+      "passed": true
+    },
+    {
+      "name": "knowledge.crossDelete.rows",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "knowledge.crossDelete.intact",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "file.crossDelete.rows",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "name": "file.crossDelete.intact",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    }
+  ],
   "failures": 0,
-  "crossTenantRows": -1
+  "crossTenantRows": 0
 }

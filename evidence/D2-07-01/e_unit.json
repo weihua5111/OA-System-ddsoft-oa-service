@@ -2,15 +2,23 @@
   "task": "D2-07-01",
   "status": "passed",
   "executionKind": "JUnit5 behavioral unit test (Mockito)",
-  "tests": 6,
+  "tests": 14,
   "failures": 0,
   "errors": 0,
   "cases": [
+    "shouldRejectInvalidPayloadOnSave",
+    "shouldSavePolicyAsDraft",
+    "shouldReplayPolicyByRequestKeyOnDuplicateSubmit",
     "shouldRejectUnsafeInput",
+    "shouldPublishPolicyAndArchivePreviousActiveVersion",
+    "shouldRejectCrossTenantPolicyTransition",
     "shouldDelegateAndRecordProjection",
+    "shouldRejectInvalidStateTransition",
     "shouldFailClosedWhenDelegateMissing",
     "shouldQueryTenantScopedProjections",
     "shouldReplayIdempotently",
+    "shouldReplayDuplicateKeyAsIdempotent",
+    "shouldTransitionPolicyStatus",
     "shouldRejectWithoutPermission"
   ]
 }

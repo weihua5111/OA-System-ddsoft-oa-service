@@ -1,0 +1,49 @@
+{
+  "action": "d50101.project.plan.draft",
+  "version": "1.0.0",
+  "object_type": "D5PmProject",
+  "display_name": "生成项目计划草稿",
+  "business_definition": "依据自然语言项目名称、描述与负责人生成项目计划草稿并返回待确认内容，不启动项目、不直接落业务表",
+  "capability_type": "DRAFT",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:project:add"
+  ],
+  "effects": [
+    "生成 D5PmProject 草稿并返回待确认结果",
+    "emit D5ProjectPlanDrafted"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "草稿动作仅生成待确认预览，不直接提交业务状态",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "pm:project:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50101.project.plan.draft.input.json",
+  "output_schema": "spec/schema/action/d50101.project.plan.draft.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5ProjectPlanDrafted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

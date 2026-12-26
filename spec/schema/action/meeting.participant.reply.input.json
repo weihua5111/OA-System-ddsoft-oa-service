@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "会议ID"
+    },
+    "reply": {
+      "type": "string",
+      "maxLength": 16,
+      "description": "回执状态，如 accepted / declined / pending，不超过16字符"
+    }
+  },
+  "required": [
+    "id",
+    "reply"
+  ],
+  "additionalProperties": false
+}

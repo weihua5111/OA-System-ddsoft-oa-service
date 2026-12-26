@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "leaveType": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "quota": {
+            "type": "number"
+          },
+          "used": {
+            "type": "number"
+          },
+          "frozen": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

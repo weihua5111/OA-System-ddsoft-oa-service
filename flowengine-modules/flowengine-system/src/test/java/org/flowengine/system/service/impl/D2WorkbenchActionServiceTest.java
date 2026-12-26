@@ -170,4 +170,49 @@ class D2WorkbenchActionServiceTest {
             verify(projectionMapper).selectList(any());
         }
     }
+
+    @Test
+    void shouldPinDelegateWorkbenchSaveAndRecordPinProjection() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("portal:layout:edit"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            when(delegate.execute(eq("workbench.layout.save"), eq("000000"), eq(1L), anyMap()))
+                    .thenReturn(Map.of("bizId", "B-PIN"));
+            Map<String, Object> result = service(delegate).pin("[\"backlog\",\"calendar\"]", "rk-pin");
+            assertEquals(true, result.get("success"));
+            assertEquals(false, result.get("idempotent"));
+            assertEquals("B-PIN", result.get("bizId"));
+
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<Map<String, Object>> args = ArgumentCaptor.forClass(Map.class);
+            verify(delegate).execute(eq("workbench.layout.save"), eq("000000"), eq(1L), args.capture());
+            assertEquals("CLASSIC", args.getValue().get("viewMode"));
+            assertEquals("[\"backlog\",\"calendar\"]", args.getValue().get("cardsJson"));
+            assertEquals("rk-pin", args.getValue().get("requestKey"));
+
+            ArgumentCaptor<SysD2AiProjection> projection = ArgumentCaptor.forClass(SysD2AiProjection.class);
+            verify(projectionMapper).insert(projection.capture());
+            assertEquals("workbench.layout.pin", projection.getValue().getAction());
+            assertEquals("CLASSIC", projection.getValue().getBizRef());
+            verify(outboxMapper).insert(any(SysEventOutbox.class));
+        }
+    }
+
+    @Test
+    void shouldRejectPinWithInvalidCardsJson() {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("portal:layout:edit"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service(delegate).pin("not-json", "rk-bad"));
+            assertTrue(ex.getMessage().contains("D2_WORKBENCH_CARDS_INVALID"));
+            verifyNoInteractions(delegate);
+            verify(projectionMapper, never()).insert(any(SysD2AiProjection.class));
+        }
+    }
 }

@@ -1,6 +1,8 @@
 {
   "task": "D3-06-01",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅源码与契约静态核对，未执行真实 Outbox 投递/重放追踪",
   "outboxTable": "sys_event_outbox",
   "events": [
     "D3TeableSaved",

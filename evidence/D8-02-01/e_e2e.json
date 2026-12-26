@@ -1,34 +1,710 @@
 {
+  "task": "D8-02-01",
   "check": "E-E2E",
-  "scope": "社区/投票/活动/积分",
-  "executed": true,
-  "testClass": "D8CommunityActionServiceTest",
-  "tests": 4,
-  "failures": 0,
-  "errors": [],
+  "status": "passed",
+  "executionKind": "live HTTP E2E against running 8083 Spring Boot service with PostgreSQL psql readback",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "endpoint": "/d8/community/list",
+  "executedAt": "2026-12-25T09:09:16+08:00",
+  "environment": {
+    "base": "http://127.0.0.1:8083",
+    "database": "postgresql://127.0.0.1:5432/postgres",
+    "auth": "POST /auth/login (admin, Bearer token; token not persisted)"
+  },
+  "suffix": "w4-20261225090915-02",
   "steps": [
     {
-      "method": "sensitiveReasonShouldForceReject",
-      "scenario": "敏感内容强制驳回",
-      "ok": true
+      "step": "moderate_sensitive_force_reject",
+      "description": "敏感词命中即使 decision=PUBLISH 也强制驳回",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/moderate",
+        "body": {
+          "subjectType": "POST",
+          "subjectId": 860955631,
+          "decision": "PUBLISH",
+          "reason": "D8W4 敏感内容 赌博 样例 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-m1"
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=REJECTED; riskScore=90",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "16",
+          "subjectType": "POST",
+          "status": "REJECTED",
+          "riskScore": "90",
+          "pointsDelta": "0",
+          "idempotent": false
+        },
+        "ms": 46.17
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_rejected": true,
+        "risk_score_90": true
+      },
+      "passed": true
     },
     {
-      "method": "appealShouldRequireRejectedRecord",
-      "scenario": "驳回记录方可申诉",
-      "ok": true
+      "step": "idempotent_replay",
+      "description": "相同 requestKey 重放返回既有记录",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/moderate",
+        "body": {
+          "subjectType": "POST",
+          "subjectId": 860955631,
+          "decision": "PUBLISH",
+          "reason": "D8W4 敏感内容 赌博 样例 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-m1"
+        }
+      },
+      "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "16",
+          "subjectType": "POST",
+          "status": "REJECTED",
+          "riskScore": "90",
+          "pointsDelta": "0",
+          "idempotent": true
+        },
+        "ms": 25.17
+      },
+      "assertions": {
+        "http_ok": true,
+        "same_id": true,
+        "idempotent_true": true
+      },
+      "passed": true
     },
     {
-      "method": "pointsAdjustShouldBeBounded",
-      "scenario": "积分调整受边界约束",
-      "ok": true
+      "step": "appeal_accepted",
+      "description": "被驳回内容可申诉并落 APPEALED",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/appeal",
+        "body": {
+          "subjectId": 860955631,
+          "reason": "D8W4 申诉 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-m2"
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=APPEALED",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "17",
+          "subjectType": "POST",
+          "status": "APPEALED",
+          "riskScore": "0",
+          "pointsDelta": "0",
+          "idempotent": false
+        },
+        "ms": 66.54
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_appealed": true
+      },
+      "passed": true
     },
     {
-      "method": "duplicateRequestKeyShouldReturnExistingLedger",
-      "scenario": "积分流水 request_key 幂等",
-      "ok": true
+      "step": "moderate_publish_approved",
+      "description": "正常内容审核通过",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/moderate",
+        "body": {
+          "subjectType": "POST",
+          "subjectId": 860955632,
+          "decision": "PUBLISH",
+          "reason": "D8W4 正常审核 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-m3"
+        }
+      },
+      "expected": "HTTP 200 + code 200; status=APPROVED; riskScore=0",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "18",
+          "subjectType": "POST",
+          "status": "APPROVED",
+          "riskScore": "0",
+          "pointsDelta": "0",
+          "idempotent": false
+        },
+        "ms": 32.19
+      },
+      "assertions": {
+        "http_ok": true,
+        "status_approved": true,
+        "risk_score_0": true
+      },
+      "passed": true
+    },
+    {
+      "step": "appeal_target_missing_rejected",
+      "description": "无驳回记录的对象申诉被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/appeal",
+        "body": {
+          "subjectId": 860955632,
+          "reason": "D8W4 误申诉 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-m4"
+        }
+      },
+      "expected": "拒绝并返回 D8_COMMUNITY_APPEAL_TARGET_MISSING",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_COMMUNITY_APPEAL_TARGET_MISSING] 仅被驳回内容可申诉",
+        "data": null,
+        "ms": 21.34
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "points_adjust",
+      "description": "积分审计调整在 ±1000 内成功",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/points",
+        "body": {
+          "actorId": 860955730,
+          "pointsDelta": 25,
+          "reason": "D8W4 积分调整 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-p1"
+        }
+      },
+      "expected": "HTTP 200 + code 200; pointsDelta=25",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "19",
+          "subjectType": "ACTIVITY",
+          "status": "CLOSED",
+          "riskScore": "0",
+          "pointsDelta": "25",
+          "idempotent": false
+        },
+        "ms": 28.01
+      },
+      "assertions": {
+        "http_ok": true,
+        "points_delta_25": true
+      },
+      "passed": true
+    },
+    {
+      "step": "points_idempotent",
+      "description": "积分调整同 requestKey 幂等",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/points",
+        "body": {
+          "actorId": 860955730,
+          "pointsDelta": 25,
+          "reason": "D8W4 积分调整 w4-20261225090915-02",
+          "requestKey": "d8w4-w4-20261225090915-02-p1"
+        }
+      },
+      "expected": "HTTP 200 + code 200; 同一 id; idempotent=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "19",
+          "subjectType": "ACTIVITY",
+          "status": "CLOSED",
+          "riskScore": "0",
+          "pointsDelta": "25",
+          "idempotent": true
+        },
+        "ms": 18.28
+      },
+      "assertions": {
+        "http_ok": true,
+        "same_id": true,
+        "idempotent_true": true
+      },
+      "passed": true
+    },
+    {
+      "step": "points_bounds_rejected",
+      "description": "积分变动超过 ±1000 被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/points",
+        "body": {
+          "actorId": 860955730,
+          "pointsDelta": 1001,
+          "reason": "超限",
+          "requestKey": "d8w4-w4-20261225090915-02-p2"
+        }
+      },
+      "expected": "拒绝并返回 D8_COMMUNITY_POINTS_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_COMMUNITY_POINTS_INVALID] 积分变动范围非法",
+        "data": null,
+        "ms": 16.13
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "invalid_decision_rejected",
+      "description": "非法审核动作被拒绝",
+      "request": {
+        "method": "POST",
+        "path": "/d8/community/moderate",
+        "body": {
+          "subjectType": "POST",
+          "subjectId": 860955631,
+          "decision": "NOT_A_DECISION",
+          "reason": "非法动作",
+          "requestKey": "d8w4-w4-20261225090915-02-m5"
+        }
+      },
+      "expected": "拒绝并返回 D8_COMMUNITY_DECISION_INVALID",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_COMMUNITY_DECISION_INVALID] 审核动作非法",
+        "data": null,
+        "ms": 13.65
+      },
+      "assertions": {
+        "rejected": true,
+        "error_code": true
+      },
+      "passed": true
+    },
+    {
+      "step": "list_query",
+      "description": "按对象类型/状态查询命中驳回记录",
+      "request": {
+        "method": "GET",
+        "path": "/d8/community/list?subjectType=POST&status=REJECTED",
+        "body": null
+      },
+      "expected": "HTTP 200 + code 200; data 含驳回记录 id",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": [
+          {
+            "action": "MODERATE",
+            "actorId": "1",
+            "createdAt": "2026-12-25 09:09:15",
+            "id": "16",
+            "pointsDelta": "0",
+            "reason": "命中敏感内容策略: D8W4 敏感内容 赌博 样例 w4-20261225090915-02",
+            "requestKey": "d8w4-w4-20261225090915-02-m1",
+            "riskScore": "90",
+            "status": "REJECTED",
+            "subjectId": "860955631",
+            "subjectType": "POST",
+            "tenantId": "000000",
+            "updatedAt": "2026-12-25 09:09:15"
+          },
+          {
+            "action": "MODERATE",
+            "actorId": "1",
+            "createdAt": "2026-12-25 07:15:17",
+            "id": "13",
+            "pointsDelta": "0",
+            "reason": "live 取证：敏感内容拦截",
+            "requestKey": "live-32cb85650b23470a",
+            "riskScore": "0",
+            "status": "REJECTED",
+            "subjectId": "154117",
+            "subjectType": "POST",
+            "tenantId": "000000",
+            "updatedAt": "2026-12-25 07:15:17"
+          },
+          {
+            "action": "MODERATE",
+            "actorId": "1",
+            "createdAt": "2026-12-25 03:49:33",
+            "id": "10",
+            "pointsDelta": "0",
+            "reason": "live 取证：敏感内容拦截",
+            "requestKey": "live-80753eb3b8a6499a",
+            "riskScore": "0",
+            "status": "REJECTED",
+            "subjectId": "141773",
+            "subjectType": "POST",
+            "tenantId": "000000",
+            "updatedAt": "2026-12-25 03:49:33"
+          },
+          {
+            "action": "MODERATE",
+            "actorId": "1",
+            "createdAt": "2026-12-25 02:40:56",
+            "id": "7",
+            "pointsDelta": "0",
+            "reason": "live 取证：敏感内容拦截",
+            "requestKey": "live-b2c1731c5e7b4bae",
+            "riskScore": "0",
+            "status": "REJECTED",
+            "subjectId": "137656",
+            "subjectType": "POST",
+            "tenantId": "000000",
+            "updatedAt": "2026-12-25 02:40:56"
+          },
+          {
+            "action": "MODERATE",
+            "actorId": "1",
+            "createdAt": "2026-12-25 02:39:58",
+            "id": "4",
+            "pointsDelta": "0",
+            "reason": "live 取证：敏感内容拦截",
+            "requestKey": "live-e421c79ff2e94fcb",
+            "riskScore": "0",
+            "status": "REJECTED",
+            "subjectId": "137598",
+            "subjectType": "POST",
+            "tenantId": "000000",
+            "updatedAt": "2026-12-25 02:39:58"
+          },
+          {
+            "action": "MODERATE",
+            "actorId": "1",
+            "createdAt": "2026-12-25 02:39:37",
+            "id": "1",
+            "pointsDelta": "0",
+            "reason": "live 取证：敏感内容拦截",
+            "requestKey": "live-19ee4bed50754c62",
+            "riskScore": "0",
+            "status": "REJECTED",
+            "subjectId": "137577",
+            "subjectType": "POST",
+            "tenantId": "000000",
+            "updatedAt": "2026-12-25 02:39:37"
+          }
+        ],
+        "ms": 21.46
+      },
+      "assertions": {
+        "http_ok": true,
+        "contains_rejected_row": true
+      },
+      "passed": true
+    },
+    {
+      "step": "unauthenticated_rejected",
+      "description": "无效 token 访问被鉴权门禁拒绝",
+      "request": {
+        "method": "GET",
+        "path": "/d8/community/list",
+        "body": null
+      },
+      "expected": "HTTP 401/403",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "data": null,
+        "ms": 10.52
+      },
+      "assertions": {
+        "http_401_or_403": true
+      },
+      "passed": true
+    },
+    {
+      "step": "db_readback_and_outbox",
+      "description": "psql 回读治理行与 Outbox 事件",
+      "request": {
+        "method": "SQL",
+        "path": "select id, subject_type, subject_id, actor_id, action, status, risk_score, points_delta, request_key from sys_d8_community_governance where subject_id in (860955631, 860955632) or actor_id=860955730 order by id;",
+        "body": null
+      },
+      "expected": "治理行含 REJECTED(riskScore=90)/APPEALED/POINTS_ADJUST(25)；Outbox 含 Moderated/AppealRaised/PointsAdjusted",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "psql",
+        "data": {
+          "governanceRows": [
+            [
+              "16",
+              "POST",
+              "860955631",
+              "1",
+              "MODERATE",
+              "REJECTED",
+              "90",
+              "0",
+              "d8w4-w4-20261225090915-02-m1"
+            ],
+            [
+              "17",
+              "POST",
+              "860955631",
+              "1",
+              "APPEAL",
+              "APPEALED",
+              "0",
+              "0",
+              "d8w4-w4-20261225090915-02-m2"
+            ],
+            [
+              "18",
+              "POST",
+              "860955632",
+              "1",
+              "MODERATE",
+              "APPROVED",
+              "0",
+              "0",
+              "d8w4-w4-20261225090915-02-m3"
+            ],
+            [
+              "19",
+              "ACTIVITY",
+              "860955730",
+              "860955730",
+              "POINTS_ADJUST",
+              "CLOSED",
+              "0",
+              "25",
+              "d8w4-w4-20261225090915-02-p1"
+            ]
+          ],
+          "outboxEvents": [
+            [
+              "D8CommunityModerated",
+              "16",
+              "NEW",
+              "7620cfcabd9c46b09e7ecb7d2680c196"
+            ],
+            [
+              "D8CommunityAppealRaised",
+              "17",
+              "NEW",
+              "b60dfd868424452eaa13db9e267d2b5f"
+            ],
+            [
+              "D8CommunityPointsAdjusted",
+              "19",
+              "NEW",
+              "1cedbff6714949aeb30763a666e918be"
+            ]
+          ]
+        },
+        "ms": 0
+      },
+      "assertions": {
+        "rows_persisted": true,
+        "outbox_events_written": true
+      },
+      "passed": true,
+      "dbObservation": {
+        "label": "governance_and_outbox",
+        "sql": "select id, subject_type, subject_id, actor_id, action, status, risk_score, points_delta, request_key from sys_d8_community_governance where subject_id in (860955631, 860955632) or actor_id=860955730 order by id; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8CommunityModeration' and aggregate_id in ('16','17','19') order by outbox_id;",
+        "rows": [
+          [
+            "16",
+            "POST",
+            "860955631",
+            "1",
+            "MODERATE",
+            "REJECTED",
+            "90",
+            "0",
+            "d8w4-w4-20261225090915-02-m1"
+          ],
+          [
+            "17",
+            "POST",
+            "860955631",
+            "1",
+            "APPEAL",
+            "APPEALED",
+            "0",
+            "0",
+            "d8w4-w4-20261225090915-02-m2"
+          ],
+          [
+            "18",
+            "POST",
+            "860955632",
+            "1",
+            "MODERATE",
+            "APPROVED",
+            "0",
+            "0",
+            "d8w4-w4-20261225090915-02-m3"
+          ],
+          [
+            "19",
+            "ACTIVITY",
+            "860955730",
+            "860955730",
+            "POINTS_ADJUST",
+            "CLOSED",
+            "0",
+            "25",
+            "d8w4-w4-20261225090915-02-p1"
+          ],
+          [
+            "--outbox--"
+          ],
+          [
+            "D8CommunityModerated",
+            "16",
+            "NEW",
+            "7620cfcabd9c46b09e7ecb7d2680c196"
+          ],
+          [
+            "D8CommunityAppealRaised",
+            "17",
+            "NEW",
+            "b60dfd868424452eaa13db9e267d2b5f"
+          ],
+          [
+            "D8CommunityPointsAdjusted",
+            "19",
+            "NEW",
+            "1cedbff6714949aeb30763a666e918be"
+          ]
+        ]
+      }
     }
   ],
-  "status": "passed",
-  "task": "D8-02-01",
-  "verifiedAt": "2026-12-24T21:50:58+08:00"
+  "dbReadbacks": [
+    {
+      "label": "governance_and_outbox",
+      "sql": "select id, subject_type, subject_id, actor_id, action, status, risk_score, points_delta, request_key from sys_d8_community_governance where subject_id in (860955631, 860955632) or actor_id=860955730 order by id; || select event_type, aggregate_id, status, correlation_id from sys_event_outbox where aggregate_type='D8CommunityModeration' and aggregate_id in ('16','17','19') order by outbox_id;",
+      "rows": [
+        [
+          "16",
+          "POST",
+          "860955631",
+          "1",
+          "MODERATE",
+          "REJECTED",
+          "90",
+          "0",
+          "d8w4-w4-20261225090915-02-m1"
+        ],
+        [
+          "17",
+          "POST",
+          "860955631",
+          "1",
+          "APPEAL",
+          "APPEALED",
+          "0",
+          "0",
+          "d8w4-w4-20261225090915-02-m2"
+        ],
+        [
+          "18",
+          "POST",
+          "860955632",
+          "1",
+          "MODERATE",
+          "APPROVED",
+          "0",
+          "0",
+          "d8w4-w4-20261225090915-02-m3"
+        ],
+        [
+          "19",
+          "ACTIVITY",
+          "860955730",
+          "860955730",
+          "POINTS_ADJUST",
+          "CLOSED",
+          "0",
+          "25",
+          "d8w4-w4-20261225090915-02-p1"
+        ],
+        [
+          "--outbox--"
+        ],
+        [
+          "D8CommunityModerated",
+          "16",
+          "NEW",
+          "7620cfcabd9c46b09e7ecb7d2680c196"
+        ],
+        [
+          "D8CommunityAppealRaised",
+          "17",
+          "NEW",
+          "b60dfd868424452eaa13db9e267d2b5f"
+        ],
+        [
+          "D8CommunityPointsAdjusted",
+          "19",
+          "NEW",
+          "1cedbff6714949aeb30763a666e918be"
+        ]
+      ]
+    }
+  ],
+  "assertions": {
+    "moderate_sensitive_force_reject:http_ok": true,
+    "moderate_sensitive_force_reject:status_rejected": true,
+    "moderate_sensitive_force_reject:risk_score_90": true,
+    "idempotent_replay:http_ok": true,
+    "idempotent_replay:same_id": true,
+    "idempotent_replay:idempotent_true": true,
+    "appeal_accepted:http_ok": true,
+    "appeal_accepted:status_appealed": true,
+    "moderate_publish_approved:http_ok": true,
+    "moderate_publish_approved:status_approved": true,
+    "moderate_publish_approved:risk_score_0": true,
+    "appeal_target_missing_rejected:rejected": true,
+    "appeal_target_missing_rejected:error_code": true,
+    "points_adjust:http_ok": true,
+    "points_adjust:points_delta_25": true,
+    "points_idempotent:http_ok": true,
+    "points_idempotent:same_id": true,
+    "points_idempotent:idempotent_true": true,
+    "points_bounds_rejected:rejected": true,
+    "points_bounds_rejected:error_code": true,
+    "invalid_decision_rejected:rejected": true,
+    "invalid_decision_rejected:error_code": true,
+    "list_query:http_ok": true,
+    "list_query:contains_rejected_row": true,
+    "unauthenticated_rejected:http_401_or_403": true,
+    "db_readback_and_outbox:rows_persisted": true,
+    "db_readback_and_outbox:outbox_events_written": true
+  },
+  "totalAssertions": 27,
+  "passedAssertions": 27,
+  "failedAssertions": [],
+  "summary": "12 real HTTP business-flow steps, 1 psql readbacks, assertions 27/27 passed"
 }

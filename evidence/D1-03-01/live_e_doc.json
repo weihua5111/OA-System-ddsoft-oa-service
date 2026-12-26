@@ -1,0 +1,41 @@
+{
+  "task": "D1-03-01",
+  "check": "E-DOC SDK 示例",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:47:49+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "javaSdkCompiles": true,
+  "sdk": {
+    "javaSource": "docs/ai-native/sdk/java/ActionGatewayClient.java",
+    "javaSourceExists": true,
+    "javaSourceBytes": 6396,
+    "typescriptSource": "docs/ai-native/sdk/typescript/actionGateway.ts",
+    "typescriptSourceExists": true,
+    "typescriptSourceBytes": 3727,
+    "guide": {
+      "path": "docs/ai-native/d1-03-action-manifest-gateway.md",
+      "exists": true
+    }
+  },
+  "javac": {
+    "javacVersion": "javac 25.0.4.1",
+    "exitCode": 0,
+    "command": [
+      "javac.EXE",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "evidence\\D1-03-01\\live_sdk_classes",
+      "docs\\ai-native\\sdk\\java\\ActionGatewayClient.java"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "compiledClassFiles": [
+      "org/flowengine/sdk/ainative/ActionGatewayClient$ObjectMapperLite.class",
+      "org/flowengine/sdk/ainative/ActionGatewayClient.class"
+    ],
+    "outputDir": "evidence/D1-03-01/live_sdk_classes"
+  },
+  "measurement": "真实调用 javac 编译 docs/ai-native/sdk/java/ActionGatewayClient.java，按退出码与 .class 产物判定"
+}

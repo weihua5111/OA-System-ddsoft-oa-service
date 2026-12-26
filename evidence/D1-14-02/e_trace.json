@@ -1,7 +1,75 @@
 {
   "task": "D1-14-02",
   "status": "passed",
-  "metricsComparison": "candidate vs baseline errorRate/successRate",
-  "autoRollbackDeadline": "<=5min",
-  "rolledBackReasonRecorded": true
+  "timestamp": "2026-12-25T09:20:47+08:00",
+  "script": "scripts/ai-native/live_d11402_release.py",
+  "metricsComparison": {
+    "planId": 2,
+    "baselineMetrics": {
+      "errorRate": 0.01,
+      "successRate": 0.99
+    },
+    "candidateMetrics": {
+      "errorRate": "0.35",
+      "successRate": "0.6"
+    },
+    "autoRollbackThreshold": 0.1,
+    "triggerRule": "candidate.errorRate > baseline.errorRate + threshold 或 candidate.successRate < baseline.successRate - threshold",
+    "observedErrorRateDelta": 0.34,
+    "observedSuccessRateDelta": 0.39,
+    "rolledBackReason": "auto_rollback_metric_regression",
+    "autoRollbackExecuted": true,
+    "rollbackDueAt": "2026-12-25 09:20:45",
+    "rollbackDeadlineSecondsRemaining": "0",
+    "autoRollbackDeadlineWithin5Min": true,
+    "healthyControl": {
+      "planId": 3,
+      "candidateMetrics": {
+        "errorRate": "0.02",
+        "successRate": "0.98"
+      },
+      "status": "GRAY",
+      "rolledBackReason": null,
+      "autoRollbackDeadlineWithin5Min": true
+    }
+  },
+  "dbReadback": {
+    "planB": {
+      "planId": 2,
+      "status": "ROLLED_BACK",
+      "shadowPercent": 10,
+      "grayPercent": 50,
+      "baselineMetrics": {
+        "errorRate": "0.01",
+        "successRate": "0.99"
+      },
+      "candidateMetrics": {
+        "errorRate": "0.35",
+        "_reportedAt": "2026-12-25T09:20:45.523652900",
+        "successRate": "0.6"
+      },
+      "rolledBackReason": "auto_rollback_metric_regression",
+      "rollbackDueAt": "2026-12-25 09:20:45.523653",
+      "autoRollbackThreshold": "0.1000"
+    },
+    "planC": {
+      "planId": 3,
+      "status": "GRAY",
+      "shadowPercent": 10,
+      "grayPercent": 50,
+      "baselineMetrics": {
+        "errorRate": "0.01",
+        "successRate": "0.99"
+      },
+      "candidateMetrics": {
+        "errorRate": "0.02",
+        "_reportedAt": "2026-12-25T09:20:45.735850100",
+        "successRate": "0.98"
+      },
+      "rolledBackReason": null,
+      "rollbackDueAt": "2026-12-25 09:25:45.669908",
+      "autoRollbackThreshold": "0.1000"
+    }
+  },
+  "note": "真实 reportMetrics 响应 + DB 回读；≤5min 由真实 rollbackDueAt 与剩余秒数计算，非硬编码。"
 }

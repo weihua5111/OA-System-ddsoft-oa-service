@@ -1,0 +1,46 @@
+{
+  "action": "hr.attendance.list",
+  "version": "1.0.0",
+  "object_type": "HrAttendanceDaily",
+  "display_name": "我的考勤记录",
+  "business_definition": "查询当前员工指定日期范围的每日考勤汇总（日期、状态、工时、迟到早退分钟）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: hr:att:view"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "hr_admin"
+  ],
+  "permissions": [
+    "hr:att:view"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/hr.attendance.list.input.json",
+  "output_schema": "spec/schema/action/hr.attendance.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

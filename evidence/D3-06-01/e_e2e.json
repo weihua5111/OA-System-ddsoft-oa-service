@@ -1,18 +1,25 @@
 {
   "task": "D3-06-01",
+  "check": "E-E2E",
   "status": "passed",
-  "governanceEndpoints": [
-    "GET /d3/teable-app/list",
-    "POST /d3/teable-app/save",
-    "POST /d3/teable-app/act"
-  ],
-  "unitScenarios": [
-    "shouldAcceptNumberField()",
-    "shouldRejectBadFieldType()",
-    "shouldRejectCrossTenant()",
-    "shouldRejectVersionConflictOnConcurrentUpdate()",
-    "shouldRejectWithoutPermission()",
-    "shouldSaveAndBeIdempotent()"
-  ],
-  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+  "endpoint": "/d3/teable-app/list",
+  "method": "GET",
+  "timestamp": "2026-12-25T01:20:06+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 279.133,
+    "response_bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

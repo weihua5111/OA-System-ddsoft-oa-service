@@ -53,8 +53,11 @@ import org.flowengine.workai.domain.port.AiLlmGateway.ChatMessage;
 import org.flowengine.workai.domain.port.AiLlmGateway.ToolCall;
 import org.flowengine.workai.domain.port.AiLlmGateway.ToolSpec;
 import org.flowengine.workai.domain.port.AiModelAgentRepository;
+import org.flowengine.workai.domain.port.PromptResolvePort;
 import org.flowengine.workai.domain.service.AiIds;
 import org.flowengine.workai.domain.service.AiRules;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -123,6 +126,7 @@ public class AiWorkflowEngine {
         final String input;
         final Long agentId;
         final String graphJson;
+        final String idempotencyKey;
         final CapabilityContext cctx;
         AtomicInteger seq = new AtomicInteger(1);
         final AtomicInteger executed = new AtomicInteger();
@@ -178,6 +182,13 @@ public class AiWorkflowEngine {
         RunCtx(String tenantId, Long userId, Long deptId, boolean admin, String ip, Long workflowId,
                String graphJson, Long defaultModelId, String input, Long runId, Long conversationId, Long messageId,
                Long agentId) {
+            this(tenantId, userId, deptId, admin, ip, workflowId, graphJson, defaultModelId, input, runId,
+                    conversationId, messageId, agentId, null);
+        }
+
+        RunCtx(String tenantId, Long userId, Long deptId, boolean admin, String ip, Long workflowId,
+               String graphJson, Long defaultModelId, String input, Long runId, Long conversationId, Long messageId,
+               Long agentId, String idempotencyKey) {
             this.tenantId = tenantId;
             this.ip = ip;
             this.workflowId = workflowId;
@@ -185,6 +196,8 @@ public class AiWorkflowEngine {
             this.input = input;
             this.agentId = agentId;
             this.graphJson = graphJson;
+            this.idempotencyKey = idempotencyKey == null || idempotencyKey.isBlank()
+                    ? (runId == null ? null : "run:" + runId) : idempotencyKey;
             this.cctx = new CapabilityContext(tenantId, userId, deptId, admin, ip, runId, conversationId, messageId);
         }
 
@@ -226,9 +239,15 @@ public class AiWorkflowEngine {
     private final AiModelAgentRepository modelRepo;
     private final AiChatRepository chatRepo;
     private final AiLlmGateway gateway;
+    private static final String PROMPT_CODE_WORKFLOW_SYSTEM = "workai.workflow.system";
+
     private final AiCapabilityExecutor executor;
     private final AiKnowledgeRetriever retriever;
     private final AiContentRepository contentRepo;
+
+    /** D1-12-02 Prompt/Skill 解析 SPI（节点未配置 systemPrompt 时按 code 解析发布版本，缺失则保持原行为并标注回落）。 */
+    @Autowired(required = false)
+    private ObjectProvider<PromptResolvePort> promptResolveProvider;
 
     public AiWorkflowEngine(AiModelAgentRepository modelRepo, AiChatRepository chatRepo, AiLlmGateway gateway,
                             AiCapabilityExecutor executor, AiKnowledgeRetriever retriever,
@@ -245,10 +264,21 @@ public class AiWorkflowEngine {
     public WorkflowRun run(String tenantId, Long userId, Long deptId, boolean admin, String ip, Long workflowId,
                            String graphJson, Long defaultModelId, String input, Long runId, Long conversationId,
                            Long messageId, Long agentId) {
+        return run(tenantId, userId, deptId, admin, ip, workflowId, graphJson, defaultModelId, input, runId,
+                conversationId, messageId, agentId, null);
+    }
+
+    /**
+     * 带幂等上下文的运行入口：自动化重试传入同一 runKey，HTTP/MCP 写节点据此派生稳定的
+     * Idempotency-Key，保证跨实例/跨重试不会重复执行同一副作用。
+     */
+    public WorkflowRun run(String tenantId, Long userId, Long deptId, boolean admin, String ip, Long workflowId,
+                           String graphJson, Long defaultModelId, String input, Long runId, Long conversationId,
+                           Long messageId, Long agentId, String idempotencyKey) {
         Map<String, Object> vars = new LinkedHashMap<>();
         vars.put("input", input == null ? "" : input);
         RunCtx ctx = new RunCtx(tenantId, userId, deptId, admin, ip, workflowId, graphJson, defaultModelId,
-                input == null ? "" : input, runId, conversationId, messageId, agentId);
+                input == null ? "" : input, runId, conversationId, messageId, agentId, idempotencyKey);
         ctx.bind(chatRepo);
         return execute(ctx, graphJson, null, vars, 0);
     }
@@ -844,6 +874,51 @@ public class AiWorkflowEngine {
         return null;
     }
 
+    private record WorkflowPrompt(String content, Map<String, Object> resolved, boolean fallback, String fallbackReason) {
+    }
+
+    private WorkflowPrompt resolveWorkflowSystemPrompt(RunCtx ctx, String nodeName) {
+        PromptResolvePort resolver = promptResolveProvider == null ? null : promptResolveProvider.getIfAvailable();
+        if (resolver == null) {
+            return new WorkflowPrompt(null, null, true, "prompt_resolver_unavailable");
+        }
+        String bucketKey = "wf:" + (ctx.workflowId == null ? "" : ctx.workflowId)
+                + ":u:" + (ctx.cctx.userId() == null ? "anon" : ctx.cctx.userId()) + ":" + nodeName;
+        try {
+            Map<String, Object> resolved = resolver.resolve(ctx.tenantId, PROMPT_CODE_WORKFLOW_SYSTEM, bucketKey);
+            Object contentObj = resolved == null ? null : resolved.get("content");
+            String content = contentObj == null ? null : String.valueOf(contentObj);
+            if (content != null && !content.isBlank()) {
+                return new WorkflowPrompt(content, resolved, false, null);
+            }
+            return new WorkflowPrompt(null, resolved, true, "no_published_prompt");
+        } catch (RuntimeException e) {
+            return new WorkflowPrompt(null, null, true, "prompt_resolve_error");
+        }
+    }
+
+    /** 把解析到的 Prompt 版本/校验和（或回落原因）写入运行记录 RunStep，使调用可追踪。 */
+    private void recordWorkflowPromptTrace(RunCtx ctx, String nodeName, WorkflowPrompt wp) {
+        try {
+            Map<String, Object> trace = new LinkedHashMap<>();
+            trace.put("promptCode", PROMPT_CODE_WORKFLOW_SYSTEM);
+            trace.put("nodeName", nodeName);
+            trace.put("source", wp.fallback() ? "WORKFLOW_CONFIG_FALLBACK" : "REGISTRY");
+            if (wp.resolved() != null) {
+                trace.put("version", wp.resolved().get("version"));
+                trace.put("checksum", wp.resolved().get("checksum"));
+            }
+            trace.put("fallback", wp.fallback());
+            if (wp.fallbackReason() != null) {
+                trace.put("fallbackReason", wp.fallbackReason());
+            }
+            ctx.step("PROMPT", PROMPT_CODE_WORKFLOW_SYSTEM, wp.fallback() ? "FALLBACK" : "SUCCESS",
+                    AiJson.toJson(trace), null, 0, null);
+        } catch (Exception ignore) {
+            // 追踪记录失败不影响主流程
+        }
+    }
+
     private static String renderValue(String template, String input, Map<String, Object> vars) {
         String t = template == null ? "" : template;
         if (t.contains("{{")) {
@@ -916,6 +991,13 @@ public class AiWorkflowEngine {
                 promptSummary = "messages(" + arr.size() + ")";
             } else {
                 String system = renderValue(text(config, "systemPrompt", ""), ctx.input, vars);
+                if (system.isBlank()) {
+                    WorkflowPrompt wp = resolveWorkflowSystemPrompt(ctx, name);
+                    if (wp.content() != null && !wp.content().isBlank()) {
+                        system = wp.content();
+                    }
+                    recordWorkflowPromptTrace(ctx, name, wp);
+                }
                 String prompt = renderValue(text(config, "prompt", ""), ctx.input, vars);
                 String userPrompt = renderValue(text(config, "userPrompt", ""), ctx.input, vars);
                 if (!system.isBlank()) {
@@ -1653,7 +1735,7 @@ public class AiWorkflowEngine {
         subVars.putAll(AiWorkflowOps.pairs(text(config, "subInputsText", ""), ctx.input, vars));
         RunCtx child = new RunCtx(ctx.tenantId, ctx.cctx.userId(), ctx.cctx.deptId(), ctx.cctx.admin(), ctx.ip,
                 subId, subGraphJson, subModelId, subInput, ctx.cctx.runId(), ctx.cctx.conversationId(),
-                ctx.cctx.messageId(), ctx.agentId);
+                ctx.cctx.messageId(), ctx.agentId, scopedKey(ctx, "sub:" + subId + ":" + current));
         child.seq = ctx.seq;
         child.depth = ctx.depth + 1;
         child.bind(chatRepo);
@@ -1679,6 +1761,30 @@ public class AiWorkflowEngine {
         } catch (Exception e) {
             return failNode(ctx, "SUB_WORKFLOW", name, "子流程执行异常：" + e.getMessage());
         }
+    }
+
+    private static String scopedKey(RunCtx ctx, String scope) {
+        String base = ctx.idempotencyKey == null || ctx.idempotencyKey.isBlank()
+                ? "wf:" + (ctx.workflowId == null ? "0" : ctx.workflowId) : ctx.idempotencyKey;
+        String key = scope == null || scope.isBlank() ? base : base + ":" + scope;
+        return AiRules.truncate(key, 512);
+    }
+
+    /** 把运行级幂等上下文派生为对外传输的固定长度键，同一次执行内的节点重试保持一致 */
+    private static String idempotencyToken(RunCtx ctx, String nodeId) {
+        String base = ctx.idempotencyKey == null || ctx.idempotencyKey.isBlank()
+                ? "wf:" + (ctx.workflowId == null ? "0" : ctx.workflowId) : ctx.idempotencyKey;
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest((base + "|" + nodeId).getBytes(StandardCharsets.UTF_8));
+            return "wa-" + java.util.HexFormat.of().formatHex(digest, 0, 16);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean hasHeader(Map<String, String> headers, String name) {
+        return headers.keySet().stream().anyMatch(k -> k.equalsIgnoreCase(name));
     }
 
     private ExecResult runHttp(RunCtx ctx, JsonNode config, String name, String current, Map<String, Object> vars,
@@ -1723,6 +1829,13 @@ public class AiWorkflowEngine {
             if (!credentialRef.isBlank() && headers.keySet().stream().noneMatch(k -> k.equalsIgnoreCase("Authorization"))) {
                 headers.put("X-Credential-Ref", credentialRef);
             }
+            // 写方法重试/自动化重试统一携带稳定幂等键，下游支持 Idempotency-Key 即可去重
+            if (!"GET".equals(method) && !hasHeader(headers, "Idempotency-Key")) {
+                String token = idempotencyToken(ctx, "http:" + current);
+                if (token != null) {
+                    headers.put("Idempotency-Key", token);
+                }
+            }
             headers.forEach(b::header);
             HttpRequest.BodyPublisher pub = "GET".equals(method) || body.isBlank()
                     ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body);
@@ -1735,7 +1848,8 @@ public class AiWorkflowEngine {
             HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             String respBody = resp.body() == null ? "" : AiRules.truncate(resp.body(), 12000);
             if (resp.statusCode() >= 400) {
-                return failNode(ctx, "HTTP_REQUEST", name, "HTTP " + resp.statusCode() + "：" + respBody);
+                String detail = respBody.isBlank() ? "上游未返回错误详情" : AiRules.truncate(respBody, 500);
+                return failNode(ctx, "HTTP_REQUEST", name, "HTTP " + resp.statusCode() + "：" + detail);
             }
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("status", resp.statusCode());
@@ -1800,7 +1914,14 @@ public class AiWorkflowEngine {
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json, text/event-stream")
                     .POST(HttpRequest.BodyPublishers.ofString(AiJson.toJson(rpc), StandardCharsets.UTF_8));
-            parseHeaders(text(config, "httpHeaders", ""), ctx.input, vars).forEach(b::header);
+            Map<String, String> headers = parseHeaders(text(config, "httpHeaders", ""), ctx.input, vars);
+            if (!hasHeader(headers, "Idempotency-Key")) {
+                String token = idempotencyToken(ctx, "mcp:" + current + ":" + tool);
+                if (token != null) {
+                    headers.put("Idempotency-Key", token);
+                }
+            }
+            headers.forEach(b::header);
             String credentialRef = text(config, "mcpCredentialRef", "");
             if (!credentialRef.isBlank()) {
                 b.header("X-Credential-Ref", credentialRef);
@@ -2028,7 +2149,8 @@ public class AiWorkflowEngine {
                 subVars.put(indexAlias, i);
                 RunCtx child = new RunCtx(ctx.tenantId, ctx.cctx.userId(), ctx.cctx.deptId(), ctx.cctx.admin(),
                         ctx.ip, subId, sub.graphJson(), sub.modelId(), itemText, ctx.cctx.runId(),
-                        ctx.cctx.conversationId(), ctx.cctx.messageId(), ctx.agentId);
+                        ctx.cctx.conversationId(), ctx.cctx.messageId(), ctx.agentId,
+                        scopedKey(ctx, "loop:" + current + ":" + i + ":" + subId));
                 child.seq = ctx.seq;
                 child.depth = ctx.depth + 1;
                 child.bind(chatRepo);
@@ -2218,7 +2340,8 @@ public class AiWorkflowEngine {
                                              Map<String, Object> iterVars, int index) {
         RunCtx child = new RunCtx(ctx.tenantId, ctx.cctx.userId(), ctx.cctx.deptId(), ctx.cctx.admin(), ctx.ip,
                 ctx.workflowId, ctx.graphJson, ctx.defaultModelId, ctx.input, ctx.cctx.runId(),
-                ctx.cctx.conversationId(), ctx.cctx.messageId(), ctx.agentId);
+                ctx.cctx.conversationId(), ctx.cctx.messageId(), ctx.agentId,
+                scopedKey(ctx, "iter:" + spec.bodyEntry() + ":" + index));
         child.seq = ctx.seq;
         child.depth = ctx.depth + 1;
         child.mocks.putAll(ctx.mocks);
@@ -3467,7 +3590,7 @@ public class AiWorkflowEngine {
             futures.add(FORK_EXECUTOR.submit(() -> {
                 gate.acquire();
                 try {
-                    RunCtx child = childCtx(ctx);
+                    RunCtx child = childCtx(ctx, current + ":item:" + index);
                     ExecResult result = execFlow(child, graph, entry, copy, stopAt, 0);
                     ctx.addTokens((int) child.promptTokens.get(), (int) child.completionTokens.get());
                     return new BranchOutcome(result, copy);
@@ -3535,10 +3658,10 @@ public class AiWorkflowEngine {
         return null;
     }
 
-    private RunCtx childCtx(RunCtx ctx) {
+    private RunCtx childCtx(RunCtx ctx, String scope) {
         RunCtx child = new RunCtx(ctx.tenantId, ctx.cctx.userId(), ctx.cctx.deptId(), ctx.cctx.admin(), ctx.ip,
                 ctx.workflowId, ctx.graphJson, ctx.defaultModelId, ctx.input, ctx.cctx.runId(),
-                ctx.cctx.conversationId(), ctx.cctx.messageId(), ctx.agentId);
+                ctx.cctx.conversationId(), ctx.cctx.messageId(), ctx.agentId, scopedKey(ctx, scope));
         child.seq = ctx.seq;
         child.depth = ctx.depth + 1;
         child.mocks.putAll(ctx.mocks);
@@ -3550,6 +3673,7 @@ public class AiWorkflowEngine {
     private ForkResult runFork(RunCtx ctx, AiWorkflowGraph graph, JsonNode node, List<AiWorkflowGraph.Edge> out,
                                Map<String, Object> vars, NodeState state) {
         JsonNode config = node.path("config");
+        String nodeId = node.path("id").asText("");
         List<String> targets = new ArrayList<>();
         for (AiWorkflowGraph.Edge edge : out) {
             if (!targets.contains(edge.target())) {
@@ -3581,7 +3705,7 @@ public class AiWorkflowEngine {
             futures.add(FORK_EXECUTOR.submit(() -> {
                 gate.acquire();
                 try {
-                    RunCtx child = childCtx(ctx);
+                    RunCtx child = childCtx(ctx, nodeId + ":branch:" + target);
                     ExecResult result = execFlow(child, graph, target, copy, branchJoin, 0);
                     ctx.addTokens((int) child.promptTokens.get(), (int) child.completionTokens.get());
                     return new BranchOutcome(result, copy);

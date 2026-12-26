@@ -1,12 +1,56 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询部门出参（items 为部门列表；只读能力不返回 success）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回条数"
+    },
+    "items": {
+      "type": "array",
+      "description": "部门列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "deptId": {
+            "type": "string",
+            "description": "部门ID"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "上级部门ID"
+          },
+          "deptName": {
+            "type": "string",
+            "description": "部门名称"
+          },
+          "deptCode": {
+            "type": "string",
+            "description": "机构编码"
+          },
+          "leader": {
+            "type": "string",
+            "description": "负责人用户ID"
+          },
+          "orderNum": {
+            "type": "integer",
+            "description": "显示顺序"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

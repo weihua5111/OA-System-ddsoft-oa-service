@@ -1,0 +1,15 @@
+{
+  "policy": "org.post.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "Position"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:post:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：system:post:list，无法执行 org.post.list",
+  "audit": true
+}

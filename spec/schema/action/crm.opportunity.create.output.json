@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "opportunityId": {
+      "type": "string"
+    },
+    "oppNo": {
+      "type": "string"
+    },
+    "oppName": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "opportunityId",
+    "created"
+  ]
+}

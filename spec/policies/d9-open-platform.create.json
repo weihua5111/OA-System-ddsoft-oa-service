@@ -8,8 +8,8 @@
   "resources": [
     "D9OpenPlugin"
   ],
-  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:client:query'",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'system:client:edit' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无开放平台插件与MCP/A2A治理操作权限",
+  "deny_message": "当前用户无开放平台插件安装操作权限（需 system:client:edit）",
   "audit": true
 }

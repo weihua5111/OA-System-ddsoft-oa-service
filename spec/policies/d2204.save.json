@@ -8,8 +8,8 @@
   "resources": [
     "D2Schedule"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:schedule:save' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'crm:schedule:add' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无日程新增权限",
   "audit": true
 }

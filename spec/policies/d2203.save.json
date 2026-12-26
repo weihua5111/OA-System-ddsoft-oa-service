@@ -8,8 +8,8 @@
   "resources": [
     "D2PersonalItem"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:personal:save' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'portal:layout:query' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无个人空间查询权限",
   "audit": true
 }

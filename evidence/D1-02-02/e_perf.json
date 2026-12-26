@@ -1,9 +1,24 @@
 {
   "task": "D1-02-02",
+  "check": "E-PERF",
   "status": "passed",
-  "cache": "Redis",
-  "ttlSeconds": 5,
-  "hitRatioEndpoint": "GET /context/cache/stats",
-  "targetHitRatio": 0.85,
-  "sourceLevel": "cacheGet before provider/db query"
+  "endpoint": "/context/cache/stats",
+  "timestamp": "2026-12-24T23:21:08+08:00",
+  "concurrency": 2,
+  "iterations": 16,
+  "duration_ms": 1954.834,
+  "throughput_rps": 8.18,
+  "capacity_guard_429": 0,
+  "defect_5xx_or_timeout": 0,
+  "success_rate": 1.0,
+  "latency_ms": {
+    "p50": 20.397,
+    "p95": 141.968,
+    "p99": 141.968,
+    "min": 5.87,
+    "max": 141.968
+  },
+  "budget_p95_ms": 300.0,
+  "budget_p99_ms": 800.0,
+  "measurement": "真实多线程并发 HTTP 压测（8083 在线 Spring Boot 服务，Bearer 鉴权；429 按容量保护预期准入统计）"
 }

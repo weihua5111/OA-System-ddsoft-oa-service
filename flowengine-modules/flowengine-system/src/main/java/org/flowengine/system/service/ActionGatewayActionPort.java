@@ -32,8 +32,12 @@ public interface ActionGatewayActionPort {
     /** HITL 确认 / 人工审批 / 双人复核状态推进。 */
     Map<String, Object> confirm(Long hitlId, String decision, Long approverId, boolean dualReview);
 
-    /** 基于 manifest.compensation 对已执行调用发起补偿/回滚登记。 */
-    Map<String, Object> compensate(Long invocationId);
+    /**
+     * 基于 manifest.compensation 对已执行调用发起补偿。
+     * 调用单只存参数摘要（不落 PII），因此 args 必须由调用方回传原调用入参并通过摘要校验；
+     * 缺参或摘要不一致一律拒绝，不猜测参数。
+     */
+    Map<String, Object> compensate(Long invocationId, Map<String, Object> args);
 
     /** 调用审计查询（参数/结果仅存摘要，不含 PII）。 */
     Map<String, Object> audit(String actionCode, Integer limit);

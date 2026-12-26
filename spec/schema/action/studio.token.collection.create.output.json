@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "collectionId",
+    "projectId",
+    "collectionName",
+    "created"
+  ],
+  "properties": {
+    "collectionId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "collectionName": {
+      "type": "string"
+    },
+    "created": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

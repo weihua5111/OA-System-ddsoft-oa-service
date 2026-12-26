@@ -1,15 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "保存租户套餐出参",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "packageId": {
+      "type": ["string", "integer"],
+      "description": "保存后的套餐ID"
     },
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "兼容字段（套餐为平台级对象，不返回租户编号）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（领域服务直接平铺返回业务字段）"
     }
   },
   "additionalProperties": true

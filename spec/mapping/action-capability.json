@@ -16,8 +16,92 @@
   ],
   "mappings": [
     {
+      "action": "agent.task.create",
+      "capability_code": "agent.task.create"
+    },
+    {
+      "action": "asset.category.list",
+      "capability_code": "asset.category.list"
+    },
+    {
+      "action": "asset.detail",
+      "capability_code": "asset.detail"
+    },
+    {
+      "action": "asset.info.update",
+      "capability_code": "asset.info.update"
+    },
+    {
+      "action": "asset.inventory_task.detail",
+      "capability_code": "asset.inventory_task.detail"
+    },
+    {
+      "action": "asset.inventory_task.list",
+      "capability_code": "asset.inventory_task.list"
+    },
+    {
+      "action": "asset.list",
+      "capability_code": "asset.list"
+    },
+    {
+      "action": "asset.purchase_order.create",
+      "capability_code": "asset.purchase_order.create"
+    },
+    {
+      "action": "asset.purchase_order.detail",
+      "capability_code": "asset.purchase_order.detail"
+    },
+    {
+      "action": "asset.purchase_order.list",
+      "capability_code": "asset.purchase_order.list"
+    },
+    {
+      "action": "asset.supplier.list",
+      "capability_code": "asset.supplier.list"
+    },
+    {
+      "action": "assistant.chat.delegate",
+      "capability_code": "assistant.chat.delegate"
+    },
+    {
+      "action": "automation.run",
+      "capability_code": "automation.run"
+    },
+    {
+      "action": "calendar.event.create",
+      "capability_code": "calendar.event.create"
+    },
+    {
+      "action": "calendar.event.list",
+      "capability_code": "calendar.event.list"
+    },
+    {
+      "action": "capability.roster",
+      "capability_code": "capability.roster"
+    },
+    {
       "action": "collab.task.assign",
       "capability_code": "task.assign"
+    },
+    {
+      "action": "collab.task.checklist.add",
+      "capability_code": "task.checklist.add"
+    },
+    {
+      "action": "collab.task.checklist.list",
+      "capability_code": "task.checklist.list"
+    },
+    {
+      "action": "collab.task.checklist.toggle",
+      "capability_code": "task.checklist.toggle"
+    },
+    {
+      "action": "collab.task.comment.add",
+      "capability_code": "task.comment.add"
+    },
+    {
+      "action": "collab.task.comment.list",
+      "capability_code": "task.comment.list"
     },
     {
       "action": "collab.task.complete",
@@ -28,1121 +112,1186 @@
       "capability_code": "task.create"
     },
     {
-      "action": "form.design.publish",
-      "capability_code": "form.design.publish"
-    }
-  ],
-  "unimplemented_actions": [
-    {
-      "action": "notice.publish",
-      "status": "planned",
-      "reason": "规划态：运行时 notice.send 语义为向指定员工发送站内通知(fe_oa_notice)，与系统公告(system:notice:edit)不同，不可映射"
+      "action": "collab.task.delete",
+      "capability_code": "task.delete"
     },
     {
-      "action": "org.dept.create",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "collab.task.detail",
+      "capability_code": "task.detail"
     },
     {
-      "action": "org.dept.delete",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "collab.task.list",
+      "capability_code": "task.list"
     },
     {
-      "action": "org.dept.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "collab.task.member.add",
+      "capability_code": "task.member.add"
     },
     {
-      "action": "org.dept.update",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "collab.task.member.list",
+      "capability_code": "task.member.list"
     },
     {
-      "action": "org.position.create",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "collab.task.status.update",
+      "capability_code": "task.status.update"
     },
     {
-      "action": "org.position.delete",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "collab.task.update",
+      "capability_code": "task.update"
     },
     {
-      "action": "org.position.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.contact.list",
+      "capability_code": "crm.contact.list"
     },
     {
-      "action": "org.position.update",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.customer.create",
+      "capability_code": "crm.customer.create"
     },
     {
-      "action": "org.role.auth-user.grant",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.customer.detail",
+      "capability_code": "crm.customer.detail"
     },
     {
-      "action": "org.role.auth-user.revoke",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.customer.list",
+      "capability_code": "crm.customer.list"
     },
     {
-      "action": "org.role.create",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.followup.create",
+      "capability_code": "crm.followup.create"
     },
     {
-      "action": "org.role.data-scope",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.followup.list",
+      "capability_code": "crm.followup.list"
     },
     {
-      "action": "org.role.delete",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.opportunity.create",
+      "capability_code": "crm.opportunity.create"
     },
     {
-      "action": "org.role.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.opportunity.list",
+      "capability_code": "crm.opportunity.list"
     },
     {
-      "action": "org.role.status",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
+      "action": "crm.order.list",
+      "capability_code": "crm.order.list"
     },
     {
-      "action": "org.role.update",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.tree.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.create",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.delete",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.reset-password",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.role.grant",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.role.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.status",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "org.user.update",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.package.save",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.package.status",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.package.sync",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.quota.get",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.quota.update",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.tenant.create",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.tenant.query",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.tenant.status",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.tenant.switch",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "platform.tenant.update",
-      "status": "planned",
-      "reason": "规划态：运行时无对应能力（组织域仅 4 个只读能力、平台域无任何能力），按 W0-01 增量补实现"
-    },
-    {
-      "action": "d8.community.appeal",
-      "status": "planned",
-      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.community.moderate",
-      "status": "planned",
-      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.community.points.adjust",
-      "status": "planned",
-      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.community.query",
-      "status": "planned",
-      "reason": "规划态：D8 社区域运行时无任何 AI 能力（123 个能力码中无 community 能力；传统权限 community:group:* 等已存在但无 AI 通道），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.content.draft",
-      "status": "planned",
-      "reason": "规划态：D8 内容域运行时无任何 AI 能力（123 个能力码中无 content 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.content.query",
-      "status": "planned",
-      "reason": "规划态：D8 内容域运行时无任何 AI 能力（123 个能力码中无 content 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.content.review",
-      "status": "planned",
-      "reason": "规划态：D8 内容域运行时无任何 AI 能力（123 个能力码中无 content 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.qa.adopt",
-      "status": "planned",
-      "reason": "规划态：D8 问答域运行时无任何 AI 能力（123 个能力码中无 qa 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.qa.draft",
-      "status": "planned",
-      "reason": "规划态：D8 问答域运行时无任何 AI 能力（123 个能力码中无 qa 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.qa.duplicate.check",
-      "status": "planned",
-      "reason": "规划态：D8 问答域运行时无任何 AI 能力（123 个能力码中无 qa 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.exam.cheat.flag",
-      "status": "planned",
-      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.exam.grade.ai",
-      "status": "planned",
-      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.exam.query",
-      "status": "planned",
-      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.exam.score.review",
-      "status": "planned",
-      "reason": "规划态：D8 考试域运行时无任何 AI 能力（123 个能力码中无 exam 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.knowledge.draft",
-      "status": "planned",
-      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.knowledge.expire",
-      "status": "planned",
-      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.knowledge.query",
-      "status": "planned",
-      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "d8.knowledge.register",
-      "status": "planned",
-      "reason": "规划态：D8 知识域运行时无任何 AI 能力（123 个能力码中无 knowledge 能力），契约与本体先行，运行时实现待 D8 切片落地"
-    },
-    {
-      "action": "workbench.layout.cards",
-      "status": "planned",
-      "reason": "规划态：D2 工作台域运行时无任何 AI 能力（123 个能力码中无 workbench/layout/cards 能力），契约先行，运行时实现待 D2 切片落地"
-    },
-    {
-      "action": "workbench.layout.pin",
-      "status": "planned",
-      "reason": "规划态：D2 工作台域运行时无任何 AI 能力（123 个能力码中无 workbench/layout/cards 能力），契约先行，运行时实现待 D2 切片落地"
-    },
-    {
-      "action": "workbench.layout.save",
-      "status": "planned",
-      "reason": "规划态：D2 工作台域运行时无任何 AI 能力（123 个能力码中无 workbench/layout/cards 能力），契约先行，运行时实现待 D2 切片落地"
+      "action": "crm.product.list",
+      "capability_code": "crm.product.list"
     },
     {
       "action": "d2202.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2CollabTaskLifecycle 通用查询能力；相邻只读能力 task.list 的权限与数据范围同契约（workbench:task:list）不等价，不强行映射，待 D2 切片落地"
+      "capability_code": "d2202.query"
     },
     {
       "action": "d2202.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2CollabTaskLifecycle 通用受控写入能力；task.create/task.update/task.status.update/task.complete 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+      "capability_code": "d2202.save"
     },
     {
       "action": "d2203.query",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无个人空间（D2PersonalItem）域任何能力，契约先行，待 D2 切片落地"
+      "capability_code": "d2203.query"
     },
     {
       "action": "d2203.save",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无个人空间（D2PersonalItem）域任何能力，契约先行，待 D2 切片落地"
+      "capability_code": "d2203.save"
     },
     {
       "action": "d2204.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2Schedule 通用查询能力；相邻只读能力 calendar.event.list 的权限与数据范围同契约（workbench:schedule:list）不等价，不强行映射，待 D2 切片落地"
+      "capability_code": "d2204.query"
     },
     {
       "action": "d2204.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2Schedule 通用受控写入能力；calendar.event.create 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+      "capability_code": "d2204.save"
     },
     {
       "action": "d2205.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2Meeting 通用查询能力；相邻只读能力 meeting.list 的权限与数据范围同契约（workbench:meeting:list）不等价，不强行映射，待 D2 切片落地"
+      "capability_code": "d2205.query"
     },
     {
       "action": "d2205.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2Meeting 通用受控写入能力；meeting.create/meeting.cancel 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+      "capability_code": "d2205.save"
     },
     {
       "action": "d2206.query",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无会议室预定（D2RoomBooking）域任何能力，契约先行，待 D2 切片落地"
+      "capability_code": "d2206.query"
     },
     {
       "action": "d2206.save",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无会议室预定（D2RoomBooking）域任何能力，契约先行，待 D2 切片落地"
+      "capability_code": "d2206.save"
     },
     {
       "action": "d2207.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2ImMessage 查询能力（im 域仅 im.message.send 一个发送能力），契约先行，待 D2 切片落地"
+      "capability_code": "d2207.query"
     },
     {
       "action": "d2207.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2ImMessage 通用受控写入能力；im.message.send 为单条发送语义，不可替代契约的通用 save，待 D2 切片落地"
+      "capability_code": "d2207.save"
     },
     {
       "action": "d2208.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2NoticePolicy 通用查询能力；notice.unread.list 为未读计数语义，与契约（workbench:notice:list）不等价，不强行映射，待 D2 切片落地"
+      "capability_code": "d2208.query"
     },
     {
       "action": "d2208.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2NoticePolicy 通用受控写入能力；notice.send 为指定员工站内通知语义，与公告策略不同（与 notice.publish 同理），待 D2 切片落地"
+      "capability_code": "d2208.save"
     },
     {
       "action": "d2209.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2FileAsset 通用查询能力；相邻只读能力 file.list/file.detail 的权限与数据范围同契约（workbench:file:list）不等价，不强行映射，待 D2 切片落地"
+      "capability_code": "d2209.query"
     },
     {
       "action": "d2209.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2FileAsset 通用受控写入能力；file.rename/file.move/file.delete/file.folder.create 为专用语义，不可替代契约的通用 save，待 D2 切片落地"
+      "capability_code": "d2209.save"
     },
     {
       "action": "d2210.query",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2InfoContent 通用查询能力；相邻只读能力 info.article.list/info.article.detail 的权限与数据范围同契约（workbench:info:list）不等价，不强行映射，待 D2 切片落地"
+      "capability_code": "d2210.query"
     },
     {
       "action": "d2210.save",
-      "status": "planned",
-      "reason": "规划态：运行时无 D2InfoContent 通用受控写入能力；info.article.create/info.article.update 为文章专用语义，不可替代契约的通用 save，待 D2 切片落地"
+      "capability_code": "d2210.save"
     },
     {
       "action": "d2211.query",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无问答（D2QaPost）域任何能力；与已登记的 d8.qa.query 契约语义重叠，落地前须先合并契约面，避免双份实现"
+      "capability_code": "d2211.query"
     },
     {
       "action": "d2211.save",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无问答（D2QaPost）域任何能力；与已登记的 d8.qa.draft/d8.qa.adopt 契约语义重叠，落地前须先合并契约面，避免双份实现"
+      "capability_code": "d2211.save"
     },
     {
       "action": "d2212.query",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无考试（D2ExamRecord）域任何能力；与已登记的 d8.exam.query 契约语义重叠，落地前须先合并契约面，避免双份实现"
+      "capability_code": "d2212.query"
     },
     {
       "action": "d2212.save",
-      "status": "planned",
-      "reason": "规划态：运行时 122 个能力码中无考试（D2ExamRecord）域任何能力；与已登记的 d8.exam.grade.ai/d8.exam.score.review 契约语义重叠，落地前须先合并契约面，避免双份实现"
+      "capability_code": "d2212.save"
+    },
+    {
+      "action": "d30101.publish",
+      "capability_code": "d30101.publish"
+    },
+    {
+      "action": "d30101.save",
+      "capability_code": "d30101.save"
+    },
+    {
+      "action": "d30102.decide",
+      "capability_code": "d30102.decide"
+    },
+    {
+      "action": "d30102.start",
+      "capability_code": "d30102.start"
+    },
+    {
+      "action": "d30102.transfer",
+      "capability_code": "d30102.transfer"
+    },
+    {
+      "action": "d30103.act",
+      "capability_code": "d30103.act"
+    },
+    {
+      "action": "d30103.save",
+      "capability_code": "d30103.save"
+    },
+    {
+      "action": "d30201.act",
+      "capability_code": "d30201.act"
+    },
+    {
+      "action": "d30201.save",
+      "capability_code": "d30201.save"
+    },
+    {
+      "action": "d30202.act",
+      "capability_code": "d30202.act"
+    },
+    {
+      "action": "d30202.save",
+      "capability_code": "d30202.save"
+    },
+    {
+      "action": "d30301.act",
+      "capability_code": "d30301.act"
+    },
+    {
+      "action": "d30301.save",
+      "capability_code": "d30301.save"
+    },
+    {
+      "action": "d30401.act",
+      "capability_code": "d30401.act"
+    },
+    {
+      "action": "d30401.save",
+      "capability_code": "d30401.save"
+    },
+    {
+      "action": "d30501.act",
+      "capability_code": "d30501.act"
+    },
+    {
+      "action": "d30501.save",
+      "capability_code": "d30501.save"
+    },
+    {
+      "action": "d30502.act",
+      "capability_code": "d30502.act"
+    },
+    {
+      "action": "d30502.save",
+      "capability_code": "d30502.save"
+    },
+    {
+      "action": "d30601.act",
+      "capability_code": "d30601.act"
+    },
+    {
+      "action": "d30601.save",
+      "capability_code": "d30601.save"
+    },
+    {
+      "action": "d30701.act",
+      "capability_code": "d30701.act"
+    },
+    {
+      "action": "d30701.save",
+      "capability_code": "d30701.save"
+    },
+    {
+      "action": "d30801.act",
+      "capability_code": "d30801.act"
+    },
+    {
+      "action": "d30801.save",
+      "capability_code": "d30801.save"
+    },
+    {
+      "action": "d30901.act",
+      "capability_code": "d30901.act"
+    },
+    {
+      "action": "d30901.save",
+      "capability_code": "d30901.save"
+    },
+    {
+      "action": "d50101.project.plan.draft",
+      "capability_code": "d50101.project.plan.draft"
+    },
+    {
+      "action": "d50101.project.query",
+      "capability_code": "d50101.project.query"
+    },
+    {
+      "action": "d50101.project.status.transit",
+      "capability_code": "d50101.project.status.transit"
+    },
+    {
+      "action": "d50102.budget.analyze",
+      "capability_code": "d50102.budget.analyze"
+    },
+    {
+      "action": "d50102.risk.mitigate",
+      "capability_code": "d50102.risk.mitigate"
+    },
+    {
+      "action": "d50102.risk.query",
+      "capability_code": "d50102.risk.query"
+    },
+    {
+      "action": "d50201.task.accept",
+      "capability_code": "d50201.task.accept"
+    },
+    {
+      "action": "d50201.task.ai.breakdown",
+      "capability_code": "d50201.task.ai.breakdown"
+    },
+    {
+      "action": "d50201.task.query",
+      "capability_code": "d50201.task.query"
+    },
+    {
+      "action": "d50301.okr.align",
+      "capability_code": "d50301.okr.align"
+    },
+    {
+      "action": "d50301.okr.draft",
+      "capability_code": "d50301.okr.draft"
+    },
+    {
+      "action": "d50301.okr.query",
+      "capability_code": "d50301.okr.query"
+    },
+    {
+      "action": "d50302.okr.review.query",
+      "capability_code": "d50302.okr.review.query"
+    },
+    {
+      "action": "d50302.okr.score.finalize",
+      "capability_code": "d50302.okr.score.finalize"
+    },
+    {
+      "action": "d50302.okr.score.suggest",
+      "capability_code": "d50302.okr.score.suggest"
+    },
+    {
+      "action": "d50401.indicator.govern",
+      "capability_code": "d50401.indicator.govern"
+    },
+    {
+      "action": "d50401.indicator.lineage",
+      "capability_code": "d50401.indicator.lineage"
+    },
+    {
+      "action": "d50401.indicator.query",
+      "capability_code": "d50401.indicator.query"
+    },
+    {
+      "action": "d50402.indicator.anomaly",
+      "capability_code": "d50402.indicator.anomaly"
+    },
+    {
+      "action": "d50402.indicator.ask",
+      "capability_code": "d50402.indicator.ask"
+    },
+    {
+      "action": "d50402.indicator.ops.retry",
+      "capability_code": "d50402.indicator.ops.retry"
+    },
+    {
+      "action": "d50501.report.query",
+      "capability_code": "d50501.report.query"
+    },
+    {
+      "action": "d50501.report.subscribe",
+      "capability_code": "d50501.report.subscribe"
+    },
+    {
+      "action": "d50501.report.summary",
+      "capability_code": "d50501.report.summary"
+    },
+    {
+      "action": "d8.community.appeal",
+      "capability_code": "d8.community.appeal"
+    },
+    {
+      "action": "d8.community.moderate",
+      "capability_code": "d8.community.moderate"
+    },
+    {
+      "action": "d8.community.points.adjust",
+      "capability_code": "d8.community.points.adjust"
+    },
+    {
+      "action": "d8.community.query",
+      "capability_code": "d8.community.query"
+    },
+    {
+      "action": "d8.content.draft",
+      "capability_code": "d8.content.draft"
+    },
+    {
+      "action": "d8.content.query",
+      "capability_code": "d8.content.query"
+    },
+    {
+      "action": "d8.content.review",
+      "capability_code": "d8.content.review"
+    },
+    {
+      "action": "d8.exam.cheat.flag",
+      "capability_code": "d8.exam.cheat.flag"
+    },
+    {
+      "action": "d8.exam.grade.ai",
+      "capability_code": "d8.exam.grade.ai"
+    },
+    {
+      "action": "d8.exam.query",
+      "capability_code": "d8.exam.query"
+    },
+    {
+      "action": "d8.exam.score.review",
+      "capability_code": "d8.exam.score.review"
+    },
+    {
+      "action": "d8.knowledge.draft",
+      "capability_code": "d8.knowledge.draft"
+    },
+    {
+      "action": "d8.knowledge.expire",
+      "capability_code": "d8.knowledge.expire"
+    },
+    {
+      "action": "d8.knowledge.query",
+      "capability_code": "d8.knowledge.query"
+    },
+    {
+      "action": "d8.knowledge.register",
+      "capability_code": "d8.knowledge.register"
+    },
+    {
+      "action": "d8.qa.adopt",
+      "capability_code": "d8.qa.adopt"
+    },
+    {
+      "action": "d8.qa.draft",
+      "capability_code": "d8.qa.draft"
+    },
+    {
+      "action": "d8.qa.duplicate.check",
+      "capability_code": "d8.qa.duplicate.check"
+    },
+    {
+      "action": "d9-identity-federation.create",
+      "capability_code": "d9-identity-federation.create"
+    },
+    {
+      "action": "d9-mobile-workbench.create",
+      "capability_code": "d9-mobile-workbench.create"
+    },
+    {
+      "action": "d9-open-platform.create",
+      "capability_code": "d9-open-platform.create"
+    },
+    {
+      "action": "d9-payment-governance.create",
+      "capability_code": "d9-payment-governance.create"
+    },
+    {
+      "action": "eval.case.run",
+      "capability_code": "eval.case.run"
+    },
+    {
+      "action": "file.delete",
+      "capability_code": "file.delete"
+    },
+    {
+      "action": "file.detail",
+      "capability_code": "file.detail"
+    },
+    {
+      "action": "file.folder.create",
+      "capability_code": "file.folder.create"
+    },
+    {
+      "action": "file.list",
+      "capability_code": "file.list"
+    },
+    {
+      "action": "file.move",
+      "capability_code": "file.move"
+    },
+    {
+      "action": "file.rename",
+      "capability_code": "file.rename"
+    },
+    {
+      "action": "form.data.save",
+      "capability_code": "form.data.save"
+    },
+    {
+      "action": "form.design.create",
+      "capability_code": "form.design.create"
+    },
+    {
+      "action": "form.design.delete",
+      "capability_code": "form.design.delete"
+    },
+    {
+      "action": "form.design.detail",
+      "capability_code": "form.design.detail"
+    },
+    {
+      "action": "form.design.list",
+      "capability_code": "form.design.list"
+    },
+    {
+      "action": "form.design.publish",
+      "capability_code": "form.design.publish"
+    },
+    {
+      "action": "form.design.update",
+      "capability_code": "form.design.update"
+    },
+    {
+      "action": "form.design.version.list",
+      "capability_code": "form.design.version.list"
+    },
+    {
+      "action": "form.field.version.create",
+      "capability_code": "form.field.version.create"
+    },
+    {
+      "action": "form.field.version.list",
+      "capability_code": "form.field.version.list"
+    },
+    {
+      "action": "form.instance.list",
+      "capability_code": "form.instance.list"
+    },
+    {
+      "action": "form.table.create",
+      "capability_code": "form.table.create"
+    },
+    {
+      "action": "form.table.list",
+      "capability_code": "form.table.list"
+    },
+    {
+      "action": "hr.attendance.list",
+      "capability_code": "hr.attendance.list"
+    },
+    {
+      "action": "hr.leave.balance.list",
+      "capability_code": "hr.leave.balance.list"
+    },
+    {
+      "action": "hr.leave.list",
+      "capability_code": "hr.leave.list"
+    },
+    {
+      "action": "hr.leave.submit",
+      "capability_code": "hr.leave.submit"
+    },
+    {
+      "action": "im.message.send",
+      "capability_code": "im.message.send"
+    },
+    {
+      "action": "info.article.create",
+      "capability_code": "info.article.create"
+    },
+    {
+      "action": "info.article.detail",
+      "capability_code": "info.article.detail"
+    },
+    {
+      "action": "info.article.list",
+      "capability_code": "info.article.list"
+    },
+    {
+      "action": "info.article.update",
+      "capability_code": "info.article.update"
+    },
+    {
+      "action": "knowledge.search",
+      "capability_code": "knowledge.search"
+    },
+    {
+      "action": "meeting.cancel",
+      "capability_code": "meeting.cancel"
+    },
+    {
+      "action": "meeting.create",
+      "capability_code": "meeting.create"
+    },
+    {
+      "action": "meeting.detail",
+      "capability_code": "meeting.detail"
+    },
+    {
+      "action": "meeting.list",
+      "capability_code": "meeting.list"
+    },
+    {
+      "action": "meeting.participant.list",
+      "capability_code": "meeting.participant.list"
+    },
+    {
+      "action": "meeting.participant.reply",
+      "capability_code": "meeting.participant.reply"
+    },
+    {
+      "action": "model.route",
+      "capability_code": "model.route"
+    },
+    {
+      "action": "notice.publish",
+      "capability_code": "notice.publish"
+    },
+    {
+      "action": "notice.send",
+      "capability_code": "notice.send"
+    },
+    {
+      "action": "notice.unread.list",
+      "capability_code": "notice.unread.list"
+    },
+    {
+      "action": "okr.checkin.create",
+      "capability_code": "okr.checkin.create"
+    },
+    {
+      "action": "okr.checkin.list",
+      "capability_code": "okr.checkin.list"
+    },
+    {
+      "action": "okr.cycle.list",
+      "capability_code": "okr.cycle.list"
+    },
+    {
+      "action": "okr.delete",
+      "capability_code": "okr.delete"
+    },
+    {
+      "action": "okr.detail",
+      "capability_code": "okr.detail"
+    },
+    {
+      "action": "okr.kr.create",
+      "capability_code": "okr.kr.create"
+    },
+    {
+      "action": "okr.kr.list",
+      "capability_code": "okr.kr.list"
+    },
+    {
+      "action": "okr.kr.update",
+      "capability_code": "okr.kr.update"
+    },
+    {
+      "action": "okr.objective.create",
+      "capability_code": "okr.objective.create"
+    },
+    {
+      "action": "okr.objective.list",
+      "capability_code": "okr.objective.list"
+    },
+    {
+      "action": "okr.plan.create",
+      "capability_code": "okr.plan.create"
+    },
+    {
+      "action": "okr.plan.list",
+      "capability_code": "okr.plan.list"
+    },
+    {
+      "action": "okr.review.list",
+      "capability_code": "okr.review.list"
+    },
+    {
+      "action": "okr.update",
+      "capability_code": "okr.update"
+    },
+    {
+      "action": "open.api.call",
+      "capability_code": "open.api.call"
+    },
+    {
+      "action": "ops.diagnose",
+      "capability_code": "ops.diagnose"
+    },
+    {
+      "action": "org.dept.create",
+      "capability_code": "org.dept.create"
+    },
+    {
+      "action": "org.dept.delete",
+      "capability_code": "org.dept.delete"
+    },
+    {
+      "action": "org.dept.list",
+      "capability_code": "org.dept.list"
+    },
+    {
+      "action": "org.dept.query",
+      "capability_code": "org.dept.query"
+    },
+    {
+      "action": "org.dept.update",
+      "capability_code": "org.dept.update"
+    },
+    {
+      "action": "org.form.template.list",
+      "capability_code": "org.form.template.list"
+    },
+    {
+      "action": "org.position.create",
+      "capability_code": "org.position.create"
+    },
+    {
+      "action": "org.position.delete",
+      "capability_code": "org.position.delete"
+    },
+    {
+      "action": "org.position.query",
+      "capability_code": "org.position.query"
+    },
+    {
+      "action": "org.position.update",
+      "capability_code": "org.position.update"
+    },
+    {
+      "action": "org.post.list",
+      "capability_code": "org.post.list"
+    },
+    {
+      "action": "org.role.auth-user.grant",
+      "capability_code": "org.role.auth-user.grant"
+    },
+    {
+      "action": "org.role.auth-user.revoke",
+      "capability_code": "org.role.auth-user.revoke"
+    },
+    {
+      "action": "org.role.create",
+      "capability_code": "org.role.create"
+    },
+    {
+      "action": "org.role.data-scope",
+      "capability_code": "org.role.data-scope"
+    },
+    {
+      "action": "org.role.delete",
+      "capability_code": "org.role.delete"
+    },
+    {
+      "action": "org.role.query",
+      "capability_code": "org.role.query"
+    },
+    {
+      "action": "org.role.status",
+      "capability_code": "org.role.status"
+    },
+    {
+      "action": "org.role.update",
+      "capability_code": "org.role.update"
+    },
+    {
+      "action": "org.tree.query",
+      "capability_code": "org.tree.query"
+    },
+    {
+      "action": "org.user.create",
+      "capability_code": "org.user.create"
+    },
+    {
+      "action": "org.user.delete",
+      "capability_code": "org.user.delete"
+    },
+    {
+      "action": "org.user.detail",
+      "capability_code": "org.user.detail"
+    },
+    {
+      "action": "org.user.query",
+      "capability_code": "org.user.query"
+    },
+    {
+      "action": "org.user.reset-password",
+      "capability_code": "org.user.reset-password"
+    },
+    {
+      "action": "org.user.role.grant",
+      "capability_code": "org.user.role.grant"
+    },
+    {
+      "action": "org.user.role.query",
+      "capability_code": "org.user.role.query"
+    },
+    {
+      "action": "org.user.search",
+      "capability_code": "org.user.search"
+    },
+    {
+      "action": "org.user.status",
+      "capability_code": "org.user.status"
+    },
+    {
+      "action": "org.user.update",
+      "capability_code": "org.user.update"
+    },
+    {
+      "action": "personal.memory.context",
+      "capability_code": "personal.memory.context"
+    },
+    {
+      "action": "platform.package.save",
+      "capability_code": "platform.package.save"
+    },
+    {
+      "action": "platform.package.status",
+      "capability_code": "platform.package.status"
+    },
+    {
+      "action": "platform.package.sync",
+      "capability_code": "platform.package.sync"
+    },
+    {
+      "action": "platform.quota.get",
+      "capability_code": "platform.quota.get"
+    },
+    {
+      "action": "platform.quota.update",
+      "capability_code": "platform.quota.update"
+    },
+    {
+      "action": "platform.tenant.create",
+      "capability_code": "platform.tenant.create"
+    },
+    {
+      "action": "platform.tenant.query",
+      "capability_code": "platform.tenant.query"
+    },
+    {
+      "action": "platform.tenant.status",
+      "capability_code": "platform.tenant.status"
+    },
+    {
+      "action": "platform.tenant.switch",
+      "capability_code": "platform.tenant.switch"
+    },
+    {
+      "action": "platform.tenant.update",
+      "capability_code": "platform.tenant.update"
+    },
+    {
+      "action": "project.create",
+      "capability_code": "project.create"
+    },
+    {
+      "action": "project.detail",
+      "capability_code": "project.detail"
+    },
+    {
+      "action": "project.form.template.list",
+      "capability_code": "project.form.template.list"
+    },
+    {
+      "action": "project.issue.create",
+      "capability_code": "project.issue.create"
+    },
+    {
+      "action": "project.issue.list",
+      "capability_code": "project.issue.list"
+    },
+    {
+      "action": "project.list",
+      "capability_code": "project.list"
+    },
+    {
+      "action": "project.member.add",
+      "capability_code": "project.member.add"
+    },
+    {
+      "action": "project.member.list",
+      "capability_code": "project.member.list"
+    },
+    {
+      "action": "project.milestone.list",
+      "capability_code": "project.milestone.list"
+    },
+    {
+      "action": "project.risk.list",
+      "capability_code": "project.risk.list"
+    },
+    {
+      "action": "project.stage.list",
+      "capability_code": "project.stage.list"
+    },
+    {
+      "action": "project.update",
+      "capability_code": "project.update"
+    },
+    {
+      "action": "prompt.resolve",
+      "capability_code": "prompt.resolve"
+    },
+    {
+      "action": "skill.resolve",
+      "capability_code": "skill.resolve"
+    },
+    {
+      "action": "studio.ai.draft.apply",
+      "capability_code": "studio.ai.draft.apply"
+    },
+    {
+      "action": "studio.ai.draft.detail",
+      "capability_code": "studio.ai.draft.detail"
+    },
+    {
+      "action": "studio.ai.draft.list",
+      "capability_code": "studio.ai.draft.list"
+    },
+    {
+      "action": "studio.ai.draft.rollback",
+      "capability_code": "studio.ai.draft.rollback"
+    },
+    {
+      "action": "studio.asset.delete",
+      "capability_code": "studio.asset.delete"
+    },
+    {
+      "action": "studio.asset.list",
+      "capability_code": "studio.asset.list"
+    },
+    {
+      "action": "studio.asset.register",
+      "capability_code": "studio.asset.register"
+    },
+    {
+      "action": "studio.canvas.create",
+      "capability_code": "studio.canvas.create"
+    },
+    {
+      "action": "studio.canvas.delete",
+      "capability_code": "studio.canvas.delete"
+    },
+    {
+      "action": "studio.canvas.list",
+      "capability_code": "studio.canvas.list"
+    },
+    {
+      "action": "studio.canvas.sort",
+      "capability_code": "studio.canvas.sort"
+    },
+    {
+      "action": "studio.canvas.update",
+      "capability_code": "studio.canvas.update"
+    },
+    {
+      "action": "studio.collab.member.list",
+      "capability_code": "studio.collab.member.list"
+    },
+    {
+      "action": "studio.collab.member.role",
+      "capability_code": "studio.collab.member.role"
+    },
+    {
+      "action": "studio.collab.share",
+      "capability_code": "studio.collab.share"
+    },
+    {
+      "action": "studio.comment.add",
+      "capability_code": "studio.comment.add"
+    },
+    {
+      "action": "studio.comment.delete",
+      "capability_code": "studio.comment.delete"
+    },
+    {
+      "action": "studio.comment.list",
+      "capability_code": "studio.comment.list"
+    },
+    {
+      "action": "studio.comment.update",
+      "capability_code": "studio.comment.update"
+    },
+    {
+      "action": "studio.component.create",
+      "capability_code": "studio.component.create"
+    },
+    {
+      "action": "studio.component.delete",
+      "capability_code": "studio.component.delete"
+    },
+    {
+      "action": "studio.component.detail",
+      "capability_code": "studio.component.detail"
+    },
+    {
+      "action": "studio.component.list",
+      "capability_code": "studio.component.list"
+    },
+    {
+      "action": "studio.component.update",
+      "capability_code": "studio.component.update"
+    },
+    {
+      "action": "studio.event.list",
+      "capability_code": "studio.event.list"
+    },
+    {
+      "action": "studio.event.save",
+      "capability_code": "studio.event.save"
+    },
+    {
+      "action": "studio.page.create",
+      "capability_code": "studio.page.create"
+    },
+    {
+      "action": "studio.page.detail",
+      "capability_code": "studio.page.detail"
+    },
+    {
+      "action": "studio.page.list",
+      "capability_code": "studio.page.list"
+    },
+    {
+      "action": "studio.page.patch",
+      "capability_code": "studio.page.patch"
+    },
+    {
+      "action": "studio.page.update",
+      "capability_code": "studio.page.update"
+    },
+    {
+      "action": "studio.preference.project.list",
+      "capability_code": "studio.preference.project.list"
+    },
+    {
+      "action": "studio.preference.project.save",
+      "capability_code": "studio.preference.project.save"
+    },
+    {
+      "action": "studio.preference.user.list",
+      "capability_code": "studio.preference.user.list"
+    },
+    {
+      "action": "studio.preference.user.save",
+      "capability_code": "studio.preference.user.save"
+    },
+    {
+      "action": "studio.project.create",
+      "capability_code": "studio.project.create"
+    },
+    {
+      "action": "studio.project.detail",
+      "capability_code": "studio.project.detail"
+    },
+    {
+      "action": "studio.project.list",
+      "capability_code": "studio.project.list"
+    },
+    {
+      "action": "studio.project.update",
+      "capability_code": "studio.project.update"
+    },
+    {
+      "action": "studio.release.create",
+      "capability_code": "studio.release.create"
+    },
+    {
+      "action": "studio.release.detail",
+      "capability_code": "studio.release.detail"
+    },
+    {
+      "action": "studio.release.list",
+      "capability_code": "studio.release.list"
+    },
+    {
+      "action": "studio.release.rollback",
+      "capability_code": "studio.release.rollback"
+    },
+    {
+      "action": "studio.template.create",
+      "capability_code": "studio.template.create"
+    },
+    {
+      "action": "studio.template.delete",
+      "capability_code": "studio.template.delete"
+    },
+    {
+      "action": "studio.template.list",
+      "capability_code": "studio.template.list"
+    },
+    {
+      "action": "studio.token.collection.create",
+      "capability_code": "studio.token.collection.create"
+    },
+    {
+      "action": "studio.token.collection.delete",
+      "capability_code": "studio.token.collection.delete"
+    },
+    {
+      "action": "studio.token.collection.list",
+      "capability_code": "studio.token.collection.list"
+    },
+    {
+      "action": "studio.token.collection.update",
+      "capability_code": "studio.token.collection.update"
+    },
+    {
+      "action": "studio.variable.list",
+      "capability_code": "studio.variable.list"
+    },
+    {
+      "action": "studio.variable.save",
+      "capability_code": "studio.variable.save"
+    },
+    {
+      "action": "studio.version.create",
+      "capability_code": "studio.version.create"
+    },
+    {
+      "action": "studio.version.list",
+      "capability_code": "studio.version.list"
+    },
+    {
+      "action": "studio.version.restore",
+      "capability_code": "studio.version.restore"
+    },
+    {
+      "action": "studio.view.get",
+      "capability_code": "studio.view.get"
+    },
+    {
+      "action": "studio.view.save",
+      "capability_code": "studio.view.save"
+    },
+    {
+      "action": "system.time.now",
+      "capability_code": "system.time.now"
+    },
+    {
+      "action": "workai.entry",
+      "capability_code": "workai.entry"
+    },
+    {
+      "action": "workbench.layout.cards",
+      "capability_code": "workbench.layout.cards"
+    },
+    {
+      "action": "workbench.layout.pin",
+      "capability_code": "workbench.layout.pin"
+    },
+    {
+      "action": "workbench.layout.save",
+      "capability_code": "workbench.layout.save"
+    },
+    {
+      "action": "workflow.ai.step",
+      "capability_code": "workflow.ai.step"
+    },
+    {
+      "action": "workflow.done.list",
+      "capability_code": "workflow.done.list"
+    },
+    {
+      "action": "workflow.initiated.list",
+      "capability_code": "workflow.initiated.list"
+    },
+    {
+      "action": "workflow.inst.detail",
+      "capability_code": "workflow.inst.detail"
+    },
+    {
+      "action": "workflow.instance.start",
+      "capability_code": "workflow.instance.start"
+    },
+    {
+      "action": "workflow.instance.withdraw",
+      "capability_code": "workflow.instance.withdraw"
+    },
+    {
+      "action": "workflow.task.approve",
+      "capability_code": "workflow.task.approve"
+    },
+    {
+      "action": "workflow.task.reject",
+      "capability_code": "workflow.task.reject"
+    },
+    {
+      "action": "workflow.task.transfer",
+      "capability_code": "workflow.task.transfer"
+    },
+    {
+      "action": "workflow.todo.list",
+      "capability_code": "workflow.todo.list"
     }
   ],
-  "unmapped_capabilities": [
-    {
-      "code": "asset.category.list",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.detail",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.info.update",
-      "domain": "资产",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.inventory_task.detail",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.inventory_task.list",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.list",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.purchase_order.create",
-      "domain": "资产",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.purchase_order.detail",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.purchase_order.list",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "asset.supplier.list",
-      "domain": "资产",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "calendar.event.create",
-      "domain": "日程",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "calendar.event.list",
-      "domain": "日程",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.contact.list",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.customer.create",
-      "domain": "客户",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.customer.detail",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.customer.list",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.followup.create",
-      "domain": "客户",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.followup.list",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.opportunity.create",
-      "domain": "客户",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.opportunity.list",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.order.list",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "crm.product.list",
-      "domain": "客户",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "file.delete",
-      "domain": "文件",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "file.detail",
-      "domain": "文件",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "file.folder.create",
-      "domain": "文件",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "file.list",
-      "domain": "文件",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "file.move",
-      "domain": "文件",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "file.rename",
-      "domain": "文件",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.data.save",
-      "domain": "表单",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.design.create",
-      "domain": "表单",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.design.delete",
-      "domain": "表单",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.design.detail",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.design.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.design.update",
-      "domain": "表单",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.design.version.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.field.version.create",
-      "domain": "表单",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.field.version.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.instance.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.table.create",
-      "domain": "表单",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "form.table.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "hr.attendance.list",
-      "domain": "考勤",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "hr.leave.balance.list",
-      "domain": "考勤",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "hr.leave.list",
-      "domain": "考勤",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "hr.leave.submit",
-      "domain": "考勤",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "im.message.send",
-      "domain": "消息",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "info.article.create",
-      "domain": "信息系统",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "info.article.detail",
-      "domain": "信息系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "info.article.list",
-      "domain": "信息系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "info.article.update",
-      "domain": "信息系统",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "meeting.cancel",
-      "domain": "会议",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "meeting.create",
-      "domain": "会议",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "meeting.detail",
-      "domain": "会议",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "meeting.list",
-      "domain": "会议",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "meeting.participant.list",
-      "domain": "会议",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "meeting.participant.reply",
-      "domain": "会议",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "notice.send",
-      "domain": "消息",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "notice.unread.list",
-      "domain": "消息",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.checkin.create",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.checkin.list",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.cycle.list",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.delete",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.detail",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.kr.create",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.kr.list",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.kr.update",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.objective.create",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.objective.list",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.plan.create",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.plan.list",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.review.list",
-      "domain": "OKR",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "okr.update",
-      "domain": "OKR",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "org.dept.list",
-      "domain": "组织",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "org.form.template.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "org.post.list",
-      "domain": "组织",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "org.user.detail",
-      "domain": "",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "org.user.search",
-      "domain": "组织",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.create",
-      "domain": "项目",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.detail",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.form.template.list",
-      "domain": "表单",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.issue.create",
-      "domain": "项目",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.issue.list",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.list",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.member.add",
-      "domain": "项目",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.member.list",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.milestone.list",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.risk.list",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.stage.list",
-      "domain": "项目",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "project.update",
-      "domain": "项目",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.asset.list",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.component.list",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.page.create",
-      "domain": "设计系统",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.page.detail",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.page.list",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.project.create",
-      "domain": "设计系统",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.project.detail",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.project.list",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "studio.version.list",
-      "domain": "设计系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "system.time.now",
-      "domain": "系统",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.checklist.add",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.checklist.list",
-      "domain": "任务",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.checklist.toggle",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.comment.add",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.comment.list",
-      "domain": "任务",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.delete",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.detail",
-      "domain": "任务",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.list",
-      "domain": "任务",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.member.add",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.member.list",
-      "domain": "任务",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.status.update",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "task.update",
-      "domain": "任务",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.done.list",
-      "domain": "流程",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.initiated.list",
-      "domain": "流程",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.inst.detail",
-      "domain": "流程",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.instance.start",
-      "domain": "流程",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.instance.withdraw",
-      "domain": "流程",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.task.approve",
-      "domain": "流程",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.task.reject",
-      "domain": "流程",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.task.transfer",
-      "domain": "流程",
-      "sideEffect": "WRITE",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    },
-    {
-      "code": "workflow.todo.list",
-      "domain": "流程",
-      "sideEffect": "READ",
-      "reason": "运行时能力尚未纳入契约；按高频意图切片补契约（W0-01 / W0-07）"
-    }
-  ]
+  "unimplemented_actions": [],
+  "unmapped_capabilities": []
 }

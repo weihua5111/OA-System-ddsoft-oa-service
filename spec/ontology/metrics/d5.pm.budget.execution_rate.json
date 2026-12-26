@@ -1,0 +1,32 @@
+{
+  "metric": "d5.pm.budget.execution_rate",
+  "version": "1.0.0",
+  "display_name": "D5 项目预算执行率",
+  "business_definition": "项目已承诺预算占预算总额的比例",
+  "formula": "sum(pm_budget_item.committed_amount) / sum(pm_budget_item.planned_amount)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "D5PmBudgetItem",
+      "D5PmProject"
+    ],
+    "service": "d5.d5.pm.budget.execution_rate"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "pm-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sample": 10,
+        "matched": 8
+      },
+      "expect": {
+        "ratio": 0.8
+      }
+    }
+  ]
+}

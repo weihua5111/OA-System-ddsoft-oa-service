@@ -2,10 +2,10 @@
   "task": "D0-02-02",
   "status": "passed",
   "bypassScan": {
-    "controllersScanned": 825,
-    "coreControllers": 24,
-    "coreWriteEndpoints": 130,
-    "coreMeshControllers": 24,
+    "controllersScanned": 857,
+    "coreControllers": 56,
+    "coreWriteEndpoints": 229,
+    "coreMeshControllers": 56,
     "coreMissingPermission": 0,
     "legacyBaselineControllers": 683,
     "newBypassControllers": 0,
@@ -41,6 +41,13 @@
       "missingPermission": 0
     },
     {
+      "name": "AiCompatController.java",
+      "mesh": true,
+      "requiredPort": "AiCompatActionPort",
+      "writes": 1,
+      "missingPermission": 0
+    },
+    {
       "name": "ClientReleaseController.java",
       "mesh": true,
       "requiredPort": "ClientReleaseActionPort",
@@ -52,6 +59,181 @@
       "mesh": true,
       "requiredPort": "ContextEnvelopeActionPort",
       "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2CollabTaskLifecycleGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2CollabTaskLifecycleActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2ExamLearningGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2ExamLearningActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2FileAssetGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2FileAssetActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2ImGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2ImActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2InfoContentGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2InfoContentActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2MeetingGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2MeetingActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2NoticeGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2NoticeActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2PersonalSpaceGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2PersonalSpaceActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2QaCommunityGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2QaCommunityActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2RoomBookingGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2RoomBookingActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2ScheduleGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2ScheduleActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D2WorkbenchGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D2WorkbenchActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3AvueConfigGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3AvueConfigActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3DesktopSyncGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3DesktopSyncActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3FormDesignGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3FormDesignActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3FormFieldPermGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3FormFieldPermActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3OfficeDocumentGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3OfficeDocumentActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3QueryDefinitionGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3QueryDefinitionActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3StudioAiGenGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3StudioAiGenActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3StudioProjectGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3StudioProjectActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3SuperFormInstanceGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3SuperFormInstanceActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3TeableAppGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3TeableAppActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3WfAiOrchestrationGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3WfAiOrchestrationActionPort",
+      "writes": 3,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3WorkflowInstanceGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3WorkflowInstanceActionPort",
+      "writes": 6,
+      "missingPermission": 0
+    },
+    {
+      "name": "D3WorkflowModelGovernanceController.java",
+      "mesh": true,
+      "requiredPort": "D3WorkflowModelActionPort",
+      "writes": 3,
       "missingPermission": 0
     },
     {
@@ -97,10 +279,38 @@
       "missingPermission": 0
     },
     {
+      "name": "EvalOpsController.java",
+      "mesh": true,
+      "requiredPort": "EvalOpsActionPort",
+      "writes": 9,
+      "missingPermission": 0
+    },
+    {
       "name": "EventBackboneController.java",
       "mesh": true,
       "requiredPort": "EventBackboneActionPort",
       "writes": 5,
+      "missingPermission": 0
+    },
+    {
+      "name": "KnowledgeRagController.java",
+      "mesh": true,
+      "requiredPort": "KnowledgeActionPort",
+      "writes": 6,
+      "missingPermission": 0
+    },
+    {
+      "name": "MemoryFabricController.java",
+      "mesh": true,
+      "requiredPort": "MemoryFabricActionPort",
+      "writes": 2,
+      "missingPermission": 0
+    },
+    {
+      "name": "ModelGatewayController.java",
+      "mesh": true,
+      "requiredPort": "ModelGatewayActionPort",
+      "writes": 3,
       "missingPermission": 0
     },
     {
@@ -122,6 +332,13 @@
       "mesh": true,
       "requiredPort": "PolicyKernelActionPort",
       "writes": 9,
+      "missingPermission": 0
+    },
+    {
+      "name": "PromptSkillController.java",
+      "mesh": true,
+      "requiredPort": "PromptSkillActionPort",
+      "writes": 5,
       "missingPermission": 0
     },
     {
@@ -171,6 +388,13 @@
       "mesh": true,
       "requiredPort": "OrgGovernanceActionPort",
       "writes": 10,
+      "missingPermission": 0
+    },
+    {
+      "name": "UiSchemaController.java",
+      "mesh": true,
+      "requiredPort": "UiSchemaActionPort",
+      "writes": 7,
       "missingPermission": 0
     },
     {

@@ -1,0 +1,77 @@
+{
+  "object_type": "HrLeaveBalance",
+  "version": "1.0.0",
+  "display_name": "员工假期余额",
+  "module": "flowengine-hr",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "userId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "leaveTypeId",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "year",
+      "type": "integer",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "quota",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "used",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "frozen",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "hr.leave.balance.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "hr-team",
+  "table": "hr_leave_balance"
+}

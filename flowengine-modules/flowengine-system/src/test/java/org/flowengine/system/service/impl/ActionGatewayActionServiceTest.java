@@ -12,30 +12,44 @@ import org.flowengine.system.mapper.SysActionDefinitionMapper;
 import org.flowengine.system.mapper.SysActionHitlMapper;
 import org.flowengine.system.mapper.SysActionInvocationMapper;
 import org.flowengine.system.service.ActionExecutorPort;
+import org.flowengine.system.service.EventBackboneActionPort;
+import org.flowengine.system.service.PolicyKernelActionPort;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** D1-03 Action Manifest / 五级风险 / HITL / 幂等 / 补偿契约测试。 */
+/** D1-03 Action Manifest / D1-05 Policy Kernel 决策门禁 / D1-04 Event Backbone 接线契约测试。 */
 @ExtendWith(MockitoExtension.class)
 @Tag("dev")
 @Tag("local")
@@ -45,12 +59,35 @@ class ActionGatewayActionServiceTest {
     @Mock SysActionInvocationMapper invocationMapper;
     @Mock SysActionHitlMapper hitlMapper;
     @Mock ObjectProvider<ActionExecutorPort> executorProvider;
+    @Mock ObjectProvider<PolicyKernelActionPort> policyKernelProvider;
+    @Mock ObjectProvider<EventBackboneActionPort> eventBackboneProvider;
+    @Mock PolicyKernelActionPort policyKernel;
+    @Mock EventBackboneActionPort eventBackbone;
+    @Mock ActionExecutorPort executor;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private ActionGatewayActionService service() {
         return new ActionGatewayActionService(definitionMapper, invocationMapper, hitlMapper,
-            objectMapper, executorProvider);
+            objectMapper, executorProvider, policyKernelProvider, eventBackboneProvider);
+    }
+
+    private void allowPolicy() {
+        lenient().when(policyKernelProvider.getIfAvailable()).thenReturn(policyKernel);
+        lenient().when(eventBackboneProvider.getIfAvailable()).thenReturn(eventBackbone);
+        // 网关热路径复用已解析的登录用户，走带 LoginUser 的重载（Mockito mock 不会执行接口默认方法，必须显式打桩）
+        lenient().when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", Map.of()));
+        lenient().when(policyKernel.rbacCheckRuntime(any(), any(), any())).thenReturn(Map.of("allowed", true));
+    }
+
+    private static Map<String, Object> policyDecision(String decision, Map<String, Object> obligations) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("decisionId", 77L);
+        out.put("decision", decision);
+        out.put("reason", "policy matched");
+        out.put("policy", "collab.policy@1.0.0");
+        out.put("obligations", obligations);
+        return out;
     }
 
     private LoginUser user(String... perms) {
@@ -121,6 +158,7 @@ class ActionGatewayActionServiceTest {
     void l3WithoutConfirmationCreatesHitlAndNeverExecutes() throws Exception {
         Map<String, Object> m = manifest("org.dept.delete", "L4", true, true, false);
         activeDefinition("org.dept.delete", m);
+        allowPolicy();
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
             login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
@@ -135,6 +173,7 @@ class ActionGatewayActionServiceTest {
             assertTrue(String.valueOf(out.get("confirmCode")).startsWith("HITL-"));
             verify(hitlMapper).insert(any(SysActionHitl.class));
             verify(executorProvider, never()).getIfAvailable();
+            verify(policyKernel).decideRuntime(any(), any());
         }
     }
 
@@ -142,6 +181,7 @@ class ActionGatewayActionServiceTest {
     void l4AgentAutoExecutionIsForbidden() throws Exception {
         Map<String, Object> m = manifest("org.dept.delete", "L4", true, true, false);
         activeDefinition("org.dept.delete", m);
+        allowPolicy();
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
             login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
@@ -159,6 +199,7 @@ class ActionGatewayActionServiceTest {
     void idempotentReplayDoesNotReExecuteBusiness() throws Exception {
         Map<String, Object> m = manifest("collab.task.complete", "L0", false, false, true);
         activeDefinition("collab.task.complete", m);
+        allowPolicy();
         SysActionInvocation done = new SysActionInvocation();
         done.setTenantId("000000");
         done.setRequestKey("req-dup-1");
@@ -184,6 +225,7 @@ class ActionGatewayActionServiceTest {
     void dryRunHasNoSideEffectsAndNoIdempotencyRecord() throws Exception {
         Map<String, Object> m = manifest("collab.task.complete", "L3", true, false, true);
         activeDefinition("collab.task.complete", m);
+        allowPolicy();
         try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
              MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
             login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
@@ -197,6 +239,7 @@ class ActionGatewayActionServiceTest {
             assertEquals(false, out.get("idempotencyRecorded"));
             verify(hitlMapper, never()).insert(any(SysActionHitl.class));
             verify(invocationMapper, never()).insert(any(SysActionInvocation.class));
+            verify(eventBackbone, never()).publishRuntime(any(), any(), any(), any(), any(), any());
         }
     }
 
@@ -222,6 +265,418 @@ class ActionGatewayActionServiceTest {
             h.setState("WAIT_DUAL_REVIEW");
             Map<String, Object> step2 = service().confirm(10L, "APPROVE", 101L, true);
             assertEquals("APPROVED", step2.get("state"));
+        }
+    }
+
+    /**
+     * 回归（D1-03-02）：confirm 过期分支置 ESCALATED 后立即抛 ACTION_CONFIRM_EXPIRED，
+     * 类级 @Transactional 会把同一事务内的 updateById 一起回滚，导致库里升级状态丢失。
+     * 修复：ESCALATED 经 REQUIRES_NEW 的 escalateHitlInNewTransaction（self 代理）独立落库。
+     */
+    @Test
+    void expiredConfirmEscalatesHitlThroughIndependentTransaction() throws Exception {
+        java.lang.reflect.Method m = ActionGatewayActionService.class.getMethod(
+            "escalateHitlInNewTransaction", Long.class, LocalDateTime.class);
+        Transactional tx = AnnotatedElementUtils.findMergedAnnotation(m, Transactional.class);
+        assertNotNull(tx, "escalateHitlInNewTransaction 必须声明事务边界");
+        assertEquals(Propagation.REQUIRES_NEW, tx.propagation(), "ESCALATED 必须在独立事务落库");
+        assertTrue(tx.rollbackFor().length > 0, "独立事务必须声明 rollbackFor");
+
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            SysActionHitl h = new SysActionHitl();
+            h.setHitlId(20L);
+            h.setTenantId("000000");
+            h.setActionCode("org.dept.delete");
+            h.setRisk("L4");
+            h.setState("WAIT_CONFIRM");
+            h.setExpireTime(LocalDateTime.now().minusMinutes(5));
+            when(hitlMapper.selectById(20L)).thenReturn(h);
+            ActionGatewayActionService svc = service();
+            ActionGatewayActionService selfProxy = spy(svc);
+            ReflectionTestUtils.setField(svc, "self", selfProxy);
+
+            ServiceException ex = assertThrows(ServiceException.class,
+                () -> svc.confirm(20L, "APPROVE", 100L, true));
+            assertTrue(ex.getMessage().contains("ACTION_CONFIRM_EXPIRED"));
+            // 必须走代理入口（独立事务）写 ESCALATED，而不是同类内直写本事务
+            verify(selfProxy).escalateHitlInNewTransaction(eq(20L), any(LocalDateTime.class));
+            ArgumentCaptor<SysActionHitl> cap = ArgumentCaptor.forClass(SysActionHitl.class);
+            verify(hitlMapper).updateById(cap.capture());
+            assertEquals("ESCALATED", cap.getValue().getState());
+        }
+    }
+
+    /** 回归（D1-03-02）：携过期确认码 invoke 被拒（CONFIRM_EXPIRED），且确认单升级为 ESCALATED。 */
+    @Test
+    void expiredConfirmCodeInvokeDeniesAndEscalatesHitl() throws Exception {
+        Map<String, Object> m = manifest("collab.task.complete", "L3", true, false, true);
+        activeDefinition("collab.task.complete", m);
+        allowPolicy();
+        SysActionHitl expired = new SysActionHitl();
+        expired.setHitlId(30L);
+        expired.setTenantId("000000");
+        expired.setActionCode("collab.task.complete");
+        expired.setRisk("L3");
+        expired.setConfirmCode("HITL-expired");
+        expired.setState("WAIT_CONFIRM");
+        expired.setExpireTime(LocalDateTime.now().minusMinutes(5));
+        when(hitlMapper.selectOne(any())).thenReturn(expired);
+        when(hitlMapper.selectById(30L)).thenReturn(expired);
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            ActionGatewayActionService svc = service();
+            ActionGatewayActionService selfProxy = spy(svc);
+            ReflectionTestUtils.setField(svc, "self", selfProxy);
+
+            Map<String, Object> out = svc.invoke("collab.task.complete", "1.0.0",
+                Map.of("title", "季度复盘"), "req-expired-confirm", "classic", false, "HITL-expired", false);
+            assertEquals("FAILED", out.get("status"));
+            assertEquals("CONFIRM_EXPIRED", out.get("code"));
+            verify(selfProxy).escalateHitlInNewTransaction(eq(30L), any(LocalDateTime.class));
+            ArgumentCaptor<SysActionHitl> cap = ArgumentCaptor.forClass(SysActionHitl.class);
+            verify(hitlMapper).updateById(cap.capture());
+            assertEquals("ESCALATED", cap.getValue().getState());
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    /**
+     * 回归：sys_action_definition 无该版本行、契约来自 spec/actions 时，显式 version 应回退到
+     * spec 契约（仅当 spec 声明的 version 与请求版本一致才返回），不再误抛 ACTION_VERSION_NOT_FOUND。
+     */
+    @Test
+    void explicitVersionFallsBackToSpecContractWhenDefinitionTableHasNoRow() throws Exception {
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:list"));
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            when(definitionMapper.selectOne(any())).thenReturn(null);
+            ActionGatewayActionService svc = service();
+            seedSpecManifest(svc, manifest("collab.task.create", "L1", false, false, true));
+
+            Map<String, Object> out = svc.manifest("collab.task.create", "1.0.0");
+            assertEquals("collab.task.create", out.get("action"));
+            assertEquals("1.0.0", out.get("version"));
+
+            // 版本不一致仍必须按版本不存在拒绝，不得悄悄落到别的版本
+            ServiceException ex = assertThrows(ServiceException.class,
+                () -> svc.manifest("collab.task.create", "2.0.0"));
+            assertTrue(ex.getMessage().contains("ACTION_VERSION_NOT_FOUND"));
+        }
+    }
+
+    /** 把 spec 契约放入 specManifests 并刷新加载时间戳，避免单测工作目录下读不到 spec/actions 目录。 */
+    private static void seedSpecManifest(ActionGatewayActionService svc, Map<String, Object> spec) throws Exception {
+        java.lang.reflect.Field manifests = ActionGatewayActionService.class.getDeclaredField("specManifests");
+        manifests.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Map<String, Map<String, Object>> map = (Map<String, Map<String, Object>>) manifests.get(svc);
+        map.put(String.valueOf(spec.get("action")), spec);
+        java.lang.reflect.Field loadedAt = ActionGatewayActionService.class.getDeclaredField("specLoadedAt");
+        loadedAt.setAccessible(true);
+        loadedAt.setLong(svc, System.currentTimeMillis());
+    }
+
+    // ---------------- D1-05-01 Policy Kernel 决策门禁接线 ----------------
+
+    @Test
+    void policyDenialIsRejectedEvenWhenTraditionalRbacAllows() throws Exception {
+        Map<String, Object> m = manifest("collab.task.complete", "L0", false, false, true);
+        activeDefinition("collab.task.complete", m);
+        allowPolicy();
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("DENY", Map.of()));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            Map<String, Object> out = service().invoke("collab.task.complete", "1.0.0",
+                Map.of("title", "季度复盘"), "req-policy-deny", "classic", false, null, false);
+            assertEquals("FAILED", out.get("status"));
+            assertEquals("ACTION_POLICY_RBAC_MISMATCH", out.get("code"));
+            verify(policyKernel).decideRuntime(any(), any());
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    @Test
+    void policyAllowWithRbacDenyIsExplicitlyRejected() throws Exception {
+        Map<String, Object> m = manifest("collab.task.complete", "L0", false, false, true);
+        activeDefinition("collab.task.complete", m);
+        allowPolicy();
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user());
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            Map<String, Object> out = service().invoke("collab.task.complete", "1.0.0",
+                Map.of("title", "季度复盘"), "req-rbac-deny", "classic", false, null, false);
+            assertEquals("FAILED", out.get("status"));
+            assertEquals("ACTION_POLICY_RBAC_MISMATCH", out.get("code"));
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    @Test
+    void kernelRbacCheckDisagreementIsExplicitlyRejected() throws Exception {
+        Map<String, Object> m = manifest("collab.task.complete", "L0", false, false, true);
+        activeDefinition("collab.task.complete", m);
+        allowPolicy();
+        when(policyKernel.rbacCheckRuntime(any(), any(), any())).thenReturn(Map.of("allowed", false));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            Map<String, Object> out = service().invoke("collab.task.complete", "1.0.0",
+                Map.of("title", "季度复盘"), "req-kernel-rbac-deny", "classic", false, null, false);
+            assertEquals("FAILED", out.get("status"));
+            assertEquals("ACTION_POLICY_RBAC_MISMATCH", out.get("code"));
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    @Test
+    void missingPolicyKernelFailsClosed() throws Exception {
+        Map<String, Object> m = manifest("collab.task.complete", "L0", false, false, true);
+        activeDefinition("collab.task.complete", m);
+        when(policyKernelProvider.getIfAvailable()).thenReturn(null);
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            Map<String, Object> out = service().invoke("collab.task.complete", "1.0.0",
+                Map.of("title", "季度复盘"), "req-policy-missing", "classic", false, null, false);
+            assertEquals("FAILED", out.get("status"));
+            assertEquals("ACTION_POLICY_UNAVAILABLE", out.get("code"));
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    // ---------------- D1-04-01 Event Backbone 接线 ----------------
+
+    @Test
+    void allowedWriteActionMasksFieldsAndPublishesManifestEvents() throws Exception {
+        Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
+        activeDefinition("collab.task.create", m);
+        allowPolicy();
+        Map<String, Object> obligations = new LinkedHashMap<>();
+        obligations.put("maskFields", List.of("phone", "idCard"));
+        obligations.put("dataScope", "DEPT");
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", obligations));
+        when(policyKernel.fieldMaskRuntime(anyList())).thenReturn(Map.of(
+            "maskedFields", List.of("phone"), "masked", true));
+        Map<String, Object> business = new LinkedHashMap<>();
+        business.put("id", "101");
+        business.put("title", "季度复盘");
+        business.put("phone", "13800000000");
+        when(executorProvider.getIfAvailable()).thenReturn(executor);
+        when(executor.execute(any(), any(), any(), any())).thenReturn(business);
+        when(eventBackbone.publishRuntime(any(), any(), any(), any(), any(), any()))
+            .thenReturn(Map.of("outboxId", 9L, "eventId", "evt-1", "status", "NEW"));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            Map<String, Object> out = service().invoke("collab.task.create", "1.0.0",
+                Map.of("title", "季度复盘"), "req-evt-1", "agent", true, null, false);
+            assertEquals("SUCCESS", out.get("status"));
+            assertEquals("77", out.get("policyDecisionId"));
+            assertEquals("collab.policy@1.0.0", out.get("policy"));
+            assertEquals(List.of("phone"), out.get("maskedFields"));
+            @SuppressWarnings("unchecked")
+            Map<String, Object> result = (Map<String, Object>) out.get("result");
+            assertEquals("***", result.get("phone"));
+            assertEquals("季度复盘", result.get("title"));
+            assertEquals(List.of("CollabTaskCreated"), out.get("eventsPublished"));
+            verify(policyKernel).decideRuntime(any(), any());
+            verify(policyKernel).rbacCheckRuntime(eq("system:action:invoke"), any(), any());
+            verify(policyKernel).fieldMaskRuntime(eq(List.of("phone", "idCard")));
+            verify(eventBackbone).publishRuntime(eq("CollabTaskCreated"), eq("1.0.0"), eq("CollabTask"),
+                eq("101"), any(), eq("req-evt-1"));
+            verify(invocationMapper).insert(any(SysActionInvocation.class));
+        }
+    }
+
+    @Test
+    void eventPublishFailureFailsInvocationInsteadOfSilentlySucceeding() throws Exception {
+        Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
+        activeDefinition("collab.task.create", m);
+        allowPolicy();
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", Map.of()));
+        when(executorProvider.getIfAvailable()).thenReturn(executor);
+        when(executor.execute(any(), any(), any(), any())).thenReturn(Map.of("id", "101"));
+        when(eventBackbone.publishRuntime(any(), any(), any(), any(), any(), any()))
+            .thenThrow(new ServiceException("[EVENT_FORBIDDEN] boom"));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            ServiceException ex = assertThrows(ServiceException.class, () -> service().invoke(
+                "collab.task.create", "1.0.0", Map.of("title", "季度复盘"), "req-evt-fail",
+                "agent", true, null, false));
+            assertTrue(ex.getMessage().contains("ACTION_EVENT_PUBLISH_FAILED"));
+            verify(eventBackbone).publishRuntime(eq("CollabTaskCreated"), any(), any(), any(), any(), any());
+            verify(invocationMapper, never()).insert(any(SysActionInvocation.class));
+        }
+    }
+
+    /**
+     * 回归：内核执行失败时，网关不得「吞掉异常后返回 deny 再提交事务」。
+     * 内核领域服务与网关同处一个事务，失败会把共享事务标记 rollback-only；
+     * 若网关仍正常返回，提交阶段会抛 UnexpectedRollbackException，真实拒绝原因与失败审计双双丢失
+     * （2026-12-25 实测：open.api.call 对不存在事件返回 AI_COMPAT_DELEGATE_FAILED）。
+     * 正确行为：失败审计在独立事务落库，随后抛出带 ACTION_EXECUTION_FAILED 的异常让业务事务整体回滚。
+     */
+    @Test
+    void kernelExecutionFailureMustThrowAfterAuditingInIndependentTransaction() throws Exception {
+        Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
+        activeDefinition("collab.task.create", m);
+        allowPolicy();
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", Map.of()));
+        when(executorProvider.getIfAvailable()).thenReturn(executor);
+        when(executor.execute(any(), any(), any(), any()))
+            .thenThrow(new ServiceException("[EVENT_NOT_FOUND] 事件不存在: ghost"));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            ServiceException ex = assertThrows(ServiceException.class, () -> service().invoke(
+                "collab.task.create", "1.0.0", Map.of("title", "季度复盘"), "req-exec-fail",
+                "agent", true, null, false));
+            assertTrue(ex.getMessage().contains("ACTION_EXECUTION_FAILED"));
+            // 真实拒绝原因必须保留，不得被事务异常掩盖
+            assertTrue(ex.getMessage().contains("EVENT_NOT_FOUND"));
+            // 失败调用单必须落库（审计不随业务事务回滚）
+            org.mockito.ArgumentCaptor<SysActionInvocation> cap =
+                org.mockito.ArgumentCaptor.forClass(SysActionInvocation.class);
+            verify(invocationMapper).insert(cap.capture());
+            assertEquals("FAILED", cap.getValue().getStatus());
+            assertTrue(String.valueOf(cap.getValue().getErrorMessage()).contains("EVENT_NOT_FOUND"));
+            // 业务失败后不得继续发布事件
+            verify(eventBackbone, never()).publishRuntime(any(), any(), any(), any(), any(), any());
+        }
+    }
+
+    @Test
+    void writeActionWithoutEventBackboneIsRejectedBeforeExecution() throws Exception {
+        Map<String, Object> m = manifest("collab.task.create", "L1", false, false, true);
+        activeDefinition("collab.task.create", m);
+        allowPolicy();
+        when(policyKernel.decideRuntime(any(), any())).thenReturn(policyDecision("ALLOW", Map.of()));
+        when(eventBackboneProvider.getIfAvailable()).thenReturn(null);
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            login.when(LoginHelper::getLoginUser).thenReturn(user("system:action:invoke"));
+            login.when(LoginHelper::getUserId).thenReturn(1L);
+            login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+            tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+            Map<String, Object> out = service().invoke("collab.task.create", "1.0.0",
+                Map.of("title", "季度复盘"), "req-no-backbone", "agent", true, null, false);
+            assertEquals("FAILED", out.get("status"));
+            assertEquals("ACTION_EVENT_BACKBONE_UNAVAILABLE", out.get("code"));
+            verify(executorProvider, never()).getIfAvailable();
+            verify(eventBackbone, never()).publishRuntime(any(), any(), any(), any(), any(), any());
+        }
+    }
+
+    // ==================== 补偿契约（调用单只存摘要，不落 PII） ====================
+
+    private SysActionInvocation successInvocation(Map<String, Object> args) throws Exception {
+        SysActionInvocation inv = new SysActionInvocation();
+        inv.setInvocationId(9L);
+        inv.setTenantId("000000");
+        inv.setRequestKey("req-comp-1");
+        inv.setActionCode("collab.task.complete");
+        inv.setVersion("1.0.0");
+        inv.setStatus("SUCCESS");
+        inv.setParamsDigest(sha256(objectMapper.writeValueAsString(args)));
+        return inv;
+    }
+
+    private void stubCompensateAuth(MockedStatic<LoginHelper> login, MockedStatic<TenantHelper> tenant) {
+        login.when(LoginHelper::getLoginUser).thenReturn(user("system:config:edit"));
+        login.when(LoginHelper::getUserId).thenReturn(1L);
+        login.when(() -> LoginHelper.isSuperAdmin(1L)).thenReturn(false);
+        tenant.when(TenantHelper::getTenantId).thenReturn("000000");
+    }
+
+    @Test
+    void compensateWithoutOriginalArgsMustBeRejected() throws Exception {
+        Map<String, Object> args = Map.of("taskId", 40);
+        when(invocationMapper.selectOne(any())).thenReturn(successInvocation(args));
+        activeDefinition("collab.task.complete", manifest("collab.task.complete", "L1", false, false, true));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            stubCompensateAuth(login, tenant);
+            ServiceException ex = assertThrows(ServiceException.class, () -> service().compensate(9L, Map.of()));
+            assertTrue(ex.getMessage().contains("ACTION_COMPENSATION_ARGS_REQUIRED"));
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    @Test
+    void compensateWithMismatchedArgsMustBeRejected() throws Exception {
+        Map<String, Object> args = Map.of("taskId", 40);
+        when(invocationMapper.selectOne(any())).thenReturn(successInvocation(args));
+        activeDefinition("collab.task.complete", manifest("collab.task.complete", "L1", false, false, true));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            stubCompensateAuth(login, tenant);
+            ServiceException ex = assertThrows(ServiceException.class,
+                () -> service().compensate(9L, Map.of("taskId", 41)));
+            assertTrue(ex.getMessage().contains("ACTION_COMPENSATION_ARGS_MISMATCH"));
+            verify(executorProvider, never()).getIfAvailable();
+        }
+    }
+
+    @Test
+    void compensateExecutesDeclaredCompensationAndFallsBackWhenVersionRowMissing() throws Exception {
+        Map<String, Object> args = Map.of("taskId", 40);
+        SysActionInvocation inv = successInvocation(args);
+        when(invocationMapper.selectOne(any())).thenReturn(inv);
+        // 精确版本行缺失（契约来自 spec/actions）→ 回退到 ACTIVE 定义，而不是抛 ACTION_VERSION_NOT_FOUND
+        SysActionDefinition active = new SysActionDefinition();
+        active.setTenantId("000000");
+        active.setActionCode("collab.task.complete");
+        active.setVersion("1.0.0");
+        active.setStatus("ACTIVE");
+        active.setManifestJson(objectMapper.writeValueAsString(
+            manifest("collab.task.complete", "L1", false, false, true)));
+        when(definitionMapper.selectOne(any())).thenReturn(null, active);
+        when(executorProvider.getIfAvailable()).thenReturn(executor);
+        when(executor.compensate(any(), any(), any(), any())).thenReturn(Map.of("success", true, "status", 3));
+        try (MockedStatic<LoginHelper> login = mockStatic(LoginHelper.class);
+             MockedStatic<TenantHelper> tenant = mockStatic(TenantHelper.class)) {
+            stubCompensateAuth(login, tenant);
+            Map<String, Object> out = service().compensate(9L, args);
+            assertEquals("COMPENSATED", out.get("status"));
+            assertEquals("collab.task.unfinish", out.get("compensation"));
+            assertEquals(Boolean.TRUE, out.get("argsDigestVerified"));
+            assertEquals("COMPENSATED", inv.getStatus());
+            verify(executor).compensate(eq("collab.task.unfinish"), any(), eq("000000"), any());
+            verify(invocationMapper).updateById(any(SysActionInvocation.class));
         }
     }
 

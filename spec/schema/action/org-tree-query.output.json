@@ -1,12 +1,63 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询组织部门树出参（items 为根节点列表，每个节点含 children）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回树节点总数"
+    },
+    "items": {
+      "type": "array",
+      "description": "部门树根节点列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "deptId": {
+            "type": "string",
+            "description": "部门ID"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "上级部门ID（0/空为根）"
+          },
+          "deptName": {
+            "type": "string",
+            "description": "部门名称"
+          },
+          "deptCode": {
+            "type": "string",
+            "description": "机构编码"
+          },
+          "leader": {
+            "type": "string",
+            "description": "负责人用户ID"
+          },
+          "orderNum": {
+            "type": "integer",
+            "description": "显示顺序"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          },
+          "children": {
+            "type": "array",
+            "description": "子部门节点列表（同结构递归）",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

@@ -2,26 +2,27 @@
   "action": "d2204.save",
   "version": "1.0.0",
   "object_type": "D2Schedule",
-  "display_name": "日程与冲突检测受控写入",
-  "business_definition": "日程与冲突检测受控写入",
+  "display_name": "创建日程并记录 AI 投影",
+  "business_definition": "创建个人日程并记录 AI 双轨投影（经 D2BusinessDelegate 委派 schedule.create，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: crm:schedule:add"
   ],
   "effects": [
-    "D2Schedule mutated by d2204.save",
-    "emit D2ScheduleCreated"
+    "经 D2BusinessDelegate 调用 schedule.create 写入真实日程数据并记录 D2 AI 投影",
+    "emit D2ScheduleCreated 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:schedule:save"
+    "crm:schedule:add"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2204.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

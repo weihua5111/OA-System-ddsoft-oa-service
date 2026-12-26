@@ -96,8 +96,7 @@ public class OpenAiCompatibleProtocol implements LlmProtocol {
         int status = response.statusCode();
         if (status < 200 || status >= 300) {
             String text = WaHttpSupport.readBodyLimited(response.body(), 4096);
-            String message = "模型服务返回 " + status + "："
-                    + WaHttpSupport.truncate(WaHttpSupport.sanitizeMessage(text), 300);
+            String message = upstreamErrorMessage(status, text);
             if (isRetryableStatus(status)) {
                 throw GatewayRetryableException.retryableStatus(status, message, retryAfterMs(response));
             }
@@ -138,8 +137,7 @@ public class OpenAiCompatibleProtocol implements LlmProtocol {
         }
         int status = response.statusCode();
         if (status < 200 || status >= 300) {
-            String message = "模型服务返回 " + status + "："
-                    + WaHttpSupport.truncate(WaHttpSupport.sanitizeMessage(response.body()), 300);
+            String message = upstreamErrorMessage(status, response.body());
             if (isRetryableStatus(status)) {
                 throw GatewayRetryableException.retryableStatus(status, message, retryAfterMs(response));
             }
@@ -333,6 +331,51 @@ public class OpenAiCompatibleProtocol implements LlmProtocol {
         }
         Usage usage = new Usage(promptTokens, completionTokens);
         return new StreamResult(content.toString(), reasoning.toString(), calls, usage, finishReason);
+    }
+
+    /**
+     * 统一提取上游错误信息：优先 OpenAI/兼容平台的 error.message 等常见字段；
+     * 响应体为空时给出明确原因，避免出现「模型服务返回 500：未知错误」这类误导提示。
+     */
+    static String upstreamErrorMessage(int status, String rawBody) {
+        String detail = extractUpstreamError(rawBody);
+        if (detail.isEmpty()) {
+            detail = "上游未返回错误详情";
+        }
+        return "模型服务返回 " + status + "：" + detail;
+    }
+
+    private static String extractUpstreamError(String rawBody) {
+        if (rawBody == null || rawBody.isBlank()) {
+            return "";
+        }
+        String body = rawBody.trim();
+        try {
+            JsonNode root = MAPPER.readTree(body);
+            if (root != null && root.isObject()) {
+                JsonNode error = root.path("error");
+                String msg = firstText(error.isObject() ? error.path("message") : error,
+                        root.path("message"), root.path("msg"), root.path("error_msg"), root.path("detail"));
+                if (!msg.isEmpty()) {
+                    return WaHttpSupport.truncate(WaHttpSupport.sanitizeMessage(msg), 300);
+                }
+            }
+        } catch (Exception ignore) {
+            // 非 JSON 响应按纯文本清洗后返回
+        }
+        return WaHttpSupport.truncate(WaHttpSupport.sanitizeMessage(body), 300);
+    }
+
+    private static String firstText(JsonNode... nodes) {
+        for (JsonNode node : nodes) {
+            if (node != null && !node.isMissingNode() && !node.isNull()) {
+                String text = node.asText("").trim();
+                if (!text.isEmpty()) {
+                    return text;
+                }
+            }
+        }
+        return "";
     }
 
     /** 仅 429 与 5xx 可重试；其余 4xx 属于请求/鉴权参数错误，重试只会放大问题 */

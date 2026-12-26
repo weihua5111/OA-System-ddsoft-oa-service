@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "krId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "currentValue": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "krId"
+  ],
+  "additionalProperties": false
+}

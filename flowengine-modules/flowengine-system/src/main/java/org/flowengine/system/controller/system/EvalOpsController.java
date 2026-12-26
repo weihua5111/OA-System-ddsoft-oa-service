@@ -17,7 +17,7 @@ import java.util.Map;
 public class EvalOpsController extends BaseController {
     private final EvalOpsActionPort actionPort;
 
-    @SaCheckPermission("system:config:list")
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/suites")
     public R<Map<String, Object>> registerSuite(@RequestBody Map<String, Object> body) { return R.ok(actionPort.registerSuite(body)); }
 

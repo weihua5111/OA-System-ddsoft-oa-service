@@ -1,12 +1,146 @@
 {
   "task": "D1-05-01",
+  "check": "E-PERF 决策延迟与非法输入拒绝",
+  "runId": "20261225091343-3f35fd",
+  "generatedAt": "2026-12-25T09:13:53+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "07d65678",
+  "endpoint": "POST /policy/kernel/decide",
   "status": "passed",
-  "cache": "tenant-scoped active policy cache",
-  "ttlSeconds": 30,
-  "invalidatedOn": [
-    "activate",
-    "rollback"
-  ],
-  "latencyMetric": "latency_us persisted per decision",
-  "decisionLogIndex": "tenant_id, subject_id, decided_at DESC"
+  "validSamples": {
+    "requested": 30,
+    "success": 30,
+    "failureCount": 0,
+    "allDecisionsAllow": true,
+    "clientLatencyMs": {
+      "count": 30,
+      "p50": 43.949,
+      "p95": 142.052,
+      "p99": 200.774,
+      "min": 13.713,
+      "max": 200.774
+    },
+    "serverDecisionLatencyUs": {
+      "count": 30,
+      "p50": 125.0,
+      "p95": 410.0,
+      "p99": 10682.0,
+      "min": 90.0,
+      "max": 10682.0
+    }
+  },
+  "invalidInputSamples": {
+    "requested": 10,
+    "rejectedExpectedly": 10,
+    "clientLatencyMs": {
+      "count": 10,
+      "p50": 14.778,
+      "p95": 204.112,
+      "p99": 204.112,
+      "min": 9.966,
+      "max": 204.112
+    },
+    "results": [
+      {
+        "i": 0,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 9.966
+      },
+      {
+        "i": 1,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 14.778
+      },
+      {
+        "i": 2,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 22.005
+      },
+      {
+        "i": 3,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 14.772
+      },
+      {
+        "i": 4,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 10.611
+      },
+      {
+        "i": 5,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 10.318
+      },
+      {
+        "i": 6,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 11.579
+      },
+      {
+        "i": 7,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 21.178
+      },
+      {
+        "i": 8,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 16.457
+      },
+      {
+        "i": 9,
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_ACTION_REQUIRED]",
+        "rejectedExpectedly": true,
+        "ms": 204.112
+      }
+    ]
+  },
+  "successCount": 30,
+  "failureCount": 0,
+  "failuresSample": [],
+  "expectedRejectionCount": 10,
+  "rateLimit": {
+    "source": "UserQuotaInterceptor 单用户令牌桶",
+    "retry429": 0,
+    "pacing": "请求间隔 >=110ms；429 按 Retry-After:1 退避重试并计数"
+  },
+  "scope": "真实 HTTP POST /policy/kernel/decide：30 次合法采样 + 10 次非法输入拒绝 + 真实决策日志写入",
+  "measurement": "对 8083 在线服务逐次真实调用，客户端耗时取自身计时，服务端耗时取响应 latencyUs",
+  "note": "任务卡未给出明确 P95 数值阈值，本证据只报告真实测量分布；非法输入按预期拒绝，不计为系统错误",
+  "assertions": {
+    "perf_30_valid_samples_success": true,
+    "perf_valid_all_allow": true,
+    "perf_zero_unexpected_errors": true,
+    "perf_invalid_10_rejected": true,
+    "perf_latency_measured": true,
+    "perf_server_latency_measured": true
+  }
 }

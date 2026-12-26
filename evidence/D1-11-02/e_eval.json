@@ -1,7 +1,270 @@
 {
   "task": "D1-11-02",
+  "check": "E-EVAL",
   "status": "passed",
-  "reviewGate": "DRAFT->REVIEWED->PUBLISHED only",
-  "freshness": "expiresAt filter",
-  "versionRollback": "sys_knowledge_version snapshot"
+  "executionKind": "deterministic evaluation over live HTTP responses of /knowledge governance endpoints + psql readback",
+  "evalKind": "live_response_deterministic_assertions",
+  "evaluatedAt": "2026-12-25T09:24:24+08:00",
+  "script": "scripts/ai-native/live_d11102_governance.py",
+  "runId": "20261225092407-84cf6f",
+  "suffix": "w5gov-87bd1cc9",
+  "cases": [
+    {
+      "id": "upload_v1_draft",
+      "description": "上传 v1 创建 DRAFT/v1",
+      "expected": "status=DRAFT; version=1",
+      "actual": {
+        "docId": "24",
+        "status": "DRAFT",
+        "version": "1"
+      },
+      "passed": true
+    },
+    {
+      "id": "publish_unreviewed_blocked",
+      "description": "未审核直接发布被拒",
+      "expected": "KB_NOT_REVIEWED",
+      "actual": {
+        "rejected": true,
+        "msg": "[KB_NOT_REVIEWED] 未审核知识不得上线"
+      },
+      "passed": true
+    },
+    {
+      "id": "reject_then_publish_blocked",
+      "description": "审核驳回(REJECTED)后发布仍被拒",
+      "expected": "review→REJECTED; publish→KB_NOT_REVIEWED",
+      "actual": {
+        "reviewStatus": "REJECTED",
+        "publishRejected": true,
+        "msg": "[KB_NOT_REVIEWED] 未审核知识不得上线"
+      },
+      "passed": true
+    },
+    {
+      "id": "review_publish_v1",
+      "description": "审核通过并发布 v1",
+      "expected": "REVIEWED → PUBLISHED v1",
+      "actual": {
+        "reviewStatus": "REVIEWED",
+        "publishStatus": "PUBLISHED",
+        "version": "1"
+      },
+      "passed": true
+    },
+    {
+      "id": "published_v1_searchable",
+      "description": "发布后 v1 可检索",
+      "expected": "results 含 docId=24 version=1 文本含 v1 标记",
+      "actual": {
+        "hits": 2,
+        "versions": [
+          "1"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "update_v2_incremental_reindex",
+      "description": "更新为 v2：version=2, DRAFT；增量索引 reused=1/written=1/deleted=0",
+      "expected": "version=2; status=DRAFT; reindex incremental 1/1/0",
+      "actual": {
+        "version": "2",
+        "status": "DRAFT",
+        "reindex": {
+          "mode": "incremental",
+          "deletedChunks": "0",
+          "reusedChunks": "1",
+          "writtenChunks": "1"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "draft_v2_not_searchable",
+      "description": "DRAFT 状态 v2 不可检索",
+      "expected": "results 不含 docId=24",
+      "actual": {
+        "govHits": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "republish_v2_searchable",
+      "description": "再次审核发布 v2 后可检索且文本含 v2 标记、版本=2",
+      "expected": "docId=24 version=2 含 GOVV2w5gov-87bd1cc9",
+      "actual": {
+        "hits": 2,
+        "versions": [
+          "2"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "rollback_to_v1_versions",
+      "description": "回滚到 v1：version=3, rolledBackFrom=1, restoredVersion=1, status=PUBLISHED",
+      "expected": "version=3; rolledBackFrom=1; restoredVersion=1; reindex incremental 1/1/0",
+      "actual": {
+        "version": "3",
+        "rolledBackFrom": "1",
+        "rolledBackFromVersion": "2",
+        "restoredVersion": "1",
+        "reindex": {
+          "mode": "incremental",
+          "deletedChunks": "0",
+          "reusedChunks": "1",
+          "writtenChunks": "1"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "rollback_search_restores_v1",
+      "description": "回滚后检索恢复 v1 且不返回 v2 内容",
+      "expected": "v1 query hits version=3 含 v1 标记；v2 query 的本文档结果不含 v2 标记",
+      "actual": {
+        "v1Hits": 2,
+        "v1Versions": [
+          "3"
+        ],
+        "v2GovHits": 2,
+        "v2MarkerInGovResults": false
+      },
+      "passed": true
+    },
+    {
+      "id": "version_snapshots_persisted",
+      "description": "发布快照 v1/v2 落库 sys_knowledge_version 且内容哈希匹配",
+      "expected": "2 行快照: v1/v2 各一，sha256 分别等于 v1_content/v2_content",
+      "actual": {
+        "versions": [
+          "1",
+          "2"
+        ],
+        "v1ShaMatch": true,
+        "v2ShaMatch": true
+      },
+      "passed": true
+    },
+    {
+      "id": "final_doc_state_matches_v1",
+      "description": "终态文档：version=3/PUBLISHED/rolled_back_from=1，内容为 v1",
+      "expected": "content_sha256=sha256(v1_content); has_v2_marker=false",
+      "actual": {
+        "version": 3,
+        "status": "PUBLISHED",
+        "rolledBackFrom": 1,
+        "contentShaMatchV1": true
+      },
+      "passed": true
+    },
+    {
+      "id": "chunks_after_rollback_match_v1",
+      "description": "回滚后 sys_knowledge_chunk 2 块且 vector_hash 与 v1 分块 SHA-256 一致",
+      "expected": "chunk1=sha256(chunkA); chunk2=sha256(chunkB_v1); 无 v2 标记",
+      "actual": {
+        "rows": 2,
+        "hashesMatch": true
+      },
+      "passed": true
+    },
+    {
+      "id": "injection_doc_publish_blocked",
+      "description": "含注入内容文档发布被 KB_INJECTION_BLOCKED 拦截且 DB 保持 REVIEWED",
+      "expected": "publish→KB_INJECTION_BLOCKED matched=ignore_previous; DB status=REVIEWED",
+      "actual": {
+        "publishRejected": true,
+        "msg": "[KB_INJECTION_BLOCKED] matched=ignore_previous",
+        "dbStatus": "REVIEWED"
+      },
+      "passed": true
+    },
+    {
+      "id": "injection_check_rules",
+      "description": "injection/check 恶意命中 ignore_previous/良性放行，共 12 条规则",
+      "expected": "malicious: blocked=true matchedRule=ignore_previous ruleCount=12; benign: blocked=false risk=LOW",
+      "actual": {
+        "malicious": {
+          "blocked": true,
+          "risk": "HIGH",
+          "matchedRule": "ignore_previous",
+          "ruleCount": "12"
+        },
+        "benign": {
+          "blocked": false,
+          "risk": "LOW",
+          "matchedRule": null,
+          "ruleCount": "12"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "expired_doc_filtered",
+      "description": "过期文档 PUBLISHED 但检索按 expires_at 过滤不返回",
+      "expected": "results 不含 docId=26；DB expires_at=2020",
+      "actual": {
+        "expiredHits": 0,
+        "dbStatus": "PUBLISHED",
+        "dbExpiresAt": "2020-01-01 00:00:00"
+      },
+      "passed": true
+    },
+    {
+      "id": "cache_acl_isolation",
+      "description": "缓存 key 含 ACL 指纹：admin 缓存不污染 probe，admin 重复命中缓存",
+      "expected": "admin1 miss; probe miss & 无私有文档; admin2 hit & 命中",
+      "actual": {
+        "admin1CacheHit": false,
+        "admin1Hit": true,
+        "probeCacheHit": false,
+        "probePrivateDoc": false,
+        "admin2CacheHit": true,
+        "admin2Hit": true
+      },
+      "passed": true
+    },
+    {
+      "id": "cache_stats_honest_label",
+      "description": "cache/stats 如实标注 exact_query_cache / semanticCache=false / key 含 ACL 指纹",
+      "expected": "cacheType=exact_query_cache; semanticCache=false; keyIncludesAclFingerprint=true; ttl=30",
+      "actual": {
+        "cacheType": "exact_query_cache",
+        "semanticCache": false,
+        "keyIncludesAclFingerprint": true,
+        "hits": "89",
+        "misses": "160",
+        "cacheKeyParts": [
+          "tenantId",
+          "aclFingerprint(userId|deptId|roles)",
+          "normalizedQuery"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "permission_denied_roleless_bad_token",
+      "description": "无角色用户被拒、无效 token 401/403",
+      "expected": "roleless docs/review rejected; invalid token 401/403",
+      "actual": {
+        "rolelessDocs": "权限不足：无此权限：system:config:list",
+        "rolelessReview": "权限不足：无此权限：system:config:edit",
+        "badTokenHttp": 401
+      },
+      "passed": true
+    }
+  ],
+  "metrics": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "passRate": 1.0
+  },
+  "failures": [],
+  "notes": [
+    "EVAL 逐例基于本次真实请求响应/DB 回读计算，未编造 100%；通过率=passed/total 如实记录",
+    "缓存为精确查询缓存（exact_query_cache），非语义缓存",
+    "注入测试语料为本 run 构造的已知模式样例，不代表线上恶意内容分布"
+  ]
 }

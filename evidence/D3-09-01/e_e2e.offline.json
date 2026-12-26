@@ -1,0 +1,20 @@
+{
+  "task": "D3-09-01",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅 Mockito 单测 + 端点静态核对，未执行真实 HTTP/浏览器 E2E",
+  "governanceEndpoints": [
+    "GET /d3/desktop-sync/list",
+    "POST /d3/desktop-sync/save",
+    "POST /d3/desktop-sync/act"
+  ],
+  "unitScenarios": [
+    "shouldBlockPlaintextCredential",
+    "shouldDegradeWithoutLosingState",
+    "shouldRejectCrossTenant",
+    "shouldRejectVersionConflictOnConcurrentUpdate",
+    "shouldRejectWithoutPermission",
+    "shouldSaveAndBeIdempotent"
+  ],
+  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+}

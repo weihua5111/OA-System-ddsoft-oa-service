@@ -8,8 +8,8 @@
   "resources": [
     "D2RoomBooking"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:roombooking:list' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'reservation:workbench:view' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无会议室工作台查看权限",
   "audit": true
 }

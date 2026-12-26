@@ -8,8 +8,8 @@
   "resources": [
     "D2QaPost"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:qa:save' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'answer:question:publish' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无问答发布权限",
   "audit": true
 }

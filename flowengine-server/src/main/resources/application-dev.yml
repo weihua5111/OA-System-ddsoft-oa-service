@@ -512,3 +512,19 @@ server:
       suffix: .log
       buffered: false
       pattern: '%h %t "%r" %s %b %D "%{X-Trace-Id}i"'
+
+--- # D3 治理端点 HMAC 签名密钥（dev 专属兜底）
+# D3SecuritySupport 构造时要求 d3.signing-secret 长度 >= 16；缺失会让全部 /d3/** 治理端点
+# 在首次请求时抛 [D3_SECRET_WEAK] 并返回 500（bean 构造失败，不是权限问题）。
+# 本兜底只在 dev profile 生效；生产不读本文件，必须注入 D3_SIGNING_SECRET。
+# LOCAL-ONLY：此值随源码公开，仅限回环开发实例；是否换更强密钥由使用方自行决定。
+d3:
+  signing-secret: ${D3_SIGNING_SECRET:flowengine-dev-d3-signing-secret-2026}
+
+--- # GS-02 WP-6 故障注入开关（默认关闭）
+# 关闭时：/ops/fault-injection/** 控制器不注册（404），各挂载点 active() 恒为 null，行为与改动前完全等价。
+# 仅显式设置环境变量 FLOWENGINE_FAULT_INJECTION_ENABLED=true（或在此把默认值改 true）才启用；
+# prod profile（application-prod.yml）不配置本段，默认同样为 false，不会误触。
+flowengine:
+  fault-injection:
+    enabled: ${FLOWENGINE_FAULT_INJECTION_ENABLED:false}

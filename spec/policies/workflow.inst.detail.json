@@ -1,0 +1,15 @@
+{
+  "policy": "workflow.inst.detail",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D3WorkflowInstance"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'workflow:task:query'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：workflow:task:query，无法执行 workflow.inst.detail",
+  "audit": true
+}

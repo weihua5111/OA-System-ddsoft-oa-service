@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "itemId",
+    "toggled"
+  ],
+  "properties": {
+    "itemId": {
+      "type": "string"
+    },
+    "toggled": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

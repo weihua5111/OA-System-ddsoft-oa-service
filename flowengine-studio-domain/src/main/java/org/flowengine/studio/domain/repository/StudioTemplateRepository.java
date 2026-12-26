@@ -20,6 +20,9 @@ public interface StudioTemplateRepository {
      */
     List<StudioTemplate> selectList(String scope, String keyword);
 
+    /** 批量按 ID 查询模板（用于删除前存在性校验） */
+    List<StudioTemplate> selectByIds(List<Long> ids);
+
     /** 新增（雪花 ID 由持久化侧生成并回写实体） */
     int insert(StudioTemplate entity);
 

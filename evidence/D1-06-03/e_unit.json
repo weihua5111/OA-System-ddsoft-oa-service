@@ -1,0 +1,59 @@
+{
+  "task": "D1-06-03",
+  "check": "E-UNIT AgentMeshActionServiceTest surefire 真实单测结果",
+  "runId": "20261225092929-f1b2de",
+  "generatedAt": "2026-12-25T09:29:30+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "03f800e2",
+  "status": "passed",
+  "surefire": {
+    "org.flowengine.system.service.impl.AgentMeshActionServiceTest": {
+      "found": true,
+      "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.AgentMeshActionServiceTest.xml",
+      "modifiedAt": "2026-12-25T02:02:49+08:00",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "4.253",
+      "cases": [
+        {
+          "name": "handoffShouldBeIdempotentByMessageIdAndGuardMaxHops",
+          "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+          "time": "3.118"
+        },
+        {
+          "name": "handoffShouldEscalateToHumanWhenGatewayDenies",
+          "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+          "time": "0.054"
+        },
+        {
+          "name": "discoverShouldNotAllowWildcardPermissionRows",
+          "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+          "time": "0.009"
+        },
+        {
+          "name": "startCollabShouldExecuteEveryHandoffThroughActionGatewayWithRealActionCodes",
+          "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+          "time": "0.026"
+        },
+        {
+          "name": "registerShouldRejectWildcardCapabilityAndPermission",
+          "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+          "time": "0.012"
+        },
+        {
+          "name": "startCollabShouldRejectScenariosWithoutMappedCapabilityCodes",
+          "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+          "time": "0.011"
+        }
+      ]
+    }
+  },
+  "assertions": {
+    "surefire_report_found": true,
+    "tests_at_least_6": true,
+    "no_failures_errors_skipped": true
+  },
+  "measurement": "读取 flowengine-modules/flowengine-system/target/surefire-reports 实际 XML 报告（未执行 mvn）"
+}

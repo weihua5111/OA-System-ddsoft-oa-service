@@ -1,0 +1,76 @@
+{
+  "task": "D5-04-01",
+  "check": "E-PERF",
+  "status": "passed",
+  "timestamp": "2026-12-26T08:44:55+08:00",
+  "actionHttpLoad": {
+    "action": "d50401.indicator.query",
+    "concurrency": 2,
+    "iterations": 32,
+    "duration_ms": 3757.115,
+    "throughput_rps": 8.52,
+    "success_rate": 1.0,
+    "capacity_guard_429": 0,
+    "defect_5xx_or_timeout": 0,
+    "gatewayFailures": 0,
+    "budget_p95_ms": 300.0,
+    "budget_p99_ms": 900.0,
+    "budgetSource": "spec/actions/d50401.indicator.query.json slo",
+    "budgetMet": true,
+    "latency_ms": {
+      "samples": 32,
+      "p50": 43.973,
+      "p95": 72.12,
+      "p99": 103.628,
+      "min": 20.814,
+      "max": 103.628
+    },
+    "measurement": "真实并发 HTTP POST 8083 /action/invoke（Bearer 鉴权，真实执行读 Action 并返回真实库数据）"
+  },
+  "classicHttpLoad": {
+    "endpoint": "/api/indicators",
+    "concurrency": 2,
+    "iterations": 32,
+    "duration_ms": 3866.508,
+    "throughput_rps": 8.28,
+    "success_rate": 1.0,
+    "capacity_guard_429": 0,
+    "defect_5xx_or_timeout": 0,
+    "budget_p95_ms": 300.0,
+    "budget_p99_ms": 800.0,
+    "budgetMet": true,
+    "latency_ms": {
+      "samples": 32,
+      "p50": 32.109,
+      "p95": 74.17,
+      "p99": 163.55,
+      "min": 20.81,
+      "max": 163.55
+    },
+    "measurement": "真实多线程并发 HTTP 压测 8083 在线 Spring Boot 服务经典端点（Bearer 鉴权）",
+    "note": "经典端点参考观测：非 D5 Action SLO 判定口径，仅检查 5xx/超时；429 为服务容量保护的预期准入"
+  },
+  "domainServiceLoad": {
+    "read": {
+      "action": "d50401.indicator.query",
+      "samples": 30,
+      "p50": 0.371,
+      "p95": 2.856,
+      "p99": 6.792,
+      "min": 0.278,
+      "max": 6.792,
+      "resultCount": 24
+    },
+    "writeOrLineage": {
+      "action": "d50401.indicator.lineage",
+      "samples": 20,
+      "p50": 0.357,
+      "p95": 2.286,
+      "p99": 2.286,
+      "min": 0.203,
+      "max": 2.286
+    },
+    "measurement": "真实 PostgreSQL 同事务内 30 轮读 + 20 轮幂等草稿/血缘调用（最终回滚）"
+  },
+  "measurement": "真实 8083 HTTP 并发调用 /action/invoke（2 并发 × 16 轮 = 32 样本，p95/p99 对照 Manifest SLO） + 经典端点参考观测 + Java 领域服务真实 DB 延迟采样"
+}

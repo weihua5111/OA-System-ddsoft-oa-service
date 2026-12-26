@@ -1,0 +1,83 @@
+{
+  "object_type": "CrmProduct",
+  "version": "1.0.0",
+  "display_name": "CRM 产品",
+  "module": "flowengine-crm",
+  "table": "fe_crm_product",
+  "primary_key": "id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "id",
+      "type": "long",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "productNo",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "productName",
+      "type": "string",
+      "required": true,
+      "pii": false
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "standardPrice",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "costPrice",
+      "type": "decimal",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "spec",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "delFlag",
+      "type": "enum",
+      "required": false,
+      "pii": false
+    },
+    {
+      "name": "tenantId",
+      "type": "string",
+      "required": true,
+      "pii": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "crm.product.list"
+  ],
+  "events": [],
+  "context_providers": [],
+  "relations": [],
+  "owner": "crm-team"
+}

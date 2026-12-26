@@ -1,0 +1,160 @@
+{
+  "task": "D8-05-01",
+  "generatedAt": "2026-12-25T07:15:30+08:00",
+  "base": "http://127.0.0.1:8083",
+  "steps": [
+    {
+      "step": "draft",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "6",
+          "knowledgeType": "NOTE",
+          "sourceId": "live-note-1",
+          "sourceVersion": "DRAFT",
+          "visibility": "PRIVATE",
+          "status": "DRAFT",
+          "sourceTrace": null,
+          "idempotent": false
+        },
+        "ms": 56.95
+      }
+    },
+    {
+      "step": "draft_same_request_key_idempotent",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "6",
+          "knowledgeType": "NOTE",
+          "sourceId": "live-note-1",
+          "sourceVersion": "DRAFT",
+          "visibility": "PRIVATE",
+          "status": "DRAFT",
+          "sourceTrace": null,
+          "idempotent": true
+        },
+        "ms": 12.02
+      }
+    },
+    {
+      "step": "register",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "7",
+          "knowledgeType": "NOTE",
+          "sourceId": "live-note-1",
+          "sourceVersion": "1.0",
+          "visibility": "PRIVATE",
+          "status": "ACTIVE",
+          "sourceTrace": "source=live-note-1 version=1.0 (live-e2e)",
+          "idempotent": false
+        },
+        "ms": 16.92
+      }
+    },
+    {
+      "step": "expire",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "id": "7",
+          "knowledgeType": "NOTE",
+          "sourceId": "live-note-1",
+          "sourceVersion": "1.0",
+          "visibility": "PRIVATE",
+          "status": "EXPIRED",
+          "sourceTrace": "source=live-note-1 version=1.0 (live-e2e)",
+          "idempotent": false
+        },
+        "ms": 20.77
+      }
+    },
+    {
+      "step": "expire_draft_should_reject",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[D8_KNOWLEDGE_STATE_INVALID] 仅生效知识可标记过期",
+        "data": null,
+        "ms": 13.94
+      }
+    },
+    {
+      "step": "db_readback",
+      "governanceRows": [
+        [
+          "1",
+          "NOTE",
+          "live-note-1",
+          "DRAFT",
+          "PRIVATE"
+        ],
+        [
+          "2",
+          "NOTE",
+          "live-note-1",
+          "DRAFT",
+          "PRIVATE"
+        ],
+        [
+          "3",
+          "NOTE",
+          "live-note-1",
+          "EXPIRED",
+          "PRIVATE"
+        ],
+        [
+          "4",
+          "NOTE",
+          "live-note-1",
+          "DRAFT",
+          "PRIVATE"
+        ],
+        [
+          "5",
+          "NOTE",
+          "live-note-1",
+          "EXPIRED",
+          "PRIVATE"
+        ],
+        [
+          "6",
+          "NOTE",
+          "live-note-1",
+          "DRAFT",
+          "PRIVATE"
+        ],
+        [
+          "7",
+          "NOTE",
+          "live-note-1",
+          "EXPIRED",
+          "PRIVATE"
+        ]
+      ]
+    }
+  ],
+  "assertions": {
+    "draft_ok": true,
+    "idempotent_replay_ok": true,
+    "register_ok": true,
+    "expire_ok": true,
+    "expire_draft_rejected": true,
+    "db_rows_persisted": true
+  },
+  "notCovered": [
+    "E-EVAL 问答/推荐：需真实模型",
+    "E-SEC 隐私隔离与权限继承：需多用户/多租户真实账号矩阵，本轮仅单账号",
+    "与 sys_knowledge_doc / 个人笔记表的联动：当前为独立治理切片"
+  ]
+}

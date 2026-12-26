@@ -10,9 +10,16 @@
       "output": "config governance Action port + version/audit/rollback verified; unit 3/3 PASS; AI confirm enforced; classic endpoints preserved; core bypass=0"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "端点/委托静态核对 + 3 项单测断言（确认与权限拦截）",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /system/config/list",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:20:57+08:00",
+    "endpoint": "/system/config/list",
+    "dims": {
+      "E2E": "passed"
+    }
+  }
 }

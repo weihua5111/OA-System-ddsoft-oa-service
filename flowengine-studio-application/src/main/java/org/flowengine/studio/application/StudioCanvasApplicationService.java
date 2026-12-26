@@ -3,6 +3,7 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.application.support.StudioPreviewCacheInvalidator;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.model.entity.StudioFolder;
@@ -14,6 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -163,6 +167,186 @@ public class StudioCanvasApplicationService {
         // 保存后精准失效该项目的预览包（原先 Controller 上 allEntries 全清所有项目）
         previewCacheInvalidator.evictProject(exist.getProjectId());
         return entity.getRevision() + 1;
+    }
+
+    /**
+     * 显式身份新建画布：供 AI Action 审批通过后以申请人身份执行一次。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioCanvas createOwned(String tenantId, Long userId, boolean admin, Long projectId,
+                                    String canvasName, Integer width, Integer height, String background) {
+        requireIdentity(tenantId, userId, "StudioCanvasApplicationService.createOwned");
+        if (projectId == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        String name = StringUtils.isBlank(canvasName) ? DEFAULT_NAME : canvasName.trim();
+        if (name.length() > 200) {
+            throw new ServiceException("画布名称不能超过 200 个字符");
+        }
+        int w = width == null ? DEFAULT_WIDTH : width;
+        int h = height == null ? DEFAULT_HEIGHT : height;
+        if (w < 100 || w > 20000 || h < 100 || h > 20000) {
+            throw new ServiceException("画布宽高必须在 100 到 20000 之间");
+        }
+        if (background != null && background.length() > 10000) {
+            throw new ServiceException("画布背景不能超过 10000 个字符");
+        }
+        Integer max = studioCanvasRepository.selectMaxSortOrder(projectId);
+        LocalDateTime now = LocalDateTime.now();
+        String uid = String.valueOf(userId);
+        StudioCanvas entity = new StudioCanvas()
+                .setProjectId(projectId)
+                .setCanvasName(name)
+                .setSortOrder(max == null ? 0 : max + 1)
+                .setWidth(w)
+                .setHeight(h)
+                .setBackground(background)
+                .setCreateBy(uid)
+                .setCreateTime(now)
+                .setUpdateBy(uid)
+                .setUpdateTime(now)
+                .setDelFlag("0")
+                .setRevision(0)
+                .setDeletedAt(null);
+        studioCanvasRepository.insert(entity);
+        previewCacheInvalidator.evictProject(projectId);
+        return entity;
+    }
+
+    /**
+     * 显式身份更新画布元信息，返回新 revision。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int updateOwned(String tenantId, Long userId, boolean admin, Long canvasId, Integer revision,
+                           String canvasName, Integer width, Integer height, String background) {
+        requireIdentity(tenantId, userId, "StudioCanvasApplicationService.updateOwned");
+        if (canvasId == null) {
+            throw new ServiceException("画布ID不能为空");
+        }
+        StudioCanvas exist = studioCanvasRepository.selectById(canvasId);
+        if (exist == null || exist.getDeletedAt() != null) {
+            throw new ServiceException("画布不存在或已在回收站");
+        }
+        studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        if (revision == null) {
+            throw new ServiceException("缺少版本号，无法保存");
+        }
+        if (canvasName != null && canvasName.trim().length() > 200) {
+            throw new ServiceException("画布名称不能超过 200 个字符");
+        }
+        if ((width != null && (width < 100 || width > 20000))
+                || (height != null && (height < 100 || height > 20000))) {
+            throw new ServiceException("画布宽高必须在 100 到 20000 之间");
+        }
+        if (background != null && background.length() > 10000) {
+            throw new ServiceException("画布背景不能超过 10000 个字符");
+        }
+        StudioCanvas patch = new StudioCanvas()
+                .setId(canvasId)
+                .setRevision(revision)
+                .setCanvasName(canvasName == null ? null : canvasName.trim())
+                .setWidth(width)
+                .setHeight(height)
+                .setBackground(background)
+                .setUpdateBy(String.valueOf(userId));
+        if (studioCanvasRepository.updateWithRevision(patch) == 0) {
+            throw new ServiceException("该画布已被其他会话修改，请刷新后重试");
+        }
+        previewCacheInvalidator.evictProject(exist.getProjectId());
+        return revision + 1;
+    }
+
+    /**
+     * 显式身份批量调整画布排序；先全量校验归属再写入，避免部分成功。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int sortOwned(String tenantId, Long userId, boolean admin, List<Map<String, Object>> orders) {
+        requireIdentity(tenantId, userId, "StudioCanvasApplicationService.sortOwned");
+        if (orders == null || orders.isEmpty()) {
+            throw new ServiceException("请提供画布排序");
+        }
+        Map<Long, Integer> parsed = new LinkedHashMap<>();
+        for (Map<String, Object> item : orders) {
+            if (item == null) {
+                throw new ServiceException("画布排序项不能为空");
+            }
+            Long id = parseLong(item.get("id"), "画布ID");
+            Integer order = parseInt(item.get("sortOrder"), "排序号");
+            parsed.put(id, order);
+        }
+        Map<Long, StudioCanvas> canvases = new LinkedHashMap<>();
+        Set<Long> projects = new LinkedHashSet<>();
+        for (Long id : parsed.keySet()) {
+            StudioCanvas canvas = studioCanvasRepository.selectById(id);
+            if (canvas == null || canvas.getDeletedAt() != null) {
+                throw new ServiceException("画布不存在或已在回收站：" + id);
+            }
+            studioAccessGuard.assertAccessibleOwned(canvas.getProjectId(), userId, admin);
+            canvases.put(id, canvas);
+            projects.add(canvas.getProjectId());
+        }
+        int updated = 0;
+        for (Map.Entry<Long, Integer> entry : parsed.entrySet()) {
+            updated += studioCanvasRepository.updateSortOrder(entry.getKey(), entry.getValue());
+        }
+        evictProjects(projects);
+        return updated;
+    }
+
+    /**
+     * 显式身份批量移入回收站：每个项目至少保留一张活跃画布。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteOwned(String tenantId, Long userId, boolean admin, List<Long> ids) {
+        requireIdentity(tenantId, userId, "StudioCanvasApplicationService.deleteOwned");
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的画布");
+        }
+        List<Long> distinct = ids.stream().distinct().toList();
+        List<StudioCanvas> canvases = studioCanvasRepository.selectByIds(distinct);
+        if (canvases == null || canvases.size() != distinct.size()) {
+            throw new ServiceException("部分画布不存在或已被删除");
+        }
+        Map<Long, Integer> deletePerProject = new HashMap<>();
+        for (StudioCanvas canvas : canvases) {
+            if (canvas == null || canvas.getProjectId() == null || canvas.getDeletedAt() != null) {
+                throw new ServiceException("画布不存在或已在回收站");
+            }
+            studioAccessGuard.assertAccessibleOwned(canvas.getProjectId(), userId, admin);
+            deletePerProject.merge(canvas.getProjectId(), 1, Integer::sum);
+        }
+        for (Map.Entry<Long, Integer> entry : deletePerProject.entrySet()) {
+            if (studioCanvasRepository.countActiveByProject(entry.getKey()) - entry.getValue() < 1) {
+                throw new ServiceException("至少保留一张画布，无法全部移入回收站");
+            }
+        }
+        studioCanvasRepository.softDeleteByIds(distinct);
+        evictProjects(deletePerProject.keySet());
+        return distinct.size();
+    }
+
+    private static void requireIdentity(String tenantId, Long userId, String action) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, action);
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+    }
+
+    private static Long parseLong(Object value, String field) {
+        try {
+            return Long.valueOf(String.valueOf(value));
+        } catch (RuntimeException e) {
+            throw new ServiceException(field + " 格式不正确");
+        }
+    }
+
+    private static Integer parseInt(Object value, String field) {
+        try {
+            return Integer.valueOf(String.valueOf(value));
+        } catch (RuntimeException e) {
+            throw new ServiceException(field + " 格式不正确");
+        }
     }
 
     /**

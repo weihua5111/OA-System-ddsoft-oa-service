@@ -1,16 +1,20 @@
 {
   "task": "D3-08-01",
   "status": "passed",
+  "executed": true,
+  "executionKind": "JUnit5 Mockito 单元测试（非真实 HTTP/DB E2E）",
   "tests": 6,
   "failures": 0,
   "errors": 0,
   "cases": [
-    "shouldAcceptValidCallback()",
-    "shouldRejectBadCallbackSign()",
-    "shouldRejectCrossTenant()",
-    "shouldRejectVersionConflictOnConcurrentUpdate()",
-    "shouldRejectWithoutPermission()",
-    "shouldSaveAndBeIdempotent()"
+    "shouldAcceptValidCallback",
+    "shouldRejectBadCallbackSign",
+    "shouldRejectCrossTenant",
+    "shouldRejectVersionConflictOnConcurrentUpdate",
+    "shouldRejectWithoutPermission",
+    "shouldSaveAndBeIdempotent"
   ],
+  "surefireReport": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.D3OfficeDocumentActionServiceTest.xml",
+  "notExecutedReason": null,
   "method": "JUnit Platform Console Standalone 真实执行 Mockito 单测"
 }

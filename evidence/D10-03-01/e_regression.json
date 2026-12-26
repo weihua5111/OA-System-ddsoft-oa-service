@@ -2,7 +2,7 @@
   "task": "D10-03-01",
   "check": "e_regression",
   "status": "passed",
-  "checkedAt": "2026-12-24T14:51:24+00:00",
+  "checkedAt": "2026-12-24T16:54:22+00:00",
   "ok": true,
   "baseline5000CapacityOff": {
     "p95Ms": 174.587,
@@ -17,7 +17,32 @@
     "p95Ms": 1080.044,
     "p99Ms": 2242.315,
     "rateLimited": 18945,
-    "serverErrors": 0
+    "serverErrors": 0,
+    "budgets": {
+      "p95Ms": 300,
+      "p99Ms": 800
+    },
+    "overBudget": true,
+    "verdict": "capacity-admission-rejected"
   },
-  "regressionPolicy": "同档位重跑 p95/p99 退化 >10% 阻断；跨档位按各自 perf 预算与容量准入行为判定"
+  "regressionPolicy": "同档位重跑 p95/p99 退化 >10% 阻断；跨档位按各自 perf 预算与容量准入行为判定",
+  "capacityAdmission": {
+    "executed": true,
+    "budgets": {
+      "p95Ms": 300,
+      "p99Ms": 800
+    },
+    "observed10000": {
+      "p95Ms": 1080.044,
+      "p99Ms": 2242.315
+    },
+    "overBudget": [
+      "p95Ms=1080.044>300",
+      "p99Ms=2242.315>800"
+    ],
+    "verdict": "capacity-admission-rejected",
+    "rateLimited": 18945,
+    "serverErrors": 0,
+    "note": "10000 VU 场景启用容量保护；429 为预期准入拒绝。被准入请求的 p95/p99 超出预算时按 capacity-admission-rejected 记录，端点 SLO 以 5000 VU capacity-off 基准（evidence/D8-PERF/e_perf.json）判定。"
+  }
 }

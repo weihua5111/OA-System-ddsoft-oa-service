@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string",
+      "description": "员工ID"
+    }
+  },
+  "required": [
+    "userId"
+  ],
+  "additionalProperties": false
+}

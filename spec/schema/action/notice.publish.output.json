@@ -1,1 +1,29 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["id"],"properties":{"id":{"type":"integer","minimum":1},"tenantId":{"type":"string"}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["rows"],
+  "properties": {
+    "rows": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "实际写入 sys_notice 的公告行数"
+    },
+    "noticeTitle": {
+      "type": "string",
+      "description": "公告标题"
+    },
+    "noticeType": {
+      "type": "string",
+      "description": "公告类型"
+    },
+    "status": {
+      "type": "string",
+      "description": "公告状态"
+    },
+    "event": {
+      "type": "string",
+      "description": "落库的公告事件类型（NoticePublished）"
+    }
+  },
+  "additionalProperties": true
+}

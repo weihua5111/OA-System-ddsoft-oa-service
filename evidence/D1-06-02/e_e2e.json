@@ -1,11 +1,611 @@
 {
   "task": "D1-06-02",
+  "check": "E-E2E 预算/退避/重试耗尽/死信重放/超时转人工/取消 真实链路",
+  "runId": "20261225092237-2e9e52",
+  "generatedAt": "2026-12-25T09:22:38+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "de99d932",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "executionKind": "real HTTP against live Spring Boot 8083 + psql SELECT readback",
+  "scope": "agent budget clamp/exceeded degrade/dead-letter replay/time-budget timeout to human/retry backoff/cancel",
   "status": "passed",
-  "scenarios": [
-    "low token budget -> WAITING_HUMAN + escalation=budget_exceeded + OPEN dead letter",
-    "dead-letter replay -> budget extended, step resumed, terminal status persisted",
-    "simulated failure -> attempts 1..3 with exponential backoff -> FAILED + RETRY_EXHAUSTED dead letter",
-    "cancel -> CANCELLED",
-    "time budget exhaustion -> WAITING_HUMAN"
-  ]
+  "endpoints": [
+    "POST /agent-os/tasks",
+    "POST /agent-os/tasks/{id}/execute",
+    "POST /agent-os/tasks/{id}/cancel",
+    "GET /agent-os/tasks/{id}/budget",
+    "GET /agent-os/dead-letters",
+    "POST /agent-os/dead-letters/{deadId}/replay"
+  ],
+  "steps": {
+    "oversizedBudget": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 137.62,
+      "data": {
+        "_truncated": true,
+        "bytes": 2839,
+        "_preview": "{\"taskId\": \"150\", \"taskType\": \"ticket\", \"intent\": \"ticket.dispatch\", \"goal\": \"预算钳制演练 de99d932\", \"status\": \"CREATED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_classify\", \"action\": \"classify\", \"dependsOn\": {}}, {\"key\": \"s2_route\", \"action\": \"route\", \"dependsOn\": {}}, {\"key\": \"s3_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s4_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s5_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {}, \"version\": \"1\", \"taskType\": \"ticket\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"fb7836c3-89a2-47fe-a0cd-4e137d6cb865\", \"createdAt\": \"2026-12-25 09:22:38\", \"updatedAt\": \"2026-12-25 09:22:38\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"600000\", \"deadlineAt\": \"\", \"costUsed\": \"0.0000\", \"costBudget\": \"100.0000\", \"tokensUsed\": \"0\", \"tokenBudget\": \"200000\"}, \"inputs\": {}, \"steps\": [{\"stepId\": \"615\", \"stepKey\": \"s1_classify\", \"title\": \"工单分类\", \"action\": \"classify\", \"dependsOn\": [], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"616\", \"stepKey\": \"s2_route\", \"title\": \"派单路由\", \"action\": \"route\", \"dependsOn\": [\"s1_classify\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"617\", \"stepKey\": \"s3_execute\", \"title\": \"执行处置\", \"action\": \"execute\", \"dependsOn\": [\"s2_route\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"618\", \"stepKey\": \"s4_critic\", \"title\": \"结果校验\", \"action\": \"critic\", \"dependsOn\": [\"s3_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"619\", \"stepKey\": \"s5_summarize\", \"title\": \"结"
+      }
+    },
+    "negativeBudget": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 156.409,
+      "data": {
+        "taskId": "151",
+        "taskType": "generic",
+        "intent": "generic",
+        "goal": "负预算钳制演练 de99d932",
+        "status": "CREATED",
+        "planVersion": "1",
+        "graph": {
+          "nodes": [
+            {
+              "key": "s1_understand",
+              "action": "understand",
+              "dependsOn": {}
+            },
+            {
+              "key": "s2_execute",
+              "action": "execute",
+              "dependsOn": {}
+            },
+            {
+              "key": "s3_critic",
+              "action": "critic",
+              "dependsOn": {}
+            },
+            {
+              "key": "s4_summarize",
+              "action": "summarize",
+              "dependsOn": {}
+            }
+          ],
+          "inputs": {},
+          "version": "1",
+          "taskType": "generic"
+        },
+        "result": {},
+        "escalation": null,
+        "correlationId": "dc072a61-e600-4865-9d49-ae9a84ce6f67",
+        "createdAt": "2026-12-25 09:22:38",
+        "updatedAt": "2026-12-25 09:22:38",
+        "budgetStatus": "OK",
+        "degraded": false,
+        "budgets": {
+          "timeBudgetMs": "100",
+          "deadlineAt": "",
+          "costUsed": "0.0000",
+          "costBudget": "0.0100",
+          "tokensUsed": "0",
+          "tokenBudget": "100"
+        },
+        "inputs": {},
+        "steps": [
+          {
+            "stepId": "620",
+            "stepKey": "s1_understand",
+            "title": "目标理解",
+            "action": "understand",
+            "dependsOn": [],
+            "status": "PENDING",
+            "attempt": "0",
+            "maxAttempts": "3",
+            "output": {},
+            "critique": {},
+            "error": null,
+            "spanId": null,
+            "durationMs": null,
+            "startedAt": null,
+            "finishedAt": null,
+            "backoffMs": "0",
+            "nextAttemptAt": null,
+            "timeoutMs": "15000",
+            "tokensUsed": "0",
+            "costUsed": "0.0000"
+          },
+          {
+            "stepId": "621",
+            "stepKey": "s2_execute",
+            "title": "执行",
+            "action": "execute",
+            "dependsOn": [
+              "s1_understand"
+            ],
+            "status": "PENDING",
+            "attempt": "0",
+            "maxAttempts": "3",
+            "output": {},
+            "critique": {},
+            "error": null,
+            "spanId": null,
+            "durationMs": null,
+            "startedAt": null,
+            "finishedAt": null,
+            "backoffMs": "0",
+            "nextAttemptAt": null,
+            "timeoutMs": "15000",
+            "tokensUsed": "0",
+            "costUsed": "0.0000"
+          },
+          {
+            "stepId": "622",
+            "stepKey": "s3_critic",
+            "title": "质量校验",
+            "action": "critic",
+            "dependsOn": [
+              "s2_execute"
+            ],
+            "status": "PENDING",
+            "attempt": "0",
+            "maxAttempts": "3",
+            "output": {},
+            "critique": {},
+            "error": null,
+            "spanId": null,
+            "durationMs": null,
+            "startedAt": null,
+            "finishedAt": null,
+            "backoffMs": "0",
+            "nextAttemptAt": null,
+            "timeoutMs": "15000",
+            "tokensUsed": "0",
+            "costUsed": "0.0000"
+          },
+          {
+            "stepId": "623",
+            "stepKey": "s4_summarize",
+            "title": "结果汇总",
+            "action": "summarize",
+            "dependsOn": [
+              "s3_critic"
+            ],
+            "status": "PENDING",
+            "attempt": "0",
+            "maxAttempts": "3",
+            "output": {},
+            "critique": {},
+            "error": null,
+            "spanId": null,
+            "durationMs": null,
+            "startedAt": null,
+            "finishedAt": null,
+            "backoffMs": "0",
+            "nextAttemptAt": null,
+            "timeoutMs": "15000",
+            "tokensUsed": "0",
+            "costUsed": "0.0000"
+          }
+        ]
+      }
+    },
+    "tightBudgetExecute": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 367.196,
+      "data": {
+        "_truncated": true,
+        "bytes": 3238,
+        "_preview": "{\"taskId\": \"152\", \"taskType\": \"ticket\", \"intent\": \"ticket.dispatch\", \"goal\": \"预算超限演练 de99d932\", \"status\": \"WAITING_HUMAN\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_classify\", \"action\": \"classify\", \"dependsOn\": {}}, {\"key\": \"s2_route\", \"action\": \"route\", \"dependsOn\": {}}, {\"key\": \"s3_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s4_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s5_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {}, \"version\": \"1\", \"taskType\": \"ticket\"}, \"result\": {\"error\": \"TOKEN_BUDGET_EXCEEDED\", \"escalation\": \"human_review\", \"tokensUsed\": \"400\", \"tokenBudget\": \"100\", \"budgetStatus\": \"EXCEEDED\"}, \"escalation\": \"budget_exceeded\", \"correlationId\": \"614c9e1e-5c53-4a3e-93c4-6fbbfe98aca9\", \"createdAt\": \"2026-12-25 09:22:39\", \"updatedAt\": \"2026-12-25 09:22:39\", \"budgetStatus\": \"EXCEEDED\", \"degraded\": true, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:39.643599\", \"costUsed\": \"0.0040\", \"costBudget\": \"0.0100\", \"tokensUsed\": \"400\", \"tokenBudget\": \"100\"}, \"inputs\": {}, \"steps\": [{\"stepId\": \"624\", \"stepKey\": \"s1_classify\", \"title\": \"工单分类\", \"action\": \"classify\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_classify\", \"queue\": \"service-desk\", \"action\": \"classify\", \"taskId\": \"152\", \"confidence\": \"0.92\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.92\"}, \"error\": null, \"spanId\": \"sp_5d91c9c641314cfda422\", \"durationMs\": \"48\", \"startedAt\": \"2026-12-25 09:22:39\", \"finishedAt\": \"2026-12-25 09:22:39\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"625\", \"stepKey\": \"s2_route\", \"title\": \"派单路由\", \"action\": \"route\", \"dependsOn\": [\"s1_classify\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"626\", \"stepKey\": \"s3_execute\", \"title\": \"执行处置\", \"action\": \"execute\", \"dependsOn\": [\"s2_route\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"627\", \"stepKey\": \"s4_critic\", \"titl"
+      }
+    },
+    "tightBudgetEndpoint": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 70.779,
+      "data": {
+        "taskId": "152",
+        "status": "WAITING_HUMAN",
+        "budgetStatus": "EXCEEDED",
+        "degraded": true,
+        "tokenBudget": "100",
+        "tokensUsed": "400",
+        "tokensRemaining": "0",
+        "costBudget": "0.0100",
+        "costUsed": "0.0040",
+        "costRemaining": "0.0060",
+        "timeBudgetMs": "60000",
+        "deadlineAt": "2026-12-25 09:23:39",
+        "startedAt": "2026-12-25 09:22:39",
+        "steps": [
+          {
+            "stepKey": "s1_classify",
+            "status": "SUCCEEDED",
+            "attempt": "1",
+            "tokensUsed": "400",
+            "costUsed": "0.0040",
+            "backoffMs": "0",
+            "timeoutMs": "15000"
+          },
+          {
+            "stepKey": "s2_route",
+            "status": "PENDING",
+            "attempt": "0",
+            "tokensUsed": "0",
+            "costUsed": "0.0000",
+            "backoffMs": "0",
+            "timeoutMs": "15000"
+          },
+          {
+            "stepKey": "s3_execute",
+            "status": "PENDING",
+            "attempt": "0",
+            "tokensUsed": "0",
+            "costUsed": "0.0000",
+            "backoffMs": "0",
+            "timeoutMs": "15000"
+          },
+          {
+            "stepKey": "s4_critic",
+            "status": "PENDING",
+            "attempt": "0",
+            "tokensUsed": "0",
+            "costUsed": "0.0000",
+            "backoffMs": "0",
+            "timeoutMs": "15000"
+          },
+          {
+            "stepKey": "s5_summarize",
+            "status": "PENDING",
+            "attempt": "0",
+            "tokensUsed": "0",
+            "costUsed": "0.0000",
+            "backoffMs": "0",
+            "timeoutMs": "15000"
+          }
+        ]
+      }
+    },
+    "deadLettersBeforeReplay": [
+      {
+        "deadId": "22",
+        "taskId": "152",
+        "stepId": "625",
+        "reason": "TOKEN_BUDGET_EXCEEDED",
+        "attempts": "0",
+        "payload": {
+          "reason": "TOKEN_BUDGET_EXCEEDED"
+        },
+        "status": "OPEN",
+        "createdAt": "2026-12-25 09:22:39",
+        "replayedAt": null
+      }
+    ],
+    "replay": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 903.3,
+      "data": {
+        "_truncated": true,
+        "bytes": 4245,
+        "_preview": "{\"taskId\": \"152\", \"taskType\": \"ticket\", \"intent\": \"ticket.dispatch\", \"goal\": \"预算超限演练 de99d932\", \"status\": \"SUCCEEDED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_classify\", \"action\": \"classify\", \"dependsOn\": {}}, {\"key\": \"s2_route\", \"action\": \"route\", \"dependsOn\": {}}, {\"key\": \"s3_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s4_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s5_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {}, \"version\": \"1\", \"taskType\": \"ticket\"}, \"result\": {\"steps\": \"5\", \"actions\": [\"classify\", \"route\", \"execute\", \"critic\", \"summarize\"], \"summary\": \"task 152 succeeded\", \"planVersion\": \"1\"}, \"escalation\": \"budget_exceeded\", \"correlationId\": \"614c9e1e-5c53-4a3e-93c4-6fbbfe98aca9\", \"createdAt\": \"2026-12-25 09:22:39\", \"updatedAt\": \"2026-12-25 09:22:41\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:40.584574\", \"costUsed\": \"0.0250\", \"costBudget\": \"1.0040\", \"tokensUsed\": \"2500\", \"tokenBudget\": \"4400\"}, \"inputs\": {}, \"steps\": [{\"stepId\": \"624\", \"stepKey\": \"s1_classify\", \"title\": \"工单分类\", \"action\": \"classify\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \""
+      }
+    },
+    "tightTaskAfterReplay": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 107.791,
+      "data": {
+        "_truncated": true,
+        "bytes": 4245,
+        "_preview": "{\"taskId\": \"152\", \"taskType\": \"ticket\", \"intent\": \"ticket.dispatch\", \"goal\": \"预算超限演练 de99d932\", \"status\": \"SUCCEEDED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_classify\", \"action\": \"classify\", \"dependsOn\": {}}, {\"key\": \"s2_route\", \"action\": \"route\", \"dependsOn\": {}}, {\"key\": \"s3_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s4_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s5_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {}, \"version\": \"1\", \"taskType\": \"ticket\"}, \"result\": {\"steps\": \"5\", \"actions\": [\"classify\", \"route\", \"execute\", \"critic\", \"summarize\"], \"summary\": \"task 152 succeeded\", \"planVersion\": \"1\"}, \"escalation\": \"budget_exceeded\", \"correlationId\": \"614c9e1e-5c53-4a3e-93c4-6fbbfe98aca9\", \"createdAt\": \"2026-12-25 09:22:39\", \"updatedAt\": \"2026-12-25 09:22:41\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:40.584574\", \"costUsed\": \"0.0250\", \"costBudget\": \"1.0040\", \"tokensUsed\": \"2500\", \"tokenBudget\": \"4400\"}, \"inputs\": {}, \"steps\": [{\"stepId\": \"624\", \"stepKey\": \"s1_classify\", \"title\": \"工单分类\", \"action\": \"classify\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \""
+      }
+    },
+    "timeBudgetDrive1": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 158.481,
+      "data": {
+        "_truncated": true,
+        "bytes": 2869,
+        "_preview": "{\"taskId\": \"153\", \"taskType\": \"generic\", \"intent\": \"live.timeout.drill\", \"goal\": \"时间预算超时演练 de99d932\", \"status\": \"RUNNING\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"5bd336e1-344f-44f7-927a-93dab2c9767a\", \"createdAt\": \"2026-12-25 09:22:42\", \"updatedAt\": \"2026-12-25 09:22:42\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"800\", \"deadlineAt\": \"2026-12-25T09:22:43.294955\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"629\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"153\", \"summary\": \"时间预算超时演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_0d7147eb22de479c8018\", \"durationMs\": \"13\", \"startedAt\": \"2026-12-25 09:22:42\", \"finishedAt\": \"2026-12-25 09:22:42\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"630\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_3f35bb88737e46a99e94\", \"durationMs\": \"13\", \"startedAt\": \"2026-12-25 09:22:42\", \"finishedAt\": \"2026-12-25 09:22:42\", \"backoffMs\": \"100\", \"nextAttemptAt\": \"2026-12-25 09:22:42\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"631\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"632\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\", \"depe"
+      }
+    },
+    "timeBudgetDrive2": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 133.73,
+      "data": {
+        "_truncated": true,
+        "bytes": 2945,
+        "_preview": "{\"taskId\": \"153\", \"taskType\": \"generic\", \"intent\": \"live.timeout.drill\", \"goal\": \"时间预算超时演练 de99d932\", \"status\": \"WAITING_HUMAN\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {\"error\": \"TIME_BUDGET_EXCEEDED\", \"escalation\": \"human_review\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\", \"budgetStatus\": \"EXCEEDED\"}, \"escalation\": \"budget_exceeded\", \"correlationId\": \"5bd336e1-344f-44f7-927a-93dab2c9767a\", \"createdAt\": \"2026-12-25 09:22:42\", \"updatedAt\": \"2026-12-25 09:22:43\", \"budgetStatus\": \"EXCEEDED\", \"degraded\": true, \"budgets\": {\"timeBudgetMs\": \"800\", \"deadlineAt\": \"2026-12-25T09:22:43.294955\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"629\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"153\", \"summary\": \"时间预算超时演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_0d7147eb22de479c8018\", \"durationMs\": \"13\", \"startedAt\": \"2026-12-25 09:22:42\", \"finishedAt\": \"2026-12-25 09:22:42\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"630\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_3f35bb88737e46a99e94\", \"durationMs\": \"13\", \"startedAt\": \"2026-12-25 09:22:42\", \"finishedAt\": \"2026-12-25 09:22:42\", \"backoffMs\": \"100\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"631\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \""
+      }
+    },
+    "backoffDrive1": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 382.115,
+      "data": {
+        "_truncated": true,
+        "bytes": 2867,
+        "_preview": "{\"taskId\": \"154\", \"taskType\": \"generic\", \"intent\": \"live.backoff.drill\", \"goal\": \"指数退避演练 de99d932\", \"status\": \"RUNNING\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"5f6adcdf-773c-4169-b379-1eba09e1565c\", \"createdAt\": \"2026-12-25 09:22:44\", \"updatedAt\": \"2026-12-25 09:22:44\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:44.639081\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"633\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"154\", \"summary\": \"指数退避演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_1378cdc35fed4d758776\", \"durationMs\": \"85\", \"startedAt\": \"2026-12-25 09:22:44\", \"finishedAt\": \"2026-12-25 09:22:44\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"634\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_104a0df123144bc6a007\", \"durationMs\": \"31\", \"startedAt\": \"2026-12-25 09:22:44\", \"finishedAt\": \"2026-12-25 09:22:44\", \"backoffMs\": \"100\", \"nextAttemptAt\": \"2026-12-25 09:22:44\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"635\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"636\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\", \"depend"
+      }
+    },
+    "backoffDrive2": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 172.585,
+      "data": {
+        "_truncated": true,
+        "bytes": 2868,
+        "_preview": "{\"taskId\": \"154\", \"taskType\": \"generic\", \"intent\": \"live.backoff.drill\", \"goal\": \"指数退避演练 de99d932\", \"status\": \"RUNNING\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"5f6adcdf-773c-4169-b379-1eba09e1565c\", \"createdAt\": \"2026-12-25 09:22:44\", \"updatedAt\": \"2026-12-25 09:22:45\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:44.639081\", \"costUsed\": \"0.0120\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"1200\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"633\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"154\", \"summary\": \"指数退避演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_1378cdc35fed4d758776\", \"durationMs\": \"85\", \"startedAt\": \"2026-12-25 09:22:44\", \"finishedAt\": \"2026-12-25 09:22:44\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"634\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"2\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_3a8681189d724d4e8f51\", \"durationMs\": \"37\", \"startedAt\": \"2026-12-25 09:22:45\", \"finishedAt\": \"2026-12-25 09:22:45\", \"backoffMs\": \"200\", \"nextAttemptAt\": \"2026-12-25 09:22:45\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"800\", \"costUsed\": \"0.0080\"}, {\"stepId\": \"635\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"636\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\", \"depen"
+      }
+    },
+    "backoffDrive3": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 520.554,
+      "data": {
+        "_truncated": true,
+        "bytes": 2857,
+        "_preview": "{\"taskId\": \"154\", \"taskType\": \"generic\", \"intent\": \"live.backoff.drill\", \"goal\": \"指数退避演练 de99d932\", \"status\": \"FAILED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {\"error\": \"simulated_tool_failure\", \"escalation\": \"human_review\"}, \"escalation\": \"human_review\", \"correlationId\": \"5f6adcdf-773c-4169-b379-1eba09e1565c\", \"createdAt\": \"2026-12-25 09:22:44\", \"updatedAt\": \"2026-12-25 09:22:45\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:44.639081\", \"costUsed\": \"0.0160\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"1600\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"633\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"154\", \"summary\": \"指数退避演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_1378cdc35fed4d758776\", \"durationMs\": \"85\", \"startedAt\": \"2026-12-25 09:22:44\", \"finishedAt\": \"2026-12-25 09:22:44\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"634\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"FAILED\", \"attempt\": \"3\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_82da7fceb9804e37a008\", \"durationMs\": \"56\", \"startedAt\": \"2026-12-25 09:22:45\", \"finishedAt\": \"2026-12-25 09:22:45\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"1200\", \"costUsed\": \"0.0120\"}, {\"stepId\": \"635\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"636\", \"stepKey\": \"s4_summa"
+      }
+    },
+    "cancelRunning": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 62.142,
+      "data": {
+        "_truncated": true,
+        "bytes": 2783,
+        "_preview": "{\"taskId\": \"155\", \"taskType\": \"generic\", \"intent\": \"live.cancel.drill\", \"goal\": \"取消演练 de99d932\", \"status\": \"CANCELLED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"dff79389-1a40-4794-993f-d4767a7c6220\", \"createdAt\": \"2026-12-25 09:22:46\", \"updatedAt\": \"2026-12-25 09:22:47\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:46.701963\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"637\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"155\", \"summary\": \"取消演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_3e5812b85b2844348186\", \"durationMs\": \"19\", \"startedAt\": \"2026-12-25 09:22:46\", \"finishedAt\": \"2026-12-25 09:22:46\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"638\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_0d8c99779cc84a08b402\", \"durationMs\": \"19\", \"startedAt\": \"2026-12-25 09:22:46\", \"finishedAt\": \"2026-12-25 09:22:46\", \"backoffMs\": \"100\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"639\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"640\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\", \"dependsOn\": [\"s3_critic\"],"
+      }
+    },
+    "executeAfterCancel": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 64.273,
+      "data": {
+        "_truncated": true,
+        "bytes": 2783,
+        "_preview": "{\"taskId\": \"155\", \"taskType\": \"generic\", \"intent\": \"live.cancel.drill\", \"goal\": \"取消演练 de99d932\", \"status\": \"CANCELLED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"dff79389-1a40-4794-993f-d4767a7c6220\", \"createdAt\": \"2026-12-25 09:22:46\", \"updatedAt\": \"2026-12-25 09:22:47\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:23:46.701963\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"637\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"155\", \"summary\": \"取消演练 de99d932\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_3e5812b85b2844348186\", \"durationMs\": \"19\", \"startedAt\": \"2026-12-25 09:22:46\", \"finishedAt\": \"2026-12-25 09:22:46\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"638\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_0d8c99779cc84a08b402\", \"durationMs\": \"19\", \"startedAt\": \"2026-12-25 09:22:46\", \"finishedAt\": \"2026-12-25 09:22:46\", \"backoffMs\": \"100\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"639\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"640\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\", \"dependsOn\": [\"s3_critic\"],"
+      }
+    },
+    "cancelCompletedRejected": {
+      "http": 200,
+      "code": 500,
+      "msg": "[AGENT_CANCEL_FORBIDDEN] 已完成任务不可取消",
+      "ms": 97.199,
+      "data": null
+    }
+  },
+  "observed": {
+    "clampedBudgets": {
+      "tokenBudget": "200000",
+      "costBudget": "100.0000",
+      "timeBudgetMs": "600000"
+    },
+    "backoffMsObserved": [
+      100,
+      200
+    ],
+    "attemptsObserved": [
+      1,
+      2,
+      3
+    ],
+    "driveLatenciesMs": [
+      382.115,
+      172.585,
+      520.554
+    ],
+    "tightTaskId": "152",
+    "timeBudgetTaskId": "153",
+    "backoffTaskId": "154",
+    "cancelTaskId": "155",
+    "doneTaskId": "156"
+  },
+  "dbReadback": {
+    "tasks": [
+      {
+        "task_id": 150,
+        "task_type": "ticket",
+        "goal": "预算钳制演练 de99d932",
+        "status": "CREATED",
+        "max_steps": 30,
+        "token_budget": 200000,
+        "tokens_used": 0,
+        "cost_budget": 100.0,
+        "cost_used": 0.0,
+        "time_budget_ms": 600000,
+        "budget_status": "OK",
+        "degraded": false,
+        "escalation": null,
+        "started_at": null,
+        "deadline_at": null
+      },
+      {
+        "task_id": 151,
+        "task_type": "generic",
+        "goal": "负预算钳制演练 de99d932",
+        "status": "CREATED",
+        "max_steps": 12,
+        "token_budget": 100,
+        "tokens_used": 0,
+        "cost_budget": 0.01,
+        "cost_used": 0.0,
+        "time_budget_ms": 100,
+        "budget_status": "OK",
+        "degraded": false,
+        "escalation": null,
+        "started_at": null,
+        "deadline_at": null
+      },
+      {
+        "task_id": 152,
+        "task_type": "ticket",
+        "goal": "预算超限演练 de99d932",
+        "status": "SUCCEEDED",
+        "max_steps": 5,
+        "token_budget": 4400,
+        "tokens_used": 2500,
+        "cost_budget": 1.004,
+        "cost_used": 0.025,
+        "time_budget_ms": 60000,
+        "budget_status": "OK",
+        "degraded": false,
+        "escalation": "budget_exceeded",
+        "started_at": "2026-12-25 09:22:39",
+        "deadline_at": "2026-12-25 09:23:40"
+      },
+      {
+        "task_id": 153,
+        "task_type": "generic",
+        "goal": "时间预算超时演练 de99d932",
+        "status": "WAITING_HUMAN",
+        "max_steps": 12,
+        "token_budget": 8000,
+        "tokens_used": 800,
+        "cost_budget": 1.0,
+        "cost_used": 0.008,
+        "time_budget_ms": 800,
+        "budget_status": "EXCEEDED",
+        "degraded": true,
+        "escalation": "budget_exceeded",
+        "started_at": "2026-12-25 09:22:42",
+        "deadline_at": "2026-12-25 09:22:43"
+      },
+      {
+        "task_id": 154,
+        "task_type": "generic",
+        "goal": "指数退避演练 de99d932",
+        "status": "FAILED",
+        "max_steps": 12,
+        "token_budget": 8000,
+        "tokens_used": 1600,
+        "cost_budget": 1.0,
+        "cost_used": 0.016,
+        "time_budget_ms": 60000,
+        "budget_status": "OK",
+        "degraded": false,
+        "escalation": "human_review",
+        "started_at": "2026-12-25 09:22:44",
+        "deadline_at": "2026-12-25 09:23:44"
+      },
+      {
+        "task_id": 155,
+        "task_type": "generic",
+        "goal": "取消演练 de99d932",
+        "status": "CANCELLED",
+        "max_steps": 12,
+        "token_budget": 8000,
+        "tokens_used": 800,
+        "cost_budget": 1.0,
+        "cost_used": 0.008,
+        "time_budget_ms": 60000,
+        "budget_status": "OK",
+        "degraded": false,
+        "escalation": null,
+        "started_at": "2026-12-25 09:22:46",
+        "deadline_at": "2026-12-25 09:23:46"
+      },
+      {
+        "task_id": 156,
+        "task_type": "generic",
+        "goal": "完成后取消演练 de99d932",
+        "status": "SUCCEEDED",
+        "max_steps": 12,
+        "token_budget": 8000,
+        "tokens_used": 2100,
+        "cost_budget": 1.0,
+        "cost_used": 0.021,
+        "time_budget_ms": 60000,
+        "budget_status": "OK",
+        "degraded": false,
+        "escalation": null,
+        "started_at": "2026-12-25 09:22:47",
+        "deadline_at": "2026-12-25 09:23:47"
+      }
+    ],
+    "deadLetters": [
+      {
+        "dead_id": 22,
+        "task_id": 152,
+        "reason": "TOKEN_BUDGET_EXCEEDED",
+        "attempts": 0,
+        "status": "REPLAYED",
+        "created_at": "2026-12-25 09:22:39",
+        "replayed_at": "2026-12-25 09:22:40"
+      },
+      {
+        "dead_id": 23,
+        "task_id": 153,
+        "reason": "TIME_BUDGET_EXCEEDED",
+        "attempts": 1,
+        "status": "OPEN",
+        "created_at": "2026-12-25 09:22:43",
+        "replayed_at": null
+      },
+      {
+        "dead_id": 24,
+        "task_id": 154,
+        "reason": "RETRY_EXHAUSTED",
+        "attempts": 3,
+        "status": "OPEN",
+        "created_at": "2026-12-25 09:22:45",
+        "replayed_at": null
+      }
+    ],
+    "perfTaskCount": 30
+  },
+  "assertions": {
+    "oversized_create_ok": true,
+    "token_clamped_to_cap": true,
+    "cost_clamped_to_cap": true,
+    "time_clamped_to_cap": true,
+    "negative_token_clamped_to_min": true,
+    "negative_cost_clamped_to_min": true,
+    "negative_time_clamped_to_min": true,
+    "tight_task_execute_ok": true,
+    "budget_exceeded_turns_waiting_human": true,
+    "tokens_used_exceeds_budget": true,
+    "budget_endpoint_reflects_exceeded": true,
+    "dead_letter_list_ok": true,
+    "token_budget_dead_letter_open": true,
+    "replay_http_ok": true,
+    "replay_extends_budget": true,
+    "replay_task_resumes_to_succeeded": true,
+    "replay_dead_letter_marked_REPLAYED": true,
+    "replayed_rows_counted": true,
+    "time_budget_first_drive_starts_timer": true,
+    "timeout_turns_waiting_human_degraded": true,
+    "time_budget_dead_letter_open": true,
+    "backoff_first_drive_returns_retry_scheduled": true,
+    "backoff_second_drive_returns_retry_scheduled": true,
+    "backoff_values_100_then_200": true,
+    "attempts_observed_1_2_3": true,
+    "third_drive_failed_human_review": true,
+    "retry_exhausted_dead_letter_open_attempts_3": true,
+    "execute_drives_non_blocking": true,
+    "cancel_running_task_ok": true,
+    "execute_after_cancel_noop": true,
+    "completed_task_succeeded_before_cancel": true,
+    "cancel_completed_task_rejected": true,
+    "psql_tasks_readback_ok": true,
+    "psql_oversized_clamped_max_steps_30": true,
+    "psql_tight_replayed_succeeded": true,
+    "psql_timeout_task_waiting_human_degraded": true,
+    "psql_backoff_task_failed": true,
+    "psql_cancel_task_cancelled": true,
+    "psql_done_task_succeeded": true,
+    "psql_dead_letters_three_reasons": true,
+    "psql_token_dead_letter_replayed": true,
+    "psql_perf_30_tasks_persisted": true
+  }
 }

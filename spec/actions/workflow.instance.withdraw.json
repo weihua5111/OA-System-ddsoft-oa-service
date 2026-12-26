@@ -1,0 +1,49 @@
+{
+  "action": "workflow.instance.withdraw",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "撤回流程",
+  "business_definition": "以当前员工身份撤回本人发起的流程实例（写操作，需要审批）",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:step:edit"
+  ],
+  "effects": [
+    "D3WorkflowInstance state mutated by workflow.instance.withdraw",
+    "emit D3WorkflowInstanceWithdrawn",
+    "human confirmation required before execution"
+  ],
+  "dry_run": true,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:step:edit"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.instance.withdraw.input.json",
+  "output_schema": "spec/schema/action/workflow.instance.withdraw.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceWithdrawn"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

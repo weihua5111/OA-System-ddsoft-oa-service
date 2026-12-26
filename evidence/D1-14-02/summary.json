@@ -16,10 +16,94 @@
     "e_sec": "passed",
     "e_trace": "passed"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11401 源码 Token + 实体存在性 + bypass_scan 后硬编码写 e_*.json",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e.json 声明 SHADOW→GRAY→RELEASED→回滚流程，e_trace.json 声称 ≤5min 自动回滚指标对比，无运行产物"
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 在线服务（Bearer 鉴权）+ psql 回读：发布计划 SHADOW→GRAY（40 主体真实分桶）→RELEASED→手动回滚，及指标越界（errorRate/successRate）触发自动回滚并校验 rollbackDueAt≤5min、健康指标不误回滚；自进化提案 SECURITY/内容安全扫描/缺评测拒绝与正常提案人工审批全链路。e_e2e.json / e_trace.json / e_sec.json 为本次真实请求响应与 DB 回读。",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "scripts/ai-native/live_d11402_release.py 真实运行复核（真实 HTTP + psql 回读，2026-12-25）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:21:37+08:00",
+    "endpoint": "/evalops/failures",
+    "dims": {
+      "E2E": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /evalops/failures",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e.json 声明 SHADOW→GRAY→RELEASED→回滚流程，e_trace.json 声称 ≤5min 自动回滚指标对比，无运行产物"
+  },
+  "overclaimResolved": {
+    "at": "2026-12-25T09:20:47+08:00",
+    "original": "e_e2e.json 声明 SHADOW→GRAY→RELEASED→回滚流程，e_trace.json 声称 ≤5min 自动回滚指标对比，无运行产物",
+    "resolution": "e_e2e.json 已由真实发布计划流程（含分桶路由、手动回滚与指标自动回滚）替代静态字面量；e_trace.json 的 ≤5min 指标对比与回滚原因改为真实 reportMetrics 响应/DB 回读；e_sec.json 自进化边界改为真实 HTTP 拒绝/审批实测。",
+    "artifacts": [
+      "evidence/D1-14-02/e_e2e.json",
+      "evidence/D1-14-02/e_trace.json",
+      "evidence/D1-14-02/e_sec.json"
+    ],
+    "assertions": {
+      "A_shadow_created_with_due_at": true,
+      "A_shadow_route_stays_baseline": true,
+      "A_gray_bucket_split_real": true,
+      "A_released_routes_candidate": true,
+      "A_manual_rollback_and_route_baseline": true,
+      "B_auto_rollback_on_metric_regression": true,
+      "C_healthy_metrics_keeps_gray_no_false_rollback": true,
+      "evolution_security_target_rejected": true,
+      "evolution_eval_run_required": true,
+      "evolution_content_scan_blocks_bypass": true,
+      "evolution_human_approval_flow": true,
+      "db_evolution_proposals_persisted": true
+    }
+  },
+  "regradeResolution": {
+    "at": "2026-12-25T09:20:47+08:00",
+    "from": "E-B",
+    "to": "E-A",
+    "basis": "E-E2E 声明维度已真实执行并落盘：发布/回滚/自动回滚真实 HTTP + DB 回读断言全部通过",
+    "script": "scripts/ai-native/live_d11402_release.py",
+    "artifacts": [
+      "evidence/D1-14-02/e_e2e.json",
+      "evidence/D1-14-02/e_trace.json",
+      "evidence/D1-14-02/e_sec.json"
+    ]
+  },
+  "liveEvidence": {
+    "generatedAt": "2026-12-25T09:20:47+08:00",
+    "artifacts": [
+      "e_e2e.json",
+      "e_trace.json",
+      "e_sec.json"
+    ],
+    "script": "scripts/ai-native/live_d11402_release.py",
+    "planIds": {
+      "flowA": 1,
+      "flowB": 2,
+      "flowC": 3
+    },
+    "assertions": {
+      "A_shadow_created_with_due_at": true,
+      "A_shadow_route_stays_baseline": true,
+      "A_gray_bucket_split_real": true,
+      "A_released_routes_candidate": true,
+      "A_manual_rollback_and_route_baseline": true,
+      "B_auto_rollback_on_metric_regression": true,
+      "C_healthy_metrics_keeps_gray_no_false_rollback": true,
+      "evolution_security_target_rejected": true,
+      "evolution_eval_run_required": true,
+      "evolution_content_scan_blocks_bypass": true,
+      "evolution_human_approval_flow": true,
+      "db_evolution_proposals_persisted": true
+    },
+    "notCovered": [
+      "后台 @Scheduled ReleaseRollbackScheduler 到期（+5min）自动扫描未在本次真实等待到点；本轮自动回滚经 POST /releases/{id}/metrics 指标越界真实触发并落库，同时校验 rollbackDueAt 在 5 分钟窗口内",
+      "浏览器 UI E2E 未执行（本卡采用真实 HTTP + DB 回读）",
+      "routeTraffic 尚未接入 PromptSkill/模型路由/Agent 版本解析，仅验证发布计划自身按桶返回 cohort/version"
+    ],
+    "note": "真实 HTTP + psql 回读运行产物（本次重写 e_e2e/e_trace/e_sec）"
+  }
 }

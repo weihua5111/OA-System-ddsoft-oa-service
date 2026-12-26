@@ -8,8 +8,8 @@
   "resources": [
     "D2NoticePolicy"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:notice:list' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'notice:options:query' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无公告选项查询权限",
   "audit": true
 }

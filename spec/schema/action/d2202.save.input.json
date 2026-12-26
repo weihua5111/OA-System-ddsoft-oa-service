@@ -1,14 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "title"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "协同任务标题，必填，不超过300字"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 5000,
+      "description": "协同任务描述，可空，不超过5000字"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

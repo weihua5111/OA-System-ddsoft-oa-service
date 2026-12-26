@@ -1,48 +1,25 @@
 {
-  "check": "E-E2E",
-  "scope": "考试交卷",
-  "executionKind": "JUnit5 behavioral unit test (Mockito) against dual-track invariants",
-  "httpE2e": false,
-  "dbE2e": false,
-  "browserE2e": false,
-  "executed": true,
-  "testClass": "D2ExamLearningActionServiceTest",
-  "tests": 6,
-  "failures": 0,
-  "errors": [],
-  "steps": [
-    {
-      "method": "shouldRejectWithoutPermission",
-      "scenario": "无权限拒绝委派",
-      "ok": true
-    },
-    {
-      "method": "shouldReplayIdempotently",
-      "scenario": "request_key 幂等重放",
-      "ok": true
-    },
-    {
-      "method": "shouldRejectUnsafeInput",
-      "scenario": "空考试会话ID闸门拦截",
-      "ok": true
-    },
-    {
-      "method": "shouldFailClosedWhenDelegateMissing",
-      "scenario": "委派未装配显式失败",
-      "ok": true
-    },
-    {
-      "method": "shouldDelegateAndRecordProjection",
-      "scenario": "委派既有考试服务并写投影/事件",
-      "ok": true
-    },
-    {
-      "method": "shouldQueryTenantScopedProjections",
-      "scenario": "租户范围投影查询",
-      "ok": true
-    }
-  ],
-  "status": "passed",
   "task": "D2-10-02",
-  "verifiedAt": "2026-12-24T21:34:02+08:00"
+  "check": "E-E2E",
+  "status": "passed",
+  "endpoint": "/d2/examlearning/list",
+  "method": "GET",
+  "timestamp": "2026-12-25T00:37:15+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 35.305,
+    "response_bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

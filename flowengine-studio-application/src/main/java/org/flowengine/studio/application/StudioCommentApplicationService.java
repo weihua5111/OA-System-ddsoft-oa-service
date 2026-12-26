@@ -3,13 +3,17 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.domain.model.entity.StudioComment;
+import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.repository.StudioCommentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,6 +30,8 @@ public class StudioCommentApplicationService {
     private final StudioCommentRepository studioCommentRepository;
     /** 评论归属校验统一入口 */
     private final StudioAccessGuard studioAccessGuard;
+    /** 新增评论时校验页面属于指定项目 */
+    private final StudioPageApplicationService studioPageApplicationService;
 
     /**
      * 评论正文长度上限。
@@ -33,6 +39,136 @@ public class StudioCommentApplicationService {
      * 不设上限则评论表可能被粘贴进来的整篇文档撑大，拖慢列表接口。
      */
     private static final int MAX_CONTENT_LENGTH = 2000;
+
+    // ===================== 显式身份入口（AI Action 审批后以申请人身份执行） =====================
+
+    /** 查询项目的评论列表（显式身份 + 项目/页面归属校验）。 */
+    public List<StudioComment> listOwned(String tenantId, Long userId, boolean admin,
+                                         Long projectId, Long pageId) {
+        requireIdentity(tenantId, userId);
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        if (pageId != null) {
+            StudioPage page = studioPageApplicationService.selectOwned(tenantId, userId, admin, pageId);
+            if (!projectId.equals(page.getProjectId())) {
+                throw new ServiceException("页面不属于指定项目");
+            }
+        }
+        return studioCommentRepository.selectListByProject(projectId, pageId);
+    }
+
+    /** 新增评论/回复（显式身份，创建人固定为当前申请人）。 */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioComment addOwned(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                  Long parentId, String nodeId, String content, BigDecimal posX, BigDecimal posY,
+                                  String resolved) {
+        requireIdentity(tenantId, userId);
+        if (projectId == null || pageId == null) {
+            throw new ServiceException("项目ID与页面ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        StudioPage page = studioPageApplicationService.selectOwned(tenantId, userId, admin, pageId);
+        if (!projectId.equals(page.getProjectId())) {
+            throw new ServiceException("页面不属于指定项目");
+        }
+        StudioComment entity = new StudioComment()
+                .setProjectId(projectId)
+                .setPageId(pageId)
+                .setParentId(parentId)
+                .setNodeId(nodeId)
+                .setContent(content)
+                .setPosX(posX)
+                .setPosY(posY)
+                .setResolved(resolved);
+        validateContent(entity.getContent());
+        checkPosition(entity);
+        checkParent(entity);
+        entity.setCreateBy(String.valueOf(userId));
+        entity.setCreateTime(LocalDateTime.now());
+        entity.setUpdateBy(entity.getCreateBy());
+        entity.setUpdateTime(entity.getCreateTime());
+        entity.setDelFlag("0");
+        entity.setResolved(StringUtils.isBlank(entity.getResolved()) ? "0" : entity.getResolved());
+        studioCommentRepository.insert(entity);
+        return entity;
+    }
+
+    /** 更新评论正文/解决状态（显式身份；定位与归属字段不允许修改）。 */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOwned(String tenantId, Long userId, boolean admin, Long id,
+                            String content, String resolved) {
+        requireIdentity(tenantId, userId);
+        if (id == null) {
+            throw new ServiceException("评论ID不能为空");
+        }
+        StudioComment exist = studioCommentRepository.selectById(id);
+        if (exist == null) {
+            throw new ServiceException("评论不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        if (StringUtils.isNotBlank(resolved) && !"0".equals(resolved) && !"1".equals(resolved)) {
+            throw new ServiceException("解决状态取值非法");
+        }
+        if (content == null && StringUtils.isBlank(resolved)) {
+            throw new ServiceException("评论内容与解决状态至少修改一项");
+        }
+        StudioComment patch = new StudioComment()
+                .setId(exist.getId())
+                .setUpdateBy(String.valueOf(userId))
+                .setUpdateTime(LocalDateTime.now());
+        if (content != null) {
+            validateContent(content);
+            patch.setContent(content);
+        }
+        if (StringUtils.isNotBlank(resolved)) {
+            patch.setResolved(resolved);
+        }
+        studioCommentRepository.updateById(patch);
+    }
+
+    /** 批量删除评论（显式身份，全部评论归属校验通过后才执行，避免部分删除）。 */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteOwned(String tenantId, Long userId, boolean admin, List<Long> ids) {
+        requireIdentity(tenantId, userId);
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的评论");
+        }
+        List<Long> distinct = new ArrayList<>();
+        for (Long id : ids) {
+            if (id == null) {
+                throw new ServiceException("评论ID不能为空");
+            }
+            if (!distinct.contains(id)) {
+                distinct.add(id);
+            }
+        }
+        for (Long id : distinct) {
+            StudioComment exist = studioCommentRepository.selectById(id);
+            if (exist == null) {
+                throw new ServiceException("评论不存在或已被删除");
+            }
+            studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        }
+        return studioCommentRepository.deleteByIds(distinct);
+    }
+
+    private static void requireIdentity(String tenantId, Long userId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioCommentApplicationService");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+    }
+
+    private static void validateContent(String content) {
+        if (StringUtils.isBlank(content)) {
+            throw new ServiceException("评论内容不能为空");
+        }
+        if (content.length() > MAX_CONTENT_LENGTH) {
+            throw new ServiceException("评论内容不能超过 " + MAX_CONTENT_LENGTH + " 个字符");
+        }
+    }
 
     // ===================== 查询 =====================
 

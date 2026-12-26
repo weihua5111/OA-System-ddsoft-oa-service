@@ -28,14 +28,22 @@ import org.springframework.stereotype.Service;
 @Service
 public class AiOpenAppService {
 
-    private static final String DEFAULT_SECRET = "ddsoft-oa-workai-embed-v1";
     private static final long TOKEN_TTL_SECONDS = 3600L;
 
     private final AiCapabilityExecutor executor;
     private final AiChatRepository chatRepo;
 
-    @Value("${flowengine.workai.ai-secret:}")
-    private String secret;
+    /**
+     * 嵌入令牌签名密钥。
+     *
+     * <p>刻意<b>不再</b>内置默认常量：旧实现写死 {@code ddsoft-oa-workai-embed-v1}，而
+     * {@link #verifyEmbedToken(String)} 直接信任载荷里的 userId / tenantId——拿到源码的人即可
+     * 伪造任意用户、任意租户的嵌入令牌，等同认证绕过。默认值改由 application.yml 的
+     * {@code flowengine.workai.embed-token-secret} 提供（随源码分发、由 ProdSecretGuard 自检），
+     * 本类只负责「读到空就明确拒绝」，绝不再回退到代码内常量。
+     */
+    @Value("${flowengine.workai.embed-token-secret:}")
+    private String embedTokenSecret;
 
     public AiOpenAppService(AiCapabilityExecutor executor, AiChatRepository chatRepo) {
         this.executor = executor;
@@ -100,8 +108,13 @@ public class AiOpenAppService {
     }
 
     private byte[] sign(String payload) {
+        String key = embedTokenSecret == null ? null : embedTokenSecret.trim();
+        if (key == null || key.isEmpty()) {
+            // 留空不等于「用默认」：空密钥会让 HMAC 退化为任何人可算的常量签名，必须直接拒绝。
+            throw new ServiceException("[AI_OPEN_005] 未配置 flowengine.workai.embed-token-secret"
+                    + "（环境变量 WORKAI_AI_EMBED_SECRET），嵌入令牌拒绝签发与验签");
+        }
         try {
-            String key = secret == null || secret.isBlank() ? DEFAULT_SECRET : secret;
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));

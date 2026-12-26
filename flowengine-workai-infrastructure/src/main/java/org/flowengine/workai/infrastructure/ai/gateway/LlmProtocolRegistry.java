@@ -40,6 +40,15 @@ public class LlmProtocolRegistry {
         String key = type == null || type.isBlank()
                 ? DEFAULT_PROTOCOL
                 : type.trim().toUpperCase(Locale.ROOT);
+        // 历史数据与页面都写 OPENAI（页面表单项），协议实现注册的是 OPENAI_COMPATIBLE：
+        // 两者是同一个兼容协议，此处统一规整，避免存量端点与新建端点连接测试必然失败。
+        if ("OPENAI".equals(key)) {
+            key = DEFAULT_PROTOCOL;
+        }
+        // Anthropic Messages 原生协议别名，便于页面/外部系统按服务端点形式填写
+        if ("ANTHROPIC_MESSAGES".equals(key)) {
+            key = AnthropicProtocol.TYPE;
+        }
         LlmProtocol protocol = protocols.get(key);
         if (protocol == null) {
             String safeType = WaHttpSupport.truncate(WaHttpSupport.sanitizeMessage(type), 60);

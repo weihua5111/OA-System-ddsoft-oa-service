@@ -1,14 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "title",
+    "columnCode"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "资讯标题，必填"
+    },
+    "columnCode": {
+      "type": "string",
+      "minLength": 1,
+      "description": "发布栏目编码，必填（须为信息系统配置中已勾选的发布栏目，否则委派拒绝）"
+    },
+    "content": {
+      "type": "string",
+      "description": "资讯正文，可空；命中脚本注入片段时拒绝"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

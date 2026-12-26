@@ -1,0 +1,222 @@
+{
+  "task": "D1-05-02",
+  "check": "E-SEC 字段/行级越权",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:19+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "fieldLevel": {
+    "adminMask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 9.432,
+      "data": {
+        "fields": {
+          "phone": "<authorized>",
+          "idCard": "<authorized>",
+          "bankCard": "<authorized>",
+          "salary": "<authorized>",
+          "email": "<authorized>",
+          "address": "<authorized>",
+          "title": "<authorized>"
+        },
+        "maskedFields": [],
+        "masked": false
+      }
+    },
+    "normalMask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 9.132,
+      "data": {
+        "fields": {
+          "phone": "***",
+          "idCard": "***",
+          "bankCard": "***",
+          "salary": "***",
+          "email": "***",
+          "address": "***",
+          "title": "<authorized>"
+        },
+        "maskedFields": [
+          "phone",
+          "idCard",
+          "bankCard",
+          "salary",
+          "email",
+          "address"
+        ],
+        "masked": true
+      }
+    },
+    "assertions": {
+      "normal_sensitive_fields_returned_as_stars": true,
+      "admin_not_masked": true
+    }
+  },
+  "rowLevel": {
+    "spoofedResourceRequest": {
+      "permission": "system:config:list",
+      "resource": {
+        "ownerId": 1,
+        "deptId": 1,
+        "dataScope": "ALL",
+        "tenantId": "999999"
+      }
+    },
+    "normalResponse": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 13.29,
+      "data": {
+        "permission": "system:config:list",
+        "allowed": true,
+        "dataScope": "DEPT",
+        "deptId": "103",
+        "roles": [
+          "test1"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "assertions": {
+      "spoof_ignored_dataScope_stays_DEPT": true,
+      "unowned_permission_denied": true
+    }
+  },
+  "unauthorizedApiAttempts": [
+    {
+      "name": "rbac_check_no_token",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "success": false,
+        "ms": 3.086,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "rbac_check_wrong_token",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "success": false,
+        "ms": 6.76,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "roleless_user_rbac_check",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "success": false,
+        "ms": 9.268,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "roleless_user_rbac_mask",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "success": false,
+        "ms": 28.447,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "roleless_user_decisions",
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "success": false,
+        "ms": 8.029,
+        "data": null
+      },
+      "rejected": true
+    }
+  ],
+  "assertions": {
+    "all_unauthorized_api_attempts_rejected": true,
+    "field_level_masking_enforced": true,
+    "row_level_spoof_ineffective": true
+  },
+  "probeUsers": {
+    "normal": {
+      "username": "liveu_4749e9a0cf",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 84.146,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 612
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "livnr_4749e9a0cf",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "success": true,
+        "ms": 89.211,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 612
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "measurement": "真实 HTTP 实测超管/普通用户/无角色用户的 rbac/check、rbac/mask、decisions；记录伪造 resource 与未授权 permission 的真实返回",
+  "notCovered": [
+    "权限配置页前端 E2E：需要前端浏览器，本轮未覆盖"
+  ]
+}

@@ -1,22 +1,25 @@
 {
   "task": "D3-01-01",
+  "check": "E-E2E",
   "status": "passed",
-  "governanceEndpoints": [
-    "/d3/workflow-model/list",
-    "/d3/workflow-model/validate",
-    "/d3/workflow-model/save",
-    "/d3/workflow-model/publish",
-    "/d3/workflow-model/registry",
-    "/d3/workflow-model/render"
-  ],
-  "unitScenarios": [
-    "save valid model + idempotency",
-    "invalid schema rejection",
-    "AI draft publish forbidden",
-    "publish deprecates previous active",
-    "steps/variables registry discovery",
-    "legacy render verbatim",
-    "cross-tenant publish rejected"
-  ],
-  "method": "Mockito 单测 + 端点静态核对；未执行真实 HTTP/浏览器 E2E"
+  "endpoint": "/d3/workflow-model/list",
+  "method": "GET",
+  "timestamp": "2026-12-25T01:19:42+08:00",
+  "authenticated": {
+    "http": 200,
+    "code": 200,
+    "success": true,
+    "latency_ms": 123.81,
+    "response_bytes": 50
+  },
+  "unauthenticated": {
+    "http": 401,
+    "code": null
+  },
+  "assertions": {
+    "authenticated_200": true,
+    "json_envelope": true,
+    "auth_gate_rejects_invalid_token": true
+  },
+  "measurement": "真实 HTTP 调用 8083 Spring Boot 服务 + 无效 token 鉴权拒绝对照"
 }

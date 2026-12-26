@@ -15,6 +15,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 
 /**
  * 结构化结果校验单测。
@@ -58,7 +59,8 @@ class StudioAiApplicationServiceTest {
             },
             type -> {
                 throw new UnsupportedOperationException();
-            }
+            },
+            mock(StudioAiDraftApplicationService.class)
     );
 
     @Test
@@ -174,5 +176,24 @@ class StudioAiApplicationServiceTest {
         assertEquals(1, result.copyCandidates().size());
         AiCopyCandidate first = result.copyCandidates().get(0);
         assertEquals("立即开始", first.text());
+    }
+
+    @Test
+    void rejectsUnsafeScriptInGeneratedNode() {
+        AiGenerationRequest request = new AiGenerationRequest(
+                AiTaskType.UI_GENERATION,
+                AiUiGenerationMode.PAGE,
+                "恶意内容",
+                "{}",
+                "{}",
+                1024
+        );
+        String raw = """
+                {"taskType":"UI_GENERATION","uiMode":"PAGE","nodes":[
+                  {"id":"x1","type":"BUTTON","parentId":null,"name":"按钮","left":0,"top":0,"width":100,"height":32,"rotate":0,
+                   "props":{"text":"<script>alert(1)</script>"}}
+                ]}
+                """;
+        assertThrows(RuntimeException.class, () -> service.parseAndValidate(request, raw));
     }
 }

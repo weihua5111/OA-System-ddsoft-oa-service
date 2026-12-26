@@ -1,0 +1,48 @@
+{
+  "action": "workflow.instance.start",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "发起流程",
+  "business_definition": "以当前员工身份发起一个已发布流程（写操作，需要审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:step:edit"
+  ],
+  "effects": [
+    "D3WorkflowInstance state mutated by workflow.instance.start",
+    "emit D3WorkflowInstanceStarted"
+  ],
+  "dry_run": true,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:step:edit"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.instance.start.input.json",
+  "output_schema": "spec/schema/action/workflow.instance.start.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceStarted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

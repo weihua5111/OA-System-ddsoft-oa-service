@@ -1,0 +1,15 @@
+{
+  "policy": "org.dept.list",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "Dept"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:dept:list'",
+  "require": [],
+  "deny_message": "当前用户缺少权限：system:dept:list，无法执行 org.dept.list",
+  "audit": true
+}

@@ -1,0 +1,48 @@
+{
+  "action": "d50401.indicator.govern",
+  "version": "1.0.0",
+  "object_type": "D5Indicator",
+  "display_name": "治理指标状态与口径",
+  "business_definition": "在人工确认后变更指标启用状态或口径版本，写审计与 Outbox；按 requestKey 幂等",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: indicator:indicator:edit"
+  ],
+  "effects": [
+    "D5Indicator state mutated by d50401.indicator.govern",
+    "emit D5IndicatorGoverned"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 影响预览，正式执行须人工确认与幂等键控制",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "indicator:indicator:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50401.indicator.govern.input.json",
+  "output_schema": "spec/schema/action/d50401.indicator.govern.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5IndicatorGoverned"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

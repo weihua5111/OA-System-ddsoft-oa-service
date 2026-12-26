@@ -1,9 +1,129 @@
 {
   "task": "D1-06-03",
+  "check": "E-PERF Agent Mesh 发现/真实动作委托/协作查询 延迟分布与计数",
+  "runId": "20261225092929-f1b2de",
+  "generatedAt": "2026-12-25T09:29:30+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "03f800e2",
   "status": "passed",
-  "hopLimit": 8,
-  "repeatedEdgeLimit": 2,
-  "blackboardCAS": "expectedVersion check, version increment",
-  "messageDedup": "seenMessages idempotent skip",
-  "index": "tenant_id,status,collab_id DESC"
+  "scope": "real HTTP against live 8083: 30 agent discover + 20 real /action/invoke executions + 10 collab detail reads latency distribution; action gateway call counter delta and psql sys_action_invocation row counts",
+  "httpE2e": true,
+  "dbE2e": true,
+  "executionKind": "real HTTP against live Spring Boot 8083 + psql SELECT readback",
+  "budgets": {
+    "p95Ms": 2000.0,
+    "p99Ms": 4000.0,
+    "basis": "本机共享在线实例（多 worker 并发）客户端观测验收预算，含负载波动余量，非压测容量结论"
+  },
+  "manifestSlo": {
+    "p95Ms": 800,
+    "p99Ms": 2000,
+    "source": "GET /action/manifest/capability.roster slo",
+    "observedP95WithinSlo": true,
+    "observedP99WithinSlo": true,
+    "note": "共享实例客户端观测含排队与并发影响，SLO 对比仅如实记录不作通过门槛"
+  },
+  "samples": {
+    "discover": {
+      "requested": 30,
+      "success": 30,
+      "failures": [],
+      "latencyMs": {
+        "count": 30,
+        "p50": 120.877,
+        "p95": 309.497,
+        "p99": 405.915,
+        "min": 41.98,
+        "max": 405.915
+      }
+    },
+    "invokeCapabilityRoster": {
+      "requested": 20,
+      "success": 20,
+      "failures": [],
+      "latencyMs": {
+        "count": 20,
+        "p50": 109.857,
+        "p95": 745.766,
+        "p99": 745.766,
+        "min": 60.207,
+        "max": 745.766
+      }
+    },
+    "collabDetail": {
+      "requested": 10,
+      "success": 10,
+      "failures": [],
+      "latencyMs": {
+        "count": 10,
+        "p50": 138.383,
+        "p95": 239.358,
+        "p99": 239.358,
+        "min": 65.245,
+        "max": 239.358
+      }
+    }
+  },
+  "counters": {
+    "actionStatsCallsBefore": "313",
+    "actionStatsCallsAfter": "333",
+    "actionStatsCallsDelta": 20.0,
+    "actionStatsDeniedBefore": "43",
+    "actionStatsDeniedAfter": "43",
+    "psqlPerfInvocationRows": {
+      "total": 20,
+      "success_rows": 20,
+      "distinct_keys": 20
+    },
+    "totalHttpCalls": 60,
+    "rateLimit429Retries": 0
+  },
+  "rateLimit": {
+    "source": "UserQuotaInterceptor 单用户令牌桶",
+    "retry429": 0,
+    "pacing": "请求间隔 >=130ms；429 按 Retry-After:1 退避重试并计数，仅计成功请求耗时"
+  },
+  "measurement": "逐次真实调用记录客户端耗时；分位为本次 30/20/10 个成功样本实测；并以 /action/stats calls 增量与 psql 行数交叉核对",
+  "assertions": {
+    "discover_all_30_success": true,
+    "invoke_all_20_success": true,
+    "collab_detail_all_10_success": true,
+    "discover_p95_within_budget": true,
+    "invoke_p95_within_budget": true,
+    "collab_detail_p95_within_budget": true,
+    "discover_p99_within_budget": true,
+    "invoke_p99_within_budget": true,
+    "gateway_stats_calls_delta_covers_invokes": true,
+    "psql_perf_invocations_20_success": true
+  },
+  "statsResponse": {
+    "before": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 103.596,
+      "data": {
+        "calls": "313",
+        "replays": "3",
+        "denied": "43",
+        "avgGatewayOverheadMs": "39.6725",
+        "budgetOverheadRatio": "0.1",
+        "specManifestCount": "196"
+      }
+    },
+    "after": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 118.55,
+      "data": {
+        "calls": "333",
+        "replays": "3",
+        "denied": "43",
+        "avgGatewayOverheadMs": "40.1637",
+        "budgetOverheadRatio": "0.1",
+        "specManifestCount": "196"
+      }
+    }
+  }
 }

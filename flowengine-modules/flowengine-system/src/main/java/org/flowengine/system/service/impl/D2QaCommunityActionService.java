@@ -58,15 +58,16 @@ public class D2QaCommunityActionService implements D2QaCommunityActionPort {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Map<String, Object> aiAnswer(String title, String content, String requestKey) {
+    public Map<String, Object> aiAnswer(String title, String content, Long categoryId, String requestKey) {
         String tenantId = support.requirePermission(PERM_SAVE);
         SysD2AiProjection replay = support.findReplay(tenantId, requestKey);
         if (replay != null) {
             return support.result(support.readJson(replay.getPayloadJson()), replay, true);
         }
         if (content != null && UNSAFE.matcher(content).find()) throw new ServiceException("[D2_QA_CONTENT_UNSAFE] 内容包含不安全片段");
+        if (categoryId == null) throw new ServiceException("[D2_QA_CATEGORY_REQUIRED] 请选择问题分类");
         Map<String, Object> args = new LinkedHashMap<>();
-        args.put("title", title); args.put("content", content);
+        args.put("title", title); args.put("content", content); args.put("categoryId", categoryId);
         args.put("requestKey", requestKey);
         Map<String, Object> delegated = support.delegate(ACTION, tenantId, support.actorId(), args);
         SysD2AiProjection row = support.record(tenantId, support.actorId(), ACTION, title,

@@ -8,7 +8,7 @@
     "component": "src/views/collab-task/workbench/index.vue"
   },
   "components": [
-    { "type": "Table", "source": "collab.task.query", "columns": ["title", "status", "priority", "ownerId", "dueDate"] },
+    { "type": "Table", "source": "collab.task.list", "columns": ["title", "status", "priority", "ownerId", "dueDate"] },
     { "type": "ActionBar", "actions": ["collab.task.create"] },
     { "type": "StatusChip", "source": "collab.task.detail", "field": "status" }
   ],

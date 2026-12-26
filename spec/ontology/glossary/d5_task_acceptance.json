@@ -1,0 +1,13 @@
+{
+  "term": "d5_task_acceptance",
+  "version": "1.0.0",
+  "display_name": "D5 任务验收",
+  "definition": "人工确认后登记任务验收结论并联动任务状态的受控写操作",
+  "metric_refs": [
+    "d5.task.acceptance_pass_rate"
+  ],
+  "related_object_types": [
+    "D5CollabTaskAcceptance"
+  ],
+  "owner": "ai-native-team"
+}

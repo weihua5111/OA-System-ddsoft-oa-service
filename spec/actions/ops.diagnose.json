@@ -1,0 +1,43 @@
+{
+  "action": "ops.diagnose",
+  "version": "1.0.0",
+  "object_type": "OpsDiagnosis",
+  "display_name": "运行诊断",
+  "business_definition": "读取当前节点运行诊断快照（只读）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: monitor:online:list"
+  ],
+  "effects": [],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "monitor:online:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/ops.diagnose.input.json",
+  "output_schema": "spec/schema/action/ops.diagnose.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

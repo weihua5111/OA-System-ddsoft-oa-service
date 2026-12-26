@@ -1,0 +1,15 @@
+suite: d5-task-acceptance-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50201-task-query
+    classic: "/collab-task/workbench"
+    agentAction: d50201.task.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50201-task-ai-breakdown
+    classic: "/collab-task/task/detail/:id"
+    agentAction: d50201.task.ai.breakdown
+    assert: [draft_preview_equal, audit_present, event_present]
+  - id: parity-d50201-task-accept
+    classic: "/collab-task/task/detail/:id"
+    agentAction: d50201.task.accept
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

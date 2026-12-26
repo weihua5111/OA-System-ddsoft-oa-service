@@ -1,0 +1,49 @@
+{
+  "id": "maven-package-gate-20261225",
+  "executedAt": "2026-12-25T03:16:24+08:00",
+  "purpose": "修复 WorkbenchActionServiceTest 旧命名残留后执行全量 Maven package 发布门禁",
+  "snapshot": {
+    "source": "D:\\dev\\ddsoft-oa-service",
+    "buildDir": "C:\\gate-build\\ddsoft-oa-service",
+    "reason": "并行 AI 同时在原仓库运行 Maven 会清理/重编译共享 target，导致瞬时 NoClassDefFoundError；使用隔离源码快照完成可复现门禁"
+  },
+  "command": ".\\mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -T 2 -Dsurefire.rerunFailingTestsCount=1 package -DskipTests=false",
+  "environment": {
+    "JAVA_HOME": "C:\\Program Files\\Java\\jdk-25.0.4.1",
+    "ASSET_IT_FORCE_LOCAL": "true"
+  },
+  "result": {
+    "build": "BUILD SUCCESS",
+    "exitCode": 0,
+    "totalTime": "31:58 min",
+    "reactorModules": 150,
+    "serverJar": {
+      "path": "C:\\gate-build\\ddsoft-oa-service\\flowengine-server\\target\\flowengine-server.jar",
+      "sizeBytes": 217488271,
+      "sha256": "B148FCC43B13FB17E29930E0CE0BA2E52364F9F1DABA8B8D87DA9C14D6757E82"
+    }
+  },
+  "workbenchActionServiceTest": {
+    "className": "org.flowengine.system.service.impl.WorkbenchActionServiceTest",
+    "result": "Tests run: 3, Failures: 0, Errors: 0, Skipped: 0",
+    "coverage": [
+      "applyAiView 非法 JSON 前置拒绝且不触发委派/投影/Outbox",
+      "save 按 tenantId + requestKey 命中幂等投影",
+      "applyAiView 委派真实业务端口、写投影并校验 Outbox eventId/correlationId 与 payload 一致"
+    ]
+  },
+  "flakes": [
+    {
+      "test": "org.flowengine.system.integration.ModelGatewayLocalStubIntegrationTest.timeoutPolicyIsEnforcedAndDegradesWithoutRetry",
+      "run1": "FAILURE: expected <1> but was <0>",
+      "rerun": "PASS",
+      "note": "JUnit5 重跑后通过；整套构建记录 Flakes: 1，未隐藏失败",
+      "resolution": "2026-12-25 已用 CountDownLatch 等待上游请求到达后再断言无重试，并将上游延迟/超时断言窗口调整为 1500ms/1000ms；修复后 8/8 PASS，连续 10 轮 0 失败，见 e_model_gateway_flake_fix.json"
+    }
+  ],
+  "earlierObservedIssues": [
+    "原仓库首次全量构建在 flowengine-database 出现 NoClassDefFoundError，单独重跑 334/334 通过，确认为并行 AI 清理/重编译 target 的瞬时干扰",
+    "隔离快照顺序构建中 OnlyOfficeEngineProbeCrossCheckTest 一次超时相关抖动，单测独立重跑 5/5 通过",
+    "最终门禁使用隔离快照完成，避免其他 AI 构建干扰"
+  ]
+}

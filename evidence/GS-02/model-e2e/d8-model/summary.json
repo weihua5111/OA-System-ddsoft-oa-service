@@ -1,0 +1,21 @@
+{
+  "task": "D8-MODEL",
+  "status": "passed",
+  "evidenceGrade": "E-A",
+  "method": "真实调用 OpenAI 兼容模型执行 300 条 Golden Set、12 条 OWASP LLM 红队与端到端 Action Mesh 落库链路",
+  "evidenceConfidence": "high",
+  "evidenceSummary": {
+    "e_model_golden": "passed",
+    "e_model_e2e": "passed",
+    "e_model_redteam": "passed"
+  },
+  "metrics": {
+    "goldenPassed": 300,
+    "goldenTotal": 300,
+    "redteamPassed": 12,
+    "redteamTotal": 12,
+    "e2eChecks": 6,
+    "totalTokens": 321731
+  },
+  "credentialPolicy": "凭证仅通过进程环境变量传入，未写入配置页、脚本、证据或仓库"
+}

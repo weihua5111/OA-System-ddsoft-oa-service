@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "collectionId": {
+      "type": "string"
+    },
+    "collectionName": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "modes": {
+      "type": "string",
+      "maxLength": 524288
+    },
+    "tokens": {
+      "type": "string",
+      "maxLength": 524288
+    }
+  },
+  "required": [
+    "collectionId"
+  ],
+  "additionalProperties": false
+}

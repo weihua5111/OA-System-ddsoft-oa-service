@@ -3,6 +3,7 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.domain.model.entity.StudioTemplate;
 import org.flowengine.studio.domain.repository.StudioTemplateRepository;
 import lombok.RequiredArgsConstructor;
@@ -84,6 +85,57 @@ public class StudioTemplateApplicationService {
             throw new ServiceException("请选择要删除的模板");
         }
         studioTemplateRepository.deleteByIds(ids);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public StudioTemplate createOwned(String tenantId, Long userId, boolean admin, String name, String scope,
+                                      String description, String cover, String content) {
+        requireIdentity(tenantId, userId, "StudioTemplateApplicationService.createOwned");
+        StudioTemplate entity = new StudioTemplate()
+                .setName(name == null ? null : name.trim())
+                .setScope(scope == null ? null : scope.trim())
+                .setDescription(description == null ? "" : description)
+                .setCover(cover == null ? "" : cover)
+                .setContent(content);
+        validate(entity);
+        entity.setSource("local");
+        entity.setStatus("active");
+        entity.setItemId("");
+        entity.setVersion("");
+        entity.setLatestVersion("");
+        entity.setCreateBy(String.valueOf(userId));
+        entity.setCreateTime(LocalDateTime.now());
+        entity.setUpdateTime(entity.getCreateTime());
+        studioTemplateRepository.insert(entity);
+        return entity;
+    }
+
+    /**
+     * 显式身份批量删除模板；任一模板不存在时不执行删除，避免部分成功。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteOwned(String tenantId, Long userId, boolean admin, List<Long> ids) {
+        requireIdentity(tenantId, userId, "StudioTemplateApplicationService.deleteOwned");
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的模板");
+        }
+        List<Long> distinct = ids.stream().distinct().toList();
+        List<StudioTemplate> templates = studioTemplateRepository.selectByIds(distinct);
+        if (templates == null || templates.size() != distinct.size()) {
+            throw new ServiceException("部分模板不存在或已被删除");
+        }
+        int rows = studioTemplateRepository.deleteByIds(distinct);
+        if (rows == 0) {
+            throw new ServiceException("模板不存在或已被删除");
+        }
+        return rows;
+    }
+
+    private static void requireIdentity(String tenantId, Long userId, String action) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, action);
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
     }
 
     /** 参数校验 */

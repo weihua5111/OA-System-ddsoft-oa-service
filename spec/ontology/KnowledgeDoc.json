@@ -1,0 +1,42 @@
+{
+  "object_type": "KnowledgeDoc",
+  "version": "1.0.0",
+  "display_name": "知识文档",
+  "module": "flowengine-system",
+  "primary_key": "doc_id",
+  "tenant_scoped": true,
+  "sensitive_level": "CONFIDENTIAL",
+  "properties": [
+    {
+      "name": "docId",
+      "type": "Long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "knowledge.search"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_knowledge_doc"
+}

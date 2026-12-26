@@ -1,0 +1,132 @@
+{
+  "task": "D1-05-02",
+  "check": "E-E2E rbac/check + rbac/mask 真实 HTTP 实测（超管 vs 普通用户）",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:48:19+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "admin": {
+    "rbacCheck": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 8.192,
+      "data": {
+        "permission": "system:config:list",
+        "allowed": true,
+        "dataScope": "ALL",
+        "deptId": "103",
+        "roles": [
+          "superadmin"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "mask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 9.432,
+      "data": {
+        "fields": {
+          "phone": "<authorized>",
+          "idCard": "<authorized>",
+          "bankCard": "<authorized>",
+          "salary": "<authorized>",
+          "email": "<authorized>",
+          "address": "<authorized>",
+          "title": "<authorized>"
+        },
+        "maskedFields": [],
+        "masked": false
+      }
+    },
+    "getInfoHttp": {
+      "http": 200
+    }
+  },
+  "normalUser": {
+    "username": "liveu_4749e9a0cf",
+    "rbacCheck_owned": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 13.29,
+      "data": {
+        "permission": "system:config:list",
+        "allowed": true,
+        "dataScope": "DEPT",
+        "deptId": "103",
+        "roles": [
+          "test1"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "rbacCheck_unowned": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 9.064,
+      "data": {
+        "permission": "monitor:online:list",
+        "allowed": false,
+        "dataScope": "DEPT",
+        "deptId": "103",
+        "roles": [
+          "test1"
+        ],
+        "frontendHiddenNotBoundary": true
+      }
+    },
+    "mask": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 9.132,
+      "data": {
+        "fields": {
+          "phone": "***",
+          "idCard": "***",
+          "bankCard": "***",
+          "salary": "***",
+          "email": "***",
+          "address": "***",
+          "title": "<authorized>"
+        },
+        "maskedFields": [
+          "phone",
+          "idCard",
+          "bankCard",
+          "salary",
+          "email",
+          "address"
+        ],
+        "masked": true
+      }
+    },
+    "getInfo": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功"
+    }
+  },
+  "assertions": {
+    "admin_rbac_allowed_dataScope_ALL": true,
+    "admin_mask_not_masked": true,
+    "normal_user_rbac_owned_allowed_dataScope_DEPT": true,
+    "normal_user_unowned_permission_denied": true,
+    "normal_user_mask_masks_six_sensitive_fields": true,
+    "normal_user_spoofed_resource_ignored": true,
+    "unauthorized_api_attempts_rejected": true
+  },
+  "notCovered": [
+    "E-E2E 权限配置页：需要前端浏览器操作页面，本轮服务端只做 API 实测，权限配置页 E2E 本轮未覆盖"
+  ],
+  "measurement": "真实 HTTP 调用 POST /policy/kernel/rbac/check 与 POST /policy/kernel/rbac/mask，对比超管(admin)与普通用户(role test1)返回"
+}

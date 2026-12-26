@@ -1,0 +1,59 @@
+{
+  "id": "d4-d7-baseline-scan-20261225",
+  "scannedAt": "2026-12-25",
+  "decision": "D4-D7 deferred; no v5 task checkboxes flipped",
+  "method": "源码目录扫描：统计 src/main/java、*Controller.java、@(Get|Post|Put|Delete|Patch)Mapping 与 src/test/java 测试类数量，未运行业务回归",
+  "domains": [
+    {
+      "domain": "D4",
+      "modules": ["crm", "partner", "admin(合同相关)", "community(合同相关)"],
+      "moduleCount": 8,
+      "mainJava": 2268,
+      "controllers": 138,
+      "endpoints": 886,
+      "testClasses": 240,
+      "keyGaps": ["合同能力分散在 admin/community/hr，无独立合同域", "伙伴域范围大，正式产品边界与跨模块关系未冻结"]
+    },
+    {
+      "domain": "D5",
+      "modules": ["pm", "oaproject", "okr", "indicator", "dataquery"],
+      "moduleCount": 20,
+      "mainJava": 1150,
+      "controllers": 92,
+      "endpoints": 571,
+      "testClasses": 139,
+      "keyGaps": ["pm 与 oaproject 两套项目任务能力并存，主从关系未定", "oaproject 32 Controller 仅 13 测试类，indicator 10 Controller 仅 9 测试类", "指标与经营分析依赖上游数据口径，应最后启动"]
+    },
+    {
+      "domain": "D6",
+      "modules": ["hr", "meeting", "reservation"],
+      "moduleCount": 12,
+      "mainJava": 1156,
+      "controllers": 85,
+      "endpoints": 452,
+      "testClasses": 148,
+      "keyGaps": ["meeting 9 Controller 当前未检出测试类", "reservation 涉及支付/凭证/门禁/外部预约，外部边界未冻结", "薪资/考勤规则需先冻结"]
+    },
+    {
+      "domain": "D7",
+      "modules": ["asset"],
+      "moduleCount": 4,
+      "mainJava": 720,
+      "controllers": 29,
+      "endpoints": 247,
+      "testClasses": 7,
+      "keyGaps": ["720 主代码 Java 文件仅 7 测试类，与 247 端点复杂度不匹配", "DCIM/ITSM 状态机、SLA 与跨资产/合同/采购/项目联动未冻结"]
+    }
+  ],
+  "readinessGate": [
+    "核心表结构与迁移冻结",
+    "状态机/审批/权限/租户隔离稳定并有真实回归",
+    "领域应用服务入口稳定，AI 不直连 DB",
+    "对象/Action/Event/Policy 唯一来源确认",
+    "核心页面主链路真实 HTTP/DB 回归通过且 P0/P1 清零",
+    "核心 Controller 测试覆盖与规模匹配",
+    "跨模块主从关系确定",
+    "产品范围与旧模块保留/合并/下线边界确认"
+  ],
+  "recommendedOrderAfterReady": ["D4/D6", "D7", "D5"]
+}

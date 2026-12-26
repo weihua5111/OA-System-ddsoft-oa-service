@@ -1,0 +1,46 @@
+{
+  "action": "meeting.participant.list",
+  "version": "1.0.0",
+  "object_type": "D2Meeting",
+  "display_name": "会议参与人",
+  "business_definition": "查看有权限会议的参与人及回执",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "meeting_admin"
+  ],
+  "permissions": [
+    "portal:layout:query"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/meeting.participant.list.input.json",
+  "output_schema": "spec/schema/action/meeting.participant.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

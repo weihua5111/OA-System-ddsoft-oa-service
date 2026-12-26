@@ -1,7 +1,10 @@
 {
   "task": "D1-06-01",
   "status": "passed",
+  "generatedAt": "2026-12-25T09:18:34+08:00",
+  "runId": "20261225091810-20fed3",
   "adr": "docs/adr/ADR-AGENT-001-task-state-machine.md",
+  "adrExists": true,
   "taskStates": [
     "CREATED",
     "RUNNING",
@@ -16,5 +19,31 @@
     "WAITING_HUMAN",
     "SUCCEEDED",
     "FAILED"
-  ]
+  ],
+  "runtimeObserved": {
+    "taskStatesPersisted": [
+      "CANCELLED",
+      "CREATED",
+      "FAILED",
+      "SUCCEEDED"
+    ],
+    "taskStatesSeenInHttpResponses": [
+      "CANCELLED",
+      "CREATED",
+      "FAILED",
+      "RUNNING",
+      "SUCCEEDED"
+    ],
+    "stepStatesSeen": [
+      "SUCCEEDED"
+    ],
+    "retryScheduledObserved": true,
+    "failureEscalation": "human_review",
+    "deadLetterReason": "RETRY_EXHAUSTED"
+  },
+  "assertions": {
+    "adr_document_present": true,
+    "observed_created_running_succeeded": true,
+    "observed_failed_and_cancelled": true
+  }
 }

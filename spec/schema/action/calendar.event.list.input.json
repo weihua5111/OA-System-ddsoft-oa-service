@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "startDate": {
+      "type": "string",
+      "description": "起始日期 yyyy-MM-dd，可空"
+    },
+    "endDate": {
+      "type": "string",
+      "description": "结束日期 yyyy-MM-dd，可空"
+    },
+    "limit": {
+      "type": "integer",
+      "description": "最多返回条数，默认10，最大30",
+      "minimum": 1,
+      "maximum": 30
+    }
+  },
+  "additionalProperties": false
+}

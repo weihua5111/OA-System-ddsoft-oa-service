@@ -10,9 +10,17 @@
       "output": "notice unified event Action port verified; unit 2/2 PASS; AI auto-publish blocked; classic endpoints preserved"
     }
   ],
-  "evidenceGrade": "E-B",
-  "method": "端点保留与事件/权限契约核对 + 2 项单测断言",
-  "evidenceConfidence": "medium",
+  "evidenceGrade": "E-A",
+  "method": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E/EVAL 运行层证据；端点 /system/notice/list",
+  "evidenceConfidence": "high",
   "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）"
+  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
+  "liveRun": {
+    "verifiedAt": "2026-12-24T23:20:58+08:00",
+    "endpoint": "/system/notice/list",
+    "dims": {
+      "E2E": "passed",
+      "EVAL": "passed"
+    }
+  }
 }

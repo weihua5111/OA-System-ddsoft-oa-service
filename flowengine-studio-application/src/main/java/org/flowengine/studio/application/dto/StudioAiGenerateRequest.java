@@ -13,6 +13,8 @@ public class StudioAiGenerateRequest {
     private String taskType;
     /** PAGE | LAYOUT；仅 UI 任务使用 */
     private String uiMode;
+    /** 目标页面ID（可选）；UI 生成传入时自动保存草稿并返回差异预览 */
+    private Long pageId;
     private String prompt;
     private String pageContext;
     private String selectionContext;

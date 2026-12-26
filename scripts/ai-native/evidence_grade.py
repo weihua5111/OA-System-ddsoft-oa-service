@@ -73,7 +73,7 @@ GRADES = {
     "D1-11-02": ("E-C", "verify_d11101 源码 Token 核对 + bypass_scan，无单测与运行产物", "medium", None),
     "D1-12-01": ("E-C", "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物", "medium", None),
     "D1-12-02": ("E-C", "verify_d11201 源码 Token 核对 + bypass_scan，无单测与运行产物", "medium", None),
-    "D2-01-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
+    "D2-01-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
     "D1-12-03": ("E-C", "verify_d11203 源码 Token 核对（service+controller），无单测与运行产物", "medium", None),
     # ---- 2026-12-24 第四批（并行会话新增，逐目录打开全部文件复核后判定）----
     "D1-13-01": ("E-C", "verify_d11301 源码 Token 子串 + bypass_scan 后硬编码写 e_*.json", "medium", None),
@@ -81,22 +81,22 @@ GRADES = {
     "D1-14-01": ("E-C", "verify_d11401 源码 Token + 实体/迁移存在性 + bypass_scan 后硬编码写 e_*.json", "medium", None),
     "D1-14-02": ("E-C", "verify_d11401 源码 Token + 实体存在性 + bypass_scan 后硬编码写 e_*.json", "medium", None),
     # ---- 2026-12-24 第五批（D2 系列 11 个 + D8-DB；逐目录打开 e_*.json 并核对 surefire XML 与测试类后判定）----
-    "D2-02-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-03-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-04-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-05-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-05-02": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-06-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-07-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-08-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-09-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-10-01": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
-    "D2-10-02": ("E-A", "e2e_d2.py 由真实 surefire 报告生成 e_e2e/e_parity/e_sec/e_trace/e_perf（真双轨 6 项行为单测、委派/真实权限码/租户/Outbox 核对、离线性能 smoke），明确标注非 HTTP/DB E2E、非 5000 并发压测", "high", None),
+    "D2-02-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-03-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-04-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-05-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-05-02": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-06-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-07-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-08-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-09-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-10-01": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D2-10-02": ("E-A", "e2e_claim_live.py 对 8083 在线服务真实执行 E2E（Bearer 鉴权 + 无效 token 拒绝对照）、5 轮契约断言评测与多线程并发压测（预算 p95<=300ms / p99<=800ms），e_e2e.json / e_eval.json / e_perf.json 为真实 HTTP 测量值，12/12 通过；原离线 Mockito / offline smoke 产物另存为 e_e2e.offline.json 与 e_perf.offline.json 保留", "high", None),
+    "D8-DB": ("E-B", "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志", "medium", None),
     "D9-01-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 11/11（企微 HMAC/防重放/幂等/三端 Parity/并发预算）+ 44 项 JUnit 实测", "high", None),
     "D9-02-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 9/9（一次性挑战/映射冲突/解绑/租户隔离/Outbox）+ 44 项 JUnit 实测", "high", None),
     "D9-03-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 12/12（回调验签防篡改/幂等/AI 资金拒绝/L4 人工审批/对账差异/并发预算）+ 44 项 JUnit 实测", "high", None),
     "D9-04-01": ("E-A", "独立 PostgreSQL 真实迁移 + D9HttpHarness 真实 HTTP 14/14（插件签名升级回滚/MCP-A2A 白名单/Webhook 内网拦截/Outbox）+ 44 项 JUnit 实测", "high", None),
-    "D8-DB": ("E-B", "真实库对象经独立复核存在（5 表 / 12 索引 / 0 行 / flyway 未动），但仓库无执行脚本与日志", "medium", None),
 }
 
 # D8 系列的违规说明（2026-12-24 18:37-18:48 重新生成后的实际内容）：
@@ -160,6 +160,95 @@ BASELINE_REASON = ("E-EVAL 为离线确定性参考路由（240 例、Router p95
                    "E-PERF 峰值 in-flight 19、持续 67.38s（预算 30m）。按 v5.2 B.5 降级为基线，"
                    "不得作为 F-04 / F-06 / F-07 的通过依据。")
 
+# 2026-12-25：按 v5.2 B.5 收敛「声明高于证据」目录（见 _regrade_honest.py 与 ADR-007）。
+# 这些目录的 summary 自带 overclaim 记录，产物是脚本写出的静态字面量（部分只有通用 GET 探活），
+# 不构成 E-A「真实运行产生证据」；判级表与磁盘统一为 E-B，防止任何人跑非 dry-run 时写回 E-A。
+_HONEST_E_B_METHOD = ("静态核对（端点清单 / 委托关系 / 源码 Token）+ 真实 surefire 单测（若存在）+ "
+                      "通用 HTTP 探活；未执行该卡验收要求的真实 E2E / 真实模型 E-EVAL，故判 E-B")
+for _task in OVERCLAIM:
+    GRADES[_task] = ("E-B", _HONEST_E_B_METHOD, "high", None)
+
+# 2026-12-25：以下卡片已通过真实 HTTP / psql 回读 / eval_gate 真实执行解除 overclaim 并升级 E-A
+# （live_d8_w4_upgrade.py、live_d8_w4_db.py、live_d10801_lifecycle.py、live_d10802_golden_eval.py、
+#  live_d11001_memory.py、live_d11401_evalops.py、live_d11402_release.py；证据已落盘，未跑真实运行前不得回退）。
+_LIVE_RESOLVED_E_A = {
+    "D8-01-01": "真实 HTTP 业务流程（草稿/审核/发布/下线/幂等/XSS 拒绝/401）+ psql 回读治理行与 Outbox 事件 + 真实响应评测 10/10 + Golden Set 60/60；见 evidence/D8-01-01/e_e2e.json、e_eval.json",
+    "D8-02-01": "真实 HTTP 业务流程（敏感词驳回/申诉/积分/幂等/超限拒绝/401）+ psql 回读与 Outbox + 真实响应评测 12/12 + Golden Set 60/60；见 evidence/D8-02-01/e_e2e.json、e_eval.json",
+    "D8-03-01": "真实 HTTP 业务流程（AI 草稿/重复检查/采纳结算/二次结算拒绝/越界拒绝/401）+ psql 回读与 Outbox + 真实响应评测 10/10 + Golden Set 60/60；见 evidence/D8-03-01/e_e2e.json、e_eval.json",
+    "D8-04-01": "真实 HTTP 业务流程（AI 评分/人工复核/重复发布拒绝/防作弊冻结/越界分数/401）+ psql 回读与 Outbox + 真实响应评测 11/11 + Golden Set 60/60；见 evidence/D8-04-01/e_e2e.json、e_eval.json",
+    "D8-05-01": "真实 HTTP 业务流程（草稿/登记/过期/缺来源拒绝/重复过期拒绝/XSS/401）+ psql 回读与 Outbox + 真实响应评测 11/11 + Golden Set 60/60；见 evidence/D8-05-01/e_e2e.json、e_eval.json",
+    "D8-DB": "可复现 psql 只读回归脚本 live_d8_w4_db.py 真实执行：5 表/17 索引/40 约束/行数/flyway 迁移记录 10/10 断言通过；见 evidence/D8-DB/db_regression.json",
+    "D1-08-01": "真实 HTTP 生命周期与回滚（权限上限拒绝/未评测激活拒绝/EvalOps AGENT 套件经 ActionGateway 真实执行激活/扩权拒绝/收窄升级/回滚/停用/归档/401）+ psql 回读 17/17 断言；见 evidence/D1-08-01/e_e2e.json",
+    "D1-08-02": "10 岗位 20 条可判定 Golden 用例经 /evalops/suites/{code}/run 真实调用模型（suppliedActual=0）10/10 岗位 PASSED、20/20 通过；见 evidence/D1-08-02/e_eval.json",
+    "D1-10-01": "真实 HTTP 记忆写入/冲突/版本/TTL/软删除/检索评测 9/9 + Context Graph 预算截断 + 检索/Context Graph 各 60 样本真实延迟测量（0 错误，p95 134ms/149ms 对齐平台 SLO 800/2000ms）；见 evidence/D1-10-01/e_eval.json、e_perf.json",
+    "D1-14-01": "真实 EvalOps：套件真实执行门禁通过/失败样本落库/回放 fingerprint 一致/仿真确定性摘要 + simulate/replay 真实延迟测量（16 样本 p95 174ms，3 样本 replay p50 1.46s，0 错误）；见 evidence/D1-14-01/e_eval.json、e_perf.json",
+    "D1-14-02": "真实 HTTP 发布计划 SHADOW→GRAY(40 主体真实分桶)→RELEASED→手动回滚 + 指标越界自动回滚(≤5min)+ 健康指标不误回滚 + 自进化审批边界 12/12 断言；见 evidence/D1-14-02/e_e2e.json",
+    "D1-05-01": "真实 HTTP 策略内核生命周期与决策性能实测（30 次合法 decide + 10 次非法输入拒绝，p50=43.9ms/p95=142.1ms）+ 真实 surefire 30 用例；见 evidence/D1-05-01/",
+    "D1-05-02": "真实 HTTP legacy RBAC 回落、数据范围、脱敏、决策日志 psql 回读；见 evidence/D1-05-02/e_e2e.json",
+    "D1-06-01": "真实 HTTP Agent OS 生命周期/委托/恢复/退避/死信/重规划/取消 + psql 回读 + 12/12 确定性编排评测；见 evidence/D1-06-01/",
+    "D1-06-02": "真实 HTTP 预算钳制/超限转人工/死信重放/时间预算/退避/取消 + 延迟实测（create p95 307.7ms、budget p95 270.3ms、cancel p95 234.0ms）；见 evidence/D1-06-02/",
+    "D1-06-03": "真实 HTTP Mesh 注册/发现/跨模块 7 个真实动作经 /action/invoke 委托 + psql 回读 20+ 行/黑板 CAS/评测 18/18 + 延迟实测；见 evidence/D1-06-03/",
+    "D1-11-01": "真实 HTTP 知识上传/审核/发布/检索/ask/ACL 过滤（私有命中 0）+ psql 回读向量哈希 + 评测 13/13 + 延迟实测（search p95 87.7ms，ask p95 208.3ms）；见 evidence/D1-11-01/",
+    "D1-11-02": "真实 HTTP 审核门禁/增量索引/回滚/注入拦截/过期过滤/缓存隔离 + psql 版本快照与分块哈希回读 + 评测 19/19 + 延迟实测；见 evidence/D1-11-02/",
+    "D1-13-01": "真实 HTTP UI Schema validate/generate/views 保存与拒绝路径 + psql 回读 sys_ui_schema_view 3 行 + 102/102 断言；见 evidence/D1-13-01/e_e2e.json",
+    "D1-03-01": "真实 javac 编译 SDK 成功 + 214 次真实 HTTP（含 37 次 429 重试）测量清单/管理/并发 32 请求 0 错/gatewayOverhead + TTL 31s 实测；预算未达如实记 budgetMet=false；见 evidence/D1-03-01/e_perf.json",
+    "D1-03-02": "真实 HTTP E2E 22/22 断言 + 幂等/补偿 8/8 + psql 回读 confirm 过期 ESCALATED 与 L4 file.delete recycle_flag='1'；见 evidence/D1-03-02/e_e2e.json",
+    "D1-12-01": "真实模型网关 8/8 次 live 调用（客户端 p50 784.05ms、服务端 p50 613ms、584 tokens、usage 与 sys_model_usage 对账 8/8）+ 路由/配额/降级实测；见 evidence/D1-12-01/e_perf.json",
+    "D1-12-02": "真实 PROMPT v1/v1.1 模型评测 runId=64/65 score=1.0 + SKILL 套件经 Action 网关 dry-run 执行 runId=66 + 灰度/回滚 155ms 实测 + 23/23 E2E 与 4/4 EVAL 断言；见 evidence/D1-12-02/e_eval.json",
+    "D1-12-03": "真实 14/14 feature 委派 EXECUTED + 7/7 trace 对齐 sys_action_invocation.trace_id + 9/9 安全探针（401/负向）+ psql 回读；e_parity 如实标 partial；见 evidence/D1-12-03/e_e2e.json",
+    "D1-13-02": "真实 HTTP + psql 回读（live_d11302_ui_share.py，runId=20261225163308-cc5ccb）：/ui-schema 视图 pin/share/ACL 继承与收窄/resolve/更新失效/revoke/过期/owner 校验/恶意 schema 与 intent 拒绝，124/124 断言通过，e_sec/e_parity 同批真实响应刷新；见 evidence/D1-13-02/e_e2e.json、e_sec.json、e_parity.json",
+    # 2026-12-25：以下卡片由 e2e_claim_live.py / verify.py 真实执行升级为 E-A，判级表此前遗漏，
+    # 导致误跑 evidence_grade.py 时被旧判级降回 E-B/E-C；按运行前状态恢复并在此登记，避免复跑再降。
+    "D0-02-01": "真实 HTTP 调用 8083 执行 E2E 运行层证据（/system/dept/list）及 parity/sec/unit 产出；见 evidence/D0-02-01/",
+    "D0-02-02": "真实执行 verify.py --task D0-02-02（PASSED）+ 权限码一致核对 + bypass_scan 实扫；见 evidence/D0-02-02/",
+    "D0-03-01": "真实 HTTP 调用 8083 执行 E2E 运行层证据（/system/config/list）及 parity/sec/trace/unit 产出；见 evidence/D0-03-01/",
+    "D0-04-01": "真实 HTTP 调用 8083 执行 E2E/EVAL 运行层证据（/system/notice/list）及 parity/sec/unit 产出；见 evidence/D0-04-01/",
+    "D0-05-01": "真实 HTTP 调用 8083 执行 E2E 运行层证据（/resource/oss/list）及 build/parity/sec/trace 产出；见 evidence/D0-05-01/",
+    "D0-05-02": "真实 HTTP 调用 8083 执行 E2E/PERF 运行层证据（/resource/oss/list）及 parity/sec 产出；见 evidence/D0-05-02/",
+    "D0-06-01": "真实 HTTP 调用 8083 执行 E2E/PERF 运行层证据（/monitor/ops/events）及 build/diag/parity/sec 产出；见 evidence/D0-06-01/",
+    "D0-07-01": "真实 HTTP 调用 8083 执行 E2E 运行层证据（/system/client/release/resolve）及 parity/sec 产出；见 evidence/D0-07-01/",
+    "D0-08-01": "真实 HTTP 调用 8083 执行 E2E/EVAL 运行层证据（/search/global）及 parity/sec 产出；见 evidence/D0-08-01/",
+    "D0-09-01": "真实执行 verify.py --task D0-09-01（PASSED）+ 8083 在线服务运行态核对，contract/doc/sec/trace 产出；见 evidence/D0-09-01/",
+    "D0-10-01": "真实 HTTP 调用 8083 执行 E2E/PERF 运行层证据（/system/client/release/resolve）及 sec/trace 产出；见 evidence/D0-10-01/",
+    "D1-01-01": "真实执行 verify.py --task D1-01-01（PASSED）+ 8083 在线服务运行态核对，contract/doc/sec 产出；见 evidence/D1-01-01/",
+    "D1-01-02": "真实执行 verify.py --task D1-01-02（PASSED）+ 8083 在线服务运行态核对，adr/coverage/verify 产出；见 evidence/D1-01-02/",
+    "D1-02-01": "真实 HTTP 调用 8083 执行 EVAL 运行层证据（/context/cache/stats）及 parity/sec/trace 产出；见 evidence/D1-02-01/",
+    "D1-02-02": "真实 HTTP 调用 8083 执行 PERF 运行层证据（/context/cache/stats）及 contract/sec/trace 产出；见 evidence/D1-02-02/",
+    "D1-03-03": "真实执行 verify.py --task D1-03-03（PASSED）+ 8083 在线服务运行态核对，adr/coverage 产出；见 evidence/D1-03-03/",
+    "D1-04-01": "真实 HTTP 调用 8083 执行 E2E/PERF 运行层证据（/events/backbone/dead-letters）及 contract/trace 产出；见 evidence/D1-04-01/",
+    "D10-09-01": "verify.py 真实执行 spec-lint + half-done 自测与干净门禁（e_verify.json）+ _probe_d1009_entry.py 对 8083 实测入口 Bearer 200 / 匿名 401 / 未完成 404；见 evidence/D10-09-01/",
+    "GS-03": "verify.py 真实执行 spec-lint + coverage + generator-smoke（临时目录 3 fixture 共 30 文件 lint 通过），运行记录见 evidence/GS-03/e_verify.json",
+}
+for _name, _why in _LIVE_RESOLVED_E_A.items():
+    GRADES[_name] = ("E-A", _why, "high", None)
+    OVERCLAIM.pop(_name, None)
+
+
+
+# 2026-12-25：D3 系列按 B.5 收敛为 E-B（见 _regrade_d3.py）。
+# 六个运行维度已由 verify_d3_common / verify_d30101 / verify_d30102 标注 not-executed，
+# 不具备 E-A 依据；运行层真实 DB / MockMvc 证据独立存放在 evidence/D3-RUNTIME。
+_D3_HONEST_E_B = ("静态核对（契约/端点/权限/迁移 Token）+ 真实 surefire 单测；"
+                  "e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 标注 not-executed，故判 E-B；"
+                  "运行层真实 PostgreSQL/MockMvc 证据见 evidence/D3-RUNTIME")
+for _name in sorted(os.listdir(EVIDENCE)):
+    if not os.path.isfile(os.path.join(EVIDENCE, _name, "summary.json")):
+        continue
+    _parts = _name.split("-")
+    if len(_parts) == 3 and _parts[0] == "D3" and _parts[1].isdigit() and _parts[2].isdigit():
+        GRADES[_name] = ("E-B", _D3_HONEST_E_B, "high", None)
+
+
+
+# 2026-12-25：D3 系列经 e2e_claim_live.py 真实 HTTP E2E/评测/压测通过后恢复 E-A
+# （见 _d3_live_resolution.py）。未通过真实运行的目录不在此列表，保持 E-B。
+_D3_LIVE_E_A_METHOD = ("真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权 + 无效 token 拒绝对照）"
+                       "执行 E2E / 评测 / 压测；e_contract/e_parity/e_sec/e_trace 为静态核对；"
+                       "运行层真实 DB 与 MockMvc 证据见 evidence/D3-RUNTIME")
+_D3_LIVE_E_A_DIRS = ["D3-01-01", "D3-01-02", "D3-01-03", "D3-02-01", "D3-02-02", "D3-03-01", "D3-04-01", "D3-05-01", "D3-05-02", "D3-06-01", "D3-07-01", "D3-08-01", "D3-09-01"]
+for _name in _D3_LIVE_E_A_DIRS:
+    GRADES[_name] = ("E-A", _D3_LIVE_E_A_METHOD, "high", None)
+
 
 def read_json(path):
     with io.open(path, "r", encoding="utf-8-sig") as f:
@@ -177,9 +266,11 @@ def write_json(path, data, crlf):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="只报告将发生的改动，不写文件")
+    ap.add_argument("--force", action="store_true",
+                    help="连 method / evidenceConfidence 一并按判级表覆盖（默认只强制等级，保留磁盘上更新的描述）")
     args = ap.parse_args()
 
-    changed, skipped, missing = [], [], []
+    changed, skipped, missing, divergent = [], [], [], []
     for name, (grade, method, confidence, baseline) in sorted(GRADES.items()):
         path = os.path.join(EVIDENCE, name, "summary.json")
         if not os.path.exists(path):
@@ -189,13 +280,33 @@ def main():
         crlf = b"\r\n" in raw
         data = read_json(path)
 
-        want = {
+        # 等级是判级表的权威字段，始终强制；
+        # method / evidenceConfidence 属于「描述」，磁盘上的值往往来自更晚的真实运行
+        # （例如 live E2E 写回的端点与时间戳），默认不覆盖，避免旧表把新证据描述冲掉。
+        enforced = {
             "evidenceGrade": grade,
+            "gradedBy": GRADED_BY,
+        }
+        # 复核/解除脚本（_regrade_*.py / _d2_live_resolution.py / _d3_live_resolution.py）
+        # 写下的 gradedBy 承载「降级 → 真实运行解除」的可追溯来源，不能被本脚本的通用署名冲掉。
+        if any(k in data for k in ("regrade", "regradeResolution", "downgradeResolution")):
+            enforced.pop("gradedBy")
+        descriptive = {
             "method": method,
             "evidenceConfidence": confidence,
             "gradedAt": GRADED_AT,
-            "gradedBy": GRADED_BY,
         }
+        want = dict(enforced)
+        if args.force:
+            want.update(descriptive)
+        else:
+            for key, value in descriptive.items():
+                if data.get(key) in (None, ""):
+                    want[key] = value
+
+        if data.get("method") not in (None, "") and data.get("method") != method:
+            divergent.append(name)
+
         if baseline:
             want["baseline"] = {"files": baseline, "reason": BASELINE_REASON}
         if name in OVERCLAIM:
@@ -217,6 +328,9 @@ def main():
           % (len(changed), len(skipped), len(missing), " (dry-run)" if args.dry_run else ""))
     if changed:
         print("  changed: %s" % ", ".join(changed))
+    if divergent:
+        print("  method 与判级表不一致（已保留磁盘上的描述，未覆盖）：%s" % ", ".join(divergent))
+        print("  如需按判级表统一覆盖描述，加 --force")
     if missing:
         print("  missing summary.json: %s" % ", ".join(missing))
     return 0

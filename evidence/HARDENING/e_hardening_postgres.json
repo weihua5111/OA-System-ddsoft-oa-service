@@ -1,0 +1,24 @@
+{
+  "check": "D0-D2-D3-D8-HARDENING-POSTGRES-IT",
+  "status": "passed",
+  "executedAt": "2026-12-24T23:03:00+08:00",
+  "database": "dd_hardening_review_20261224 (one-off temporary PostgreSQL, isolated from business database postgres)",
+  "migration": "script/ddl/postgresql/migrations/V20270131_16__d0_d2_d3_d8_hardening.sql",
+  "results": {
+    "class": "org.flowengine.system.integration.D0D2D3D8HardeningPostgresIT",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      "d0GovernanceTablesShouldPersistTextPayloadsAndTenantScopedRelease",
+      "d2AndD3TablesShouldEnforceIdempotencyAndOptimisticContracts",
+      "d8GovernanceTablesShouldPersistAndEnforceSingleSettlement"
+    ]
+  },
+  "verified": [
+    "D0 公告事件/运维事件/Webhook 死信 payload 以 text 持久化",
+    "sys_client_release 唯一键租户化后同租户重复拒绝、跨租户允许",
+    "D2 幂等投影唯一约束、D3 Outbox 真实 insertJsonb 写入、模型/实例/确认令牌约束",
+    "D8 知识/内容/社区/问答/考试治理表真实 MyBatis-Plus 往返与唯一约束"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "task": "D1-03-01",
+  "check": "E-CONTRACT 全量 Action",
+  "runId": "20261225034749-e9a0cf",
+  "generatedAt": "2026-12-25T03:47:49+08:00",
+  "base": "http://127.0.0.1:8083",
+  "status": "passed",
+  "historicalClaim": {
+    "actionCount": 83,
+    "source": "旧 e_contract.json（脚本静态断言值）"
+  },
+  "spec": {
+    "filesTotal": 177,
+    "filesWithActionField": 177,
+    "uniqueActionCodes": 177,
+    "duplicates": [],
+    "riskCounts": {
+      "L2": 55,
+      "L0": 55,
+      "L1": 42,
+      "L3": 17,
+      "L4": 8
+    },
+    "capabilityTypes": {
+      "COMMAND": 111,
+      "QUERY": 61,
+      "DRAFT": 5
+    },
+    "parseErrors": [],
+    "missingV5SemanticFields": [],
+    "missingV5SemanticFieldCount": 0
+  },
+  "liveManifest": {
+    "endpoint": "GET /action/manifest",
+    "response": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "success": true,
+      "ms": 24.868,
+      "data": {
+        "_truncated": true,
+        "bytes": 170095,
+        "_preview": "{\"total\": \"177\", \"sourceOfTruth\": \"spec/actions + sys_action_definition(ACTIVE)\", \"actions\": [{\"action\": \"calendar.event.create\", \"version\": \"1.0.0\", \"object_type\": \"D2Schedule\", \"display_name\": \"创建个人日程\", \"business_definition\": \"以当前员工身份创建一条个人日程（写操作，需要审批）\", \"capability_type\": \"COMMAND\", \"risk\": \"L2\", \"requires_confirmation\": true, \"requires_human_approval\": false, \"preconditions\": [\"tenant context present\", \"subject authenticated\", \"permission: crm:schedule:add\"], \"effects\": [\"D2Schedule state mutated by calendar.event.create\", \"emit D2ScheduleCreated\"], \"dry_run\": true, \"audience\": [\"schedule_admin\"], \"permissions\": [\"crm:schedule:add\"], \"data_scope\": \"tenant_and_owner\", \"input_schema\": \"spec/schema/action/calendar.event.create.input.json\", \"output_schema\": \"spec/schema/action/calendar.event.create.output.json\", \"idempotency\": {\"strategy\": \"request_key\", \"ttl_seconds\": \"86400\"}, \"slo\": {\"p95_ms\": \"500\", \"p99_ms\": \"1500\", \"availability\": \"99.99%\"}, \"events\": [\"D2ScheduleCreated\"], \"audit\": {\"required\": true, \"include_diff\": true, \"pii_fields\": []}, \"agent_allowed\": true}, {\"action\": \"calendar.event.list\", \"version\": \"1.0.0\", \"object_type\": \"D2Schedule\", \"display_name\": \"我的日程\", \"business_definition\": \"查询当前员工的个人日程（标题、起止时间、地点、是否全天）\", \"capability_type\": \"QUERY\", \"risk\": \"L0\", \"requires_confirmation\": false, \"requires_human_approval\": false, \"preconditions\": [\"tenant context present\", \"subject authenticated\", \"permission: task:schedule:edit\"], \"effects\": [\"read-only, no state mutation\"], \"dry_run\": false, \"audience\": [\"schedule_admin\"], \"permissions\": [\"task:schedule:edit\"], \"data_scope\": \"tenant_and_owner\", \"input_schema\": \"spec/schema/action/calendar.event.list.input.json\", \"output_schema\": \"spec/schema/action/calendar.event.list.output.json\", \"idempotency\": {\"strategy\": \"none\", \"ttl_seconds\": \"300\"}, \"slo\": {\"p95_ms\": \"300\", \"p99_ms\": \"1000\", \"availability\": \"99.99%\"}, \"events\": [], \"audit\": {\"required\": true, \"include_diff\": false, \"pii_fields\": []}, \"agent_allowed\": true, \"dry_run_reason\": \"只读查询无副作用，无需预演\"}, {\"action\": \"collab.task.assign\", \"version\": \"1.0.0\", \"object_type\": \"CollabTask\", \"display_name\": \"分派协作任务\", \"risk\": \"L2\", \"requires_confirmation\": false, \"requires_human_approval\": false, \"permissions\": [\"task:task:assign\"], \"data_scope\": \"tenant_and_task_collaborator\", \"input_schema\": \"spec/schema/action/collab.task.assign.input.json\", \"output_schema\": \"spec/schema/action/collab.task.assign.output.json\", \"idempotency\": {\"strategy\": \"request_key\", \"ttl_seconds\": \"86400\"}, \"slo\": {\"p95_ms\": \"500\", \"p99_ms\": \"1500\", \"availability\": \"99.99%\"}, \"events\": [\"CollabTaskAssigned\"], \"audit\": {\"required\": true, \"include_diff\": true, \"pii_fields\": []}, \"agent_allowed\": true, \"capability_type\": \"COMMAND\", \"business_definition\": \"以当前登录员工身份执行分派协作任务，按权限与数据范围校验后经领域服务完成，全程留痕可审计\", \"audience\": [\"task_admin\"], \"preconditions\": [\"tenant context present\", \"subject authenticated\", \"permission: task:task:assign\"], \"effects\": [\"CollabTask state mutated by collab.task.assign\", \"emit CollabTaskAssigned\"], \"dry_run\": true}, {\"action\": \"collab.task.checklist.add\", \"version\": \"1.0.0\", \"object_type\": \"CollabTask\", \"display_name\": \"新增任务检查项\", \"business_definition\": \"为可见任务添加检查项（写操作，需审批）\", \"capability_type\": \"COMMAND\", \"risk\": \"L1\", \"requires_confirmation\": false, \"requires_human_approval\": false, \"preconditions\": [\"tenant context present\", \"subject authenticated\", \"permission: task:check-item:add\"], \"effects\": [\"CollabTask state mutated by collab.task.checklist.add\"], \"dry_run\": true, \"audience\": [\"task_member\"], \"permissions\": [\"task:check-item:add\"], \"data_scope\": \"tenant_and_task_collaborator\", \"input_schema\": \"spec/schema/action/collab.task.checklist.add.input.json\", \"output_schema\": \"spec/schema/action/collab.task.checklist.add.output.json\", \"idempotency\": {\"strategy\": \"request_key\", \"ttl_seconds\": \"86400\"}, \"slo\": {\"p95_ms\": \"500\", \"p99_ms\": \"1500\", \"availability\": \"99.99%\"}, \"events\": [], \"audit\": {\"required\": true, \"include_diff\": true, \"pii_fields\":"
+      }
+    },
+    "total": "177",
+    "actionsLength": 177,
+    "sourceOfTruth": "spec/actions + sys_action_definition(ACTIVE)"
+  },
+  "diff": {
+    "specCount": 177,
+    "manifestCount": 177,
+    "missingInManifest": [],
+    "extraInManifest": [],
+    "countsMatch": true
+  },
+  "assertions": {
+    "manifest_http_200_code_200": true,
+    "all_spec_action_codes_present_in_manifest": true,
+    "no_extra_actions_in_manifest": true,
+    "manifest_total_equals_actions_length": true,
+    "no_duplicate_action_codes": true,
+    "no_parse_errors": true,
+    "all_spec_files_have_v5_semantic_fields": true
+  },
+  "measurement": "真实统计 spec/actions/*.json 含 action 字段的文件并与 8083 GET /action/manifest 返回清单做集合比对"
+}

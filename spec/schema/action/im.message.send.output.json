@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "success",
+    "msgId",
+    "fromUserId",
+    "toUserId"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean"
+    },
+    "msgId": {
+      "type": "string"
+    },
+    "fromUserId": {
+      "type": "string"
+    },
+    "toUserId": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

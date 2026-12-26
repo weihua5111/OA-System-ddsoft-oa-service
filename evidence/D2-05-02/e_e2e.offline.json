@@ -1,0 +1,48 @@
+{
+  "check": "E-E2E",
+  "scope": "会议室预约",
+  "executionKind": "JUnit5 behavioral unit test (Mockito) against dual-track invariants",
+  "httpE2e": false,
+  "dbE2e": false,
+  "browserE2e": false,
+  "executed": true,
+  "testClass": "D2RoomBookingActionServiceTest",
+  "tests": 6,
+  "failures": 0,
+  "errors": [],
+  "steps": [
+    {
+      "method": "shouldRejectWithoutPermission",
+      "scenario": "无权限拒绝委派",
+      "ok": true
+    },
+    {
+      "method": "shouldReplayIdempotently",
+      "scenario": "request_key 幂等重放",
+      "ok": true
+    },
+    {
+      "method": "shouldRejectUnsafeInput",
+      "scenario": "空会议室闸门拦截",
+      "ok": true
+    },
+    {
+      "method": "shouldFailClosedWhenDelegateMissing",
+      "scenario": "委派未装配显式失败",
+      "ok": true
+    },
+    {
+      "method": "shouldDelegateAndRecordProjection",
+      "scenario": "委派既有预约服务并写投影/事件",
+      "ok": true
+    },
+    {
+      "method": "shouldQueryTenantScopedProjections",
+      "scenario": "租户范围投影查询",
+      "ok": true
+    }
+  ],
+  "status": "passed",
+  "task": "D2-05-02",
+  "verifiedAt": "2026-12-24T21:33:56+08:00"
+}

@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** Agent OS 任务。 */
 @Data
-@TableName("sys_agent_os_task")
+@TableName(value = "sys_agent_os_task", autoResultMap = true)
 public class SysAgentOsTask implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -24,8 +26,8 @@ public class SysAgentOsTask implements Serializable {
     private String status;
     private Integer planVersion;
     private Integer maxSteps;
-    private String graphJson;
-    private String resultJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String graphJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String resultJson;
     private String escalation;
     private Long createdBy;
     private String correlationId;

@@ -6733,6 +6733,18 @@
       "reason": "平台系统扩展表，随对应平台任务对象化",
       "adr": "ADR-ONT-001",
       "review_by": "2027-06-30"
+    },
+    "sys_d2_ai_projection": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
+    },
+    "sys_d3_confirmation": {
+      "owner": "platform-team",
+      "reason": "平台系统扩展表，随对应平台任务对象化",
+      "adr": "ADR-ONT-001",
+      "review_by": "2027-06-30"
     }
   }
 }

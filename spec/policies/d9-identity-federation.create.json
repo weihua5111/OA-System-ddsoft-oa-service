@@ -8,8 +8,8 @@
   "resources": [
     "D9IdentityLink"
   ],
-  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:identity:query'",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'system:identity:edit' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无统一身份适配与映射审计操作权限",
+  "deny_message": "当前用户无统一身份绑定操作权限（需 system:identity:edit）",
   "audit": true
 }

@@ -1,0 +1,49 @@
+{
+  "task": "D5-03-02",
+  "status": "passed",
+  "evidenceGrade": "E-A",
+  "method": "真实 8083 HTTP：每卡 3 条 Action 经 /action/invoke 复核（读动作真实执行、写动作 dryRun 预演不落库） + 经典端点 Bearer 鉴权与口径对账；真实 Java D5ActionService/IndAnomalyDetector 直调 + 真实 PostgreSQL 事务回滚读写与回读 + JUnit Platform 17 项实测 + D5 Golden Set 前置参考路由评测 + Manifest SLO 并发压测冒烟",
+  "evidenceConfidence": "high",
+  "verdict": "PASS",
+  "featureId": "D5-OKR-REVIEW-SCORE",
+  "checks": [
+    {
+      "name": "d5-ea-live-gate",
+      "ok": true,
+      "output": ""
+    }
+  ],
+  "measured": {
+    "actions": 3,
+    "actionLatenciesMs": {
+      "d50302.okr.review.query": 165.308,
+      "d50302.okr.score.suggest": 16.769,
+      "d50302.okr.score.finalize": 93.214
+    },
+    "dbRowsInTx": {
+      "d50302.okr.review.query": 2,
+      "d50302.okr.score.suggest": 1,
+      "d50302.okr.score.finalize": 2
+    },
+    "outboxEvents": 1,
+    "gatewayInvocationRowsInTx": 1,
+    "goldenCases": 200,
+    "goldenPassed": 200,
+    "junitTests": 17,
+    "junitPassed": 17,
+    "httpClassicLatencyMs": 69.76,
+    "liveHttpActions": 3,
+    "liveHttpActionsOk": 3,
+    "liveHttpActionLatenciesMs": {
+      "d50302.okr.review.query": 50.686,
+      "d50302.okr.score.suggest": 22.719,
+      "d50302.okr.score.finalize": 76.509
+    },
+    "liveHttpAnalysisAnomalyOk": null,
+    "perfActionP95Ms": 43.277,
+    "zeroPollution": true
+  },
+  "transactionRolledBack": true,
+  "newEndpointsOn8083": true,
+  "verifiedAt": "2026-12-26T08:44:42+08:00"
+}

@@ -1,0 +1,46 @@
+{
+  "action": "crm.customer.list",
+  "version": "1.0.0",
+  "object_type": "CrmCustomer",
+  "display_name": "客户查询",
+  "business_definition": "查询当前员工负责的客户及公海客户（客户编号、名称、状态、星级、行业、负责人）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: crm:customer:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "crm_admin"
+  ],
+  "permissions": [
+    "crm:customer:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/crm.customer.list.input.json",
+  "output_schema": "spec/schema/action/crm.customer.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

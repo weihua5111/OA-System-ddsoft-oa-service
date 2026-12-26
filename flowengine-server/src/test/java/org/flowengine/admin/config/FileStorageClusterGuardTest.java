@@ -4,6 +4,7 @@ import org.flowengine.common.core.utils.FileStorageUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.Tag;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.file.Path;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>storage-mode 拼写错误（如 "share"）按 local 处理，必须走到拒绝启动这一支。</li>
  * </ul>
  */
+@Tag("local")
 class FileStorageClusterGuardTest {
 
     @TempDir

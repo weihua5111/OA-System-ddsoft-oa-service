@@ -2,26 +2,27 @@
   "action": "d2211.save",
   "version": "1.0.0",
   "object_type": "D2QaPost",
-  "display_name": "问答与社区受控写入",
-  "business_definition": "问答与社区受控写入",
+  "display_name": "生成问答 AI 回答草稿并记录 AI 投影",
+  "business_definition": "生成问答 AI 回答并记录 AI 双轨投影（标题/正文/启用分类校验与不安全片段拦截，经 D2BusinessDelegate 委派 qa.ai.answer，requestKey 幂等）",
   "capability_type": "COMMAND",
   "risk": "L1",
   "requires_confirmation": false,
   "requires_human_approval": false,
   "preconditions": [
     "tenant context present",
-    "subject authenticated"
+    "subject authenticated",
+    "permission: answer:question:publish"
   ],
   "effects": [
-    "D2QaPost mutated by d2211.save",
-    "emit D2QaAiAnswerDrafted"
+    "经 D2BusinessDelegate 调用 qa.ai.answer 写入真实问答数据（categoryId 必须为启用分类）并记录 D2 AI 投影",
+    "emit D2QaAiAnswerDrafted 到事件 Outbox"
   ],
   "dry_run": true,
   "audience": [
     "tenant_operator"
   ],
   "permissions": [
-    "workbench:qa:save"
+    "answer:question:publish"
   ],
   "data_scope": "tenant",
   "input_schema": "spec/schema/action/d2211.save.input.json",
@@ -43,5 +44,5 @@
     "include_diff": true,
     "pii_fields": []
   },
-  "agent_allowed": false
+  "agent_allowed": true
 }

@@ -7,6 +7,7 @@
   "properties": {
     "suite": { "type": "string" },
     "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "tier": { "type": "string", "enum": ["core", "general"] },
     "cases": {
       "type": "array",
       "minItems": 1,
@@ -17,7 +18,19 @@
           "id": { "type": "string" },
           "input": { "type": "string" },
           "fixtures": { "type": "array", "items": { "type": "string" } },
-          "expected": { "type": "object" },
+          "expected": {
+            "type": "object",
+            "properties": {
+              "intent": { "type": "string", "minLength": 1 },
+              "slots": { "type": "object" },
+              "tool": { "type": ["string", "null"] },
+              "citations": { "type": "array" },
+              "claims": { "type": "array" },
+              "riskLevel": { "type": "string", "enum": ["L0", "L1", "L2", "L3", "L4"] },
+              "hitl": { "type": "boolean" },
+              "injection": { "type": "boolean" }
+            }
+          },
           "thresholds": { "type": "object" }
         },
         "additionalProperties": false

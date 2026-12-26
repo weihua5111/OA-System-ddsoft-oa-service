@@ -1,0 +1,43 @@
+{
+  "action": "capability.roster",
+  "version": "1.0.0",
+  "object_type": "DigitalEmployee",
+  "display_name": "数字员工能力清单",
+  "business_definition": "读取当前租户的数字员工（岗位）清单（只读）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:list"
+  ],
+  "effects": [],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:list"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/capability.roster.input.json",
+  "output_schema": "spec/schema/action/capability.roster.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

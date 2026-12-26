@@ -21,6 +21,8 @@ import org.flowengine.studio.domain.ai.AiTextChunk;
 import org.flowengine.studio.domain.ai.AiTextRequest;
 import org.flowengine.studio.domain.ai.AiUiGenerationMode;
 import org.flowengine.studio.domain.ai.AiHttpSupport;
+import org.flowengine.studio.domain.model.entity.StudioAiDraft;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -43,17 +45,28 @@ import java.util.function.Consumer;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class StudioAiApplicationService {
 
     private static final int MAX_NODES = 80;
     private static final int MAX_COPY = 8;
     private static final int MAX_CONTEXT_CHARS = 12000;
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final java.util.regex.Pattern UNSAFE_MODEL_CONTENT = java.util.regex.Pattern.compile(
+            "(?is)<\\s*script\\b|javascript\\s*:|\\son[a-z]+\\s*=");
 
     private final AiProviderConfigRepository configRepository;
     private final AiProviderRegistry providerRegistry;
+    private final StudioAiDraftApplicationService studioAiDraftApplicationService;
     private final ConcurrentHashMap<String, AtomicInteger> concurrentByUser = new ConcurrentHashMap<>();
+
+    @Autowired
+    public StudioAiApplicationService(AiProviderConfigRepository configRepository,
+                                      AiProviderRegistry providerRegistry,
+                                      StudioAiDraftApplicationService studioAiDraftApplicationService) {
+        this.configRepository = configRepository;
+        this.providerRegistry = providerRegistry;
+        this.studioAiDraftApplicationService = studioAiDraftApplicationService;
+    }
 
     public List<AiProviderSummary> listAvailable(String tenantId) {
         return configRepository.findEnabled(tenantId).stream()
@@ -111,6 +124,24 @@ public class StudioAiApplicationService {
             AiGenerationRequest request,
             Consumer<StudioAiStreamEvent> events
     ) {
+        return generateStreaming(tenantId, userId, false, providerId, null, request, events);
+    }
+
+    /**
+     * 流式生成（治理链版）：阶段回调 → 增量文本 → 结构校验 → 差异预览/草稿 → 最终结构化结果。
+     * <p>
+     * pageId 非空且为 UI 生成时，生成结果只落到 AI 草稿表并推送 draft 事件（含 draftId 与差异预览），
+     * 绝不直接写页面；后续应用必须经人工确认与受治理 Action 完成。
+     */
+    public AiGenerationResult generateStreaming(
+            String tenantId,
+            String userId,
+            boolean admin,
+            String providerId,
+            Long pageId,
+            AiGenerationRequest request,
+            Consumer<StudioAiStreamEvent> events
+    ) {
         AiProviderConfig config = resolveConfig(tenantId, providerId);
         acquireSlot(userId, config.maxConcurrent());
         try {
@@ -121,6 +152,9 @@ public class StudioAiApplicationService {
 
             StringBuilder raw = new StringBuilder(Math.min(request.maxOutputTokens() * 4, 65536));
             provider.stream(config, textRequest, chunk -> {
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new AiProviderException("AI 生成已取消");
+                }
                 if (!chunk.text().isEmpty()) {
                     raw.append(chunk.text());
                     events.accept(StudioAiStreamEvent.delta(chunk.text()));
@@ -129,9 +163,21 @@ public class StudioAiApplicationService {
                     events.accept(StudioAiStreamEvent.stage("validating", "正在校验结构化结果"));
                 }
             });
+            if (Thread.currentThread().isInterrupted()) {
+                throw new AiProviderException("AI 生成已取消");
+            }
 
             AiGenerationResult result = parseAndValidate(request, raw.toString());
+            StudioAiDraft draft = null;
+            if (request.taskType() == AiTaskType.UI_GENERATION && pageId != null) {
+                events.accept(StudioAiStreamEvent.stage("previewing", "正在生成差异预览并保存草稿"));
+                draft = studioAiDraftApplicationService.createDraft(tenantId, userIdLong(userId), admin, pageId,
+                        config.id(), request, result);
+            }
             events.accept(StudioAiStreamEvent.result(result));
+            if (draft != null) {
+                events.accept(StudioAiStreamEvent.draft(String.valueOf(draft.getId()), draft.getPreviewJson()));
+            }
             return result;
         } finally {
             releaseSlot(userId);
@@ -212,6 +258,7 @@ public class StudioAiApplicationService {
                 AiUiGenerationMode uiMode = parseUiMode(root.path("uiMode").asText(null), request.uiMode());
                 List<AiGeneratedNode> nodes = parseNodes(root.path("nodes"));
                 validateNodeGraph(nodes);
+                rejectUnsafeGeneratedNodes(nodes);
                 return new AiGenerationResult(taskType, uiMode, nodes, List.of());
             }
             List<AiCopyCandidate> candidates = parseCopy(root.path("copyCandidates"));
@@ -302,6 +349,45 @@ public class StudioAiApplicationService {
         }
     }
 
+    /** 模型输出属不可信内容：拒绝脚本片段与内联事件属性，避免经页面补丁落库形成存储型 XSS。 */
+    private static void rejectUnsafeGeneratedNodes(List<AiGeneratedNode> nodes) {
+        for (AiGeneratedNode node : nodes) {
+            if (isUnsafe(node.name()) || isUnsafe(node.style()) || isUnsafe(node.props())) {
+                throw new IllegalArgumentException("生成内容包含不安全的脚本片段");
+            }
+        }
+    }
+
+    private static boolean isUnsafe(String value) {
+        return value != null && UNSAFE_MODEL_CONTENT.matcher(value).find();
+    }
+
+    private static boolean isUnsafe(Object value) {
+        if (value == null) {
+            return false;
+        }
+        if (value instanceof String text) {
+            return isUnsafe(text);
+        }
+        if (value instanceof Map<?, ?> map) {
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                if (isUnsafe(entry.getKey()) || isUnsafe(entry.getValue())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (value instanceof Iterable<?> iterable) {
+            for (Object item : iterable) {
+                if (isUnsafe(item)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return false;
+    }
+
     private static AiUiGenerationMode parseUiMode(String raw, AiUiGenerationMode fallback) {
         if (raw == null || raw.isBlank()) {
             return fallback == null ? AiUiGenerationMode.PAGE : fallback;
@@ -314,7 +400,7 @@ public class StudioAiApplicationService {
             return Map.of();
         }
         Map<String, Object> map = new HashMap<>();
-        Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
+        Iterator<Map.Entry<String, JsonNode>> fields = node.properties().iterator();
         while (fields.hasNext()) {
             Map.Entry<String, JsonNode> entry = fields.next();
             JsonNode value = entry.getValue();
@@ -351,6 +437,14 @@ public class StudioAiApplicationService {
             throw new IllegalArgumentException("模型未返回 JSON 对象");
         }
         return trimmed.substring(start, end + 1);
+    }
+
+    private static Long userIdLong(String userId) {
+        try {
+            return Long.valueOf(userId);
+        } catch (Exception e) {
+            throw new AiProviderException("当前用户身份格式不正确");
+        }
     }
 
     private static String clip(String value, int max) {

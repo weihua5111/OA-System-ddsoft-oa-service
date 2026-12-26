@@ -1,0 +1,45 @@
+{
+  "action": "collab.task.checklist.add",
+  "version": "1.0.0",
+  "object_type": "CollabTask",
+  "display_name": "新增任务检查项",
+  "business_definition": "为可见任务添加检查项（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:check-item:add"
+  ],
+  "effects": [
+    "CollabTask state mutated by collab.task.checklist.add"
+  ],
+  "dry_run": true,
+  "audience": [
+    "task_member"
+  ],
+  "permissions": [
+    "task:check-item:add"
+  ],
+  "data_scope": "tenant_and_task_collaborator",
+  "input_schema": "spec/schema/action/collab.task.checklist.add.input.json",
+  "output_schema": "spec/schema/action/collab.task.checklist.add.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

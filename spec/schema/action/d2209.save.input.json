@@ -1,14 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": [],
+  "required": [
+    "fileId",
+    "newName"
+  ],
   "properties": {
-    "bizKey": {
-      "type": "string"
+    "fileId": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "文件ID（数字字符串），必填"
+    },
+    "newName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "新文件名，必填"
     },
     "requestKey": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 128,
+      "description": "幂等键，可空；缺省由执行器生成 UUID"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

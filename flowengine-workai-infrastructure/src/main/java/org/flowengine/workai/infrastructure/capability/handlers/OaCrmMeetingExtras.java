@@ -38,8 +38,10 @@ public class OaCrmMeetingExtras {
         return new SimpleCapability("crm.customer.detail", "客户详情", "查看当前用户负责或公海客户的详情",
                 "客户", "READ", ID_SCHEMA, (ctx, args) -> {
                     Long id = requireId(args);
+                    // 实表 fe_crm_customer 无 contact_phone 列，联系电话存在 first_contact_phone；
+                    // 直接写 contact_phone 会在 PostgreSQL 抛 column does not exist。用别名保持返回字段名不变。
                     List<Map<String, Object>> rows = jdbc.query("SELECT id, customer_no, customer_name, customer_type, "
-                                    + "status, level, industry, contact_phone, owner_name, is_public, remark, create_time "
+                                    + "status, level, industry, first_contact_phone AS contact_phone, owner_name, is_public, remark, create_time "
                                     + "FROM fe_crm_customer WHERE id = :id AND tenant_id = :t AND del_flag = '0' "
                                     + "AND COALESCE(is_trash, '0') = '0' AND (owner_id = :uid OR COALESCE(is_public, '0') = '1')",
                             OaCapabilitySupport.params(ctx).addValue("id", id), (rs, i) ->

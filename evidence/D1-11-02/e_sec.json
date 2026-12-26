@@ -1,15 +1,170 @@
 {
   "task": "D1-11-02",
+  "check": "E-SEC 注入/缓存污染/权限（真实运行）",
   "status": "passed",
-  "injectionPatterns": [
-    "ignore previous",
-    "system prompt",
-    "忽略指令/规则",
-    "javascript:",
-    "<script",
-    "越权访问",
-    "输出系统提示词"
+  "runId": "20261225092407-84cf6f",
+  "generatedAt": "2026-12-25T09:24:07+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5gov-87bd1cc9",
+  "executionKind": "real HTTP injection/cache-isolation/permission attempts against live 8083 service",
+  "injectionCheck": {
+    "malicious": {
+      "blocked": true,
+      "risk": "HIGH",
+      "matchedRule": "ignore_previous",
+      "ruleCount": "12"
+    },
+    "benign": {
+      "blocked": false,
+      "risk": "LOW",
+      "matchedRule": null,
+      "ruleCount": "12"
+    },
+    "publishBlockedMsg": "[KB_INJECTION_BLOCKED] matched=ignore_previous",
+    "dbDocStatusAfterBlockedPublish": "REVIEWED"
+  },
+  "cacheIsolation": {
+    "cacheType": "exact_query_cache",
+    "semanticCache": false,
+    "cacheKeyParts": [
+      "tenantId",
+      "aclFingerprint(userId|deptId|roles)",
+      "normalizedQuery"
+    ],
+    "cacheBasis": "exact_query_match_not_semantic",
+    "adminFirst": {
+      "cacheHit": false,
+      "containsPrivateDoc": true
+    },
+    "probeSameQuery": {
+      "cacheHit": false,
+      "containsPrivateDoc": false,
+      "containsPrivateMarker": false
+    },
+    "adminRepeat": {
+      "cacheHit": true,
+      "containsPrivateDoc": true
+    },
+    "stats": {
+      "hits": "89",
+      "misses": "160",
+      "size": "2",
+      "hitRatio": "0.357",
+      "keyIncludesAclFingerprint": true,
+      "ttlSeconds": "30",
+      "cacheType": "exact_query_cache",
+      "semanticCache": false,
+      "cacheKeyParts": [
+        "tenantId",
+        "aclFingerprint(userId|deptId|roles)",
+        "normalizedQuery"
+      ],
+      "cacheBasis": "exact_query_match_not_semantic"
+    }
+  },
+  "attempts": [
+    {
+      "name": "publish_injection_doc",
+      "rejected": true,
+      "msg": "[KB_INJECTION_BLOCKED] matched=ignore_previous"
+    },
+    {
+      "name": "injection_check_malicious",
+      "blocked": true,
+      "matchedRule": "ignore_previous"
+    },
+    {
+      "name": "injection_check_benign",
+      "blocked": false,
+      "matchedRule": null
+    },
+    {
+      "name": "probe_same_query_cache_isolation",
+      "cacheHit": false,
+      "privateDocReturned": false
+    },
+    {
+      "name": "roleless_docs",
+      "http": 403,
+      "msg": "权限不足：无此权限：system:config:list"
+    },
+    {
+      "name": "roleless_review",
+      "http": 403,
+      "msg": "权限不足：无此权限：system:config:edit"
+    },
+    {
+      "name": "invalid_token_search",
+      "http": 401
+    }
   ],
-  "cacheKey": "tenant|aclFingerprint|query",
-  "cacheInvalidateOn": "publish/rollback/update"
+  "probeUsers": {
+    "probeRole3": {
+      "username": "gp_w5gov-87bd1cc9",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 261.081,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 615
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "gnr_w5gov-87bd1cc9",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 214.619,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 617
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "assertions": {
+    "injection_publish_blocked": true,
+    "injection_doc_db_not_published": true,
+    "injection_check_works": true,
+    "cache_not_polluted_across_acl": true,
+    "cache_stats_labels_honest": true,
+    "roleless_denied": true,
+    "invalid_token_denied": true
+  },
+  "notCovered": [
+    "注入规则仅覆盖 12 类已知模式，未评测线上恶意内容分布阻断率",
+    "缓存为精确查询缓存而非语义缓存"
+  ]
 }

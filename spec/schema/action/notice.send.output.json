@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "noticeId": {
+      "type": "string"
+    },
+    "toUserId": {
+      "type": "string"
+    },
+    "sent": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true,
+  "required": [
+    "noticeId",
+    "toUserId",
+    "sent"
+  ]
+}

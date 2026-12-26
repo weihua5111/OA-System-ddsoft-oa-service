@@ -1,0 +1,49 @@
+{
+  "action": "workflow.task.reject",
+  "version": "1.0.0",
+  "object_type": "D3WorkflowInstance",
+  "display_name": "审批驳回",
+  "business_definition": "以当前员工身份驳回指定待办任务（写操作，需要审批）",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workflow:task:reject"
+  ],
+  "effects": [
+    "D3WorkflowInstance state mutated by workflow.task.reject",
+    "emit D3WorkflowInstanceRejected",
+    "human confirmation required before execution"
+  ],
+  "dry_run": true,
+  "audience": [
+    "workflow_admin"
+  ],
+  "permissions": [
+    "workflow:task:reject"
+  ],
+  "data_scope": "tenant_and_participant",
+  "input_schema": "spec/schema/action/workflow.task.reject.input.json",
+  "output_schema": "spec/schema/action/workflow.task.reject.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3WorkflowInstanceRejected"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

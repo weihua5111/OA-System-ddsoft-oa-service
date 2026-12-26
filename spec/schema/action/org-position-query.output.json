@@ -1,12 +1,56 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "description": "查询岗位出参（items 为岗位列表；只读能力不返回 success）",
   "properties": {
     "success": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "兼容字段（只读查询不返回）"
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "description": "兼容字段（只读查询不返回）"
+    },
+    "count": {
+      "type": "integer",
+      "description": "返回条数"
+    },
+    "items": {
+      "type": "array",
+      "description": "岗位列表",
+      "items": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string",
+            "description": "岗位ID"
+          },
+          "deptId": {
+            "type": "string",
+            "description": "所属部门ID"
+          },
+          "postCode": {
+            "type": "string",
+            "description": "岗位编码"
+          },
+          "postName": {
+            "type": "string",
+            "description": "岗位名称"
+          },
+          "postCategory": {
+            "type": "string",
+            "description": "岗位类别编码"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态：0正常 1停用"
+          },
+          "postSort": {
+            "type": "integer",
+            "description": "显示顺序"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

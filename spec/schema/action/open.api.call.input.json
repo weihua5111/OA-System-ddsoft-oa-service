@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "open.api.call input",
+  "type": "object",
+  "properties": {
+    "consumer": {
+      "type": "string",
+      "description": "消费者标识，必填"
+    },
+    "eventId": {
+      "type": "string",
+      "description": "事件 ID，必填"
+    },
+    "feature": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧功能标识"
+    },
+    "legacyRoute": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的旧路由"
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "AiCompat 兼容层注入的关联 ID（同时作为幂等键）"
+    }
+  },
+  "required": [
+    "consumer",
+    "eventId"
+  ]
+}

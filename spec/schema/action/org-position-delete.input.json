@@ -1,13 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "删除岗位入参",
+  "description": "删除岗位入参（写操作；postIds 数组或逗号字符串，或单 postId/id；需 system:post:remove 权限）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "单个待删除岗位ID兼容字段"
+    },
+    "postIds": {
+      "type": "array",
+      "items": {
+        "type": ["string", "integer"]
+      },
+      "description": "待删除岗位ID列表（也可传逗号分隔字符串）"
+    },
+    "postId": {
+      "type": ["string", "integer"],
+      "description": "单个待删除岗位ID"
     }
   },
   "additionalProperties": true

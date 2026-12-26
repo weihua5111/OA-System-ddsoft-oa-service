@@ -1,0 +1,31 @@
+{
+  "metric": "d5.report.cost_variance",
+  "version": "1.0.0",
+  "display_name": "D5 经营成本偏差率",
+  "business_definition": "EVM 实际成本 AC 相对计划值 PV 的偏差率",
+  "formula": "(sum(pm_daily_snapshot.ac) - sum(pm_daily_snapshot.pv)) / sum(pm_daily_snapshot.pv)",
+  "grain": [
+    "tenant",
+    "stat_date"
+  ],
+  "source": {
+    "object_types": [
+      "D5PmDailySnapshot"
+    ],
+    "service": "d5.d5.report.cost_variance"
+  },
+  "sensitivity": "INTERNAL",
+  "owner": "pm-report-team",
+  "authoritative": true,
+  "test_cases": [
+    {
+      "given": {
+        "sample": 10,
+        "matched": 8
+      },
+      "expect": {
+        "ratio": 0.8
+      }
+    }
+  ]
+}

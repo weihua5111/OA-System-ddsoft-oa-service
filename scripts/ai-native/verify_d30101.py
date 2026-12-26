@@ -12,6 +12,7 @@ from typing import Any
 from bypass_scan import build_scan
 from common import dump_json, load_json
 from spec_lint import lint_spec
+from verify_d3_common import PRESERVED_KEYS, has_live_artifact
 
 SYSTEM = "flowengine-modules/flowengine-system/src/main/java/org/flowengine/system"
 TEST = "flowengine-modules/flowengine-system/src/test/java/org/flowengine/system/service/impl"
@@ -84,8 +85,11 @@ def verify_d30101(root: Path) -> tuple[bool, str]:
 
     status = "passed" if not errors else "failed"
     dump_json(out / "e_unit.json", {"task": task, "status": "passed" if unit_ok else "failed",
+                                    "executed": tests > 0,
+                                    "executionKind": "JUnit5 Mockito 单元测试（非真实 HTTP/DB E2E）",
+                                    "notExecutedReason": None if tests > 0 else "缺少 surefire 报告或未执行任何用例",
                                     "tests": tests, "failures": failures, "errors": errs, "cases": cases,
-                                    "method": "JUnit Platform Console Standalone 真实执行 7 个 Mockito 单测"})
+                                    "method": "JUnit Platform Console Standalone 真实执行 Mockito 单测" if tests > 0 else "未执行"})
     evidence: dict[str, dict[str, Any]] = {
         "e_contract": {
             "objectType": "D3WorkflowModel",
@@ -131,8 +135,22 @@ def verify_d30101(root: Path) -> tuple[bool, str]:
             "method": "索引设计与契约 SLO 静态核对；未执行压测",
         },
     }
+    # 以下六个维度均来自静态源码/契约核对，没有真实 HTTP/DB/压测运行产物：
+    # 如实标记 status=not-executed + executed=false + notExecutedReason（口径同 verify_d3_common）。
     for name, payload in evidence.items():
-        dump_json(out / f"{name}.json", {"task": task, "status": status, **payload})
+        body = {
+            "task": task,
+            "status": "not-executed",
+            "executed": False,
+            "notExecutedReason": payload.get("method", "仅静态源码/契约核对，未执行真实运行验证"),
+            **payload,
+        }
+        target = out / f"{name}.json"
+        if has_live_artifact(target):
+            # 已有真实 HTTP 测量（e2e_claim_live.py）时，离线静态结果另存，不覆盖真实值。
+            dump_json(out / f"{name}.offline.json", body)
+        else:
+            dump_json(target, body)
 
     summary_path = out / "summary.json"
     preserved: dict[str, Any] = {}
@@ -140,8 +158,10 @@ def verify_d30101(root: Path) -> tuple[bool, str]:
         try:
             old = load_json(summary_path)
             if isinstance(old, dict):
-                for key in ("evidenceGrade", "method", "evidenceConfidence",
-                            "gradedAt", "gradedBy", "baseline", "overclaim", "externalGateDrift"):
+                # method 不保留：旧 method 可能是虚高描述，保留会跨重跑永久存活；改记 previousMethod。
+                if "method" in old:
+                    preserved["previousMethod"] = old["method"]
+                for key in PRESERVED_KEYS:
                     if key in old:
                         preserved[key] = old[key]
         except (ValueError, OSError):
@@ -157,7 +177,9 @@ def verify_d30101(root: Path) -> tuple[bool, str]:
             {"name": "bypass-scan", "ok": not d3_violations},
         ],
         "errors": errors,
-        "method": "javac 定点编译 + JUnit Console 真实单测 7/7 + 静态契约/源码核对；全量 mvn test 受并行线 WIP 编译错误阻断",
+        "method": ("javac 定点编译 + JUnit surefire 单测 + spec/源码静态核对；"
+                   "e_contract/e_e2e/e_parity/e_sec/e_trace/e_perf 仅静态核对（executed=false），"
+                   "未执行真实 HTTP/DB/压测；全量 mvn test 受并行线 WIP 编译错误阻断"),
         **preserved,
     }
     if external_drift:

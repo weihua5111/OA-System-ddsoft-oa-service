@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T22:50:43+08:00",
+  "generatedAt": "2026-12-25T01:27:45+08:00",
   "adr": "docs/adr/ADR-ONT-001-object-exemption.md",
   "objectTypes": [
     "CollabTask",
@@ -34,7 +34,9 @@
     "D8QaGovernance",
     "Dept",
     "FormDesign",
+    "FormTableDoc",
     "OaNotice",
+    "OaStationNotice",
     "Org",
     "Position",
     "Role",
@@ -68,15 +70,29 @@
   ],
   "coreCoverage": 1.0,
   "tables": {
-    "total": 1148,
-    "registered": 27,
-    "exempted": 1121,
+    "total": 1164,
+    "registered": 40,
+    "exempted": 1124,
     "gaps": 0,
     "registeredMapping": {
       "collab_task": "CollabTask",
-      "fe_oa_notice": "OaNotice",
+      "fe_oa_notice": "OaStationNotice",
       "form_design": "FormDesign",
       "sys_collab_task_lifecycle": "D2CollabTaskLifecycle",
+      "sys_d2_notice_policy": "D2NoticePolicy",
+      "sys_d3_avue_config": "D3AvueConfig",
+      "sys_d3_desktop_sync": "D3DesktopSync",
+      "sys_d3_form_design": "D3FormDesign",
+      "sys_d3_form_field_perm": "D3FormFieldPerm",
+      "sys_d3_office_doc": "D3OfficeDocument",
+      "sys_d3_query_def": "D3QueryDefinition",
+      "sys_d3_studio_ai_gen": "D3StudioAiGen",
+      "sys_d3_studio_project": "D3StudioProject",
+      "sys_d3_superform_inst": "D3SuperFormInstance",
+      "sys_d3_teable_app": "D3TeableApp",
+      "sys_d3_wf_ai_orch": "D3WfAiOrchestration",
+      "sys_d3_workflow_instance": "D3WorkflowInstance",
+      "sys_d3_workflow_model": "D3WorkflowModel",
       "sys_d8_community_governance": "D8CommunityModeration",
       "sys_d8_content_governance": "D8Content",
       "sys_d8_exam_governance": "D8ExamGovernance",
@@ -88,7 +104,6 @@
       "sys_im": "D2ImMessage",
       "sys_info_content": "D2InfoContent",
       "sys_meeting": "D2Meeting",
-      "sys_notice": "D2NoticePolicy",
       "sys_personal_space": "D2PersonalItem",
       "sys_post": "Position",
       "sys_qa_community": "D2QaPost",
@@ -103,8 +118,8 @@
     }
   },
   "surfaces": {
-    "endpoints": 5640,
-    "frontendViews": 2712
+    "endpoints": 5699,
+    "frontendViews": 2714
   },
   "exemptionSummary": {
     "domain-owners": {
@@ -129,9 +144,111 @@
     },
     "platform-team": {
       "owner": "platform-team",
-      "count": 140,
+      "count": 143,
       "adr": "ADR-ONT-001"
     }
+  },
+  "intentChains": {
+    "available": true,
+    "source": "spec/slices/slices.json → spec/mapping/action-capability.json → spec/actions/*.json",
+    "slices": [
+      {
+        "id": "S1",
+        "name": "待办与审批",
+        "capabilities": 10,
+        "objectTypes": [
+          "D3WorkflowInstance",
+          "OaStationNotice"
+        ]
+      },
+      {
+        "id": "S2",
+        "name": "任务协作",
+        "capabilities": 16,
+        "objectTypes": [
+          "CollabTask",
+          "User"
+        ]
+      },
+      {
+        "id": "S3",
+        "name": "会议与日程",
+        "capabilities": 8,
+        "objectTypes": [
+          "D2Meeting",
+          "D2Schedule"
+        ]
+      },
+      {
+        "id": "S4",
+        "name": "表单与流程发起",
+        "capabilities": 14,
+        "objectTypes": [
+          "D3SuperFormInstance",
+          "D3WorkflowInstance",
+          "FormDesign",
+          "FormTableDoc"
+        ]
+      },
+      {
+        "id": "S5",
+        "name": "内容与知识运营",
+        "capabilities": 4,
+        "objectTypes": [
+          "D2InfoContent"
+        ]
+      }
+    ],
+    "intentChainObjectTypes": [
+      "CollabTask",
+      "D2InfoContent",
+      "D2Meeting",
+      "D2Schedule",
+      "D3SuperFormInstance",
+      "D3WorkflowInstance",
+      "FormDesign",
+      "FormTableDoc",
+      "OaStationNotice",
+      "User"
+    ],
+    "longTailObjectTypes": [
+      "D2CollabTaskLifecycle",
+      "D2ExamRecord",
+      "D2FileAsset",
+      "D2ImMessage",
+      "D2NoticePolicy",
+      "D2PersonalItem",
+      "D2QaPost",
+      "D2RoomBooking",
+      "D3AvueConfig",
+      "D3DesktopSync",
+      "D3FormDesign",
+      "D3FormFieldPerm",
+      "D3OfficeDocument",
+      "D3QueryDefinition",
+      "D3StudioAiGen",
+      "D3StudioProject",
+      "D3TeableApp",
+      "D3WfAiOrchestration",
+      "D3WorkflowModel",
+      "D8CommunityModeration",
+      "D8Content",
+      "D8ExamGovernance",
+      "D8KnowledgeAsset",
+      "D8QaGovernance",
+      "Dept",
+      "OaNotice",
+      "Org",
+      "Position",
+      "Role",
+      "Tenant",
+      "TenantPackage",
+      "TenantQuota",
+      "WorkbenchLayout"
+    ],
+    "intentChainObjectTypesNotRegistered": [],
+    "capabilitiesWithoutAction": [],
+    "note": "意图链路对象 = 被切片能力码经动作映射触及的 ObjectType；其余已注册对象为长尾。本字段只做区分，不改变 coreCoverage 与豁免口径。"
   },
   "gaps": [],
   "ok": true

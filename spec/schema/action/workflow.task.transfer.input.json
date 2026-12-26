@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "description": "待办任务ID"
+    },
+    "targetUserId": {
+      "type": "string",
+      "description": "转办目标员工ID"
+    }
+  },
+  "required": [
+    "taskId",
+    "targetUserId"
+  ],
+  "additionalProperties": false
+}

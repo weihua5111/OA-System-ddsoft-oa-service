@@ -1,12 +1,1693 @@
 {
   "task": "D1-06-01",
+  "check": "E-E2E Agent OS 生命周期/委托/失败恢复/取消/Trace 真实链路",
+  "runId": "20261225091810-20fed3",
+  "generatedAt": "2026-12-25T09:18:11+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "743b2de6",
+  "httpE2e": true,
+  "dbE2e": true,
+  "browserE2e": false,
+  "executionKind": "real HTTP against live Spring Boot 8083 + psql SELECT readback",
+  "scope": "Agent OS routing/planning/supervisor-critic/action delegation via gateway/failure recovery/replan/cancel/trace",
   "status": "passed",
-  "recovery": [
-    "step retry up to maxAttempts=3",
-    "critic rejection re-plans with planVersion<=3",
-    "exhausted retries -> FAILED + escalation=human_review",
-    "POST replan resets failed step",
-    "POST resume approved continues DAG",
-    "cancel marks CANCELLED unless SUCCEEDED"
+  "endpoints": [
+    "POST /agent-os/tasks",
+    "POST /agent-os/tasks/{id}/execute",
+    "GET /agent-os/tasks/{id}",
+    "POST /agent-os/tasks/{id}/cancel",
+    "POST /agent-os/tasks/{id}/replan",
+    "GET /agent-os/trace",
+    "GET /agent-os/dead-letters"
+  ],
+  "observed": {
+    "approvalTaskId": "72",
+    "approvalCorrelationId": "419f11ec-fc2d-402e-a1c8-0137a8596ea1",
+    "boundTaskId": "73",
+    "failedTaskId": "74",
+    "cancelledTaskId": "75",
+    "approvalStatus": "SUCCEEDED",
+    "failedStatus": "FAILED",
+    "backoffs": [
+      100,
+      200
+    ]
+  },
+  "steps": {
+    "routing": [
+      {
+        "name": "contract",
+        "request": {
+          "goal": "合同审查：供应商框架合同条款风险"
+        },
+        "expected": {
+          "taskType": "contract",
+          "actions": [
+            "extract",
+            "risk_review",
+            "critic",
+            "summarize"
+          ]
+        },
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "taskId": "68",
+          "taskType": "contract",
+          "actions": [
+            "extract",
+            "risk_review",
+            "critic",
+            "summarize"
+          ],
+          "planVersion": "1",
+          "status": "CREATED",
+          "dependsChainOk": true
+        },
+        "passed": true
+      },
+      {
+        "name": "ticket",
+        "request": {
+          "goal": "工单派发：办公区打印机报修"
+        },
+        "expected": {
+          "taskType": "ticket",
+          "actions": [
+            "classify",
+            "route",
+            "execute",
+            "critic",
+            "summarize"
+          ]
+        },
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "taskId": "69",
+          "taskType": "ticket",
+          "actions": [
+            "classify",
+            "route",
+            "execute",
+            "critic",
+            "summarize"
+          ],
+          "planVersion": "1",
+          "status": "CREATED",
+          "dependsChainOk": true
+        },
+        "passed": true
+      },
+      {
+        "name": "approval",
+        "request": {
+          "goal": "审批：差旅报销单"
+        },
+        "expected": {
+          "taskType": "approval",
+          "actions": [
+            "classify",
+            "policy_check",
+            "supervisor_review",
+            "summarize"
+          ]
+        },
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "taskId": "70",
+          "taskType": "approval",
+          "actions": [
+            "classify",
+            "policy_check",
+            "supervisor_review",
+            "summarize"
+          ],
+          "planVersion": "1",
+          "status": "CREATED",
+          "dependsChainOk": true
+        },
+        "passed": true
+      },
+      {
+        "name": "generic_explicit_unknown",
+        "request": {
+          "taskType": "unknown-type",
+          "goal": "整理本周周报摘要"
+        },
+        "expected": {
+          "taskType": "generic",
+          "actions": [
+            "understand",
+            "execute",
+            "critic",
+            "summarize"
+          ]
+        },
+        "actual": {
+          "http": 200,
+          "code": 200,
+          "taskId": "71",
+          "taskType": "generic",
+          "actions": [
+            "understand",
+            "execute",
+            "critic",
+            "summarize"
+          ],
+          "planVersion": "1",
+          "status": "CREATED",
+          "dependsChainOk": true
+        },
+        "passed": true
+      }
+    ],
+    "approvalExecute": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 96.21,
+      "data": {
+        "_truncated": true,
+        "bytes": 3643,
+        "_preview": "{\"taskId\": \"72\", \"taskType\": \"approval\", \"intent\": \"approval.review\", \"goal\": \"高额采购审批：核对预算与合规\", \"status\": \"SUCCEEDED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_classify\", \"action\": \"classify\", \"dependsOn\": {}}, {\"key\": \"s2_policy_check\", \"action\": \"policy_check\", \"dependsOn\": {}}, {\"key\": \"s3_supervisor_review\", \"action\": \"supervisor_review\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {}, \"version\": \"1\", \"taskType\": \"approval\"}, \"result\": {\"steps\": \"4\", \"actions\": [\"classify\", \"policy_check\", \"supervisor_review\", \"summarize\"], \"summary\": \"task 72 succeeded\", \"planVersion\": \"1\"}, \"escalation\": null, \"correlationId\": \"419f11ec-fc2d-402e-a1c8-0137a8596ea1\", \"createdAt\": \"2026-12-25 09:18:12\", \"updatedAt\": \"2026-12-25 09:18:12\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:12.655986\", \"costUsed\": \"0.0260\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"2600\", \"tokenBudget\": \"8000\"}, \"inputs\": {}, \"steps\": [{\"stepId\": \"299\", \"stepKey\": \"s1_classify\", \"title\": \"识别与分类\", \"action\": \"classify\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_classify\", \"queue\": \"approval-center\", \"action\": \"classify\", \"taskId\": \"72\", \"confidence\": \"0.92\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.92\"}, \"error\": null, \"spanId\": \"sp_b4debd30352b49028d6e\", \"durationMs\": \"8\", \"startedAt\": \"2026-12-25 09:18:12\", \"fini"
+      }
+    },
+    "approvalTaskFinal": {
+      "taskId": "72",
+      "taskType": "approval",
+      "status": "SUCCEEDED",
+      "planVersion": "1",
+      "result": {
+        "steps": "4",
+        "actions": [
+          "classify",
+          "policy_check",
+          "supervisor_review",
+          "summarize"
+        ],
+        "summary": "task 72 succeeded",
+        "planVersion": "1"
+      }
+    },
+    "boundExecute": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 110.366,
+      "data": {
+        "_truncated": true,
+        "bytes": 24943,
+        "_preview": "{\"taskId\": \"73\", \"taskType\": \"generic\", \"intent\": \"live.bound.delegate\", \"goal\": \"真实能力码委托演练：经网关执行 capability.roster 743b2de6\", \"status\": \"SUCCEEDED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"actionBindings\": {\"execute\": {\"args\": {}, \"execute\": true, \"actionCode\": \"capability.roster\"}}}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {\"steps\": \"4\", \"actions\": [\"understand\", \"execute\", \"critic\", \"summarize\"], \"summary\": \"task 73 succeeded\", \"planVersion\": \"1\"}, \"escalation\": null, \"correlationId\": \"1ea6eac5-41e9-46cb-abd5-dac544b79853\", \"createdAt\": \"2026-12-25 09:18:12\", \"updatedAt\": \"2026-12-25 09:18:13\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:13.047056\", \"costUsed\": \"0.0210\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"2100\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"actionBindings\": {\"execute\": {\"args\": {}, \"execute\": true, \"actionCode\": \"capability.roster\"}}}, \"steps\": [{\"stepId\": \"303\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"73\", \"summary\": \"真实能力码委托演练：经网关执行 capability.roster 74"
+      }
+    },
+    "boundExecuteOutput": {
+      "executed": true,
+      "executionMode": "execute",
+      "boundAction": "capability.roster",
+      "gateway": {
+        "risk": "L0",
+        "action": "capability.roster",
+        "policy": "legacy.rbac@1.0.0",
+        "result": {
+          "items": [
+            {
+              "code": "live-check-emp",
+              "kpis": [
+                "accuracy>=0.9",
+                "human_override_available=true"
+              ],
+              "name": "live 校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "1000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-check-emp",
+                "kpis": [
+                  "accuracy>=0.9",
+                  "human_override_available=true"
+                ],
+                "name": "live 校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "1000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-check-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 03:00:15",
+              "evalSuite": "golden-live-check-v1",
+              "updatedAt": "2026-12-25 03:11:36",
+              "employeeId": "1",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "approval-assistant",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "审批助手",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "approval-assistant",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "审批助手",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "approval",
+                "evalSuite": "golden-approval-assistant-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-approval-assistant-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.inst.detail",
+                  "workflow.task.approve",
+                  "workflow.task.reject"
+                ],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "mapped",
+                "traditionalParity": false,
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-approval-assistant-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "2",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.inst.detail",
+                "workflow.task.approve",
+                "workflow.task.reject"
+              ],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "contract-reviewer",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "合同审查官",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "contract-reviewer",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "合同审查官",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "contract",
+                "evalSuite": "golden-contract-reviewer-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-contract-reviewer-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-contract-reviewer-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "3",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "ticket-dispatcher",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "工单派单员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "ticket-dispatcher",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "工单派单员",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "ticket",
+                "evalSuite": "golden-ticket-dispatcher-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-ticket-dispatcher-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-ticket-dispatcher-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "4",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "meeting-minutes",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "会议纪要专员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "meeting-minutes",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "会议纪要专员",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "office",
+                "evalSuite": "golden-meeting-minutes-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-meeting-minutes-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [
+                  "meeting.list",
+                  "meeting.detail",
+                  "meeting.participant.list",
+                  "meeting.cancel"
+                ],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "mapped",
+                "traditionalParity": false,
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-meeting-minutes-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "5",
+              "permissions": [
+                "meeting.list",
+                "meeting.detail",
+                "meeting.participant.list",
+                "meeting.cancel"
+              ],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "task-coordinator",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "任务协管员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "task-coordinator",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "任务协管员",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "task",
+                "evalSuite": "golden-task-coordinator-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-task-coordinator-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [
+                  "collab.task.list",
+                  "collab.task.detail",
+                  "collab.task.create",
+                  "collab.task.assign",
+                  "collab.task.status.update"
+                ],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "mapped",
+                "traditionalParity": false,
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-task-coordinator-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "6",
+              "permissions": [
+                "collab.task.list",
+                "collab.task.detail",
+                "collab.task.create",
+                "collab.task.assign",
+                "collab.task.status.update"
+              ],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "hr-assistant",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "HR 助手",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "hr-assistant",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "HR 助手",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "hr",
+                "evalSuite": "golden-hr-assistant-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-hr-assistant-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-hr-assistant-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "7",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "asset-inventory",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "资产盘点员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "asset-inventory",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "资产盘点员",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "asset",
+                "evalSuite": "golden-asset-inventory-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-asset-inventory-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-asset-inventory-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "8",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "bi-qa",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "经营问数分析师",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "bi-qa",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "经营问数分析师",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "bi",
+                "evalSuite": "golden-bi-qa-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-bi-qa-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-bi-qa-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "9",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "knowledge-ops",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "知识运营官",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "knowledge-ops",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "知识运营官",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "knowledge",
+                "evalSuite": "golden-knowledge-ops-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-knowledge-ops-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-knowledge-ops-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "10",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "process-designer",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true",
+                "audit_traceable=true"
+              ],
+              "name": "流程设计师",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "1.0",
+                "tokenBudget": "8000",
+                "timeBudgetMs": "60000"
+              },
+              "status": "DRAFT",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "process-designer",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true",
+                  "audit_traceable=true"
+                ],
+                "name": "流程设计师",
+                "level": "L3",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "1.0",
+                  "tokenBudget": "8000",
+                  "timeBudgetMs": "60000"
+                },
+                "version": "1.0.0",
+                "scenario": "workflow",
+                "evalSuite": "golden-process-designer-v1",
+                "evaluation": {
+                  "cases": "0",
+                  "score": null,
+                  "reason": "bootstrapRoster 未执行真实评测套件 golden-process-designer-v1，需运行评测后回写结果，禁止伪造 PASSED",
+                  "status": "NOT_EVALUATED"
+                },
+                "permissions": [],
+                "humanTakeover": {
+                  "enabled": true,
+                  "endpoint": "/agent-os/tasks/{taskId}/resume"
+                },
+                "rollbackVersion": "1.0.0",
+                "capabilityStatus": "no_mapped_capability_in_scope",
+                "traditionalParity": false,
+                "capabilityStatusReason": "本轮范围内该岗位所属域无已映射能力码（不得编造），补齐真实能力码前不可激活",
+                "traditionalParityReason": "未执行真机/经典页对照回归，parity 未验证"
+              },
+              "createdAt": "2026-12-25 03:00:16",
+              "evalSuite": "golden-process-designer-v1",
+              "updatedAt": "2026-12-25 03:00:16",
+              "employeeId": "11",
+              "permissions": [],
+              "previousVersion": null,
+              "rollbackVersion": "1.0.0"
+            },
+            {
+              "code": "live-check-emp-1798139527",
+              "kpis": [
+                "accuracy>=0.9",
+                "human_override_available=true"
+              ],
+              "name": "live 校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "1000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-check-emp-1798139527",
+                "kpis": [
+                  "accuracy>=0.9",
+                  "human_override_available=true"
+                ],
+                "name": "live 校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "1000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-check-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 03:12:07",
+              "evalSuite": "golden-live-check-v1",
+              "updatedAt": "2026-12-25 03:12:07",
+              "employeeId": "12",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "live-check-emp-1798141762",
+              "kpis": [
+                "accuracy>=0.9",
+                "human_override_available=true"
+              ],
+              "name": "live 校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "1000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-check-emp-1798141762",
+                "kpis": [
+                  "accuracy>=0.9",
+                  "human_override_available=true"
+                ],
+                "name": "live 校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "1000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-check-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 03:49:22",
+              "evalSuite": "golden-live-check-v1",
+              "updatedAt": "2026-12-25 03:49:22",
+              "employeeId": "13",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "live-check-emp-1798141806",
+              "kpis": [
+                "accuracy>=0.9",
+                "human_override_available=true"
+              ],
+              "name": "live 校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "1000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-check-emp-1798141806",
+                "kpis": [
+                  "accuracy>=0.9",
+                  "human_override_available=true"
+                ],
+                "name": "live 校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "1000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-check-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 03:50:06",
+              "evalSuite": "golden-live-check-v1",
+              "updatedAt": "2026-12-25 03:50:06",
+              "employeeId": "14",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "live-check-emp-1798154105",
+              "kpis": [
+                "accuracy>=0.9",
+                "human_override_available=true"
+              ],
+              "name": "live 校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "1000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-check-emp-1798154105",
+                "kpis": [
+                  "accuracy>=0.9",
+                  "human_override_available=true"
+                ],
+                "name": "live 校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "1000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-check-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 07:15:05",
+              "evalSuite": "golden-live-check-v1",
+              "updatedAt": "2026-12-25 07:15:05",
+              "employeeId": "15",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "live-check-emp-1798158393",
+              "kpis": [
+                "accuracy>=0.9",
+                "human_override_available=true"
+              ],
+              "name": "live 校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "1000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "GRAY",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-check-emp-1798158393",
+                "kpis": [
+                  "accuracy>=0.9",
+                  "human_override_available=true"
+                ],
+                "name": "live 校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "1000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-check-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 08:26:33",
+              "evalSuite": "golden-live-check-v1",
+              "updatedAt": "2026-12-25 08:26:33",
+              "employeeId": "16",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "live-de-life-1798160994",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true"
+              ],
+              "name": "live 生命周期校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "4000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "ARCHIVED",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-de-life-1798160994",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true"
+                ],
+                "name": "live 生命周期校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "4000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-de-life-1798160994-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 09:09:54",
+              "evalSuite": "golden-live-de-life-1798160994-v1",
+              "updatedAt": "2026-12-25 09:09:57",
+              "employeeId": "17",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            },
+            {
+              "code": "live-de-life-1798161020",
+              "kpis": [
+                "accuracy>=0.90",
+                "human_override_available=true"
+              ],
+              "name": "live 生命周期校验员",
+              "owner": "oa-ai-platform",
+              "budget": {
+                "costBudget": "0.5",
+                "tokenBudget": "4000",
+                "timeBudgetMs": "30000"
+              },
+              "status": "ARCHIVED",
+              "version": "1.0.0",
+              "manifest": {
+                "code": "live-de-life-1798161020",
+                "kpis": [
+                  "accuracy>=0.90",
+                  "human_override_available=true"
+                ],
+                "name": "live 生命周期校验员",
+                "owner": "oa-ai-platform",
+                "budget": {
+                  "costBudget": "0.5",
+                  "tokenBudget": "4000",
+                  "timeBudgetMs": "30000"
+                },
+                "version": "1.0.0",
+                "evalSuite": "golden-live-de-life-1798161020-v1",
+                "permissions": [
+                  "workflow.todo.list",
+                  "workflow.task.approve"
+                ],
+                "rollbackVersion": "1.0.0"
+              },
+              "createdAt": "2026-12-25 09:10:22",
+              "evalSuite": "golden-live-de-life-1798161020-v1",
+              "updatedAt": "2026-12-25 09:10:24",
+              "employeeId": "18",
+              "permissions": [
+                "workflow.todo.list",
+                "workflow.task.approve"
+              ],
+              "previousVersion": "1.0.0",
+              "rollbackVersion": "1.1.0"
+            }
+          ],
+          "total": "18"
+        },
+        "status": "SUCCESS",
+        "version": "1.0.0",
+        "obligations": {
+          "dataScope": "ALL",
+          "maskFields": [],
+          "requireHitl": false
+        },
+        "confirmation": "NOT_REQUIRED",
+        "invocationId": "322",
+        "idempotentReplay": false,
+        "policyDecisionId": "1313"
+      }
+    },
+    "failureRounds": [
+      {
+        "round": 1,
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 67.402,
+          "data": {
+            "_truncated": true,
+            "bytes": 2895,
+            "_preview": "{\"taskId\": \"74\", \"taskType\": \"generic\", \"intent\": \"live.failure.drill\", \"goal\": \"失败恢复演练：simulateFailure 743b2de6\", \"status\": \"RUNNING\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"b3ec986b-919e-400e-b562-0b93fd821a5e\", \"createdAt\": \"2026-12-25 09:18:13\", \"updatedAt\": \"2026-12-25 09:18:13\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:13.444634\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"307\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"74\", \"summary\": \"失败恢复演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_77ab033243c442cab932\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"308\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_61e081417ec846619157\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"100\", \"nextAttemptAt\": \"2026-12-25 09:18:13\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"309\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"310\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"a"
+          }
+        }
+      },
+      {
+        "round": 2,
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 44.218,
+          "data": {
+            "_truncated": true,
+            "bytes": 2896,
+            "_preview": "{\"taskId\": \"74\", \"taskType\": \"generic\", \"intent\": \"live.failure.drill\", \"goal\": \"失败恢复演练：simulateFailure 743b2de6\", \"status\": \"RUNNING\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"b3ec986b-919e-400e-b562-0b93fd821a5e\", \"createdAt\": \"2026-12-25 09:18:13\", \"updatedAt\": \"2026-12-25 09:18:13\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:13.444634\", \"costUsed\": \"0.0120\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"1200\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"307\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"74\", \"summary\": \"失败恢复演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_77ab033243c442cab932\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"308\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"2\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_041bbabe59804be98024\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"200\", \"nextAttemptAt\": \"2026-12-25 09:18:13\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"800\", \"costUsed\": \"0.0080\"}, {\"stepId\": \"309\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"310\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \""
+          }
+        }
+      },
+      {
+        "round": 3,
+        "response": {
+          "http": 200,
+          "code": 200,
+          "msg": "操作成功",
+          "ms": 35.892,
+          "data": {
+            "_truncated": true,
+            "bytes": 2885,
+            "_preview": "{\"taskId\": \"74\", \"taskType\": \"generic\", \"intent\": \"live.failure.drill\", \"goal\": \"失败恢复演练：simulateFailure 743b2de6\", \"status\": \"FAILED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {\"error\": \"simulated_tool_failure\", \"escalation\": \"human_review\"}, \"escalation\": \"human_review\", \"correlationId\": \"b3ec986b-919e-400e-b562-0b93fd821a5e\", \"createdAt\": \"2026-12-25 09:18:13\", \"updatedAt\": \"2026-12-25 09:18:14\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:13.444634\", \"costUsed\": \"0.0160\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"1600\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"307\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"74\", \"summary\": \"失败恢复演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_77ab033243c442cab932\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"308\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"FAILED\", \"attempt\": \"3\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_e6a2eaa0c9f9430da11b\", \"durationMs\": \"7\", \"startedAt\": \"2026-12-25 09:18:14\", \"finishedAt\": \"2026-12-25 09:18:14\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"1200\", \"costUsed\": \"0.0120\"}, {\"stepId\": \"309\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\":"
+          }
+        }
+      }
+    ],
+    "replan1": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 50.993,
+      "data": {
+        "_truncated": true,
+        "bytes": 3016,
+        "_preview": "{\"taskId\": \"74\", \"taskType\": \"generic\", \"intent\": \"live.failure.drill\", \"goal\": \"失败恢复演练：simulateFailure 743b2de6\", \"status\": \"RUNNING\", \"planVersion\": \"2\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {\"error\": \"simulated_tool_failure\", \"escalation\": \"human_review\"}, \"escalation\": \"human_review\", \"correlationId\": \"b3ec986b-919e-400e-b562-0b93fd821a5e\", \"createdAt\": \"2026-12-25 09:18:13\", \"updatedAt\": \"2026-12-25 09:18:14\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:13.444634\", \"costUsed\": \"0.0200\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"2000\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"307\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"74\", \"summary\": \"失败恢复演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_77ab033243c442cab932\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"308\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {\"reason\": \"live-e2e 第1次重规划\", \"replanned\": true}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_d76d417a75d94e8f9cb2\", \"durationMs\": \"4\", \"startedAt\": \"2026-12-25 09:18:14\", \"finishedAt\": \"2026-12-25 09:18:14\", \"backoffMs\": \"100\", \"nextAttemptAt\": \"2026-12-25 09:18:14\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"1600\", \"costUsed\": \"0.0160\"}, {\"stepId\": \"309\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeou"
+      }
+    },
+    "replan2": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 66.546,
+      "data": {
+        "_truncated": true,
+        "bytes": 3016,
+        "_preview": "{\"taskId\": \"74\", \"taskType\": \"generic\", \"intent\": \"live.failure.drill\", \"goal\": \"失败恢复演练：simulateFailure 743b2de6\", \"status\": \"RUNNING\", \"planVersion\": \"3\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {\"error\": \"simulated_tool_failure\", \"escalation\": \"human_review\"}, \"escalation\": \"human_review\", \"correlationId\": \"b3ec986b-919e-400e-b562-0b93fd821a5e\", \"createdAt\": \"2026-12-25 09:18:13\", \"updatedAt\": \"2026-12-25 09:18:16\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:13.444634\", \"costUsed\": \"0.0320\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"3200\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"307\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"74\", \"summary\": \"失败恢复演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_77ab033243c442cab932\", \"durationMs\": \"6\", \"startedAt\": \"2026-12-25 09:18:13\", \"finishedAt\": \"2026-12-25 09:18:13\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"308\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {\"reason\": \"live-e2e 第2次重规划\", \"replanned\": true}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_b689bd2e6dc84e68b3f0\", \"durationMs\": \"7\", \"startedAt\": \"2026-12-25 09:18:16\", \"finishedAt\": \"2026-12-25 09:18:16\", \"backoffMs\": \"100\", \"nextAttemptAt\": \"2026-12-25 09:18:16\", \"timeoutMs\": \"15000\", \"tokensUsed\": \"2800\", \"costUsed\": \"0.0280\"}, {\"stepId\": \"309\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeou"
+      }
+    },
+    "replan3": {
+      "http": 200,
+      "code": 500,
+      "msg": "[AGENT_REPLAN_LIMIT] 重规划次数已达上限，请人工接管",
+      "ms": 37.716,
+      "data": null
+    },
+    "cancel": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 30.084,
+      "data": {
+        "_truncated": true,
+        "bytes": 2811,
+        "_preview": "{\"taskId\": \"75\", \"taskType\": \"generic\", \"intent\": \"live.cancel.drill\", \"goal\": \"取消演练：simulateFailure 743b2de6\", \"status\": \"CANCELLED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"f806068b-857d-48c5-a4b8-628d54c6ab7d\", \"createdAt\": \"2026-12-25 09:18:24\", \"updatedAt\": \"2026-12-25 09:18:24\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:24.754504\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"311\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"75\", \"summary\": \"取消演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_f5f6593856c64985baeb\", \"durationMs\": \"5\", \"startedAt\": \"2026-12-25 09:18:24\", \"finishedAt\": \"2026-12-25 09:18:24\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"312\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_c2e911c7fe7f47a6bccc\", \"durationMs\": \"5\", \"startedAt\": \"2026-12-25 09:18:24\", \"finishedAt\": \"2026-12-25 09:18:24\", \"backoffMs\": \"100\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"313\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"314\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\","
+      }
+    },
+    "executeAfterCancel": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 19.33,
+      "data": {
+        "_truncated": true,
+        "bytes": 2811,
+        "_preview": "{\"taskId\": \"75\", \"taskType\": \"generic\", \"intent\": \"live.cancel.drill\", \"goal\": \"取消演练：simulateFailure 743b2de6\", \"status\": \"CANCELLED\", \"planVersion\": \"1\", \"graph\": {\"nodes\": [{\"key\": \"s1_understand\", \"action\": \"understand\", \"dependsOn\": {}}, {\"key\": \"s2_execute\", \"action\": \"execute\", \"dependsOn\": {}}, {\"key\": \"s3_critic\", \"action\": \"critic\", \"dependsOn\": {}}, {\"key\": \"s4_summarize\", \"action\": \"summarize\", \"dependsOn\": {}}], \"inputs\": {\"simulateFailure\": true}, \"version\": \"1\", \"taskType\": \"generic\"}, \"result\": {}, \"escalation\": null, \"correlationId\": \"f806068b-857d-48c5-a4b8-628d54c6ab7d\", \"createdAt\": \"2026-12-25 09:18:24\", \"updatedAt\": \"2026-12-25 09:18:24\", \"budgetStatus\": \"OK\", \"degraded\": false, \"budgets\": {\"timeBudgetMs\": \"60000\", \"deadlineAt\": \"2026-12-25T09:19:24.754504\", \"costUsed\": \"0.0080\", \"costBudget\": \"1.0000\", \"tokensUsed\": \"800\", \"tokenBudget\": \"8000\"}, \"inputs\": {\"simulateFailure\": true}, \"steps\": [{\"stepId\": \"311\", \"stepKey\": \"s1_understand\", \"title\": \"目标理解\", \"action\": \"understand\", \"dependsOn\": [], \"status\": \"SUCCEEDED\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {\"step\": \"s1_understand\", \"action\": \"understand\", \"taskId\": \"75\", \"summary\": \"取消演练：simulateFailure 743b2de6\", \"confidence\": \"0.95\"}, \"critique\": {\"reason\": \"ok\", \"accepted\": true, \"confidence\": \"0.95\"}, \"error\": null, \"spanId\": \"sp_f5f6593856c64985baeb\", \"durationMs\": \"5\", \"startedAt\": \"2026-12-25 09:18:24\", \"finishedAt\": \"2026-12-25 09:18:24\", \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"312\", \"stepKey\": \"s2_execute\", \"title\": \"执行\", \"action\": \"execute\", \"dependsOn\": [\"s1_understand\"], \"status\": \"PENDING\", \"attempt\": \"1\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": \"simulated_tool_failure\", \"spanId\": \"sp_c2e911c7fe7f47a6bccc\", \"durationMs\": \"5\", \"startedAt\": \"2026-12-25 09:18:24\", \"finishedAt\": \"2026-12-25 09:18:24\", \"backoffMs\": \"100\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"400\", \"costUsed\": \"0.0040\"}, {\"stepId\": \"313\", \"stepKey\": \"s3_critic\", \"title\": \"质量校验\", \"action\": \"critic\", \"dependsOn\": [\"s2_execute\"], \"status\": \"PENDING\", \"attempt\": \"0\", \"maxAttempts\": \"3\", \"output\": {}, \"critique\": {}, \"error\": null, \"spanId\": null, \"durationMs\": null, \"startedAt\": null, \"finishedAt\": null, \"backoffMs\": \"0\", \"nextAttemptAt\": null, \"timeoutMs\": \"15000\", \"tokensUsed\": \"0\", \"costUsed\": \"0.0000\"}, {\"stepId\": \"314\", \"stepKey\": \"s4_summarize\", \"title\": \"结果汇总\", \"action\": \"summarize\","
+      }
+    },
+    "cancelCompletedRejected": {
+      "http": 200,
+      "code": 500,
+      "msg": "[AGENT_CANCEL_FORBIDDEN] 已完成任务不可取消",
+      "ms": 17.659,
+      "data": null
+    },
+    "trace": {
+      "http": 200,
+      "code": 200,
+      "msg": "操作成功",
+      "ms": 18.89,
+      "attempts": 2,
+      "rateLimit429": 1,
+      "data": [
+        {
+          "taskId": "72",
+          "taskType": "approval",
+          "intent": "approval.review",
+          "goal": "高额采购审批：核对预算与合规",
+          "status": "SUCCEEDED",
+          "planVersion": "1",
+          "graph": {
+            "nodes": [
+              {
+                "key": "s1_classify",
+                "action": "classify",
+                "dependsOn": {}
+              },
+              {
+                "key": "s2_policy_check",
+                "action": "policy_check",
+                "dependsOn": {}
+              },
+              {
+                "key": "s3_supervisor_review",
+                "action": "supervisor_review",
+                "dependsOn": {}
+              },
+              {
+                "key": "s4_summarize",
+                "action": "summarize",
+                "dependsOn": {}
+              }
+            ],
+            "inputs": {},
+            "version": "1",
+            "taskType": "approval"
+          },
+          "result": {
+            "steps": "4",
+            "actions": [
+              "classify",
+              "policy_check",
+              "supervisor_review",
+              "summarize"
+            ],
+            "summary": "task 72 succeeded",
+            "planVersion": "1"
+          },
+          "escalation": null,
+          "correlationId": "419f11ec-fc2d-402e-a1c8-0137a8596ea1",
+          "createdAt": "2026-12-25 09:18:12",
+          "updatedAt": "2026-12-25 09:18:12",
+          "budgetStatus": "OK",
+          "degraded": false,
+          "budgets": {
+            "timeBudgetMs": "60000",
+            "deadlineAt": "2026-12-25T09:19:12.655986",
+            "costUsed": "0.0260",
+            "costBudget": "1.0000",
+            "tokensUsed": "2600",
+            "tokenBudget": "8000"
+          },
+          "spans": [
+            {
+              "spanId": "sp_b4debd30352b49028d6e",
+              "stepKey": "s1_classify",
+              "action": "classify",
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "durationMs": "8",
+              "startedAt": "2026-12-25 09:18:12",
+              "finishedAt": "2026-12-25 09:18:12",
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.92"
+              },
+              "error": null
+            },
+            {
+              "spanId": "sp_7c150d85a8894efca84e",
+              "stepKey": "s2_policy_check",
+              "action": "policy_check",
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "durationMs": "8",
+              "startedAt": "2026-12-25 09:18:12",
+              "finishedAt": "2026-12-25 09:18:12",
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.86"
+              },
+              "error": null
+            },
+            {
+              "spanId": "sp_56b2820aa91343ad88e4",
+              "stepKey": "s3_supervisor_review",
+              "action": "supervisor_review",
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "durationMs": "7",
+              "startedAt": "2026-12-25 09:18:12",
+              "finishedAt": "2026-12-25 09:18:12",
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.93"
+              },
+              "error": null
+            },
+            {
+              "spanId": "sp_4e99439c9b34464d8a33",
+              "stepKey": "s4_summarize",
+              "action": "summarize",
+              "status": "SUCCEEDED",
+              "attempt": "1",
+              "durationMs": "8",
+              "startedAt": "2026-12-25 09:18:12",
+              "finishedAt": "2026-12-25 09:18:12",
+              "critique": {
+                "reason": "ok",
+                "accepted": true,
+                "confidence": "0.95"
+              },
+              "error": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dbReadback": {
+    "tasks": [
+      {
+        "task_id": 68,
+        "task_type": "contract",
+        "intent": "contract",
+        "status": "CREATED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 0,
+        "cost_used": 0.0,
+        "correlation_id": "da98eb8f-feed-49ec-809e-bf08403e8f34",
+        "created_at": "2026-12-25 09:18:11"
+      },
+      {
+        "task_id": 69,
+        "task_type": "ticket",
+        "intent": "ticket",
+        "status": "CREATED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 0,
+        "cost_used": 0.0,
+        "correlation_id": "68b6b75e-fa98-43ba-92f5-ab94c36c7a5f",
+        "created_at": "2026-12-25 09:18:11"
+      },
+      {
+        "task_id": 70,
+        "task_type": "approval",
+        "intent": "approval",
+        "status": "CREATED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 0,
+        "cost_used": 0.0,
+        "correlation_id": "9af87b84-ebb7-4dd6-a5b3-264f6837eb88",
+        "created_at": "2026-12-25 09:18:12"
+      },
+      {
+        "task_id": 71,
+        "task_type": "generic",
+        "intent": "generic",
+        "status": "CREATED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 0,
+        "cost_used": 0.0,
+        "correlation_id": "b7bf5395-8b35-422c-9c90-ec5405ee621d",
+        "created_at": "2026-12-25 09:18:12"
+      },
+      {
+        "task_id": 72,
+        "task_type": "approval",
+        "intent": "approval.review",
+        "status": "SUCCEEDED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 2600,
+        "cost_used": 0.026,
+        "correlation_id": "419f11ec-fc2d-402e-a1c8-0137a8596ea1",
+        "created_at": "2026-12-25 09:18:12"
+      },
+      {
+        "task_id": 73,
+        "task_type": "generic",
+        "intent": "live.bound.delegate",
+        "status": "SUCCEEDED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 2100,
+        "cost_used": 0.021,
+        "correlation_id": "1ea6eac5-41e9-46cb-abd5-dac544b79853",
+        "created_at": "2026-12-25 09:18:12"
+      },
+      {
+        "task_id": 74,
+        "task_type": "generic",
+        "intent": "live.failure.drill",
+        "status": "FAILED",
+        "plan_version": 3,
+        "escalation": "human_review",
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 4000,
+        "cost_used": 0.04,
+        "correlation_id": "b3ec986b-919e-400e-b562-0b93fd821a5e",
+        "created_at": "2026-12-25 09:18:13"
+      },
+      {
+        "task_id": 75,
+        "task_type": "generic",
+        "intent": "live.cancel.drill",
+        "status": "CANCELLED",
+        "plan_version": 1,
+        "escalation": null,
+        "budget_status": "OK",
+        "degraded": false,
+        "tokens_used": 800,
+        "cost_used": 0.008,
+        "correlation_id": "f806068b-857d-48c5-a4b8-628d54c6ab7d",
+        "created_at": "2026-12-25 09:18:24"
+      }
+    ],
+    "approvalSteps": [
+      {
+        "step_id": 299,
+        "task_id": 72,
+        "step_key": "s1_classify",
+        "action": "classify",
+        "status": "SUCCEEDED",
+        "attempt": 1,
+        "span_id": "sp_b4debd30352b49028d6e",
+        "duration_ms": 8
+      },
+      {
+        "step_id": 300,
+        "task_id": 72,
+        "step_key": "s2_policy_check",
+        "action": "policy_check",
+        "status": "SUCCEEDED",
+        "attempt": 1,
+        "span_id": "sp_7c150d85a8894efca84e",
+        "duration_ms": 8
+      },
+      {
+        "step_id": 301,
+        "task_id": 72,
+        "step_key": "s3_supervisor_review",
+        "action": "supervisor_review",
+        "status": "SUCCEEDED",
+        "attempt": 1,
+        "span_id": "sp_56b2820aa91343ad88e4",
+        "duration_ms": 7
+      },
+      {
+        "step_id": 302,
+        "task_id": 72,
+        "step_key": "s4_summarize",
+        "action": "summarize",
+        "status": "SUCCEEDED",
+        "attempt": 1,
+        "span_id": "sp_4e99439c9b34464d8a33",
+        "duration_ms": 8
+      }
+    ],
+    "deadLetters": [
+      {
+        "dead_id": 15,
+        "task_id": 74,
+        "reason": "RETRY_EXHAUSTED",
+        "attempts": 3,
+        "status": "OPEN",
+        "created_at": "2026-12-25 09:18:14"
+      }
+    ],
+    "actionInvocations": [
+      {
+        "invocation_id": 322,
+        "request_key": "agent-os-73-s2_execute-a1",
+        "action_code": "capability.roster",
+        "status": "SUCCESS",
+        "duration_ms": 14,
+        "created_at": "2026-12-25 09:18:13"
+      }
+    ]
+  },
+  "assertions": {
+    "route_contract_ok": true,
+    "route_ticket_ok": true,
+    "route_approval_ok": true,
+    "route_generic_explicit_unknown_ok": true,
+    "approval_create_execute_ok": true,
+    "approval_task_succeeded": true,
+    "approval_4_steps_all_succeeded": true,
+    "approval_plan_actions_match": true,
+    "critic_all_accepted": true,
+    "step_spans_present": true,
+    "policy_check_high_risk": true,
+    "supervisor_verdict_pass": true,
+    "bound_task_created_and_executed": true,
+    "bound_task_succeeded": true,
+    "bound_execute_marked_executed": true,
+    "gateway_success_and_result_items": true,
+    "gateway_invocation_id_present": true,
+    "retry_backoff_100_then_200": true,
+    "first_drive_returns_retry_scheduled": true,
+    "second_drive_returns_retry_scheduled": true,
+    "third_drive_exhausts_to_failed": true,
+    "failed_task_attempts_3": true,
+    "dead_letter_api_has_retry_exhausted": true,
+    "dead_letter_open_attempts_3": true,
+    "replan1_increments_plan_version_to_2": true,
+    "replan1_drives_retry_scheduled": true,
+    "second_round_reaches_failed_again": true,
+    "replan2_increments_plan_version_to_3": true,
+    "third_round_reaches_failed_at_version_3": true,
+    "replan3_rejected_by_limit": true,
+    "interrupt_prerequisite_retry_scheduled": true,
+    "cancel_sets_cancelled": true,
+    "execute_after_cancel_keeps_cancelled": true,
+    "cancel_completed_task_rejected": true,
+    "trace_endpoint_200": true,
+    "trace_returns_task_by_correlation": true,
+    "trace_has_4_spans": true,
+    "spans_have_required_fields": true,
+    "psql_tasks_readback_ok": true,
+    "psql_approval_task_succeeded": true,
+    "psql_failed_task_failed_plan_version_3": true,
+    "psql_cancel_task_cancelled": true,
+    "psql_approval_steps_4_succeeded_with_span": true,
+    "psql_dead_letter_retry_exhausted": true,
+    "psql_bound_action_invocation_success": true
+  },
+  "notCovered": [
+    "真实 LLM 任务成功率：本机无模型凭据，Planner 为确定性模板；本轮为确定性编排 EVAL"
   ]
 }

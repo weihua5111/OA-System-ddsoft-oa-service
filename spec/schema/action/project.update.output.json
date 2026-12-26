@@ -1,0 +1,17 @@
+{
+  "": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "projectId",
+    "updated"
+  ],
+  "additionalProperties": true
+}

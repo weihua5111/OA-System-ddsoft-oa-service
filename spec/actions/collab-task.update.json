@@ -1,0 +1,45 @@
+{
+  "action": "collab.task.update",
+  "version": "1.0.0",
+  "object_type": "CollabTask",
+  "display_name": "更新任务",
+  "business_definition": "由负责人或创建人更新任务信息（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:task:edit"
+  ],
+  "effects": [
+    "CollabTask state mutated by collab.task.update"
+  ],
+  "dry_run": true,
+  "audience": [
+    "task_admin"
+  ],
+  "permissions": [
+    "task:task:edit"
+  ],
+  "data_scope": "tenant_and_task_collaborator",
+  "input_schema": "spec/schema/action/collab.task.update.input.json",
+  "output_schema": "spec/schema/action/collab.task.update.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

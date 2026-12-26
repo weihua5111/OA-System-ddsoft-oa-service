@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.application.dto.StudioVariableBatchRequest;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioVariable;
@@ -104,13 +105,36 @@ public class StudioVariableApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public List<StudioVariable> batchSave(StudioVariableBatchRequest req) {
+        return batchSave(req, null, null, false);
+    }
+
+    /**
+     * 显式身份批量提交变量变更（AI Action 审批通过后以申请人身份执行一次）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public List<StudioVariable> batchSaveOwned(String tenantId, Long userId, boolean admin,
+                                               StudioVariableBatchRequest req) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId,
+                "StudioVariableApplicationService.batchSaveOwned");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+        return batchSave(req, userId, admin, true);
+    }
+
+    private List<StudioVariable> batchSave(StudioVariableBatchRequest req, Long actorId, Boolean admin,
+                                           boolean owned) {
         if (req == null) {
             throw new ServiceException("请求体不能为空");
         }
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
         assertProjectExists(projectId);
         // N2-02：写/删变量前经 StudioAccessGuard 校验项目归属，禁止枚举 projectId 覆盖/删除他人变量
-        studioAccessGuard.assertAccessible(projectId);
+        if (owned) {
+            studioAccessGuard.assertAccessibleOwned(projectId, actorId, admin);
+        } else {
+            studioAccessGuard.assertAccessible(projectId);
+        }
         Long pageId = parseOptionalId(req.getPageId(), "页面ID");
         List<VariableGuard> upserts = normalizeUpserts(req);
         boolean needPage = pageId != null
@@ -126,7 +150,7 @@ public class StudioVariableApplicationService {
             return List.of();
         }
 
-        String userId = LoginHelper.getUserIdStr();
+        String userId = owned ? String.valueOf(actorId) : LoginHelper.getUserIdStr();
         LocalDateTime now = LocalDateTime.now();
 
         List<Long> lookupIds = new ArrayList<>(deleteIds.size() + upserts.size());

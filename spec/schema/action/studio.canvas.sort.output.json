@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "updated",
+    "count"
+  ],
+  "properties": {
+    "updated": {
+      "type": "boolean"
+    },
+    "count": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true
+}

@@ -207,6 +207,212 @@ public interface OaActionGateway {
     Map<String, Object> createStudioProject(String tenantId, Long userId, String projectName,
                                             String projectType, String description);
 
+    /** 更新设计项目（studio.project.update，复用 StudioProjectApplicationService#updateOwned）。 */
+    Map<String, Object> updateStudioProject(String tenantId, Long userId, boolean admin, Long projectId,
+                                            Integer revision, String projectName, String projectType,
+                                            String description, String coverUrl);
+
+    /** 保存设计页面（studio.page.update，复用 StudioPageApplicationService#updateOwned）。 */
+    Map<String, Object> updateStudioPage(String tenantId, Long userId, boolean admin, Long pageId,
+                                         Integer revision, String pageName, Integer width, Integer height,
+                                         String background, String content);
+
+    /** 差量保存设计页面（studio.page.patch，复用 StudioPageApplicationService#patchOwned）。 */
+    Map<String, Object> patchStudioPage(String tenantId, Long userId, boolean admin, Long pageId,
+                                        Integer revision, List<Map<String, Object>> upserts,
+                                        List<String> deletes, Map<String, Object> view);
+
+    /** 创建页面版本快照（studio.version.create，复用 StudioVersionApplicationService#createSnapshotOwned）。 */
+    Map<String, Object> createStudioVersion(String tenantId, Long userId, boolean admin, Long projectId,
+                                            Long pageId, String versionLabel);
+
+    /** 恢复页面版本（studio.version.restore，复用 StudioVersionApplicationService#restoreOwned）。 */
+    Map<String, Object> restoreStudioVersion(String tenantId, Long userId, boolean admin, Long versionId);
+
+    /** 设计项目列表（studio.project.list，复用 StudioQueryApplicationService#listProjects）。 */
+    Map<String, Object> listStudioProjects(String tenantId, Long userId, String keyword, Integer limit);
+
+    /** 设计项目详情（studio.project.detail，复用 StudioQueryApplicationService#getProjectDetail）。 */
+    Map<String, Object> getStudioProjectDetail(String tenantId, Long userId, boolean admin, Long projectId);
+
+    /** 设计页面列表（studio.page.list，复用 StudioQueryApplicationService#listPages）。 */
+    Map<String, Object> listStudioPages(String tenantId, Long userId, boolean admin, Long projectId, Integer limit);
+
+    /** 设计页面详情（studio.page.detail，复用 StudioQueryApplicationService#getPageDetail）。 */
+    Map<String, Object> getStudioPageDetail(String tenantId, Long userId, boolean admin, Long projectId, Long pageId);
+
+    /** 设计组件列表（studio.component.list，复用 StudioQueryApplicationService#listComponents）。 */
+    Map<String, Object> listStudioComponents(String tenantId, Long userId, boolean admin, Long projectId,
+                                             Integer limit);
+
+    /** 设计素材列表（studio.asset.list，复用 StudioQueryApplicationService#listAssets）。 */
+    Map<String, Object> listStudioAssets(String tenantId, Long userId, boolean admin, Long projectId, Integer limit);
+
+    /** 设计版本列表（studio.version.list，复用 StudioQueryApplicationService#listVersions）。 */
+    Map<String, Object> listStudioVersions(String tenantId, Long userId, boolean admin, Long projectId,
+                                           Integer limit);
+
+    /** 设计画布列表（studio.canvas.list）。 */
+    Map<String, Object> listStudioCanvases(String tenantId, Long userId, boolean admin, Long projectId,
+                                           Integer limit);
+
+    /** 新建画布（studio.canvas.create，WRITE）。 */
+    Map<String, Object> createStudioCanvas(String tenantId, Long userId, boolean admin, Long projectId,
+                                           String canvasName, Integer width, Integer height, String background);
+
+    /** 更新画布（studio.canvas.update，WRITE）。 */
+    Map<String, Object> updateStudioCanvas(String tenantId, Long userId, boolean admin, Long canvasId,
+                                           Integer revision, String canvasName, Integer width, Integer height,
+                                           String background);
+
+    /** 画布排序（studio.canvas.sort，WRITE）。 */
+    Map<String, Object> sortStudioCanvas(String tenantId, Long userId, boolean admin,
+                                         List<Map<String, Object>> orders);
+
+    /** 删除画布（studio.canvas.delete，WRITE）。 */
+    Map<String, Object> deleteStudioCanvas(String tenantId, Long userId, boolean admin, List<String> ids);
+
+    /** 组件详情（studio.component.detail）。 */
+    Map<String, Object> getStudioComponentDetail(String tenantId, Long userId, boolean admin, Long componentId);
+
+    /** 创建组件（studio.component.create，WRITE）。 */
+    Map<String, Object> createStudioComponent(String tenantId, Long userId, boolean admin, Long projectId,
+                                              String componentName, String mainNodeId, String description,
+                                              String variantValues, String propDefs);
+
+    /** 更新组件（studio.component.update，WRITE）。 */
+    Map<String, Object> updateStudioComponent(String tenantId, Long userId, boolean admin, Long componentId,
+                                              String componentName, String mainNodeId, String description,
+                                              String variantValues, String propDefs);
+
+    /** 删除组件（studio.component.delete，WRITE）。 */
+    Map<String, Object> deleteStudioComponent(String tenantId, Long userId, boolean admin, List<String> ids);
+
+    /** 登记素材（studio.asset.register，WRITE）。 */
+    Map<String, Object> registerStudioAsset(String tenantId, Long userId, boolean admin, Long projectId,
+                                            String assetName, String assetType, String mimeType, String fileUrl,
+                                            Long fileSize, Integer width, Integer height);
+
+    /** 删除素材（studio.asset.delete，WRITE）。 */
+    Map<String, Object> deleteStudioAsset(String tenantId, Long userId, boolean admin, List<String> ids);
+
+    /** 本地模板列表（studio.template.list）。 */
+    Map<String, Object> listStudioTemplates(String tenantId, Long userId, String scope, String keyword,
+                                            Integer limit);
+
+    /** 另存本地模板（studio.template.create，WRITE）。 */
+    Map<String, Object> createStudioTemplate(String tenantId, Long userId, boolean admin, String name,
+                                             String scope, String description, String cover, String content);
+
+    /** 删除本地模板（studio.template.delete，WRITE）。 */
+    Map<String, Object> deleteStudioTemplate(String tenantId, Long userId, boolean admin, List<String> ids);
+
+    /** 变量集合列表（studio.token.collection.list）。 */
+    Map<String, Object> listStudioTokenCollections(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Integer limit);
+
+    /** 创建变量集合（studio.token.collection.create，WRITE）。 */
+    Map<String, Object> createStudioTokenCollection(String tenantId, Long userId, boolean admin, Long projectId,
+                                                    String collectionName, String modes, String tokens);
+
+    /** 更新变量集合（studio.token.collection.update，WRITE）。 */
+    Map<String, Object> updateStudioTokenCollection(String tenantId, Long userId, boolean admin, Long collectionId,
+                                                    String collectionName, String modes, String tokens);
+
+    /** 删除变量集合（studio.token.collection.delete，WRITE）。 */
+    Map<String, Object> deleteStudioTokenCollection(String tenantId, Long userId, boolean admin, List<String> ids);
+
+    /** 变量列表（studio.variable.list）：pageId 为空查询项目全局变量。 */
+    Map<String, Object> listStudioVariables(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                            Integer limit);
+
+    /** 批量保存变量（studio.variable.save，WRITE）：upserts + deleteIds。 */
+    Map<String, Object> saveStudioVariables(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                            List<Map<String, Object>> upserts, List<String> deleteIds);
+
+    /** 事件列表（studio.event.list）：pageId 为空查询项目事件。 */
+    Map<String, Object> listStudioEvents(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                         Integer limit);
+
+    /** 批量保存事件（studio.event.save，WRITE）：upserts + deleteIds。 */
+    Map<String, Object> saveStudioEvents(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                         List<Map<String, Object>> upserts, List<String> deleteIds);
+
+    /** AI 草稿列表（studio.ai.draft.list）。 */
+    Map<String, Object> listStudioAiDrafts(String tenantId, Long userId, boolean admin, Long pageId, Integer limit);
+
+    /** AI 草稿详情（studio.ai.draft.detail）。 */
+    Map<String, Object> getStudioAiDraft(String tenantId, Long userId, boolean admin, Long draftId);
+
+    /** 应用 AI 草稿（studio.ai.draft.apply，WRITE）：页面补丁 + 前后版本快照。 */
+    Map<String, Object> applyStudioAiDraft(String tenantId, Long userId, boolean admin, Long draftId,
+                                           Integer expectedRevision, String versionLabel);
+
+    /** 回退已应用的 AI 草稿（studio.ai.draft.rollback，WRITE）：恢复到应用前快照。 */
+    Map<String, Object> rollbackStudioAiDraft(String tenantId, Long userId, boolean admin, Long draftId);
+
+    /** 评论列表（studio.comment.list）。 */
+    Map<String, Object> listStudioComments(String tenantId, Long userId, boolean admin, Long projectId, Long pageId);
+
+    /** 新增评论/回复（studio.comment.add，WRITE）。 */
+    Map<String, Object> addStudioComment(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                         Long parentId, String nodeId, String content,
+                                         java.math.BigDecimal posX, java.math.BigDecimal posY, String resolved);
+
+    /** 更新评论（studio.comment.update，WRITE）。 */
+    Map<String, Object> updateStudioComment(String tenantId, Long userId, boolean admin, Long commentId,
+                                            String content, String resolved);
+
+    /** 删除评论（studio.comment.delete，WRITE）：顶层评论连带回复。 */
+    Map<String, Object> deleteStudioComments(String tenantId, Long userId, boolean admin, List<Long> ids);
+
+    /** 项目成员列表（studio.collab.member.list）。 */
+    Map<String, Object> listStudioCollabMembers(String tenantId, Long userId, boolean admin, Long projectId);
+
+    /** 修改成员角色（studio.collab.member.role，WRITE）：仅项目所有者/管理员。 */
+    Map<String, Object> setStudioCollabMemberRole(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  String targetUserId, String role);
+
+    /** 生成/重置分享链接（studio.collab.share，WRITE）：仅项目所有者/管理员。 */
+    Map<String, Object> createStudioShareLink(String tenantId, Long userId, boolean admin, Long projectId,
+                                              String permission);
+
+    /** 读取视口会话（studio.view.get）。 */
+    Map<String, Object> getStudioViewSession(String tenantId, Long userId, boolean admin, Long projectId,
+                                             Long pageId);
+
+    /** 保存视口会话（studio.view.save，WRITE）。 */
+    Map<String, Object> saveStudioViewSession(String tenantId, Long userId, boolean admin, Long projectId, Long pageId,
+                                              java.math.BigDecimal x, java.math.BigDecimal y,
+                                              java.math.BigDecimal zoom);
+
+    /** 读取用户偏好（studio.preference.user.list）。 */
+    Map<String, Object> listStudioUserPreferences(String tenantId, Long userId);
+
+    /** 保存用户偏好（studio.preference.user.save，WRITE；值为 null 删除）。 */
+    Map<String, Object> saveStudioUserPreferences(String tenantId, Long userId, Map<String, String> prefs);
+
+    /** 读取项目偏好（studio.preference.project.list）。 */
+    Map<String, Object> listStudioProjectPreferences(String tenantId, Long userId, boolean admin, Long projectId);
+
+    /** 保存项目偏好（studio.preference.project.save，WRITE；值为 null 删除）。 */
+    Map<String, Object> saveStudioProjectPreferences(String tenantId, Long userId, boolean admin, Long projectId,
+                                                     Map<String, String> prefs);
+
+    /** 发布/导出审计列表（studio.release.list）。 */
+    Map<String, Object> listStudioReleases(String tenantId, Long userId, boolean admin, Long projectId,
+                                           String kind, Integer limit);
+
+    /** 发布/导出记录详情（studio.release.detail，含快照）。 */
+    Map<String, Object> getStudioRelease(String tenantId, Long userId, boolean admin, Long releaseId);
+
+    /** 创建发布/导出记录（studio.release.create，WRITE）。 */
+    Map<String, Object> createStudioRelease(String tenantId, Long userId, boolean admin, Long projectId,
+                                            String kind, String releaseLabel, Long pageId);
+
+    /** 回退到发布快照（studio.release.rollback，WRITE）。 */
+    Map<String, Object> rollbackStudioRelease(String tenantId, Long userId, boolean admin, Long releaseId);
+
     /** 新增任务检查项（task.checklist.add，复用 OaTaskCheckItemService#addCheckItemFromCapability，需显式 subTaskId）。 */
     Map<String, Object> addTaskCheckItem(String tenantId, Long userId, String userName, Long taskId,
                                          String title, Long subTaskId, String checkCycle, String dueDate);

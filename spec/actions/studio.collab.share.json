@@ -1,0 +1,48 @@
+{
+  "action": "studio.collab.share",
+  "version": "1.0.0",
+  "object_type": "D3StudioAiGen",
+  "display_name": "生成设计分享链接",
+  "business_definition": "生成或重置项目分享令牌，仅项目所有者/管理员可执行（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "project member or admin"
+  ],
+  "effects": [
+    "studio workspace mutated by studio.collab.share"
+  ],
+  "dry_run": true,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.collab.share.input.json",
+  "output_schema": "spec/schema/action/studio.collab.share.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 1500,
+    "p99_ms": 5000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioAiApplied"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

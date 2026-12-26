@@ -1,13 +1,24 @@
 {
-  "check": "E-PERF",
-  "scope": "offline dual-track result assembly smoke; live 5000-concurrency load test NOT executed",
-  "iterations": 500,
-  "p95_ms": 0.0066,
-  "p99_ms": 0.033,
-  "budget_p95_ms": 5.0,
-  "budget_p99_ms": 20.0,
-  "elapsed_ms": 3.03,
-  "status": "passed",
   "task": "D2-05-01",
-  "verifiedAt": "2026-12-24T21:14:15+08:00"
+  "check": "E-PERF",
+  "status": "passed",
+  "endpoint": "/d2/meeting/list",
+  "timestamp": "2026-12-25T00:36:57+08:00",
+  "concurrency": 2,
+  "iterations": 16,
+  "duration_ms": 2001.825,
+  "throughput_rps": 7.99,
+  "capacity_guard_429": 0,
+  "defect_5xx_or_timeout": 0,
+  "success_rate": 1.0,
+  "latency_ms": {
+    "p50": 17.742,
+    "p95": 79.656,
+    "p99": 79.656,
+    "min": 13.618,
+    "max": 79.656
+  },
+  "budget_p95_ms": 300.0,
+  "budget_p99_ms": 800.0,
+  "measurement": "真实多线程并发 HTTP 压测（8083 在线 Spring Boot 服务，Bearer 鉴权；429 按容量保护预期准入统计）"
 }

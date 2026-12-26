@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 /**
  * 迁移兼容回归：历史 R 的 JSON 形状与默认文案不得因为继承统一 R 而改变。
  */
+@Tag("local")
 class RCompatibilityTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();

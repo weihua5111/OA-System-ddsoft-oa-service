@@ -3,12 +3,11 @@
   "type": "object",
   "required": [],
   "properties": {
-    "bizKey": {
-      "type": "string"
-    },
-    "requestKey": {
-      "type": "string"
+    "status": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "投影记录状态过滤（如 APPLIED），可空"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": false
 }

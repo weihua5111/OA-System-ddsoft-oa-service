@@ -1,0 +1,49 @@
+{
+  "action": "studio.version.create",
+  "version": "1.0.0",
+  "object_type": "D3StudioProject",
+  "display_name": "保存设计版本快照",
+  "business_definition": "为当前页面内容创建版本快照（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: studio:template:save",
+    "page belongs to project"
+  ],
+  "effects": [
+    "studio_version snapshot created by studio.version.create",
+    "emit D3StudioSaved"
+  ],
+  "dry_run": true,
+  "audience": [
+    "studio_admin"
+  ],
+  "permissions": [
+    "studio:template:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/studio.version.create.input.json",
+  "output_schema": "spec/schema/action/studio.version.create.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 600,
+    "p99_ms": 2000,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D3StudioSaved"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

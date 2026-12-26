@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "docName": {
+      "type": "string",
+      "description": "文档名称"
+    },
+    "docType": {
+      "type": "string",
+      "description": "文档类型，默认 form"
+    },
+    "content": {
+      "type": "string",
+      "description": "文档内容"
+    }
+  },
+  "required": [
+    "docName"
+  ],
+  "additionalProperties": false
+}

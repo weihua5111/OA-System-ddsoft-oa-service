@@ -1,17 +1,129 @@
 {
   "task": "D1-03-02",
+  "check": "E-SEC 绕过/重放",
+  "runId": "20261225163604",
+  "generatedAt": "2026-12-25T16:36:07+08:00",
+  "startedAt": "2026-12-25T16:36:04+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d10302_e2e.py",
   "status": "passed",
-  "riskLevels": [
-    "L0",
-    "L1",
-    "L2",
-    "L3",
-    "L4"
+  "executionKind": "live_http_sec_probe",
+  "attempts": [
+    {
+      "name": "manifest_no_token",
+      "request": "GET /action/manifest",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 4.57,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "manifest_wrong_token",
+      "request": "GET /action/manifest",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 83.2,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "invoke_no_token",
+      "request": "POST /action/invoke",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 29.06,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "invoke_wrong_token",
+      "request": "POST /action/invoke",
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 200.49,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "invoke_unknown_action",
+      "request": "POST /action/invoke",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 600.12,
+        "data": {
+          "status": "FAILED",
+          "code": "ACTION_UNKNOWN",
+          "message": "未注册 Action: no.such.action.20261225163604"
+        }
+      },
+      "rejected": true
+    },
+    {
+      "name": "invoke_missing_request_key",
+      "request": "POST /action/invoke",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_REQUEST_KEY_REQUIRED] 写操作必须提供 request_key（幂等键）",
+        "ms": 127.41,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "confirm_unknown_hitl",
+      "request": "POST /action/hitl/999999999/confirm",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[ACTION_HITL_NOT_FOUND] 确认单不存在",
+        "ms": 178.77,
+        "data": null
+      },
+      "rejected": true
+    },
+    {
+      "name": "l4_agent_auto_execute_attempt",
+      "request": "POST /action/invoke file.delete agent=true",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 45.03,
+        "data": {
+          "status": "FAILED",
+          "code": "ACTION_AGENT_FORBIDDEN",
+          "message": "L4 或 agent_allowed=false 的能力禁止 Agent 自动执行: file.delete"
+        }
+      },
+      "rejected": true
+    }
   ],
-  "l3PlusNoConfirmBlocked": true,
-  "l4AgentAutoBlocked": true,
-  "dualReviewDistinctApprovers": true,
-  "confirmExpireHours": 24,
-  "escalateOnTimeout": "ESCALATED",
-  "tenantIsolationGuard": true
+  "assertions": {
+    "all_bypass_attempts_rejected": true,
+    "manifest_no_token_rejected": true,
+    "manifest_wrong_token_rejected": true,
+    "invoke_no_token_rejected": true,
+    "invoke_wrong_token_rejected": true,
+    "invoke_unknown_action_rejected": true,
+    "invoke_missing_request_key_rejected": true,
+    "confirm_unknown_hitl_rejected": true,
+    "l4_agent_auto_execute_attempt_rejected": true
+  },
+  "measurement": "对 8083 真实发起无 token/错 token/未知 Action/缺 request_key/伪造确认单/L4 Agent 自动执行等绕过尝试并记录真实拒绝码"
 }

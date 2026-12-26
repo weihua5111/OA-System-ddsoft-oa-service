@@ -1,7 +1,194 @@
 {
   "task": "D1-06-03",
+  "check": "E-SEC Agent Mesh 认证/越权与跨 Agent 能力权限隔离",
+  "runId": "20261225092929-f1b2de",
+  "generatedAt": "2026-12-25T09:29:30+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "03f800e2",
   "status": "passed",
-  "crossAgentIsolation": "agent selected only when capability and permission both match; handoff enforces target action permission",
-  "ownerCheck": "fromAgent must equal currentAgent",
-  "tenantScoped": true
+  "attempts": [
+    {
+      "name": "discover_no_token",
+      "rejected": true,
+      "expectCode": null,
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 23.051,
+        "data": null
+      }
+    },
+    {
+      "name": "discover_wrong_token",
+      "rejected": true,
+      "expectCode": null,
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 72.985,
+        "data": null
+      }
+    },
+    {
+      "name": "discover_roleless",
+      "rejected": true,
+      "expectCode": null,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 50.9,
+        "data": null
+      }
+    },
+    {
+      "name": "register_roleless",
+      "rejected": true,
+      "expectCode": null,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:edit",
+        "ms": 101.721,
+        "data": null
+      }
+    },
+    {
+      "name": "start_collab_roleless",
+      "rejected": true,
+      "expectCode": null,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:edit",
+        "ms": 95.202,
+        "data": null
+      }
+    },
+    {
+      "name": "invoke_roleless",
+      "rejected": true,
+      "expectCode": null,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:action:invoke",
+        "ms": 64.951,
+        "data": null
+      }
+    },
+    {
+      "name": "register_wildcard_capability",
+      "rejected": true,
+      "expectCode": "MESH_WILDCARD_FORBIDDEN",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_WILDCARD_FORBIDDEN] 能力与权限禁止使用 * 通配，必须显式声明能力码",
+        "ms": 95.779,
+        "data": null
+      }
+    },
+    {
+      "name": "register_wildcard_permission",
+      "rejected": true,
+      "expectCode": "MESH_WILDCARD_FORBIDDEN",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_WILDCARD_FORBIDDEN] 能力与权限禁止使用 * 通配，必须显式声明能力码",
+        "ms": 134.61,
+        "data": null
+      }
+    },
+    {
+      "name": "capability_isolation_agent_b",
+      "rejected": true,
+      "note": "discover 返回 actionAllowed=false（能力命中但无该 action 权限）",
+      "response": {
+        "code": "mesh_live_03f800e2_b",
+        "actionAllowed": false
+      }
+    },
+    {
+      "name": "capability_isolation_agent_c",
+      "rejected": true,
+      "note": "discover(capability=capability.roster) 不含 code_c",
+      "response": {
+        "code": "mesh_live_03f800e2_c",
+        "included": false
+      }
+    }
+  ],
+  "assertions": {
+    "discover_no_token_rejected": true,
+    "discover_wrong_token_rejected": true,
+    "discover_roleless_rejected": true,
+    "register_roleless_rejected": true,
+    "start_collab_roleless_rejected": true,
+    "invoke_roleless_rejected": true,
+    "wildcard_capability_rejected": true,
+    "wildcard_permission_rejected": true,
+    "agent_b_without_permission_action_allowed_false": true,
+    "agent_c_capability_mismatch_excluded": true
+  },
+  "probeUsers": {
+    "roleless": {
+      "username": "nr_03f800e2",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 265.218,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 599
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "superadminProbe": {
+      "username": "sa_03f800e2",
+      "created": false,
+      "createResponse": {
+        "http": 200,
+        "code": 500,
+        "msg": "不允许为普通用户分配超级管理员角色，请至少选择一个其他角色",
+        "ms": 228.505,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      },
+      "roleIds": [
+        1
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "measurement": "真实 HTTP 无令牌/错令牌/无角色用户调用 Mesh 管理与 Action 网关端点验证拒绝；通配能力/权限注册验证拒绝；discover 验证 actionAllowed 与 capability 过滤隔离"
 }

@@ -1,0 +1,46 @@
+{
+  "action": "open.api.call",
+  "version": "1.0.0",
+  "object_type": "EventConsumeLog",
+  "display_name": "开放接口事件幂等消费",
+  "business_definition": "以指定消费者身份对一条已存在于本租户 Outbox 的事件做幂等消费登记（写消费记录，重复消费返回 duplicate；事件不存在一律拒绝）",
+  "capability_type": "COMMAND",
+  "risk": "L1",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: system:config:edit",
+    "eventId 必须存在于本租户 sys_event_outbox，否则以 EVENT_NOT_FOUND 拒绝"
+  ],
+  "effects": [
+    "sys_event_consume_log 新增一条消费记录"
+  ],
+  "dry_run": true,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "system:config:edit"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/open.api.call.input.json",
+  "output_schema": "spec/schema/action/open.api.call.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 800,
+    "p99_ms": 2000,
+    "availability": "99.9%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

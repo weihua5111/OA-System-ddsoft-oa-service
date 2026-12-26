@@ -1,6 +1,8 @@
 {
   "task": "D3-05-02",
-  "status": "passed",
+  "status": "not-executed",
+  "executed": false,
+  "notExecutedReason": "仅源码与 Mockito 单测断言核对，未执行真实 HTTP 越权/租户隔离探测",
   "tenantIsolation": "TenantIsolationGuard.requireTenantId() + 所有查询按 tenant_id 过滤",
   "invariant": "AI 生成只落 DRAFT，应用需人工确认且可回退确定性组件，注入拦截",
   "method": "源码与单测断言核对"

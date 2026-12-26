@@ -1,48 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "同步租户套餐菜单动作入参（平台级动作需超级管理员）",
+  "description": "同步租户套餐菜单动作入参（平台级写操作，需平台超级管理员；tenantId 与 packageId 必填，tenantId 必须从 args 传入）",
   "properties": {
     "tenantId": {
-      "type": "string"
-    },
-    "id": {
-      "type": "long"
+      "type": "string",
+      "description": "租户编号，必填（必须从 args 传入，不回退上下文）"
     },
     "packageId": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "套餐ID，必填（未传时回退 id）"
     },
-    "companyName": {
-      "type": "string"
-    },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
-    },
-    "maxUsers": {
-      "type": "long",
-      "minimum": -1
-    },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
-    },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
-    },
-    "rateLimitPerMinute": {
-      "type": "integer",
-      "minimum": 1
+    "id": {
+      "type": ["string", "integer"],
+      "description": "套餐ID兼容字段"
     }
   },
   "additionalProperties": true

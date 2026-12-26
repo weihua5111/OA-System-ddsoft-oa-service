@@ -127,6 +127,10 @@ public final class AiModels {
                              int maxRetries, int retryCount, boolean archived, LocalDateTime nextRetryTime) {
     }
 
+    /** 调度抢占结果：runKey 在当前计划执行及其重试链中保持稳定 */
+    public record AutomationClaim(Automation automation, String runKey) {
+    }
+
     public record Skill(Long id, String name, String description, String content, String version, String status,
                         String sourceFile, String reviewNote, LocalDateTime updateTime) {
     }

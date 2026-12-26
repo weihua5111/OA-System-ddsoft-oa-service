@@ -18,6 +18,7 @@ import org.flowengine.asset.application.service.AssetCommandAppService;
 import org.flowengine.asset.application.service.PurchaseAppService;
 import org.flowengine.asset.domain.model.entity.AssetInfo;
 import org.flowengine.asset.domain.model.entity.AssetPurchaseOrder;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.community.application.community.service.CommunityService;
@@ -42,6 +43,7 @@ import org.flowengine.meeting.domain.model.meeting.entity.Participant;
 import org.flowengine.notice.application.SysNoticeApplicationService;
 import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
 import org.flowengine.oaproject.task.application.service.CollabTaskActionService;
+import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.flowengine.oaproject.task.application.service.OaTaskCheckItemService;
 import org.flowengine.oaproject.task.application.service.OaTaskCommentService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
@@ -55,12 +57,50 @@ import org.flowengine.pm.application.PmMemberApplicationService;
 import org.flowengine.pm.application.PmProjectApplicationService;
 import org.flowengine.pm.domain.model.entity.PmIssue;
 import org.flowengine.pm.domain.model.entity.PmProject;
+import org.flowengine.studio.application.StudioAssetApplicationService;
+import org.flowengine.studio.application.StudioCanvasApplicationService;
+import org.flowengine.studio.application.StudioCollabApplicationService;
+import org.flowengine.studio.application.StudioCommentApplicationService;
+import org.flowengine.studio.application.StudioComponentApplicationService;
+import org.flowengine.studio.application.StudioEventApplicationService;
+import org.flowengine.studio.application.ai.StudioAiDraftApplicationService;
 import org.flowengine.studio.application.StudioPageApplicationService;
+import org.flowengine.studio.application.StudioPreferenceApplicationService;
 import org.flowengine.studio.application.StudioProjectApplicationService;
+import org.flowengine.studio.application.StudioQueryApplicationService;
+import org.flowengine.studio.application.StudioReleaseApplicationService;
+import org.flowengine.studio.application.StudioTemplateApplicationService;
+import org.flowengine.studio.application.StudioTokenCollectionApplicationService;
+import org.flowengine.studio.application.StudioVariableApplicationService;
+import org.flowengine.studio.application.StudioVersionApplicationService;
+import org.flowengine.studio.application.StudioViewSessionApplicationService;
+import org.flowengine.studio.application.dto.StudioEventBatchRequest;
+import org.flowengine.studio.application.dto.StudioVariableBatchRequest;
+import org.flowengine.studio.domain.model.entity.StudioAiDraft;
+import org.flowengine.studio.domain.model.entity.StudioAsset;
+import org.flowengine.studio.domain.model.entity.StudioCanvas;
+import org.flowengine.studio.domain.model.entity.StudioComment;
+import org.flowengine.studio.domain.model.entity.StudioComponent;
+import org.flowengine.studio.domain.model.entity.StudioEvent;
 import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.model.entity.StudioRelease;
+import org.flowengine.studio.domain.model.entity.StudioTemplate;
+import org.flowengine.studio.domain.model.entity.StudioTokenCollection;
+import org.flowengine.studio.domain.model.entity.StudioVariable;
 import org.flowengine.studio.domain.model.entity.StudioProject;
+import org.flowengine.studio.domain.model.entity.StudioVersion;
+import org.flowengine.studio.domain.model.entity.StudioViewSession;
 import org.flowengine.system.service.ActionExecutorPort;
 import org.flowengine.system.service.ActionGatewayActionPort;
+import org.flowengine.system.service.AgentOsActionPort;
+import org.flowengine.system.service.DigitalEmployeeActionPort;
+import org.flowengine.system.service.EvalOpsActionPort;
+import org.flowengine.system.service.EventBackboneActionPort;
+import org.flowengine.system.service.KnowledgeActionPort;
+import org.flowengine.system.service.MemoryFabricActionPort;
+import org.flowengine.system.service.ModelGatewayActionPort;
+import org.flowengine.system.service.OpsGovernanceActionPort;
+import org.flowengine.system.service.PromptSkillActionPort;
 import org.flowengine.workai.domain.service.OaActionGateway;
 import org.springframework.beans.factory.ObjectProvider;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceCreateDTO;
@@ -80,6 +120,30 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
 
     @Autowired(required = false)
     private ActionGatewayActionPort actionGatewayPort;
+
+    // D1-12-03：AI 内核委派动作所需的 system 内核端口（可选注入；未装配时执行器显式失败，不静默跳过）
+    @Autowired(required = false)
+    private AgentOsActionPort agentOsPort;
+    @Autowired(required = false)
+    private DigitalEmployeeActionPort digitalEmployeePort;
+    @Autowired(required = false)
+    private KnowledgeActionPort knowledgePort;
+    @Autowired(required = false)
+    private ModelGatewayActionPort modelGatewayPort;
+    @Autowired(required = false)
+    private EventBackboneActionPort eventBackbonePort;
+    @Autowired(required = false)
+    private OpsGovernanceActionPort opsGovernancePort;
+    @Autowired(required = false)
+    private MemoryFabricActionPort memoryFabricPort;
+    @Autowired(required = false)
+    private PromptSkillActionPort promptSkillPort;
+    @Autowired(required = false)
+    private EvalOpsActionPort evalOpsPort;
+
+    /** 领域 Action 执行扩展：标准 switch 未命中时按 actionCode 委派（各域独立 Bean，互不修改本文件）。 */
+    @Autowired(required = false)
+    private List<ActionExecutorExtension> actionExtensions;
 
     private final ProcessInstanceApplicationService processInstanceService;
     private final TaskApplicationService taskService;
@@ -110,8 +174,23 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
     private final PurchaseAppService purchaseService;
     private final StudioProjectApplicationService studioProjectService;
     private final StudioPageApplicationService studioPageService;
+    private final StudioVersionApplicationService studioVersionService;
+    private final StudioQueryApplicationService studioQueryService;
+    private final StudioCanvasApplicationService studioCanvasService;
+    private final StudioComponentApplicationService studioComponentService;
+    private final StudioAssetApplicationService studioAssetService;
+    private final StudioTemplateApplicationService studioTemplateService;
+    private final StudioTokenCollectionApplicationService studioTokenCollectionService;
+    private final StudioVariableApplicationService studioVariableService;
+    private final StudioEventApplicationService studioEventService;
+    private final StudioAiDraftApplicationService studioAiDraftService;
     private final CommunityService communityService;
     private final SysNoticeApplicationService sysNoticeService;
+    private final StudioCommentApplicationService studioCommentService;
+    private final StudioCollabApplicationService studioCollabService;
+    private final StudioPreferenceApplicationService studioPreferenceService;
+    private final StudioViewSessionApplicationService studioViewSessionService;
+    private final StudioReleaseApplicationService studioReleaseService;
 
     public OaActionGatewayImpl(ProcessInstanceApplicationService processInstanceService,
                                TaskApplicationService taskService,
@@ -142,8 +221,23 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                                PurchaseAppService purchaseService,
                                StudioProjectApplicationService studioProjectService,
                                StudioPageApplicationService studioPageService,
+                               StudioVersionApplicationService studioVersionService,
+                               StudioQueryApplicationService studioQueryService,
+                               StudioCanvasApplicationService studioCanvasService,
+                               StudioComponentApplicationService studioComponentService,
+                               StudioAssetApplicationService studioAssetService,
+                               StudioTemplateApplicationService studioTemplateService,
+                               StudioTokenCollectionApplicationService studioTokenCollectionService,
+                               StudioVariableApplicationService studioVariableService,
+                               StudioEventApplicationService studioEventService,
+                               StudioAiDraftApplicationService studioAiDraftService,
                                CommunityService communityService,
-                               SysNoticeApplicationService sysNoticeService) {
+                               SysNoticeApplicationService sysNoticeService,
+                               StudioCommentApplicationService studioCommentService,
+                               StudioCollabApplicationService studioCollabService,
+                               StudioPreferenceApplicationService studioPreferenceService,
+                               StudioViewSessionApplicationService studioViewSessionService,
+                               StudioReleaseApplicationService studioReleaseService) {
         this.processInstanceService = processInstanceService;
         this.taskService = taskService;
         this.formDataSaveService = formDataSaveService;
@@ -173,8 +267,23 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
         this.purchaseService = purchaseService;
         this.studioProjectService = studioProjectService;
         this.studioPageService = studioPageService;
+        this.studioVersionService = studioVersionService;
+        this.studioQueryService = studioQueryService;
+        this.studioCanvasService = studioCanvasService;
+        this.studioComponentService = studioComponentService;
+        this.studioAssetService = studioAssetService;
+        this.studioTemplateService = studioTemplateService;
+        this.studioTokenCollectionService = studioTokenCollectionService;
+        this.studioVariableService = studioVariableService;
+        this.studioEventService = studioEventService;
+        this.studioAiDraftService = studioAiDraftService;
         this.communityService = communityService;
         this.sysNoticeService = sysNoticeService;
+        this.studioCommentService = studioCommentService;
+        this.studioCollabService = studioCollabService;
+        this.studioPreferenceService = studioPreferenceService;
+        this.studioViewSessionService = studioViewSessionService;
+        this.studioReleaseService = studioReleaseService;
     }
 
     @Override
@@ -888,6 +997,1145 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioProject(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Integer revision, String projectName, String projectType,
+                                                   String description, String coverUrl) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int newRevision = studioProjectService.updateOwned(tenantId, userId, admin, projectId, revision,
+                    projectName, projectType, description, coverUrl);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("projectId", String.valueOf(projectId));
+            out.put("revision", newRevision);
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioPage(String tenantId, Long userId, boolean admin, Long pageId,
+                                                Integer revision, String pageName, Integer width, Integer height,
+                                                String background, String content) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int newRevision = studioPageService.updateOwned(tenantId, userId, admin, pageId, revision,
+                    pageName, width, height, background, content);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("pageId", String.valueOf(pageId));
+            out.put("revision", newRevision);
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> patchStudioPage(String tenantId, Long userId, boolean admin, Long pageId,
+                                               Integer revision, List<Map<String, Object>> upserts,
+                                               List<String> deletes, Map<String, Object> view) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int newRevision = studioPageService.patchOwned(tenantId, userId, admin, pageId, revision,
+                    upserts, deletes, view);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("pageId", String.valueOf(pageId));
+            out.put("revision", newRevision);
+            out.put("patched", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioVersion(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Long pageId, String versionLabel) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            Long versionId = studioVersionService.createSnapshotOwned(tenantId, userId, admin,
+                    projectId, pageId, versionLabel);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("versionId", String.valueOf(versionId));
+            out.put("projectId", String.valueOf(projectId));
+            out.put("pageId", String.valueOf(pageId));
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> restoreStudioVersion(String tenantId, Long userId, boolean admin, Long versionId) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int newRevision = studioVersionService.restoreOwned(tenantId, userId, admin, versionId);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("versionId", String.valueOf(versionId));
+            out.put("revision", newRevision);
+            out.put("restored", true);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioProjects(String tenantId, Long userId, String keyword, Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioProject> rows = studioQueryService.listProjects(tenantId, userId, keyword,
+                    limit == null ? 10 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioProject p : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("projectId", String.valueOf(p.getId()));
+                row.put("projectName", p.getProjectName());
+                row.put("projectType", p.getProjectType());
+                row.put("width", p.getCanvasWidth());
+                row.put("height", p.getCanvasHeight());
+                row.put("status", p.getStatus());
+                row.put("revision", p.getRevision());
+                row.put("createTime", studioTime(p.getCreateTime()));
+                items.add(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> getStudioProjectDetail(String tenantId, Long userId, boolean admin, Long projectId) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioProject p = studioQueryService.getProjectDetail(tenantId, userId, admin, projectId);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("projectId", String.valueOf(p.getId()));
+            out.put("projectName", p.getProjectName());
+            out.put("projectType", p.getProjectType());
+            out.put("description", p.getDescription());
+            out.put("width", p.getCanvasWidth());
+            out.put("height", p.getCanvasHeight());
+            out.put("coverUrl", p.getCoverUrl());
+            out.put("status", p.getStatus());
+            out.put("revision", p.getRevision());
+            out.put("createBy", p.getCreateBy());
+            out.put("createTime", studioTime(p.getCreateTime()));
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioPages(String tenantId, Long userId, boolean admin, Long projectId,
+                                               Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioPage> rows = studioQueryService.listPages(tenantId, userId, admin, projectId,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioPage p : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("pageId", String.valueOf(p.getId()));
+                row.put("pageName", p.getPageName());
+                row.put("sortOrder", p.getSortOrder());
+                row.put("width", p.getWidth());
+                row.put("height", p.getHeight());
+                row.put("revision", p.getRevision());
+                row.put("updateTime", studioTime(p.getUpdateTime()));
+                items.add(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> getStudioPageDetail(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Long pageId) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioPage p = studioQueryService.getPageDetail(tenantId, userId, admin, projectId, pageId);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("pageId", String.valueOf(p.getId()));
+            out.put("pageName", p.getPageName());
+            out.put("sortOrder", p.getSortOrder());
+            out.put("width", p.getWidth());
+            out.put("height", p.getHeight());
+            out.put("background", p.getBackground());
+            out.put("content", studioCut(p.getContent(), 6000));
+            out.put("revision", p.getRevision());
+            out.put("createBy", p.getCreateBy());
+            out.put("updateTime", studioTime(p.getUpdateTime()));
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioComponents(String tenantId, Long userId, boolean admin, Long projectId,
+                                                    Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioComponent> rows = studioQueryService.listComponents(tenantId, userId, admin, projectId,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioComponent c : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("componentId", String.valueOf(c.getId()));
+                row.put("componentName", c.getComponentName());
+                row.put("description", c.getDescription());
+                row.put("setId", c.getSetId() == null ? null : String.valueOf(c.getSetId()));
+                row.put("updateTime", studioTime(c.getUpdateTime()));
+                items.add(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioAssets(String tenantId, Long userId, boolean admin, Long projectId,
+                                                Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioAsset> rows = studioQueryService.listAssets(tenantId, userId, admin, projectId,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioAsset a : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("assetId", String.valueOf(a.getId()));
+                row.put("assetName", a.getAssetName());
+                row.put("assetType", a.getAssetType());
+                row.put("mimeType", a.getMimeType());
+                row.put("fileSize", a.getFileSize());
+                row.put("createTime", studioTime(a.getCreateTime()));
+                items.add(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioVersions(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioVersion> rows = studioQueryService.listVersions(tenantId, userId, admin, projectId,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioVersion v : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("versionId", String.valueOf(v.getId()));
+                row.put("versionLabel", v.getVersionLabel());
+                row.put("pageId", v.getPageId() == null ? null : String.valueOf(v.getPageId()));
+                row.put("nodeCount", v.getNodeCount());
+                row.put("createBy", v.getCreateBy());
+                row.put("createTime", studioTime(v.getCreateTime()));
+                items.add(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioCanvases(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioCanvas> rows = studioQueryService.listCanvases(tenantId, userId, admin, projectId,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioCanvas c : rows) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("canvasId", String.valueOf(c.getId()));
+                row.put("canvasName", c.getCanvasName());
+                row.put("sortOrder", c.getSortOrder());
+                row.put("width", c.getWidth());
+                row.put("height", c.getHeight());
+                row.put("background", c.getBackground());
+                row.put("revision", c.getRevision());
+                row.put("updateTime", studioTime(c.getUpdateTime()));
+                items.add(row);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioCanvas(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  String canvasName, Integer width, Integer height, String background) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioCanvas saved = studioCanvasService.createOwned(tenantId, userId, admin, projectId,
+                    canvasName, width, height, background);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("canvasId", String.valueOf(saved.getId()));
+            out.put("projectId", String.valueOf(saved.getProjectId()));
+            out.put("canvasName", saved.getCanvasName());
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioCanvas(String tenantId, Long userId, boolean admin, Long canvasId,
+                                                  Integer revision, String canvasName, Integer width, Integer height,
+                                                  String background) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int newRevision = studioCanvasService.updateOwned(tenantId, userId, admin, canvasId, revision,
+                    canvasName, width, height, background);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("canvasId", String.valueOf(canvasId));
+            out.put("revision", newRevision);
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> sortStudioCanvas(String tenantId, Long userId, boolean admin,
+                                                List<Map<String, Object>> orders) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int count = studioCanvasService.sortOwned(tenantId, userId, admin, orders);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("updated", true);
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteStudioCanvas(String tenantId, Long userId, boolean admin, List<String> ids) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int count = studioCanvasService.deleteOwned(tenantId, userId, admin, studioIds(ids));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("deleted", true);
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> getStudioComponentDetail(String tenantId, Long userId, boolean admin, Long componentId) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioComponent c = studioQueryService.getComponentDetail(tenantId, userId, admin, componentId);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("componentId", String.valueOf(c.getId()));
+            out.put("projectId", String.valueOf(c.getProjectId()));
+            out.put("componentName", c.getComponentName());
+            out.put("description", c.getDescription());
+            out.put("mainNodeId", c.getMainNodeId());
+            out.put("setId", c.getSetId() == null ? null : String.valueOf(c.getSetId()));
+            out.put("variantValues", c.getVariantValues());
+            out.put("propDefs", c.getPropDefs());
+            out.put("updateTime", studioTime(c.getUpdateTime()));
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioComponent(String tenantId, Long userId, boolean admin, Long projectId,
+                                                     String componentName, String mainNodeId, String description,
+                                                     String variantValues, String propDefs) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioComponent saved = studioComponentService.createOwned(tenantId, userId, admin, projectId,
+                    componentName, mainNodeId, description, variantValues, propDefs);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("componentId", String.valueOf(saved.getId()));
+            out.put("projectId", String.valueOf(saved.getProjectId()));
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioComponent(String tenantId, Long userId, boolean admin, Long componentId,
+                                                     String componentName, String mainNodeId, String description,
+                                                     String variantValues, String propDefs) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            studioComponentService.updateOwned(tenantId, userId, admin, componentId, componentName,
+                    mainNodeId, description, variantValues, propDefs);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("componentId", String.valueOf(componentId));
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteStudioComponent(String tenantId, Long userId, boolean admin, List<String> ids) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int count = studioComponentService.deleteOwned(tenantId, userId, admin, studioIds(ids));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("deleted", true);
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> registerStudioAsset(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   String assetName, String assetType, String mimeType, String fileUrl,
+                                                   Long fileSize, Integer width, Integer height) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioAsset saved = studioAssetService.registerOwned(tenantId, userId, admin, projectId,
+                    assetName, assetType, mimeType, fileUrl, fileSize, width, height);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("assetId", String.valueOf(saved.getId()));
+            out.put("projectId", String.valueOf(saved.getProjectId()));
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteStudioAsset(String tenantId, Long userId, boolean admin, List<String> ids) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int count = studioAssetService.deleteOwned(tenantId, userId, admin, studioIds(ids));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("deleted", true);
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioTemplates(String tenantId, Long userId, String scope, String keyword,
+                                                   Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioTemplate> rows = studioQueryService.listTemplates(tenantId, userId, scope, keyword,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioTemplate t : rows) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("templateId", String.valueOf(t.getId()));
+                item.put("name", t.getName());
+                item.put("scope", t.getScope());
+                item.put("description", t.getDescription());
+                item.put("cover", t.getCover());
+                item.put("source", t.getSource());
+                item.put("status", t.getStatus());
+                item.put("createTime", studioTime(t.getCreateTime()));
+                items.add(item);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioTemplate(String tenantId, Long userId, boolean admin, String name,
+                                                    String scope, String description, String cover, String content) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioTemplate saved = studioTemplateService.createOwned(tenantId, userId, admin, name, scope,
+                    description, cover, content);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("templateId", String.valueOf(saved.getId()));
+            out.put("name", saved.getName());
+            out.put("scope", saved.getScope());
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteStudioTemplate(String tenantId, Long userId, boolean admin, List<String> ids) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int count = studioTemplateService.deleteOwned(tenantId, userId, admin, studioIds(ids));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("deleted", true);
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioTokenCollections(String tenantId, Long userId, boolean admin, Long projectId,
+                                                          Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioTokenCollection> rows = studioQueryService.listTokenCollections(tenantId, userId, admin,
+                    projectId, limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioTokenCollection c : rows) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("collectionId", String.valueOf(c.getId()));
+                item.put("projectId", String.valueOf(c.getProjectId()));
+                item.put("collectionName", c.getCollectionName());
+                item.put("modes", c.getModes());
+                item.put("tokens", c.getTokens());
+                item.put("isReadonly", c.getIsReadonly());
+                item.put("updateTime", studioTime(c.getUpdateTime()));
+                items.add(item);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioTokenCollection(String tenantId, Long userId, boolean admin,
+                                                           Long projectId, String collectionName, String modes,
+                                                           String tokens) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioTokenCollection saved = studioTokenCollectionService.createOwned(tenantId, userId, admin,
+                    projectId, collectionName, modes, tokens);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("collectionId", String.valueOf(saved.getId()));
+            out.put("projectId", String.valueOf(saved.getProjectId()));
+            out.put("collectionName", saved.getCollectionName());
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioTokenCollection(String tenantId, Long userId, boolean admin,
+                                                           Long collectionId, String collectionName, String modes,
+                                                           String tokens) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            studioTokenCollectionService.updateOwned(tenantId, userId, admin, collectionId, collectionName,
+                    modes, tokens);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("collectionId", String.valueOf(collectionId));
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteStudioTokenCollection(String tenantId, Long userId, boolean admin,
+                                                           List<String> ids) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            int count = studioTokenCollectionService.deleteOwned(tenantId, userId, admin, studioIds(ids));
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("deleted", true);
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioVariables(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Long pageId, Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioVariable> rows = studioQueryService.listVariables(tenantId, userId, admin, projectId,
+                    pageId, limit == null ? 30 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioVariable v : rows) {
+                items.add(variableItem(v));
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveStudioVariables(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   Long pageId, List<Map<String, Object>> upserts,
+                                                   List<String> deleteIds) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioVariableBatchRequest req = new StudioVariableBatchRequest();
+            req.setProjectId(projectId == null ? null : String.valueOf(projectId));
+            req.setPageId(pageId == null ? null : String.valueOf(pageId));
+            List<StudioVariableBatchRequest.StudioVariableUpsertItem> items = new ArrayList<>();
+            if (upserts != null) {
+                for (Map<String, Object> raw : upserts) {
+                    if (raw == null) {
+                        continue;
+                    }
+                    StudioVariableBatchRequest.StudioVariableUpsertItem item =
+                            new StudioVariableBatchRequest.StudioVariableUpsertItem();
+                    item.setId(mapText(raw, "id"));
+                    item.setTempId(mapText(raw, "tempId"));
+                    item.setScope(mapText(raw, "scope"));
+                    item.setName(mapText(raw, "name"));
+                    item.setValue(mapText(raw, "value"));
+                    item.setValueType(mapText(raw, "valueType"));
+                    item.setSortNo(mapInt(raw, "sortNo", "studio.variable.save"));
+                    item.setRevision(mapInt(raw, "revision", "studio.variable.save"));
+                    items.add(item);
+                }
+            }
+            req.setUpserts(items);
+            req.setDeleteIds(deleteIds == null ? List.of() : deleteIds);
+            List<StudioVariable> saved = studioVariableService.batchSaveOwned(tenantId, userId, admin, req);
+            List<Map<String, Object>> outItems = new ArrayList<>(saved.size());
+            for (StudioVariable v : saved) {
+                outItems.add(variableItem(v));
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", outItems);
+            out.put("count", outItems.size());
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioEvents(String tenantId, Long userId, boolean admin, Long projectId,
+                                                Long pageId, Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioEvent> rows = studioQueryService.listEvents(tenantId, userId, admin, projectId, pageId,
+                    limit == null ? 30 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioEvent e : rows) {
+                items.add(eventItem(e));
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveStudioEvents(String tenantId, Long userId, boolean admin, Long projectId,
+                                                Long pageId, List<Map<String, Object>> upserts,
+                                                List<String> deleteIds) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            StudioEventBatchRequest req = new StudioEventBatchRequest();
+            req.setProjectId(projectId == null ? null : String.valueOf(projectId));
+            req.setPageId(pageId == null ? null : String.valueOf(pageId));
+            List<StudioEventBatchRequest.StudioEventUpsertItem> items = new ArrayList<>();
+            if (upserts != null) {
+                for (Map<String, Object> raw : upserts) {
+                    if (raw == null) {
+                        continue;
+                    }
+                    StudioEventBatchRequest.StudioEventUpsertItem item =
+                            new StudioEventBatchRequest.StudioEventUpsertItem();
+                    item.setId(mapText(raw, "id"));
+                    item.setTempId(mapText(raw, "tempId"));
+                    item.setNodeId(mapText(raw, "nodeId"));
+                    item.setScope(mapText(raw, "scope"));
+                    item.setTrigger(mapText(raw, "trigger"));
+                    item.setTriggerParam(mapText(raw, "triggerParam"));
+                    item.setActions(mapText(raw, "actions"));
+                    item.setSortNo(mapInt(raw, "sortNo", "studio.event.save"));
+                    item.setEnabled(mapText(raw, "enabled"));
+                    item.setRevision(mapInt(raw, "revision", "studio.event.save"));
+                    items.add(item);
+                }
+            }
+            req.setUpserts(items);
+            req.setDeleteIds(deleteIds == null ? List.of() : deleteIds);
+            List<StudioEvent> saved = studioEventService.batchSaveOwned(tenantId, userId, admin, req);
+            List<Map<String, Object>> outItems = new ArrayList<>(saved.size());
+            for (StudioEvent e : saved) {
+                outItems.add(eventItem(e));
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", outItems);
+            out.put("count", outItems.size());
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioAiDrafts(String tenantId, Long userId, boolean admin, Long pageId,
+                                                  Integer limit) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> {
+            List<StudioAiDraft> rows = studioAiDraftService.listOwned(tenantId, userId, admin, pageId,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioAiDraft draft : rows) {
+                items.add(draftItem(draft));
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> getStudioAiDraft(String tenantId, Long userId, boolean admin, Long draftId) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> draftItem(studioAiDraftService.getOwned(tenantId, userId, admin,
+                draftId)));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> applyStudioAiDraft(String tenantId, Long userId, boolean admin, Long draftId,
+                                                  Integer expectedRevision, String versionLabel) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> studioAiDraftService.applyOwned(tenantId, userId, admin, draftId,
+                expectedRevision, versionLabel));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> rollbackStudioAiDraft(String tenantId, Long userId, boolean admin, Long draftId) {
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        return inTenant(tenantId, () -> studioAiDraftService.rollbackOwned(tenantId, userId, admin, draftId));
+    }
+
+    @Override
+    public Map<String, Object> listStudioComments(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  Long pageId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            List<StudioComment> rows = studioCommentService.listOwned(tenantId, userId, admin, projectId, pageId);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioComment row : rows) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("commentId", String.valueOf(row.getId()));
+                item.put("projectId", String.valueOf(row.getProjectId()));
+                item.put("pageId", row.getPageId() == null ? null : String.valueOf(row.getPageId()));
+                item.put("parentId", row.getParentId() == null ? null : String.valueOf(row.getParentId()));
+                item.put("nodeId", row.getNodeId());
+                item.put("posX", row.getPosX());
+                item.put("posY", row.getPosY());
+                item.put("content", row.getContent());
+                item.put("resolved", row.getResolved());
+                item.put("createBy", row.getCreateBy());
+                item.put("createTime", studioTime(row.getCreateTime()));
+                item.put("updateTime", studioTime(row.getUpdateTime()));
+                items.add(item);
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> addStudioComment(String tenantId, Long userId, boolean admin, Long projectId,
+                                                Long pageId, Long parentId, String nodeId, String content,
+                                                BigDecimal posX, BigDecimal posY, String resolved) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            StudioComment saved = studioCommentService.addOwned(tenantId, userId, admin, projectId, pageId,
+                    parentId, nodeId, content, posX, posY, resolved);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("commentId", String.valueOf(saved.getId()));
+            out.put("created", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> updateStudioComment(String tenantId, Long userId, boolean admin, Long commentId,
+                                                   String content, String resolved) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            studioCommentService.updateOwned(tenantId, userId, admin, commentId, content, resolved);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("commentId", String.valueOf(commentId));
+            out.put("updated", true);
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> deleteStudioComments(String tenantId, Long userId, boolean admin, List<Long> ids) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            int count = studioCommentService.deleteOwned(tenantId, userId, admin, ids);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("count", count);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioCollabMembers(String tenantId, Long userId, boolean admin, Long projectId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", studioCollabService.listMembersOwned(tenantId, userId, admin, projectId));
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> setStudioCollabMemberRole(String tenantId, Long userId, boolean admin, Long projectId,
+                                                         String targetUserId, String role) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> studioCollabService.setMemberRoleOwned(tenantId, userId, admin,
+                projectId, targetUserId, role));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioShareLink(String tenantId, Long userId, boolean admin, Long projectId,
+                                                     String permission) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> studioCollabService.ensureShareLinkOwned(tenantId, userId, admin,
+                projectId, permission));
+    }
+
+    @Override
+    public Map<String, Object> getStudioViewSession(String tenantId, Long userId, boolean admin, Long projectId,
+                                                    Long pageId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            StudioViewSession session = studioViewSessionService.getOwned(tenantId, userId, admin, projectId, pageId);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("projectId", String.valueOf(projectId));
+            out.put("pageId", String.valueOf(pageId));
+            out.put("x", session.getViewX());
+            out.put("y", session.getViewY());
+            out.put("zoom", session.getViewZoom());
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveStudioViewSession(String tenantId, Long userId, boolean admin, Long projectId,
+                                                     Long pageId, BigDecimal x, BigDecimal y, BigDecimal zoom) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            StudioViewSession saved = studioViewSessionService.saveOwned(tenantId, userId, admin,
+                    projectId, pageId, x, y, zoom);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("projectId", String.valueOf(projectId));
+            out.put("pageId", String.valueOf(pageId));
+            out.put("x", saved.getViewX());
+            out.put("y", saved.getViewY());
+            out.put("zoom", saved.getViewZoom());
+            out.put("saved", true);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioUserPreferences(String tenantId, Long userId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("preferences", studioPreferenceService.listUserPreferencesOwned(tenantId, userId));
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveStudioUserPreferences(String tenantId, Long userId, Map<String, String> prefs) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            studioPreferenceService.batchSaveUserPreferencesOwned(tenantId, userId, prefs);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("saved", true);
+            out.put("count", prefs == null ? 0 : prefs.size());
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioProjectPreferences(String tenantId, Long userId, boolean admin,
+                                                            Long projectId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("preferences", studioPreferenceService.listProjectPreferencesOwned(tenantId, userId, admin,
+                    projectId));
+            return out;
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveStudioProjectPreferences(String tenantId, Long userId, boolean admin, Long projectId,
+                                                            Map<String, String> prefs) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            studioPreferenceService.batchSaveProjectPreferencesOwned(tenantId, userId, admin, projectId, prefs);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("saved", true);
+            out.put("count", prefs == null ? 0 : prefs.size());
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> listStudioReleases(String tenantId, Long userId, boolean admin, Long projectId,
+                                                  String kind, Integer limit) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> {
+            List<StudioRelease> rows = studioReleaseService.listOwned(tenantId, userId, admin, projectId, kind,
+                    limit == null ? 20 : limit);
+            List<Map<String, Object>> items = new ArrayList<>(rows.size());
+            for (StudioRelease row : rows) {
+                items.add(releaseItem(row, false));
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("items", items);
+            return out;
+        });
+    }
+
+    @Override
+    public Map<String, Object> getStudioRelease(String tenantId, Long userId, boolean admin, Long releaseId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> releaseItem(studioReleaseService.getOwned(tenantId, userId, admin,
+                releaseId), true));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createStudioRelease(String tenantId, Long userId, boolean admin, Long projectId,
+                                                   String kind, String releaseLabel, Long pageId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> studioReleaseService.createOwned(tenantId, userId, admin, projectId,
+                kind, releaseLabel, pageId));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> rollbackStudioRelease(String tenantId, Long userId, boolean admin, Long releaseId) {
+        ensureLoginMatches(uid(userId));
+        return inTenant(tenantId, () -> studioReleaseService.rollbackOwned(tenantId, userId, admin, releaseId));
+    }
+
+    private static Map<String, Object> releaseItem(StudioRelease release, boolean withSnapshot) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("releaseId", String.valueOf(release.getId()));
+        item.put("projectId", String.valueOf(release.getProjectId()));
+        item.put("kind", release.getKind());
+        item.put("releaseLabel", release.getReleaseLabel());
+        item.put("pageCount", release.getPageCount());
+        item.put("status", release.getStatus());
+        item.put("contentDigest", release.getContentDigest());
+        item.put("version", release.getVersion());
+        item.put("createdBy", release.getCreatedBy());
+        item.put("createTime", studioTime(release.getCreateTime()));
+        if (withSnapshot) {
+            item.put("snapshot", parseStudioValue(release.getSnapshotJson()));
+        }
+        return item;
+    }
+
+    private static Object parseStudioValue(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        try {
+            return STUDIO_AI_JSON.readValue(json, Object.class);
+        } catch (Exception e) {
+            return json;
+        }
+    }
+
+    private static Map<String, Object> draftItem(StudioAiDraft draft) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("draftId", String.valueOf(draft.getId()));
+        item.put("projectId", String.valueOf(draft.getProjectId()));
+        item.put("pageId", String.valueOf(draft.getPageId()));
+        item.put("taskType", draft.getTaskType());
+        item.put("uiMode", draft.getUiMode());
+        item.put("providerId", draft.getProviderId());
+        item.put("prompt", draft.getPrompt());
+        item.put("baseRevision", draft.getBaseRevision());
+        item.put("status", draft.getStatus());
+        item.put("result", parseStudioJson(draft.getResultJson()));
+        item.put("preview", parseStudioJson(draft.getPreviewJson()));
+        item.put("appliedRevision", draft.getAppliedRevision());
+        item.put("rollbackVersionId", draft.getRollbackVersionId() == null
+                ? null : String.valueOf(draft.getRollbackVersionId()));
+        item.put("appliedVersionId", draft.getAppliedVersionId() == null
+                ? null : String.valueOf(draft.getAppliedVersionId()));
+        item.put("version", draft.getVersion());
+        item.put("createdBy", draft.getCreatedBy());
+        item.put("createTime", studioTime(draft.getCreateTime()));
+        item.put("updateTime", studioTime(draft.getUpdateTime()));
+        return item;
+    }
+
+    private static Map<String, Object> parseStudioJson(String json) {
+        if (json == null || json.isBlank()) {
+            return Map.of();
+        }
+        try {
+            Object parsed = STUDIO_AI_JSON.readValue(json, Object.class);
+            if (parsed instanceof Map<?, ?> map) {
+                Map<String, Object> out = new LinkedHashMap<>();
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    out.put(String.valueOf(entry.getKey()), entry.getValue());
+                }
+                return out;
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("value", parsed);
+            return out;
+        } catch (Exception e) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("raw", json);
+            return out;
+        }
+    }
+
+    private static Map<String, Object> variableItem(StudioVariable v) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("variableId", String.valueOf(v.getId()));
+        item.put("projectId", v.getProjectId() == null ? null : String.valueOf(v.getProjectId()));
+        item.put("pageId", v.getPageId() == null ? null : String.valueOf(v.getPageId()));
+        item.put("scope", v.getScope());
+        item.put("name", v.getName());
+        item.put("value", v.getValue());
+        item.put("valueType", v.getValueType());
+        item.put("sortNo", v.getSortNo());
+        item.put("revision", v.getRevision());
+        item.put("updateTime", studioTime(v.getUpdateTime()));
+        return item;
+    }
+
+    private static Map<String, Object> eventItem(StudioEvent e) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("eventId", String.valueOf(e.getId()));
+        item.put("projectId", String.valueOf(e.getProjectId()));
+        item.put("pageId", String.valueOf(e.getPageId()));
+        item.put("nodeId", e.getNodeId());
+        item.put("scope", e.getScope());
+        item.put("trigger", e.getTrigger());
+        item.put("triggerParam", e.getTriggerParam());
+        item.put("actions", e.getActions());
+        item.put("sortNo", e.getSortNo());
+        item.put("enabled", e.getEnabled());
+        item.put("revision", e.getRevision());
+        item.put("updateTime", studioTime(e.getUpdateTime()));
+        return item;
+    }
+
+    private static String mapText(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static Integer mapInt(Map<String, Object> map, String key, String actionCode) {
+        Object raw = map.get(key);
+        if (raw == null || (raw instanceof String s && s.isBlank())) {
+            return null;
+        }
+        try {
+            return num(raw instanceof String s ? s.trim() : raw);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是整数: " + raw);
+        }
+    }
+
+    private static List<Long> studioIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("ids 不能为空");
+        }
+        List<Long> out = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            if (id == null || id.isBlank()) {
+                throw new IllegalArgumentException("ids 含空值");
+            }
+            try {
+                out.add(Long.valueOf(id.trim()));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("ids 格式不正确：" + id);
+            }
+        }
+        return out;
+    }
+
+    private static final java.time.format.DateTimeFormatter STUDIO_TIME_FMT =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final com.fasterxml.jackson.databind.ObjectMapper STUDIO_AI_JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+
+    private static String studioTime(LocalDateTime time) {
+        return time == null ? null : STUDIO_TIME_FMT.format(time);
+    }
+
+    private static String studioCut(String value, int max) {
+        if (value == null || value.length() <= max) {
+            return value;
+        }
+        return value.substring(0, max) + "…";
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> addTaskCheckItem(String tenantId, Long userId, String userName, Long taskId,
                                                 String title, Long subTaskId, String checkCycle, String dueDate) {
         String uid = uid(userId);
@@ -1065,6 +2313,22 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
         return TenantHelper.dynamic(tenant, action);
     }
 
+    /** 内核端口未装配时显式失败：绝不静默跳过或伪成功（与补偿链路口径一致）。 */
+    private static <T> T kernel(T port, String name) {
+        if (port == null) {
+            throw new IllegalStateException("[ACTION_KERNEL_UNAVAILABLE] 内核端口未装配: " + name);
+        }
+        return port;
+    }
+
+    /** 内核返回列表时统一包成 Map，便于网关调用单与摘要口径一致。 */
+    private static Map<String, Object> listResult(List<Map<String, Object>> rows) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("items", rows == null ? List.of() : rows);
+        out.put("total", rows == null ? 0 : rows.size());
+        return out;
+    }
+
     private static TaskActionDTO actionDto(String taskId, String uid, String opinion) {
         TaskActionDTO dto = new TaskActionDTO();
         dto.setTaskId(taskId);
@@ -1114,6 +2378,7 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
         ensureLoginMatches(uid);
         Map<String, Object> a = args == null ? Map.of() : args;
         return switch (actionCode) {
+            // ==================== 协作任务 ====================
             case "collab.task.create" -> createCollabTask(tenantId, userId, str(a.get("userName")),
                 str(a.get("title")), str(a.get("description")), num(a.get("priority")),
                 longNum(a.get("ownerId")), str(a.get("dueDate")), longNum(a.get("projectId")));
@@ -1121,26 +2386,564 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
                 longNum(a.get("taskId")), longNum(a.get("executorId")), str(a.get("executorName")));
             case "collab.task.complete" -> completeCollabTask(tenantId, userId,
                 str(a.get("userName")), longNum(a.get("taskId")));
-            case "form.design.publish" -> saveFormData(tenantId, userId, str(a.get("formKey")),
-                a.get("version") == null ? 1 : num(a.get("version")), a,
-                false, str(a.get("bizKey")));
+            case "collab.task.checklist.add" -> addTaskCheckItem(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "taskId"), requireText(actionCode, a, "title"),
+                requireLong(actionCode, a, "subTaskId"), optText(a, "checkCycle"), optText(a, "dueDate"));
+            case "collab.task.checklist.toggle" -> toggleTaskCheckItem(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "itemId"));
+            case "collab.task.comment.add" -> addTaskComment(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "taskId"), requireText(actionCode, a, "content"));
+            case "collab.task.delete" -> deleteTask(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "id"));
+            case "collab.task.member.add" -> addTaskMember(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "taskId"), requireLong(actionCode, a, "userId"));
+            case "collab.task.status.update" -> updateTaskStatus(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "id"), requireInt(actionCode, a, "status"),
+                optText(a, "reason"));
+            case "collab.task.update" -> updateTask(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "id"), optText(a, "title"), optText(a, "description"),
+                optInt(actionCode, a, "status"), optInt(actionCode, a, "priority"),
+                optInt(actionCode, a, "progress"), optText(a, "dueDate"));
+
+            // ==================== 流程 ====================
+            case "workflow.instance.start" -> {
+                String title = requireText(actionCode, a, "title");
+                String procId = optText(a, "procId");
+                String procKey = optText(a, "procKey");
+                if (procId == null && procKey == null) {
+                    throw new IllegalArgumentException("[" + actionCode + "] procId 与 procKey 至少填写一个");
+                }
+                yield startWorkflow(userId, procId, procKey, title, optText(a, "businessType"),
+                    mapOrEmpty(actionCode, a, "variables"));
+            }
+            case "workflow.instance.withdraw" -> withdrawProcess(userId,
+                requireText(actionCode, a, "instId"), str(a.get("opinion")));
+            case "workflow.task.approve" -> approveTask(userId,
+                requireText(actionCode, a, "taskId"), str(a.get("opinion")),
+                mapOrEmpty(actionCode, a, "variables"));
+            case "workflow.task.reject" -> rejectTask(userId,
+                requireText(actionCode, a, "taskId"), str(a.get("opinion")));
+            case "workflow.task.transfer" -> transferTask(userId,
+                requireText(actionCode, a, "taskId"), requireText(actionCode, a, "targetUserId"));
+
+            // ==================== 表单 ====================
+            case "form.data.save" -> {
+                String formId = requireText(actionCode, a, "formId");
+                if (!formId.matches("\\d{1,10}")) {
+                    throw new IllegalArgumentException("[" + actionCode + "] formId 必须是数字: " + formId);
+                }
+                Map<String, Object> formData = requireObject(actionCode, a, "formData");
+                boolean draft = boolValue(actionCode, a, "draft");
+                String bizKey = optText(a, "bizKey");
+                var design = inTenant(tenantId, () -> formDesignService.getById(Integer.valueOf(formId)));
+                if (design == null) {
+                    throw new IllegalArgumentException("[" + actionCode + "] 表单模板不存在或不属于当前租户: " + formId);
+                }
+                int version = design.getFormVersion() == null || design.getFormVersion() <= 0
+                        ? 1 : design.getFormVersion();
+                yield saveFormData(tenantId, userId, "fd_" + formId, version, formData, draft, bizKey);
+            }
+            case "form.design.create" -> createFormDesign(tenantId, userId,
+                requireText(actionCode, a, "formName"), optText(a, "groupName"),
+                optText(a, "description"), optText(a, "content"));
+            case "form.design.update" -> updateFormDesign(tenantId, userId,
+                requireLong(actionCode, a, "id"), optText(a, "formName"),
+                optText(a, "description"), optText(a, "content"));
+            case "form.design.publish" -> publishFormDesign(tenantId, userId,
+                requireLong(actionCode, a, "id"));
+            case "form.design.delete" -> deleteFormDesign(tenantId, userId,
+                requireLong(actionCode, a, "id"));
+            // admin 标志无契约入参，保守按非管理员处理（仅表单创建人可追加版本），不私自提权
+            case "form.field.version.create" -> createFormFieldVersion(tenantId, userId,
+                str(a.get("userName")), false, requireText(actionCode, a, "formId"),
+                requireText(actionCode, a, "fieldProp"), optText(a, "versionName"),
+                requireText(actionCode, a, "fieldContent"));
+
+            // ==================== 文件 ====================
+            case "file.delete" -> deleteFile(tenantId, userId, requireLong(actionCode, a, "id"));
+            case "file.folder.create" -> createFileFolder(tenantId, userId, str(a.get("userName")),
+                requireText(actionCode, a, "folderName"), optLong(actionCode, a, "parentId"));
+            case "file.move" -> moveFile(tenantId, userId, requireLong(actionCode, a, "id"),
+                requireLongOrRoot(actionCode, a, "parentId"));
+            case "file.rename" -> renameFile(tenantId, userId, requireLong(actionCode, a, "id"),
+                requireText(actionCode, a, "fileName"));
+
+            // ==================== 日程 / 会议 / 信息 / IM / 设计 ====================
+            case "calendar.event.create" -> createCalendarEvent(tenantId, userId,
+                requireText(actionCode, a, "title"), requireText(actionCode, a, "startTime"),
+                optText(a, "endTime"), optText(a, "content"), optText(a, "location"),
+                boolValue(actionCode, a, "allDay"));
+            case "meeting.create" -> createMeeting(tenantId, userId, str(a.get("userName")),
+                requireText(actionCode, a, "title"), optText(a, "useDate"), optText(a, "startTime"),
+                optText(a, "endTime"), optText(a, "content"),
+                blankToDefault(optText(a, "type"), "regular"));
+            case "meeting.cancel" -> cancelMeeting(tenantId, userId, str(a.get("userName")),
+                requireLong(actionCode, a, "id"));
+            case "meeting.participant.reply" -> {
+                String reply = requireText(actionCode, a, "reply");
+                if (reply.length() > 16) {
+                    throw new IllegalArgumentException("[" + actionCode + "] reply 长度不能超过 16");
+                }
+                yield replyMeeting(tenantId, userId, requireLong(actionCode, a, "id"), reply);
+            }
+            case "im.message.send" -> sendImMessage(tenantId, userId,
+                blankToDefault(str(a.get("userName")), uid),
+                requireText(actionCode, a, "toUserId"), requireText(actionCode, a, "content"));
+            case "info.article.create" -> createInfoArticle(tenantId, userId,
+                blankToDefault(str(a.get("userName")), uid),
+                requireText(actionCode, a, "title"), requireText(actionCode, a, "content"));
+            case "info.article.update" -> updateInfoArticle(tenantId, userId,
+                requireLong(actionCode, a, "id"), optText(a, "title"), optText(a, "content"));
+            case "studio.page.create" -> createStudioPage(tenantId, userId,
+                requireLong(actionCode, a, "projectId"), requireText(actionCode, a, "pageName"),
+                optInt(actionCode, a, "width"), optInt(actionCode, a, "height"));
+            case "studio.project.create" -> createStudioProject(tenantId, userId,
+                requireText(actionCode, a, "projectName"), optText(a, "projectType"),
+                optText(a, "description"));
+            case "studio.project.update" -> updateStudioProject(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireInt(actionCode, a, "revision"),
+                fieldText(a, "projectName"), fieldText(a, "projectType"),
+                fieldText(a, "description"), fieldText(a, "coverUrl"));
+            case "studio.page.update" -> updateStudioPage(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "pageId"), requireInt(actionCode, a, "revision"),
+                fieldText(a, "pageName"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"),
+                fieldText(a, "background"), fieldText(a, "content"));
+            case "studio.page.patch" -> patchStudioPage(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "pageId"), requireInt(actionCode, a, "revision"),
+                mapListArg(actionCode, a, "upserts"), stringListArg(actionCode, a, "deletes"),
+                mapArg(actionCode, a, "view"));
+            case "studio.version.create" -> createStudioVersion(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireLong(actionCode, a, "pageId"),
+                optText(a, "versionLabel"));
+            case "studio.version.restore" -> restoreStudioVersion(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "versionId"));
+            case "studio.canvas.create" -> createStudioCanvas(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), optText(a, "canvasName"),
+                optInt(actionCode, a, "width"), optInt(actionCode, a, "height"), optText(a, "background"));
+            case "studio.canvas.update" -> updateStudioCanvas(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "canvasId"), requireInt(actionCode, a, "revision"),
+                optText(a, "canvasName"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"),
+                optText(a, "background"));
+            case "studio.canvas.sort" -> sortStudioCanvas(tenantId, userId, isAdminQuietly(),
+                mapListArg(actionCode, a, "orders"));
+            case "studio.canvas.delete" -> deleteStudioCanvas(tenantId, userId, isAdminQuietly(),
+                stringListArg(actionCode, a, "ids"));
+            case "studio.component.create" -> createStudioComponent(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireText(actionCode, a, "componentName"),
+                requireText(actionCode, a, "mainNodeId"), optText(a, "description"),
+                optText(a, "variantValues"), optText(a, "propDefs"));
+            case "studio.component.update" -> updateStudioComponent(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "componentId"), optText(a, "componentName"),
+                optText(a, "mainNodeId"), optText(a, "description"), optText(a, "variantValues"),
+                optText(a, "propDefs"));
+            case "studio.component.delete" -> deleteStudioComponent(tenantId, userId, isAdminQuietly(),
+                stringListArg(actionCode, a, "ids"));
+            case "studio.asset.register" -> registerStudioAsset(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireText(actionCode, a, "assetName"),
+                optText(a, "assetType"), optText(a, "mimeType"), requireText(actionCode, a, "fileUrl"),
+                optLong(actionCode, a, "fileSize"), optInt(actionCode, a, "width"), optInt(actionCode, a, "height"));
+            case "studio.asset.delete" -> deleteStudioAsset(tenantId, userId, isAdminQuietly(),
+                stringListArg(actionCode, a, "ids"));
+            case "studio.template.create" -> createStudioTemplate(tenantId, userId, isAdminQuietly(),
+                requireText(actionCode, a, "name"), requireText(actionCode, a, "scope"),
+                optText(a, "description"), optText(a, "cover"), requireText(actionCode, a, "content"));
+            case "studio.template.delete" -> deleteStudioTemplate(tenantId, userId, isAdminQuietly(),
+                stringListArg(actionCode, a, "ids"));
+            case "studio.token.collection.create" -> createStudioTokenCollection(tenantId, userId,
+                isAdminQuietly(), requireLong(actionCode, a, "projectId"),
+                requireText(actionCode, a, "collectionName"), optText(a, "modes"), optText(a, "tokens"));
+            case "studio.token.collection.update" -> updateStudioTokenCollection(tenantId, userId,
+                isAdminQuietly(), requireLong(actionCode, a, "collectionId"), optText(a, "collectionName"),
+                optText(a, "modes"), optText(a, "tokens"));
+            case "studio.token.collection.delete" -> deleteStudioTokenCollection(tenantId, userId,
+                isAdminQuietly(), stringListArg(actionCode, a, "ids"));
+            case "studio.variable.save" -> saveStudioVariables(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), optLong(actionCode, a, "pageId"),
+                mapListArg(actionCode, a, "upserts"), stringListArg(actionCode, a, "deleteIds"));
+            case "studio.event.save" -> saveStudioEvents(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireLong(actionCode, a, "pageId"),
+                mapListArg(actionCode, a, "upserts"), stringListArg(actionCode, a, "deleteIds"));
+            case "studio.ai.draft.apply" -> applyStudioAiDraft(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "draftId"), optInt(actionCode, a, "revision"),
+                optText(a, "versionLabel"));
+            case "studio.ai.draft.rollback" -> rollbackStudioAiDraft(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "draftId"));
+            case "studio.comment.add" -> addStudioComment(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireLong(actionCode, a, "pageId"),
+                optLong(actionCode, a, "parentId"), optText(a, "nodeId"), requireText(actionCode, a, "content"),
+                optDecimal(actionCode, a, "posX"), optDecimal(actionCode, a, "posY"), optText(a, "resolved"));
+            case "studio.comment.update" -> updateStudioComment(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "commentId"), optText(a, "content"), optText(a, "resolved"));
+            case "studio.comment.delete" -> deleteStudioComments(tenantId, userId, isAdminQuietly(),
+                longListArg(actionCode, a, "ids"));
+            case "studio.collab.member.role" -> setStudioCollabMemberRole(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireText(actionCode, a, "targetUserId"),
+                requireText(actionCode, a, "role"));
+            case "studio.collab.share" -> createStudioShareLink(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), optText(a, "permission"));
+            case "studio.view.save" -> saveStudioViewSession(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireLong(actionCode, a, "pageId"),
+                optDecimal(actionCode, a, "x"), optDecimal(actionCode, a, "y"),
+                optDecimal(actionCode, a, "zoom"));
+            case "studio.preference.user.save" -> saveStudioUserPreferences(tenantId, userId,
+                mapStringArg(actionCode, a, "preferences"));
+            case "studio.preference.project.save" -> saveStudioProjectPreferences(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), mapStringArg(actionCode, a, "preferences"));
+            case "studio.release.create" -> createStudioRelease(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "projectId"), requireText(actionCode, a, "kind"),
+                optText(a, "releaseLabel"), optLong(actionCode, a, "pageId"));
+            case "studio.release.rollback" -> rollbackStudioRelease(tenantId, userId, isAdminQuietly(),
+                requireLong(actionCode, a, "releaseId"));
+
+            // ==================== D1-12-03 AI 内核委派动作 ====================
+            // 契约见 spec/actions/<action>.json；权限由 Manifest + 内核端口双重校验。
+            // 未装配对应内核端口时显式失败（ACTION_KERNEL_UNAVAILABLE），绝不静默跳过或伪成功。
+            case "agent.task.create" -> inTenant(tenantId, () -> kernel(agentOsPort, "AgentOsActionPort")
+                .createTask(optText(a, "taskType"), optText(a, "intent"),
+                    requireText(actionCode, a, "goal"), mapOrEmpty(actionCode, a, "inputs"),
+                    optInt(actionCode, a, "maxSteps"), mapOrEmpty(actionCode, a, "budgets")));
+            case "assistant.chat.delegate" -> inTenant(tenantId, () -> kernel(agentOsPort, "AgentOsActionPort")
+                .createTask(blankToDefault(optText(a, "taskType"), "assistant"), optText(a, "intent"),
+                    requireText(actionCode, a, "goal"), mapOrEmpty(actionCode, a, "inputs"),
+                    optInt(actionCode, a, "maxSteps"), mapOrEmpty(actionCode, a, "budgets")));
+            case "automation.run" -> inTenant(tenantId, () -> kernel(agentOsPort, "AgentOsActionPort")
+                .createTask(blankToDefault(optText(a, "taskType"), "automation"), optText(a, "intent"),
+                    requireText(actionCode, a, "goal"), mapOrEmpty(actionCode, a, "inputs"),
+                    optInt(actionCode, a, "maxSteps"), mapOrEmpty(actionCode, a, "budgets")));
+            case "workflow.ai.step" -> inTenant(tenantId, () -> kernel(agentOsPort, "AgentOsActionPort")
+                .createTask(blankToDefault(optText(a, "taskType"), "workflow"), optText(a, "intent"),
+                    requireText(actionCode, a, "goal"), mapOrEmpty(actionCode, a, "inputs"),
+                    optInt(actionCode, a, "maxSteps"), mapOrEmpty(actionCode, a, "budgets")));
+            case "workai.entry" -> {
+                List<Map<String, Object>> rows = inTenant(tenantId,
+                    () -> kernel(agentOsPort, "AgentOsActionPort").listTasks(optText(a, "status")));
+                yield listResult(rows);
+            }
+            case "capability.roster" -> {
+                List<Map<String, Object>> rows = inTenant(tenantId,
+                    () -> kernel(digitalEmployeePort, "DigitalEmployeeActionPort").catalog());
+                yield listResult(rows);
+            }
+            case "knowledge.search" -> inTenant(tenantId, () -> kernel(knowledgePort, "KnowledgeActionPort")
+                .search(requireText(actionCode, a, "query"), optInt(actionCode, a, "limit")));
+            case "model.route" -> inTenant(tenantId, () -> kernel(modelGatewayPort, "ModelGatewayActionPort")
+                .route(requireText(actionCode, a, "capability"), boolValue(actionCode, a, "sensitiveData"),
+                    optText(a, "requiredRegion")));
+            case "open.api.call" -> inTenant(tenantId, () -> kernel(eventBackbonePort, "EventBackboneActionPort")
+                .consumeOnce(requireText(actionCode, a, "consumer"), requireText(actionCode, a, "eventId")));
+            case "ops.diagnose" -> inTenant(tenantId,
+                () -> kernel(opsGovernancePort, "OpsGovernanceActionPort").diagnose());
+            case "personal.memory.context" -> inTenant(tenantId,
+                () -> kernel(memoryFabricPort, "MemoryFabricActionPort")
+                    .contextGraph(optText(a, "subjectId"), optText(a, "query"),
+                        optInt(actionCode, a, "budgetTokens")));
+            case "prompt.resolve" -> inTenant(tenantId, () -> kernel(promptSkillPort, "PromptSkillActionPort")
+                .resolve(requireText(actionCode, a, "code"), optText(a, "bucketKey")));
+            case "skill.resolve" -> inTenant(tenantId, () -> kernel(promptSkillPort, "PromptSkillActionPort")
+                .resolve(requireText(actionCode, a, "code"), optText(a, "bucketKey")));
+            case "eval.case.run" -> inTenant(tenantId, () -> kernel(evalOpsPort, "EvalOpsActionPort")
+                .runSuite(requireText(actionCode, a, "code"), optText(a, "candidateVersion"),
+                    optText(a, "traceRef")));
+
+            // ==================== 只读 Action：由领域查询服务直供，不进执行器 ====================
             case "org.dept.query", "org.user.query", "org.role.query", "org.position.query",
-                 "org.tree.query", "platform.tenant.query", "platform.quota.get" ->
+                 "org.tree.query", "platform.tenant.query", "platform.quota.get",
+                 "calendar.event.list", "file.detail", "file.list",
+                 "form.design.detail", "form.design.list", "form.design.version.list",
+                 "form.field.version.list", "form.instance.list",
+                 "info.article.detail", "info.article.list",
+                 "meeting.detail", "meeting.list", "meeting.participant.list",
+                 "org.dept.list", "org.form.template.list", "org.post.list",
+                 "org.user.detail", "org.user.search",
+                 "studio.asset.list", "studio.component.list", "studio.page.detail",
+                 "studio.page.list", "studio.project.detail", "studio.project.list",
+                 "studio.version.list",
+                 "collab.task.checklist.list", "collab.task.comment.list",
+                 "collab.task.detail", "collab.task.list", "collab.task.member.list",
+                 "workflow.done.list", "workflow.initiated.list",
+                 "workflow.inst.detail", "workflow.todo.list" ->
                 throw new IllegalStateException("[ACTION_READ_DIRECT] 只读 Action 由领域查询服务直供: " + actionCode);
-            default -> throw new IllegalStateException("[ACTION_EXECUTOR_NOT_WIRED] 该 Action 尚未接入本执行器: " + actionCode);
+            default -> dispatchExtension(actionCode, a, tenantId, userId);
         };
     }
 
+    /** 标准分派未命中时委派给领域扩展 Bean；无扩展认领则维持 ACTION_EXECUTOR_NOT_WIRED 显式失败。 */
+    private Map<String, Object> dispatchExtension(String actionCode, Map<String, Object> args,
+                                                  String tenantId, Long userId) {
+        if (actionExtensions != null) {
+            for (ActionExecutorExtension extension : actionExtensions) {
+                if (extension.supports(actionCode)) {
+                    return extension.execute(actionCode, args, tenantId, userId);
+                }
+            }
+        }
+        throw new IllegalStateException("[ACTION_EXECUTOR_NOT_WIRED] 该 Action 尚未接入本执行器: " + actionCode);
+    }
+
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> compensate(String compensationCode, Map<String, Object> args,
                                           String tenantId, Long userId) {
-        // 补偿动作以确定性领域服务为准，记录补偿意图与操作者身份，禁止绕过审批状态机
+        // 补偿必须真实执行：未接入的补偿动作一律显式失败，绝不回「假成功」。
+        String uid = uid(userId);
+        ensureLoginMatches(uid);
+        Map<String, Object> a = args == null ? Map.of() : args;
+        Long taskId = longNum(a.get("taskId"));
+        String reason = "补偿执行 " + compensationCode + "（调用单 " + a.get("invocationId") + "）";
+        return switch (compensationCode) {
+            case "collab.task.unfinish" -> {
+                if (taskId == null) {
+                    throw new IllegalArgumentException("[collab.task.unfinish] 缺少 taskId");
+                }
+                // 已完成(6) → 进行中(3)：领域状态机允许「重开」，取消/作废仍为终态
+                yield inTenant(tenantId, () -> collabTaskAction().updateStatus(tenantId, userId, uid,
+                    taskId, OaTaskStatus.IN_PROGRESS, reason));
+            }
+            case "collab.task.delete" -> {
+                if (taskId == null) {
+                    throw new IllegalArgumentException("[collab.task.delete] 缺少 taskId");
+                }
+                yield inTenant(tenantId, () -> oaTaskService.deleteTaskFromCapability(tenantId, userId, uid, taskId));
+            }
+            default -> throw new IllegalStateException(
+                "[ACTION_COMPENSATION_NOT_IMPLEMENTED] 补偿动作尚未接入执行器: " + compensationCode);
+        };
+    }
+
+    private static String requireText(String actionCode, Map<String, Object> a, String key) {
+        String value = str(a.get(key));
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("[" + actionCode + "] 缺少必填参数: " + key);
+        }
+        return value.trim();
+    }
+
+    private static boolean isAdminQuietly() {
+        try {
+            return LoginHelper.isAdmin();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static String fieldText(Map<String, Object> a, String key) {
+        if (!a.containsKey(key) || a.get(key) == null) {
+            return null;
+        }
+        return String.valueOf(a.get(key)).trim();
+    }
+
+    private static List<Map<String, Object>> mapListArg(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (!(raw instanceof List<?> list)) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是数组");
+        }
+        List<Map<String, Object>> out = new ArrayList<>(list.size());
+        for (Object item : list) {
+            if (!(item instanceof Map<?, ?> map)) {
+                throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 的元素必须是对象");
+            }
+            Map<String, Object> copy = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                copy.put(String.valueOf(entry.getKey()), entry.getValue());
+            }
+            out.add(copy);
+        }
+        return out;
+    }
+
+    private static List<Long> longListArg(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (!(raw instanceof List<?> list) || list.isEmpty()) {
+            throw new IllegalArgumentException("参数 " + key + " 必须是非空数组");
+        }
+        List<Long> out = new ArrayList<>(list.size());
+        for (Object item : list) {
+            if (item instanceof Number n) {
+                out.add(n.longValue());
+            } else {
+                try {
+                    out.add(Long.valueOf(String.valueOf(item)));
+                } catch (Exception e) {
+                    throw new IllegalArgumentException("参数 " + key + " 包含非法数字");
+                }
+            }
+        }
+        return out;
+    }
+
+    private static Map<String, String> mapStringArg(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null) {
+            return Map.of();
+        }
+        if (!(raw instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException("参数 " + key + " 必须是对象");
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String k = String.valueOf(entry.getKey()).trim();
+            if (k.isEmpty()) {
+                throw new IllegalArgumentException("参数 " + key + " 的键不能为空");
+            }
+            Object value = entry.getValue();
+            if (value == null) {
+                out.put(k, null);
+            } else if (value instanceof String s) {
+                out.put(k, s);
+            } else {
+                out.put(k, String.valueOf(value));
+            }
+        }
+        return out;
+    }
+
+    private static BigDecimal optDecimal(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null || String.valueOf(raw).isBlank()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(String.valueOf(raw).trim());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("参数 " + key + " 必须是数字");
+        }
+    }
+
+    private static List<String> stringListArg(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (!(raw instanceof List<?> list)) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是数组");
+        }
+        List<String> out = new ArrayList<>(list.size());
+        for (Object item : list) {
+            if (item == null || String.valueOf(item).isBlank()) {
+                throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 的元素不能为空");
+            }
+            out.add(String.valueOf(item).trim());
+        }
+        return out;
+    }
+
+    private static Map<String, Object> mapArg(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null) {
+            return null;
+        }
+        if (!(raw instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是对象");
+        }
+        Map<String, Object> copy = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            copy.put(String.valueOf(entry.getKey()), entry.getValue());
+        }
+        return copy;
+    }
+
+    private static String optText(Map<String, Object> a, String key) {
+        String value = str(a.get(key));
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static Long requireLong(String actionCode, Map<String, Object> a, String key) {
+        if (a.get(key) == null) {
+            throw new IllegalArgumentException("[" + actionCode + "] 缺少必填参数: " + key);
+        }
+        Long value = optLong(actionCode, a, key);
+        if (value == null) {
+            throw new IllegalArgumentException("[" + actionCode + "] 缺少必填参数: " + key);
+        }
+        return value;
+    }
+
+    /** 契约要求键存在但允许空字符串表示根目录（如 file.move.parentId）。 */
+    private static Long requireLongOrRoot(String actionCode, Map<String, Object> a, String key) {
+        if (!a.containsKey(key) || a.get(key) == null) {
+            throw new IllegalArgumentException("[" + actionCode + "] 缺少必填参数: " + key);
+        }
+        return optLong(actionCode, a, key);
+    }
+
+    private static Long optLong(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null || (raw instanceof String s && s.isBlank())) {
+            return null;
+        }
+        try {
+            return longNum(raw instanceof String s ? s.trim() : raw);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是数字: " + raw);
+        }
+    }
+
+    private static Integer requireInt(String actionCode, Map<String, Object> a, String key) {
+        if (a.get(key) == null || (a.get(key) instanceof String s && s.isBlank())) {
+            throw new IllegalArgumentException("[" + actionCode + "] 缺少必填参数: " + key);
+        }
+        return optInt(actionCode, a, key);
+    }
+
+    private static Integer optInt(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null || (raw instanceof String s && s.isBlank())) {
+            return null;
+        }
+        try {
+            return num(raw instanceof String s ? s.trim() : raw);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是整数: " + raw);
+        }
+    }
+
+    private static boolean boolValue(String actionCode, Map<String, Object> a, String name) {
+        Object raw = a.get(name);
+        if (raw == null) {
+            return false;
+        }
+        if (raw instanceof Boolean b) {
+            return b;
+        }
+        if (raw instanceof String s) {
+            String text = s.trim();
+            if (text.isEmpty() || "false".equalsIgnoreCase(text)) {
+                return false;
+            }
+            if ("true".equalsIgnoreCase(text)) {
+                return true;
+            }
+        }
+        throw new IllegalArgumentException("[" + actionCode + "] 参数 " + name + " 必须是布尔值: " + raw);
+    }
+
+    private static Map<String, Object> requireObject(String actionCode, Map<String, Object> a, String key) {
+        if (a.get(key) == null) {
+            throw new IllegalArgumentException("[" + actionCode + "] 缺少必填参数: " + key);
+        }
+        return toMap(actionCode, key, a.get(key));
+    }
+
+    private static Map<String, Object> mapOrEmpty(String actionCode, Map<String, Object> a, String key) {
+        Object raw = a.get(key);
+        if (raw == null) {
+            return new LinkedHashMap<>();
+        }
+        return toMap(actionCode, key, raw);
+    }
+
+    private static Map<String, Object> toMap(String actionCode, String key, Object raw) {
+        if (!(raw instanceof Map<?, ?> map)) {
+            throw new IllegalArgumentException("[" + actionCode + "] 参数 " + key + " 必须是对象");
+        }
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("success", true);
-        out.put("compensation", compensationCode);
-        out.put("invocationId", args == null ? null : args.get("invocationId"));
-        out.put("operatorId", userId);
-        out.put("tenantId", tenantId);
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            out.put(String.valueOf(entry.getKey()), entry.getValue());
+        }
         return out;
     }
 
@@ -1158,17 +2961,46 @@ public class OaActionGatewayImpl implements OaActionGateway, ActionExecutorPort 
         return o instanceof Number n ? n.longValue() : Long.valueOf(String.valueOf(o));
     }
 
-    /** 防止管理员代替他人执行写动作：HTTP 会话存在时，登录身份必须与待执行身份一致。 */
+    /**
+     * 防止管理员代替他人执行写动作：HTTP 会话存在时，登录身份必须与待执行身份一致。
+     *
+     * <p>口径说明（此前是缺陷）：本项目各登录策略落库的都是
+     * {@code StpUtil.login(loginUser.getLoginId())}，而 {@code getLoginId()} 返回
+     * {@code userType + ":" + userId}（形如 {@code sys_user:1}），业务侧传的却是<b>裸 userId</b>。
+     * 直接拿 loginId 与裸 userId 比较会永远不相等，导致所有经 Action 网关的 OA 写动作被误判为
+     * 「代他人执行」而全部失败。这里按「裸 userId」口径比较：先取 loginId 的数字后缀，
+     * 再回退到 {@link LoginHelper#getUserIdStr()}（从 token extra 解析）。身份不同仍然拒绝。
+     */
     private static void ensureLoginMatches(String uid) {
         try {
             Object loginId = StpUtil.getLoginIdDefaultNull();
-            if (loginId != null && !uid.equals(String.valueOf(loginId))) {
-                throw new IllegalStateException("OA 写操作必须以申请人本人身份确认执行");
+            if (loginId == null) {
+                return; // 无 Web 会话（定时任务等）时由各领域服务按传入身份兜底校验
             }
+            String raw = String.valueOf(loginId);
+            if (uid.equals(raw) || uid.equals(numericSuffix(raw)) || uid.equals(currentUserIdStr())) {
+                return;
+            }
+            throw new IllegalStateException("OA 写操作必须以申请人本人身份确认执行");
         } catch (IllegalStateException e) {
             throw e;
         } catch (Exception ignore) {
             // 无 Web 会话（定时任务等）时由各领域服务按传入身份兜底校验
+        }
+    }
+
+    /** loginId 形如 {@code sys_user:1} 时取冒号后的裸 userId；无冒号则原样返回。 */
+    private static String numericSuffix(String loginId) {
+        int idx = loginId.lastIndexOf(':');
+        return idx >= 0 ? loginId.substring(idx + 1) : loginId;
+    }
+
+    /** 从 token extra 解析当前登录用户的裸 userId；解析不到返回 null，绝不抛异常干扰判定。 */
+    private static String currentUserIdStr() {
+        try {
+            return LoginHelper.getUserIdStr();
+        } catch (Exception e) {
+            return null;
         }
     }
 }

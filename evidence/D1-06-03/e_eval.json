@@ -1,16 +1,309 @@
 {
   "task": "D1-06-03",
+  "check": "E-EVAL Agent Mesh 契约/协作/委托 确定性评测（基于真实 HTTP 结果）",
+  "runId": "20261225092929-f1b2de",
+  "generatedAt": "2026-12-25T09:29:30+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "03f800e2",
   "status": "passed",
-  "scenarios": [
-    "approval",
-    "contract",
-    "ticket"
+  "scope": "deterministic contract/orchestration evaluation over real HTTP responses on live 8083; not an LLM success-rate benchmark",
+  "measurement": "对真实 HTTP 响应逐条确定性比对（注册/发现/7 个真实动作委托/协作如实结果/黑板 CAS/权限隔离/psql 回读），不使用任何静态字面量",
+  "metrics": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "passRate": 1.0
+  },
+  "cases": [
+    {
+      "id": "wildcard_capability_rejected",
+      "passed": true,
+      "expected": "MESH_WILDCARD_FORBIDDEN",
+      "actual": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_WILDCARD_FORBIDDEN] 能力与权限禁止使用 * 通配，必须显式声明能力码",
+        "ms": 95.779,
+        "data": null
+      }
+    },
+    {
+      "id": "wildcard_permission_rejected",
+      "passed": true,
+      "expected": "MESH_WILDCARD_FORBIDDEN",
+      "actual": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MESH_WILDCARD_FORBIDDEN] 能力与权限禁止使用 * 通配，必须显式声明能力码",
+        "ms": 134.61,
+        "data": null
+      }
+    },
+    {
+      "id": "explicit_agents_registered",
+      "passed": true,
+      "expected": "3 agents registered via POST /agent-mesh/agents with explicit codes",
+      "actual": {
+        "a": "mesh_live_03f800e2_a",
+        "b": "mesh_live_03f800e2_b",
+        "c": "mesh_live_03f800e2_c"
+      }
+    },
+    {
+      "id": "discover_capability_and_permission_isolation",
+      "passed": true,
+      "expected": "capability filter + actionAllowed true/false isolation",
+      "actual": {
+        "aAllowed": true,
+        "bAllowed": false,
+        "bInRoster": true,
+        "cInRoster": false
+      }
+    },
+    {
+      "id": "unsupported_scenarios_rejected",
+      "passed": true,
+      "expected": "contract/ticket/unknown -> MESH_SCENARIO_UNSUPPORTED",
+      "actual": {
+        "contract": "[MESH_SCENARIO_UNSUPPORTED] 支持 approval/task/meeting；合同/工单域本轮无已映射能力码，不允许用虚构能力码编排",
+        "ticket": "[MESH_SCENARIO_UNSUPPORTED] 支持 approval/task/meeting；合同/工单域本轮无已映射能力码，不允许用虚构能力码编排",
+        "unknown": "[MESH_SCENARIO_UNSUPPORTED] 支持 approval/task/meeting；合同/工单域本轮无已映射能力码，不允许用虚构能力码编排"
+      }
+    },
+    {
+      "id": "cross_module_invoke_capability_roster",
+      "passed": true,
+      "expected": "gateway SUCCESS; result.items list; total == len(items)",
+      "actual": {
+        "status": "SUCCESS",
+        "invocationId": "402",
+        "total": "18",
+        "itemsLen": 18
+      }
+    },
+    {
+      "id": "cross_module_invoke_model_route",
+      "passed": true,
+      "expected": "gateway SUCCESS; capability=chat; candidates/endpoint present",
+      "actual": {
+        "status": "SUCCESS",
+        "capability": "chat",
+        "candidates": 1,
+        "degraded": false
+      }
+    },
+    {
+      "id": "cross_module_invoke_knowledge_search",
+      "passed": true,
+      "expected": "gateway SUCCESS; search response shape with query/items/results",
+      "actual": {
+        "status": "SUCCESS",
+        "resultKeys": [
+          "aclFingerprint",
+          "cacheHit",
+          "cacheType",
+          "count",
+          "embeddingProvider",
+          "query",
+          "results",
+          "retrievalMode",
+          "semanticCache"
+        ]
+      }
+    },
+    {
+      "id": "cross_module_invoke_personal_memory_context",
+      "passed": true,
+      "expected": "gateway SUCCESS; context graph response shape",
+      "actual": {
+        "status": "SUCCESS",
+        "resultKeys": [
+          "baselineBasis",
+          "baselineTokens",
+          "candidateCount",
+          "candidateFetchLimit",
+          "memories",
+          "nodes",
+          "nodesSource",
+          "relevance",
+          "relevanceBasis",
+          "relevanceMethod",
+          "relevanceTerms",
+          "retrievalTrace"
+        ]
+      }
+    },
+    {
+      "id": "cross_module_invoke_agent_task_create",
+      "passed": true,
+      "expected": "gateway SUCCESS; result.taskId present; status CREATED",
+      "actual": {
+        "status": "SUCCESS",
+        "taskId": "191",
+        "taskStatus": "CREATED"
+      }
+    },
+    {
+      "id": "cross_module_invoke_automation_run",
+      "passed": true,
+      "expected": "gateway SUCCESS; result.taskId present; status CREATED (taskType 入参 automation 被服务端归一化为 generic)",
+      "actual": {
+        "status": "SUCCESS",
+        "taskId": "192",
+        "taskType": "generic",
+        "taskStatus": "CREATED"
+      }
+    },
+    {
+      "id": "cross_module_invoke_workai_entry",
+      "passed": true,
+      "expected": "gateway SUCCESS; result.items non-empty",
+      "actual": {
+        "status": "SUCCESS",
+        "total": "100",
+        "itemsLen": 100
+      }
+    },
+    {
+      "id": "workai_entry_contains_created_tasks",
+      "passed": true,
+      "expected": "workai.entry items contain the two created taskIds",
+      "actual": {
+        "createdTaskIds": [
+          "191",
+          "192"
+        ],
+        "foundInEntry": [
+          "191",
+          "192"
+        ]
+      }
+    },
+    {
+      "id": "unknown_action_denied",
+      "passed": true,
+      "expected": "ACTION_UNKNOWN / non-SUCCESS",
+      "actual": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 83.791,
+        "data": {
+          "status": "FAILED",
+          "code": "ACTION_UNKNOWN",
+          "message": "未注册 Action: no.such.mesh.action.03f800e2"
+        }
+      }
+    },
+    {
+      "id": "collab_start_outcome_truthful",
+      "passed": true,
+      "expected": "persisted collab; if escalated then WAITING_HUMAN+escalation+hops=0+path=[]",
+      "actual": {
+        "collabId": "9",
+        "status": "WAITING_HUMAN",
+        "escalation": "gateway_denied:workflow.todo.list:ACTION_SCHEMA_INVALID",
+        "hops": 0.0,
+        "pathLen": 0
+      }
+    },
+    {
+      "id": "blackboard_cas_semantics",
+      "passed": true,
+      "expected": "version increments + merge; stale version rejected MESH_BLACKBOARD_CONFLICT",
+      "actual": {
+        "v0": 0.0,
+        "v1": 1.0,
+        "v2": 2.0,
+        "conflict": "[MESH_BLACKBOARD_CONFLICT] version mismatch "
+      }
+    },
+    {
+      "id": "security_isolation_and_auth",
+      "passed": true,
+      "expected": "unauth/bad-token/roleless rejected; cross-agent isolation",
+      "actual": {
+        "discover_no_token_rejected": true,
+        "discover_wrong_token_rejected": true,
+        "discover_roleless_rejected": true,
+        "register_roleless_rejected": true,
+        "start_collab_roleless_rejected": true,
+        "invoke_roleless_rejected": true,
+        "wildcard_capability_rejected": true,
+        "wildcard_permission_rejected": true,
+        "agent_b_without_permission_action_allowed_false": true,
+        "agent_c_capability_mismatch_excluded": true
+      }
+    },
+    {
+      "id": "trace_db_readback_consistent",
+      "passed": true,
+      "expected": "psql readback of mesh agents/collab/invocations/tasks consistent with HTTP",
+      "actual": {
+        "psql_agents_readback_ok": true,
+        "psql_agent_a_caps_and_perms_explicit_no_wildcard": true,
+        "psql_agent_b_empty_permissions": true,
+        "psql_collab_row_matches_http": true,
+        "psql_collab_blackboard_version_and_keys": true,
+        "psql_collab_no_fake_path_when_escalated": true,
+        "psql_invocation_success_rows_all_7_actions": true,
+        "psql_invocation_digests_and_trace_present": true,
+        "psql_created_agent_tasks_persisted": true,
+        "action_audit_readback": true
+      }
+    }
   ],
-  "flow": [
-    "ensure default agents",
-    "capability+permission matching",
-    "handoff chain",
-    "terminal result"
-  ],
-  "escalation": "no_capable_agent / target_agent_unavailable / permission_denied / loop_guard -> WAITING_HUMAN"
+  "assertions": {
+    "all_eval_cases_passed": true,
+    "real_delegate_actions_7": true,
+    "pass_rate_is_1": true,
+    "unit_surefire_all_green": true
+  },
+  "unitTest": {
+    "surefire": {
+      "org.flowengine.system.service.impl.AgentMeshActionServiceTest": {
+        "found": true,
+        "path": "flowengine-modules/flowengine-system/target/surefire-reports/TEST-org.flowengine.system.service.impl.AgentMeshActionServiceTest.xml",
+        "modifiedAt": "2026-12-25T02:02:49+08:00",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time": "4.253",
+        "cases": [
+          {
+            "name": "handoffShouldBeIdempotentByMessageIdAndGuardMaxHops",
+            "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+            "time": "3.118"
+          },
+          {
+            "name": "handoffShouldEscalateToHumanWhenGatewayDenies",
+            "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+            "time": "0.054"
+          },
+          {
+            "name": "discoverShouldNotAllowWildcardPermissionRows",
+            "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+            "time": "0.009"
+          },
+          {
+            "name": "startCollabShouldExecuteEveryHandoffThroughActionGatewayWithRealActionCodes",
+            "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+            "time": "0.026"
+          },
+          {
+            "name": "registerShouldRejectWildcardCapabilityAndPermission",
+            "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+            "time": "0.012"
+          },
+          {
+            "name": "startCollabShouldRejectScenariosWithoutMappedCapabilityCodes",
+            "classname": "org.flowengine.system.service.impl.AgentMeshActionServiceTest",
+            "time": "0.011"
+          }
+        ]
+      }
+    },
+    "allGreen": true
+  }
 }

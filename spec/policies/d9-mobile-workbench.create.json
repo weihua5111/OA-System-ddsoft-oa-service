@@ -8,8 +8,8 @@
   "resources": [
     "D9MobileWorkbench"
   ],
-  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'system:mobile:query'",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'system:mobile:edit' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无移动与企微工作台后端治理操作权限",
+  "deny_message": "当前用户无移动端/企微工作台同步确认权限（需 system:mobile:edit）",
   "audit": true
 }

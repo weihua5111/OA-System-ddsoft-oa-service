@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "formId": {
+      "type": "string",
+      "description": "表单设计ID（form_design.form_id）"
+    },
+    "formData": {
+      "type": "object",
+      "description": "字段值对象，key 为字段名，例如 {\"Fabc\":\"值\"}"
+    },
+    "draft": {
+      "type": "boolean",
+      "description": "是否草稿，默认 false 正式提交"
+    },
+    "bizKey": {
+      "type": "string",
+      "description": "业务主键，可空；传入已有 bizKey 可更新对应数据"
+    }
+  },
+  "required": [
+    "formId",
+    "formData"
+  ],
+  "additionalProperties": false
+}

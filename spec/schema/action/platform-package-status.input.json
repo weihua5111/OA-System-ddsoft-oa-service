@@ -1,48 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "启停租户套餐动作入参（平台级动作需超级管理员）",
+  "description": "启停租户套餐动作入参（平台级写操作，需平台超级管理员；packageId 与 status 必填）",
   "properties": {
-    "tenantId": {
-      "type": "string"
+    "packageId": {
+      "type": ["string", "integer"],
+      "description": "套餐ID，必填（未传时回退 id）"
     },
     "id": {
-      "type": "long"
-    },
-    "packageId": {
-      "type": "long"
-    },
-    "companyName": {
-      "type": "string"
-    },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
+      "type": ["string", "integer"],
+      "description": "套餐ID兼容字段"
     },
     "status": {
-      "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
-    },
-    "maxUsers": {
-      "type": "long",
-      "minimum": -1
-    },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
-    },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
-    },
-    "rateLimitPerMinute": {
-      "type": "integer",
-      "minimum": 1
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "目标状态：0正常 1停用，必填"
     }
   },
   "additionalProperties": true

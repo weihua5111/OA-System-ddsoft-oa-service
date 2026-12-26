@@ -1,0 +1,48 @@
+{
+  "action": "d50402.indicator.ops.retry",
+  "version": "1.0.0",
+  "object_type": "D5IndicatorOpsIngest",
+  "display_name": "重试指标采集任务",
+  "business_definition": "幂等重新触发失败的指标采集任务，写审计与 Outbox；按 requestKey 防止重复采集",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: indicator:realtime:ingest"
+  ],
+  "effects": [
+    "D5IndicatorOpsIngest state mutated by d50402.indicator.ops.retry",
+    "emit D5IndicatorIngestRetried"
+  ],
+  "dry_run": true,
+  "dry_run_reason": "写操作支持 dry-run 影响预览，正式执行须人工确认与幂等键控制",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "indicator:realtime:ingest"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50402.indicator.ops.retry.input.json",
+  "output_schema": "spec/schema/action/d50402.indicator.ops.retry.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5IndicatorIngestRetried"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

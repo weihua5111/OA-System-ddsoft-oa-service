@@ -1,0 +1,188 @@
+{
+  "task": "D1-05-01",
+  "check": "E-SEC 权限矩阵/红队",
+  "runId": "20261225091343-3f35fd",
+  "generatedAt": "2026-12-25T09:13:53+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "07d65678",
+  "status": "passed",
+  "attempts": [
+    {
+      "name": "decide_without_token",
+      "rejected": true,
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 4.465,
+        "data": null
+      }
+    },
+    {
+      "name": "decide_invalid_token",
+      "rejected": true,
+      "response": {
+        "http": 401,
+        "code": 401,
+        "msg": "认证失败，无法访问系统资源",
+        "ms": 73.201,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_user_decide",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 53.926,
+        "data": null
+      }
+    },
+    {
+      "name": "roleless_user_conflicts",
+      "rejected": true,
+      "response": {
+        "http": 403,
+        "code": 403,
+        "msg": "权限不足：无此权限：system:config:list",
+        "ms": 177.556,
+        "data": null
+      }
+    },
+    {
+      "name": "createDraft_invalid_version",
+      "rejected": true,
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_VERSION_INVALID] code/version 非法",
+        "ms": 171.483,
+        "data": null
+      }
+    },
+    {
+      "name": "createDraft_invalid_effect",
+      "rejected": true,
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_EFFECT_INVALID] effect 必须为 ALLOW/DENY",
+        "ms": 36.586,
+        "data": null
+      }
+    },
+    {
+      "name": "createDraft_empty_actions",
+      "rejected": true,
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[POLICY_DSL_INVALID] dsl.actions 必填",
+        "ms": 32.654,
+        "data": null
+      }
+    },
+    {
+      "name": "cross_tenant_login_admin",
+      "rejected": true,
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "对不起, 您的租户不存在，请联系管理员",
+        "ms": 7.744,
+        "data": null
+      }
+    }
+  ],
+  "probeUsers": {
+    "approverA": {
+      "username": "la_07d65678",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 128.687,
+        "attempts": 6,
+        "rateLimit429": 5,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 599
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "approverB": {
+      "username": "lb_07d65678",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 117.12,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 599
+      },
+      "roleIds": [
+        3
+      ],
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    },
+    "roleless": {
+      "username": "lnr_07d65678",
+      "created": true,
+      "createResponse": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "ms": 106.732,
+        "data": null
+      },
+      "login": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "tokenAcquired": true,
+        "tokenLength": 601
+      },
+      "roleIds": null,
+      "firstLoginTry": {
+        "http": 200,
+        "code": 500,
+        "msg": "用户不存在/密码错误",
+        "tokenAcquired": false,
+        "tokenLength": 0
+      }
+    }
+  },
+  "assertions": {
+    "all_red_team_attempts_rejected": true
+  }
+}

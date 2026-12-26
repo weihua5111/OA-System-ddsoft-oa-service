@@ -2,44 +2,987 @@
   "task": "D8-DB",
   "check": "DB-REGRESSION",
   "status": "passed",
-  "checkedAt": "2026-12-24T19:53:02+08:00",
+  "checkedAt": "2026-12-25T09:09:07+08:00",
   "database": "postgresql://127.0.0.1:5432/postgres",
-  "method": "executed D8 CREATE TABLE/INDEX IF NOT EXISTS scripts directly; flyway_schema_history untouched",
-  "migrations": [
-    "migrations\\V20270130_01__d8_content_governance.sql",
-    "migrations\\V20270130_02__d8_community_governance.sql",
-    "migrations\\V20270130_03__d8_qa_governance.sql",
-    "migrations\\V20270130_04__d8_exam_governance.sql",
-    "migrations\\V20270130_05__d8_knowledge_governance.sql"
-  ],
-  "tablesBefore": 1350,
-  "tablesAfter": 1355,
-  "flywayVersion": "20270106.01",
-  "flywayVersionAfter": "20270106.01",
-  "expectedTables": {
-    "sys_d8_content_governance": [
-      "uk_d8_content_req",
-      "idx_d8_content_status"
+  "method": "read-only psql verification (information_schema / pg_indexes / pg_constraint / flyway_schema_history + migration file token check); reproducible command and raw output in evidence/D8-DB/db_regression_live.log",
+  "script": "scripts/ai-native/live_d8_w4_db.py",
+  "psql": {
+    "binary": "D:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe",
+    "host": "127.0.0.1",
+    "port": "5432",
+    "user": "postgres",
+    "database": "postgres",
+    "queryReturnCodes": {
+      "server_info": 0,
+      "tables": 0,
+      "columns": 0,
+      "indexes": 0,
+      "constraints": 0,
+      "row_counts": 0,
+      "flyway_d8": 0
+    }
+  },
+  "expected": {
+    "sys_d8_content_governance": {
+      "migration": "V20270130_01__d8_content_governance.sql",
+      "unique": {
+        "uk_d8_content_req": "request_key IS NOT NULL"
+      },
+      "indexes": [
+        "idx_d8_content_status"
+      ]
+    },
+    "sys_d8_community_governance": {
+      "migration": "V20270130_02__d8_community_governance.sql",
+      "unique": {
+        "uk_d8_community_req": "request_key IS NOT NULL"
+      },
+      "indexes": [
+        "idx_d8_community_subject"
+      ]
+    },
+    "sys_d8_qa_governance": {
+      "migration": "V20270130_03__d8_qa_governance.sql",
+      "unique": {
+        "uk_d8_qa_req": "request_key IS NOT NULL",
+        "uk_d8_qa_settle": "SETTLED"
+      },
+      "indexes": [
+        "idx_d8_qa_question"
+      ]
+    },
+    "sys_d8_exam_governance": {
+      "migration": "V20270130_04__d8_exam_governance.sql",
+      "unique": {
+        "uk_d8_exam_req": "request_key IS NOT NULL",
+        "uk_d8_exam_publish": "PUBLISHED"
+      },
+      "indexes": [
+        "idx_d8_exam_sheet"
+      ]
+    },
+    "sys_d8_knowledge_governance": {
+      "migration": "V20270130_05__d8_knowledge_governance.sql",
+      "unique": {
+        "uk_d8_knowledge_req": "request_key IS NOT NULL"
+      },
+      "indexes": [
+        "idx_d8_knowledge_owner"
+      ]
+    }
+  },
+  "observed": {
+    "tables": [
+      "sys_d8_community_governance",
+      "sys_d8_content_governance",
+      "sys_d8_exam_governance",
+      "sys_d8_knowledge_governance",
+      "sys_d8_qa_governance"
     ],
-    "sys_d8_community_governance": [
-      "uk_d8_community_req",
-      "idx_d8_community_subject"
+    "columns": [
+      [
+        "sys_d8_community_governance",
+        "id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "tenant_id",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "subject_type",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "subject_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_community_governance",
+        "actor_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_community_governance",
+        "action",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "status",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "risk_score",
+        "integer",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "reason",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_community_governance",
+        "points_delta",
+        "integer",
+        "NO"
+      ],
+      [
+        "sys_d8_community_governance",
+        "request_key",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_community_governance",
+        "created_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_community_governance",
+        "updated_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_content_governance",
+        "tenant_id",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_content_governance",
+        "content_type",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_content_governance",
+        "aggregate_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "title",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_content_governance",
+        "summary",
+        "text",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "tags",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "column_code",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "status",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_content_governance",
+        "origin",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_content_governance",
+        "request_key",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "audit_note",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "created_by",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "created_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_content_governance",
+        "updated_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "tenant_id",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "exam_id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "paper_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "answer_sheet_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "candidate_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "action",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "status",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "ai_score",
+        "numeric",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "human_score",
+        "numeric",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "score_delta",
+        "numeric",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "anti_cheat_flag",
+        "boolean",
+        "NO"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "reason",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "request_key",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "created_by",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "created_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "updated_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "tenant_id",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "knowledge_type",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "source_id",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "source_version",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "source_trace",
+        "text",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "visibility",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "owner_id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "title",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "ai_summary",
+        "text",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "status",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "expiry_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "request_key",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "created_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "updated_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "tenant_id",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "question_id",
+        "bigint",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "answer_id",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "action",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "status",
+        "character varying",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "bounty_points",
+        "integer",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "ai_generated",
+        "boolean",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "ai_label",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "duplicate_score",
+        "numeric",
+        "NO"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "content",
+        "text",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "request_key",
+        "character varying",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "created_by",
+        "bigint",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "created_at",
+        "timestamp without time zone",
+        "YES"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "updated_at",
+        "timestamp without time zone",
+        "YES"
+      ]
     ],
-    "sys_d8_qa_governance": [
-      "uk_d8_qa_req",
-      "uk_d8_qa_settle",
-      "idx_d8_qa_question"
+    "indexes": [
+      [
+        "sys_d8_community_governance",
+        "idx_d8_community_subject",
+        "CREATE INDEX idx_d8_community_subject ON public.sys_d8_community_governance USING btree (tenant_id, subject_type, status, created_at DESC)"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_pkey",
+        "CREATE UNIQUE INDEX sys_d8_community_governance_pkey ON public.sys_d8_community_governance USING btree (id)"
+      ],
+      [
+        "sys_d8_community_governance",
+        "uk_d8_community_req",
+        "CREATE UNIQUE INDEX uk_d8_community_req ON public.sys_d8_community_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)"
+      ],
+      [
+        "sys_d8_content_governance",
+        "idx_d8_content_status",
+        "CREATE INDEX idx_d8_content_status ON public.sys_d8_content_governance USING btree (tenant_id, content_type, status, created_at DESC)"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_pkey",
+        "CREATE UNIQUE INDEX sys_d8_content_governance_pkey ON public.sys_d8_content_governance USING btree (id)"
+      ],
+      [
+        "sys_d8_content_governance",
+        "uk_d8_content_req",
+        "CREATE UNIQUE INDEX uk_d8_content_req ON public.sys_d8_content_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "idx_d8_exam_sheet",
+        "CREATE INDEX idx_d8_exam_sheet ON public.sys_d8_exam_governance USING btree (tenant_id, exam_id, answer_sheet_id, status, created_at DESC)"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_pkey",
+        "CREATE UNIQUE INDEX sys_d8_exam_governance_pkey ON public.sys_d8_exam_governance USING btree (id)"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "uk_d8_exam_publish",
+        "CREATE UNIQUE INDEX uk_d8_exam_publish ON public.sys_d8_exam_governance USING btree (tenant_id, answer_sheet_id) WHERE ((status)::text = 'PUBLISHED'::text)"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "uk_d8_exam_req",
+        "CREATE UNIQUE INDEX uk_d8_exam_req ON public.sys_d8_exam_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "idx_d8_knowledge_owner",
+        "CREATE INDEX idx_d8_knowledge_owner ON public.sys_d8_knowledge_governance USING btree (tenant_id, visibility, owner_id, status, created_at DESC)"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_pkey",
+        "CREATE UNIQUE INDEX sys_d8_knowledge_governance_pkey ON public.sys_d8_knowledge_governance USING btree (id)"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "uk_d8_knowledge_req",
+        "CREATE UNIQUE INDEX uk_d8_knowledge_req ON public.sys_d8_knowledge_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "idx_d8_qa_question",
+        "CREATE INDEX idx_d8_qa_question ON public.sys_d8_qa_governance USING btree (tenant_id, question_id, status, created_at DESC)"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_pkey",
+        "CREATE UNIQUE INDEX sys_d8_qa_governance_pkey ON public.sys_d8_qa_governance USING btree (id)"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "uk_d8_qa_req",
+        "CREATE UNIQUE INDEX uk_d8_qa_req ON public.sys_d8_qa_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "uk_d8_qa_settle",
+        "CREATE UNIQUE INDEX uk_d8_qa_settle ON public.sys_d8_qa_governance USING btree (tenant_id, question_id) WHERE ((status)::text = 'SETTLED'::text)"
+      ]
     ],
-    "sys_d8_exam_governance": [
-      "uk_d8_exam_req",
-      "uk_d8_exam_publish",
-      "idx_d8_exam_sheet"
+    "constraints": [
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_action_not_null",
+        "n",
+        "NOT NULL action"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_id_not_null",
+        "n",
+        "NOT NULL id"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_pkey",
+        "p",
+        "PRIMARY KEY (id)"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_points_delta_not_null",
+        "n",
+        "NOT NULL points_delta"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_risk_score_not_null",
+        "n",
+        "NOT NULL risk_score"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_status_not_null",
+        "n",
+        "NOT NULL status"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_subject_type_not_null",
+        "n",
+        "NOT NULL subject_type"
+      ],
+      [
+        "sys_d8_community_governance",
+        "sys_d8_community_governance_tenant_id_not_null",
+        "n",
+        "NOT NULL tenant_id"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_content_type_not_null",
+        "n",
+        "NOT NULL content_type"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_id_not_null",
+        "n",
+        "NOT NULL id"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_origin_not_null",
+        "n",
+        "NOT NULL origin"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_pkey",
+        "p",
+        "PRIMARY KEY (id)"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_status_not_null",
+        "n",
+        "NOT NULL status"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_tenant_id_not_null",
+        "n",
+        "NOT NULL tenant_id"
+      ],
+      [
+        "sys_d8_content_governance",
+        "sys_d8_content_governance_title_not_null",
+        "n",
+        "NOT NULL title"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_action_not_null",
+        "n",
+        "NOT NULL action"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_anti_cheat_flag_not_null",
+        "n",
+        "NOT NULL anti_cheat_flag"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_exam_id_not_null",
+        "n",
+        "NOT NULL exam_id"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_id_not_null",
+        "n",
+        "NOT NULL id"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_pkey",
+        "p",
+        "PRIMARY KEY (id)"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_status_not_null",
+        "n",
+        "NOT NULL status"
+      ],
+      [
+        "sys_d8_exam_governance",
+        "sys_d8_exam_governance_tenant_id_not_null",
+        "n",
+        "NOT NULL tenant_id"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_id_not_null",
+        "n",
+        "NOT NULL id"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_knowledge_type_not_null",
+        "n",
+        "NOT NULL knowledge_type"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_owner_id_not_null",
+        "n",
+        "NOT NULL owner_id"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_pkey",
+        "p",
+        "PRIMARY KEY (id)"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_source_id_not_null",
+        "n",
+        "NOT NULL source_id"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_source_version_not_null",
+        "n",
+        "NOT NULL source_version"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_status_not_null",
+        "n",
+        "NOT NULL status"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_tenant_id_not_null",
+        "n",
+        "NOT NULL tenant_id"
+      ],
+      [
+        "sys_d8_knowledge_governance",
+        "sys_d8_knowledge_governance_visibility_not_null",
+        "n",
+        "NOT NULL visibility"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_action_not_null",
+        "n",
+        "NOT NULL action"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_ai_generated_not_null",
+        "n",
+        "NOT NULL ai_generated"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_bounty_points_not_null",
+        "n",
+        "NOT NULL bounty_points"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_duplicate_score_not_null",
+        "n",
+        "NOT NULL duplicate_score"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_id_not_null",
+        "n",
+        "NOT NULL id"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_pkey",
+        "p",
+        "PRIMARY KEY (id)"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_question_id_not_null",
+        "n",
+        "NOT NULL question_id"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_status_not_null",
+        "n",
+        "NOT NULL status"
+      ],
+      [
+        "sys_d8_qa_governance",
+        "sys_d8_qa_governance_tenant_id_not_null",
+        "n",
+        "NOT NULL tenant_id"
+      ]
     ],
-    "sys_d8_knowledge_governance": [
-      "uk_d8_knowledge_req",
-      "idx_d8_knowledge_owner"
+    "rowCounts": {
+      "sys_d8_community_governance": 15,
+      "sys_d8_content_governance": 10,
+      "sys_d8_exam_governance": 12,
+      "sys_d8_knowledge_governance": 7,
+      "sys_d8_qa_governance": 10
+    },
+    "migrationFiles": {
+      "sys_d8_content_governance": {
+        "file": "script/ddl/postgresql/migrations/V20270130_01__d8_content_governance.sql",
+        "exists": true,
+        "missingTokens": []
+      },
+      "sys_d8_community_governance": {
+        "file": "script/ddl/postgresql/migrations/V20270130_02__d8_community_governance.sql",
+        "exists": true,
+        "missingTokens": []
+      },
+      "sys_d8_qa_governance": {
+        "file": "script/ddl/postgresql/migrations/V20270130_03__d8_qa_governance.sql",
+        "exists": true,
+        "missingTokens": []
+      },
+      "sys_d8_exam_governance": {
+        "file": "script/ddl/postgresql/migrations/V20270130_04__d8_exam_governance.sql",
+        "exists": true,
+        "missingTokens": []
+      },
+      "sys_d8_knowledge_governance": {
+        "file": "script/ddl/postgresql/migrations/V20270130_05__d8_knowledge_governance.sql",
+        "exists": true,
+        "missingTokens": []
+      }
+    },
+    "flywayD8Rows": [
+      [
+        "20270130.01",
+        "V20270130_01__d8_content_governance.sql",
+        "t",
+        "2026-12-24 20:52:43.849724"
+      ],
+      [
+        "20270130.02",
+        "V20270130_02__d8_community_governance.sql",
+        "t",
+        "2026-12-24 20:52:43.967002"
+      ],
+      [
+        "20270130.03",
+        "V20270130_03__d8_qa_governance.sql",
+        "t",
+        "2026-12-24 20:52:44.042587"
+      ],
+      [
+        "20270130.04",
+        "V20270130_04__d8_exam_governance.sql",
+        "t",
+        "2026-12-24 20:52:44.110483"
+      ],
+      [
+        "20270130.05",
+        "V20270130_05__d8_knowledge_governance.sql",
+        "t",
+        "2026-12-24 20:52:44.232636"
+      ]
+    ],
+    "serverInfo": [
+      [
+        "postgres",
+        "postgres",
+        "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+      ]
     ]
   },
-  "smoke": "request_key unique constraint enforced; smoke row rolled back",
-  "errors": []
+  "assertions": {
+    "psql_all_queries_return_zero": true,
+    "five_d8_tables_exist": true,
+    "twelve_business_indexes_exist": true,
+    "unique_indexes_have_expected_predicates": true,
+    "plain_indexes_not_unique": true,
+    "primary_keys_exist": true,
+    "not_null_constraints_exist": true,
+    "row_counts_readable_for_all_tables": true,
+    "migration_files_and_tokens_present": true,
+    "flyway_recorded_d8_migrations_success": true
+  },
+  "errors": [],
+  "logFile": "evidence/D8-DB/db_regression_live.log",
+  "rawOutputs": {
+    "server_info": {
+      "sql": "select current_database(), current_user, version();",
+      "stdout": "postgres|postgres|PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\n",
+      "stderr": ""
+    },
+    "tables": {
+      "sql": "select table_name from information_schema.tables where table_schema='public' and table_name in ('sys_d8_content_governance','sys_d8_community_governance','sys_d8_qa_governance','sys_d8_exam_governance','sys_d8_knowledge_governance') order by table_name;",
+      "stdout": "sys_d8_community_governance\nsys_d8_content_governance\nsys_d8_exam_governance\nsys_d8_knowledge_governance\nsys_d8_qa_governance\n",
+      "stderr": ""
+    },
+    "columns": {
+      "sql": "select table_name, column_name, data_type, is_nullable from information_schema.columns where table_schema='public' and table_name in ('sys_d8_content_governance','sys_d8_community_governance','sys_d8_qa_governance','sys_d8_exam_governance','sys_d8_knowledge_governance') order by table_name, ordinal_position;",
+      "stdout": "sys_d8_community_governance|id|bigint|NO\nsys_d8_community_governance|tenant_id|character varying|NO\nsys_d8_community_governance|subject_type|character varying|NO\nsys_d8_community_governance|subject_id|bigint|YES\nsys_d8_community_governance|actor_id|bigint|YES\nsys_d8_community_governance|action|character varying|NO\nsys_d8_community_governance|status|character varying|NO\nsys_d8_community_governance|risk_score|integer|NO\nsys_d8_community_governance|reason|character varying|YES\nsys_d8_community_governance|points_delta|integer|NO\nsys_d8_community_governance|request_key|character varying|YES\nsys_d8_community_governance|created_at|timestamp without time zone|YES\nsys_d8_community_governance|updated_at|timestamp without time zone|YES\nsys_d8_content_governance|id|bigint|NO\nsys_d8_content_governance|tenant_id|character varying|NO\nsys_d8_content_governance|content_type|character varying|NO\nsys_d8_content_governance|aggregate_id|bigint|YES\nsys_d8_content_governance|title|character varying|NO\nsys_d8_content_governance|summary|text|YES\nsys_d8_content_governance|tags|character varying|YES\nsys_d8_content_governance|column_code|character varying|YES\nsys_d8_content_governance|status|character varying|NO\nsys_d8_content_governance|origin|character varying|NO\nsys_d8_content_governance|request_key|character varying|YES\nsys_d8_content_governance|audit_note|character varying|YES\nsys_d8_content_governance|created_by|bigint|YES\nsys_d8_content_governance|created_at|timestamp without time zone|YES\nsys_d8_content_governance|updated_at|timestamp without time zone|YES\nsys_d8_exam_governance|id|bigint|NO\nsys_d8_exam_governance|tenant_id|character varying|NO\nsys_d8_exam_governance|exam_id|bigint|NO\nsys_d8_exam_governance|paper_id|bigint|YES\nsys_d8_exam_governance|answer_sheet_id|bigint|YES\nsys_d8_exam_governance|candidate_id|bigint|YES\nsys_d8_exam_governance|action|character varying|NO\nsys_d8_exam_governance|status|character varying|NO\nsys_d8_exam_governance|ai_score|numeric|YES\nsys_d8_exam_governance|human_score|numeric|YES\nsys_d8_exam_governance|score_delta|numeric|YES\nsys_d8_exam_governance|anti_cheat_flag|boolean|NO\nsys_d8_exam_governance|reason|character varying|YES\nsys_d8_exam_governance|request_key|character varying|YES\nsys_d8_exam_governance|created_by|bigint|YES\nsys_d8_exam_governance|created_at|timestamp without time zone|YES\nsys_d8_exam_governance|updated_at|timestamp without time zone|YES\nsys_d8_knowledge_governance|id|bigint|NO\nsys_d8_knowledge_governance|tenant_id|character varying|NO\nsys_d8_knowledge_governance|knowledge_type|character varying|NO\nsys_d8_knowledge_governance|source_id|character varying|NO\nsys_d8_knowledge_governance|source_version|character varying|NO\nsys_d8_knowledge_governance|source_trace|text|YES\nsys_d8_knowledge_governance|visibility|character varying|NO\nsys_d8_knowledge_governance|owner_id|bigint|NO\nsys_d8_knowledge_governance|title|character varying|YES\nsys_d8_knowledge_governance|ai_summary|text|YES\nsys_d8_knowledge_governance|status|character varying|NO\nsys_d8_knowledge_governance|expiry_at|timestamp without time zone|YES\nsys_d8_knowledge_governance|request_key|character varying|YES\nsys_d8_knowledge_governance|created_at|timestamp without time zone|YES\nsys_d8_knowledge_governance|updated_at|timestamp without time zone|YES\nsys_d8_qa_governance|id|bigint|NO\nsys_d8_qa_governance|tenant_id|character varying|NO\nsys_d8_qa_governance|question_id|bigint|NO\nsys_d8_qa_governance|answer_id|bigint|YES\nsys_d8_qa_governance|action|character varying|NO\nsys_d8_qa_governance|status|character varying|NO\nsys_d8_qa_governance|bounty_points|integer|NO\nsys_d8_qa_governance|ai_generated|boolean|NO\nsys_d8_qa_governance|ai_label|character varying|YES\nsys_d8_qa_governance|duplicate_score|numeric|NO\nsys_d8_qa_governance|content|text|YES\nsys_d8_qa_governance|request_key|character varying|YES\nsys_d8_qa_governance|created_by|bigint|YES\nsys_d8_qa_governance|created_at|timestamp without time zone|YES\nsys_d8_qa_governance|updated_at|timestamp without time zone|YES\n",
+      "stderr": ""
+    },
+    "indexes": {
+      "sql": "select tablename, indexname, indexdef from pg_indexes where schemaname='public' and tablename in ('sys_d8_content_governance','sys_d8_community_governance','sys_d8_qa_governance','sys_d8_exam_governance','sys_d8_knowledge_governance') order by tablename, indexname;",
+      "stdout": "sys_d8_community_governance|idx_d8_community_subject|CREATE INDEX idx_d8_community_subject ON public.sys_d8_community_governance USING btree (tenant_id, subject_type, status, created_at DESC)\nsys_d8_community_governance|sys_d8_community_governance_pkey|CREATE UNIQUE INDEX sys_d8_community_governance_pkey ON public.sys_d8_community_governance USING btree (id)\nsys_d8_community_governance|uk_d8_community_req|CREATE UNIQUE INDEX uk_d8_community_req ON public.sys_d8_community_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)\nsys_d8_content_governance|idx_d8_content_status|CREATE INDEX idx_d8_content_status ON public.sys_d8_content_governance USING btree (tenant_id, content_type, status, created_at DESC)\nsys_d8_content_governance|sys_d8_content_governance_pkey|CREATE UNIQUE INDEX sys_d8_content_governance_pkey ON public.sys_d8_content_governance USING btree (id)\nsys_d8_content_governance|uk_d8_content_req|CREATE UNIQUE INDEX uk_d8_content_req ON public.sys_d8_content_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)\nsys_d8_exam_governance|idx_d8_exam_sheet|CREATE INDEX idx_d8_exam_sheet ON public.sys_d8_exam_governance USING btree (tenant_id, exam_id, answer_sheet_id, status, created_at DESC)\nsys_d8_exam_governance|sys_d8_exam_governance_pkey|CREATE UNIQUE INDEX sys_d8_exam_governance_pkey ON public.sys_d8_exam_governance USING btree (id)\nsys_d8_exam_governance|uk_d8_exam_publish|CREATE UNIQUE INDEX uk_d8_exam_publish ON public.sys_d8_exam_governance USING btree (tenant_id, answer_sheet_id) WHERE ((status)::text = 'PUBLISHED'::text)\nsys_d8_exam_governance|uk_d8_exam_req|CREATE UNIQUE INDEX uk_d8_exam_req ON public.sys_d8_exam_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)\nsys_d8_knowledge_governance|idx_d8_knowledge_owner|CREATE INDEX idx_d8_knowledge_owner ON public.sys_d8_knowledge_governance USING btree (tenant_id, visibility, owner_id, status, created_at DESC)\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_pkey|CREATE UNIQUE INDEX sys_d8_knowledge_governance_pkey ON public.sys_d8_knowledge_governance USING btree (id)\nsys_d8_knowledge_governance|uk_d8_knowledge_req|CREATE UNIQUE INDEX uk_d8_knowledge_req ON public.sys_d8_knowledge_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)\nsys_d8_qa_governance|idx_d8_qa_question|CREATE INDEX idx_d8_qa_question ON public.sys_d8_qa_governance USING btree (tenant_id, question_id, status, created_at DESC)\nsys_d8_qa_governance|sys_d8_qa_governance_pkey|CREATE UNIQUE INDEX sys_d8_qa_governance_pkey ON public.sys_d8_qa_governance USING btree (id)\nsys_d8_qa_governance|uk_d8_qa_req|CREATE UNIQUE INDEX uk_d8_qa_req ON public.sys_d8_qa_governance USING btree (tenant_id, request_key) WHERE (request_key IS NOT NULL)\nsys_d8_qa_governance|uk_d8_qa_settle|CREATE UNIQUE INDEX uk_d8_qa_settle ON public.sys_d8_qa_governance USING btree (tenant_id, question_id) WHERE ((status)::text = 'SETTLED'::text)\n",
+      "stderr": ""
+    },
+    "constraints": {
+      "sql": "select conrelid::regclass::text as table_name, conname, contype, pg_get_constraintdef(oid) from pg_constraint where connamespace='public'::regnamespace and conrelid::regclass::text in ('sys_d8_content_governance','sys_d8_community_governance','sys_d8_qa_governance','sys_d8_exam_governance','sys_d8_knowledge_governance') order by 1,2;",
+      "stdout": "sys_d8_community_governance|sys_d8_community_governance_action_not_null|n|NOT NULL action\nsys_d8_community_governance|sys_d8_community_governance_id_not_null|n|NOT NULL id\nsys_d8_community_governance|sys_d8_community_governance_pkey|p|PRIMARY KEY (id)\nsys_d8_community_governance|sys_d8_community_governance_points_delta_not_null|n|NOT NULL points_delta\nsys_d8_community_governance|sys_d8_community_governance_risk_score_not_null|n|NOT NULL risk_score\nsys_d8_community_governance|sys_d8_community_governance_status_not_null|n|NOT NULL status\nsys_d8_community_governance|sys_d8_community_governance_subject_type_not_null|n|NOT NULL subject_type\nsys_d8_community_governance|sys_d8_community_governance_tenant_id_not_null|n|NOT NULL tenant_id\nsys_d8_content_governance|sys_d8_content_governance_content_type_not_null|n|NOT NULL content_type\nsys_d8_content_governance|sys_d8_content_governance_id_not_null|n|NOT NULL id\nsys_d8_content_governance|sys_d8_content_governance_origin_not_null|n|NOT NULL origin\nsys_d8_content_governance|sys_d8_content_governance_pkey|p|PRIMARY KEY (id)\nsys_d8_content_governance|sys_d8_content_governance_status_not_null|n|NOT NULL status\nsys_d8_content_governance|sys_d8_content_governance_tenant_id_not_null|n|NOT NULL tenant_id\nsys_d8_content_governance|sys_d8_content_governance_title_not_null|n|NOT NULL title\nsys_d8_exam_governance|sys_d8_exam_governance_action_not_null|n|NOT NULL action\nsys_d8_exam_governance|sys_d8_exam_governance_anti_cheat_flag_not_null|n|NOT NULL anti_cheat_flag\nsys_d8_exam_governance|sys_d8_exam_governance_exam_id_not_null|n|NOT NULL exam_id\nsys_d8_exam_governance|sys_d8_exam_governance_id_not_null|n|NOT NULL id\nsys_d8_exam_governance|sys_d8_exam_governance_pkey|p|PRIMARY KEY (id)\nsys_d8_exam_governance|sys_d8_exam_governance_status_not_null|n|NOT NULL status\nsys_d8_exam_governance|sys_d8_exam_governance_tenant_id_not_null|n|NOT NULL tenant_id\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_id_not_null|n|NOT NULL id\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_knowledge_type_not_null|n|NOT NULL knowledge_type\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_owner_id_not_null|n|NOT NULL owner_id\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_pkey|p|PRIMARY KEY (id)\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_source_id_not_null|n|NOT NULL source_id\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_source_version_not_null|n|NOT NULL source_version\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_status_not_null|n|NOT NULL status\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_tenant_id_not_null|n|NOT NULL tenant_id\nsys_d8_knowledge_governance|sys_d8_knowledge_governance_visibility_not_null|n|NOT NULL visibility\nsys_d8_qa_governance|sys_d8_qa_governance_action_not_null|n|NOT NULL action\nsys_d8_qa_governance|sys_d8_qa_governance_ai_generated_not_null|n|NOT NULL ai_generated\nsys_d8_qa_governance|sys_d8_qa_governance_bounty_points_not_null|n|NOT NULL bounty_points\nsys_d8_qa_governance|sys_d8_qa_governance_duplicate_score_not_null|n|NOT NULL duplicate_score\nsys_d8_qa_governance|sys_d8_qa_governance_id_not_null|n|NOT NULL id\nsys_d8_qa_governance|sys_d8_qa_governance_pkey|p|PRIMARY KEY (id)\nsys_d8_qa_governance|sys_d8_qa_governance_question_id_not_null|n|NOT NULL question_id\nsys_d8_qa_governance|sys_d8_qa_governance_status_not_null|n|NOT NULL status\nsys_d8_qa_governance|sys_d8_qa_governance_tenant_id_not_null|n|NOT NULL tenant_id\n",
+      "stderr": ""
+    },
+    "row_counts": {
+      "sql": "select 'sys_d8_content_governance' as table_name, count(*)::text as row_count from sys_d8_content_governance union all select 'sys_d8_community_governance' as table_name, count(*)::text as row_count from sys_d8_community_governance union all select 'sys_d8_qa_governance' as table_name, count(*)::text as row_count from sys_d8_qa_governance union all select 'sys_d8_exam_governance' as table_name, count(*)::text as row_count from sys_d8_exam_governance union all select 'sys_d8_knowledge_governance' as table_name, count(*)::text as row_count from sys_d8_knowledge_governance order by 1;",
+      "stdout": "sys_d8_community_governance|15\nsys_d8_content_governance|10\nsys_d8_exam_governance|12\nsys_d8_knowledge_governance|7\nsys_d8_qa_governance|10\n",
+      "stderr": ""
+    },
+    "flyway_d8": {
+      "sql": "select version, script, success, installed_on from flyway_schema_history where script like '%d8_%governance.sql' order by installed_rank;",
+      "stdout": "20270130.01|V20270130_01__d8_content_governance.sql|t|2026-12-24 20:52:43.849724\n20270130.02|V20270130_02__d8_community_governance.sql|t|2026-12-24 20:52:43.967002\n20270130.03|V20270130_03__d8_qa_governance.sql|t|2026-12-24 20:52:44.042587\n20270130.04|V20270130_04__d8_exam_governance.sql|t|2026-12-24 20:52:44.110483\n20270130.05|V20270130_05__d8_knowledge_governance.sql|t|2026-12-24 20:52:44.232636\n",
+      "stderr": ""
+    }
+  }
 }

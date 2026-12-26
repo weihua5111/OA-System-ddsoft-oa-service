@@ -1,48 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "切换租户上下文动作入参（平台级动作需超级管理员）",
+  "description": "切换租户上下文动作入参（平台级写操作，需平台超级管理员；tenantId 必填，未传时回退 id）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "目标租户编号（业务编号，必填；未传时回退 id）"
     },
     "id": {
-      "type": "long"
-    },
-    "packageId": {
-      "type": "long"
-    },
-    "companyName": {
-      "type": "string"
-    },
-    "contactUserName": {
-      "type": "string"
-    },
-    "contactPhone": {
-      "type": "string"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "0",
-        "1"
-      ]
-    },
-    "maxUsers": {
-      "type": "long",
-      "minimum": -1
-    },
-    "maxStorageMb": {
-      "type": "long",
-      "minimum": -1
-    },
-    "monthlyAiTokens": {
-      "type": "long",
-      "minimum": -1
-    },
-    "rateLimitPerMinute": {
-      "type": "integer",
-      "minimum": 1
+      "type": ["string", "integer"],
+      "description": "目标租户编号兼容字段"
     }
   },
   "additionalProperties": true

@@ -8,8 +8,8 @@
   "resources": [
     "D2Meeting"
   ],
-  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'workbench:meeting:save' || subject.isSuperAdmin)",
+  "condition": "resource.tenantId == subject.tenantId && (subject.permissions contains 'portal:panel:edit' || subject.isSuperAdmin)",
   "require": [],
-  "deny_message": "当前用户无操作权限",
+  "deny_message": "当前用户无门户面板编辑权限",
   "audit": true
 }

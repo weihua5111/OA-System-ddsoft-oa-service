@@ -1,0 +1,14 @@
+{
+  "task": "D5-04-02",
+  "status": "passed",
+  "commit": "dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c",
+  "verifiedAt": "2026-12-26T01:20:45+08:00",
+  "checks": [
+    {
+      "name": "d50402-indicator-ask-anomaly",
+      "ok": true,
+      "output": "D5-04-02 E-A: 3 Action 真跑 latency=[386.691, 102.126, 73.5] ms; DB 回读 [36, 432, 6]; Outbox 1; Golden 10/10; JUnit 17/17; 8083 /api/ops/ingest 28.921ms; 8083 /action/invoke 3/3 ok; /api/analysis/anomaly ok=True anomalyCount=9"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

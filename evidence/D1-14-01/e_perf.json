@@ -1,7 +1,102 @@
 {
   "task": "D1-14-01",
+  "check": "E-PERF EvalOps 历史仿真与 Trace 重放真实调用延迟测量",
   "status": "passed",
-  "simulation": "deterministic digest",
-  "simulationTimeMs": "O(n)",
-  "reproducible": true
+  "scope": "真实 HTTP 调用 8083 在线服务测量延迟：POST /evalops/simulate（每次 120 条事件，2 并发 × 8 轮共 16 样本）与 POST /evalops/runs/{id}/replay（真实模型重跑套件，3 样本）",
+  "timestamp": "2026-12-25T09:19:42+08:00",
+  "base": "http://127.0.0.1:8083",
+  "script": "scripts/ai-native/live_d11401_evalops.py",
+  "simulate": {
+    "endpoint": "POST /evalops/simulate",
+    "eventsPerRequest": 120,
+    "concurrency": 2,
+    "samples": 16,
+    "successSamples": 16,
+    "errors": 0,
+    "defects": 0,
+    "durationMs": 2025.26,
+    "throughputRps": 7.9,
+    "latencyMs": {
+      "samples": 16,
+      "min": 15.162,
+      "p50": 37.302,
+      "p95": 174.606,
+      "p99": 174.606,
+      "max": 174.606,
+      "mean": 48.528
+    },
+    "internalSimulationTimeMs": {
+      "samples": 16,
+      "min": 1.0,
+      "p50": 1.0,
+      "p95": 8.0,
+      "p99": 8.0,
+      "max": 8.0,
+      "mean": 1.875
+    },
+    "budgetP95Ms": 300.0,
+    "budgetOk": true
+  },
+  "replay": {
+    "endpoint": "POST /evalops/runs/55/replay",
+    "samples": 3,
+    "successSamples": 3,
+    "errors": 0,
+    "defects": 0,
+    "latencyMs": {
+      "samples": 3,
+      "min": 1372.375,
+      "p50": 1456.724,
+      "p95": 2620.369,
+      "p99": 2620.369,
+      "max": 2620.369,
+      "mean": 1816.489
+    },
+    "reproducibleFlags": [
+      true,
+      true,
+      true
+    ],
+    "errorDetails": [],
+    "budgetP95Ms": 30000.0,
+    "budgetOk": true,
+    "note": "每次 replay 为真实模型重新执行套件（suite-rerun），延迟天然包含上游模型耗时"
+  },
+  "samples": 19,
+  "errors": 0,
+  "defect_5xx_or_timeout": 0,
+  "budget_p95_ms": 300.0,
+  "budget_p99_ms": 800.0,
+  "measurement": "真实 HTTP 调用延迟（客户端端到端毫秒）；simulate 并发 2 线程，稳定节流 0.12s；replay 串行 3 次",
+  "summary": {
+    "simulate": {
+      "samples": 16,
+      "min": 15.162,
+      "p50": 37.302,
+      "p95": 174.606,
+      "p99": 174.606,
+      "max": 174.606,
+      "mean": 48.528
+    },
+    "simulateInternalMs": {
+      "samples": 16,
+      "min": 1.0,
+      "p50": 1.0,
+      "p95": 8.0,
+      "p99": 8.0,
+      "max": 8.0,
+      "mean": 1.875
+    },
+    "replay": {
+      "samples": 3,
+      "min": 1372.375,
+      "p50": 1456.724,
+      "p95": 2620.369,
+      "p99": 2620.369,
+      "max": 2620.369,
+      "mean": 1816.489
+    },
+    "errors": 0,
+    "defects": 0
+  }
 }

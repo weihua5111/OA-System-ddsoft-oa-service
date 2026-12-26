@@ -1,0 +1,15 @@
+{
+  "policy": "d50201.task.ai.breakdown",
+  "version": "1.0.0",
+  "effect": "allow",
+  "subjects": [
+    "role:authenticated"
+  ],
+  "resources": [
+    "D5CollabTask"
+  ],
+  "condition": "resource.tenantId == subject.tenantId && subject.permissions contains 'task:task:add'",
+  "require": [],
+  "deny_message": "当前用户无生成任务拆分草稿权限",
+  "audit": true
+}

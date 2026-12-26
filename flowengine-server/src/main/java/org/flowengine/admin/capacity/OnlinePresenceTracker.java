@@ -4,6 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.system.service.impl.FaultInjectionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.net.InetAddress;
@@ -43,9 +45,16 @@ public class OnlinePresenceTracker {
     private volatile Snapshot global;
     private volatile long lastRedisWarnAt;
     private ScheduledExecutorService scheduler;
+    /** GS-02 WP-6 redis 故障注入：可选依赖，未装配/未开启/未注入时 Redis 上报与汇总行为完全不变。 */
+    private volatile FaultInjectionService faultInjection;
 
     public OnlinePresenceTracker(CapacityProperties props) {
         this.props = props;
+    }
+
+    @Autowired(required = false)
+    public void setFaultInjection(FaultInjectionService faultInjection) {
+        this.faultInjection = faultInjection;
     }
 
     @PostConstruct
@@ -139,6 +148,10 @@ public class OnlinePresenceTracker {
     /** 上报本节点在线人数到 Redis（带 TTL）；失败只降级告警，不抛异常 */
     private void report() {
         Snapshot s = local;
+        if (redisFaultActive()) {
+            // 注入 redis 故障：等同于 Redis 不可用，跳过上报（本地内存统计不受影响）
+            return;
+        }
         try {
             String key = props.getRedisKeyPrefix() + "node:" + nodeId;
             RedisUtils.setCacheObject(key, s.online() + ":" + s.active(),
@@ -152,6 +165,11 @@ public class OnlinePresenceTracker {
     /** 从 Redis SCAN 汇总全部节点；失败回退本节点数值 */
     private void refreshGlobal() {
         Snapshot localNow = local;
+        if (redisFaultActive()) {
+            // 注入 redis 故障：按既有「Redis 不可用」降级语义回退本节点统计
+            global = localNow;
+            return;
+        }
         long online = 0;
         long active = 0;
         try {
@@ -198,6 +216,27 @@ public class OnlinePresenceTracker {
             lastRedisWarnAt = now;
             log.warn("[capacity] 在线人数 Redis 上报/汇总失败，已降级为本节点统计: {}", e.toString());
         }
+    }
+
+    /** GS-02 WP-6：redis 注入是否激活；激活时可选模拟延迟（delayMs，上限 2s）后视为 Redis 不可用。 */
+    private boolean redisFaultActive() {
+        FaultInjectionService fi = faultInjection;
+        if (fi == null) {
+            return false;
+        }
+        FaultInjectionService.ActiveFault fault = fi.active(FaultInjectionService.TYPE_REDIS);
+        if (fault == null) {
+            return false;
+        }
+        long delayMs = fault.longParam("delayMs", 0L);
+        if (delayMs > 0) {
+            try {
+                Thread.sleep(Math.min(delayMs, 2000L));
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        return true;
     }
 
     private static String buildNodeId() {

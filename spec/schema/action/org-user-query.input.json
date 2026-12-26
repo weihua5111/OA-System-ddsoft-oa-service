@@ -1,13 +1,38 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "description": "查询用户入参",
+  "description": "查询用户入参（只读；过滤字段全部可选，手机号脱敏返回）",
   "properties": {
     "tenantId": {
-      "type": "string"
+      "type": "string",
+      "description": "租户ID（上下文注入，通常无需填写）"
     },
     "id": {
-      "type": "long"
+      "type": ["string", "integer"],
+      "description": "兼容字段，可空"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "账号/姓名/手机号关键词，可空"
+    },
+    "deptId": {
+      "type": ["string", "integer"],
+      "description": "部门ID过滤，可空"
+    },
+    "userId": {
+      "type": ["string", "integer"],
+      "description": "用户ID过滤，可空"
+    },
+    "status": {
+      "type": ["string", "integer"],
+      "enum": ["0", "1", 0, 1],
+      "description": "状态过滤：0正常 1停用，可空"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "description": "最多返回条数，默认20，最大30"
     }
   },
   "additionalProperties": true

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "count",
+    "items"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "processName": {
+            "type": "string"
+          },
+          "sn": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "currentStepName": {
+            "type": "string"
+          },
+          "businessType": {
+            "type": "string"
+          },
+          "businessKey": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

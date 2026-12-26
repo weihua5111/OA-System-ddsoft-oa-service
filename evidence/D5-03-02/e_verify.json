@@ -1,0 +1,14 @@
+{
+  "task": "D5-03-02",
+  "status": "passed",
+  "commit": "dbd7b3e7db32efcd3f74fc8cee4860b6028d5e2c",
+  "verifiedAt": "2026-12-26T01:20:19+08:00",
+  "checks": [
+    {
+      "name": "d50302-okr-review-score",
+      "ok": true,
+      "output": "D5-03-02 E-A: 3 Action 真跑 latency=[142.644, 15.739, 108.08] ms; DB 回读 [2, 1, 2]; Outbox 1; Golden 9/9; JUnit 17/17; 8083 /okr/review/page 14.436ms; 8083 /action/invoke 3/3 ok"
+    }
+  ],
+  "measurement": "scripts/ai-native/verify.py 真实执行该任务的 verifier profile"
+}

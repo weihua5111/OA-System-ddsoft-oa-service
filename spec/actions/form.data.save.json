@@ -1,0 +1,45 @@
+{
+  "action": "form.data.save",
+  "version": "1.0.0",
+  "object_type": "FormDesign",
+  "display_name": "保存表单数据",
+  "business_definition": "以当前员工身份向指定表单写入一条数据（写操作，需要审批）；传入已有 bizKey 时更新对应数据",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: formdata:field:edit"
+  ],
+  "effects": [
+    "FormDesign state mutated by form.data.save"
+  ],
+  "dry_run": true,
+  "audience": [
+    "form_admin"
+  ],
+  "permissions": [
+    "formdata:field:edit"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/form.data.save.input.json",
+  "output_schema": "spec/schema/action/form.data.save.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

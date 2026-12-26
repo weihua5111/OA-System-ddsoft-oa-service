@@ -1,0 +1,96 @@
+{
+  "check": "STUDIO-AI-NATIVE-S2",
+  "run": "STUDIO-S2-20261225",
+  "batch": "S2 只读能力领域化与查询端口",
+  "status": "passed",
+  "executedAt": "2026-12-25T09:50:00+08:00",
+  "scope": {
+    "actionsMigrated": [
+      "studio.project.list",
+      "studio.project.detail",
+      "studio.page.list",
+      "studio.page.detail",
+      "studio.component.list",
+      "studio.asset.list",
+      "studio.version.list"
+    ],
+    "applicationService": "org.flowengine.studio.application.StudioQueryApplicationService",
+    "gatewayMethods": [
+      "listStudioProjects",
+      "getStudioProjectDetail",
+      "listStudioPages",
+      "getStudioPageDetail",
+      "listStudioComponents",
+      "listStudioAssets",
+      "listStudioVersions"
+    ],
+    "repositoryMethod": "StudioProjectRepository.selectAccessibleList + MyBatis-Plus 仓储实现",
+    "accessModel": "显式 tenantId + userId + admin；创建人/未删除项目成员/管理员可访问；页面详情校验 pageId 属于 projectId",
+    "orderingAndLimit": "项目 updateTime/id 倒序；页面按仓储 sortOrder；组件/素材/版本按时间与 id 倒序；统一 clamp 1..30 条",
+    "directSqlRemoved": "OaWorkspaceCapabilities 中 7 个 Studio 只读 Action 及 page.create 预检查已移除 NamedParameterJdbcTemplate 直读 studio_* 表"
+  },
+  "bugsFoundAndFixed": [
+    "studio_member.project_id 为 varchar、studio_project.id 为 bigint，原成员存在子查询 m.project_id = p.id 在 PostgreSQL 报 operator does not exist: character varying = bigint；新查询改为 CAST(studio_project.id AS VARCHAR)，并同步移除旧 STUDIO_SCOPE 中的问题 SQL",
+    "StudioProjectRepositoryImpl.selectPage 将 Long userId 绑定到 varchar create_by 存在同类类型不匹配风险；改为 String.valueOf(userId)"
+  ],
+  "verification": [
+    {
+      "name": "studio-application-tests",
+      "command": "mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -pl flowengine-studio-application test",
+      "testsRun": 101,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "build": "SUCCESS",
+      "log": "evidence/HARDENING/studio_s2_app_tests.log"
+    },
+    {
+      "name": "studio-capability-handler-tests",
+      "command": "mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -pl flowengine-workai-infrastructure -Dtest=StudioActionCapabilitiesTest test",
+      "testsRun": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "build": "SUCCESS",
+      "log": "evidence/HARDENING/studio_s2_capability_tests.log"
+    },
+    {
+      "name": "studio-gateway-and-service-integration-tests",
+      "command": "mvnw.cmd -o -Dmaven.repo.local=D:\\repositoryRuoYi -pl flowengine-server -Dtest=StudioActionGatewayTest,OaActionGatewayImplExecuteTest,StudioNativeActionServiceIntegrationTest test",
+      "testsRun": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "build": "SUCCESS",
+      "log": "evidence/HARDENING/studio_s2_server_tests.log"
+    },
+    {
+      "name": "spec-lint",
+      "command": "python scripts/ai-native/spec_lint.py",
+      "exitCode": 0,
+      "result": "PASS",
+      "log": "evidence/HARDENING/studio_s2_spec_lint.log"
+    },
+    {
+      "name": "real-postgresql-readonly-check",
+      "command": "JDBC read-only query against 127.0.0.1:5432/postgres",
+      "result": "PASS",
+      "detail": "studio_* 六张表均存在；new accessible query 对 user_id='1' 返回 6 条项目；确认 studio_member.project_id 为 character varying 且 CAST 查询可执行",
+      "log": "evidence/HARDENING/studio_s2_pg_read_check.log"
+    }
+  ],
+  "acceptance": {
+    "noDirectSqlInStudioReadHandlers": true,
+    "outputContractPreserved": true,
+    "unitTestsPassed": true,
+    "realDbReadQueryPassed": true
+  },
+  "evidenceFiles": [
+    "evidence/HARDENING/e_studio_s2_query_port.json",
+    "evidence/HARDENING/studio_s2_app_tests.log",
+    "evidence/HARDENING/studio_s2_capability_tests.log",
+    "evidence/HARDENING/studio_s2_server_tests.log",
+    "evidence/HARDENING/studio_s2_spec_lint.log",
+    "evidence/HARDENING/studio_s2_pg_read_check.log"
+  ]
+}

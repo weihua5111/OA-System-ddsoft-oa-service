@@ -8,10 +8,12 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.TableField;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 
 /** 事件 Schema 注册记录。 */
 @Data
-@TableName("sys_event_schema")
+@TableName(value = "sys_event_schema", autoResultMap = true)
 public class SysEventSchema implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -20,7 +22,7 @@ public class SysEventSchema implements Serializable {
     private String tenantId;
     private String eventType;
     private String version;
-    private String schemaJson;
+    @TableField(typeHandler = JsonbTypeHandler.class) private String schemaJson;
     private String checksum;
     private String status;
     private LocalDateTime createdAt;

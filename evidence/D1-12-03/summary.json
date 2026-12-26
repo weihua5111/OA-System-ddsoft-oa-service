@@ -1,8 +1,8 @@
 {
   "task": "D1-12-03",
   "status": "passed",
-  "commit": "568ffa2231a1c6f14855afeb772c80e2164cedc1",
-  "verifiedAt": "2026-12-24T19:59:21+08:00",
+  "commit": "6efa42ebf08965f6515b94ee9064ab247d4a8cb4",
+  "verifiedAt": "2026-12-25T09:42:50+08:00",
   "checks": [
     {
       "name": "d11203-ai-compat",
@@ -12,14 +12,149 @@
   ],
   "evidenceSummary": {
     "e_e2e": "passed",
-    "e_parity": "passed",
+    "e_parity": "partial(static_verified; legacy page/data regression UNKNOWN)",
     "e_sec": "passed",
-    "e_trace": "passed"
+    "e_trace": "passed",
+    "e_verify": "passed(historical static verifier output retained)"
   },
-  "evidenceGrade": "E-C",
-  "method": "verify_d11203 源码 Token 核对（service+controller），无单测与运行产物",
-  "evidenceConfidence": "medium",
-  "gradedAt": "2026-12-24",
-  "gradedBy": "scripts/ai-native/evidence_grade.py（基于逐目录取证复核）",
-  "overclaim": "e_e2e/e_parity/e_sec/e_trace 四项均标 passed，但全部是 verify_d11203 写入的静态字面量，无单测、无 surefire、无 HTTP 实测；e_trace 声明 correlationId 传播与 POST /ai-compat/route 委派 kernel——端点确实存在（AiCompatController.java:10，含 system:config:list 权限校验），但未实测"
+  "evidenceGrade": "E-A",
+  "method": "真实运行取证（真实 HTTP + psql 回读）：GET /ai-compat/features 与 /ai-compat/regression 反射核对 14 个存量 Controller 路由/权限与内核路由映射（kernelAvailable/permissionConsistent 14/14）；POST /events/backbone/publish 真实发布 Outbox 事件；POST /evalops/suites 与 /prompt-skills 真实创建 PROMPT/SKILL 评测套件与草稿；14 个 feature 逐个 POST /ai-compat/route execute=true 经 Action 网关真实委派内核动作（14/14 EXECUTED/SUCCESS；eval 经 eval.case.run 真实运行 EvalOps 套件 runId=69/70 PASSED，随后用真实 runId submitEval→approve→gray 100% 再用 prompt/skill 委派 resolve）；负向探针：未知 feature 拒绝 AI_COMPAT_FEATURE_UNKNOWN、ghost eventId 拒绝 EVENT_NOT_FOUND、默认不传 execute 仅 DRY_RUN 且无调用落库；安全探针：无 token/错误 token 调用 /features、/route(execute=true)、/regression 均 401；psql 回读 sys_action_invocation（14 条主委派 SUCCESS 且 trace_id==request_key==correlationId，另有 eval-skill SUCCESS 与 ghost FAILED 各 1 条）、sys_event_consume_log、sys_prompt_skill、sys_eval_run、sys_ops_action_event 对账一致；e_parity 如实保留后端 parity=false/UNKNOWN（未做 legacy 页面/数据真实回归）",
+  "evidenceConfidence": "high",
+  "gradedAt": "2026-12-25",
+  "gradedBy": "证据复核（2026-12-25）：按 v5.2 B.5 由 E-A 收敛为 E-B；2026-12-25 真实运行补齐后升级回 E-A",
+  "overclaim": null,
+  "upgrade": {
+    "at": "2026-12-25T09:42:50+08:00",
+    "previousGrade": "E-B",
+    "newGrade": "E-A",
+    "runId": "20261225094250",
+    "script": "scripts/ai-native/live_d11203_e2e.py",
+    "evidenceFiles": [
+      "evidence/D1-12-03/e_e2e.json",
+      "evidence/D1-12-03/live_e_e2e.json",
+      "evidence/D1-12-03/e_trace.json",
+      "evidence/D1-12-03/e_sec.json",
+      "evidence/D1-12-03/e_parity.json",
+      "evidence/D1-12-03/live_compat_delegate.json"
+    ],
+    "coversOverclaim": "e_e2e/e_trace/e_sec/e_parity 四项已替换为真实运行产物（executionKind=live_http_e2e）：14 个 feature execute=true 真实委派经 Action 网关执行成功，responses.correlationId 与 DB sys_action_invocation.trace_id/request_key 逐条核对一致；无 token/错 token 实测 401；e_parity 不再声称 dataCompatible=true，改为如实记录后端静态 14/14 通过且整体 parity=false/UNKNOWN",
+    "residual": "browserE2e=false，legacy 页面保留/历史数据兼容未做真实回归（e_parity status=partial，parity=false/UNKNOWN）；assistant/open/workai 三个存量 Controller 未反射到方法级 @SaCheckPermission（非本轮改动）；eval 套件用例自带 actual（supplied_actual_only），本卡未触发模型调用"
+  },
+  "liveRun": {
+    "verifiedAt": "2026-12-25T09:42:50+08:00",
+    "endpoint": "/ai-compat/route + /ai-compat/regression",
+    "dims": {
+      "E2E": "passed"
+    }
+  },
+  "regrade": {
+    "at": "2026-12-25T00:51:00+08:00",
+    "previousGrade": "E-A",
+    "newGrade": "E-B",
+    "previousMethod": "真实 HTTP 调用 8083 Spring Boot 服务（Bearer 鉴权）执行 E2E 运行层证据；端点 /ai-compat/features",
+    "reason": "按 v5.2 B.5 复核：summary 自带 overclaim 记录，产物为脚本写出的静态字面量（部分仅有通用 GET 探活，真跑但不是该卡验收要求的 E2E/E-EVAL），不构成 E-A「真实运行产生证据」；降为 E-B「静态核对」。历史字段与 overclaim 原文保留。",
+    "overclaimRetained": "e_e2e/e_parity/e_sec/e_trace 四项均标 passed，但全部是 verify_d11203 写入的静态字面量，无单测、无 surefire、无 HTTP 实测；e_trace 声明 correlationId 传播与 POST /ai-compat/route 委派 kernel——端点确实存在（AiCompatController.java:10，含 system:config:list 权限校验），但未实测"
+  },
+  "liveEvidence": {
+    "verifiedAt": "2026-12-25T09:42:50+08:00",
+    "runId": "20261225094250",
+    "base": "http://127.0.0.1:8083",
+    "scripts": [
+      "scripts/ai-native/live_d11203_e2e.py"
+    ],
+    "evidenceFiles": [
+      "evidence/D1-12-03/e_e2e.json",
+      "evidence/D1-12-03/live_e_e2e.json",
+      "evidence/D1-12-03/e_trace.json",
+      "evidence/D1-12-03/e_sec.json",
+      "evidence/D1-12-03/e_parity.json",
+      "evidence/D1-12-03/live_compat_delegate.json"
+    ],
+    "dims": {
+      "E-E2E": "passed",
+      "E-TRACE": "passed",
+      "E-SEC": "passed",
+      "E-PARITY": "partial(static_verified; legacy page/data UNKNOWN)"
+    },
+    "observed": {
+      "featuresMapped": 14,
+      "featuresExecuted": 14,
+      "executedFeatures": [
+        "agent",
+        "assistant",
+        "automation",
+        "capability",
+        "knowledge",
+        "model",
+        "open",
+        "ops",
+        "personal",
+        "workflow",
+        "workai",
+        "eval",
+        "prompt",
+        "skill"
+      ],
+      "outboxEventId": "6ce1f046-f127-4a91-b558-5bfa3e1f9ee6",
+      "evalRunIds": {
+        "prompt": "69",
+        "skill": "70"
+      },
+      "evalExecutionMode": "supplied_actual_only（用例自带 actual，EvalOps 真实执行并落库 sys_eval_run，未调用模型）",
+      "promptSkillLifecycle": "prompt/skill 1.0.0 均 submitEval(真实 runId)→approve(GRAY)→gray 100%(ACTIVE)，随后 prompt.resolve/skill.resolve 委派返回 ACTIVE 且 trace 落 sys_ops_action_event",
+      "negativeProbes": {
+        "unknownFeature": "HTTP 200/code 500 [AI_COMPAT_FEATURE_UNKNOWN]",
+        "ghostEvent": "REJECTED，delegateRejectCode=ACTION_EXECUTION_FAILED，含 EVENT_NOT_FOUND，DB 记 FAILED 调用单",
+        "defaultDryRun": "delegateStatus=DRY_RUN，delegated=false，无 sys_action_invocation 记录"
+      },
+      "securityProbes": {
+        "unauthGetFeatures": "HTTP 401/code 401",
+        "unauthPostRouteExecute": "HTTP 401/code 401",
+        "badtokenPostRouteExecute": "HTTP 401/code 401",
+        "badtokenGetRegression": "HTTP 401/code 401"
+      },
+      "dbReadback": {
+        "sys_action_invocation": "本轮 probe-compat-20261225094250% 共 16 行：14 个主 feature + eval-skill 共 15 条 SUCCESS（trace_id==request_key==correlationId），ghost 1 条 FAILED",
+        "sys_event_consume_log": "consumer=ai-compat-probe / event_id=6ce1f046-f127-4a91-b558-5bfa3e1f9ee6 1 行",
+        "sys_prompt_skill": "aicompat-prompt/skill-20261225094250 均 ACTIVE/100/PASSED",
+        "sys_eval_run": "run_id 69/70 均 PASSED score=1.0 gatePassed=true report.executionMode=supplied_actual_only",
+        "sys_ops_action_event": "prompt.resolve 事件 2 条（prompt 与 skill resolve 各 1）"
+      },
+      "parity": {
+        "kernelAvailable": "14/14",
+        "permissionConsistent": "14/14",
+        "parity": false,
+        "parityStatus": "UNKNOWN",
+        "legacyRouteRetained": false,
+        "dataCompatible": false,
+        "traceable": false
+      },
+      "legacyPermissionSummary": {
+        "annotatedCount": 11,
+        "emptyAnnotationFeatures": [
+          "assistant",
+          "open",
+          "workai"
+        ]
+      },
+      "httpSummary": {
+        "requests": 35,
+        "httpErrors": 4,
+        "httpErrorsNote": "4 次均为预期负向鉴权 401（无/错 token 探针）",
+        "rateLimited429Retries": 0
+      },
+      "knownDefects": [
+        "sys_action_definition 表为空，Action 契约由 spec/actions 文件加载；显式按版本号解析会返回 ACTION_VERSION_NOT_FOUND",
+        "AiCompat /regression 的 legacyRouteRetained/dataCompatible/traceable 恒为 false/UNKNOWN（后端未执行页面/数据/链路回归），不可据此宣称整体 parity 通过"
+      ]
+    },
+    "notCovered": [
+      "浏览器/前端页面未纳入本卡 E2E（browserE2e=false），legacyPageIntact 按后端 fail-closed 仍为 false/UNKNOWN",
+      "未用非超管账号做权限拒绝实测（仅验证无/错 token 401 与 feature 权限声明一致性）",
+      "assistant/open/workai 三个存量 Controller 未反射到方法级 @SaCheckPermission 注解，其存量权限边界未在本轮实测",
+      "eval 套件用例自带 actual（supplied_actual_only），未在本卡触发真实模型调用（模型评测已在 D1-12-02 取证）",
+      "legacy 页面路由保留与历史数据兼容性无真实回归数据源，e_parity 如实保留 false/UNKNOWN"
+    ],
+    "evidenceGradeNote": "已由真实 HTTP 委派、psql 追踪回读与负向/安全探针产物覆盖原 overclaim（四项静态字面量）；e_parity 不再声明 dataCompatible=true，整体 parity 保持 UNKNOWN"
+  }
 }

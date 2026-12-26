@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "componentName": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "mainNodeId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "variantValues": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "propDefs": {
+      "type": "string",
+      "maxLength": 100000
+    }
+  },
+  "required": [
+    "projectId",
+    "componentName",
+    "mainNodeId"
+  ],
+  "additionalProperties": false
+}

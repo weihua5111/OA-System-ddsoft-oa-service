@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.domain.model.entity.StudioProjectPreference;
 import org.flowengine.studio.domain.model.entity.StudioUserPreference;
 import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
@@ -269,6 +270,113 @@ public class StudioPreferenceApplicationService {
         } catch (RuntimeException e) {
             log.warn("Studio偏好缓存删除失败，忽略, key={}: {}", cacheKey, e.getMessage());
         }
+    }
+
+    // ===================== 显式身份入口（AI Action 审批后以申请人身份执行） =====================
+
+    /** 显式身份读取用户偏好（按租户+用户隔离缓存）。 */
+    public Map<String, String> listUserPreferencesOwned(String tenantId, Long userId) {
+        requireIdentity(tenantId, userId);
+        String cacheKey = ownedUserCacheKey(tenantId, userId);
+        Map<String, String> cached = readCache(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+        Map<String, String> map = new HashMap<>();
+        for (StudioUserPreference row : studioUserPreferenceRepository.selectListByUser(userId)) {
+            map.put(row.getPreferenceKey(), row.getPreferenceValue());
+        }
+        writeCache(cacheKey, map);
+        return map;
+    }
+
+    /** 显式身份增量保存用户偏好（值为 null 删除该键）。 */
+    @Transactional(rollbackFor = Exception.class)
+    public void batchSaveUserPreferencesOwned(String tenantId, Long userId, Map<String, String> prefs) {
+        requireIdentity(tenantId, userId);
+        String userIdStr = String.valueOf(userId);
+        LocalDateTime now = LocalDateTime.now();
+        List<StudioUserPreference> rows = new ArrayList<>();
+        for (Map.Entry<String, String> e : collectSaves(prefs,
+                key -> studioUserPreferenceRepository.deleteByUserAndKey(userId, key))) {
+            rows.add(new StudioUserPreference()
+                    .setUserId(userId)
+                    .setPreferenceKey(e.getKey())
+                    .setPreferenceValue(e.getValue())
+                    .setCreateBy(userIdStr)
+                    .setCreateTime(now)
+                    .setUpdateBy(userIdStr)
+                    .setDelFlag("0"));
+        }
+        if (!rows.isEmpty()) {
+            studioUserPreferenceRepository.saveBatch(rows);
+        }
+        evictCacheAfterCommit(ownedUserCacheKey(tenantId, userId));
+    }
+
+    /** 显式身份读取项目偏好。 */
+    public Map<String, String> listProjectPreferencesOwned(String tenantId, Long userId, boolean admin,
+                                                           Long projectId) {
+        requireIdentity(tenantId, userId);
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        String cacheKey = ownedProjectCacheKey(tenantId, projectId);
+        Map<String, String> cached = readCache(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+        Map<String, String> map = new HashMap<>();
+        for (StudioProjectPreference row : studioProjectPreferenceRepository.selectListByProject(projectId)) {
+            map.put(row.getPreferenceKey(), row.getPreferenceValue());
+        }
+        writeCache(cacheKey, map);
+        return map;
+    }
+
+    /** 显式身份增量保存项目偏好（值为 null 删除该键）。 */
+    @Transactional(rollbackFor = Exception.class)
+    public void batchSaveProjectPreferencesOwned(String tenantId, Long userId, boolean admin, Long projectId,
+                                                 Map<String, String> prefs) {
+        requireIdentity(tenantId, userId);
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        String userIdStr = String.valueOf(userId);
+        LocalDateTime now = LocalDateTime.now();
+        List<StudioProjectPreference> rows = new ArrayList<>();
+        for (Map.Entry<String, String> e : collectSaves(prefs,
+                key -> studioProjectPreferenceRepository.deleteByProjectAndKey(projectId, key))) {
+            rows.add(new StudioProjectPreference()
+                    .setProjectId(projectId)
+                    .setPreferenceKey(e.getKey())
+                    .setPreferenceValue(e.getValue())
+                    .setCreateBy(userIdStr)
+                    .setCreateTime(now)
+                    .setUpdateBy(userIdStr)
+                    .setDelFlag("0"));
+        }
+        if (!rows.isEmpty()) {
+            studioProjectPreferenceRepository.saveBatch(rows);
+        }
+        evictCacheAfterCommit(ownedProjectCacheKey(tenantId, projectId));
+    }
+
+    private static void requireIdentity(String tenantId, Long userId) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, "StudioPreferenceApplicationService");
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
+        }
+    }
+
+    private static String ownedUserCacheKey(String tenantId, Long userId) {
+        return USER_PREF_CACHE_PREFIX + tenantId + ":" + userId;
+    }
+
+    private static String ownedProjectCacheKey(String tenantId, Long projectId) {
+        return PROJECT_PREF_CACHE_PREFIX + tenantId + ":" + projectId;
     }
 
     /**

@@ -1,0 +1,50 @@
+{
+  "action": "d50201.task.accept",
+  "version": "1.0.0",
+  "object_type": "D5CollabTaskAcceptance",
+  "display_name": "登记任务验收结论",
+  "business_definition": "人工确认后登记任务验收结论与意见，联动任务状态，写审计与 Outbox；按 requestKey 幂等",
+  "capability_type": "COMMAND",
+  "risk": "L3",
+  "requires_confirmation": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: task:acceptance:add"
+  ],
+  "effects": [
+    "D5CollabTaskAcceptance state mutated by d50201.task.accept",
+    "emit D5TaskAccepted"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "COMMAND 写操作直接产生业务状态变更，采用人工审批与幂等键控制",
+  "audience": [
+    "business_admin"
+  ],
+  "permissions": [
+    "task:acceptance:add"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50201.task.accept.input.json",
+  "output_schema": "spec/schema/action/d50201.task.accept.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [
+    "D5TaskAccepted"
+  ],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false,
+  "requires_human_approval": true,
+  "compensation": "撤销本次验收结论并恢复验收单与任务原状态，写入审计与 Outbox 补偿事件 D5TaskAccepted"
+}

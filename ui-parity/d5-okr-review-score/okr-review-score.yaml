@@ -1,0 +1,15 @@
+suite: d5-okr-review-score-parity
+version: "1.0.0"
+cases:
+  - id: parity-d50302-okr-review-query
+    classic: "/okr/review"
+    agentAction: d50302.okr.review.query
+    assert: [object_fields_equal, count_equal, audit_present]
+  - id: parity-d50302-okr-score-suggest
+    classic: "/okr/score"
+    agentAction: d50302.okr.score.suggest
+    assert: [draft_preview_equal, audit_present, event_present]
+  - id: parity-d50302-okr-score-finalize
+    classic: "/okr/score"
+    agentAction: d50302.okr.score.finalize
+    assert: [object_fields_equal, audit_present, event_present, idempotent_replay]

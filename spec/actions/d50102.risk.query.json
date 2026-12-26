@@ -1,0 +1,46 @@
+{
+  "action": "d50102.risk.query",
+  "version": "1.0.0",
+  "object_type": "D5PmRisk",
+  "display_name": "查询项目风险与问题",
+  "business_definition": "按项目、等级与状态只读查询项目风险与问题清单及预算成本相关口径",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: pm:risk:query"
+  ],
+  "effects": [
+    "只读查询 D5PmRisk，不修改业务状态"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "business_admin",
+    "domain_agent"
+  ],
+  "permissions": [
+    "pm:risk:query"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/d50102.risk.query.input.json",
+  "output_schema": "spec/schema/action/d50102.risk.query.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 900,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

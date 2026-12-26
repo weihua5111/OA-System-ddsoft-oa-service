@@ -1,0 +1,45 @@
+{
+  "action": "im.message.send",
+  "version": "1.0.0",
+  "object_type": "D2ImMessage",
+  "display_name": "发送IM消息",
+  "business_definition": "以当前员工身份向指定员工发送一条 IM 好友文本消息（写操作，需要审批）",
+  "capability_type": "COMMAND",
+  "risk": "L2",
+  "requires_confirmation": true,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: portal:layout:query"
+  ],
+  "effects": [
+    "D2ImMessage state mutated by im.message.send"
+  ],
+  "dry_run": true,
+  "audience": [
+    "im_admin"
+  ],
+  "permissions": [
+    "portal:layout:query"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/im.message.send.input.json",
+  "output_schema": "spec/schema/action/im.message.send.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

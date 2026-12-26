@@ -1,29 +1,55 @@
 {
   "task": "D1-13-01",
+  "check": "E-CONTRACT UI Schema 组件/Action 白名单契约（真实 validate 响应）",
   "status": "passed",
-  "components": [
-    "page",
-    "section",
+  "runId": "20261225092551-e679d3",
+  "generatedAt": "2026-12-25T09:25:51+08:00",
+  "base": "http://127.0.0.1:8083",
+  "suffix": "w5ui-5e435fa6",
+  "endpoint": "POST /ui-schema/validate",
+  "executionKind": "live HTTP validate response on 8083",
+  "componentWhitelist": [
+    "button",
     "card",
-    "stat",
-    "table",
+    "chart",
     "form",
     "input",
+    "page",
+    "section",
     "select",
-    "button",
-    "text",
+    "stat",
+    "table",
     "tabs",
-    "chart"
+    "text"
   ],
-  "actions": [
+  "actionWhitelist": [
     "agent.task.create",
-    "knowledge.search",
-    "knowledge.ask",
-    "model.invoke",
     "digitalEmployee.list",
+    "knowledge.ask",
+    "knowledge.search",
     "memory.search",
-    "workflow.run",
+    "model.invoke",
+    "none",
     "task.query",
+    "workflow.run"
+  ],
+  "actionPolicySource": "policy-kernel",
+  "generatedSchemaComponents": [
+    "button",
+    "card",
+    "page",
+    "section",
+    "stat"
+  ],
+  "generatedSchemaActions": [
+    "agent.task.create",
     "none"
-  ]
+  ],
+  "assertions": {
+    "valid_schema_accepted": true,
+    "component_whitelist_exact_12": true,
+    "action_whitelist_exact_9": true,
+    "generated_components_within_whitelist": true,
+    "generated_actions_within_whitelist": true
+  }
 }

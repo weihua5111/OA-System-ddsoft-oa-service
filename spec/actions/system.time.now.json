@@ -1,0 +1,46 @@
+{
+  "action": "system.time.now",
+  "version": "1.0.0",
+  "object_type": "SystemClock",
+  "display_name": "当前时间",
+  "business_definition": "获取服务器当前日期、时间与星期（Asia/Shanghai）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: ai:capability:execute"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "audience": [
+    "ai_compat"
+  ],
+  "permissions": [
+    "ai:capability:execute"
+  ],
+  "data_scope": "tenant",
+  "input_schema": "spec/schema/action/system.time.now.input.json",
+  "output_schema": "spec/schema/action/system.time.now.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true,
+  "dry_run_reason": "只读查询无副作用，无需预演"
+}

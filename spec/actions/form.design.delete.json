@@ -1,0 +1,46 @@
+{
+  "action": "form.design.delete",
+  "version": "1.0.0",
+  "object_type": "FormDesign",
+  "display_name": "删除表单设计",
+  "business_definition": "由创建人删除表单设计（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: form:design:remove"
+  ],
+  "effects": [
+    "FormDesign state mutated by form.design.delete",
+    "irreversible delete requires human approval and dual review"
+  ],
+  "dry_run": true,
+  "audience": [
+    "form_admin"
+  ],
+  "permissions": [
+    "form:design:remove"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/form.design.delete.input.json",
+  "output_schema": "spec/schema/action/form.design.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

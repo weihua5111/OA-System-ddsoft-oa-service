@@ -3,6 +3,7 @@ package org.flowengine.studio.application;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantIsolationGuard;
 import org.flowengine.studio.domain.model.entity.StudioTokenCollection;
 import org.flowengine.studio.domain.repository.StudioTokenCollectionRepository;
 import lombok.RequiredArgsConstructor;
@@ -115,19 +116,125 @@ public class StudioTokenCollectionApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
+        deleteChecked(ids, null, null);
+    }
+
+    /**
+     * 显式身份创建变量集合（AI Action 审批通过后以申请人身份执行一次）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public StudioTokenCollection createOwned(String tenantId, Long userId, boolean admin, Long projectId,
+                                            String collectionName, String modes, String tokens) {
+        requireIdentity(tenantId, userId, "StudioTokenCollectionApplicationService.createOwned");
+        if (projectId == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        studioAccessGuard.assertAccessibleOwned(projectId, userId, admin);
+        String name = collectionName == null ? null : collectionName.trim();
+        if (StringUtils.isBlank(name)) {
+            throw new ServiceException("变量集合名称不能为空");
+        }
+        if (name.length() > MAX_NAME_LENGTH) {
+            throw new ServiceException("变量集合名称不能超过 " + MAX_NAME_LENGTH + " 个字符");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        String uid = String.valueOf(userId);
+        StudioTokenCollection entity = new StudioTokenCollection()
+                .setProjectId(projectId)
+                .setCollectionName(name)
+                .setModes(modes)
+                .setTokens(tokens)
+                .setIsReadonly("0")
+                .setCreateBy(uid)
+                .setCreateTime(now)
+                .setUpdateBy(uid)
+                .setUpdateTime(now)
+                .setDelFlag("0");
+        studioTokenCollectionRepository.insert(entity);
+        return entity;
+    }
+
+    /**
+     * 显式身份更新变量集合；内置只读集合仅允许改 modes/tokens，禁止改名。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOwned(String tenantId, Long userId, boolean admin, Long id, String collectionName,
+                            String modes, String tokens) {
+        requireIdentity(tenantId, userId, "StudioTokenCollectionApplicationService.updateOwned");
+        if (id == null) {
+            throw new ServiceException("变量集合ID不能为空");
+        }
+        StudioTokenCollection exist = studioTokenCollectionRepository.selectById(id);
+        if (exist == null) {
+            throw new ServiceException("变量集合不存在或已被删除");
+        }
+        studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+        String name = collectionName == null ? null : collectionName.trim();
+        boolean readonly = "1".equals(exist.getIsReadonly());
+        if (readonly) {
+            if (StringUtils.isNotBlank(name) && !name.equals(exist.getCollectionName())) {
+                throw new ServiceException("内置变量集合不能改名");
+            }
+            name = null;
+        } else if (name != null && name.length() > MAX_NAME_LENGTH) {
+            throw new ServiceException("变量集合名称不能超过 " + MAX_NAME_LENGTH + " 个字符");
+        }
+        StudioTokenCollection patch = new StudioTokenCollection()
+                .setId(id)
+                .setCollectionName(name)
+                .setModes(modes)
+                .setTokens(tokens)
+                .setUpdateBy(String.valueOf(userId))
+                .setUpdateTime(LocalDateTime.now());
+        if (studioTokenCollectionRepository.updateById(patch) == 0) {
+            throw new ServiceException("变量集合不存在或已被删除");
+        }
+    }
+
+    /**
+     * 显式身份批量删除变量集合；先全量校验归属与只读标记，再执行逻辑删除。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteOwned(String tenantId, Long userId, boolean admin, List<Long> ids) {
+        requireIdentity(tenantId, userId, "StudioTokenCollectionApplicationService.deleteOwned");
+        return deleteChecked(ids, userId, admin);
+    }
+
+    private int deleteChecked(List<Long> ids, Long userId, Boolean admin) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的变量集合");
         }
-        for (Long id : ids) {
+        List<Long> distinct = ids.stream().distinct().toList();
+        List<Long> targets = new java.util.ArrayList<>(distinct.size());
+        for (Long id : distinct) {
             StudioTokenCollection exist = studioTokenCollectionRepository.selectById(id);
             if (exist == null) {
                 continue;
             }
-            // 删除前校验集合归属
-            studioAccessGuard.assertAccessible(exist.getProjectId());
+            if (userId != null) {
+                studioAccessGuard.assertAccessibleOwned(exist.getProjectId(), userId, admin);
+            } else {
+                studioAccessGuard.assertAccessible(exist.getProjectId());
+            }
             if ("1".equals(exist.getIsReadonly())) {
                 throw new ServiceException("内置变量集合不能删除");
             }
+            targets.add(id);
+        }
+        if (targets.isEmpty()) {
+            throw new ServiceException("变量集合不存在或已被删除");
+        }
+        int rows = studioTokenCollectionRepository.deleteByIds(targets);
+        if (rows == 0) {
+            throw new ServiceException("变量集合不存在或已被删除");
+        }
+        return rows;
+    }
+
+    private static void requireIdentity(String tenantId, Long userId, String action) {
+        TenantIsolationGuard.requireTenantForRequest(tenantId, action);
+        if (userId == null) {
+            throw new ServiceException("缺少当前员工身份");
         }
     }
 

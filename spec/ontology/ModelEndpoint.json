@@ -1,0 +1,42 @@
+{
+  "object_type": "ModelEndpoint",
+  "version": "1.0.0",
+  "display_name": "模型端点",
+  "module": "flowengine-system",
+  "primary_key": "endpoint_id",
+  "tenant_scoped": true,
+  "sensitive_level": "INTERNAL",
+  "properties": [
+    {
+      "name": "endpointId",
+      "type": "Long",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "capability",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    },
+    {
+      "name": "status",
+      "type": "String",
+      "required": true,
+      "pii": false,
+      "sensitive": false
+    }
+  ],
+  "states": [
+    "ACTIVE"
+  ],
+  "transitions": [],
+  "actions": [
+    "model.route"
+  ],
+  "events": [],
+  "owner": "ai-platform-team",
+  "table": "sys_model_endpoint"
+}

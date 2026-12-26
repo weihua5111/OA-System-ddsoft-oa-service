@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-25T09:24:48.339Z",
+  "base": "http://localhost:9527",
+  "viewport": "1440x900",
+  "chromeExecutable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "loginMode": "dev-auto-login via VITE_AUTO_LOGIN (.env.dev.local, vite --mode dev), no credentials supplied by script",
+  "results": [
+    {
+      "key": "knowledge-ops",
+      "requestedPath": "/ai/knowledge-ops",
+      "expectTitle": "知识 RAG 运营",
+      "elapsedMs": 47003,
+      "navError": null,
+      "url": "http://localhost:9527/ai/knowledge-ops",
+      "pathname": "/ai/knowledge-ops",
+      "docTitle": "DDSoft",
+      "titleVisible": false,
+      "h2": null,
+      "titleMatches": false,
+      "desc": null,
+      "onLogin": false,
+      "onExpectedPath": true,
+      "hasRootAiPage": false,
+      "hasContent": false,
+      "tabs": [],
+      "cardCount": 0,
+      "tableCount": 0,
+      "tableRowCount": 0,
+      "emptyText": [],
+      "formItemCount": 0,
+      "buttonCount": 0,
+      "buttonsSample": [],
+      "alertTexts": [],
+      "bodyTextLength": 19,
+      "bodyTextSample": "DDSOFT智能办公系统 正在加载应用",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "method": "GET",
+          "url": "/src/store/modules/route/extended-views.ts?t=1798190371974",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/src/router/routes/index.ts?t=1798190371974",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "apiCalls": [],
+      "screenshot": "knowledge-ops.png",
+      "screenshotOk": true
+    },
+    {
+      "key": "ui-schema-admin",
+      "requestedPath": "/ai/ui-schema-admin",
+      "expectTitle": "UI Schema 管理与分享",
+      "elapsedMs": 47575,
+      "navError": null,
+      "url": "http://localhost:9527/ai/ui-schema-admin",
+      "pathname": "/ai/ui-schema-admin",
+      "docTitle": "DDSoft",
+      "titleVisible": false,
+      "h2": null,
+      "titleMatches": false,
+      "desc": null,
+      "onLogin": false,
+      "onExpectedPath": true,
+      "hasRootAiPage": false,
+      "hasContent": false,
+      "tabs": [],
+      "cardCount": 0,
+      "tableCount": 0,
+      "tableRowCount": 0,
+      "emptyText": [],
+      "formItemCount": 0,
+      "buttonCount": 0,
+      "buttonsSample": [],
+      "alertTexts": [],
+      "bodyTextLength": 19,
+      "bodyTextSample": "DDSOFT智能办公系统 正在加载应用",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "method": "GET",
+          "url": "/src/store/modules/route/extended-views.ts?t=1798190371974",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/src/router/routes/index.ts?t=1798190371974",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "apiCalls": [],
+      "screenshot": "ui-schema-admin.png",
+      "screenshotOk": true
+    },
+    {
+      "key": "policy-admin",
+      "requestedPath": "/ai/policy-admin",
+      "expectTitle": "策略内核与权限治理",
+      "elapsedMs": 46828,
+      "navError": null,
+      "url": "http://localhost:9527/ai/policy-admin",
+      "pathname": "/ai/policy-admin",
+      "docTitle": "DDSoft",
+      "titleVisible": false,
+      "h2": null,
+      "titleMatches": false,
+      "desc": null,
+      "onLogin": false,
+      "onExpectedPath": true,
+      "hasRootAiPage": false,
+      "hasContent": false,
+      "tabs": [],
+      "cardCount": 0,
+      "tableCount": 0,
+      "tableRowCount": 0,
+      "emptyText": [],
+      "formItemCount": 0,
+      "buttonCount": 0,
+      "buttonsSample": [],
+      "alertTexts": [],
+      "bodyTextLength": 19,
+      "bodyTextSample": "DDSOFT智能办公系统 正在加载应用",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "method": "GET",
+          "url": "/src/router/routes/index.ts?t=1798190371974",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/src/store/modules/route/extended-views.ts?t=1798190371974",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/ai/policy-admin",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/src/router/routes/index.ts?t=1798190665020",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "method": "GET",
+          "url": "/src/store/modules/route/extended-views.ts?t=1798190665020",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "apiCalls": [],
+      "screenshot": "policy-admin.png",
+      "screenshotOk": true
+    }
+  ],
+  "verdict": {
+    "knowledge-ops": "fail",
+    "ui-schema-admin": "fail",
+    "policy-admin": "fail"
+  }
+}

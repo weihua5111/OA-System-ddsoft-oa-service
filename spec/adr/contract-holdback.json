@@ -1,43 +1,20 @@
 {
   "schema": "ai-native-contract-holdback/v1",
   "decidedAt": "2026-12-24",
+  "resolvedAt": "2026-12-25",
+  "resolvedBy": "主会话（用户要求：22 条 d22 规划态契约按目标落地，不略过）",
   "decidedBy": "主会话（用户要求：模板化契约不得直接落地）",
-  "reason": "spec/actions/d2202.*~d2212.* 共 22 条契约由模板批量生成，business_definition 与 effects 只是把动作码回填成句子（如「D2CollabTaskLifecycle mutated by d2202.save」），input_schema 仅 bizKey/requestKey 且 additionalProperties=true，permissions 用的是 workbench:*:save 系列，与实际实现不一致。这批契约不能作为可落地契约使用。",
+  "reason": "原 22 条 d2202.*~d2212.* 模板契约（占位定义、占位 schema、workbench:* 占位权限、未接线执行器）已于 2026-12-25 按 liftCondition 全部整改：真实域方法语义、真实 input schema（additionalProperties=false）、与 D2 治理控制器一致的权限码、D2GovernanceActionExtension 执行器接线、OaD2GovernanceCapabilities 22 个能力 Bean 与 action-capability.json 映射。解除全部暂缓，contracts 置空。",
   "verifiedFacts": [
-    "全仓 Java 源码对 d22xx.query / d22xx.save 零引用（grep 无命中）",
-    "ActionGatewayActionService.reloadSpecs() 会把 spec/actions/*.json 全部载入运行时清单，discover(agentAllowed=true) 会把它们暴露给 AI",
-    "OaActionGatewayImpl.execute() 的 switch 无 d22xx 分支，未接线动作抛 [ACTION_EXECUTOR_NOT_WIRED]，业务写不会发生",
-    "D2ActionDelegateImpl 落地的是另一组具体动作码（collab.task.create、schedule.create、meeting.archive、room.booking.create、im.draft、notice.publish、file.share、info.ai.draft、qa.ai.answer、exam.submit、personal.items.summary、workbench.layout.*），与 d22xx 契约不是同一套",
-    "d22xx 契约声明的 permissions（workbench:task:save 等）与 D2 v2 控制器实际使用的权限码（task:task:edit、task:task:add、portal:layout:query 等）不一致"
+    "22 条契约均已由 D2GovernanceActionExtension 接线到既有 D2*ActionPort 真实域方法（createTask/summary/createSchedule/archiveMeeting/bookRoom/draftReply/publishPolicy/renameFile/aiDraft/aiAnswer/submitExam）",
+    "OaD2GovernanceCapabilities 注册 22 个唯一 bean 能力，全部经 OaActionGateway 网关调用",
+    "input_schema 去掉了 bizKey/requestKey 占位形态，均为 additionalProperties=false 的真实字段",
+    "permissions 与 D2*GovernanceController 实际权限码一致（task:task:edit / task:task:add 等）",
+    "action-capability.json 已为 22 条契约补齐 mappings，不再位于 unimplemented_actions"
   ],
   "enforcement": [
-    "22 条契约的 agent_allowed 已置为 false：网关 invoke() 对 agent 调用直接返回 ACTION_AGENT_FORBIDDEN，discover(agentAllowed=true) 不再列出",
-    "wave0_gate.py G4 校验本清单：契约必须存在、agent_allowed 必须为 false、必须在 spec/mapping/action-capability.json 的 unimplemented_actions 中声明规划态、且不得出现在执行器源码（OaActionGatewayImpl / D2ActionDelegateImpl）中；任一不满足即 RED",
-    "人工/经典通道调用仍会走到执行器并 fail-closed（[ACTION_EXECUTOR_NOT_WIRED]），不产生业务写入"
+    "wave0_gate.py G4 仍校验本清单：若后续新增暂缓契约，必须契约存在、agent_allowed=false、在 unimplemented_actions 中声明且不得出现在执行器源码中；任一不满足即 RED"
   ],
   "liftCondition": "要解除某条契约的 holdback，必须同时满足：① 执行器或 D2 委派已为该动作码接线；② input_schema 补齐真实字段并去掉 additionalProperties=true；③ permissions 与控制器实际权限码一致；④ business_definition/effects 改成真实业务语义；⑤ 从本清单移除并在 action-capability.json 中给出映射或规划态说明。",
-  "contracts": [
-    { "action": "d2202.query", "object_type": "D2CollabTaskLifecycle", "supersededBy": "collab.task.*（D2 v2 具体动作）", "reason": "模板契约；D2 v2 用 collab.task.create/assign/complete 落地，语义不等价" },
-    { "action": "d2202.save", "object_type": "D2CollabTaskLifecycle", "supersededBy": "collab.task.create", "reason": "模板契约；通用 save 无状态机语义，不可替代具体动作" },
-    { "action": "d2203.query", "object_type": "D2PersonalItem", "supersededBy": "personal.items.summary", "reason": "模板契约；v2 仅提供汇总查询，无通用查询" },
-    { "action": "d2203.save", "object_type": "D2PersonalItem", "supersededBy": null, "reason": "模板契约；运行时无个人空间写入动作" },
-    { "action": "d2204.query", "object_type": "D2Schedule", "supersededBy": "schedule.list", "reason": "模板契约；权限码与数据范围同 v2 不一致" },
-    { "action": "d2204.save", "object_type": "D2Schedule", "supersededBy": "schedule.create", "reason": "模板契约；通用 save 不可替代具体创建语义" },
-    { "action": "d2205.query", "object_type": "D2Meeting", "supersededBy": null, "reason": "模板契约；v2 只落地归档动作，无通用查询" },
-    { "action": "d2205.save", "object_type": "D2Meeting", "supersededBy": "meeting.archive", "reason": "模板契约；归档是具体语义，不可替代通用 save" },
-    { "action": "d2206.query", "object_type": "D2RoomBooking", "supersededBy": null, "reason": "模板契约；运行时无会议室预定查询动作" },
-    { "action": "d2206.save", "object_type": "D2RoomBooking", "supersededBy": "room.booking.create / room.booking.cancel", "reason": "模板契约；预定与取消是具体语义" },
-    { "action": "d2207.query", "object_type": "D2ImMessage", "supersededBy": "im.draft（返回会话历史）", "reason": "模板契约；v2 无 IM 消息查询动作" },
-    { "action": "d2207.save", "object_type": "D2ImMessage", "supersededBy": "im.draft", "reason": "模板契约；v2 的 im.draft 只返回历史、不落消息，不可替代 save" },
-    { "action": "d2208.query", "object_type": "D2NoticePolicy", "supersededBy": null, "reason": "模板契约；运行时无公告策略查询动作" },
-    { "action": "d2208.save", "object_type": "D2NoticePolicy", "supersededBy": "notice.publish", "reason": "模板契约；与 notice.publish / notice.send 语义均不等价" },
-    { "action": "d2209.query", "object_type": "D2FileAsset", "supersededBy": null, "reason": "模板契约；文件查询由既有 file.* 能力承担，权限码不同" },
-    { "action": "d2209.save", "object_type": "D2FileAsset", "supersededBy": "file.share", "reason": "模板契约；v2 的 file.share 实际委派重命名，不是通用 save" },
-    { "action": "d2210.query", "object_type": "D2InfoContent", "supersededBy": null, "reason": "模板契约；资讯查询由既有 info.article.* 能力承担" },
-    { "action": "d2210.save", "object_type": "D2InfoContent", "supersededBy": "info.ai.draft", "reason": "模板契约；草稿是具体语义，不可替代通用 save" },
-    { "action": "d2211.query", "object_type": "D2QaPost", "supersededBy": "qa.ai.answer", "reason": "模板契约；与已登记的 d8.qa.* 契约语义重叠" },
-    { "action": "d2211.save", "object_type": "D2QaPost", "supersededBy": "qa.ai.answer", "reason": "模板契约；与 d8.qa.draft / d8.qa.adopt 语义重叠，落地前须合并契约面" },
-    { "action": "d2212.query", "object_type": "D2ExamRecord", "supersededBy": null, "reason": "模板契约；与已登记的 d8.exam.query 契约语义重叠" },
-    { "action": "d2212.save", "object_type": "D2ExamRecord", "supersededBy": "exam.submit", "reason": "模板契约；与 d8.exam.grade.ai / d8.exam.score.review 语义重叠" }
-  ]
+  "contracts": []
 }

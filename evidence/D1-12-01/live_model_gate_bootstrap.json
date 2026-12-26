@@ -1,0 +1,297 @@
+{
+  "task": "D1-12-01",
+  "check": "Model Gateway 模型门禁冷启动闭环 + 经内核网关真实调用（真实 HTTP）",
+  "generatedAt": "2026-12-25T08:53:12+08:00",
+  "endpointCode": "dashscope-kernel-20261225085310",
+  "suiteCode": "model-gate-probe-20261225085310",
+  "modelVersion": "deepseek-v4.1-flash-1214",
+  "baseUrlHost": "token-plan.cn-beijing.maas.aliyuncs.com",
+  "apiKeyRef": "env://WORKAI_AI_API_KEY",
+  "steps": [
+    {
+      "step": "cold_register_without_status",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "code": "dashscope-kernel-20261225085310",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "capabilities": [
+            "chat"
+          ],
+          "priority": "100",
+          "status": "GRAY",
+          "apiKeyRef": "env://WORKAI_AI_API_KEY",
+          "apiKeyMasked": true,
+          "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dataRegion": "CN",
+          "quotaTokens": "200000",
+          "costPer1k": "0.01",
+          "evalGate": {
+            "targetType": "MODEL",
+            "targetVersion": "deepseek-v4.1-flash-1214",
+            "allowed": false,
+            "runId": "8",
+            "reason": "eval_gate_failed",
+            "allChangesRequireEval": false,
+            "evalGateReusable": true,
+            "gateWiredPaths": [
+              "PromptSkill.approve",
+              "DigitalEmployee.transition(activate)",
+              "ModelGateway.registerEndpoint(ACTIVE)"
+            ],
+            "gatePendingPaths": [
+              "D3WfAiOrchestration.publish"
+            ],
+            "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+            "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+          },
+          "statusDowngraded": true,
+          "routable": false
+        }
+      }
+    },
+    {
+      "step": "cold_register_explicit_ACTIVE_rejected",
+      "response": {
+        "http": 200,
+        "code": 500,
+        "msg": "[MODEL_EVAL_GATE_FAILED] 模型端点未通过评测门禁，不得上线: eval_gate_failed",
+        "data": null
+      }
+    },
+    {
+      "step": "register_MODEL_suite_real_case",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "code": "model-gate-probe-20261225085310",
+          "name": "模型门禁冷启动探针",
+          "targetType": "MODEL",
+          "targetVersion": "deepseek-v4.1-flash-1214",
+          "cases": "1",
+          "threshold": "1.0"
+        }
+      }
+    },
+    {
+      "step": "run_MODEL_suite_real_case",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "runId": "9",
+          "suiteCode": "model-gate-probe-20261225085310",
+          "targetType": "MODEL",
+          "targetVersion": "deepseek-v4.1-flash-1214",
+          "status": "PASSED",
+          "score": "1.0000",
+          "gatePassed": true,
+          "report": {
+            "total": "1",
+            "passed": "1",
+            "failed": "0",
+            "threshold": "1.0000",
+            "score": "1.0000",
+            "executed": "1",
+            "unexecuted": "0",
+            "missingActual": "0",
+            "suppliedActual": "0",
+            "executionMode": "kernel_model_gateway_executor"
+          },
+          "failures": [],
+          "traceRef": null,
+          "replayOf": null,
+          "reproducibleDigest": "2726247a7cfe565b11300187ffd1d2a0d599cae0735b79ceac4894d277fae533"
+        }
+      }
+    },
+    {
+      "step": "gate_after_run",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "targetType": "MODEL",
+          "targetVersion": "deepseek-v4.1-flash-1214",
+          "allowed": true,
+          "runId": "9",
+          "reason": "eval_gate_passed",
+          "allChangesRequireEval": false,
+          "evalGateReusable": true,
+          "gateWiredPaths": [
+            "PromptSkill.approve",
+            "DigitalEmployee.transition(activate)",
+            "ModelGateway.registerEndpoint(ACTIVE)"
+          ],
+          "gatePendingPaths": [
+            "D3WfAiOrchestration.publish"
+          ],
+          "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+          "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+        }
+      }
+    },
+    {
+      "step": "activate_after_gate_passed",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "code": "dashscope-kernel-20261225085310",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "capabilities": [
+            "chat"
+          ],
+          "priority": "100",
+          "status": "ACTIVE",
+          "apiKeyRef": "env://WORKAI_AI_API_KEY",
+          "apiKeyMasked": true,
+          "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dataRegion": "CN",
+          "quotaTokens": "200000",
+          "costPer1k": "0.01",
+          "evalGate": {
+            "targetType": "MODEL",
+            "targetVersion": "deepseek-v4.1-flash-1214",
+            "allowed": true,
+            "runId": "9",
+            "reason": "eval_gate_passed",
+            "allChangesRequireEval": false,
+            "evalGateReusable": true,
+            "gateWiredPaths": [
+              "PromptSkill.approve",
+              "DigitalEmployee.transition(activate)",
+              "ModelGateway.registerEndpoint(ACTIVE)"
+            ],
+            "gatePendingPaths": [
+              "D3WfAiOrchestration.publish"
+            ],
+            "gatePendingReason": "AI 编排流程发布当前由「仿真 + 人工复核 + 确认令牌」把关；接评测门禁需先有流程评测套件与 run 落库，且不得破坏已验收的 D3-01-03 发布链路，故未接线",
+            "gateNote": "requireCiGate 可供其它上线路径复用；未接线前不得声称 100% 变更经评测"
+          },
+          "statusDowngraded": false,
+          "routable": true
+        }
+      }
+    },
+    {
+      "step": "route_candidates",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "capability": "chat",
+          "sensitiveData": false,
+          "requiredRegion": "CN",
+          "candidates": [
+            "dashscope-kernel-20261225085310"
+          ],
+          "degraded": false,
+          "endpoint": {
+            "code": "dashscope-kernel-20261225085310",
+            "provider": "aliyun-dashscope",
+            "model": "deepseek-v4.1-flash-1214",
+            "capabilities": [
+              "chat"
+            ],
+            "priority": "100",
+            "status": "ACTIVE",
+            "apiKeyRef": "env://WORKAI_AI_API_KEY",
+            "apiKeyMasked": true,
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "dataRegion": "CN",
+            "quotaTokens": "200000",
+            "costPer1k": "0.010000"
+          }
+        }
+      }
+    },
+    {
+      "step": "kernel_gateway_real_invoke",
+      "response": {
+        "http": 200,
+        "code": 200,
+        "msg": "操作成功",
+        "data": {
+          "endpoint": "dashscope-kernel-20261225085310",
+          "provider": "aliyun-dashscope",
+          "model": "deepseek-v4.1-flash-1214",
+          "degraded": false,
+          "attempts": [
+            "dashscope-kernel-20261225085310:OK"
+          ],
+          "apiKeyMasked": true,
+          "dataRegion": "CN",
+          "promptAuditHash": "80dd9c22874657f18a5a841ff93263cc4a87111a0b4cb3b45127f5dd6269b57f",
+          "output": "2",
+          "reasoning": "我们需要回答只输出数字。1+1=2。只输出数字。",
+          "promptTokens": "42",
+          "completionTokens": "19",
+          "cost": "0.000610",
+          "mode": "live",
+          "stub": false,
+          "measured": true,
+          "latencyMs": "489",
+          "protocol": "OPENAI_COMPATIBLE",
+          "finishReason": "stop"
+        }
+      }
+    }
+  ],
+  "observations": {
+    "register_without_status": "GRAY",
+    "register_routable": false,
+    "register_gate_allowed": false,
+    "explicit_active_rejected": true,
+    "explicit_active_msg": "[MODEL_EVAL_GATE_FAILED] 模型端点未通过评测门禁，不得上线: eval_gate_failed",
+    "model_suite_run_status": "PASSED",
+    "model_suite_report": {
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "threshold": "1.0000",
+      "score": "1.0000",
+      "executed": "1",
+      "unexecuted": "0",
+      "missingActual": "0",
+      "suppliedActual": "0",
+      "executionMode": "kernel_model_gateway_executor"
+    },
+    "model_suite_first_case_actual": null,
+    "gate_after_run_allowed": true,
+    "activated_status": "ACTIVE",
+    "activated_routable": true,
+    "route_candidates": [
+      "dashscope-kernel-20261225085310"
+    ],
+    "invoke_http": 200,
+    "invoke_degraded": false,
+    "invoke_mode": "live",
+    "invoke_endpoint": "dashscope-kernel-20261225085310",
+    "invoke_output": "2",
+    "invoke_promptTokens": "42",
+    "invoke_completionTokens": "19",
+    "invoke_probe_flag": null
+  },
+  "assertions": {
+    "endpoint_downgraded_to_non_routable": true,
+    "explicit_active_rejected_by_gate": true,
+    "real_model_case_passed_through_probe": true,
+    "gate_after_run_allowed": true,
+    "activated_after_gate_passed": true,
+    "routable_candidate_present": true,
+    "kernel_gateway_real_invoke_ok": true
+  },
+  "conclusion": "门禁冷启动闭环可达：GRAY 端点经 MODEL 评测（probeModel 探测）真实调用通过后登记为 ACTIVE，路由可见并经内核网关 /model-gateway/invoke 真实调用模型成功；常规调用不携带探测参数，仍只路由 ACTIVE 端点。",
+  "note": "凭据只经环境变量引用（env://WORKAI_AI_API_KEY），证据不含密钥；模型输出为真实上游返回。"
+}

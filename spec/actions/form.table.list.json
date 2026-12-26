@@ -1,0 +1,46 @@
+{
+  "action": "form.table.list",
+  "version": "1.0.0",
+  "object_type": "FormTableDoc",
+  "display_name": "表单数据表文档列表",
+  "business_definition": "查询当前租户内当前用户可见的表单数据表文档（fe_form_table_doc）",
+  "capability_type": "QUERY",
+  "risk": "L0",
+  "requires_confirmation": false,
+  "requires_human_approval": false,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: formdata:field:list"
+  ],
+  "effects": [
+    "read-only, no state mutation"
+  ],
+  "dry_run": false,
+  "dry_run_reason": "只读查询无副作用，无需预演",
+  "audience": [
+    "form_admin"
+  ],
+  "permissions": [
+    "formdata:field:list"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/form.table.list.input.json",
+  "output_schema": "spec/schema/action/form.table.list.output.json",
+  "idempotency": {
+    "strategy": "none",
+    "ttl_seconds": 300
+  },
+  "slo": {
+    "p95_ms": 300,
+    "p99_ms": 1000,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": false,
+    "pii_fields": []
+  },
+  "agent_allowed": true
+}

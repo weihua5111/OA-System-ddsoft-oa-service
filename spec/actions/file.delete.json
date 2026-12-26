@@ -1,0 +1,46 @@
+{
+  "action": "file.delete",
+  "version": "1.0.0",
+  "object_type": "D2FileAsset",
+  "display_name": "删除文件",
+  "business_definition": "删除本人创建的文件至回收站（写操作，需审批）",
+  "capability_type": "COMMAND",
+  "risk": "L4",
+  "requires_confirmation": true,
+  "requires_human_approval": true,
+  "preconditions": [
+    "tenant context present",
+    "subject authenticated",
+    "permission: workbench:file:save"
+  ],
+  "effects": [
+    "D2FileAsset state mutated by file.delete",
+    "irreversible delete requires human approval and dual review"
+  ],
+  "dry_run": true,
+  "audience": [
+    "file_admin"
+  ],
+  "permissions": [
+    "workbench:file:save"
+  ],
+  "data_scope": "tenant_and_owner",
+  "input_schema": "spec/schema/action/file.delete.input.json",
+  "output_schema": "spec/schema/action/file.delete.output.json",
+  "idempotency": {
+    "strategy": "request_key",
+    "ttl_seconds": 86400
+  },
+  "slo": {
+    "p95_ms": 500,
+    "p99_ms": 1500,
+    "availability": "99.99%"
+  },
+  "events": [],
+  "audit": {
+    "required": true,
+    "include_diff": true,
+    "pii_fields": []
+  },
+  "agent_allowed": false
+}

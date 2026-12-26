@@ -12,6 +12,9 @@
 | `flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/business/DeviceAttestationController.java#DeviceAttestationController.challenge` | `/fe/business/device-attest/challenge` | 设备证明挑战与环境登记 | 设备 enrolment 发生在登录之前 | nonce 时效、时间戳偏移、设备指纹校验 | 2026-11-30 |
 | `flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/RecruitPostController.java#RecruitPostController.publicList` | `/fe/oa/recruit/post/public/list` | 公开招聘列表与详情 | 招聘门户面向未登录访客 | 只读数据、分页上限、字段白名单 | 2026-11-30 |
 | `flowengine-admin/flowengine-admin-api/src/main/java/org/flowengine/admin/web/recruit/RecruitPostController.java#RecruitPostController.publicDetail` | `/fe/oa/recruit/post/public/{id}` | 公开招聘列表与详情 | 招聘门户面向未登录访客 | 只读数据、分页上限、字段白名单 | 2026-11-30 |
+| `flowengine-asset-api/src/main/java/org/flowengine/asset/api/controller/AssetOpenV1Controller.java#AssetOpenV1Controller.assets` | `/asset/open/v1/assets` | 资产对外开放 REST API（列表/详情/建单） | 外部系统使用 API Key 而非 OA 登录态调用 | X-Api-Key/X-Api-Secret 鉴权、scope 校验（asset.read / bill.write）、401 拒绝、全量调用审计、建单申请人取调用方兜底 | 2026-12-25 |
+| `flowengine-asset-api/src/main/java/org/flowengine/asset/api/controller/AssetOpenV1Controller.java#AssetOpenV1Controller.assetDetail` | `/asset/open/v1/assets/{id}` | 资产对外开放 REST API（列表/详情/建单） | 外部系统使用 API Key 而非 OA 登录态调用 | X-Api-Key/X-Api-Secret 鉴权、scope 校验（asset.read / bill.write）、401 拒绝、全量调用审计、建单申请人取调用方兜底 | 2026-12-25 |
+| `flowengine-asset-api/src/main/java/org/flowengine/asset/api/controller/AssetOpenV1Controller.java#AssetOpenV1Controller.createBill` | `/asset/open/v1/bills` | 资产对外开放 REST API（列表/详情/建单） | 外部系统使用 API Key 而非 OA 登录态调用 | X-Api-Key/X-Api-Secret 鉴权、scope 校验（asset.read / bill.write）、401 拒绝、全量调用审计、建单申请人取调用方兜底 | 2026-12-25 |
 | `flowengine-common/flowengine-common-sse/src/main/java/org/flowengine/common/sse/controller/SseController.java#SseController.close` | `${sse.path}/close` | 关闭 SSE 连接 | 连接可能先于会话失效而关闭 | 仅按连接 ID 释放资源、不读取业务数据 | 2026-11-30 |
 | `flowengine-dataquery-api/src/main/java/org/flowengine/dataquery/api/controller/DataQueryOpenController.java#DataQueryOpenController.config` | `/data-query/open/{code}` | 开放数据查询配置与查询 | 对外数据接口按接口码授权 | 接口码鉴权、SQL 白名单、返回行数上限 | 2026-11-30 |
 | `flowengine-dataquery-api/src/main/java/org/flowengine/dataquery/api/controller/DataQueryOpenController.java#DataQueryOpenController.query` | `/data-query/open/{code}/query` | 开放数据查询配置与查询 | 对外数据接口按接口码授权 | 接口码鉴权、SQL 白名单、返回行数上限 | 2026-11-30 |
@@ -41,6 +44,7 @@
 | `flowengine-reservation-api/src/main/java/org/flowengine/reservation/api/controller/PortalController.java#PortalController.copy` | `/reservation/portal/copy` | 预约门户配置与复制 | 白标门户面向未登录访客 | 只读配置、敏感字段过滤 | 2026-11-30 |
 | `flowengine-server/src/main/java/org/flowengine/web/controller/AdminWebController.java#AdminWebController.getSystemInfo` | `/admin/system/info` | 管理端系统信息 | 登录页展示版本信息 | 仅公开版本号、不含拓扑或凭据 | 2026-11-30 |
 | `flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.login` | `/auth/login` | 登录、绑定、登出、刷新、注册、租户列表 | 这些操作发生在登录之前 | 密码错误计数锁定、验证码、刷新令牌轮换 | 2026-11-30 |
+| `flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.loginByGet` | `/auth/login` | GET 误用登录端点的明确提示 | 前端/浏览器直接打开 GET /auth/login 时应得到明确提示而不是 401 | 不执行登录、不读写任何业务数据，固定返回 405 提示 | 2026-12-25 |
 | `flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.authBinding` | `/auth/binding/{source}` | 登录、绑定、登出、刷新、注册、租户列表 | 这些操作发生在登录之前 | 密码错误计数锁定、验证码、刷新令牌轮换 | 2026-11-30 |
 | `flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.logout` | `/auth/logout` | 登录、绑定、登出、刷新、注册、租户列表 | 这些操作发生在登录之前 | 密码错误计数锁定、验证码、刷新令牌轮换 | 2026-11-30 |
 | `flowengine-server/src/main/java/org/flowengine/web/controller/AuthController.java#AuthController.refresh` | `/auth/refresh` | 登录、绑定、登出、刷新、注册、租户列表 | 这些操作发生在登录之前 | 密码错误计数锁定、验证码、刷新令牌轮换 | 2026-11-30 |
@@ -61,6 +65,7 @@
 | `flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/ExternalUseController.java#ExternalUseController.anonStart` | `/workflow/external/anon/start` | 匿名流程申请与表单配置 | 外部申请人在登录前提交 | 表单字段白名单、频率限制、敏感字段过滤 | 2026-11-30 |
 | `flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/StepSettingChangeStreamController.java#StepSettingChangeStreamController.stream` | `/workflow/step/setting/stream` | 步骤设置变更推送 | 前端监听配置变化 | 仅推送状态、需复核是否可收窄为登录可见 | 2026-11-30 |
 | `flowengine-workflow-api/src/main/java/org/flowengine/workflow/web/controller/WorkflowMiscController.java#WorkflowMiscController.health` | `/workflow/misc/health` | 流程服务健康检查 | 登录前后均需探测可用性 | 只返回健康状态、不暴露版本信息 | 2026-11-30 |
+| `flowengine-workai-api/src/main/java/org/flowengine/workai/api/controller/AiOpenController.java#AiOpenController.hook` | `/workai/hooks/{key}` | 自动化 Webhook 触发入口 | 外部系统回调无法持有 OA 登录态，凭不可猜测的 webhookKey 触发 | webhookKey 校验、仅已启用且 triggerType=WEBHOOK 的自动化可触发、input <= 4000 字、绑定 POST | 2026-12-25 |
 
 ## 复核要求
 
