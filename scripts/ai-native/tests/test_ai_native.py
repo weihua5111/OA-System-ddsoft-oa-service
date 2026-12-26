@@ -12,6 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))
 
+from capability_inventory import parse_custom_capability  # noqa: E402
 from common import dump_json, load_json, repo_root, validate_schema  # noqa: E402
 from coverage import compute_coverage  # noqa: E402
 from half_done_scan import scan_paths  # noqa: E402
@@ -58,6 +59,47 @@ class InventoryTests(unittest.TestCase):
             self.assertIn("POST /demo/create", inventory["endpoints"])
             self.assertIn("demo:add", inventory["permissions"])
             self.assertIn("demo_item", inventory["tables"])
+
+
+class CapabilityInventoryTests(unittest.TestCase):
+    def test_parses_custom_capability_records_without_swallowing_schema_strings(self) -> None:
+        text = (
+            'public class DemoCapabilities {\n'
+            '    private static final String CATEGORY = "内控审计";\n'
+            '    @Bean\n'
+            '    public WaCapabilityHandler demoRiskQuery(DemoService svc) {\n'
+            '        return new AuditCapability("audit.risk.query", "查询风险库",\n'
+            '                "分页查询风险库，" + "返回摘要列表。",\n'
+            '                "READ", schema(opt("keyword", "string", "关键词")),\n'
+            '                (ctx, args) -> {\n'
+            '                    return svc.query();\n'
+            '                });\n'
+            '    }\n'
+            '    @Bean\n'
+            '    public WaCapabilityHandler demoRiskAssess(DemoService svc) {\n'
+            '        return new AuditCapability("audit.risk.assess", "风险评估",\n'
+            '                "写操作，需审批。", "WRITE", schema(), (ctx, args) -> svc.assess());\n'
+            '    }\n'
+            '}\n'
+        )
+        caps = parse_custom_capability(text, "DemoCapabilities.java")
+        self.assertEqual([c["code"] for c in caps], ["audit.risk.query", "audit.risk.assess"])
+        first = caps[0]
+        self.assertEqual(first["name"], "查询风险库")
+        self.assertEqual(first["description"], "分页查询风险库，返回摘要列表。")
+        self.assertEqual(first["sideEffect"], "READ")
+        self.assertEqual(first["domain"], "内控审计")
+        self.assertEqual(first["beanMethod"], "demoRiskQuery")
+        self.assertEqual(first["kind"], "AuditCapability")
+        second = caps[1]
+        self.assertEqual(second["sideEffect"], "WRITE")
+        self.assertEqual(second["beanMethod"], "demoRiskAssess")
+        self.assertEqual(second["description"], "写操作，需审批。")
+
+    def test_custom_capability_parser_ignores_simple_capability(self) -> None:
+        text = ('return new SimpleCapability("file.list", "文件列表", "说明", "文件", "READ", '
+                'schema(), (ctx, args) -> null);')
+        self.assertEqual(parse_custom_capability(text, "x.java"), [])
 
 
 class CoverageTests(unittest.TestCase):

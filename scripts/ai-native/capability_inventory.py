@@ -22,6 +22,10 @@ CAP_DIR = os.path.join(
 OUT = os.path.join(ROOT, "spec", "inventory", "capabilities.json")
 
 NEW_CAP = re.compile(r"new\s+SimpleCapability\s*\(")
+# 自定义能力实现类：@Bean 方法里 return new XxxCapability(...)（如 AuditCapability）。
+# 既不是 SimpleCapability，也没有 @AiCapability，实现类是私有 record 而非 @Component 类，
+# 只按前三种写法扫描会整体漏项（运行时能力清单少掉这些码，门禁 G9 会误报不一致）。
+CUSTOM_CAP = re.compile(r"new\s+(?!SimpleCapability\b)([A-Z]\w*Capability)\s*\(")
 STR = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ANNO = re.compile(r"@AiCapability\s*\(([^)]*)\)", re.S)
 BEAN_METHOD = re.compile(r"WaCapabilityHandler\s+(\w+)\s*\(")
@@ -131,6 +135,49 @@ def parse_simple(text, path):
     return out
 
 
+def _custom_domain(text):
+    """自定义能力记录未把 category 作为构造参数：尝试取同文件的 CATEGORY 静态常量。"""
+    m = re.search(r'static\s+final\s+String\s+CATEGORY\s*=\s*"((?:[^"\\]|\\.)*)"', text)
+    return m.group(1) if m else ""
+
+
+def parse_custom_capability(text, path):
+    """自定义能力构造式注册：@Bean 返回 new XxxCapability(code, name, description..., sideEffect, ...)。
+
+    构造参数约定（无 category 入参）：code、name、description（可多段字符串拼接）、
+    sideEffect（READ/WRITE 字面量），其后的 schema(...) 与 handler 里的字符串不参与解析。
+    """
+    out = []
+    for m in CUSTOM_CAP.finditer(text):
+        cls = m.group(1)
+        tail = text[m.end():m.end() + 2000]
+        # 与 parse_simple 一致：只取到 lambda 起始，避免把 schema 选项等后续字符串算进来
+        cut = tail.find("(ctx")
+        if cut == -1:
+            cut = tail.find("->")
+        seg = tail[:cut] if cut != -1 else tail
+        lits = STR.findall(seg)
+        if len(lits) < 4:
+            continue
+        rw_idx = next((i for i in range(3, len(lits)) if lits[i] in ("READ", "WRITE")), None)
+        if rw_idx is None:
+            continue
+        out.append({
+            "code": lits[0],
+            "name": lits[1],
+            "description": "".join(lits[2:rw_idx]),
+            "domain": _custom_domain(text),
+            "sideEffect": lits[rw_idx],
+            "source": os.path.relpath(path, ROOT).replace("\\", "/"),
+            "absPath": path,
+            "line": text.count("\n", 0, m.start()) + 1,
+            "pos": m.start(),
+            "beanMethod": _bean_method(text, m.start()),
+            "kind": cls,
+        })
+    return out
+
+
 def parse_annotated(text, path):
     out = []
     for m in ANNO.finditer(text):
@@ -173,8 +220,10 @@ def collect():
             caps.extend(parse_simple(text, p))
             caps.extend(parse_annotated(text, p))
             caps.extend(parse_class_handlers(text, p))
+            caps.extend(parse_custom_capability(text, p))
 
-    # 注解式能力可能定义在其它模块（如 server 侧），补扫一次全仓 @AiCapability
+    # 其它模块也可能注册能力：@AiCapability 注解、implements WaCapabilityHandler 的类、
+    # 以及 @Bean 返回 new XxxCapability(...) 的自定义实现类（如 audit 模块），补扫一次全仓
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         if CAP_DIR in base:
@@ -188,10 +237,12 @@ def collect():
                     text = f.read()
             except OSError:
                 continue
-            if "@AiCapability" not in text and "implements WaCapabilityHandler" not in text:
+            if ("@AiCapability" not in text and "implements WaCapabilityHandler" not in text
+                    and not CUSTOM_CAP.search(text)):
                 continue
             caps.extend(parse_annotated(text, p))
             caps.extend(parse_class_handlers(text, p))
+            caps.extend(parse_custom_capability(text, p))
 
     caps.sort(key=lambda x: (x["code"], x["source"], x["line"]))
     return caps, scanned

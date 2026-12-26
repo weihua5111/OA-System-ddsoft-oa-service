@@ -74,6 +74,10 @@ public class AuditCopilotCapabilities {
     private static final String CATEGORY = "内控审计";
     private static final int MAX_PAGE_SIZE = 20;
 
+    AuditCopilotCapabilities(org.springframework.beans.factory.ObjectProvider<AuditAiIdentityResolver> identityResolver) {
+        AuditAiSupport.bindIdentityResolver(identityResolver.getIfAvailable());
+    }
+
     // ===================== 只读工具（10） =====================
 
     @Bean

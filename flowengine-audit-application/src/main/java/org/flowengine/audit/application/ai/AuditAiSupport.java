@@ -22,7 +22,14 @@ final class AuditAiSupport {
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** 由运行装配注入；缺失时退化为当前 Sa-Token 上下文校验。 */
+    private static volatile AuditAiIdentityResolver identityResolver;
+
     private AuditAiSupport() {
+    }
+
+    static void bindIdentityResolver(AuditAiIdentityResolver resolver) {
+        identityResolver = resolver;
     }
 
     record Param(String name, String type, String description, boolean required) {
@@ -108,16 +115,32 @@ final class AuditAiSupport {
     /**
      * 与审计控制器 {@code @SaCheckPermission} 同口径的权限校验。
      *
-     * <p>管理端试调用 / 嵌入态管理员直接放行；普通用户按 Sa-Token 权限码判定。
-     * 审批执行路径下 Sa 上下文属于审批人，工具 ACL 已由能力执行器按申请人校验，
-     * 这里再做一次当前操作者权限兜底，失败一律拒绝。
+     * <p>管理端试调用 / 超级管理员 / 嵌入态管理员直接放行；普通用户优先按能力上下文里的
+     * 用户 ID 解析菜单权限（嵌入态、审批代执行线程无 Sa-Token 上下文），解析器缺失时
+     * 退化为当前 Sa-Token 权限码判定。工具 ACL 已由能力执行器按申请人校验，这里再做
+     * 一次业务权限兜底，失败一律拒绝。
      */
     static void requirePermission(CapabilityContext ctx, String permission) {
         if (ctx != null && ctx.admin()) {
             return;
         }
+        Long userId = ctx == null ? null : ctx.userId();
+        if (userId != null && LoginHelper.isSuperAdmin(userId)) {
+            return;
+        }
+        AuditAiIdentityResolver resolver = identityResolver;
+        if (resolver != null && userId != null) {
+            try {
+                if (resolver.hasPermission(userId, permission)) {
+                    return;
+                }
+            } catch (Exception ignored) {
+                // 解析失败时继续尝试当前登录上下文
+            }
+        }
         try {
-            if (LoginHelper.isSuperAdmin() || StpUtil.hasPermission(permission)) {
+            if (LoginHelper.isLogin() && userId != null && userId.equals(LoginHelper.getUserId())
+                    && StpUtil.hasPermission(permission)) {
                 return;
             }
         } catch (Exception ignored) {
@@ -126,7 +149,7 @@ final class AuditAiSupport {
         throw new SecurityException("当前用户缺少审计权限：" + permission);
     }
 
-    /** 操作人名称：优先当前登录用户名；审批代执行等上下文不一致时退化为申请人 ID 标识。 */
+    /** 操作人名称：优先当前登录用户名，其次按能力上下文用户 ID 解析账号，最后退化为申请人 ID 标识。 */
     static String actor(CapabilityContext ctx) {
         if (ctx == null || ctx.userId() == null) {
             return "system";
@@ -140,7 +163,18 @@ final class AuditAiSupport {
                 }
             }
         } catch (Exception ignored) {
-            // 忽略上下文异常，使用申请人 ID
+            // 忽略上下文异常，继续按用户 ID 解析
+        }
+        AuditAiIdentityResolver resolver = identityResolver;
+        if (resolver != null) {
+            try {
+                String username = resolver.username(ctx.userId());
+                if (username != null && !username.isBlank()) {
+                    return username;
+                }
+            } catch (Exception ignored) {
+                // 解析失败退化为 ID 标识
+            }
         }
         return "ai:" + ctx.userId();
     }
